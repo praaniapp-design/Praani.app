@@ -1,89 +1,101 @@
-import { AntDesign as Icon } from '@expo/vector-icons'
+import { Ionicons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { createStackNavigator } from '@react-navigation/stack'
 import * as React from 'react'
 import { StyleSheet } from 'react-native'
 
-import Colors from '../constants/Colors'
-import useColorScheme from '../hooks/useColorScheme'
+import { TabTheme } from '../constants/TabTheme'
+import YogaTheme from '../constants/YogaTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import HomeScreen from '../screens/Home'
 import PlayScreen from '../screens/Play'
-import SettingsScreen from '../screens/Settings'
+import ProfileScreen from '../screens/Profile'
 import StatsScreen from '../screens/Stats'
 import AboutPage from '../screens/Settings/About'
-import { BottomTabParamList, HomeParamList, SettingsParamList, StatsParamList } from '../types'
+import { BottomTabParamList, HomeParamList, ProfileParamList, StatsParamList } from '../types'
+import { stackScreenOptions } from './stackScreenOptions'
 
 const BottomTab = createBottomTabNavigator<BottomTabParamList>()
 
 export default function BottomTabNavigator() {
-  const colorScheme = useColorScheme()
-
   return (
     <BottomTab.Navigator
       initialRouteName="Home"
-      screenOptions={{ tabBarActiveTintColor: Colors[colorScheme].tint, headerShown: false }}
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: TabTheme.activeTint,
+        tabBarInactiveTintColor: TabTheme.inactiveTint,
+        tabBarStyle: TabTheme.barStyle,
+        tabBarLabelStyle: TabTheme.labelStyle,
+        tabBarHideOnKeyboard: true,
+      }}
     >
       <BottomTab.Screen
         name="Home"
         component={TabOneNavigator}
         options={{
-          tabBarIcon: ({ color }) => <TabBarIcon name="home" color={color} />,
+          tabBarLabel: 'Home',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'home' : 'home-outline'}
+              size={24}
+              color={color}
+              style={styles.tabBarIcon}
+            />
+          ),
         }}
       />
       <BottomTab.Screen
-        name="Stats"
+        name="Progress"
         component={StatsNavigator}
         options={{
-          tabBarIcon: ({ color }) => <TabBarIcon name="calendar" color={color} />,
+          tabBarLabel: 'Progress',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'stats-chart' : 'stats-chart-outline'}
+              size={24}
+              color={color}
+              style={styles.tabBarIcon}
+            />
+          ),
         }}
       />
       <BottomTab.Screen
-        name="Settings"
-        component={SettingsNavigator}
+        name="Profile"
+        component={ProfileNavigator}
         options={{
-          tabBarIcon: ({ color }) => <TabBarIcon name="setting" color={color} />,
+          tabBarLabel: 'Profile',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'person' : 'person-outline'}
+              size={24}
+              color={color}
+              style={styles.tabBarIcon}
+            />
+          ),
         }}
       />
     </BottomTab.Navigator>
   )
 }
 
-// You can explore the built-in icon families and icons on the web at:
-// https://icons.expo.fyi/
-function TabBarIcon(props: { name: React.ComponentProps<typeof Icon>['name']; color: string }) {
-  return <Icon size={25} style={styles.tabBarIcon} {...props} />
-}
-
-// Each tab has its own navigation stack, you can read more about this pattern here:
-// https://reactnavigation.org/docs/tab-based-navigation#a-stack-navigator-for-each-tab
 const HomeStack = createStackNavigator<HomeParamList>()
 
 function TabOneNavigator() {
   return (
-    <HomeStack.Navigator>
-      <HomeStack.Group
-        screenOptions={{
+    <HomeStack.Navigator screenOptions={stackScreenOptions}>
+      <HomeStack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false }} />
+      <HomeStack.Screen
+        name="PlayScreen"
+        component={PlayScreen}
+        options={{
+          headerBackTitle: 'Back',
+          headerTitle: 'Play',
           headerStyle: styles.header,
           headerTitleStyle: styles.headerTitle,
-          headerTintColor: Colors.light.white,
+          headerTintColor: '#fff',
         }}
-      >
-        <HomeStack.Screen
-          name="HomeScreen"
-          component={HomeScreen}
-          options={{
-            headerTitle: 'Home',
-          }}
-        />
-        <HomeStack.Screen
-          name="PlayScreen"
-          component={PlayScreen}
-          options={{
-            headerBackTitle: 'Back',
-            headerTitle: 'Play',
-          }}
-        />
-      </HomeStack.Group>
+      />
     </HomeStack.Navigator>
   )
 }
@@ -92,60 +104,54 @@ const StatsStack = createStackNavigator<StatsParamList>()
 
 function StatsNavigator() {
   return (
-    <StatsStack.Navigator>
+    <StatsStack.Navigator screenOptions={stackScreenOptions}>
       <StatsStack.Screen
         name="StatsScreen"
         component={StatsScreen}
         options={{
-          headerTitle: 'Stats',
-          headerStyle: styles.header,
-          headerTitleStyle: styles.headerTitle,
+          headerShown: false,
         }}
       />
     </StatsStack.Navigator>
   )
 }
 
-const SettingsStack = createStackNavigator<SettingsParamList>()
+const ProfileStack = createStackNavigator<ProfileParamList>()
 
-function SettingsNavigator() {
+function ProfileNavigator() {
   return (
-    <SettingsStack.Navigator>
-      <SettingsStack.Screen
-        name="SettingsScreen"
-        component={SettingsScreen}
-        options={{
-          headerTitle: 'Settings',
-          headerStyle: styles.header,
-          headerTitleStyle: styles.headerTitle,
-        }}
+    <ProfileStack.Navigator screenOptions={stackScreenOptions}>
+      <ProfileStack.Screen
+        name="ProfileScreen"
+        component={ProfileScreen}
+        options={{ headerShown: false }}
       />
-      <SettingsStack.Screen
+      <ProfileStack.Screen
         name="AboutScreen"
         component={AboutPage}
         options={{
-          headerBackTestID: 'headerBack',
-          headerTintColor: Colors.light.white,
           headerBackTitle: 'Back',
+          headerTintColor: '#fff',
           headerTitle: 'About',
           headerStyle: styles.header,
           headerTitleStyle: styles.headerTitle,
         }}
       />
-    </SettingsStack.Navigator>
+    </ProfileStack.Navigator>
   )
 }
 
 const styles = StyleSheet.create({
   headerTitle: {
+    fontFamily: HomeFonts.semiBold,
     fontWeight: '600',
-    color: Colors.light.white,
+    color: '#fff',
     fontSize: 16,
   },
   header: {
-    backgroundColor: Colors.light.primary,
+    backgroundColor: YogaTheme.text,
   },
   tabBarIcon: {
-    marginBottom: -3,
+    marginBottom: -2,
   },
 })

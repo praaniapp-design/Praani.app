@@ -1,0 +1,75 @@
+import React from 'react'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { MaterialIcons } from '@expo/vector-icons'
+import YogaTheme from '../../constants/YogaTheme'
+import type { MeditoPackItem } from '../../types/medito'
+import { isMeditoPackItemType } from '../../utils/meditoNavigationHandler'
+import { MeditoPlayButton } from './MeditoPlayButton'
+
+type Props = {
+  item: MeditoPackItem
+  index?: number
+  onPress: () => void
+  onPlay?: () => void
+}
+
+export const MeditoPackItemRow: React.FC<Props> = ({ item, index, onPress, onPlay }) => {
+  const isPack = isMeditoPackItemType(item.type)
+  const meta = isPack ? 'Collection · tap to open' : item.subtitle ?? undefined
+
+  return (
+    <View style={styles.row}>
+      {index != null ? <Text style={styles.index}>{index}</Text> : null}
+      <TouchableOpacity
+        style={styles.info}
+        onPress={onPress}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={isPack ? `Open ${item.title}` : `View ${item.title}`}
+      >
+        <Text style={styles.title}>{item.title}</Text>
+        {meta ? <Text style={styles.meta}>{meta}</Text> : null}
+      </TouchableOpacity>
+      {isPack ? (
+        <TouchableOpacity
+          onPress={onPress}
+          style={styles.packAffordance}
+          activeOpacity={0.75}
+          accessibilityLabel={`Open ${item.title}`}
+        >
+          <MaterialIcons name="chevron-right" size={24} color={YogaTheme.accent} />
+        </TouchableOpacity>
+      ) : (
+        <MeditoPlayButton
+          onPress={() => (onPlay ?? onPress)()}
+          size={40}
+          accessibilityLabel={`Play ${item.title}`}
+        />
+      )}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    backgroundColor: YogaTheme.surface,
+    borderRadius: YogaTheme.radius.md,
+    borderWidth: 1,
+    borderColor: YogaTheme.borderLight,
+  },
+  index: { width: 24, fontSize: 16, fontWeight: '700', color: YogaTheme.accentMuted },
+  info: { flex: 1, paddingHorizontal: 12 },
+  title: { fontSize: 16, fontWeight: '600', color: YogaTheme.text },
+  meta: { fontSize: 13, color: YogaTheme.textSecondary, marginTop: 4 },
+  packAffordance: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: YogaTheme.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+})

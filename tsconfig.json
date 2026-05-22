@@ -2,7 +2,9 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "lib": ["es2019"],
-    "strict": true
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
-  "exclude": ["./cypress/*"]
+  "exclude": ["./cypress/*", "./supabase/functions"]
 }

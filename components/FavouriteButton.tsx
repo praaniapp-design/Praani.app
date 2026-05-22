@@ -17,7 +17,7 @@ export default function FavouriteButton(props: Props) {
 
   return (
     <Icon
-      name={isFavourited ? 'heart' : 'hearto'}
+      name={(isFavourited ? 'heart' : 'hearto') as never}
       style={[style]}
       size={25}
       color={primary}

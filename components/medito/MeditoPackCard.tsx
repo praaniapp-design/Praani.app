@@ -1,0 +1,99 @@
+import React from 'react'
+
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+
+import YogaTheme from '../../constants/YogaTheme'
+
+import type { MeditoPack } from '../../types/medito'
+
+import { MeditoCoverImage } from './MeditoCoverImage'
+
+import { MeditoFavoriteButton } from './MeditoFavoriteButton'
+
+type Props = {
+  pack: MeditoPack
+
+  onPress: () => void
+
+  variant?: 'grid' | 'carousel'
+
+  isFavorite?: boolean
+
+  onToggleFavorite?: () => void
+}
+
+export const MeditoPackCard: React.FC<Props> = ({
+  pack,
+
+  onPress,
+
+  variant = 'grid',
+
+  isFavorite = false,
+
+  onToggleFavorite,
+}) => (
+  <TouchableOpacity
+    style={[styles.card, variant === 'carousel' && styles.cardCarousel]}
+    onPress={onPress}
+    activeOpacity={0.85}
+  >
+    <View style={styles.imageWrap}>
+      <MeditoCoverImage url={pack.coverUrl} style={styles.image} />
+
+      {onToggleFavorite ? (
+        <MeditoFavoriteButton
+          isFavorite={isFavorite}
+          onPress={onToggleFavorite}
+          style={styles.heart}
+        />
+      ) : null}
+    </View>
+
+    <View style={styles.info}>
+      <Text style={styles.title} numberOfLines={2}>
+        {pack.title}
+      </Text>
+
+      {pack.subtitle ? (
+        <Text style={styles.subtitle} numberOfLines={1}>
+          {pack.subtitle}
+        </Text>
+      ) : null}
+    </View>
+  </TouchableOpacity>
+)
+
+const styles = StyleSheet.create({
+  card: {
+    width: '47%',
+
+    backgroundColor: YogaTheme.surface,
+
+    borderRadius: YogaTheme.radius.md,
+
+    overflow: 'hidden',
+
+    borderWidth: 1,
+
+    borderColor: YogaTheme.borderLight,
+  },
+
+  cardCarousel: {
+    width: 160,
+
+    marginRight: 12,
+  },
+
+  imageWrap: { position: 'relative' },
+
+  image: { width: '100%', aspectRatio: 1 },
+
+  heart: { position: 'absolute', top: 8, right: 8 },
+
+  info: { padding: 12 },
+
+  title: { fontSize: 14, fontWeight: '700', color: YogaTheme.text },
+
+  subtitle: { fontSize: 12, color: YogaTheme.textSecondary, marginTop: 4 },
+})

@@ -5,21 +5,17 @@ on: pull_request
 jobs:
   run-linter:
     name: Run Linter
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
-      - uses: actions/cache@v2
+      - uses: actions/setup-node@v4
         with:
-          path: '**/node_modules'
-          key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock') }}
-
-      - uses: actions/setup-node@v1
-        with:
-          node-version: '14'
+          node-version: '20'
+          cache: npm
 
       - name: Install packages
-        run: yarn install --frozen-lockfile
+        run: npm ci --legacy-peer-deps
 
       - name: Run linter
-        run: yarn lint
+        run: npm run lint

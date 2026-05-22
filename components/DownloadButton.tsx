@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { StyleSheet, TextStyle } from 'react-native'
+import { Platform, StyleSheet, TextStyle } from 'react-native'
 import { AntDesign as Icon } from '@expo/vector-icons'
-import * as FileSystem from 'expo-file-system'
+import * as FileSystem from 'expo-file-system/legacy'
 
 import { useMeditation, useAppDispatch } from '../hooks'
 import { addFilePath } from '../redux/meditationSlice'
@@ -52,30 +52,47 @@ export default function DownloadButton(props: Props) {
   }, [audioFiles, files, downloaded, dispatch, meditation, filepaths])
 
   const saveAudioFile = async () => {
-    let base = await FileSystem.documentDirectory
-    if (!base || !meditation) {
-      return
-    }
-
-    const path = base + filename(meditation.uri) || ''
+    if (!meditation) return
 
     setDownloading(true)
-    const downloadedFile: FileSystem.FileSystemDownloadResult = await FileSystem.downloadAsync(
-      uri,
-      path
-    )
-    setDownloading(false)
+    try {
+      if (Platform.OS === 'web') {
+        const { downloadLegacyMeditation, filenameFromUrl } = await import(
+          '../services/web/legacyMeditation.web'
+        )
+        const ok = await downloadLegacyMeditation(uri)
+        if (ok) {
+          const name = filenameFromUrl(uri) ?? meditation.id
+          dispatch(addFilePath(`web-cache://${name}`))
+          setDownloaded(true)
+        }
+      } else {
+        const base = await FileSystem.documentDirectory
+        if (!base) return
 
-    if (downloadedFile.status === 200) {
-      dispatch(addFilePath(path))
-      setDownloaded(true)
+        const path = base + (filename(meditation.uri) || '')
+
+        const downloadedFile: FileSystem.FileSystemDownloadResult = await FileSystem.downloadAsync(
+          uri,
+          path
+        )
+
+        if (downloadedFile.status === 200) {
+          dispatch(addFilePath(path))
+          setDownloaded(true)
+        }
+      }
+    } finally {
+      setDownloading(false)
     }
   }
 
   if (downloading) {
     return <ActivityIndicator color={primary} />
   } else if (downloaded) {
-    return <Icon name="checkcircleo" style={[styles.icon, style]} size={15} color={primary} />
+    return (
+      <Icon name={'checkcircleo' as never} style={[styles.icon, style]} size={15} color={primary} />
+    )
   } else {
     return (
       <Icon

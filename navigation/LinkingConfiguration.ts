@@ -1,33 +1,79 @@
 /**
- * Learn more about deep linking with React Navigation
+ * Deep linking for web PWA and native.
  * https://reactnavigation.org/docs/deep-linking
- * https://reactnavigation.org/docs/configuring-links
  */
 
-import { LinkingOptions } from '@react-navigation/native'
+import { getStateFromPath, LinkingOptions } from '@react-navigation/native'
 import * as Linking from 'expo-linking'
 
-const LinkingConfiguration: LinkingOptions<{}> = {
-  prefixes: [Linking.makeUrl('/')],
-  config: {
+/** Map legacy /settings URLs to /profile (tab renamed Settings → Profile). */
+function normalizeLegacyPath(path: string): string {
+  const trimmed = path.replace(/^\//, '')
+  if (trimmed === 'settings') return 'profile'
+  if (trimmed.startsWith('settings/')) return `profile/${trimmed.slice('settings/'.length)}`
+  return path
+}
+
+const linkingScreens = {
+  Root: {
     screens: {
-      Root: {
+      Main: {
         screens: {
-          TabOne: {
+          Home: {
+            path: '',
             screens: {
-              TabOneScreen: 'one',
+              HomeScreen: '',
+              PlayScreen: 'play/:id',
             },
           },
-          TabTwo: {
+          Progress: {
+            path: 'stats',
             screens: {
-              TabTwoScreen: 'two',
+              StatsScreen: '',
+            },
+          },
+          Profile: {
+            screens: {
+              ProfileScreen: 'profile',
+              AboutScreen: 'profile/about',
             },
           },
         },
       },
-      NotFound: '*',
+      CompletedScreen: 'completed',
+      BreathingScreen: 'breathe',
+      BreathingTechniqueDetail: 'breathe/technique/:techniqueId',
+      BreathingSession: 'breathe/:techniqueId',
+      YogaHome: 'yoga',
+      YogaExplore: 'yoga/explore',
+      YogaCourseDetail: 'yoga/course/:courseId',
+      GuidedSession: 'yoga/session',
+      YogaSessionBuilder: 'yoga/builder',
+      PoseLibrary: 'yoga/poses',
+      PoseDetail: 'yoga/pose/:poseSlug',
+      MeditoHome: 'medito',
+      MeditoExplore: 'medito/explore',
+      MeditoPackDetail: 'medito/pack/:packId',
+      MeditoTrackDetail: 'medito/track/:trackId',
+      MeditoBackgroundSounds: 'medito/backgrounds',
+      MeditoPlayer: 'medito/player',
+      MeditoDownloads: 'medito/downloads',
+      MeditoFavorites: 'medito/favorites',
     },
   },
+  NotFound: '*',
+}
+
+const LinkingConfiguration: LinkingOptions<{}> = {
+  prefixes: [
+    Linking.createURL('/'),
+    'https://webheylinda.netlify.app',
+    'https://heylinda.netlify.app',
+  ],
+  config: {
+    screens: linkingScreens,
+  },
+  getStateFromPath: (path, options) => getStateFromPath(normalizeLegacyPath(path), options),
 }
 
 export default LinkingConfiguration

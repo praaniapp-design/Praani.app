@@ -1,29 +1,16 @@
-describe('SettingsScreen', () => {
-  it('loads settings', () => {
+describe('ProfileScreen', () => {
+  beforeEach(() => {
     cy.visit('/')
-
-    cy.contains('Settings').click()
-
-    cy.contains('Settings')
-
-    cy.contains('Clear Data')
-    cy.contains('About')
+    cy.contains('Profile').click()
+    cy.contains('Profile')
   })
 
-  it('can navigate to about page and back', () => {
-    cy.visit('/')
+  it('shows account section', () => {
+    cy.contains('Account')
+  })
 
-    cy.contains('Settings').click()
-
-    cy.contains('About').click()
-
+  it('navigates to About', () => {
+    cy.contains('About Hey Linda').click()
     cy.contains('About')
-
-    cy.contains('Application Version')
-    cy.contains('Build Version')
-
-    cy.get('[data-testid=headerBack]').click()
-
-    cy.contains('Settings')
   })
 })

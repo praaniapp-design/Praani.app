@@ -12,6 +12,7 @@ import NotFoundScreen from '../screens/NotFoundScreen'
 import { RootStackParamList } from '../types'
 import MainNavigator from './MainNavigator'
 import LinkingConfiguration from './LinkingConfiguration'
+import { stackScreenOptions } from './stackScreenOptions'
 import { StatusBar } from 'expo-status-bar'
 import { initializeAnalytics, logEvent } from '../utils/analytics'
 
@@ -19,23 +20,12 @@ export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeNa
   const navigationContainerRef = React.useRef<NavigationContainerRef<any>>(null)
 
   React.useEffect(() => {
-    async function initialize() {
-      try {
-        await initializeAnalytics()
-      } catch (e) {
-        console.error(e)
-      }
-    }
-    initialize()
+    void initializeAnalytics()
   }, [])
 
-  const handleNavigationStateChange = async () => {
+  const handleNavigationStateChange = () => {
     const currentRouteName = navigationContainerRef?.current?.getCurrentRoute()?.name
-    try {
-      await logEvent(`Screen:${currentRouteName}` || 'Screen:Unknown')
-    } catch (e) {
-      console.error(e)
-    }
+    void logEvent(currentRouteName ? `Screen:${currentRouteName}` : 'Screen:Unknown')
   }
 
   return (
@@ -57,7 +47,7 @@ const Stack = createStackNavigator<RootStackParamList>()
 
 function RootNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator screenOptions={{ headerShown: false, ...stackScreenOptions }}>
       <Stack.Screen name="Root" component={MainNavigator} />
       <Stack.Screen name="NotFound" component={NotFoundScreen} options={{ title: 'Oops!' }} />
     </Stack.Navigator>

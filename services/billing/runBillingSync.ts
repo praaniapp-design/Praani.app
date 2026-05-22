@@ -1,0 +1,56 @@
+import type { AppDispatch } from '../../redux/store'
+import {
+  setBootstrapComplete,
+  setEntitlements,
+  setInstallId,
+  setSyncError,
+} from '../../redux/billingSlice'
+import { isBillingConfigured } from './billingConfig'
+import { fetchEntitlements } from './entitlementSync'
+import { getOrCreateInstallId } from './installId'
+import { getSupabase } from './supabase'
+
+export async function refreshBillingEntitlements(dispatch: AppDispatch): Promise<void> {
+  if (!isBillingConfigured()) return
+  const supabase = getSupabase()
+  if (!supabase) return
+  try {
+    const snap = await fetchEntitlements(supabase)
+    dispatch(setEntitlements(snap))
+    dispatch(setSyncError(null))
+  } catch (e) {
+    dispatch(setSyncError(e instanceof Error ? e.message : String(e)))
+  }
+}
+
+export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
+  if (!isBillingConfigured()) {
+    dispatch(setBootstrapComplete(true))
+    return
+  }
+  const supabase = getSupabase()
+  if (!supabase) {
+    dispatch(setBootstrapComplete(true))
+    return
+  }
+  try {
+    const installId = await getOrCreateInstallId()
+    dispatch(setInstallId(installId))
+
+    const {
+      data: { session },
+    } = await supabase.auth.getSession()
+    if (!session) {
+      const { error } = await supabase.auth.signInAnonymously()
+      if (error) throw new Error(error.message)
+    }
+
+    const snap = await fetchEntitlements(supabase)
+    dispatch(setEntitlements(snap))
+    dispatch(setSyncError(null))
+  } catch (e) {
+    dispatch(setSyncError(e instanceof Error ? e.message : String(e)))
+  } finally {
+    dispatch(setBootstrapComplete(true))
+  }
+}

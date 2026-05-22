@@ -1,7 +1,17 @@
+import { filenameFromUrl, openLegacyMeditationCache } from '../services/web/audioCache'
+
 export const useFiles = async (filetype: string) => {
-  // this is a walk around for es lint error
   if (!filetype) {
     return undefined
   }
-  return undefined
+
+  try {
+    const cache = await openLegacyMeditationCache()
+    const keys = await cache.keys()
+    return keys
+      .map((request) => filenameFromUrl(request.url))
+      .filter((name): name is string => Boolean(name && name.includes(filetype)))
+  } catch {
+    return []
+  }
 }

@@ -1,0 +1,406 @@
+import { ImageSourcePropType } from 'react-native'
+
+export type BreathingStepId = 'inhale' | 'exhale' | 'hold'
+export type BreathingLevel = 'beginner' | 'intermediate' | 'advanced'
+export type BreathingIntensity = 'gentle' | 'moderate' | 'energizing'
+export type BreathingGoalTag = 'morning' | 'stress' | 'focus' | 'calm' | 'energy' | 'quick'
+
+/** Default session length when none is passed (2 minutes). */
+export const BREATHE_DEFAULT_SESSION_SEC = 120
+
+export const BREATHE_DURATION_OPTIONS_SEC = [60, 120, 180, 300] as const
+
+/** Shared breathe imagery under assets/images/breathe/ */
+export const BREATHE_IMAGES = {
+  hubHero: require('../assets/images/breathe/breathe-hub-hero.webp'),
+  programMorning: require('../assets/images/breathe/breathe-program-morning.webp'),
+  sessionBg: require('../assets/images/breathe/breathe-session-bg.webp'),
+  box: require('../assets/images/breathe/breathe-box.webp'),
+  deepCalm: require('../assets/images/breathe/breathe-deep-calm.webp'),
+  coherent: require('../assets/images/breathe/breathe-coherent.webp'),
+  physiologicalSigh: require('../assets/images/breathe/breathe-physiological-sigh.webp'),
+  ujjayi: require('../assets/images/breathe/breathe-ujjayi.webp'),
+  pursedLip: require('../assets/images/breathe/breathe-pursed-lip.webp'),
+  diaphragmatic: require('../assets/images/breathe/breathe-diaphragmatic.webp'),
+  alternateNostril: require('../assets/images/breathe/breathe-alternate-nostril.webp'),
+  bhramari: require('../assets/images/breathe/breathe-bhramari.webp'),
+  longExhale: require('../assets/images/breathe/breathe-long-exhale.webp'),
+  lionsBreath: require('../assets/images/breathe/breathe-lions-breath.webp'),
+} as const
+
+export type BreathingTechnique = {
+  id: string
+  name: string
+  description: string
+  benefit: string
+  useWhen: string
+  steps: [number, number, number, number]
+  timingLabel: string
+  stepLabels?: [string, string, string, string]
+  level: BreathingLevel
+  intensity: BreathingIntensity
+  defaultDurationSec: number
+  /** @deprecated Use defaultDurationSec */
+  suggestedDurationSec: number
+  image: ImageSourcePropType
+  isPopular: boolean
+  tags: BreathingGoalTag[]
+  safetyNote?: string
+  proTip?: string
+  featuredOrder?: number
+}
+
+export type MorningRoutineStep = {
+  order: number
+  techniqueId: string
+  durationSec: number
+  label: string
+}
+
+export type QuickStartPreset = {
+  id: string
+  title: string
+  subtitle: string
+  techniqueId: string
+  durationSec: number
+  accentColor: string
+}
+
+export type BreatheGoalChip = {
+  id: string
+  label: string
+}
+
+export const LEVEL_LABELS: Record<BreathingLevel, string> = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+}
+
+export const BREATHE_GOAL_CHIPS: BreatheGoalChip[] = [
+  { id: 'all', label: 'All' },
+  { id: 'calm', label: 'Calm' },
+  { id: 'focus', label: 'Focus' },
+  { id: 'energy', label: 'Energy' },
+  { id: 'quick', label: 'Quick' },
+  { id: 'morning', label: 'Morning' },
+]
+
+export const QUICK_START_PRESETS: QuickStartPreset[] = [
+  {
+    id: 'reset-60',
+    title: '60s reset',
+    subtitle: 'Fast relief when stress spikes',
+    techniqueId: 'physiological-sigh',
+    durationSec: 60,
+    accentColor: '#0D9488',
+  },
+  {
+    id: 'focus-120',
+    title: '2 min focus',
+    subtitle: 'Steady nerves before a meeting',
+    techniqueId: 'box',
+    durationSec: 120,
+    accentColor: '#5B4FCF',
+  },
+]
+
+export const MORNING_ROUTINE = {
+  id: 'morning' as const,
+  title: 'Morning reset',
+  subtitle: '2 steps · about 4 minutes before your first meeting',
+  image: BREATHE_IMAGES.programMorning,
+  steps: [
+    {
+      order: 1,
+      techniqueId: 'box',
+      durationSec: 120,
+      label: 'Step 1 — steady your breath (2 min)',
+    },
+    {
+      order: 2,
+      techniqueId: 'coherent',
+      durationSec: 120,
+      label: 'Step 2 — even rhythm for calm focus (2 min)',
+    },
+  ] as MorningRoutineStep[],
+}
+
+const TECHNIQUES: BreathingTechnique[] = [
+  {
+    id: 'box',
+    name: 'Box breathing',
+    description: 'Equal inhale, hold, exhale, hold. A simple count to steady your breath.',
+    benefit: 'Focus and steady nerves',
+    useWhen: 'Before a meeting or tough conversation',
+    steps: [4000, 4000, 4000, 4000],
+    timingLabel: '4-4-4-4',
+    level: 'beginner',
+    intensity: 'moderate',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.box,
+    isPopular: true,
+    tags: ['morning', 'focus', 'stress'],
+    featuredOrder: 1,
+    proTip: 'Count silently at your own pace if four seconds feels long.',
+    safetyNote: 'Holds may feel strong at first — shorten counts if needed.',
+  },
+  {
+    id: 'deep-calm',
+    name: '4-7-8',
+    description:
+      'Long exhale helps your body shift into calm. Breathe through the nose if you can.',
+    benefit: 'Deep calm and better sleep wind-down',
+    useWhen: 'End of day or when anxiety is high',
+    steps: [4000, 7000, 8000, 0],
+    timingLabel: '4-7-8',
+    level: 'intermediate',
+    intensity: 'gentle',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.deepCalm,
+    isPopular: true,
+    tags: ['calm', 'stress'],
+    safetyNote: 'Holds may feel strong at first — skip the hold if you feel lightheaded.',
+  },
+  {
+    id: 'coherent',
+    name: 'Coherent breath',
+    description: 'Even breath in and out, about five and a half seconds each way.',
+    benefit: 'Balanced mood and sustained focus',
+    useWhen: 'Mid-day slump or long focus blocks',
+    steps: [5500, 0, 5500, 0],
+    timingLabel: '5.5s in · 5.5s out',
+    level: 'beginner',
+    intensity: 'gentle',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.coherent,
+    isPopular: true,
+    tags: ['morning', 'focus', 'energy'],
+    featuredOrder: 2,
+  },
+  {
+    id: 'physiological-sigh',
+    name: 'Physiological sigh',
+    description: 'Two quick inhales, one long sigh out. Works in under a minute.',
+    benefit: 'Fast relief from stress spikes',
+    useWhen: 'Sudden stress or overwhelm',
+    steps: [1200, 1200, 5500, 0],
+    timingLabel: '2 quick in · long sigh out',
+    stepLabels: ['Inhale', 'Inhale more', 'Sigh out', ''],
+    level: 'beginner',
+    intensity: 'gentle',
+    defaultDurationSec: 60,
+    suggestedDurationSec: 60,
+    image: BREATHE_IMAGES.physiologicalSigh,
+    isPopular: true,
+    tags: ['quick', 'stress'],
+    featuredOrder: 0,
+  },
+  {
+    id: 'ujjayi',
+    name: 'Ujjayi',
+    description: 'Soft ocean sound in the throat. Quiet enough for an open office.',
+    benefit: 'Grounded focus without hype',
+    useWhen: 'Deep work at your desk',
+    steps: [5500, 0, 5500, 0],
+    timingLabel: '~5.5s ocean breath',
+    level: 'intermediate',
+    intensity: 'moderate',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.ujjayi,
+    isPopular: true,
+    tags: ['focus', 'calm'],
+    proTip: 'Slight constriction in the throat creates the ocean sound — keep it subtle.',
+  },
+  {
+    id: 'pursed-lip',
+    name: 'Pursed-lip',
+    description: 'In through the nose, slow out through gently pursed lips.',
+    benefit: 'Slows racing breath on the go',
+    useWhen: 'Walking to a meeting or between floors',
+    steps: [2000, 0, 4000, 0],
+    timingLabel: '2s in · 4s out',
+    level: 'beginner',
+    intensity: 'gentle',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.pursedLip,
+    isPopular: false,
+    tags: ['stress', 'quick'],
+  },
+  {
+    id: 'diaphragmatic',
+    name: 'Diaphragmatic',
+    description: 'Belly rises on inhale, slow exhale. Hand on belly optional.',
+    benefit: 'Relaxes tight shoulders and chest',
+    useWhen: 'Long typing or back-to-back calls',
+    steps: [4000, 0, 6000, 0],
+    timingLabel: 'Slow belly breath',
+    level: 'beginner',
+    intensity: 'gentle',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.diaphragmatic,
+    isPopular: false,
+    tags: ['calm', 'stress'],
+  },
+  {
+    id: 'alternate-nostril',
+    name: 'Balanced breath',
+    description: 'Even four-phase rhythm. Imagine switching nostrils each round if you like.',
+    benefit: 'Balance and pre-meeting calm',
+    useWhen: 'Presentation nerves or decision fatigue',
+    steps: [4000, 4000, 4000, 4000],
+    timingLabel: '4-4-4-4 balanced',
+    level: 'advanced',
+    intensity: 'moderate',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.alternateNostril,
+    isPopular: false,
+    tags: ['focus', 'stress'],
+    safetyNote: 'Holds may feel strong at first — shorten counts if needed.',
+    proTip:
+      'Alternate nostrils with your fingers if comfortable, or breathe evenly without blocking.',
+  },
+  {
+    id: 'bhramari',
+    name: 'Bhramari (Bee hum)',
+    description: 'Inhale, exhale with a gentle hum. Fingers lightly on ears if you have privacy.',
+    benefit: 'Quiets a busy mind',
+    useWhen: 'After a difficult conversation',
+    steps: [4000, 0, 6000, 0],
+    timingLabel: 'In · hum out',
+    stepLabels: ['Inhale', '', 'Hum', ''],
+    level: 'advanced',
+    intensity: 'gentle',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.bhramari,
+    isPopular: false,
+    tags: ['calm', 'stress'],
+    safetyNote: 'Best in a private space — humming is audible to others nearby.',
+  },
+  {
+    id: 'long-exhale',
+    name: 'Long exhale',
+    description: 'Short inhale, long exhale. Helps when breath feels shallow at the desk.',
+    benefit: 'Eases anxiety and tension',
+    useWhen: 'High-pressure deadlines or conflict',
+    steps: [3000, 0, 6000, 0],
+    timingLabel: '3s in · 6s out',
+    level: 'intermediate',
+    intensity: 'gentle',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.longExhale,
+    isPopular: false,
+    tags: ['stress', 'calm'],
+  },
+  {
+    id: 'lions-breath',
+    name: "Lion's breath",
+    description: 'Sharp exhale through the mouth. Best in a private space.',
+    benefit: 'Releases jaw and face tension',
+    useWhen: 'Quick reset in a quiet room',
+    steps: [3000, 0, 4000, 0],
+    timingLabel: 'In nose · out mouth',
+    stepLabels: ['Inhale', '', 'Ha!', ''],
+    level: 'advanced',
+    intensity: 'energizing',
+    defaultDurationSec: 60,
+    suggestedDurationSec: 60,
+    image: BREATHE_IMAGES.lionsBreath,
+    isPopular: false,
+    tags: ['quick', 'stress'],
+    safetyNote: 'Use in a private space — the exhale is audible.',
+  },
+]
+
+export function getAllTechniques(): BreathingTechnique[] {
+  return [...TECHNIQUES]
+}
+
+export function getPopularTechniques(): BreathingTechnique[] {
+  return TECHNIQUES.filter((t) => t.isPopular)
+}
+
+export function getTechniqueById(id: string): BreathingTechnique | undefined {
+  return TECHNIQUES.find((t) => t.id === id)
+}
+
+export function getTechniquesByLevel(level: BreathingLevel): BreathingTechnique[] {
+  return TECHNIQUES.filter((t) => t.level === level).sort(
+    (a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99)
+  )
+}
+
+export function getBeginnerTechniques(): BreathingTechnique[] {
+  return getTechniquesByLevel('beginner')
+}
+
+export function getIntermediateTechniques(): BreathingTechnique[] {
+  return getTechniquesByLevel('intermediate')
+}
+
+export function getAdvancedTechniques(): BreathingTechnique[] {
+  return getTechniquesByLevel('advanced')
+}
+
+export function getTechniquesByTag(tag: BreathingGoalTag): BreathingTechnique[] {
+  return TECHNIQUES.filter((t) => t.tags.includes(tag))
+}
+
+/** Goal chip filter — "calm" includes stress-tagged techniques. */
+export function getTechniquesByGoalChip(chipId: string): BreathingTechnique[] {
+  if (chipId === 'all') return getAllTechniques()
+  if (chipId === 'calm') {
+    return TECHNIQUES.filter((t) => t.tags.includes('calm') || t.tags.includes('stress'))
+  }
+  const tag = chipId as BreathingGoalTag
+  return getTechniquesByTag(tag)
+}
+
+export function getQuickStartPresets(): QuickStartPreset[] {
+  return [...QUICK_START_PRESETS]
+}
+
+export function getMorningRoutineTechniques(): BreathingTechnique[] {
+  return MORNING_ROUTINE.steps
+    .map((s) => getTechniqueById(s.techniqueId))
+    .filter((t): t is BreathingTechnique => t != null)
+}
+
+export function getMorningRoutineStep(index: number): MorningRoutineStep | undefined {
+  return MORNING_ROUTINE.steps[index]
+}
+
+export function techniqueToFavoritePayload(t: BreathingTechnique) {
+  return {
+    id: t.id,
+    name: t.name,
+    subtitle: t.benefit,
+    timingLabel: t.timingLabel,
+  }
+}
+
+export function formatBreatheDuration(sec: number): string {
+  if (sec < 60) return `${sec}s`
+  const m = Math.floor(sec / 60)
+  const s = sec % 60
+  return s === 0 ? `${m} min` : `${m}:${s < 10 ? '0' : ''}${s}`
+}
+
+/** Approximate breath cycles for session hint in player. */
+export function estimateBreathsInSession(
+  technique: BreathingTechnique,
+  durationSec: number
+): number {
+  const cycleMs = technique.steps.reduce((sum, ms) => sum + ms, 0)
+  if (cycleMs <= 0) return 0
+  return Math.max(1, Math.round((durationSec * 1000) / cycleMs))
+}

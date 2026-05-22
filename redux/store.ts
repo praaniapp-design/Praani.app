@@ -12,11 +12,21 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import rootReducer from './rootReducer'
+import { billingInitialState } from './billingSlice'
+import type { BillingState } from './billingSlice'
 
 const persistConfig = {
   key: 'root',
-  version: 2,
+  version: 5,
   storage: AsyncStorage,
+  migrate: async (state: unknown) => {
+    if (!state || typeof state !== 'object') return state as never
+    const prev = state as { billing?: BillingState }
+    if (!prev.billing) {
+      return { ...prev, billing: billingInitialState } as never
+    }
+    return state as never
+  },
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)

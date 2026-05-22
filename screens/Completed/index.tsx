@@ -22,11 +22,12 @@ const Completed = ({ navigation }: Props) => {
   const onPressDonate = () => {
     Linking.openURL('https://opencollective.com/heylinda/donate')
   }
-  const onPressSkip = () => navigation.replace('Main')
+  const onPressSkip = () =>
+    navigation.replace('Main', { screen: 'Home', params: { screen: 'HomeScreen' } })
 
   return (
     <Screen style={[styles.screen, { backgroundColor }]}>
-      <Icon size={50} name="checkcircle" color={primaryColor} style={styles.checkMark} />
+      <Icon size={50} name={'checkcircle' as never} color={primaryColor} style={styles.checkMark} />
       <Text style={styles.title}> Congratulations!</Text>
       <Text style={styles.description}>
         You have completed {totalSessions} meditation{totalSessions === 1 ? '' : 's'}!{'\n'}Do you

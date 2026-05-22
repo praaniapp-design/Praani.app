@@ -1,0 +1,56 @@
+/** Enterprise light palette for the yoga experience (bright, calm, professional). */
+const YogaTheme = {
+  canvas: '#F4F6F9',
+  surface: '#FFFFFF',
+  surfaceMuted: '#EEF2F7',
+  border: '#D8DEE6',
+  borderLight: '#E8EDF3',
+  text: '#152238',
+  textSecondary: '#5C6B7E',
+  textMuted: '#8A97A8',
+  accent: '#2563EB',
+  accentSoft: '#EFF6FF',
+  accentMuted: '#93B4F5',
+  success: '#0F766E',
+  successSoft: '#ECFDF5',
+  warning: '#B45309',
+  warningSoft: '#FFFBEB',
+  rest: '#059669',
+  transition: '#7C3AED',
+  shadow: 'rgba(21, 34, 56, 0.08)',
+  overlay: 'rgba(21, 34, 56, 0.45)',
+  category: {
+    seated: '#6366F1',
+    standing: '#2563EB',
+    arm_leg_support: '#0D9488',
+    supine: '#7C3AED',
+    prone: '#D97706',
+    arm_balance_and_inversion: '#DC2626',
+  } as Record<string, string>,
+  difficulty: {
+    beginner: '#059669',
+    intermediate: '#2563EB',
+    expert: '#B45309',
+  } as Record<string, string>,
+  radius: {
+    sm: 10,
+    md: 14,
+    lg: 20,
+    pill: 999,
+  },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+  },
+  session: {
+    headerTop: 4,
+    progressGap: 8,
+    heroGap: 4,
+    controlBottom: 8,
+  },
+} as const
+
+export default YogaTheme

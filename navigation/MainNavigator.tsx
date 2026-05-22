@@ -3,14 +3,33 @@ import React from 'react'
 import { StyleSheet } from 'react-native'
 import BottomTabNavigator from './BottomTabNavigator'
 import CompletedScreen from '../screens/Completed'
+import BreathingScreen from '../screens/BreathingScreen'
+import BreathingSessionScreen from '../screens/BreathingSessionScreen'
+import BreathingTechniqueDetailScreen from '../screens/BreathingTechniqueDetailScreen'
+import { YogaHomeScreen } from '../screens/YogaHomeScreen'
+import { YogaExploreScreen } from '../screens/YogaExploreScreen'
+import { YogaCourseDetailScreen } from '../screens/YogaCourseDetailScreen'
+import { GuidedSessionScreen } from '../screens/GuidedSessionScreen'
+import { YogaSessionBuilderScreen } from '../screens/YogaSessionBuilderScreen'
+import { PoseLibraryScreen } from '../screens/PoseLibraryScreen'
+import { PoseDetailScreen } from '../screens/PoseDetailScreen'
+import { MeditoHomeScreen } from '../screens/MeditoHomeScreen'
+import { MeditoExploreScreen } from '../screens/MeditoExploreScreen'
+import { MeditoPackDetailScreen } from '../screens/MeditoPackDetailScreen'
+import { MeditoTrackDetailScreen } from '../screens/MeditoTrackDetailScreen'
+import { MeditoPlayerScreen } from '../screens/MeditoPlayerScreen'
+import { MeditoBackgroundSoundsScreen } from '../screens/MeditoBackgroundSoundsScreen'
+import { MeditoDownloadsScreen } from '../screens/MeditoDownloadsScreen'
+import { MeditoFavoritesScreen } from '../screens/MeditoFavoritesScreen'
 import Colors from '../constants/Colors'
 import { MainStackParamList } from '../types'
+import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 
 const Stack = createStackNavigator<MainStackParamList>()
 
 export default function MainNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator screenOptions={{ headerShown: false, ...stackScreenOptions }}>
       <Stack.Screen name="Main" component={BottomTabNavigator} />
       <Stack.Screen
         name="CompletedScreen"
@@ -23,6 +42,105 @@ export default function MainNavigator() {
           headerTitleStyle: styles.headerTitle,
           headerTintColor: Colors.light.white,
         }}
+      />
+      <Stack.Screen
+        name="BreathingScreen"
+        component={BreathingScreen}
+        options={{
+          headerShown: false,
+          presentation: 'modal',
+          ...webSafeModalOptions,
+        }}
+      />
+      <Stack.Screen
+        name="BreathingTechniqueDetail"
+        component={BreathingTechniqueDetailScreen}
+        options={{
+          headerShown: false,
+          presentation: 'modal',
+          ...webSafeModalOptions,
+        }}
+      />
+      <Stack.Screen
+        name="BreathingSession"
+        component={BreathingSessionScreen}
+        options={{
+          headerShown: false,
+          presentation: 'modal',
+          gestureEnabled: false,
+          ...webSafeModalOptions,
+        }}
+      />
+      <Stack.Screen name="YogaHome" component={YogaHomeScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="YogaExplore"
+        component={YogaExploreScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="YogaCourseDetail"
+        component={YogaCourseDetailScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="YogaSessionBuilder"
+        component={YogaSessionBuilderScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="GuidedSession"
+        component={GuidedSessionScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
+      <Stack.Screen
+        name="PoseLibrary"
+        component={PoseLibraryScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="PoseDetail"
+        component={PoseDetailScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoHome"
+        component={MeditoHomeScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoExplore"
+        component={MeditoExploreScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoPackDetail"
+        component={MeditoPackDetailScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoTrackDetail"
+        component={MeditoTrackDetailScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="MeditoBackgroundSounds"
+        component={MeditoBackgroundSoundsScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="MeditoPlayer"
+        component={MeditoPlayerScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
+      <Stack.Screen
+        name="MeditoDownloads"
+        component={MeditoDownloadsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoFavorites"
+        component={MeditoFavoritesScreen}
+        options={{ headerShown: false }}
       />
     </Stack.Navigator>
   )

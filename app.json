@@ -3,6 +3,7 @@
     "owner": "heylinda",
     "name": "Hey Linda",
     "slug": "hey-linda",
+    "sdkVersion": "54.0.0",
     "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -16,7 +17,9 @@
     "updates": {
       "fallbackToCacheTimeout": 0
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "buildNumber": "20",
@@ -33,7 +36,17 @@
       "versionCode": 20
     },
     "web": {
-      "favicon": "./assets/images/favicon.png"
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Hey Linda",
+      "shortName": "Hey Linda",
+      "description": "Free open-source meditation app",
+      "themeColor": "#ffffff",
+      "backgroundColor": "#ffffff",
+      "display": "standalone",
+      "startUrl": "/",
+      "lang": "en"
     },
     "plugins": [
       [
@@ -41,7 +54,10 @@
         {
           "userTrackingPermission": "This identifier will be used to deliver personalized ads to you."
         }
-      ]
+      ],
+      "expo-asset",
+      "expo-font",
+      "expo-web-browser"
     ]
   }
 }

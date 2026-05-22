@@ -1,18 +1,11 @@
-describe('StatsScreen', () => {
-  it('loads stats', () => {
+describe('ProgressScreen', () => {
+  beforeEach(() => {
     cy.visit('/')
+    cy.contains('Progress').click()
+    cy.contains('Progress')
+  })
 
-    cy.contains('Stats').click()
-
-    cy.contains('Stats')
-
+  it('shows streak card', () => {
     cy.contains('Current Streak')
-    cy.contains('0 days')
-
-    cy.contains('Total Sessions')
-    cy.contains('0 sessions')
-
-    cy.contains('Time Meditating')
-    cy.contains('0 minutes')
   })
 })

@@ -3,21 +3,72 @@
  * https://reactnavigation.org/docs/typescript/
  */
 
+import type { ScheduledPose } from './data/yoga-types'
+import type { MeditoPlayerParams } from './types/medito'
+import type { NavigatorScreenParams } from '@react-navigation/native'
+import type { StackScreenProps } from '@react-navigation/stack'
+
 export type NO_PARAMS = undefined
 export type RootStackParamList = {
   Root: NO_PARAMS
   NotFound: NO_PARAMS
 }
 
+export type GuidedSessionParams =
+  | {
+      courseId: string
+      customSession?: undefined
+      programId?: 'morning'
+      programStepIndex?: number
+    }
+  | {
+      courseId?: undefined
+      customSession: {
+        sequence: ScheduledPose[]
+        restBetweenPoses: number
+        colorAccent: string
+        title: string
+        durationMinutes: number
+      }
+    }
+
 export type MainStackParamList = {
-  Main: NO_PARAMS
+  Main: NavigatorScreenParams<BottomTabParamList>
   CompletedScreen: NO_PARAMS
+  BreathingScreen: NO_PARAMS
+  BreathingTechniqueDetail: { techniqueId: string }
+  BreathingSession: {
+    techniqueId: string
+    durationSec?: number
+    programId?: 'morning'
+    programStepIndex?: number
+  }
+  YogaHome: NO_PARAMS
+  YogaExplore: { initialFilter?: string } | undefined
+  YogaCourseDetail: { courseId: string }
+  GuidedSession: GuidedSessionParams
+  YogaSessionBuilder: NO_PARAMS
+  PoseLibrary: { category?: string; officeChair?: boolean; seniorShortlist?: boolean }
+  PoseDetail: { poseSlug: string }
+  MeditoHome: undefined
+  MeditoExplore: undefined
+  MeditoPackDetail: { packId: string }
+  MeditoTrackDetail: { trackId: string }
+  MeditoPlayer: MeditoPlayerParams
+  MeditoBackgroundSounds: undefined
+  MeditoDownloads: undefined
+  MeditoFavorites: undefined
 }
 
+export type RootTabScreenProps<T extends keyof MainStackParamList> = StackScreenProps<
+  MainStackParamList,
+  T
+>
+
 export type BottomTabParamList = {
-  Home: NO_PARAMS
-  Stats: NO_PARAMS
-  Settings: NO_PARAMS
+  Home: NavigatorScreenParams<HomeParamList>
+  Progress: NO_PARAMS
+  Profile: NO_PARAMS
 }
 
 export type HomeParamList = {
@@ -31,7 +82,10 @@ export type StatsParamList = {
   StatsScreen: NO_PARAMS
 }
 
-export type SettingsParamList = {
-  SettingsScreen: NO_PARAMS
+export type ProfileParamList = {
+  ProfileScreen: NO_PARAMS
   AboutScreen: NO_PARAMS
 }
+
+/** @deprecated Use ProfileParamList */
+export type SettingsParamList = ProfileParamList

@@ -2,26 +2,50 @@ import * as Amplitude from 'expo-analytics-amplitude'
 import { Platform } from 'react-native'
 import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency'
 
-export const initializeAnalytics = async () => {
-  if (Platform.OS === 'ios') {
-    const { status } = await requestTrackingPermissionsAsync()
-    if (status !== 'granted') {
-      return
+const AMPLITUDE_API_KEY = 'c53c4e54414340dc1e6feeb7fd95293c'
+
+let analyticsReady = false
+let analyticsUnavailable = false
+
+async function hasTrackingPermission(): Promise<boolean> {
+  if (Platform.OS !== 'ios') return true
+  const { status } = await requestTrackingPermissionsAsync()
+  return status === 'granted'
+}
+
+/** Returns false when Amplitude native module is missing (e.g. Expo Go on Android). */
+export function isAnalyticsAvailable(): boolean {
+  return analyticsReady && !analyticsUnavailable
+}
+
+export const initializeAnalytics = async (): Promise<void> => {
+  if (analyticsUnavailable) return
+
+  try {
+    if (!(await hasTrackingPermission())) return
+
+    await Amplitude.initializeAsync(AMPLITUDE_API_KEY)
+    analyticsReady = true
+  } catch {
+    analyticsReady = false
+    analyticsUnavailable = true
+    if (__DEV__) {
+      console.warn(
+        '[analytics] Amplitude native module unavailable — analytics disabled for this session.'
+      )
     }
-  }
-  if (Platform.OS !== 'web') {
-    await Amplitude.initializeAsync('c53c4e54414340dc1e6feeb7fd95293c')
   }
 }
 
-export const logEvent = async (eventName: string) => {
-  if (Platform.OS === 'ios') {
-    const { status } = await requestTrackingPermissionsAsync()
-    if (status !== 'granted') {
-      return
-    }
-  }
-  if (Platform.OS !== 'web') {
+export const logEvent = async (eventName: string): Promise<void> => {
+  if (analyticsUnavailable || !analyticsReady) return
+
+  try {
+    if (!(await hasTrackingPermission())) return
+
     await Amplitude.logEventAsync(eventName)
+  } catch {
+    analyticsReady = false
+    analyticsUnavailable = true
   }
 }
