@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react'
 import { ImageBackground, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Ionicons } from '@expo/vector-icons'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { DayPhase } from '../../utils/homeTheme'
@@ -86,7 +85,7 @@ export const HomeHeroTile: React.FC<Props> = ({
               <Text style={styles.subtitle}>{feature.subtitle}</Text>
               <View style={[styles.cta, { backgroundColor: feature.accentColor }]}>
                 <Text style={styles.ctaText}>{feature.ctaLabel}</Text>
-                <Ionicons name="arrow-forward" size={18} color="#fff" />
+                <Text style={styles.ctaArrow}>{'>'}</Text>
               </View>
             </View>
           </LinearGradient>
@@ -201,5 +200,11 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     color: '#fff',
     fontSize: 15,
+  },
+  ctaArrow: {
+    fontFamily: HomeFonts.bold,
+    color: '#fff',
+    fontSize: 16,
+    lineHeight: 18,
   },
 })

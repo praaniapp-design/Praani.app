@@ -1,18 +1,16 @@
 import React, { useMemo } from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
-import type { ComponentProps } from 'react'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { DayPhase } from '../../utils/homeTheme'
 import type { MainStackParamList } from '../../types'
 
-type IoniconName = ComponentProps<typeof Ionicons>['name']
+type ChipSymbol = '□' | '☀' | '◍' | '❋' | '☾' | '♫'
 
 type QuickStartChip = {
   id: string
   label: string
-  icon: IoniconName
+  icon: ChipSymbol
   route: keyof Pick<
     MainStackParamList,
     'BreathingSession' | 'BreathingScreen' | 'YogaHome' | 'MeditoHome'
@@ -25,7 +23,7 @@ const QUICK_START_CHIPS: QuickStartChip[] = [
   {
     id: 'box',
     label: 'Box breathing',
-    icon: 'square-outline',
+    icon: '□',
     route: 'BreathingSession',
     params: { techniqueId: 'box' },
     phases: ['morning', 'afternoon', 'evening', 'night'],
@@ -33,7 +31,7 @@ const QUICK_START_CHIPS: QuickStartChip[] = [
   {
     id: 'morning',
     label: 'Morning breathe',
-    icon: 'sunny-outline',
+    icon: '☀',
     route: 'BreathingSession',
     params: { techniqueId: 'deep-calm' },
     phases: ['morning'],
@@ -41,28 +39,28 @@ const QUICK_START_CHIPS: QuickStartChip[] = [
   {
     id: 'yoga-am',
     label: 'Morning flow',
-    icon: 'body-outline',
+    icon: '◍',
     route: 'YogaHome',
     phases: ['morning', 'afternoon'],
   },
   {
     id: 'calm',
     label: 'Calm breath',
-    icon: 'leaf-outline',
+    icon: '❋',
     route: 'BreathingScreen',
     phases: ['evening', 'night'],
   },
   {
     id: 'yoga-eve',
     label: 'Evening unwind',
-    icon: 'moon-outline',
+    icon: '☾',
     route: 'YogaHome',
     phases: ['evening', 'night'],
   },
   {
     id: 'meditate',
     label: 'Listen',
-    icon: 'headset-outline',
+    icon: '♫',
     route: 'MeditoHome',
     phases: ['morning', 'afternoon', 'evening', 'night'],
   },
@@ -116,7 +114,9 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ phase, navigation }) => {
             accessibilityRole="button"
             accessibilityLabel={chip.label}
           >
-            <Ionicons name={chip.icon} size={16} color={isActive ? '#FFFFFF' : '#5C6B7E'} />
+            <Text style={[styles.chipIcon, isActive ? styles.chipIconActive : null]}>
+              {chip.icon}
+            </Text>
             <Text style={[styles.chipLabel, isActive ? styles.chipLabelActive : null]}>
               {chip.label}
             </Text>
@@ -160,6 +160,16 @@ const styles = StyleSheet.create({
     color: '#5C6B7E',
   },
   chipLabelActive: {
+    color: '#FFFFFF',
+  },
+  chipIcon: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 13,
+    color: '#5C6B7E',
+    minWidth: 12,
+    textAlign: 'center',
+  },
+  chipIconActive: {
     color: '#FFFFFF',
   },
 })

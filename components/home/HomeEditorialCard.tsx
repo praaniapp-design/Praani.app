@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react'
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -52,7 +51,7 @@ export const HomeEditorialCard: React.FC<Props> = ({ feature, entranceDelay = 0,
               <Text style={styles.title}>{feature.title}</Text>
               <Text style={styles.subtitle}>{feature.subtitle}</Text>
             </View>
-            <Ionicons name="arrow-forward-circle" size={26} color={feature.accentColor} />
+            <Text style={[styles.arrowText, { color: feature.accentColor }]}>{'→'}</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -128,5 +127,11 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 13,
     color: '#5C6B7E',
+  },
+  arrowText: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 24,
+    lineHeight: 24,
+    marginBottom: 2,
   },
 })
