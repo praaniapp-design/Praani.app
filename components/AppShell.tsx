@@ -29,7 +29,7 @@ export function AppShell() {
             <Navigation colorScheme={colorScheme} />
             <PwaInstallBanner />
             <IosAddToHomeSheet />
-            <StatusBar style="auto" />
+            <StatusBar style="light" />
           </PaperProvider>
         </SafeAreaProvider>
       </BillingPaywallProvider>
