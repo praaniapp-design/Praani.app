@@ -1,8 +1,7 @@
-import { Ionicons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { createStackNavigator } from '@react-navigation/stack'
 import * as React from 'react'
-import { StyleSheet } from 'react-native'
+import { StyleSheet, Text } from 'react-native'
 
 import { getTabTheme } from '../constants/TabTheme'
 import YogaTheme from '../constants/YogaTheme'
@@ -40,12 +39,7 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Home',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'home' : 'home-outline'}
-              size={24}
-              color={color}
-              style={styles.tabBarIcon}
-            />
+            <Text style={[styles.tabFallbackIcon, { color }]}>{focused ? '⌂' : '⌂'}</Text>
           ),
         }}
       />
@@ -55,12 +49,7 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Progress',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'stats-chart' : 'stats-chart-outline'}
-              size={24}
-              color={color}
-              style={styles.tabBarIcon}
-            />
+            <Text style={[styles.tabFallbackIcon, { color }]}>{focused ? '◔' : '○'}</Text>
           ),
         }}
       />
@@ -70,12 +59,7 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Profile',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'person' : 'person-outline'}
-              size={24}
-              color={color}
-              style={styles.tabBarIcon}
-            />
+            <Text style={[styles.tabFallbackIcon, { color }]}>{focused ? '●' : '◌'}</Text>
           ),
         }}
       />
@@ -157,5 +141,13 @@ const styles = StyleSheet.create({
   },
   tabBarIcon: {
     marginBottom: -2,
+  },
+  tabFallbackIcon: {
+    marginBottom: -2,
+    fontSize: 21,
+    fontWeight: '700',
+    lineHeight: 22,
+    minWidth: 24,
+    textAlign: 'center',
   },
 })

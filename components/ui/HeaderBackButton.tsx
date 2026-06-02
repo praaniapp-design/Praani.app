@@ -1,6 +1,5 @@
-import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
-import { StyleSheet, TouchableOpacity, ViewStyle } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
 
 type Props = {
@@ -26,7 +25,7 @@ export function HeaderBackButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
-      <Ionicons name="chevron-back" size={24} color={color} />
+      <Text style={[styles.chevron, { color }]}>{'‹'}</Text>
     </TouchableOpacity>
   )
 }
@@ -37,5 +36,11 @@ const styles = StyleSheet.create({
     height: HIT,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  chevron: {
+    fontSize: 30,
+    fontWeight: '700',
+    lineHeight: 30,
+    marginTop: -2,
   },
 })
