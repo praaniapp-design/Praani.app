@@ -3,7 +3,6 @@ import { Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View }
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Ionicons } from '@expo/vector-icons'
 import { BreatheDurationPicker } from '../components/breathing/BreatheDurationPicker'
 import { BreathePhasePreview } from '../components/breathing/BreathePhasePreview'
 import BreatheTheme from '../constants/BreatheTheme'
@@ -17,6 +16,7 @@ import {
 import { useBreatheFavorites } from '../hooks/useBreatheFavorites'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
+import { Icon } from '../components/ui/Icon'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingTechniqueDetail'>
@@ -54,14 +54,14 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={BreatheTheme.text} />
+          <Icon name="chevron-back" size={24} color={BreatheTheme.text} />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => toggle(techniqueToFavoritePayload(technique))}
           style={styles.heartBtn}
           hitSlop={10}
         >
-          <Ionicons
+          <Icon
             name={isFavorite(technique.id) ? 'heart' : 'heart-outline'}
             size={24}
             color={isFavorite(technique.id) ? '#E11D48' : BreatheTheme.text}
@@ -74,7 +74,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
           <Image source={technique.image} style={styles.heroImage} resizeMode="cover" />
           {locked ? (
             <View style={styles.lockBadge}>
-              <Ionicons name="lock-closed" size={14} color="#fff" />
+              <Icon name="lock-closed" size={14} color="#fff" />
               <Text style={styles.lockText}>Member</Text>
             </View>
           ) : null}
@@ -96,14 +96,14 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
 
         {technique.safetyNote ? (
           <View style={styles.noteCard}>
-            <Ionicons name="information-circle-outline" size={18} color="#B45309" />
+            <Icon name="information-circle-outline" size={18} color="#B45309" />
             <Text style={styles.noteText}>{technique.safetyNote}</Text>
           </View>
         ) : null}
 
         {technique.proTip ? (
           <View style={[styles.noteCard, styles.proTipCard]}>
-            <Ionicons name="bulb-outline" size={18} color={BreatheTheme.accentPurple} />
+            <Icon name="bulb-outline" size={18} color={BreatheTheme.accentPurple} />
             <Text style={[styles.noteText, styles.proTipText]}>{technique.proTip}</Text>
           </View>
         ) : null}
@@ -129,7 +129,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
           <Text style={styles.startBtnText}>
             {locked ? 'Unlock with membership' : 'Start session'}
           </Text>
-          <Ionicons name={locked ? 'lock-closed' : 'play'} size={20} color="#fff" />
+          <Icon name={locked ? 'lock-closed' : 'play'} size={20} color="#fff" />
         </TouchableOpacity>
       </View>
     </SafeAreaView>

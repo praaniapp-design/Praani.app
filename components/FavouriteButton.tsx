@@ -1,9 +1,9 @@
 import React from 'react'
 import { TextStyle } from 'react-native'
-import { AntDesign as Icon } from '@expo/vector-icons'
 
 import { StyleProp } from 'react-native'
 import { useThemeColor } from './Themed'
+import { Icon } from './ui/Icon'
 
 interface Props {
   isFavourited: boolean
@@ -17,7 +17,7 @@ export default function FavouriteButton(props: Props) {
 
   return (
     <Icon
-      name={(isFavourited ? 'heart' : 'hearto') as never}
+      name={isFavourited ? 'heart' : 'heart-outline'}
       style={[style]}
       size={25}
       color={primary}

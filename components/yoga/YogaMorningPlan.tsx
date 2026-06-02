@@ -1,10 +1,10 @@
 import React from 'react'
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Ionicons } from '@expo/vector-icons'
 import { MORNING_ROUTINE } from '../../data/yoga-data'
 import { HomeFonts } from '../../constants/HomeTypography'
 import YogaTheme from '../../constants/YogaTheme'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   onStart: () => void
@@ -36,7 +36,7 @@ export const YogaMorningPlan: React.FC<Props> = ({ onStart }) => (
       />
 
       <View style={styles.badge}>
-        <Ionicons name="sunny-outline" size={14} color="#fff" />
+        <Icon name="sunny-outline" size={14} color="#fff" />
         <Text style={styles.badgeText}>{MORNING_ROUTINE.steps.length} steps · ~22 min</Text>
       </View>
 
@@ -47,7 +47,7 @@ export const YogaMorningPlan: React.FC<Props> = ({ onStart }) => (
         </Text>
         <View style={styles.startRow}>
           <View style={styles.playCircle}>
-            <Ionicons name="play" size={20} color="#fff" style={styles.playIcon} />
+            <Icon name="play" size={20} color="#fff" style={styles.playIcon} />
           </View>
           <Text style={styles.startText}>Start</Text>
         </View>

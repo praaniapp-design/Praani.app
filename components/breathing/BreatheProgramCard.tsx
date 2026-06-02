@@ -1,9 +1,9 @@
 import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import BreatheTheme from '../../constants/BreatheTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { BreathProgram } from '../../data/breathingTechniques'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   program: BreathProgram
@@ -32,7 +32,7 @@ export const BreatheProgramCard: React.FC<Props> = ({ program, onPress }) => (
         <Text style={styles.meta}>{program.steps.length} steps</Text>
       </View>
     </View>
-    <Ionicons name="chevron-forward" size={20} color={BreatheTheme.textMuted} />
+    <Icon name="chevron-forward" size={20} color={BreatheTheme.textMuted} />
   </TouchableOpacity>
 )
 

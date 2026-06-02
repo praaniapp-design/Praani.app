@@ -42,8 +42,8 @@
       "name": "Hey Linda",
       "shortName": "Hey Linda",
       "description": "Free open-source meditation app",
-      "themeColor": "#ffffff",
-      "backgroundColor": "#ffffff",
+      "themeColor": "#121826",
+      "backgroundColor": "#121826",
       "display": "standalone",
       "startUrl": "/",
       "lang": "en"

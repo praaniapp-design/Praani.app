@@ -1,21 +1,4 @@
 import {
-  AntDesign,
-  Entypo,
-  EvilIcons,
-  Feather,
-  FontAwesome,
-  FontAwesome5,
-  FontAwesome6,
-  Fontisto,
-  Foundation,
-  Ionicons,
-  MaterialCommunityIcons,
-  MaterialIcons,
-  Octicons,
-  SimpleLineIcons,
-  Zocial,
-} from '@expo/vector-icons'
-import {
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
@@ -37,21 +20,6 @@ export default function useCachedResources() {
 
         // Load fonts
         await Font.loadAsync({
-          ...Ionicons.font,
-          ...MaterialIcons.font,
-          ...MaterialCommunityIcons.font,
-          ...AntDesign.font,
-          ...Entypo.font,
-          ...EvilIcons.font,
-          ...Feather.font,
-          ...FontAwesome.font,
-          ...FontAwesome5.font,
-          ...FontAwesome6.font,
-          ...Fontisto.font,
-          ...Foundation.font,
-          ...Octicons.font,
-          ...SimpleLineIcons.font,
-          ...Zocial.font,
           PlusJakartaSans_400Regular,
           PlusJakartaSans_500Medium,
           PlusJakartaSans_600SemiBold,

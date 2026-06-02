@@ -10,7 +10,6 @@ import {
   ActivityIndicator,
 } from 'react-native'
 import type { ImageSourcePropType } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import {
   DEFAULT_POSE_ILLUSTRATION,
   ensurePoseIllustrationsLoaded,
@@ -18,6 +17,7 @@ import {
 } from '../../data/yoga-pose-illustrations.web'
 import YogaTheme from '../../constants/YogaTheme'
 import type { PoseIllustrationProps } from './PoseIllustration.types'
+import { Icon } from '../ui/Icon'
 
 export const PoseIllustration: React.FC<PoseIllustrationProps> = ({
   poseSlug,
@@ -59,7 +59,7 @@ export const PoseIllustration: React.FC<PoseIllustrationProps> = ({
   if (failed || !source) {
     return (
       <View style={[styles.fallback, style]}>
-        <Ionicons name="body-outline" size={40} color={YogaTheme.accent} />
+        <Icon name="body-outline" size={40} color={YogaTheme.accent} />
         {englishName ? <Text style={styles.fallbackHint}>{englishName}</Text> : null}
       </View>
     )

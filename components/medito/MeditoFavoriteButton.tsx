@@ -1,6 +1,6 @@
 import React from 'react'
 import { TouchableOpacity, StyleSheet, ViewStyle } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   isFavorite: boolean
@@ -21,7 +21,7 @@ export const MeditoFavoriteButton: React.FC<Props> = ({
     hitSlop={10}
     accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
   >
-    <Ionicons
+    <Icon
       name={isFavorite ? 'heart' : 'heart-outline'}
       size={size}
       color={isFavorite ? '#E11D48' : '#fff'}

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { View, Text, Image, StyleSheet, ImageResizeMode, StyleProp, ImageStyle } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { DEFAULT_POSE_ILLUSTRATION, getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import YogaTheme from '../../constants/YogaTheme'
 
 export type { PoseIllustrationProps } from './PoseIllustration.types'
 import type { PoseIllustrationProps } from './PoseIllustration.types'
+import { Icon } from '../ui/Icon'
 
 export const PoseIllustration: React.FC<PoseIllustrationProps> = ({
   poseSlug,
@@ -25,7 +25,7 @@ export const PoseIllustration: React.FC<PoseIllustrationProps> = ({
   if (failed) {
     return (
       <View style={[styles.fallback, style]}>
-        <Ionicons name="body-outline" size={40} color={YogaTheme.accent} />
+        <Icon name="body-outline" size={40} color={YogaTheme.accent} />
         {englishName ? <Text style={styles.fallbackHint}>{englishName}</Text> : null}
       </View>
     )

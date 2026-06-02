@@ -1,10 +1,10 @@
 import React from 'react'
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Ionicons } from '@expo/vector-icons'
 import { DAILY_EVENING_PICK } from '../../data/yoga-data'
 import { HomeFonts } from '../../constants/HomeTypography'
 import YogaTheme from '../../constants/YogaTheme'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   onStart: () => void
@@ -36,7 +36,7 @@ export const YogaEveningCard: React.FC<Props> = ({ onStart }) => (
       />
 
       <View style={styles.badge}>
-        <Ionicons name="moon-outline" size={14} color="#fff" />
+        <Icon name="moon-outline" size={14} color="#fff" />
         <Text style={styles.badgeText}>Wind-down</Text>
       </View>
 
@@ -47,7 +47,7 @@ export const YogaEveningCard: React.FC<Props> = ({ onStart }) => (
         </Text>
         <View style={styles.startRow}>
           <Text style={styles.startText}>Start</Text>
-          <Ionicons name="arrow-forward" size={16} color="#fff" />
+          <Icon name="arrow-forward" size={16} color="#fff" />
         </View>
       </View>
     </TouchableOpacity>

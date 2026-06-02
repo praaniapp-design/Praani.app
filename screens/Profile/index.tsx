@@ -1,7 +1,6 @@
 import * as React from 'react'
 import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Ionicons } from '@expo/vector-icons'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { AccountSection } from '../../components/billing/AccountSection'
 import { HomeFonts } from '../../constants/HomeTypography'
@@ -13,13 +12,15 @@ import { reset } from '../../redux/meditationSlice'
 import { resetYoga } from '../../redux/yogaSlice'
 import { ProfileParamList } from '../../types'
 import { openURL } from '../../utils'
+import { Icon } from '../../components/ui/Icon'
+import type { IconName } from '../../components/ui/Icon'
 
 type Props = {
   navigation: StackNavigationProp<ProfileParamList, 'ProfileScreen'>
 }
 
 type RowProps = {
-  icon: keyof typeof Ionicons.glyphMap
+  icon: IconName
   title: string
   subtitle?: string
   onPress: () => void
@@ -35,13 +36,13 @@ function ProfileRow({ icon, title, subtitle, onPress, destructive, isLast }: Row
       activeOpacity={0.7}
     >
       <View style={[styles.rowIcon, destructive && styles.rowIconDestructive]}>
-        <Ionicons name={icon} size={20} color={destructive ? '#B45309' : '#5B4FCF'} />
+        <Icon name={icon} size={20} color={destructive ? '#B45309' : '#5B4FCF'} />
       </View>
       <View style={styles.rowText}>
         <Text style={[styles.rowTitle, destructive && styles.rowTitleDestructive]}>{title}</Text>
         {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
       </View>
-      <Ionicons name="chevron-forward" size={18} color={YogaTheme.textMuted} />
+      <Icon name="chevron-forward" size={18} color={YogaTheme.textMuted} />
     </TouchableOpacity>
   )
 }

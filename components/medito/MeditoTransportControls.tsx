@@ -1,8 +1,8 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native'
-import { MaterialIcons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
 import Colors from '../../constants/Colors'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   isPlaying: boolean
@@ -54,7 +54,7 @@ export const MeditoTransportControls: React.FC<Props> = ({
           accessibilityLabel="Back 10 seconds"
           activeOpacity={0.75}
         >
-          <MaterialIcons name="skip-previous" size={28} color={sideIconColor} />
+          <Icon name="skip-previous" size={28} color={sideIconColor} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -63,7 +63,7 @@ export const MeditoTransportControls: React.FC<Props> = ({
           accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
           activeOpacity={0.85}
         >
-          <MaterialIcons
+          <Icon
             name={isPlaying ? 'pause' : 'play-arrow'}
             size={36}
             color="#fff"
@@ -77,7 +77,7 @@ export const MeditoTransportControls: React.FC<Props> = ({
           accessibilityLabel="Forward 10 seconds"
           activeOpacity={0.75}
         >
-          <MaterialIcons name="skip-next" size={28} color={sideIconColor} />
+          <Icon name="skip-next" size={28} color={sideIconColor} />
         </TouchableOpacity>
       </View>
     </View>

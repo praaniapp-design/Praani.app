@@ -1,8 +1,8 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { YogaQuickStartPreset } from '../../data/yoga-data'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   presets: YogaQuickStartPreset[]
@@ -27,7 +27,7 @@ export const YogaQuickStartRow: React.FC<Props> = ({ presets, onPressPreset }) =
         </Text>
         <View style={[styles.cta, { backgroundColor: preset.accentColor }]}>
           <Text style={styles.ctaText}>Start</Text>
-          <Ionicons name="arrow-forward" size={14} color="#fff" />
+          <Icon name="arrow-forward" size={14} color="#fff" />
         </View>
       </TouchableOpacity>
     ))}

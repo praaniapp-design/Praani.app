@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   streak: number
@@ -13,7 +13,7 @@ export const YogaStreakBar: React.FC<Props> = ({ streak, totalMinutes, doneToday
   <View style={[styles.bar, YogaTheme.shadows.card]}>
     <View style={styles.stat}>
       <View style={styles.statRow}>
-        <Ionicons
+        <Icon
           name="flame"
           size={18}
           color={streak > 0 ? YogaTheme.journeyGold : YogaTheme.textMuted}
@@ -25,7 +25,7 @@ export const YogaStreakBar: React.FC<Props> = ({ streak, totalMinutes, doneToday
     <View style={styles.divider} />
     <View style={styles.stat}>
       <View style={styles.statRow}>
-        <Ionicons name="time-outline" size={18} color={YogaTheme.textMuted} />
+        <Icon name="time-outline" size={18} color={YogaTheme.textMuted} />
         <Text style={styles.num}>{totalMinutes}</Text>
       </View>
       <Text style={styles.label}>minutes</Text>
@@ -34,9 +34,9 @@ export const YogaStreakBar: React.FC<Props> = ({ streak, totalMinutes, doneToday
     <View style={styles.stat}>
       <View style={styles.statRow}>
         {doneToday ? (
-          <Ionicons name="checkmark-circle" size={20} color={YogaTheme.accent} />
+          <Icon name="checkmark-circle" size={20} color={YogaTheme.accent} />
         ) : (
-          <Ionicons name="ellipse-outline" size={20} color={YogaTheme.textMuted} />
+          <Icon name="ellipse-outline" size={20} color={YogaTheme.textMuted} />
         )}
         <Text style={[styles.num, doneToday && styles.numDone]}>{doneToday ? 'Done' : '—'}</Text>
       </View>

@@ -1,11 +1,11 @@
 import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
 import { getYogaCourseCover, getYogaCourseById } from '../../data/yoga-data'
 import { getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import type { LocalProgramDefinition } from '../../data/yoga-data'
 import { nextUnlockedProgramDay, getProgramDayCourse } from '../../data/yoga-data'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   activeProgram: { id: string; completedDays: string[] } | null
@@ -49,7 +49,7 @@ export const YogaTodayCard: React.FC<Props> = ({
             accessibilityLabel={`Continue day ${nextDay}`}
           >
             <Text style={styles.ctaText}>Continue Day {nextDay}</Text>
-            <Ionicons name="play" size={16} color="#FFFFFF" />
+            <Icon name="play" size={16} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
       </View>
@@ -80,7 +80,7 @@ export const YogaTodayCard: React.FC<Props> = ({
           accessibilityLabel="Start today's session"
         >
           <Text style={styles.ctaText}>Start session</Text>
-          <Ionicons name="play" size={16} color="#FFFFFF" />
+          <Icon name="play" size={16} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
     </View>

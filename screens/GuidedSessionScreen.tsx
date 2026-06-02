@@ -12,7 +12,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Ionicons } from '@expo/vector-icons'
 
 import { getYogaCourseById, MORNING_ROUTINE, POSE_MAP, YogaPose } from '../data/yoga-data'
 import { resolveCourseSchedule } from '../data/yoga-courses'
@@ -34,6 +33,7 @@ import type { RootState } from '../redux/store'
 import type { MainStackParamList } from '../types'
 import { canAccessCustomYogaSession } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
+import { Icon } from '../components/ui/Icon'
 
 type ModTier = 'easier' | 'standard' | 'harder'
 
@@ -449,12 +449,7 @@ const SessionCompleteScreen = ({
   exitLabel?: string
 }) => (
   <SafeAreaView style={styles.completeSafe} edges={['top', 'bottom']}>
-    <Ionicons
-      name="checkmark-circle"
-      size={64}
-      color={YogaTheme.success}
-      style={styles.completeIcon}
-    />
+    <Icon name="checkmark-circle" size={64} color={YogaTheme.success} style={styles.completeIcon} />
     <Text style={styles.completeTitle}>Session Complete</Text>
     <Text style={styles.completeSub}>
       {title} · {durationMinutes} min

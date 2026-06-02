@@ -1,7 +1,7 @@
 import React from 'react'
 import { View, TouchableOpacity, StyleSheet, Platform } from 'react-native'
-import { MaterialIcons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
+import { Icon } from '../ui/Icon'
 
 export interface SessionTransportControlsProps {
   onPrevious: () => void
@@ -28,7 +28,7 @@ export const SessionTransportControls: React.FC<SessionTransportControlsProps> =
       accessibilityLabel="Previous pose"
       activeOpacity={0.75}
     >
-      <MaterialIcons
+      <Icon
         name="skip-previous"
         size={28}
         color={canGoPrevious ? YogaTheme.text : YogaTheme.textMuted}
@@ -41,7 +41,7 @@ export const SessionTransportControls: React.FC<SessionTransportControlsProps> =
       accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
       activeOpacity={0.85}
     >
-      <MaterialIcons
+      <Icon
         name={isPlaying ? 'pause' : 'play-arrow'}
         size={36}
         color="#fff"
@@ -56,7 +56,7 @@ export const SessionTransportControls: React.FC<SessionTransportControlsProps> =
       activeOpacity={0.75}
       hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
     >
-      <MaterialIcons name="skip-next" size={28} color={YogaTheme.text} />
+      <Icon name="skip-next" size={28} color={YogaTheme.text} />
     </TouchableOpacity>
   </View>
 )

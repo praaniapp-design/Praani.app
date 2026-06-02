@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons'
 import { StackNavigationProp } from '@react-navigation/stack'
 import * as React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
@@ -9,6 +8,7 @@ import YogaTheme from '../../constants/YogaTheme'
 import { useAppSelector } from '../../hooks'
 import { selectStreak, selectTotalSessions } from '../../redux/selectors'
 import { MainStackParamList } from '../../types'
+import { Icon } from '../../components/ui/Icon'
 
 interface Props {
   navigation: StackNavigationProp<MainStackParamList, 'CompletedScreen'>
@@ -26,7 +26,7 @@ const Completed = ({ navigation }: Props) => {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.inner}>
-        <Ionicons name="checkmark-circle" size={64} color={YogaTheme.success} style={styles.icon} />
+        <Icon name="checkmark-circle" size={64} color={YogaTheme.success} style={styles.icon} />
         <Text style={styles.title}>Session complete</Text>
         <Text style={styles.description}>
           {totalSessions} meditation{totalSessions === 1 ? '' : 's'} logged on this device.

@@ -4,13 +4,13 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { DayPhase } from '../../utils/homeTheme'
 import type { MainStackParamList } from '../../types'
-
-type ChipSymbol = '□' | '☀' | '◍' | '❋' | '☾' | '♫'
+import { Icon } from '../ui/Icon'
+import type { IconName } from '../ui/Icon'
 
 type QuickStartChip = {
   id: string
   label: string
-  icon: ChipSymbol
+  icon: IconName
   route: keyof Pick<
     MainStackParamList,
     'BreathingSession' | 'BreathingScreen' | 'YogaHome' | 'MeditoHome'
@@ -23,7 +23,7 @@ const QUICK_START_CHIPS: QuickStartChip[] = [
   {
     id: 'box',
     label: 'Box breathing',
-    icon: '□',
+    icon: 'apps-outline',
     route: 'BreathingSession',
     params: { techniqueId: 'box' },
     phases: ['morning', 'afternoon', 'evening', 'night'],
@@ -31,7 +31,7 @@ const QUICK_START_CHIPS: QuickStartChip[] = [
   {
     id: 'morning',
     label: 'Morning breathe',
-    icon: '☀',
+    icon: 'sunny-outline',
     route: 'BreathingSession',
     params: { techniqueId: 'deep-calm' },
     phases: ['morning'],
@@ -39,28 +39,28 @@ const QUICK_START_CHIPS: QuickStartChip[] = [
   {
     id: 'yoga-am',
     label: 'Morning flow',
-    icon: '◍',
+    icon: 'body-outline',
     route: 'YogaHome',
     phases: ['morning', 'afternoon'],
   },
   {
     id: 'calm',
     label: 'Calm breath',
-    icon: '❋',
+    icon: 'flame-outline',
     route: 'BreathingScreen',
     phases: ['evening', 'night'],
   },
   {
     id: 'yoga-eve',
     label: 'Evening unwind',
-    icon: '☾',
+    icon: 'moon-outline',
     route: 'YogaHome',
     phases: ['evening', 'night'],
   },
   {
     id: 'meditate',
     label: 'Listen',
-    icon: '♫',
+    icon: 'play-circle-outline',
     route: 'MeditoHome',
     phases: ['morning', 'afternoon', 'evening', 'night'],
   },
@@ -114,9 +114,12 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ phase, navigation }) => {
             accessibilityRole="button"
             accessibilityLabel={chip.label}
           >
-            <Text style={[styles.chipIcon, isActive ? styles.chipIconActive : null]}>
-              {chip.icon}
-            </Text>
+            <Icon
+              name={chip.icon}
+              size={14}
+              color={isActive ? '#FFFFFF' : '#5C6B7E'}
+              style={styles.chipIcon}
+            />
             <Text style={[styles.chipLabel, isActive ? styles.chipLabelActive : null]}>
               {chip.label}
             </Text>
@@ -163,13 +166,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   chipIcon: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 13,
-    color: '#5C6B7E',
     minWidth: 12,
-    textAlign: 'center',
-  },
-  chipIconActive: {
-    color: '#FFFFFF',
   },
 })

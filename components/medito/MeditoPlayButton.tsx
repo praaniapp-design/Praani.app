@@ -1,8 +1,8 @@
 import React from 'react'
 import { TouchableOpacity, StyleSheet, Platform } from 'react-native'
-import { MaterialIcons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
 import Colors from '../../constants/Colors'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   onPress: () => void
@@ -47,7 +47,7 @@ export const MeditoPlayButton: React.FC<Props> = ({
       accessibilityLabel={accessibilityLabel}
       activeOpacity={0.85}
     >
-      <MaterialIcons
+      <Icon
         name={showPause ? 'pause' : 'play-arrow'}
         size={iconSize}
         color="#fff"

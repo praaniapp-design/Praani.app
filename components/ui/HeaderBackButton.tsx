@@ -1,6 +1,7 @@
 import React from 'react'
-import { StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native'
+import { StyleSheet, TouchableOpacity, ViewStyle } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
+import { Icon } from './Icon'
 
 type Props = {
   onPress: () => void
@@ -25,7 +26,7 @@ export function HeaderBackButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
-      <Text style={[styles.chevron, { color }]}>{'‹'}</Text>
+      <Icon name="chevron-back" size={24} color={color} />
     </TouchableOpacity>
   )
 }
@@ -36,11 +37,5 @@ const styles = StyleSheet.create({
     height: HIT,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  chevron: {
-    fontSize: 30,
-    fontWeight: '700',
-    lineHeight: 30,
-    marginTop: -2,
   },
 })

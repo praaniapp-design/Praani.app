@@ -9,7 +9,6 @@ import {
   Platform,
   Alert,
 } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { Audio, AVPlaybackStatus } from 'expo-av'
 import { BlurView } from 'expo-blur'
 import { StatusBar } from 'expo-status-bar'
@@ -34,6 +33,7 @@ import { store } from '../redux/store'
 import { canAccessEssentialsTrack, canAccessMeditoTrack } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { displaySessionTitle } from '../utils/displaySessionText'
+import { Icon } from '../components/ui/Icon'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MeditoPlayer'>
@@ -291,7 +291,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
             hitSlop={12}
             accessibilityLabel="Close session"
           >
-            <Ionicons name="chevron-down" size={26} color={ListenSessionTheme.text} />
+            <Icon name="chevron-down" size={26} color={ListenSessionTheme.text} />
           </TouchableOpacity>
           <View style={styles.topActions}>
             <TouchableOpacity
@@ -307,7 +307,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
               {isDownloading ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
-                <Ionicons
+                <Icon
                   name={isDownloaded ? 'checkmark-done-outline' : 'download-outline'}
                   size={22}
                   color="#fff"

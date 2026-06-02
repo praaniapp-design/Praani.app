@@ -1,11 +1,11 @@
 import React from 'react'
 import { TouchableOpacity, StyleSheet, Platform, ViewStyle } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import type { ComponentProps } from 'react'
 import YogaTheme from '../../constants/YogaTheme'
+import { Icon } from '../ui/Icon'
 
 export interface SessionHeaderButtonProps {
-  icon: ComponentProps<typeof Ionicons>['name']
+  icon: ComponentProps<typeof Icon>['name']
   onPress: () => void
   accessibilityLabel: string
   iconColor?: string
@@ -29,7 +29,7 @@ export const SessionHeaderButton: React.FC<SessionHeaderButtonProps> = ({
     accessibilityRole="button"
     activeOpacity={0.75}
   >
-    <Ionicons name={icon} size={bare ? 26 : 22} color={iconColor} />
+    <Icon name={icon} size={bare ? 26 : 22} color={iconColor} />
   </TouchableOpacity>
 )
 

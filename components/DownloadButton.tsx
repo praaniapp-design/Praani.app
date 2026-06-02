@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { Platform, StyleSheet, TextStyle } from 'react-native'
-import { AntDesign as Icon } from '@expo/vector-icons'
 import * as FileSystem from 'expo-file-system/legacy'
 
 import { useMeditation, useAppDispatch } from '../hooks'
@@ -11,6 +10,7 @@ import { useAppSelector } from '../hooks'
 import { StyleProp } from 'react-native'
 import { ActivityIndicator } from 'react-native-paper'
 import { useThemeColor } from './Themed'
+import { Icon } from './ui/Icon'
 
 interface Props {
   id: string
@@ -90,9 +90,7 @@ export default function DownloadButton(props: Props) {
   if (downloading) {
     return <ActivityIndicator color={primary} />
   } else if (downloaded) {
-    return (
-      <Icon name={'checkcircleo' as never} style={[styles.icon, style]} size={15} color={primary} />
-    )
+    return <Icon name="checkmark-circle" style={[styles.icon, style]} size={15} color={primary} />
   } else {
     return (
       <Icon

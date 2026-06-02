@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react'
 import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Ionicons } from '@expo/vector-icons'
 import { BreatheBrowseRow } from '../components/breathing/BreatheBrowseRow'
 import { BreatheHubHero } from '../components/breathing/BreatheHubHero'
 import { BreatheGoalChips } from '../components/breathing/BreatheGoalChips'
@@ -29,6 +28,7 @@ import type {
 import { useBreatheFavorites } from '../hooks/useBreatheFavorites'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
+import { Icon } from '../components/ui/Icon'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingScreen'>
@@ -109,7 +109,7 @@ export default function BreathingScreen({ navigation }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="chevron-back" size={24} color={BreatheTheme.text} />
+          <Icon name="chevron-back" size={24} color={BreatheTheme.text} />
         </TouchableOpacity>
         <Text style={styles.topTitle}>Breathe</Text>
         <View style={styles.backBtn} />

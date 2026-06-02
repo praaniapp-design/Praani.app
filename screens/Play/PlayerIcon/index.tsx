@@ -1,28 +1,21 @@
 import * as React from 'react'
-import { Pressable, StyleSheet, Text } from 'react-native'
+import { Pressable, StyleSheet } from 'react-native'
 import { useThemeColor } from '../../../components/Themed'
+import { Icon } from '../../../components/ui/Icon'
 
 type IconName = 'replay-10' | 'pause-circle-filled' | 'play-circle-filled' | 'forward-10'
-
-function glyphFor(name: IconName): string {
-  switch (name) {
-    case 'replay-10':
-      return '↺10'
-    case 'forward-10':
-      return '10↻'
-    case 'pause-circle-filled':
-      return '⏸'
-    default:
-      return '▶'
-  }
-}
 
 function PlayerIcon(props: { name: IconName; color?: string; size?: number; onPress: () => void }) {
   const { name, color, onPress } = props
   const primary = color ?? useThemeColor({}, 'primary')
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={styles.pressable}>
-      <Text style={[styles.playerIcon, { color: primary }]}>{glyphFor(name)}</Text>
+      <Icon
+        name={name}
+        size={name.includes('10') ? 30 : 50}
+        color={primary}
+        style={styles.playerIcon}
+      />
     </Pressable>
   )
 }
@@ -36,9 +29,6 @@ const styles = StyleSheet.create({
   },
   playerIcon: {
     marginBottom: -3,
-    fontSize: 30,
-    fontWeight: '700',
-    lineHeight: 34,
   },
 })
 

@@ -3,7 +3,6 @@ import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Ionicons } from '@expo/vector-icons'
 import { BreathingExercise } from '../components/breathing/BreathingExercise'
 import { HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
@@ -18,6 +17,7 @@ import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { useSelector } from 'react-redux'
+import { Icon } from '../components/ui/Icon'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingSession'>
@@ -118,7 +118,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={styles.safe}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn}>
-          <Ionicons name="close" size={22} color="#fff" />
+          <Icon name="close" size={22} color="#fff" />
         </TouchableOpacity>
       </SafeAreaView>
     )
@@ -128,7 +128,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={styles.safe}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn}>
-          <Ionicons name="close" size={22} color="#fff" />
+          <Icon name="close" size={22} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.error}>Technique not found</Text>
       </SafeAreaView>
@@ -151,7 +151,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           accessibilityLabel="Close session"
           hitSlop={12}
         >
-          <Ionicons name="close" size={22} color="rgba(255,255,255,0.9)" />
+          <Icon name="close" size={22} color="rgba(255,255,255,0.9)" />
         </TouchableOpacity>
       </View>
 

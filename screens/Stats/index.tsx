@@ -1,4 +1,3 @@
-import { AntDesign as Icon } from '@expo/vector-icons'
 import * as React from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -10,6 +9,7 @@ import { useAppSelector, useMinutesToStatsTime, useMsToMinutes, useQuote } from 
 import { selectStreak, selectTotalDuration, selectTotalSessions } from '../../redux/selectors'
 import Calendar from './Calendar'
 import ManualEntry from './ManualEntry'
+import { Icon } from '../../components/ui/Icon'
 
 export default function StatsScreen() {
   const colorScheme = useColorScheme()
@@ -29,7 +29,7 @@ export default function StatsScreen() {
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.cards}>
             <StatCard
-              icon="Trophy"
+              icon="trophy"
               label="Current streak"
               value={`${streak} day${streak === 1 ? '' : 's'}`}
             />
@@ -38,7 +38,7 @@ export default function StatsScreen() {
               label="Total sessions"
               value={`${totalSessions} session${totalSessions === 1 ? '' : 's'}`}
             />
-            <StatCard icon="clockcircleo" label="Time meditating" value={listenedStat} />
+            <StatCard icon="time-outline" label="Time meditating" value={listenedStat} />
           </ScrollView>
 
           <Calendar key={colorScheme} setManualEntryTimestamp={setManualEntryTimestamp} />
@@ -59,7 +59,15 @@ export default function StatsScreen() {
   )
 }
 
-function StatCard({ icon, label, value }: { icon: string; label: string; value: string }) {
+function StatCard({
+  icon,
+  label,
+  value,
+}: {
+  icon: 'trophy' | 'calendar' | 'time-outline'
+  label: string
+  value: string
+}) {
   return (
     <View style={styles.card}>
       <Icon name={icon as never} size={28} color={YogaTheme.accent} style={styles.cardIcon} />

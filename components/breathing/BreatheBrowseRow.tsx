@@ -1,10 +1,10 @@
 import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import BreatheTheme from '../../constants/BreatheTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { LEVEL_LABELS } from '../../data/breathingTechniques'
 import type { BreathingTechnique } from '../../data/breathingTechniques'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   technique: BreathingTechnique
@@ -29,9 +29,9 @@ export const BreatheBrowseRow: React.FC<Props> = ({ technique, onPress, locked }
       </Text>
     </View>
     {locked ? (
-      <Ionicons name="lock-closed" size={18} color={BreatheTheme.textMuted} />
+      <Icon name="lock-closed" size={18} color={BreatheTheme.textMuted} />
     ) : (
-      <Ionicons name="chevron-forward" size={20} color={BreatheTheme.textMuted} />
+      <Icon name="chevron-forward" size={20} color={BreatheTheme.textMuted} />
     )}
   </TouchableOpacity>
 )

@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { Ionicons } from '@expo/vector-icons'
 import { MeditoCoverImage } from './MeditoCoverImage'
 import { SectionLabel } from '../ui/SectionLabel'
 import { HomeFonts } from '../../constants/HomeTypography'
@@ -21,6 +20,7 @@ import type { ListenEssentialCategory, ListenEssentialSession } from '../../type
 import { LISTEN_CATEGORY_LABELS } from '../../types/listenEssentials'
 import { playEssentialsSession } from '../../services/listen/playEssentialsSession'
 import { displaySessionTitle } from '../../utils/displaySessionText'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   sessions: ListenEssentialSession[]
@@ -63,7 +63,7 @@ function EssentialsCard({
           hitSlop={8}
           accessibilityLabel={isFavorite ? 'Remove from your picks' : 'Add to your picks'}
         >
-          <Ionicons
+          <Icon
             name={isFavorite ? 'heart' : 'heart-outline'}
             size={18}
             color={isFavorite ? '#F472B6' : '#fff'}

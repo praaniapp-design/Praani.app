@@ -1,11 +1,11 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { MaterialIcons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
 import type { MeditoPackItem } from '../../types/medito'
 import { displaySessionTitle } from '../../utils/displaySessionText'
 import { isMeditoPackItemType } from '../../utils/meditoNavigationHandler'
 import { MeditoPlayButton } from './MeditoPlayButton'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   item: MeditoPackItem
@@ -43,7 +43,7 @@ export const MeditoPackItemRow: React.FC<Props> = ({ item, index, onPress, onPla
           activeOpacity={0.75}
           accessibilityLabel={`Open ${title}`}
         >
-          <MaterialIcons name="chevron-right" size={24} color={YogaTheme.accent} />
+          <Icon name="chevron-right" size={24} color={YogaTheme.accent} />
         </TouchableOpacity>
       ) : (
         <MeditoPlayButton

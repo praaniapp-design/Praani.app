@@ -13,7 +13,6 @@ import {
 } from 'react-native'
 import { Audio } from 'expo-av'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Ionicons } from '@expo/vector-icons'
 import { BreathHybridOrb } from '../medito/BreathHybridOrb'
 import { BreatheSessionDurationPicker } from './BreatheSessionDurationPicker'
 import { HomeFonts } from '../../constants/HomeTypography'
@@ -22,6 +21,7 @@ import { getSuggestedNextTechnique } from '../../data/breathingTechniques'
 import type { BreathingTechnique } from '../../data/breathingTechniques'
 import { buildStepsMetadata } from '../../data/breathingStepMetadata'
 import type { StepMetadata } from '../../data/breathingStepMetadata'
+import { Icon } from '../ui/Icon'
 
 export type { StepMetadata } from '../../data/breathingStepMetadata'
 export { buildStepsMetadata } from '../../data/breathingStepMetadata'
@@ -390,7 +390,7 @@ export const BreathingExercise: React.FC<Props> = ({
               end={{ x: 1, y: 1 }}
               style={styles.playBtnInner}
             >
-              <Ionicons name="refresh" size={26} color="#fff" />
+              <Icon name="refresh" size={26} color="#fff" />
             </LinearGradient>
           </Pressable>
           {onSessionComplete ? (
@@ -404,7 +404,7 @@ export const BreathingExercise: React.FC<Props> = ({
               onPress={() => onStartSuggested(suggestedNext.id)}
             >
               <Text style={styles.suggestBtnText}>Try: {suggestedNext.name}</Text>
-              <Ionicons name="arrow-forward" size={14} color={BreatheSessionTheme.textSoft} />
+              <Icon name="arrow-forward" size={14} color={BreatheSessionTheme.textSoft} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -429,7 +429,7 @@ export const BreathingExercise: React.FC<Props> = ({
               end={{ x: 1, y: 1 }}
               style={styles.playBtnInner}
             >
-              <Ionicons
+              <Icon
                 name={isPaused ? 'play' : 'pause'}
                 size={28}
                 color="#fff"

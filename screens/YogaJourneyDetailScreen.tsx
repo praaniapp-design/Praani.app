@@ -4,13 +4,13 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { useDispatch, useSelector } from 'react-redux'
-import { Ionicons } from '@expo/vector-icons'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { getProgramById, nextUnlockedProgramDay, resolveProgramCourse } from '../data/yoga-data'
 import YogaTheme from '../constants/YogaTheme'
 import type { MainStackParamList } from '../types'
 import type { RootState } from '../redux/store'
 import { startProgram } from '../redux/yogaSlice'
+import { Icon } from '../components/ui/Icon'
 
 type Props = {
   route: RouteProp<MainStackParamList, 'YogaJourneyDetail'>
@@ -83,7 +83,7 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
             <View style={[styles.dayRow, isToday && styles.dayRowToday]}>
               <View style={styles.dayBadge}>
                 {done ? (
-                  <Ionicons name="checkmark-circle" size={28} color={YogaTheme.accent} />
+                  <Icon name="checkmark-circle" size={28} color={YogaTheme.accent} />
                 ) : (
                   <Text style={[styles.dayNum, isToday && styles.dayNumToday]}>
                     {item.dayIndex}
@@ -106,7 +106,7 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
                   <Text style={styles.startDayText}>Start</Text>
                 </TouchableOpacity>
               ) : locked ? (
-                <Ionicons name="lock-closed" size={18} color={YogaTheme.textMuted} />
+                <Icon name="lock-closed" size={18} color={YogaTheme.textMuted} />
               ) : done ? null : (
                 <TouchableOpacity
                   onPress={() =>

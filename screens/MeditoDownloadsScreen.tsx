@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { ScreenScrollView } from '../components/ScreenScrollView'
-import { MaterialIcons } from '@expo/vector-icons'
 import { MeditoCoverImage } from '../components/medito/MeditoCoverImage'
 import { MeditoPlayButton } from '../components/medito/MeditoPlayButton'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
@@ -12,6 +11,7 @@ import YogaTheme from '../constants/YogaTheme'
 import { displaySessionTitle } from '../utils/displaySessionText'
 import type { MainStackParamList } from '../types'
 import type { MeditoDownloadedTrack } from '../types/medito'
+import { Icon } from '../components/ui/Icon'
 import {
   getMeditoDownloads,
   removeMeditoDownload,
@@ -76,7 +76,7 @@ export const MeditoDownloadsScreen: React.FC<Props> = ({ navigation }) => {
       <ScreenScrollView contentContainerStyle={styles.scroll}>
         {downloads.length === 0 ? (
           <View style={styles.empty}>
-            <MaterialIcons name="download" size={48} color={YogaTheme.textMuted} />
+            <Icon name="download" size={48} color={YogaTheme.textMuted} />
             <Text style={styles.emptyTitle}>{ListenLibraryCopy.savedOfflineEmptyTitle}</Text>
             <Text style={styles.emptyText}>{ListenLibraryCopy.savedOfflineEmptyBody}</Text>
           </View>
@@ -109,7 +109,7 @@ export const MeditoDownloadsScreen: React.FC<Props> = ({ navigation }) => {
                 style={styles.deleteBtn}
                 hitSlop={8}
               >
-                <MaterialIcons name="delete-outline" size={22} color={YogaTheme.textMuted} />
+                <Icon name="delete-outline" size={22} color={YogaTheme.textMuted} />
               </TouchableOpacity>
             </View>
           ))

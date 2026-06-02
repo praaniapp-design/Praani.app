@@ -1,7 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { createStackNavigator } from '@react-navigation/stack'
 import * as React from 'react'
-import { StyleSheet, Text } from 'react-native'
+import { StyleSheet } from 'react-native'
 
 import { getTabTheme } from '../constants/TabTheme'
 import YogaTheme from '../constants/YogaTheme'
@@ -13,6 +13,7 @@ import ProfileScreen from '../screens/Profile'
 import StatsScreen from '../screens/Stats'
 import AboutPage from '../screens/Settings/About'
 import { BottomTabParamList, HomeParamList, ProfileParamList, StatsParamList } from '../types'
+import { Icon } from '../components/ui/Icon'
 import { stackScreenOptions } from './stackScreenOptions'
 
 const BottomTab = createBottomTabNavigator<BottomTabParamList>()
@@ -39,7 +40,12 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Home',
           tabBarIcon: ({ color, focused }) => (
-            <Text style={[styles.tabFallbackIcon, { color }]}>{focused ? '⌂' : '⌂'}</Text>
+            <Icon
+              name={focused ? 'home' : 'home-outline'}
+              size={24}
+              color={color}
+              style={styles.tabBarIcon}
+            />
           ),
         }}
       />
@@ -49,7 +55,12 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Progress',
           tabBarIcon: ({ color, focused }) => (
-            <Text style={[styles.tabFallbackIcon, { color }]}>{focused ? '◔' : '○'}</Text>
+            <Icon
+              name={focused ? 'checkmark-circle' : 'ellipse-outline'}
+              size={22}
+              color={color}
+              style={styles.tabBarIcon}
+            />
           ),
         }}
       />
@@ -59,7 +70,12 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Profile',
           tabBarIcon: ({ color, focused }) => (
-            <Text style={[styles.tabFallbackIcon, { color }]}>{focused ? '●' : '◌'}</Text>
+            <Icon
+              name={focused ? 'settings-outline' : 'information-circle-outline'}
+              size={22}
+              color={color}
+              style={styles.tabBarIcon}
+            />
           ),
         }}
       />
@@ -141,13 +157,5 @@ const styles = StyleSheet.create({
   },
   tabBarIcon: {
     marginBottom: -2,
-  },
-  tabFallbackIcon: {
-    marginBottom: -2,
-    fontSize: 21,
-    fontWeight: '700',
-    lineHeight: 22,
-    minWidth: 24,
-    textAlign: 'center',
   },
 })

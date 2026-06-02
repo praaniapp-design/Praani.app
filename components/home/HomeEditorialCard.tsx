@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { HomeFeature } from '../../data/homeFeatures'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   feature: HomeFeature
@@ -51,7 +52,12 @@ export const HomeEditorialCard: React.FC<Props> = ({ feature, entranceDelay = 0,
               <Text style={styles.title}>{feature.title}</Text>
               <Text style={styles.subtitle}>{feature.subtitle}</Text>
             </View>
-            <Text style={[styles.arrowText, { color: feature.accentColor }]}>{'→'}</Text>
+            <Icon
+              name="arrow-forward"
+              size={22}
+              color={feature.accentColor}
+              style={styles.arrowIcon}
+            />
           </View>
         </View>
       </TouchableOpacity>
@@ -128,10 +134,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#5C6B7E',
   },
-  arrowText: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 24,
-    lineHeight: 24,
+  arrowIcon: {
     marginBottom: 2,
   },
 })

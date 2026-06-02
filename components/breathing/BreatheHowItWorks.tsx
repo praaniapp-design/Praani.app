@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { Icon } from '../ui/Icon'
 
 const BULLETS = [
   'Follow the ring — it grows on inhale and softens on exhale.',
@@ -20,7 +20,7 @@ export const BreatheHowItWorks: React.FC = () => {
         activeOpacity={0.8}
       >
         <Text style={styles.headerText}>How it works</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#5C6B7E" />
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#5C6B7E" />
       </TouchableOpacity>
       {open ? (
         <View style={styles.body}>

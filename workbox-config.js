@@ -1,7 +1,7 @@
 /** @type {import('workbox-build').GenerateSWOptions} */
 module.exports = {
   globDirectory: 'dist',
-  globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,woff,woff2,json,mp3}'],
+  globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,json,mp3}'],
   /** AppEntry bundle is ~4 MB; default 2 MB limit skips it and breaks offline + stale-hash 404s. */
   maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
   swDest: 'dist/sw.js',

@@ -1,10 +1,10 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Ionicons } from '@expo/vector-icons'
 import { HomeFonts } from '../../constants/HomeTypography'
 import BreatheTheme from '../../constants/BreatheTheme'
 import type { QuickStartPreset } from '../../data/breathingTechniques'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   presets: QuickStartPreset[]
@@ -43,7 +43,7 @@ export const BreatheQuickStartRow: React.FC<Props> = ({ presets, onPressPreset }
           </Text>
           <View style={styles.cta}>
             <Text style={styles.ctaText}>Start</Text>
-            <Ionicons name="arrow-forward" size={14} color="#fff" />
+            <Icon name="arrow-forward" size={14} color="#fff" />
           </View>
         </LinearGradient>
       </TouchableOpacity>

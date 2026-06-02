@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { Ionicons } from '@expo/vector-icons'
 import { getYogaCourseById, POSE_MAP } from '../data/yoga-data'
 import { getYogaCourseCover } from '../data/yoga-data'
 import { getPoseIllustration } from '../data/yoga-pose-illustrations'
@@ -14,6 +13,7 @@ import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
 import type { MainStackParamList } from '../types'
 import { useContentAccess } from '../hooks/useContentAccess'
+import { Icon } from '../components/ui/Icon'
 
 type Props = {
   route: RouteProp<MainStackParamList, 'YogaCourseDetail'>
@@ -83,7 +83,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
           <Text style={styles.sequenceToggleText}>
             {sequenceExpanded ? 'Hide' : 'Preview'} all {sequence.length} poses
           </Text>
-          <Ionicons
+          <Icon
             name={sequenceExpanded ? 'chevron-up' : 'chevron-down'}
             size={20}
             color={YogaTheme.accent}

@@ -3,6 +3,7 @@ import { ImageBackground, Platform, StyleSheet, Text, TouchableOpacity, View } f
 import { LinearGradient } from 'expo-linear-gradient'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { Icon } from '../ui/Icon'
 import type { DayPhase } from '../../utils/homeTheme'
 import { DAY_PHASE_TINT } from '../../utils/homeTheme'
 import type { HomeFeature } from '../../data/homeFeatures'
@@ -85,7 +86,7 @@ export const HomeHeroTile: React.FC<Props> = ({
               <Text style={styles.subtitle}>{feature.subtitle}</Text>
               <View style={[styles.cta, { backgroundColor: feature.accentColor }]}>
                 <Text style={styles.ctaText}>{feature.ctaLabel}</Text>
-                <Text style={styles.ctaArrow}>{'>'}</Text>
+                <Icon name="arrow-forward" size={16} color="#fff" />
               </View>
             </View>
           </LinearGradient>
@@ -200,11 +201,5 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     color: '#fff',
     fontSize: 15,
-  },
-  ctaArrow: {
-    fontFamily: HomeFonts.bold,
-    color: '#fff',
-    fontSize: 16,
-    lineHeight: 18,
   },
 })

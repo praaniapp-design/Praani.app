@@ -1,10 +1,7 @@
-import type { ComponentProps } from 'react'
-import { Ionicons } from '@expo/vector-icons'
+import type { IconName } from '../components/ui/Icon'
 
-type IoniconName = ComponentProps<typeof Ionicons>['name']
-
-/** Map Medito CMS icon keys to Ionicons (Medito Flutter app uses custom SVG assets). */
-const MEDITO_ICON_IONICONS: Record<string, IoniconName> = {
+/** Map Medito CMS icon keys to shared app icons. */
+const MEDITO_ICON_MAP: Record<string, IconName> = {
   solidRoundedSun01: 'sunny-outline',
   solidRoundedDownloadSquare02: 'download-outline',
   solidRoundedTime01: 'timer-outline',
@@ -27,9 +24,9 @@ const MEDITO_ICON_IONICONS: Record<string, IoniconName> = {
   filledSearch: 'search',
 }
 
-export function meditoShortcutIconName(icon: string | null | undefined): IoniconName {
+export function meditoShortcutIconName(icon: string | null | undefined): IconName {
   if (!icon) return 'ellipse-outline'
-  if (MEDITO_ICON_IONICONS[icon]) return MEDITO_ICON_IONICONS[icon]
+  if (MEDITO_ICON_MAP[icon]) return MEDITO_ICON_MAP[icon]
   if (/^solid|^(duo|filled|stroke|twotone)/i.test(icon)) return 'apps-outline'
   return 'ellipse-outline'
 }

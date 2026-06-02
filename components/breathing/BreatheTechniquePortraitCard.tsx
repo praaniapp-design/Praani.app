@@ -1,10 +1,10 @@
 import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import BreatheTheme from '../../constants/BreatheTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { LEVEL_LABELS } from '../../data/breathingTechniques'
 import type { BreathingTechnique } from '../../data/breathingTechniques'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   technique: BreathingTechnique
@@ -32,7 +32,7 @@ export const BreatheTechniquePortraitCard: React.FC<Props> = ({
       <Image source={technique.image} style={styles.image} resizeMode="cover" />
       {locked ? (
         <View style={styles.lock}>
-          <Ionicons name="lock-closed" size={12} color="#fff" />
+          <Icon name="lock-closed" size={12} color="#fff" />
         </View>
       ) : null}
       <View style={styles.levelBadge}>

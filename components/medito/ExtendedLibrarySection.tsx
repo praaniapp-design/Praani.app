@@ -1,6 +1,5 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { MeditoCarousel } from './MeditoCarousel'
 import { MeditoPackCarousel } from './MeditoPackCarousel'
 import { MeditoShortcutChip } from './MeditoShortcutChip'
@@ -12,6 +11,7 @@ import { ListenSessionTheme } from '../../constants/ListenSessionTheme'
 import YogaTheme from '../../constants/YogaTheme'
 import type { MeditoCarouselItem, MeditoPack, MeditoShortcut } from '../../types/medito'
 import { meditoListKey } from '../../utils/meditoListKey'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   enabled: boolean
@@ -60,7 +60,7 @@ export const ExtendedLibrarySection: React.FC<Props> = ({
             <Text style={styles.loadBtnTitle}>{ListenLibraryCopy.extendedLibraryTitle}</Text>
             <Text style={styles.loadBtnSub}>{ListenLibraryCopy.browseAllCollections}</Text>
           </View>
-          <Ionicons name="cloud-download-outline" size={22} color={ListenSessionTheme.accent} />
+          <Icon name="cloud-download-outline" size={22} color={ListenSessionTheme.accent} />
         </TouchableOpacity>
       </View>
     )
@@ -125,7 +125,7 @@ export const ExtendedLibrarySection: React.FC<Props> = ({
           <Text style={styles.exploreTitle}>{ListenLibraryCopy.browseAllCollections}</Text>
           <Text style={styles.exploreSub}>{ListenLibraryCopy.exploreSub}</Text>
         </View>
-        <Ionicons name="arrow-forward" size={20} color={ListenSessionTheme.accent} />
+        <Icon name="arrow-forward" size={20} color={ListenSessionTheme.accent} />
       </TouchableOpacity>
 
       {packs && packs.length > 0 ? (

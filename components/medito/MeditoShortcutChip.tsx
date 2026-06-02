@@ -1,10 +1,10 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
 import type { MeditoShortcut } from '../../types/medito'
 import { displaySessionTitle } from '../../utils/displaySessionText'
 import { meditoShortcutIconName } from '../../utils/meditoShortcutIcons'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   shortcut: MeditoShortcut
@@ -19,7 +19,7 @@ export const MeditoShortcutChip: React.FC<Props> = ({ shortcut, onPress }) => {
   return (
     <TouchableOpacity style={styles.wrapper} onPress={onPress} activeOpacity={0.85}>
       <View style={[styles.iconBox, shortcut.isHighlighted && styles.iconBoxHighlighted]}>
-        <Ionicons name={iconName} size={28} color={YogaTheme.accent} />
+        <Icon name={iconName} size={28} color={YogaTheme.accent} />
       </View>
       <Text style={styles.title} numberOfLines={2}>
         {displaySessionTitle(shortcut.title ?? '')}
