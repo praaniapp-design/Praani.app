@@ -9,16 +9,18 @@ import {
   Platform,
   Alert,
 } from 'react-native'
-import { MaterialIcons } from '@expo/vector-icons'
+import { Ionicons } from '@expo/vector-icons'
 import { Audio, AVPlaybackStatus } from 'expo-av'
 import { BlurView } from 'expo-blur'
 import { StatusBar } from 'expo-status-bar'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { RouteProp } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { BreathPetalRing } from '../components/medito/BreathPetalRing'
+import { ListenSessionStage } from '../components/medito/ListenSessionStage'
 import { MeditoTransportControls } from '../components/medito/MeditoTransportControls'
-import Colors from '../constants/Colors'
+import { HomeFonts } from '../constants/HomeTypography'
+import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
+import { ListenSessionTheme } from '../constants/ListenSessionTheme'
 import type { MainStackParamList } from '../types'
 import { useMsToTime } from '../hooks'
 import {
@@ -27,9 +29,11 @@ import {
 } from '../services/medito/meditoBackgroundPrefs'
 import { downloadMeditoTrack, isMeditoTrackDownloaded } from '../services/medito/meditoDownloads'
 import { resolveMeditoImageUrl, resolveMeditoMediaUrl } from '../services/medito/meditoImages'
+import { resolveListenCoverUrl } from '../services/listen/resolveListenMediaUrl'
 import { store } from '../redux/store'
-import { canAccessMeditoTrack } from '../services/billing/contentAccess'
+import { canAccessEssentialsTrack, canAccessMeditoTrack } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
+import { displaySessionTitle } from '../utils/displaySessionText'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MeditoPlayer'>
@@ -38,9 +42,18 @@ type Props = {
 
 export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   const { openPaywall } = usePaywall()
-  const { audioUrl, title, coverUrl, hasBackgroundSound, trackId, fileId, remoteAudioUrl } =
-    route.params
+  const {
+    audioUrl,
+    title,
+    coverUrl,
+    hasBackgroundSound,
+    trackId,
+    fileId,
+    remoteAudioUrl,
+    source = 'medito',
+  } = route.params
   const insets = useSafeAreaInsets()
+  const displayTitle = displaySessionTitle(title)
 
   const [isLoadingAudio, setIsLoadingAudio] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -56,7 +69,10 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const durationTime = useMsToTime(durationMillis)
   const positionTime = useMsToTime(positionMillis)
-  const coverUri = resolveMeditoImageUrl(coverUrl)
+  const coverUri =
+    source === 'essentials'
+      ? resolveListenCoverUrl(coverUrl) ?? resolveMeditoImageUrl(coverUrl)
+      : resolveMeditoImageUrl(coverUrl)
 
   const unloadAll = useCallback(async () => {
     if (mainSoundRef.current) {
@@ -98,7 +114,11 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
       })
 
       const downloaded = await isMeditoTrackDownloaded(trackId, fileId)
-      if (!downloaded && !canAccessMeditoTrack(store.getState(), trackId)) {
+      const canAccess =
+        source === 'essentials'
+          ? canAccessEssentialsTrack(store.getState(), trackId)
+          : canAccessMeditoTrack(store.getState(), trackId)
+      if (!downloaded && !canAccess) {
         openPaywall()
         setIsLoadingAudio(false)
         navigation.goBack()
@@ -124,8 +144,11 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
           getBackgroundVolume(),
         ])
         if (bgSound?.path && gen === loadGeneration.current) {
+          const bgUri = bgSound.path.startsWith('http')
+            ? bgSound.path
+            : resolveMeditoMediaUrl(bgSound.path)
           const { sound: bg } = await Audio.Sound.createAsync(
-            { uri: resolveMeditoMediaUrl(bgSound.path) },
+            { uri: bgUri },
             { isLooping: true, volume }
           )
           bgSoundRef.current = bg
@@ -154,6 +177,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     fileId,
     navigation,
     openPaywall,
+    source,
   ])
 
   useEffect(() => {
@@ -173,13 +197,16 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
       navigation.push('MeditoDownloads')
       return
     }
-    if (!canAccessMeditoTrack(store.getState(), trackId)) {
-      openPaywall()
+    if (!remoteAudioUrl) {
+      Alert.alert('Download unavailable', 'No remote audio URL for this session.')
       return
     }
-    const remote = remoteAudioUrl ?? (audioUrl.startsWith('http') ? audioUrl : null)
-    if (!remote) {
-      Alert.alert('Download unavailable', 'No remote audio URL for this session.')
+    const canAccess =
+      source === 'essentials'
+        ? canAccessEssentialsTrack(store.getState(), trackId)
+        : canAccessMeditoTrack(store.getState(), trackId)
+    if (!canAccess) {
+      openPaywall()
       return
     }
     setIsDownloading(true)
@@ -189,11 +216,11 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
         fileId,
         title,
         coverUrl,
-        audioPath: remote,
+        audioPath: remoteAudioUrl,
         hasBackgroundSound,
       })
       setIsDownloaded(true)
-      Alert.alert('Saved', 'This session is now available offline in Downloads.')
+      Alert.alert('Saved', ListenLibraryCopy.savedOfflineAlert)
     } catch (e) {
       Alert.alert(
         'Download failed',
@@ -258,21 +285,30 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
       <View style={[styles.content, { paddingTop: insets.top + 8 }]}>
         <View style={styles.topBar}>
-          <TouchableOpacity onPress={handleClose} style={styles.closeBtn} hitSlop={12}>
-            <Text style={styles.closeText}>Close</Text>
+          <TouchableOpacity
+            onPress={handleClose}
+            style={styles.closeBtn}
+            hitSlop={12}
+            accessibilityLabel="Close session"
+          >
+            <Ionicons name="chevron-down" size={26} color={ListenSessionTheme.text} />
           </TouchableOpacity>
           <View style={styles.topActions}>
             <TouchableOpacity
               onPress={handleDownload}
               style={styles.iconBtn}
               disabled={isDownloading}
-              accessibilityLabel={isDownloaded ? 'Open downloads' : 'Download session'}
+              accessibilityLabel={
+                isDownloaded
+                  ? ListenLibraryCopy.openSavedOffline
+                  : ListenLibraryCopy.downloadSession
+              }
             >
               {isDownloading ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
-                <MaterialIcons
-                  name={isDownloaded ? 'download-done' : 'download'}
+                <Ionicons
+                  name={isDownloaded ? 'checkmark-done-outline' : 'download-outline'}
                   size={22}
                   color="#fff"
                 />
@@ -283,7 +319,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
                 onPress={() => navigation.navigate('MeditoBackgroundSounds')}
                 style={styles.bgBtn}
               >
-                <Text style={styles.bgBtnText}>Background</Text>
+                <Text style={styles.bgBtnText}>{ListenLibraryCopy.playerAmbient}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -291,7 +327,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
         <View style={styles.mainArea}>
           {isLoadingAudio ? (
-            <ActivityIndicator size="large" color="#fff" />
+            <ActivityIndicator size="large" color={ListenSessionTheme.playAccent} />
           ) : loadError ? (
             <View style={styles.errorBox}>
               <Text style={styles.errorText}>{loadError}</Text>
@@ -300,13 +336,13 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
               </TouchableOpacity>
             </View>
           ) : (
-            <BreathPetalRing isPlaying={isPlaying} lightTheme />
+            <ListenSessionStage isPlaying={isPlaying} />
           )}
         </View>
 
         <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
           <Text style={styles.title} numberOfLines={2}>
-            {title}
+            {displayTitle}
           </Text>
           {!loadError && !isLoadingAudio ? (
             <MeditoTransportControls
@@ -316,7 +352,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
               onForward={forward}
               positionTime={positionTime}
               durationTime={durationTime}
-              accentColor={Colors.light.primary}
+              accentColor={ListenSessionTheme.playAccent}
               lightTheme
             />
           ) : null}
@@ -329,16 +365,16 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#152238',
+    backgroundColor: ListenSessionTheme.bg,
   },
   fallbackBg: {
-    backgroundColor: '#152238',
+    backgroundColor: ListenSessionTheme.fallbackBg,
   },
   scrim: {
-    backgroundColor: 'rgba(21, 34, 56, 0.45)',
+    backgroundColor: ListenSessionTheme.scrim,
   },
   scrimStrong: {
-    backgroundColor: 'rgba(21, 34, 56, 0.65)',
+    backgroundColor: ListenSessionTheme.scrimStrong,
   },
   content: {
     flex: 1,
@@ -365,13 +401,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   closeBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-  },
-  closeText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   bgBtn: {
     paddingVertical: 8,
@@ -384,7 +421,7 @@ const styles = StyleSheet.create({
   bgBtnText: {
     color: '#fff',
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: HomeFonts.semiBold,
   },
   mainArea: {
     flex: 1,
@@ -396,9 +433,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
+    fontFamily: HomeFonts.bold,
     fontSize: 20,
-    fontWeight: '700',
-    color: '#fff',
+    color: ListenSessionTheme.text,
     textAlign: 'center',
     marginBottom: 20,
     lineHeight: 26,
@@ -411,7 +448,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   errorText: {
-    color: '#fff',
+    color: ListenSessionTheme.text,
     fontSize: 15,
     textAlign: 'center',
     marginBottom: 16,
@@ -426,7 +463,7 @@ const styles = StyleSheet.create({
   },
   retryText: {
     color: '#fff',
-    fontWeight: '700',
+    fontFamily: HomeFonts.bold,
     fontSize: 15,
   },
 })

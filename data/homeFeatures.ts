@@ -23,7 +23,7 @@ export const HOME_FEATURE_HERO: HomeFeature = {
   image: require('../assets/images/home/home-meditation-hero.webp'),
   route: 'MeditoHome',
   accentColor: '#5B4FCF',
-  ctaLabel: 'Open library',
+  ctaLabel: 'Browse sessions',
 }
 
 export const HOME_FEATURE_ROW: HomeFeature[] = [

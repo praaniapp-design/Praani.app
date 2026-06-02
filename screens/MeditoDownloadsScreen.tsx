@@ -7,7 +7,9 @@ import { ScreenScrollView } from '../components/ScreenScrollView'
 import { MaterialIcons } from '@expo/vector-icons'
 import { MeditoCoverImage } from '../components/medito/MeditoCoverImage'
 import { MeditoPlayButton } from '../components/medito/MeditoPlayButton'
+import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
+import { displaySessionTitle } from '../utils/displaySessionText'
 import type { MainStackParamList } from '../types'
 import type { MeditoDownloadedTrack } from '../types/medito'
 import {
@@ -67,20 +69,16 @@ export const MeditoDownloadsScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={styles.back}>← Back</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>Downloads</Text>
-        <Text style={styles.sub}>
-          Saved sessions play offline. Download more from the player while listening.
-        </Text>
+        <Text style={styles.title}>{ListenLibraryCopy.savedOfflineTitle}</Text>
+        <Text style={styles.sub}>{ListenLibraryCopy.savedOfflineSub}</Text>
       </View>
 
       <ScreenScrollView contentContainerStyle={styles.scroll}>
         {downloads.length === 0 ? (
           <View style={styles.empty}>
             <MaterialIcons name="download" size={48} color={YogaTheme.textMuted} />
-            <Text style={styles.emptyTitle}>No downloads yet</Text>
-            <Text style={styles.emptyText}>
-              Open any meditation, then tap the download icon on the player to save it here.
-            </Text>
+            <Text style={styles.emptyTitle}>{ListenLibraryCopy.savedOfflineEmptyTitle}</Text>
+            <Text style={styles.emptyText}>{ListenLibraryCopy.savedOfflineEmptyBody}</Text>
           </View>
         ) : (
           downloads.map((item) => (
@@ -92,11 +90,11 @@ export const MeditoDownloadsScreen: React.FC<Props> = ({ navigation }) => {
                 activeOpacity={0.85}
               >
                 <Text style={styles.rowTitle} numberOfLines={2}>
-                  {item.title}
+                  {displaySessionTitle(item.title)}
                 </Text>
                 {item.subtitle ? (
                   <Text style={styles.rowSub} numberOfLines={1}>
-                    {item.subtitle}
+                    {displaySessionTitle(item.subtitle)}
                   </Text>
                 ) : null}
                 <Text style={styles.offline}>Offline · saved on device</Text>

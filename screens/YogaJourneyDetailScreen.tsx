@@ -1,0 +1,200 @@
+import React, { useMemo } from 'react'
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { RouteProp } from '@react-navigation/native'
+import { StackNavigationProp } from '@react-navigation/stack'
+import { useDispatch, useSelector } from 'react-redux'
+import { Ionicons } from '@expo/vector-icons'
+import { HeaderBackButton } from '../components/ui/HeaderBackButton'
+import { getProgramById, nextUnlockedProgramDay, resolveProgramCourse } from '../data/yoga-data'
+import YogaTheme from '../constants/YogaTheme'
+import type { MainStackParamList } from '../types'
+import type { RootState } from '../redux/store'
+import { startProgram } from '../redux/yogaSlice'
+
+type Props = {
+  route: RouteProp<MainStackParamList, 'YogaJourneyDetail'>
+  navigation: StackNavigationProp<MainStackParamList, 'YogaJourneyDetail'>
+}
+
+export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const { programId } = route.params
+  const dispatch = useDispatch()
+  const insets = useSafeAreaInsets()
+  const program = getProgramById(programId)
+  const activeProgram = useSelector((s: RootState) => s.yoga?.activeProgram ?? null)
+
+  const isEnrolled = activeProgram?.id === programId
+  const completedDays = isEnrolled ? activeProgram.completedDays : []
+  const nextDay = program ? nextUnlockedProgramDay(program, completedDays) : 1
+  const progressPct = program ? Math.round((completedDays.length / program.totalDays) * 100) : 0
+
+  const listHeader = useMemo(() => {
+    if (!program) return null
+    return (
+      <View style={styles.hero}>
+        <Text style={styles.title}>{program.name}</Text>
+        <Text style={styles.description}>{program.description}</Text>
+        <View style={styles.progressRing}>
+          <Text style={styles.progressPct}>{progressPct}%</Text>
+          <Text style={styles.progressLabel}>
+            {completedDays.length} of {program.totalDays} days
+          </Text>
+        </View>
+        {!isEnrolled ? (
+          <TouchableOpacity
+            style={styles.enrollBtn}
+            onPress={() => dispatch(startProgram(programId))}
+            activeOpacity={0.88}
+          >
+            <Text style={styles.enrollText}>Enroll in journey</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    )
+  }, [program, progressPct, completedDays.length, isEnrolled, dispatch, programId])
+
+  if (!program) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <HeaderBackButton onPress={() => navigation.goBack()} />
+        <Text style={styles.title}>Journey not found</Text>
+      </SafeAreaView>
+    )
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <View style={styles.topBar}>
+        <HeaderBackButton onPress={() => navigation.goBack()} />
+      </View>
+      <FlatList
+        data={program.days}
+        keyExtractor={(d) => String(d.dayIndex)}
+        ListHeaderComponent={listHeader}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+        renderItem={({ item }) => {
+          const done = completedDays.includes(String(item.dayIndex))
+          const isToday = isEnrolled && item.dayIndex === nextDay && !done
+          const locked = isEnrolled && item.dayIndex > nextDay
+          const course = resolveProgramCourse(item.courseId)
+
+          return (
+            <View style={[styles.dayRow, isToday && styles.dayRowToday]}>
+              <View style={styles.dayBadge}>
+                {done ? (
+                  <Ionicons name="checkmark-circle" size={28} color={YogaTheme.accent} />
+                ) : (
+                  <Text style={[styles.dayNum, isToday && styles.dayNumToday]}>
+                    {item.dayIndex}
+                  </Text>
+                )}
+              </View>
+              <View style={styles.dayInfo}>
+                <Text style={styles.dayTitle}>{item.title}</Text>
+                {course ? (
+                  <Text style={styles.dayMeta}>
+                    {course.duration_minutes} min · {course.level}
+                  </Text>
+                ) : null}
+              </View>
+              {isToday ? (
+                <TouchableOpacity
+                  style={styles.startDayBtn}
+                  onPress={() => navigation.navigate('GuidedSession', { courseId: item.courseId })}
+                >
+                  <Text style={styles.startDayText}>Start</Text>
+                </TouchableOpacity>
+              ) : locked ? (
+                <Ionicons name="lock-closed" size={18} color={YogaTheme.textMuted} />
+              ) : done ? null : (
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate('YogaCourseDetail', { courseId: item.courseId })
+                  }
+                >
+                  <Text style={styles.previewLink}>Preview</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )
+        }}
+      />
+    </SafeAreaView>
+  )
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: YogaTheme.appBackground },
+  topBar: { paddingHorizontal: YogaTheme.spacing.md },
+  hero: {
+    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingBottom: 20,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: YogaTheme.textPrimary,
+    marginBottom: 8,
+  },
+  description: {
+    fontSize: 15,
+    color: YogaTheme.textSecondary,
+    lineHeight: 22,
+    marginBottom: 20,
+  },
+  progressRing: {
+    alignSelf: 'flex-start',
+    backgroundColor: YogaTheme.accentLight,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderRadius: YogaTheme.radius.lg,
+    marginBottom: 16,
+  },
+  progressPct: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: YogaTheme.accent,
+  },
+  progressLabel: {
+    fontSize: 13,
+    color: YogaTheme.textSecondary,
+    marginTop: 2,
+  },
+  enrollBtn: {
+    backgroundColor: YogaTheme.accent,
+    paddingVertical: 14,
+    borderRadius: YogaTheme.radius.pill,
+    alignItems: 'center',
+  },
+  enrollText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  dayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: YogaTheme.spacing.lg,
+    marginBottom: 10,
+    padding: 14,
+    backgroundColor: YogaTheme.cardBackground,
+    borderRadius: YogaTheme.radius.md,
+    borderWidth: 1,
+    borderColor: YogaTheme.borderLight,
+  },
+  dayRowToday: {
+    borderColor: YogaTheme.accent,
+    backgroundColor: YogaTheme.accentLight,
+  },
+  dayBadge: { width: 36, alignItems: 'center', marginRight: 12 },
+  dayNum: { fontSize: 18, fontWeight: '700', color: YogaTheme.textMuted },
+  dayNumToday: { color: YogaTheme.accent },
+  dayInfo: { flex: 1 },
+  dayTitle: { fontSize: 15, fontWeight: '600', color: YogaTheme.textPrimary },
+  dayMeta: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 2 },
+  startDayBtn: {
+    backgroundColor: YogaTheme.accent,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: YogaTheme.radius.pill,
+  },
+  startDayText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
+  previewLink: { fontSize: 13, fontWeight: '600', color: YogaTheme.accent },
+})

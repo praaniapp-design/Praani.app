@@ -1,6 +1,7 @@
 import { ImageSourcePropType } from 'react-native'
 
 export type BreathingStepId = 'inhale' | 'exhale' | 'hold'
+export type BreathingAudioId = 'inhale' | 'exhale' | 'hold'
 export type BreathingLevel = 'beginner' | 'intermediate' | 'advanced'
 export type BreathingIntensity = 'gentle' | 'moderate' | 'energizing'
 export type BreathingGoalTag = 'morning' | 'stress' | 'focus' | 'calm' | 'energy' | 'quick'
@@ -26,6 +27,9 @@ export const BREATHE_IMAGES = {
   bhramari: require('../assets/images/breathe/breathe-bhramari.webp'),
   longExhale: require('../assets/images/breathe/breathe-long-exhale.webp'),
   lionsBreath: require('../assets/images/breathe/breathe-lions-breath.webp'),
+  samaVritti: require('../assets/images/breathe/breathe-coherent.webp'),
+  kapalabhati: require('../assets/images/breathe/breathe-lions-breath.webp'),
+  sitali: require('../assets/images/breathe/breathe-deep-calm.webp'),
 } as const
 
 export type BreathingTechnique = {
@@ -37,6 +41,13 @@ export type BreathingTechnique = {
   steps: [number, number, number, number]
   timingLabel: string
   stepLabels?: [string, string, string, string]
+  /** Override audio cue per phase slot (inhale / hold / exhale). Empty string = no sound for that slot. */
+  stepAudioIds?: [
+    BreathingAudioId | '',
+    BreathingAudioId | '',
+    BreathingAudioId | '',
+    BreathingAudioId | ''
+  ]
   level: BreathingLevel
   intensity: BreathingIntensity
   defaultDurationSec: number
@@ -71,6 +82,22 @@ export type BreatheGoalChip = {
   label: string
 }
 
+export type BreathProgramStep = {
+  techniqueId: string
+  durationSec: number
+  label: string
+}
+
+export type BreathProgram = {
+  id: string
+  title: string
+  subtitle: string
+  durationLabel: string
+  accentColor: string
+  image: ImageSourcePropType
+  steps: BreathProgramStep[]
+}
+
 export const LEVEL_LABELS: Record<BreathingLevel, string> = {
   beginner: 'Beginner',
   intermediate: 'Intermediate',
@@ -82,8 +109,8 @@ export const BREATHE_GOAL_CHIPS: BreatheGoalChip[] = [
   { id: 'calm', label: 'Calm' },
   { id: 'focus', label: 'Focus' },
   { id: 'energy', label: 'Energy' },
-  { id: 'quick', label: 'Quick' },
   { id: 'morning', label: 'Morning' },
+  { id: 'quick', label: 'Quick' },
 ]
 
 export const QUICK_START_PRESETS: QuickStartPreset[] = [
@@ -190,6 +217,7 @@ const TECHNIQUES: BreathingTechnique[] = [
     steps: [1200, 1200, 5500, 0],
     timingLabel: '2 quick in · long sigh out',
     stepLabels: ['Inhale', 'Inhale more', 'Sigh out', ''],
+    stepAudioIds: ['inhale', 'inhale', 'exhale', ''],
     level: 'beginner',
     intensity: 'gentle',
     defaultDurationSec: 60,
@@ -319,6 +347,141 @@ const TECHNIQUES: BreathingTechnique[] = [
     tags: ['quick', 'stress'],
     safetyNote: 'Use in a private space — the exhale is audible.',
   },
+  {
+    id: 'sama-vritti',
+    name: 'Sama Vritti',
+    description: 'Equal length in and out — a steady anchor for attention and calm.',
+    benefit: 'Steady focus and even mood',
+    useWhen: 'When the mind feels scattered',
+    steps: [4000, 0, 4000, 0],
+    timingLabel: '4s in · 4s out',
+    level: 'beginner',
+    intensity: 'gentle',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.samaVritti,
+    isPopular: false,
+    tags: ['focus', 'calm'],
+    featuredOrder: 3,
+    proTip: 'Match the length of your inhale to your exhale — use a silent count if helpful.',
+  },
+  {
+    id: 'sitali',
+    name: 'Sitali (Cooling breath)',
+    description:
+      'Inhale through a rolled tongue or pursed lips, long slow exhale. Cools the body and mind.',
+    benefit: 'Cools heated emotions',
+    useWhen: 'After conflict or feeling overheated',
+    steps: [4000, 0, 6000, 0],
+    timingLabel: 'Cool in · long out',
+    level: 'intermediate',
+    intensity: 'gentle',
+    defaultDurationSec: 120,
+    suggestedDurationSec: 120,
+    image: BREATHE_IMAGES.sitali,
+    isPopular: false,
+    tags: ['calm', 'stress'],
+    safetyNote: 'Skip if you have asthma, low blood pressure, or feel dizzy.',
+    proTip: 'Roll the tongue into a tube if comfortable, or breathe through pursed lips instead.',
+  },
+  {
+    id: 'kapalabhati',
+    name: 'Kapalabhati',
+    description:
+      'Passive inhale, active exhale — short belly pumps. Energizing and clearing. Start gently.',
+    benefit: 'Clears mental fog and wakes the body',
+    useWhen: 'Morning sluggishness or before creative work',
+    steps: [500, 0, 500, 0],
+    timingLabel: 'Passive in · sharp out',
+    level: 'advanced',
+    intensity: 'energizing',
+    defaultDurationSec: 60,
+    suggestedDurationSec: 60,
+    image: BREATHE_IMAGES.kapalabhati,
+    isPopular: false,
+    tags: ['energy', 'morning'],
+    safetyNote:
+      'Not during pregnancy, high blood pressure, hernia, or if dizzy. Stop if lightheaded.',
+    proTip: 'Keep the inhale passive — only the exhale is active. Start with 20–30 pumps.',
+  },
+]
+
+export const BREATH_PROGRAMS: BreathProgram[] = [
+  {
+    id: 'morning-clarity',
+    title: 'Morning clarity',
+    subtitle: 'Wake the body, steady the mind, then find your rhythm',
+    durationLabel: '7 min · 3 techniques',
+    accentColor: '#0D9488',
+    image: BREATHE_IMAGES.programMorning,
+    steps: [
+      {
+        techniqueId: 'kapalabhati',
+        durationSec: 60,
+        label: 'Kapalabhati · 1 min',
+      },
+      {
+        techniqueId: 'box',
+        durationSec: 120,
+        label: 'Box breathing · 2 min',
+      },
+      {
+        techniqueId: 'coherent',
+        durationSec: 120,
+        label: 'Coherent breath · 2 min',
+      },
+    ],
+  },
+  {
+    id: 'deep-calm',
+    title: 'Deep calm',
+    subtitle: 'Layered down-regulation for evening or high stress',
+    durationLabel: '6 min · 3 techniques',
+    accentColor: '#1A4B7A',
+    image: BREATHE_IMAGES.deepCalm,
+    steps: [
+      {
+        techniqueId: 'diaphragmatic',
+        durationSec: 120,
+        label: 'Diaphragmatic · 2 min',
+      },
+      {
+        techniqueId: 'deep-calm',
+        durationSec: 120,
+        label: '4-7-8 · 2 min',
+      },
+      {
+        techniqueId: 'long-exhale',
+        durationSec: 120,
+        label: 'Long exhale · 2 min',
+      },
+    ],
+  },
+  {
+    id: 'focus-sprint',
+    title: 'Focus sprint',
+    subtitle: 'Quick reset, then sustained desk-friendly focus',
+    durationLabel: '5 min · 3 techniques',
+    accentColor: '#5B4FCF',
+    image: BREATHE_IMAGES.ujjayi,
+    steps: [
+      {
+        techniqueId: 'physiological-sigh',
+        durationSec: 60,
+        label: 'Physiological sigh · 1 min',
+      },
+      {
+        techniqueId: 'ujjayi',
+        durationSec: 120,
+        label: 'Ujjayi · 2 min',
+      },
+      {
+        techniqueId: 'sama-vritti',
+        durationSec: 120,
+        label: 'Sama Vritti · 2 min',
+      },
+    ],
+  },
 ]
 
 export function getAllTechniques(): BreathingTechnique[] {
@@ -403,4 +566,21 @@ export function estimateBreathsInSession(
   const cycleMs = technique.steps.reduce((sum, ms) => sum + ms, 0)
   if (cycleMs <= 0) return 0
   return Math.max(1, Math.round((durationSec * 1000) / cycleMs))
+}
+
+export function getBreathProgramById(id: string): BreathProgram | undefined {
+  return BREATH_PROGRAMS.find((p) => p.id === id)
+}
+
+export function getAllBreathPrograms(): BreathProgram[] {
+  return [...BREATH_PROGRAMS]
+}
+
+/** Suggest a related technique (same level, different id). */
+export function getSuggestedNextTechnique(currentId: string): BreathingTechnique | undefined {
+  const current = getTechniqueById(currentId)
+  if (!current) return undefined
+  const sameLevel = TECHNIQUES.filter((t) => t.level === current.level && t.id !== currentId)
+  if (sameLevel.length > 0) return sameLevel[0]
+  return TECHNIQUES.find((t) => t.id !== currentId)
 }

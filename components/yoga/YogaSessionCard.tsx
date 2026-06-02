@@ -1,32 +1,61 @@
 import React from 'react'
-import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Image, ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { getYogaCourseCover } from '../../data/yoga-data'
 import { getPoseIllustration } from '../../data/yoga-pose-illustrations'
-import { courseUseWhen } from '../../data/yoga-data'
 import type { YogaCourse } from '../../data/yoga-types'
 import YogaTheme from '../../constants/YogaTheme'
+import { YogaSessionGridCard } from './YogaSessionGridCard'
 
 type Props = {
   course: YogaCourse
   onPress: () => void
-  variant?: 'carousel' | 'grid'
+  variant?: 'carousel' | 'grid' | 'premium'
 }
 
 export const YogaSessionCard: React.FC<Props> = ({ course, onPress, variant = 'carousel' }) => {
   const imageSource =
     getYogaCourseCover(course.id) ?? getPoseIllustration(course.thumbnail_pose_slug)
 
+  if (variant === 'grid') {
+    return <YogaSessionGridCard course={course} onPress={onPress} />
+  }
+
+  if (variant === 'premium') {
+    return (
+      <TouchableOpacity
+        style={[styles.premiumCard, YogaTheme.shadows.card]}
+        onPress={onPress}
+        activeOpacity={0.9}
+        accessibilityRole="button"
+        accessibilityLabel={`${course.name}, ${course.duration_minutes} minutes`}
+      >
+        <Image source={imageSource} style={styles.premiumImage} resizeMode="cover" />
+        <View style={styles.premiumBody}>
+          <Text style={styles.premiumMeta}>
+            {course.level} · {course.duration_minutes} min
+          </Text>
+          <Text style={styles.premiumTitle} numberOfLines={2}>
+            {course.name}
+          </Text>
+          <Text style={styles.premiumBenefit} numberOfLines={2}>
+            {course.benefit_headline}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    )
+  }
+
   return (
     <TouchableOpacity
-      style={[styles.card, variant === 'grid' && styles.cardGrid]}
+      style={[styles.card, YogaTheme.shadows.card]}
       onPress={onPress}
       activeOpacity={0.9}
     >
       <ImageBackground source={imageSource} style={styles.image} resizeMode="cover">
         <LinearGradient
-          colors={['transparent', 'rgba(13, 148, 136, 0.35)', 'rgba(21, 34, 56, 0.92)']}
-          locations={[0, 0.3, 1]}
+          colors={['transparent', 'rgba(26, 107, 74, 0.35)', 'rgba(28, 25, 23, 0.88)']}
+          locations={[0, 0.35, 1]}
           style={styles.overlay}
         >
           <View style={styles.metaBadge}>
@@ -39,9 +68,6 @@ export const YogaSessionCard: React.FC<Props> = ({ course, onPress, variant = 'c
           </Text>
           <Text style={styles.benefit} numberOfLines={1}>
             {course.benefit_headline}
-          </Text>
-          <Text style={styles.useWhen} numberOfLines={2}>
-            {courseUseWhen(course)}
           </Text>
         </LinearGradient>
       </ImageBackground>
@@ -59,10 +85,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: YogaTheme.borderLight,
   },
-  cardGrid: {
-    width: '100%',
-    marginRight: 0,
-  },
   image: { width: '100%', height: '100%' },
   overlay: {
     flex: 1,
@@ -78,25 +100,48 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   metaText: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '700',
   },
   title: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 4,
   },
   benefit: {
-    color: 'rgba(255,255,255,0.95)',
+    color: 'rgba(255,255,255,0.92)',
     fontSize: 12,
     fontWeight: '600',
-    marginBottom: 2,
   },
-  useWhen: {
-    color: 'rgba(255,255,255,0.78)',
-    fontSize: 11,
-    lineHeight: 15,
+  premiumCard: {
+    marginHorizontal: YogaTheme.spacing.lg,
+    borderRadius: YogaTheme.radius.lg,
+    overflow: 'hidden',
+    backgroundColor: YogaTheme.cardBackground,
+    borderWidth: 1,
+    borderColor: YogaTheme.borderLight,
+  },
+  premiumImage: { width: '100%', height: 180 },
+  premiumBody: {
+    padding: 14,
+    backgroundColor: YogaTheme.cardBackground,
+  },
+  premiumMeta: {
+    ...YogaTheme.typography.tag,
+    color: YogaTheme.textMuted,
+    marginBottom: 4,
+  },
+  premiumTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: YogaTheme.textPrimary,
+    marginBottom: 4,
+  },
+  premiumBenefit: {
+    fontSize: 14,
+    color: YogaTheme.textSecondary,
+    lineHeight: 20,
   },
 })

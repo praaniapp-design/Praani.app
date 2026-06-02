@@ -7,7 +7,9 @@ import { ScreenScrollView } from '../components/ScreenScrollView'
 import { MeditoCoverImage } from '../components/medito/MeditoCoverImage'
 import { MeditoLoadingError } from '../components/medito/MeditoLoadingError'
 import { MeditoPlayButton } from '../components/medito/MeditoPlayButton'
+import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
+import { displaySessionTitle } from '../utils/displaySessionText'
 import { useMeditoAuth, useMeditoTrack } from '../hooks'
 import { useContentAccess } from '../hooks/useContentAccess'
 import {
@@ -108,13 +110,15 @@ export const MeditoTrackDetailScreen: React.FC<Props> = ({ navigation, route }) 
       {track && !authLoading && !isLoading && (
         <ScreenScrollView contentContainerStyle={styles.scroll}>
           <MeditoCoverImage url={track.coverUrl} style={styles.cover} />
-          <Text style={styles.title}>{track.title}</Text>
-          {track.subtitle ? <Text style={styles.subtitle}>{track.subtitle}</Text> : null}
+          <Text style={styles.title}>{displaySessionTitle(track.title)}</Text>
+          {track.subtitle ? (
+            <Text style={styles.subtitle}>{displaySessionTitle(track.subtitle)}</Text>
+          ) : null}
           <Text style={styles.description}>{track.description}</Text>
 
           {guides.length > 1 ? (
             <>
-              <Text style={styles.section}>Guide</Text>
+              <Text style={styles.section}>{ListenLibraryCopy.voice}</Text>
               <View style={styles.chipRow}>
                 {guides.map((g, guideIndex) => (
                   <TouchableOpacity
@@ -138,7 +142,7 @@ export const MeditoTrackDetailScreen: React.FC<Props> = ({ navigation, route }) 
 
           {files.length > 1 ? (
             <>
-              <Text style={styles.section}>Duration</Text>
+              <Text style={styles.section}>{ListenLibraryCopy.duration}</Text>
               <View style={styles.chipRow}>
                 {files.map((f) => (
                   <TouchableOpacity
@@ -161,7 +165,11 @@ export const MeditoTrackDetailScreen: React.FC<Props> = ({ navigation, route }) 
 
           {playError ? <Text style={styles.playError}>{playError}</Text> : null}
           <View style={styles.playFooter}>
-            <MeditoPlayButton onPress={handlePlay} size={56} accessibilityLabel="Play session" />
+            <MeditoPlayButton
+              onPress={handlePlay}
+              size={56}
+              accessibilityLabel={ListenLibraryCopy.playSession}
+            />
           </View>
         </ScreenScrollView>
       )}

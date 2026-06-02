@@ -1,12 +1,23 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { HomeFonts } from '../../constants/HomeTypography'
+import BreatheTheme from '../../constants/BreatheTheme'
 import type { QuickStartPreset } from '../../data/breathingTechniques'
 
 type Props = {
   presets: QuickStartPreset[]
   onPressPreset: (preset: QuickStartPreset) => void
+}
+
+const GRADIENTS: Record<string, [string, string]> = {
+  'reset-60': ['#0D9488', '#1A4B7A'],
+  'focus-120': ['#5B4FCF', '#312E81'],
+}
+
+function gradientFor(preset: QuickStartPreset): [string, string] {
+  return GRADIENTS[preset.id] ?? [preset.accentColor, BreatheTheme.accent]
 }
 
 export const BreatheQuickStartRow: React.FC<Props> = ({ presets, onPressPreset }) => (
@@ -20,15 +31,21 @@ export const BreatheQuickStartRow: React.FC<Props> = ({ presets, onPressPreset }
         accessibilityRole="button"
         accessibilityLabel={`${preset.title}. ${preset.subtitle}`}
       >
-        <View style={[styles.accent, { backgroundColor: preset.accentColor }]} />
-        <Text style={styles.title}>{preset.title}</Text>
-        <Text style={styles.subtitle} numberOfLines={2}>
-          {preset.subtitle}
-        </Text>
-        <View style={[styles.cta, { backgroundColor: preset.accentColor }]}>
-          <Text style={styles.ctaText}>Start</Text>
-          <Ionicons name="arrow-forward" size={14} color="#fff" />
-        </View>
+        <LinearGradient
+          colors={gradientFor(preset)}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.gradient}
+        >
+          <Text style={styles.title}>{preset.title}</Text>
+          <Text style={styles.subtitle} numberOfLines={2}>
+            {preset.subtitle}
+          </Text>
+          <View style={styles.cta}>
+            <Text style={styles.ctaText}>Start</Text>
+            <Ionicons name="arrow-forward" size={14} color="#fff" />
+          </View>
+        </LinearGradient>
       </TouchableOpacity>
     ))}
   </View>
@@ -39,38 +56,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     paddingHorizontal: 16,
-    marginBottom: 8,
+    marginBottom: 12,
   },
   chip: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(21, 34, 56, 0.06)',
+    borderRadius: BreatheTheme.radius.lg,
     overflow: 'hidden',
+    ...BreatheTheme.shadows.card,
   },
-  accent: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: 3,
+  gradient: {
+    padding: 16,
+    minHeight: 132,
+    justifyContent: 'space-between',
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 17,
-    color: '#152238',
-    marginTop: 4,
-    marginBottom: 4,
+    fontSize: 20,
+    color: '#FFFFFF',
+    marginBottom: 6,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: '#5C6B7E',
-    lineHeight: 17,
-    marginBottom: 12,
-    minHeight: 34,
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.88)',
+    lineHeight: 18,
+    flex: 1,
+    marginBottom: 14,
   },
   cta: {
     flexDirection: 'row',
@@ -78,8 +89,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: 4,
     paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 999,
+    paddingHorizontal: 14,
+    borderRadius: BreatheTheme.radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.2)',
   },
-  ctaText: { fontFamily: HomeFonts.bold, fontSize: 12, color: '#fff' },
+  ctaText: { fontFamily: HomeFonts.bold, fontSize: 13, color: '#fff' },
 })

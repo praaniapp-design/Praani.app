@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react'
 import { Alert, Platform, StyleSheet, Text, TextInput, View } from 'react-native'
 import { Button, Divider, List } from 'react-native-paper'
 import { useEntitlements } from '../../hooks/useEntitlements'
-import { isBillingConfigured } from '../../services/billing/billingConfig'
 import { getSupabase } from '../../services/billing/supabase'
 import { startSubscriptionCheckout, openCustomerPortal } from '../../services/billing/checkout'
 import { requestEmailLink } from '../../services/billing/linkEmail'
@@ -16,7 +15,6 @@ export function AccountSection(): React.ReactElement | null {
     isPro,
     linkedEmail,
     lastSyncError,
-    installId,
     refreshEntitlements,
     bootstrapComplete,
     displayName,
@@ -55,7 +53,7 @@ export function AccountSection(): React.ReactElement | null {
         'Billing portal',
         e instanceof Error
           ? e.message
-          : 'Open the Stripe customer portal from your desktop email receipt, or subscribe first.'
+          : 'Open the billing portal from your subscription email, or subscribe first.'
       )
     } finally {
       setBusy(false)
@@ -101,11 +99,6 @@ export function AccountSection(): React.ReactElement | null {
         <Text style={styles.status}>{isPro ? 'Hey Linda+' : 'Free plan'}</Text>
         {lastSyncError ? <Text style={styles.warn}>{lastSyncError}</Text> : null}
         {linkedEmail ? <Text style={styles.muted}>Linked email: {linkedEmail}</Text> : null}
-        {installId && Platform.OS === 'web' ? (
-          <Text style={styles.mono} numberOfLines={1} ellipsizeMode="middle">
-            Device id: {installId}
-          </Text>
-        ) : null}
       </View>
       {!isPro ? (
         <List.Item
@@ -117,7 +110,7 @@ export function AccountSection(): React.ReactElement | null {
       ) : (
         <List.Item
           title="Manage subscription"
-          description="Update card or cancel in Stripe"
+          description="Update payment method or cancel subscription"
           onPress={onPortal}
           disabled={busy}
         />
@@ -133,6 +126,7 @@ export function AccountSection(): React.ReactElement | null {
           value={nameInput}
           onChangeText={setNameInput}
           onSubmitEditing={onSaveDisplayName}
+          accessibilityLabel="Display name"
         />
         <Button mode="outlined" onPress={onSaveDisplayName} compact>
           Save name
@@ -153,6 +147,7 @@ export function AccountSection(): React.ReactElement | null {
           placeholderTextColor="#888"
           value={emailInput}
           onChangeText={setEmailInput}
+          accessibilityLabel="Email address"
         />
         <Button mode="contained-tonal" onPress={onLinkEmail} disabled={busy || !emailInput.trim()}>
           Send confirmation link

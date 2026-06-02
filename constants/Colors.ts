@@ -34,7 +34,7 @@ export default {
     tabIconDefault: '#ccc',
     ...purples,
     ...grays,
-    white: grays.gray950,
+    surfaceElevated: grays.gray950,
     completedBackground: grays.gray900,
     completedPrimary: purples.purple500,
     navBarBackground: grays.gray975,

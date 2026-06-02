@@ -1,44 +1,32 @@
-import { CompositeNavigationProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { BlurView } from 'expo-blur'
 import * as React from 'react'
-import { useEffect } from 'react'
-import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { useEffect, useMemo } from 'react'
+import {
+  AccessibilityInfo,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HomeEditorialCard } from '../../components/home/HomeEditorialCard'
 import { HomeHeroTile } from '../../components/home/HomeHeroTile'
+import { HomeQuickStartStrip } from '../../components/home/HomeQuickStartStrip'
 import { HomeFonts } from '../../constants/HomeTypography'
+import YogaTheme from '../../constants/YogaTheme'
 import { HOME_FEATURE_HERO, HOME_FEATURE_ROW } from '../../data/homeFeatures'
 import { useEntitlements } from '../../hooks/useEntitlements'
-import { HomeParamList, MainStackParamList } from '../../types'
+import { DAY_PHASE_LABEL, getDayPhase } from '../../utils/homeTheme'
+import { MainStackParamList } from '../../types'
 
 const SHEET_OVERLAP = 28
-const HERO_HEIGHT_RATIO = 0.46
-
-type HomeNavProp = CompositeNavigationProp<
-  StackNavigationProp<HomeParamList, 'HomeScreen'>,
-  StackNavigationProp<MainStackParamList>
->
+const HERO_HEIGHT_RATIO = 0.56
 
 interface Props {
-  navigation: HomeNavProp
-}
-
-function HeaderContent({ isPro, greeting }: { isPro: boolean; greeting: string }) {
-  return (
-    <>
-      <View style={styles.headerRow}>
-        <Text style={styles.brand}>Hey Linda</Text>
-        {isPro ? (
-          <View style={styles.memberBadge}>
-            <Text style={styles.memberBadgeText}>Member</Text>
-          </View>
-        ) : null}
-      </View>
-      <Text style={styles.greeting}>{greeting}</Text>
-    </>
-  )
+  navigation: StackNavigationProp<MainStackParamList>
 }
 
 export default function Home({ navigation }: Props) {
@@ -46,14 +34,30 @@ export default function Home({ navigation }: Props) {
   const insets = useSafeAreaInsets()
   const heroHeight = Math.round(windowHeight * HERO_HEIGHT_RATIO)
   const { isPro, displayName } = useEntitlements()
-  const greeting = displayName?.trim() ? `Hello, ${displayName.trim()}` : 'Your daily reset'
+
+  const dayPhase = useMemo(() => getDayPhase(), [])
+  const greetingLabel = DAY_PHASE_LABEL[dayPhase]
 
   const sheetY = useSharedValue(40)
   const sheetOpacity = useSharedValue(0)
 
   useEffect(() => {
-    sheetY.value = withTiming(0, { duration: 420 })
-    sheetOpacity.value = withTiming(1, { duration: 380 })
+    let cancelled = false
+    const run = async () => {
+      const reduceMotion = await AccessibilityInfo.isReduceMotionEnabled()
+      if (cancelled) return
+      if (reduceMotion) {
+        sheetY.value = 0
+        sheetOpacity.value = 1
+      } else {
+        sheetY.value = withTiming(0, { duration: 420 })
+        sheetOpacity.value = withTiming(1, { duration: 380 })
+      }
+    }
+    void run()
+    return () => {
+      cancelled = true
+    }
   }, [sheetY, sheetOpacity])
 
   const sheetAnim = useAnimatedStyle(() => ({
@@ -62,7 +66,6 @@ export default function Home({ navigation }: Props) {
   }))
 
   const headerTop = insets.top + 8
-
   const bottomPad = Math.max(insets.bottom, 12) + 8
 
   return (
@@ -71,42 +74,36 @@ export default function Home({ navigation }: Props) {
         style={styles.scroll}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPad }]}
         showsVerticalScrollIndicator={false}
-        bounces={false}
       >
         <View style={[styles.heroZone, { height: heroHeight }]}>
           <HomeHeroTile
             feature={HOME_FEATURE_HERO}
             height={heroHeight}
+            greetingLabel={greetingLabel}
+            displayName={displayName}
+            isPro={isPro}
+            dayPhase={dayPhase}
+            headerTop={headerTop}
             onPress={() => navigation.navigate(HOME_FEATURE_HERO.route)}
           />
-
-          <View style={[styles.floatingHeader, { top: headerTop }]} pointerEvents="box-none">
-            {Platform.OS === 'web' ? (
-              <View style={[styles.headerBlur, styles.headerBlurWeb]}>
-                <HeaderContent isPro={isPro} greeting={greeting} />
-              </View>
-            ) : (
-              <BlurView
-                intensity={Platform.OS === 'android' ? 90 : 55}
-                tint="light"
-                style={styles.headerBlur}
-              >
-                <View style={styles.headerInner}>
-                  <HeaderContent isPro={isPro} greeting={greeting} />
-                </View>
-              </BlurView>
-            )}
-          </View>
         </View>
 
         <Animated.View style={[styles.sheet, sheetAnim]}>
           <View style={styles.sheetInner}>
-            <View style={styles.sheetHandle} />
+            {Platform.OS !== 'web' ? <View style={styles.sheetHandle} /> : null}
+
+            <Text style={styles.sectionLabel}>Start now</Text>
+            <HomeQuickStartStrip phase={dayPhase} navigation={navigation} />
+
+            <View style={styles.divider} />
+
+            <Text style={[styles.sectionLabel, styles.sectionLabelExplore]}>Explore</Text>
             <View style={styles.row}>
-              {HOME_FEATURE_ROW.map((feature) => (
+              {HOME_FEATURE_ROW.map((feature, i) => (
                 <HomeEditorialCard
                   key={feature.id}
                   feature={feature}
+                  entranceDelay={i * 80}
                   onPress={() => navigation.navigate(feature.route)}
                 />
               ))}
@@ -121,11 +118,11 @@ export default function Home({ navigation }: Props) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#FAFCFF',
+    backgroundColor: YogaTheme.appBackground,
   },
   scroll: {
     flex: 1,
-    backgroundColor: '#FAFCFF',
+    backgroundColor: YogaTheme.appBackground,
   },
   scrollContent: {
     flexGrow: 0,
@@ -134,65 +131,12 @@ const styles = StyleSheet.create({
     width: '100%',
     position: 'relative',
   },
-  floatingHeader: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    zIndex: 10,
-  },
-  headerBlur: {
-    borderRadius: 20,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
-  },
-  headerBlurWeb: {
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    backgroundColor: 'rgba(255,255,255,0.88)',
-  },
-  headerInner: {
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    backgroundColor:
-      Platform.OS === 'android' ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.55)',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  brand: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 26,
-    color: '#152238',
-    letterSpacing: -0.8,
-  },
-  memberBadge: {
-    backgroundColor: '#152238',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  memberBadgeText: {
-    fontFamily: HomeFonts.bold,
-    color: '#fff',
-    fontSize: 10,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-  },
-  greeting: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 15,
-    color: '#5C6B7E',
-    marginTop: 4,
-  },
   sheet: {
     marginTop: -SHEET_OVERLAP,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     overflow: 'hidden',
-    backgroundColor: '#FAFCFF',
+    backgroundColor: YogaTheme.appBackground,
     ...Platform.select({
       ios: {
         shadowColor: '#0f172a',
@@ -208,8 +152,8 @@ const styles = StyleSheet.create({
   sheetInner: {
     paddingHorizontal: 20,
     paddingTop: 12,
-    paddingBottom: 4,
-    backgroundColor: '#FAFCFF',
+    paddingBottom: 8,
+    backgroundColor: YogaTheme.appBackground,
   },
   sheetHandle: {
     alignSelf: 'center',
@@ -218,6 +162,22 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: 'rgba(21, 34, 56, 0.12)',
     marginBottom: 16,
+  },
+  sectionLabel: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    color: '#8A97A8',
+    marginBottom: 12,
+  },
+  sectionLabelExplore: {
+    marginTop: 4,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: 'rgba(21, 34, 56, 0.08)',
+    marginVertical: 20,
   },
   row: {
     flexDirection: 'row',

@@ -12,7 +12,15 @@ type Props = {
   /** Passive pulse when playing meditation (no breath phases) */
   isPlaying?: boolean
   petalColor?: string
+  /** Smooth phase color drift (use instead of petalColor when set) */
+  petalColorAnim?: Animated.AnimatedInterpolation<string | number>
   lightTheme?: boolean
+  /**
+   * Breathe session: no inner disc and petals stay off-center so phase text sits in open space.
+   */
+  immersive?: boolean
+  /** Breathe hybrid: soft inner glow + full petals (meditation-style motion), no solid white disc */
+  hybrid?: boolean
 }
 
 export const BreathPetalRing: React.FC<Props> = ({
@@ -20,7 +28,10 @@ export const BreathPetalRing: React.FC<Props> = ({
   animValue,
   isPlaying = false,
   petalColor,
+  petalColorAnim,
   lightTheme = false,
+  immersive = false,
+  hybrid = false,
 }) => {
   const passivePulse = useRef(new Animated.Value(0)).current
   const pulseLoop = useRef<Animated.CompositeAnimation | null>(null)
@@ -52,33 +63,54 @@ export const BreathPetalRing: React.FC<Props> = ({
 
   const drive = animValue ?? passivePulse
   const circleWidth = size
+  const petalDiameter = hybrid || !immersive ? circleWidth : circleWidth * 0.34
   const resolvedPetalColor =
     petalColor ?? (lightTheme ? 'rgba(255,255,255,0.25)' : `${Colors.light.primary}33`)
 
-  const innerOpacity = drive.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.35, 0.85],
-  })
-  const innerScale = drive.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.88, 1.05],
-  })
+  const showInnerDisc = !immersive && !hybrid
+
+  const innerOpacity = showInnerDisc
+    ? drive.interpolate({
+        inputRange: [0, 1],
+        outputRange: hybrid ? [0.12, 0.32] : [0.35, 0.85],
+      })
+    : undefined
+  const innerScale = showInnerDisc
+    ? drive.interpolate({
+        inputRange: [0, 1],
+        outputRange: hybrid ? [0.82, 1.02] : [0.88, 1.05],
+      })
+    : undefined
+
+  const innerBackground = hybrid
+    ? 'rgba(255,255,255,0.07)'
+    : lightTheme
+    ? 'rgba(255,255,255,0.9)'
+    : 'rgba(255,255,255,0.92)'
+
+  /** drive 0 = contracted (exhale), 1 = expanded (inhale) */
+  const translateMin = hybrid ? circleWidth * 0.1 : !immersive ? 1 : circleWidth * 0.36
+  const translateMax = hybrid ? circleWidth / 5.5 : !immersive ? circleWidth / 6 : circleWidth * 0.5
+
+  const petalOpacity = hybrid ? 0.55 : 1
 
   return (
     <View style={[styles.container, { width: circleWidth * 1.5, height: circleWidth * 1.5 }]}>
-      <Animated.View
-        style={[
-          styles.innerCircle,
-          {
-            width: circleWidth,
-            height: circleWidth,
-            borderRadius: circleWidth / 2,
-            opacity: innerOpacity,
-            transform: [{ scale: innerScale }],
-            backgroundColor: lightTheme ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.92)',
-          },
-        ]}
-      />
+      {showInnerDisc && innerOpacity && innerScale ? (
+        <Animated.View
+          style={[
+            styles.innerCircle,
+            {
+              width: circleWidth,
+              height: circleWidth,
+              borderRadius: circleWidth / 2,
+              opacity: innerOpacity,
+              transform: [{ scale: innerScale }],
+              backgroundColor: innerBackground,
+            },
+          ]}
+        />
+      ) : null}
       {Array.from({ length: 8 }).map((_, index) => {
         const rotation = drive.interpolate({
           inputRange: [0, 1],
@@ -86,7 +118,7 @@ export const BreathPetalRing: React.FC<Props> = ({
         })
         const translate = drive.interpolate({
           inputRange: [0, 1],
-          outputRange: [1, circleWidth / 6],
+          outputRange: [translateMin, translateMax],
         })
         return (
           <Animated.View
@@ -94,10 +126,11 @@ export const BreathPetalRing: React.FC<Props> = ({
             style={[
               styles.petal,
               {
-                width: circleWidth,
-                height: circleWidth,
-                borderRadius: circleWidth / 2,
-                backgroundColor: resolvedPetalColor,
+                width: petalDiameter,
+                height: petalDiameter,
+                borderRadius: petalDiameter / 2,
+                backgroundColor: petalColorAnim ?? resolvedPetalColor,
+                opacity: petalOpacity,
                 transform: [
                   { rotateZ: rotation },
                   { translateX: translate },

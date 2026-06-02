@@ -1,5 +1,5 @@
 import React from 'react'
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { BREATHE_DURATION_OPTIONS_SEC, formatBreatheDuration } from '../../data/breathingTechniques'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
@@ -9,15 +9,17 @@ type Props = {
   onChange: (sec: number) => void
   disabled?: boolean
   defaultDurationSec: number
+  /** Smaller pills for floating session HUD */
+  compact?: boolean
 }
 
 export const BreatheSessionDurationPicker: React.FC<Props> = ({
   valueSec,
   onChange,
   disabled = false,
-  defaultDurationSec,
+  compact = false,
 }) => (
-  <View style={[styles.wrap, disabled && styles.wrapDisabled]}>
+  <View style={[styles.wrap, compact && styles.wrapCompact, disabled && styles.wrapDisabled]}>
     {BREATHE_DURATION_OPTIONS_SEC.map((sec) => {
       const selected = valueSec === sec
       return (
@@ -25,17 +27,28 @@ export const BreatheSessionDurationPicker: React.FC<Props> = ({
           key={sec}
           disabled={disabled}
           onPress={() => onChange(sec)}
-          style={[styles.segment, selected && styles.segmentSelected]}
+          style={[
+            styles.segment,
+            compact && styles.segmentCompact,
+            selected && styles.segmentSelected,
+            compact && selected && styles.segmentSelectedCompact,
+          ]}
           accessibilityRole="button"
           accessibilityState={{ selected }}
         >
-          <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
+          <Text
+            style={[
+              styles.segmentText,
+              compact && styles.segmentTextCompact,
+              selected && styles.segmentTextSelected,
+            ]}
+          >
             {formatBreatheDuration(sec)}
           </Text>
         </TouchableOpacity>
       )
     })}
-    {disabled ? <Text style={styles.hint}>Pause to change length</Text> : null}
+    {disabled && !compact ? <Text style={styles.hint}>Pause to change length</Text> : null}
   </View>
 )
 
@@ -43,28 +56,46 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
+    gap: 8,
     flexWrap: 'wrap',
+    width: '100%',
+  },
+  wrapCompact: {
+    gap: 6,
   },
   wrapDisabled: {
-    opacity: 0.5,
+    opacity: 0.4,
   },
   segment: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingVertical: 7,
+    paddingHorizontal: 16,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: BreatheSessionTheme.chipBorder,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: BreatheSessionTheme.chipBg,
+  },
+  segmentCompact: {
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderWidth: 0,
+    backgroundColor: 'rgba(255,255,255,0.06)',
   },
   segmentSelected: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: BreatheSessionTheme.chipSelectedBg,
+    borderColor: BreatheSessionTheme.glass,
+  },
+  segmentSelectedCompact: {
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
   segmentText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.7)',
+    color: BreatheSessionTheme.chipText,
+  },
+  segmentTextCompact: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 11,
   },
   segmentTextSelected: {
     fontFamily: HomeFonts.bold,
@@ -73,9 +104,9 @@ const styles = StyleSheet.create({
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: BreatheSessionTheme.textMuted,
+    color: BreatheSessionTheme.textSoft,
     width: '100%',
     textAlign: 'center',
-    marginTop: 4,
+    marginTop: 6,
   },
 })

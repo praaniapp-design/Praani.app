@@ -4,9 +4,10 @@ import { createStackNavigator } from '@react-navigation/stack'
 import * as React from 'react'
 import { StyleSheet } from 'react-native'
 
-import { TabTheme } from '../constants/TabTheme'
+import { getTabTheme } from '../constants/TabTheme'
 import YogaTheme from '../constants/YogaTheme'
 import { HomeFonts } from '../constants/HomeTypography'
+import useColorScheme from '../hooks/useColorScheme'
 import HomeScreen from '../screens/Home'
 import PlayScreen from '../screens/Play'
 import ProfileScreen from '../screens/Profile'
@@ -18,15 +19,18 @@ import { stackScreenOptions } from './stackScreenOptions'
 const BottomTab = createBottomTabNavigator<BottomTabParamList>()
 
 export default function BottomTabNavigator() {
+  const colorScheme = useColorScheme()
+  const tabTheme = getTabTheme(colorScheme)
+
   return (
     <BottomTab.Navigator
       initialRouteName="Home"
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: TabTheme.activeTint,
-        tabBarInactiveTintColor: TabTheme.inactiveTint,
-        tabBarStyle: TabTheme.barStyle,
-        tabBarLabelStyle: TabTheme.labelStyle,
+        tabBarActiveTintColor: tabTheme.activeTint,
+        tabBarInactiveTintColor: tabTheme.inactiveTint,
+        tabBarStyle: tabTheme.barStyle,
+        tabBarLabelStyle: tabTheme.labelStyle,
         tabBarHideOnKeyboard: true,
       }}
     >

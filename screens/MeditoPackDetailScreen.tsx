@@ -8,7 +8,9 @@ import { MeditoCoverImage } from '../components/medito/MeditoCoverImage'
 import { MeditoLoadingError } from '../components/medito/MeditoLoadingError'
 import { MeditoFavoriteButton } from '../components/medito/MeditoFavoriteButton'
 import { MeditoPackItemRow } from '../components/medito/MeditoPackItemRow'
+import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
+import { displaySessionTitle } from '../utils/displaySessionText'
 import { useMeditoAuth, useMeditoPack } from '../hooks'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { useMeditoFavorites } from '../hooks/useMeditoFavorites'
@@ -84,8 +86,10 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
           </View>
 
           <View style={styles.content}>
-            <Text style={styles.title}>{pack.title}</Text>
-            {pack.subtitle ? <Text style={styles.subtitle}>{pack.subtitle}</Text> : null}
+            <Text style={styles.title}>{displaySessionTitle(pack.title)}</Text>
+            {pack.subtitle ? (
+              <Text style={styles.subtitle}>{displaySessionTitle(pack.subtitle)}</Text>
+            ) : null}
             {pack.description ? <Text style={styles.description}>{pack.description}</Text> : null}
 
             <Text style={styles.hint}>
@@ -97,7 +101,11 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
               </Text>
             ) : null}
             <Text style={styles.sectionLabel}>
-              {hasOnlyPacks ? 'Collections' : hasTracks ? 'Sessions' : 'Contents'}
+              {hasOnlyPacks
+                ? ListenLibraryCopy.collectionsSection
+                : hasTracks
+                ? ListenLibraryCopy.sessionsSection
+                : 'Contents'}
             </Text>
             <View style={styles.itemList}>
               {items.map((item, index) => (
@@ -119,7 +127,7 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
 
       {!pack && !isLoading && !authLoading && !error && !authError && (
         <View style={styles.fallback}>
-          <Text style={styles.empty}>Pack not found</Text>
+          <Text style={styles.empty}>Collection not found</Text>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtnInline}>
             <Text style={styles.closeText}>Go back</Text>
           </TouchableOpacity>

@@ -26,7 +26,7 @@ module.exports = {
           maxAgeSeconds: 60 * 60 * 24,
         },
         cacheableResponse: {
-          statuses: [0, 200],
+          statuses: [200],
         },
       },
     },
@@ -44,6 +44,20 @@ module.exports = {
           maxAgeSeconds: 60 * 60 * 24 * 30,
         },
         cacheableResponse: {
+          statuses: [200],
+        },
+      },
+    },
+    {
+      urlPattern: /^https:\/\/cdn\.heylinda\.com\/.*/i,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'heylinda-listen-cdn',
+        expiration: {
+          maxEntries: 200,
+          maxAgeSeconds: 60 * 60 * 24 * 30,
+        },
+        cacheableResponse: {
           statuses: [0, 200],
         },
       },
@@ -58,7 +72,7 @@ module.exports = {
           maxAgeSeconds: 60 * 60 * 24 * 30,
         },
         cacheableResponse: {
-          statuses: [0, 200],
+          statuses: [200],
         },
       },
     },

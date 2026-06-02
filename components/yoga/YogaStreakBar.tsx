@@ -1,5 +1,6 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
 
 type Props = {
@@ -9,19 +10,36 @@ type Props = {
 }
 
 export const YogaStreakBar: React.FC<Props> = ({ streak, totalMinutes, doneToday }) => (
-  <View style={styles.bar}>
+  <View style={[styles.bar, YogaTheme.shadows.card]}>
     <View style={styles.stat}>
-      <Text style={styles.num}>{streak}</Text>
+      <View style={styles.statRow}>
+        <Ionicons
+          name="flame"
+          size={18}
+          color={streak > 0 ? YogaTheme.journeyGold : YogaTheme.textMuted}
+        />
+        <Text style={[styles.num, streak > 0 && styles.numStreak]}>{streak}</Text>
+      </View>
       <Text style={styles.label}>day streak</Text>
     </View>
     <View style={styles.divider} />
     <View style={styles.stat}>
-      <Text style={styles.num}>{totalMinutes}</Text>
+      <View style={styles.statRow}>
+        <Ionicons name="time-outline" size={18} color={YogaTheme.textMuted} />
+        <Text style={styles.num}>{totalMinutes}</Text>
+      </View>
       <Text style={styles.label}>minutes</Text>
     </View>
     <View style={styles.divider} />
-    <View style={[styles.stat, styles.todayStat]}>
-      <Text style={[styles.num, doneToday && styles.numDone]}>{doneToday ? '✓' : '—'}</Text>
+    <View style={styles.stat}>
+      <View style={styles.statRow}>
+        {doneToday ? (
+          <Ionicons name="checkmark-circle" size={20} color={YogaTheme.accent} />
+        ) : (
+          <Ionicons name="ellipse-outline" size={20} color={YogaTheme.textMuted} />
+        )}
+        <Text style={[styles.num, doneToday && styles.numDone]}>{doneToday ? 'Done' : '—'}</Text>
+      </View>
       <Text style={styles.label}>today</Text>
     </View>
   </View>
@@ -33,22 +51,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: YogaTheme.spacing.lg,
     marginBottom: 16,
-    paddingVertical: 12,
+    paddingVertical: 14,
     paddingHorizontal: 16,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: YogaTheme.cardBackground,
     borderRadius: YogaTheme.radius.lg,
     borderWidth: 1,
     borderColor: YogaTheme.borderLight,
   },
   stat: { flex: 1, alignItems: 'center' },
-  todayStat: {},
+  statRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 2,
+  },
   num: {
     fontSize: 20,
     fontWeight: '700',
-    color: YogaTheme.text,
-    marginBottom: 2,
+    color: YogaTheme.textPrimary,
   },
-  numDone: { color: YogaTheme.accent },
+  numStreak: { color: YogaTheme.journeyGold },
+  numDone: { color: YogaTheme.accent, fontSize: 14 },
   label: {
     fontSize: 11,
     color: YogaTheme.textMuted,

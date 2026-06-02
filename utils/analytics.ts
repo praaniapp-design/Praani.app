@@ -1,8 +1,14 @@
+import Constants from 'expo-constants'
 import * as Amplitude from 'expo-analytics-amplitude'
 import { Platform } from 'react-native'
 import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency'
 
-const AMPLITUDE_API_KEY = 'c53c4e54414340dc1e6feeb7fd95293c'
+function getAmplitudeKey(): string {
+  const extra = (Constants.expoConfig?.extra ??
+    (Constants as { manifest?: { extra?: Record<string, string> } }).manifest?.extra ??
+    {}) as Record<string, string | undefined>
+  return extra.amplitudeApiKey?.trim() ?? ''
+}
 
 let analyticsReady = false
 let analyticsUnavailable = false
@@ -21,10 +27,16 @@ export function isAnalyticsAvailable(): boolean {
 export const initializeAnalytics = async (): Promise<void> => {
   if (analyticsUnavailable) return
 
+  const apiKey = getAmplitudeKey()
+  if (!apiKey) {
+    analyticsUnavailable = true
+    return
+  }
+
   try {
     if (!(await hasTrackingPermission())) return
 
-    await Amplitude.initializeAsync(AMPLITUDE_API_KEY)
+    await Amplitude.initializeAsync(apiKey)
     analyticsReady = true
   } catch {
     analyticsReady = false

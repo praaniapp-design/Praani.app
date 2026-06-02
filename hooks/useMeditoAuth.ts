@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ensureAnonymousSession, invalidateMeditoSession } from '../services/medito/meditoAuth'
 
-export function useMeditoAuth() {
+export function useMeditoAuth(autoStart = true) {
   const [isReady, setIsReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(autoStart)
 
   const initialize = useCallback(async () => {
     setIsLoading(true)
@@ -26,8 +26,8 @@ export function useMeditoAuth() {
   }, [initialize])
 
   useEffect(() => {
-    initialize()
-  }, [initialize])
+    if (autoStart) initialize()
+  }, [autoStart, initialize])
 
-  return { isReady, isLoading, error, retry }
+  return { isReady, isLoading, error, retry, initialize }
 }

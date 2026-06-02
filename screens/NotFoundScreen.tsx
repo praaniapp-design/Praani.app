@@ -1,40 +1,74 @@
 import { useNavigation, NavigationProp } from '@react-navigation/native'
 import * as React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { HomeFonts } from '../constants/HomeTypography'
+import YogaTheme from '../constants/YogaTheme'
 import { RootStackParamList } from '../types'
 
 export default function NotFoundScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
 
+  const goHome = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack()
+    } else {
+      navigation.navigate('Root')
+    }
+  }
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>This screen doesn't exist.</Text>
-      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.link}>
-        <Text style={styles.linkText}>Go to home screen!</Text>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <Text style={styles.title}>Page not found</Text>
+      <Text style={styles.body}>
+        This screen is not available. Return to the home screen to continue.
+      </Text>
+      <TouchableOpacity
+        onPress={goHome}
+        style={styles.link}
+        accessibilityRole="button"
+        accessibilityLabel="Return home"
+      >
+        <Text style={styles.linkText}>Return home</Text>
       </TouchableOpacity>
-    </View>
+    </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: YogaTheme.appBackground,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    padding: 32,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontFamily: HomeFonts.bold,
+    fontSize: 22,
+    color: YogaTheme.text,
+    marginBottom: 12,
+  },
+  body: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    color: YogaTheme.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 24,
   },
   link: {
-    marginTop: 15,
-    paddingVertical: 15,
+    backgroundColor: YogaTheme.accent,
+    paddingHorizontal: 28,
+    paddingVertical: 14,
+    borderRadius: YogaTheme.radius.pill,
+    minHeight: 48,
+    justifyContent: 'center',
   },
   linkText: {
-    fontSize: 14,
-    color: '#2e78b7',
+    fontFamily: HomeFonts.bold,
+    fontSize: 16,
+    color: '#FFFFFF',
   },
 })

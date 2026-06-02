@@ -1,6 +1,8 @@
 import { YOGA_COURSES_ALL } from '../yoga-courses'
 import type { YogaCourse } from '../yoga-types'
 
+export type YogaProgramId = 'starter-5' | 'consistency-21' | 'morning-7' | 'sleep-7'
+
 export interface LocalProgramDay {
   dayIndex: number
   courseId: string
@@ -8,19 +10,19 @@ export interface LocalProgramDay {
 }
 
 export interface LocalProgramDefinition {
-  id: 'starter-5' | 'consistency-21'
+  id: YogaProgramId
   name: string
   description: string
   totalDays: number
   days: LocalProgramDay[]
 }
 
-/** Multi-day class tracks — standing → floor progression. */
+/** Multi-day journeys — standing → floor progression. */
 export const LOCAL_PROGRAMS: LocalProgramDefinition[] = [
   {
     id: 'starter-5',
-    name: '5-day class starter',
-    description: 'Learn a real class arc: center, standing, floor, savasana.',
+    name: 'First Steps',
+    description: 'Five gentle classes to learn center, standing, floor, and savasana.',
     totalDays: 5,
     days: [
       { dayIndex: 1, courseId: 'morning-flow', title: 'Day 1 — Morning class' },
@@ -31,9 +33,39 @@ export const LOCAL_PROGRAMS: LocalProgramDefinition[] = [
     ],
   },
   {
+    id: 'morning-7',
+    name: 'Morning Practice',
+    description: 'One week of energizing standing flows to start your day.',
+    totalDays: 7,
+    days: [
+      { dayIndex: 1, courseId: 'morning-flow', title: 'Day 1 — Center & stand' },
+      { dayIndex: 2, courseId: 'energy-quick-8', title: 'Day 2 — Quick wake-up' },
+      { dayIndex: 3, courseId: 'energy-sun-12', title: 'Day 3 — Sun flow' },
+      { dayIndex: 4, courseId: 'lunch-standing-10', title: 'Day 4 — Standing flow' },
+      { dayIndex: 5, courseId: 'lunch-quick-8', title: 'Day 5 — Express standing' },
+      { dayIndex: 6, courseId: 'energy-power-15', title: 'Day 6 — Power flow' },
+      { dayIndex: 7, courseId: 'lunch-flow-15', title: 'Day 7 — Full mini-class' },
+    ],
+  },
+  {
+    id: 'sleep-7',
+    name: 'Sleep Better',
+    description: 'Seven evenings of breath, release, and restorative floor work.',
+    totalDays: 7,
+    days: [
+      { dayIndex: 1, courseId: 'calm-breath-10', title: 'Day 1 — Breath & center' },
+      { dayIndex: 2, courseId: 'calm-evening-12', title: 'Day 2 — Quiet close' },
+      { dayIndex: 3, courseId: 'decompress-8', title: 'Day 3 — Quick rest' },
+      { dayIndex: 4, courseId: 'stress-relief-15', title: 'Day 4 — Restorative' },
+      { dayIndex: 5, courseId: 'sleep-evening-10', title: 'Day 5 — Evening stretch' },
+      { dayIndex: 6, courseId: 'sleep-deep-15', title: 'Day 6 — Bedtime yoga' },
+      { dayIndex: 7, courseId: 'evening-unwind', title: 'Day 7 — Deep unwind' },
+    ],
+  },
+  {
     id: 'consistency-21',
-    name: '21-day yoga habit',
-    description: 'Three weeks of full mini-classes — mostly standing and floor.',
+    name: 'Build the Habit',
+    description: 'Three weeks of full mini-classes — standing and floor.',
     totalDays: 21,
     days: [
       { dayIndex: 1, courseId: 'morning-flow', title: 'Day 1 — Center & standing' },
@@ -61,9 +93,7 @@ export const LOCAL_PROGRAMS: LocalProgramDefinition[] = [
   },
 ]
 
-export function getProgramById(
-  id: 'starter-5' | 'consistency-21'
-): LocalProgramDefinition | undefined {
+export function getProgramById(id: YogaProgramId): LocalProgramDefinition | undefined {
   return LOCAL_PROGRAMS.find((p) => p.id === id)
 }
 

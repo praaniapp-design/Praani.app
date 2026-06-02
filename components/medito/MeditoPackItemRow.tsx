@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
 import type { MeditoPackItem } from '../../types/medito'
+import { displaySessionTitle } from '../../utils/displaySessionText'
 import { isMeditoPackItemType } from '../../utils/meditoNavigationHandler'
 import { MeditoPlayButton } from './MeditoPlayButton'
 
@@ -15,7 +16,12 @@ type Props = {
 
 export const MeditoPackItemRow: React.FC<Props> = ({ item, index, onPress, onPlay }) => {
   const isPack = isMeditoPackItemType(item.type)
-  const meta = isPack ? 'Collection · tap to open' : item.subtitle ?? undefined
+  const title = displaySessionTitle(item.title)
+  const meta = isPack
+    ? 'Collection · tap to open'
+    : item.subtitle
+    ? displaySessionTitle(item.subtitle)
+    : undefined
 
   return (
     <View style={styles.row}>
@@ -25,9 +31,9 @@ export const MeditoPackItemRow: React.FC<Props> = ({ item, index, onPress, onPla
         onPress={onPress}
         activeOpacity={0.85}
         accessibilityRole="button"
-        accessibilityLabel={isPack ? `Open ${item.title}` : `View ${item.title}`}
+        accessibilityLabel={isPack ? `Open ${title}` : `View ${title}`}
       >
-        <Text style={styles.title}>{item.title}</Text>
+        <Text style={styles.title}>{title}</Text>
         {meta ? <Text style={styles.meta}>{meta}</Text> : null}
       </TouchableOpacity>
       {isPack ? (
@@ -35,7 +41,7 @@ export const MeditoPackItemRow: React.FC<Props> = ({ item, index, onPress, onPla
           onPress={onPress}
           style={styles.packAffordance}
           activeOpacity={0.75}
-          accessibilityLabel={`Open ${item.title}`}
+          accessibilityLabel={`Open ${title}`}
         >
           <MaterialIcons name="chevron-right" size={24} color={YogaTheme.accent} />
         </TouchableOpacity>
@@ -43,7 +49,7 @@ export const MeditoPackItemRow: React.FC<Props> = ({ item, index, onPress, onPla
         <MeditoPlayButton
           onPress={() => (onPlay ?? onPress)()}
           size={40}
-          accessibilityLabel={`Play ${item.title}`}
+          accessibilityLabel={`Play ${title}`}
         />
       )}
     </View>

@@ -1,309 +1,175 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useMemo } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { ScreenScrollView } from '../components/ScreenScrollView'
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 import {
-  YOGA_COURSES,
   LOCAL_PROGRAMS,
-  MORNING_ROUTINE,
-  BODY_AREA_LABELS,
-  YOGA_QUICK_START_PRESETS,
-  YOGA_TIME_BUCKETS,
-  getCoursesForHubSection,
-  getCoursesByBodyArea,
-  getCoursesByTimeBucket,
-  DAILY_EVENING_PICK,
+  EDITORIAL_COLLECTIONS,
+  getProgramById,
+  getYogaCourseById,
 } from '../data/yoga-data'
-import type { YogaBodyArea, YogaTimeBucket } from '../data/yoga-data'
-import { YogaMorningPlan } from '../components/yoga/YogaMorningPlan'
-import { YogaSessionCarousel } from '../components/yoga/YogaSessionCarousel'
-import { YogaShortcutChips } from '../components/yoga/YogaShortcutChips'
-import type { YogaShortcutAction } from '../components/yoga/YogaShortcutChips'
+import { YogaTodayCard } from '../components/yoga/YogaTodayCard'
+import { YogaJourneyCard } from '../components/yoga/YogaJourneyCard'
+import { YogaCollectionGrid } from '../components/yoga/YogaCollectionGrid'
+import { YogaSessionCard } from '../components/yoga/YogaSessionCard'
 import { YogaStreakBar } from '../components/yoga/YogaStreakBar'
-import { YogaHubHero } from '../components/yoga/YogaHubHero'
-import { YogaQuickStartRow } from '../components/yoga/YogaQuickStartRow'
-import { YogaFilterChips } from '../components/yoga/YogaFilterChips'
-import { YogaEveningCard } from '../components/yoga/YogaEveningCard'
+import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
 import type { RootState } from '../redux/store'
 import type { MainStackParamList } from '../types'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { practicedToday } from '../engine/dailySessionPicker'
-import { startProgram } from '../redux/yogaSlice'
+import { getQuickPickCourseId } from '../utils/yogaQuickPick'
+import { getTimeOfDayGreeting } from '../utils/greeting'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'YogaHome'>
 }
 
-const BODY_AREA_SECTIONS: YogaBodyArea[] = [
-  'neck_shoulders',
-  'back_spine',
-  'hips_lower_back',
-  'wrists_arms',
-  'full_body',
-]
-
-const BODY_CHIPS: { id: string; label: string; area?: YogaBodyArea }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'neck_shoulders', label: 'Neck', area: 'neck_shoulders' },
-  { id: 'back_spine', label: 'Back', area: 'back_spine' },
-  { id: 'hips_lower_back', label: 'Hips', area: 'hips_lower_back' },
-  { id: 'wrists_arms', label: 'Wrists', area: 'wrists_arms' },
-  { id: 'full_body', label: 'Full body', area: 'full_body' },
-]
-
-const TIME_CHIPS = [
-  { id: 'all', label: 'Any length' },
-  ...YOGA_TIME_BUCKETS.map((b) => ({ id: b.id, label: b.label })),
-]
-
 export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
-  const dispatch = useDispatch()
-  const scrollRef = useRef<ScrollView>(null)
-  const morningYRef = useRef(0)
-  const [bodyChip, setBodyChip] = useState('all')
-  const [timeChip, setTimeChip] = useState('all')
-
   const streak = useSelector((s: RootState) => s.yoga?.currentStreak ?? 0)
   const totalMinutes = useSelector((s: RootState) => s.yoga?.totalMinutesPracticed ?? 0)
   const lastPracticeDay = useSelector((s: RootState) => s.yoga?.lastPracticeDay ?? null)
+  const activeProgram = useSelector((s: RootState) => s.yoga?.activeProgram ?? null)
 
   const doneToday = practicedToday(lastPracticeDay)
-
-  const startHere = useMemo(() => getCoursesForHubSection('start_here'), [])
-  const standingFlow = useMemo(() => getCoursesForHubSection('standing_flow'), [])
-  const floorWork = useMemo(() => getCoursesForHubSection('floor_work'), [])
-  const express = useMemo(() => getCoursesForHubSection('express'), [])
-
-  const filteredBrowse = useMemo(() => {
-    let list = YOGA_COURSES
-    const bodyDef = BODY_CHIPS.find((c) => c.id === bodyChip)
-    if (bodyDef?.area) {
-      list = getCoursesByBodyArea(list, bodyDef.area)
-    }
-    if (timeChip !== 'all') {
-      list = getCoursesByTimeBucket(list, timeChip as YogaTimeBucket)
-    }
-    return list
-  }, [bodyChip, timeChip])
-
-  const bodyAreaCourses = useMemo(() => {
-    const map: Record<YogaBodyArea, ReturnType<typeof getCoursesForHubSection>> = {
-      neck_shoulders: [],
-      back_spine: [],
-      hips_lower_back: [],
-      wrists_arms: [],
-      full_body: [],
-    }
-    for (const area of Object.keys(BODY_AREA_LABELS) as YogaBodyArea[]) {
-      map[area] = getCoursesForHubSection(area)
-    }
-    return map
-  }, [])
+  const programDef = activeProgram ? getProgramById(activeProgram.id) : null
+  const quickPickId = useMemo(() => getQuickPickCourseId(), [])
+  const quickPickCourse = getYogaCourseById(quickPickId)
+  const greeting = useMemo(() => getTimeOfDayGreeting(), [])
 
   const openCourse = (courseId: string) => {
     navigation.navigate('YogaCourseDetail', { courseId })
   }
 
-  const startMorning = () => {
-    navigation.navigate('GuidedSession', {
-      courseId: MORNING_ROUTINE.steps[0].courseId,
-      programId: 'morning',
-      programStepIndex: 0,
-    })
+  const startCourse = (courseId: string) => {
+    navigation.navigate('GuidedSession', { courseId })
   }
-
-  const handleShortcut = (action: YogaShortcutAction) => {
-    switch (action) {
-      case 'morning':
-        scrollRef.current?.scrollTo({ y: morningYRef.current, animated: true })
-        break
-      case 'standing':
-        navigation.navigate('YogaExplore', { initialFilter: 'collection:lunch-reset' })
-        break
-      case 'builder':
-        navigation.navigate('YogaSessionBuilder')
-        break
-      case 'programs':
-        scrollRef.current?.scrollToEnd({ animated: true })
-        break
-      case 'poses':
-        navigation.navigate('PoseLibrary', { seniorShortlist: true })
-        break
-    }
-  }
-
-  const renderSection = (label: string, hint: string | undefined, courses: typeof startHere) =>
-    courses.length > 0 ? (
-      <>
-        <Text style={styles.sectionLabel}>{label}</Text>
-        {hint ? <Text style={styles.sectionHint}>{hint}</Text> : null}
-        <YogaSessionCarousel courses={courses} onPressCourse={(c) => openCourse(c.id)} />
-      </>
-    ) : null
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScreenScrollView ref={scrollRef}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScreenScrollView keyboardDismissMode="on-drag">
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backText}>← Back</Text>
-          </TouchableOpacity>
+          <HeaderBackButton onPress={() => navigation.goBack()} />
+          <Text style={styles.wordmark}>Yoga</Text>
+          <View style={styles.headerSpacer} />
         </View>
 
-        <YogaHubHero />
+        <View style={styles.greetingBlock}>
+          <Text style={styles.greetingDisplay}>{greeting}</Text>
+          <Text style={styles.greetingSub}>Ready for your practice?</Text>
+        </View>
+
         <YogaStreakBar streak={streak} totalMinutes={totalMinutes} doneToday={doneToday} />
 
-        <Text style={styles.sectionLabel}>Quick start</Text>
-        <YogaQuickStartRow
-          presets={YOGA_QUICK_START_PRESETS}
-          onPressPreset={(p) => openCourse(p.courseId)}
+        <Text style={styles.sectionLabel}>Today</Text>
+        <YogaTodayCard
+          activeProgram={activeProgram}
+          programDef={programDef ?? null}
+          fallbackCourseId={quickPickId}
+          onContinueProgram={startCourse}
+          onStartFallback={startCourse}
         />
 
-        <Text style={styles.sectionLabel}>Shortcuts</Text>
-        <YogaShortcutChips onAction={handleShortcut} />
-
-        <View
-          onLayout={(e) => {
-            morningYRef.current = e.nativeEvent.layout.y
-          }}
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Your journeys</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.journeyRow}
+          nestedScrollEnabled
         >
-          <YogaMorningPlan onStart={startMorning} />
-        </View>
-
-        <YogaEveningCard onStart={() => openCourse(DAILY_EVENING_PICK.courseId)} />
-
-        {renderSection('Start here', 'Your first full mini-classes on the mat', startHere)}
-        {renderSection(
-          'Standing flow',
-          'Warriors, folds, and balance — the heart of class',
-          standingFlow
-        )}
-        {renderSection('Floor & cool-down', 'Hips, twists, and savasana', floorWork)}
-        {renderSection('Quick sessions', 'Short standing or floor blocks', express)}
-
-        <Text style={styles.sectionLabel}>Browse by focus</Text>
-        <YogaFilterChips chips={BODY_CHIPS} selectedId={bodyChip} onSelect={setBodyChip} />
-        <YogaFilterChips chips={TIME_CHIPS} selectedId={timeChip} onSelect={setTimeChip} />
-
-        {bodyChip !== 'all' || timeChip !== 'all' ? (
-          filteredBrowse.length > 0 ? (
-            <YogaSessionCarousel
-              courses={filteredBrowse.slice(0, 8)}
-              onPressCourse={(c) => openCourse(c.id)}
+          {LOCAL_PROGRAMS.map((p) => (
+            <YogaJourneyCard
+              key={p.id}
+              program={p}
+              completedDays={activeProgram?.id === p.id ? activeProgram.completedDays : []}
+              isActive={activeProgram?.id === p.id}
+              onPress={() => navigation.navigate('YogaJourneyDetail', { programId: p.id })}
             />
-          ) : (
-            <Text style={styles.emptyFilter}>No sessions match — try another filter.</Text>
-          )
+          ))}
+        </ScrollView>
+
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Collections</Text>
+        <YogaCollectionGrid
+          collections={EDITORIAL_COLLECTIONS}
+          onPressCollection={(id) =>
+            navigation.navigate('YogaExplore', { initialFilter: `editorial:${id}` })
+          }
+        />
+
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Quick session</Text>
+        {quickPickCourse ? (
+          <YogaSessionCard
+            course={quickPickCourse}
+            variant="premium"
+            onPress={() => openCourse(quickPickCourse.id)}
+          />
         ) : null}
 
-        {BODY_AREA_SECTIONS.map((area) =>
-          bodyAreaCourses[area].length > 0 ? (
-            <React.Fragment key={area}>
-              {renderSection(BODY_AREA_LABELS[area], undefined, bodyAreaCourses[area])}
-            </React.Fragment>
-          ) : null
-        )}
-
         <TouchableOpacity
-          style={styles.exploreCta}
+          style={styles.browseLink}
           onPress={() => navigation.navigate('YogaExplore', {})}
-          activeOpacity={0.85}
+          activeOpacity={0.7}
         >
-          <Text style={styles.exploreCtaText}>Browse all {YOGA_COURSES.length} sessions</Text>
+          <Text style={styles.browseLinkText}>Browse all sessions →</Text>
         </TouchableOpacity>
-
-        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Programs</Text>
-        <Text style={styles.sectionHint}>Multi-day tracks for a daily habit</Text>
-        <View style={styles.programRow}>
-          {LOCAL_PROGRAMS.map((p) => (
-            <TouchableOpacity
-              key={p.id}
-              style={styles.programCard}
-              onPress={() => dispatch(startProgram(p.id))}
-              activeOpacity={0.9}
-            >
-              <Text style={styles.programTitle}>{p.name}</Text>
-              <Text style={styles.programSub}>{p.description}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
       </ScreenScrollView>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: YogaTheme.canvas },
+  safe: { flex: 1, backgroundColor: YogaTheme.appBackground },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: YogaTheme.spacing.lg,
-    paddingTop: 8,
-    paddingBottom: 0,
+    paddingTop: 4,
+    paddingBottom: 8,
   },
-  backBtn: { marginBottom: 4 },
-  backText: { color: YogaTheme.accent, fontSize: 16, fontWeight: '600' },
+  wordmark: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: 20,
+    fontWeight: '700',
+    color: YogaTheme.textPrimary,
+  },
+  headerSpacer: { width: 44 },
+  greetingBlock: {
+    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingBottom: 8,
+  },
+  greetingDisplay: {
+    ...YogaTheme.typography.display,
+    color: YogaTheme.textPrimary,
+    marginBottom: 4,
+  },
+  greetingSub: {
+    ...YogaTheme.typography.body,
+    color: YogaTheme.textSecondary,
+  },
   sectionLabel: {
     paddingHorizontal: YogaTheme.spacing.lg,
-    fontSize: 13,
-    fontWeight: '700',
+    ...YogaTheme.typography.sectionLabel,
     color: YogaTheme.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginBottom: 4,
-    marginTop: 8,
+    marginBottom: 10,
+    marginTop: 20,
   },
-  sectionHint: {
-    paddingHorizontal: YogaTheme.spacing.lg,
-    fontSize: 14,
-    color: YogaTheme.textSecondary,
-    marginBottom: 12,
+  sectionSpaced: { marginTop: 24 },
+  journeyRow: {
+    paddingLeft: YogaTheme.spacing.lg,
+    paddingRight: YogaTheme.spacing.md,
+    paddingBottom: 4,
   },
-  sectionSpaced: { marginTop: 16 },
-  emptyFilter: {
-    paddingHorizontal: YogaTheme.spacing.lg,
-    fontSize: 14,
-    color: YogaTheme.textSecondary,
-    marginBottom: 16,
-  },
-  exploreCta: {
-    marginHorizontal: YogaTheme.spacing.lg,
-    marginTop: 16,
-    marginBottom: 8,
-    paddingVertical: 14,
-    borderRadius: YogaTheme.radius.pill,
-    borderWidth: 1.5,
-    borderColor: YogaTheme.accent,
+  browseLink: {
     alignItems: 'center',
+    paddingVertical: 28,
+    paddingBottom: 40,
   },
-  exploreCtaText: {
-    color: YogaTheme.accent,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  programRow: {
-    flexDirection: 'row',
-    paddingHorizontal: YogaTheme.spacing.lg,
-    gap: 12,
-    paddingBottom: 24,
-  },
-  programCard: {
-    flex: 1,
-    backgroundColor: YogaTheme.surface,
-    borderRadius: YogaTheme.radius.lg,
-    borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
-    padding: 14,
-  },
-  programTitle: {
+  browseLinkText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: YogaTheme.text,
-    marginBottom: 6,
-  },
-  programSub: {
-    fontSize: 12,
-    color: YogaTheme.textSecondary,
-    lineHeight: 17,
+    fontWeight: '600',
+    color: YogaTheme.accent,
   },
 })

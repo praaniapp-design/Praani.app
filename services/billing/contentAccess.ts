@@ -1,6 +1,17 @@
 import { YOGA_COURSES } from '../../data/yoga-courses'
 import type { RootState } from '../../redux/store'
+import { getBundledEssentialsCatalog } from '../listen/listenEssentialsLoader'
+import type { ListenEssentialSession } from '../../types/listenEssentials'
 import { getBillingExtra, isBillingConfigured, parseIdList } from './billingConfig'
+
+function freeEssentialsIds(): string[] {
+  const raw = parseIdList(getBillingExtra().freeEssentialsTrackIds)
+  if (raw.length) return raw
+  const catalog = getBundledEssentialsCatalog()
+  return catalog.sessions
+    .filter((s: ListenEssentialSession) => s.isFree)
+    .map((s: ListenEssentialSession) => s.id)
+}
 
 function freeMeditoIds(): string[] {
   const raw = parseIdList(getBillingExtra().freeMeditoTrackIds)
@@ -37,6 +48,12 @@ export function canAccessMeditoTrack(state: RootState, trackId: string): boolean
   if (isAccessUnrestricted()) return true
   if (selectIsPro(state)) return true
   return freeMeditoIds().includes(trackId)
+}
+
+export function canAccessEssentialsTrack(state: RootState, trackId: string): boolean {
+  if (isAccessUnrestricted()) return true
+  if (selectIsPro(state)) return true
+  return freeEssentialsIds().includes(trackId)
 }
 
 export function canAccessYogaCourse(state: RootState, courseId: string): boolean {

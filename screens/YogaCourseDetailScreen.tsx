@@ -1,10 +1,16 @@
-import React from 'react'
-import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, ScrollView } from 'react-native'
+import React, { useState } from 'react'
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { LinearGradient } from 'expo-linear-gradient'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
+import { Ionicons } from '@expo/vector-icons'
 import { getYogaCourseById, POSE_MAP } from '../data/yoga-data'
+import { getYogaCourseCover } from '../data/yoga-data'
+import { getPoseIllustration } from '../data/yoga-pose-illustrations'
 import { resolveCourseSchedule } from '../data/yoga-courses'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
+import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
 import type { MainStackParamList } from '../types'
 import { useContentAccess } from '../hooks/useContentAccess'
@@ -18,116 +24,179 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
   const { tryYogaCourse } = useContentAccess()
   const { courseId } = route.params
   const course = getYogaCourseById(courseId)
+  const [sequenceExpanded, setSequenceExpanded] = useState(false)
 
   if (!course) {
     return (
       <SafeAreaView style={styles.safe}>
+        <HeaderBackButton onPress={() => navigation.goBack()} />
         <Text style={styles.title}>Session not found</Text>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.backText}>Go back</Text>
-        </TouchableOpacity>
       </SafeAreaView>
     )
   }
 
   const sequence = resolveCourseSchedule(course)
+  const cover = getYogaCourseCover(course.id) ?? getPoseIllustration(course.thumbnail_pose_slug)
+
+  const pills = [course.focus, course.session_kind, course.workplace_tag].filter(
+    Boolean
+  ) as string[]
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={[styles.hero, { borderLeftColor: course.color_accent }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backText}>✕</Text>
-          </TouchableOpacity>
-          <Text style={styles.title}>{course.name}</Text>
-          <Text style={styles.subtitle}>{course.benefit_headline || course.subtitle}</Text>
-          <Text style={styles.meta}>
-            {course.duration_minutes} min · {sequence.length} poses · {course.level}
-          </Text>
-          {course.workplace_tag ? (
-            <Text style={styles.workplaceTag}>{course.workplace_tag}</Text>
-          ) : null}
-          {course.use_graph_transitions && (
-            <Text style={styles.graphNote}>Includes graph-planned transition steps</Text>
-          )}
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <View style={styles.heroWrap}>
+        <Image source={cover} style={styles.heroImage} resizeMode="cover" />
+        <LinearGradient
+          colors={['transparent', 'rgba(28, 25, 23, 0.65)']}
+          style={styles.heroGradient}
+        >
+          <View style={styles.heroBadges}>
+            <Text style={styles.heroBadgeText}>
+              {course.duration_minutes} min · {sequence.length} poses · {course.level}
+            </Text>
+          </View>
+        </LinearGradient>
+        <View style={styles.heroBack}>
+          <HeaderBackButton onPress={() => navigation.goBack()} color="#FFFFFF" />
         </View>
+      </View>
 
-        <View style={styles.content}>
-          <Text style={styles.sectionTitle}>Sequence preview</Text>
-          {sequence.map((item, idx) => {
-            const pose = POSE_MAP[item.pose_slug]
-            if (!pose) return null
-            return (
-              <TouchableOpacity
-                key={`${item.pose_slug}-${idx}`}
-                style={styles.poseRow}
-                onPress={() => navigation.navigate('PoseDetail', { poseSlug: pose.slug })}
-              >
-                <PoseIllustration poseSlug={pose.slug} style={styles.poseImg} />
-                <View style={styles.poseInfo}>
-                  <Text style={styles.poseName}>{pose.english_name}</Text>
-                  <Text style={styles.poseTime}>
-                    {item.duration_seconds}s{pose.is_transition ? ' · transition' : ''}
-                  </Text>
-                  {item.transition_note ? (
-                    <Text style={styles.poseNote}>{item.transition_note}</Text>
-                  ) : null}
-                </View>
-              </TouchableOpacity>
-            )
-          })}
-        </View>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <Text style={styles.title}>{course.name}</Text>
+        <Text style={styles.subtitle}>{course.benefit_headline || course.subtitle}</Text>
+
+        {pills.length > 0 ? (
+          <View style={styles.pillRow}>
+            {pills.slice(0, 3).map((p) => (
+              <View key={p} style={styles.pill}>
+                <Text style={styles.pillText}>{p}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        <TouchableOpacity
+          style={styles.sequenceToggle}
+          onPress={() => setSequenceExpanded((v) => !v)}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.sequenceToggleText}>
+            {sequenceExpanded ? 'Hide' : 'Preview'} all {sequence.length} poses
+          </Text>
+          <Ionicons
+            name={sequenceExpanded ? 'chevron-up' : 'chevron-down'}
+            size={20}
+            color={YogaTheme.accent}
+          />
+        </TouchableOpacity>
+
+        {sequenceExpanded
+          ? sequence.map((item, idx) => {
+              const pose = POSE_MAP[item.pose_slug]
+              if (!pose) return null
+              return (
+                <TouchableOpacity
+                  key={`${item.pose_slug}-${idx}`}
+                  style={styles.poseRow}
+                  onPress={() => navigation.navigate('PoseDetail', { poseSlug: pose.slug })}
+                >
+                  <PoseIllustration poseSlug={pose.slug} style={styles.poseImg} />
+                  <View style={styles.poseInfo}>
+                    <Text style={styles.poseName}>{pose.english_name}</Text>
+                    <Text style={styles.poseTime}>{item.duration_seconds}s hold</Text>
+                  </View>
+                </TouchableOpacity>
+              )
+            })
+          : null}
       </ScrollView>
 
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={[styles.startBtn, { backgroundColor: course.color_accent }]}
-          onPress={() => {
-            if (!tryYogaCourse(course.id)) return
-            navigation.navigate('GuidedSession', { courseId: course.id })
-          }}
-        >
-          <Text style={styles.startText}>Start session</Text>
-        </TouchableOpacity>
-      </View>
+      <SafeAreaView style={styles.footerSafe} edges={['bottom']}>
+        <View style={styles.footer}>
+          <TouchableOpacity
+            style={styles.startBtn}
+            onPress={() => {
+              if (!tryYogaCourse(course.id)) return
+              navigation.navigate('GuidedSession', { courseId: course.id })
+            }}
+            activeOpacity={0.88}
+          >
+            <Text style={styles.startText}>Start session</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: YogaTheme.canvas },
-  scroll: { paddingBottom: 100 },
-  hero: {
-    margin: YogaTheme.spacing.lg,
+  safe: { flex: 1, backgroundColor: YogaTheme.appBackground },
+  heroWrap: { height: 280, position: 'relative' },
+  heroImage: { width: '100%', height: '100%' },
+  heroGradient: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 100,
+    justifyContent: 'flex-end',
     padding: YogaTheme.spacing.lg,
-    paddingTop: 40,
-    borderRadius: YogaTheme.radius.lg,
-    backgroundColor: YogaTheme.surface,
-    borderLeftWidth: 4,
-    borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
   },
-  backBtn: { position: 'absolute', top: 12, right: 12, padding: 8 },
-  backText: { fontSize: 20, color: YogaTheme.textMuted },
-  title: { fontSize: 26, fontWeight: '700', color: YogaTheme.text, marginBottom: 8 },
-  subtitle: { fontSize: 16, color: YogaTheme.textSecondary, marginBottom: 8, lineHeight: 22 },
-  meta: { fontSize: 14, color: YogaTheme.textMuted },
-  workplaceTag: { fontSize: 13, color: YogaTheme.accent, marginTop: 6, fontWeight: '600' },
-  graphNote: { fontSize: 12, color: YogaTheme.accent, marginTop: 8, fontWeight: '600' },
-  content: { paddingHorizontal: YogaTheme.spacing.lg },
-  sectionTitle: {
+  heroBadges: {},
+  heroBadgeText: {
+    color: '#FFFFFF',
     fontSize: 13,
+    fontWeight: '600',
+  },
+  heroBack: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+  },
+  scroll: {
+    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingTop: 20,
+    paddingBottom: 120,
+  },
+  title: {
+    fontSize: 28,
     fontWeight: '700',
-    color: YogaTheme.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    color: YogaTheme.textPrimary,
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: YogaTheme.textSecondary,
+    lineHeight: 24,
     marginBottom: 16,
+  },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
+  pill: {
+    backgroundColor: YogaTheme.accentLight,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: YogaTheme.radius.pill,
+  },
+  pillText: { fontSize: 12, fontWeight: '600', color: YogaTheme.accent },
+  sequenceToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: YogaTheme.separator,
+    marginBottom: 8,
+  },
+  sequenceToggleText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: YogaTheme.accent,
   },
   poseRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 10,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: YogaTheme.cardBackground,
     padding: 12,
     borderRadius: YogaTheme.radius.md,
     borderWidth: 1,
@@ -135,19 +204,23 @@ const styles = StyleSheet.create({
   },
   poseImg: { width: 56, height: 56, marginRight: 14 },
   poseInfo: { flex: 1 },
-  poseName: { fontSize: 16, fontWeight: '600', color: YogaTheme.text, marginBottom: 2 },
-  poseTime: { fontSize: 13, color: YogaTheme.textSecondary },
-  poseNote: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 4, fontStyle: 'italic' },
-  footer: {
+  poseName: { fontSize: 16, fontWeight: '600', color: YogaTheme.textPrimary },
+  poseTime: { fontSize: 13, color: YogaTheme.textSecondary, marginTop: 2 },
+  footerSafe: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    padding: YogaTheme.spacing.lg,
-    backgroundColor: YogaTheme.canvas,
+    backgroundColor: YogaTheme.appBackground,
     borderTopWidth: 1,
-    borderTopColor: YogaTheme.borderLight,
+    borderTopColor: YogaTheme.separator,
   },
-  startBtn: { padding: 18, borderRadius: YogaTheme.radius.pill, alignItems: 'center' },
-  startText: { color: '#fff', fontSize: 17, fontWeight: '700' },
+  footer: { padding: YogaTheme.spacing.lg },
+  startBtn: {
+    backgroundColor: YogaTheme.accent,
+    paddingVertical: 16,
+    borderRadius: YogaTheme.radius.pill,
+    alignItems: 'center',
+  },
+  startText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
 })

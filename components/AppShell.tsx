@@ -1,0 +1,38 @@
+import { StatusBar } from 'expo-status-bar'
+import React from 'react'
+import { Provider as PaperProvider } from 'react-native-paper'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+
+import useColorScheme from '../hooks/useColorScheme'
+import useSetNavigationBarColor from '../hooks/useSetNavigationBarColor'
+import Navigation from '../navigation'
+import { BillingBootstrapRunner } from './billing/BillingBootstrapRunner'
+import { BillingPaywallProvider } from './billing/BillingPaywallProvider'
+import { IosAddToHomeSheet } from './IosAddToHomeSheet'
+import { OfflineBanner } from './OfflineBanner'
+import { PwaInstallBanner } from './PwaInstallBanner'
+import { PwaUpdateBanner } from './PwaUpdateBanner'
+import { SplashHider } from './SplashHider'
+
+export function AppShell() {
+  const colorScheme = useColorScheme()
+  useSetNavigationBarColor()
+
+  return (
+    <SplashHider>
+      <BillingPaywallProvider>
+        <SafeAreaProvider>
+          <PaperProvider>
+            <BillingBootstrapRunner />
+            <PwaUpdateBanner />
+            <OfflineBanner />
+            <Navigation colorScheme={colorScheme} />
+            <PwaInstallBanner />
+            <IosAddToHomeSheet />
+            <StatusBar style="auto" />
+          </PaperProvider>
+        </SafeAreaProvider>
+      </BillingPaywallProvider>
+    </SplashHider>
+  )
+}

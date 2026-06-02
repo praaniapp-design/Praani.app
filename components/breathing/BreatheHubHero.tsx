@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { BREATHE_IMAGES } from '../../data/breathingTechniques'
 
-const HERO_HEIGHT = 200
+const HERO_HEIGHT = 260
 
 export const BreatheHubHero: React.FC = () => (
   <View style={styles.wrap}>
@@ -15,14 +15,16 @@ export const BreatheHubHero: React.FC = () => (
       accessibilityIgnoresInvertColors
     />
     <LinearGradient
-      colors={['transparent', 'rgba(12, 18, 32, 0.12)', 'rgba(12, 18, 32, 0.78)']}
-      locations={[0.35, 0.7, 1]}
+      colors={['transparent', 'rgba(12, 18, 32, 0.12)', 'rgba(12, 18, 32, 0.82)']}
+      locations={[0.3, 0.65, 1]}
       style={styles.gradient}
       pointerEvents="none"
     />
     <View style={styles.textBlock} pointerEvents="none">
-      <Text style={styles.title}>Reset your breath</Text>
-      <Text style={styles.sub}>Short guided sessions for stress, focus, and calm.</Text>
+      <Text style={styles.title}>Breathe with intention</Text>
+      <Text style={styles.sub}>
+        Guided sessions for stress, focus, and sleep — built for real desks and real days.
+      </Text>
     </View>
   </View>
 )
@@ -35,7 +37,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(21, 34, 56, 0.06)',
+    borderColor: 'rgba(17, 24, 39, 0.07)',
     backgroundColor: '#E8EDF3',
   },
   photo: {
@@ -43,7 +45,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     ...Platform.select({
-      web: { objectFit: 'cover' as const, objectPosition: 'center 40%' },
+      web: { objectFit: 'cover' as const, objectPosition: 'center 35%' },
       default: {},
     }),
   },
@@ -55,25 +57,25 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 18,
-    paddingBottom: 16,
-    paddingTop: 48,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    paddingTop: 56,
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 24,
+    fontSize: 26,
     color: '#FFFFFF',
     letterSpacing: -0.5,
-    marginBottom: 4,
+    marginBottom: 6,
     textShadowColor: 'rgba(0,0,0,0.35)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: 'rgba(255,255,255,0.92)',
-    lineHeight: 18,
+    lineHeight: 20,
     textShadowColor: 'rgba(0,0,0,0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,

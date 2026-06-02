@@ -1,6 +1,7 @@
 import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import BreatheTheme from '../../constants/BreatheTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { LEVEL_LABELS } from '../../data/breathingTechniques'
 import type { BreathingTechnique } from '../../data/breathingTechniques'
@@ -51,9 +52,9 @@ const styles = StyleSheet.create({
   card: { marginRight: 12 },
   imageFrame: {
     aspectRatio: 4 / 5,
-    borderRadius: 16,
+    borderRadius: BreatheTheme.radius.md,
     overflow: 'hidden',
-    backgroundColor: '#E8EDF3',
+    backgroundColor: BreatheTheme.surface,
     marginBottom: 8,
   },
   image: { width: '100%', height: '100%' },
@@ -61,8 +62,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     right: 8,
-    backgroundColor: 'rgba(21, 34, 56, 0.7)',
-    borderRadius: 999,
+    backgroundColor: 'rgba(17, 24, 39, 0.7)',
+    borderRadius: BreatheTheme.radius.pill,
     padding: 6,
   },
   levelBadge: {
@@ -72,19 +73,23 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.92)',
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: BreatheTheme.radius.pill,
   },
-  levelText: { fontFamily: HomeFonts.bold, fontSize: 10, color: '#5B4FCF' },
+  levelText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 10,
+    color: BreatheTheme.accentPurple,
+  },
   title: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#152238',
+    color: BreatheTheme.text,
     lineHeight: 18,
   },
   benefit: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#5C6B7E',
+    color: BreatheTheme.textSecondary,
     marginTop: 2,
     lineHeight: 15,
   },

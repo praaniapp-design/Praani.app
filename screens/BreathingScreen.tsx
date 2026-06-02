@@ -1,35 +1,31 @@
 import React, { useMemo, useState } from 'react'
-import {
-  FlatList,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { BreatheBrowseRow } from '../components/breathing/BreatheBrowseRow'
 import { BreatheHubHero } from '../components/breathing/BreatheHubHero'
 import { BreatheGoalChips } from '../components/breathing/BreatheGoalChips'
-import { BreatheHowItWorks } from '../components/breathing/BreatheHowItWorks'
-import { BreatheMorningPlan } from '../components/breathing/BreatheMorningPlan'
+import { BreatheProgramCard } from '../components/breathing/BreatheProgramCard'
 import { BreatheQuickStartRow } from '../components/breathing/BreatheQuickStartRow'
 import { BreatheTechniquePortraitCard } from '../components/breathing/BreatheTechniquePortraitCard'
+import BreatheTheme from '../constants/BreatheTheme'
 import { HomeFonts } from '../constants/HomeTypography'
-import YogaTheme from '../constants/YogaTheme'
 import {
   BREATHE_GOAL_CHIPS,
   getAdvancedTechniques,
+  getAllBreathPrograms,
   getAllTechniques,
   getBeginnerTechniques,
+  getIntermediateTechniques,
   getQuickStartPresets,
   getTechniquesByGoalChip,
-  MORNING_ROUTINE,
 } from '../data/breathingTechniques'
-import type { BreathingTechnique, QuickStartPreset } from '../data/breathingTechniques'
+import type {
+  BreathProgram,
+  BreathingTechnique,
+  QuickStartPreset,
+} from '../data/breathingTechniques'
 import { useBreatheFavorites } from '../hooks/useBreatheFavorites'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
@@ -42,11 +38,12 @@ export default function BreathingScreen({ navigation }: Props) {
   const { tryBreathingTechnique, canStartBreathing } = useContentAccess()
   const { favorites } = useBreatheFavorites()
   const [goalChip, setGoalChip] = useState('all')
-  const [showAdvanced, setShowAdvanced] = useState(false)
 
   const quickStarts = useMemo(() => getQuickStartPresets(), [])
   const beginners = useMemo(() => getBeginnerTechniques(), [])
+  const intermediate = useMemo(() => getIntermediateTechniques(), [])
   const advanced = useMemo(() => getAdvancedTechniques(), [])
+  const programs = useMemo(() => getAllBreathPrograms(), [])
   const filtered = useMemo(() => getTechniquesByGoalChip(goalChip), [goalChip])
   const all = useMemo(() => getAllTechniques(), [])
 
@@ -63,7 +60,7 @@ export default function BreathingScreen({ navigation }: Props) {
   const openSession = (
     techniqueId: string,
     durationSec: number,
-    program?: { programId: 'morning'; programStepIndex: number }
+    program?: { programId: string; programStepIndex: number }
   ) => {
     if (!tryBreathingTechnique(techniqueId)) return
     navigation.navigate('BreathingSession', {
@@ -77,10 +74,11 @@ export default function BreathingScreen({ navigation }: Props) {
     openSession(preset.techniqueId, preset.durationSec)
   }
 
-  const handleMorningStart = () => {
-    const first = MORNING_ROUTINE.steps[0]
+  const handleProgramStart = (program: BreathProgram) => {
+    const first = program.steps[0]
+    if (!first) return
     openSession(first.techniqueId, first.durationSec, {
-      programId: 'morning',
+      programId: program.id,
       programStepIndex: 0,
     })
   }
@@ -105,8 +103,13 @@ export default function BreathingScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={YogaTheme.text} />
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="chevron-back" size={24} color={BreatheTheme.text} />
         </TouchableOpacity>
         <Text style={styles.topTitle}>Breathe</Text>
         <View style={styles.backBtn} />
@@ -116,7 +119,6 @@ export default function BreathingScreen({ navigation }: Props) {
         <BreatheHubHero />
 
         <BreatheQuickStartRow presets={quickStarts} onPressPreset={handleQuickStart} />
-        <BreatheHowItWorks />
 
         <BreatheGoalChips chips={BREATHE_GOAL_CHIPS} selectedId={goalChip} onSelect={setGoalChip} />
 
@@ -129,15 +131,36 @@ export default function BreathingScreen({ navigation }: Props) {
           </>
         ) : null}
 
-        <BreatheMorningPlan onStart={handleMorningStart} />
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Breath programs</Text>
+        <Text style={styles.sectionHint}>Curated multi-technique paths</Text>
+        <FlatList
+          horizontal
+          data={programs}
+          keyExtractor={(p) => p.id}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.carouselPad}
+          renderItem={({ item }) => (
+            <BreatheProgramCard program={item} onPress={() => handleProgramStart(item)} />
+          )}
+        />
 
-        <Text style={styles.sectionLabel}>New to breathing?</Text>
-        <Text style={styles.sectionHint}>Gentle techniques to start with</Text>
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Start here</Text>
+        <Text style={styles.sectionHint}>Gentle techniques to build your practice</Text>
         {renderPortraitCarousel(beginners)}
+
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Intermediate</Text>
+        <Text style={styles.sectionHint}>Deeper rhythms when you are ready</Text>
+        {renderPortraitCarousel(intermediate)}
+
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Advanced practice</Text>
+        <Text style={styles.sectionHint}>
+          For experienced practitioners — use safety notes on each technique
+        </Text>
+        {renderPortraitCarousel(advanced)}
 
         {favoriteTechniques.length > 0 ? (
           <>
-            <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Favorites</Text>
+            <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Saved</Text>
             <FlatList
               horizontal
               data={favoriteTechniques}
@@ -155,29 +178,7 @@ export default function BreathingScreen({ navigation }: Props) {
           </>
         ) : null}
 
-        <TouchableOpacity
-          style={styles.advancedHeader}
-          onPress={() => setShowAdvanced((v) => !v)}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.sectionLabel}>Advanced</Text>
-          <View style={styles.advancedToggle}>
-            <Text style={styles.advancedCount}>{advanced.length} techniques</Text>
-            <Ionicons
-              name={showAdvanced ? 'chevron-up' : 'chevron-down'}
-              size={20}
-              color="#5C6B7E"
-            />
-          </View>
-        </TouchableOpacity>
-        {showAdvanced ? (
-          <>
-            <Text style={styles.sectionHint}>More technique — best with privacy or experience</Text>
-            {renderPortraitCarousel(advanced)}
-          </>
-        ) : null}
-
-        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Browse all</Text>
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>All techniques</Text>
         <View style={styles.browseCard}>
           {all.map((t) => (
             <BreatheBrowseRow
@@ -194,7 +195,7 @@ export default function BreathingScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FAFCFF' },
+  safe: { flex: 1, backgroundColor: BreatheTheme.appBackground },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -203,14 +204,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  topTitle: { fontFamily: HomeFonts.bold, fontSize: 17, color: YogaTheme.text },
+  topTitle: { fontFamily: HomeFonts.bold, fontSize: 17, color: BreatheTheme.text },
   scroll: { paddingBottom: 40, paddingTop: 8 },
   sectionLabel: {
+    ...BreatheTheme.typography.sectionLabel,
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: YogaTheme.textMuted,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    color: BreatheTheme.textMuted,
     paddingHorizontal: 16,
     marginBottom: 6,
     marginTop: 8,
@@ -218,39 +217,20 @@ const styles = StyleSheet.create({
   sectionHint: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: BreatheTheme.textSecondary,
     paddingHorizontal: 16,
     marginBottom: 10,
   },
   sectionSpaced: { marginTop: 16 },
   carouselPad: { paddingHorizontal: 16, paddingBottom: 8 },
-  advancedHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingRight: 16,
-    marginTop: 8,
-  },
-  advancedToggle: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  advancedCount: { fontFamily: HomeFonts.medium, fontSize: 13, color: YogaTheme.textSecondary },
   browseCard: {
     marginHorizontal: 16,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    backgroundColor: BreatheTheme.cardBackground,
+    borderRadius: BreatheTheme.radius.lg,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: 'rgba(21, 34, 56, 0.06)',
+    borderColor: BreatheTheme.borderLight,
     marginBottom: 16,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#152238',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.06,
-        shadowRadius: 12,
-      },
-      android: { elevation: 3 },
-      web: { boxShadow: '0 4px 16px rgba(21, 34, 56, 0.06)' },
-      default: {},
-    }),
+    ...BreatheTheme.shadows.card,
   },
 })

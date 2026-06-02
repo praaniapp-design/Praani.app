@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { Animated, View, Text, StyleSheet } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
+import YogaTheme from '../../constants/YogaTheme'
 
 interface Props {
   progress: number
@@ -23,7 +24,7 @@ export const PoseCountdownRing: React.FC<Props> = ({
   isSideSwitch = false,
   sideSwitchRemaining = 0,
   size = 180,
-  color = '#6366F1',
+  color = YogaTheme.accent,
 }) => {
   const radius = (size - 16) / 2
   const circumference = 2 * Math.PI * radius
@@ -45,8 +46,12 @@ export const PoseCountdownRing: React.FC<Props> = ({
     ? restTimeRemaining
     : timeRemaining
   const displayLabel = isSideSwitch ? 'Switch' : isResting ? 'Rest' : 'Hold'
-  const ringColor = isResting ? '#10B981' : isSideSwitch ? '#F59E0B' : color
-  const centerColor = isResting ? '#10B981' : isSideSwitch ? '#F59E0B' : '#1A1A2E'
+  const ringColor = isResting ? YogaTheme.rest : isSideSwitch ? YogaTheme.journeyGold : color
+  const centerColor = isResting
+    ? YogaTheme.rest
+    : isSideSwitch
+    ? YogaTheme.journeyGold
+    : YogaTheme.textPrimary
 
   return (
     <View style={[styles.container, { width: size, height: size }]}>

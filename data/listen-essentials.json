@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "updatedAt": "2026-05-30",
+  "categories": ["QuickReset", "Focus", "Stress", "Sleep", "BodyScan"],
+  "sessions": [
+    {
+      "id": "legacy-power-of-love",
+      "fileId": "legacy-power-of-love-main",
+      "title": "Power of Love",
+      "subtitle": "Love and peace",
+      "category": "QuickReset",
+      "durationMs": 120000,
+      "durationLabel": "2 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/17.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": true
+    },
+    {
+      "id": "legacy-quick-powerful",
+      "fileId": "legacy-quick-powerful-main",
+      "title": "Quick Powerful Meditation",
+      "subtitle": "Busy at work",
+      "category": "QuickReset",
+      "durationMs": 300000,
+      "durationLabel": "5 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/1.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": true
+    },
+    {
+      "id": "legacy-deep-breathing",
+      "fileId": "legacy-deep-breathing-main",
+      "title": "Deep Breathing",
+      "subtitle": "Just breathe",
+      "category": "QuickReset",
+      "durationMs": 300000,
+      "durationLabel": "5 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/2.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": true
+    },
+    {
+      "id": "legacy-yawn-stretch",
+      "fileId": "legacy-yawn-stretch-main",
+      "title": "Yawn and Stretch",
+      "subtitle": "Rise and shine",
+      "category": "QuickReset",
+      "durationMs": 300000,
+      "durationLabel": "5 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/3.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": false
+    },
+    {
+      "id": "essential-breathing-6",
+      "fileId": "PGS0nnpWnk1BjwMd-diana-331076",
+      "title": "Breathing meditation",
+      "subtitle": "Guided breath",
+      "category": "QuickReset",
+      "durationMs": 331076,
+      "durationLabel": "6 min",
+      "coverUrl": "https://cdn.medito.app/png/packs/breathing_exercises.png",
+      "audioUrl": "https://cdn.medito.app/mp3/tracks/PGS0nnpWnk1BjwMd-diana-331076.mp3",
+      "guideName": "Diana",
+      "hasBackgroundSound": true,
+      "isFree": true
+    },
+    {
+      "id": "legacy-deep-quick-relax",
+      "fileId": "legacy-deep-quick-relax-main",
+      "title": "Deep and Quick Relaxation",
+      "subtitle": "Release anxiety",
+      "category": "Stress",
+      "durationMs": 600000,
+      "durationLabel": "10 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/4.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": false
+    },
+    {
+      "id": "legacy-calming",
+      "fileId": "legacy-calming-main",
+      "title": "Calming Meditation",
+      "subtitle": "Deep relaxation",
+      "category": "Stress",
+      "durationMs": 660000,
+      "durationLabel": "11 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/7.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": false
+    },
+    {
+      "id": "legacy-candle-relax",
+      "fileId": "legacy-candle-relax-main",
+      "title": "Candle Relaxation",
+      "subtitle": "Get some rest",
+      "category": "Stress",
+      "durationMs": 660000,
+      "durationLabel": "11 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/8.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": false
+    },
+    {
+      "id": "essential-body-scan-3",
+      "fileId": "PI0q82umzZSfB96d-diana-165068",
+      "title": "Body scan meditation",
+      "subtitle": "3-minute scan",
+      "category": "BodyScan",
+      "durationMs": 165068,
+      "durationLabel": "3 min",
+      "coverUrl": "https://cdn.medito.app/png/packs/body_scan.png",
+      "audioUrl": "https://cdn.medito.app/mp3/tracks/PI0q82umzZSfB96d-diana-165068.mp3",
+      "guideName": "Diana",
+      "hasBackgroundSound": true,
+      "isFree": true
+    },
+    {
+      "id": "essential-complete-19",
+      "fileId": "YKpjcQUWjBT7fsCc-diana-1140976",
+      "title": "Complete meditation",
+      "subtitle": "Full body awareness",
+      "category": "BodyScan",
+      "durationMs": 1140976,
+      "durationLabel": "19 min",
+      "coverUrl": "https://cdn.medito.app/png/packs/ucla.png",
+      "audioUrl": "https://cdn.medito.app/mp3/tracks/YKpjcQUWjBT7fsCc-diana-1140976.mp3",
+      "guideName": "Diana",
+      "hasBackgroundSound": true,
+      "isFree": false
+    },
+    {
+      "id": "legacy-deep-sleep",
+      "fileId": "legacy-deep-sleep-main",
+      "title": "Deep Sleep",
+      "subtitle": "Wake up refreshed",
+      "category": "Sleep",
+      "durationMs": 480000,
+      "durationLabel": "8 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/5.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": true
+    },
+    {
+      "id": "legacy-short-sleep",
+      "fileId": "legacy-short-sleep-main",
+      "title": "Short Sleep",
+      "subtitle": "For a nap",
+      "category": "Sleep",
+      "durationMs": 1680000,
+      "durationLabel": "28 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/6.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": false
+    },
+    {
+      "id": "legacy-good-sleep",
+      "fileId": "legacy-good-sleep-main",
+      "title": "Good Sleep",
+      "subtitle": "Drift off to sleep",
+      "category": "Sleep",
+      "durationMs": 900000,
+      "durationLabel": "15 min",
+      "coverUrl": "",
+      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/12.mp3",
+      "guideName": "Laura",
+      "hasBackgroundSound": true,
+      "isFree": false
+    }
+  ],
+  "ambient": [
+    {
+      "id": "rain",
+      "title": "Rain",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/rain-30024.mp3",
+      "durationMs": 30024
+    },
+    {
+      "id": "waves",
+      "title": "Waves",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/waves-30024.mp3",
+      "durationMs": 30024
+    },
+    {
+      "id": "river",
+      "title": "River",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/river-30024.mp3",
+      "durationMs": 30024
+    },
+    {
+      "id": "fireplace",
+      "title": "Fireplace",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/fireplace-15192.mp3",
+      "durationMs": 15192
+    },
+    {
+      "id": "wind-chimes",
+      "title": "Wind chimes",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/wind-chimes-30024.mp3",
+      "durationMs": 30024
+    },
+    {
+      "id": "chimes-and-tones",
+      "title": "Chimes and tones",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/chimes-and-tones-60024.mp3",
+      "durationMs": 60024
+    },
+    {
+      "id": "peaceful-moment",
+      "title": "Peaceful moment",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/peaceful-moment-30024.mp3",
+      "durationMs": 30024
+    },
+    {
+      "id": "safe-haven",
+      "title": "Safe haven",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/safe-haven-30024.mp3",
+      "durationMs": 30024
+    },
+    {
+      "id": "spring-field",
+      "title": "Spring field",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/spring-field-30024.mp3",
+      "durationMs": 30024
+    },
+    {
+      "id": "summer-night",
+      "title": "Summer night",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/summer-night-18887.mp3",
+      "durationMs": 18887
+    },
+    {
+      "id": "static-noise",
+      "title": "Static noise",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/static-noise-8088.mp3",
+      "durationMs": 8088
+    },
+    {
+      "id": "shower",
+      "title": "Shower",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/shower-38544.mp3",
+      "durationMs": 38544
+    },
+    {
+      "id": "french-cafe",
+      "title": "French cafe",
+      "audioUrl": "https://cdn.medito.app/mp3/backgroundsounds/french-cafe-24024.mp3",
+      "durationMs": 24024
+    }
+  ]
+}

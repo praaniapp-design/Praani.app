@@ -54,6 +54,7 @@ export const SessionTransportControls: React.FC<SessionTransportControlsProps> =
       style={styles.sideBtn}
       accessibilityLabel="Next pose"
       activeOpacity={0.75}
+      hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
     >
       <MaterialIcons name="skip-next" size={28} color={YogaTheme.text} />
     </TouchableOpacity>

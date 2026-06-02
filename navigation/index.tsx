@@ -13,7 +13,6 @@ import { RootStackParamList } from '../types'
 import MainNavigator from './MainNavigator'
 import LinkingConfiguration from './LinkingConfiguration'
 import { stackScreenOptions } from './stackScreenOptions'
-import { StatusBar } from 'expo-status-bar'
 import { initializeAnalytics, logEvent } from '../utils/analytics'
 
 export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeName }) {
@@ -35,7 +34,6 @@ export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeNa
       onStateChange={handleNavigationStateChange}
       ref={navigationContainerRef}
     >
-      <StatusBar style="light" />
       <RootNavigator />
     </NavigationContainer>
   )

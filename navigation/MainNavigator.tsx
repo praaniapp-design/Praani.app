@@ -11,6 +11,7 @@ import { YogaExploreScreen } from '../screens/YogaExploreScreen'
 import { YogaCourseDetailScreen } from '../screens/YogaCourseDetailScreen'
 import { GuidedSessionScreen } from '../screens/GuidedSessionScreen'
 import { YogaSessionBuilderScreen } from '../screens/YogaSessionBuilderScreen'
+import { YogaJourneyDetailScreen } from '../screens/YogaJourneyDetailScreen'
 import { PoseLibraryScreen } from '../screens/PoseLibraryScreen'
 import { PoseDetailScreen } from '../screens/PoseDetailScreen'
 import { MeditoHomeScreen } from '../screens/MeditoHomeScreen'
@@ -78,9 +79,14 @@ export default function MainNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name="YogaJourneyDetail"
+        component={YogaJourneyDetailScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name="YogaCourseDetail"
         component={YogaCourseDetailScreen}
-        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="YogaSessionBuilder"

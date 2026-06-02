@@ -1,0 +1,9 @@
+# Example Wrangler config for R2 uploads (optional).
+# Copy to wrangler.toml and set account_id, or pass bucket via R2_BUCKET env.
+
+name = "heylinda-listen"
+compatibility_date = "2024-01-01"
+
+[[r2_buckets]]
+binding = "LISTEN_BUCKET"
+bucket_name = "heylinda-listen"

@@ -15,6 +15,7 @@ export type {
   SequenceGenerationConfig,
   CompletedSession,
   ActiveProgramState,
+  YogaProgramId,
 } from './yoga-types'
 
 export {
@@ -71,7 +72,16 @@ export {
   OFFICE_CHAIR_POSE_COUNT,
   isOfficeChairPose,
 } from './yoga/office-chair-poses'
-export { LOCAL_PROGRAMS, getProgramById, nextUnlockedProgramDay } from './yoga/local-programs'
+export {
+  LOCAL_PROGRAMS,
+  getProgramById,
+  nextUnlockedProgramDay,
+  resolveProgramCourse,
+  getProgramDayCourse,
+} from './yoga/local-programs'
+export type { LocalProgramDefinition, LocalProgramDay } from './yoga/local-programs'
+export { EDITORIAL_COLLECTIONS, getEditorialCollection } from './yoga/editorial-collections'
+export type { EditorialCollection, EditorialCollectionId } from './yoga/editorial-collections'
 
 export {
   YOGA_POSES,

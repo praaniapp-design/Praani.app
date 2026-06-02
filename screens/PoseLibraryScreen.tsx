@@ -1,13 +1,6 @@
 import React, { useMemo, useState } from 'react'
-import {
-  View,
-  Text,
-  StyleSheet,
-  SafeAreaView,
-  TouchableOpacity,
-  FlatList,
-  TextInput,
-} from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput } from 'react-native'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import {
@@ -18,6 +11,7 @@ import {
   POSE_MAP,
 } from '../data/yoga-data'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
+import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
 import type { MainStackParamList } from '../types'
 import type { YogaPose } from '../data/yoga-types'
@@ -27,11 +21,26 @@ type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'PoseLibrary'>
 }
 
+function formatCategoryLabel(category?: string): string {
+  if (!category) return 'Pose dictionary'
+  return category
+    .split('_')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ')
+}
+
 export const PoseLibraryScreen: React.FC<Props> = ({ route, navigation }) => {
   const category = route.params?.category
   const officeChair = route.params?.officeChair
   const seniorShortlist = route.params?.seniorShortlist
   const [query, setQuery] = useState('')
+  const insets = useSafeAreaInsets()
+
+  const screenTitle = officeChair
+    ? 'Chair at your desk'
+    : seniorShortlist
+    ? 'Gentle poses'
+    : formatCategoryLabel(category)
 
   const poses = useMemo(() => {
     const base = officeChair
@@ -70,14 +79,10 @@ export const PoseLibraryScreen: React.FC<Props> = ({ route, navigation }) => {
   )
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.back}>← Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.title}>
-          {officeChair ? 'Chair at your desk' : category ? 'Category' : 'Pose dictionary'}
-        </Text>
+        <HeaderBackButton onPress={() => navigation.goBack()} />
+        <Text style={styles.title}>{screenTitle}</Text>
         <Text style={styles.count}>{poses.length} poses</Text>
       </View>
       <TextInput
@@ -91,18 +96,20 @@ export const PoseLibraryScreen: React.FC<Props> = ({ route, navigation }) => {
         data={poses}
         keyExtractor={(p) => p.slug}
         renderItem={renderItem}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <Text style={styles.empty}>No poses match your search. Try a different term.</Text>
+        }
       />
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: YogaTheme.canvas },
+  safe: { flex: 1, backgroundColor: YogaTheme.appBackground },
   header: { padding: YogaTheme.spacing.lg, paddingBottom: 8 },
-  back: { color: YogaTheme.accent, fontWeight: '600', marginBottom: 8 },
-  title: { fontSize: 24, fontWeight: '700', color: YogaTheme.text },
+  title: { fontSize: 24, fontWeight: '700', color: YogaTheme.textPrimary, marginTop: 8 },
   count: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 4 },
   search: {
     marginHorizontal: YogaTheme.spacing.lg,
@@ -110,17 +117,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: YogaTheme.radius.md,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: YogaTheme.cardBackground,
     borderWidth: 1,
-    borderColor: YogaTheme.border,
+    borderColor: YogaTheme.borderLight,
     fontSize: 16,
-    color: YogaTheme.text,
+    color: YogaTheme.textPrimary,
   },
-  list: { paddingHorizontal: YogaTheme.spacing.lg, paddingBottom: 32 },
+  list: { paddingHorizontal: YogaTheme.spacing.lg },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: YogaTheme.cardBackground,
     borderRadius: YogaTheme.radius.md,
     padding: 12,
     marginBottom: 8,
@@ -129,7 +136,13 @@ const styles = StyleSheet.create({
   },
   thumb: { width: 52, height: 52, marginRight: 12 },
   rowText: { flex: 1 },
-  rowTitle: { fontSize: 16, fontWeight: '600', color: YogaTheme.text },
+  rowTitle: { fontSize: 16, fontWeight: '600', color: YogaTheme.textPrimary },
   rowMeta: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 2 },
   chevron: { fontSize: 22, color: YogaTheme.textMuted },
+  empty: {
+    padding: 24,
+    textAlign: 'center',
+    color: YogaTheme.textMuted,
+    fontSize: 15,
+  },
 })

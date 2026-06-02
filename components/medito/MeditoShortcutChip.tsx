@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import YogaTheme from '../../constants/YogaTheme'
 import type { MeditoShortcut } from '../../types/medito'
+import { displaySessionTitle } from '../../utils/displaySessionText'
 import { meditoShortcutIconName } from '../../utils/meditoShortcutIcons'
 
 type Props = {
@@ -21,7 +22,7 @@ export const MeditoShortcutChip: React.FC<Props> = ({ shortcut, onPress }) => {
         <Ionicons name={iconName} size={28} color={YogaTheme.accent} />
       </View>
       <Text style={styles.title} numberOfLines={2}>
-        {shortcut.title}
+        {displaySessionTitle(shortcut.title ?? '')}
       </Text>
     </TouchableOpacity>
   )

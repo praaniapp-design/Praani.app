@@ -1,6 +1,6 @@
 import { ImageSourcePropType } from 'react-native'
 
-/** Portrait covers for carousel / explore (4:5). One PNG per public session. */
+/** Portrait covers for carousel / explore (4:5). */
 export const YOGA_COURSE_COVERS: Record<string, ImageSourcePropType> = {
   'morning-flow': require('../assets/images/yoga/courses/morning-flow.webp'),
   'energy-quick-8': require('../assets/images/yoga/courses/energy-quick-8.webp'),

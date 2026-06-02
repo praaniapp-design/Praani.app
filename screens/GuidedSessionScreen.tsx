@@ -4,17 +4,17 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   Animated,
   ScrollView,
   useWindowDimensions,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 
-import { getYogaCourseById, MORNING_ROUTINE, YogaPose } from '../data/yoga-data'
+import { getYogaCourseById, MORNING_ROUTINE, POSE_MAP, YogaPose } from '../data/yoga-data'
 import { resolveCourseSchedule } from '../data/yoga-courses'
 import YogaTheme from '../constants/YogaTheme'
 import { useSessionTimer } from '../hooks/useSessionTimer'
@@ -23,6 +23,7 @@ import { UpNextBanner } from '../components/yoga/UpNextBanner'
 import { SessionProgressBar } from '../components/yoga/SessionProgressBar'
 import { SessionControlStrip } from '../components/yoga/SessionControlStrip'
 import { SessionInstructionCard } from '../components/yoga/SessionInstructionCard'
+import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { SessionHeaderButton } from '../components/yoga/SessionHeaderButton'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
 import { PoseInfoSheet } from '../components/yoga/PoseInfoSheet'
@@ -75,38 +76,38 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   const programId = !isCustom && 'courseId' in params ? params.programId : undefined
   const programStepIndex = !isCustom && 'courseId' in params ? params.programStepIndex : undefined
   const course = !isCustom && params.courseId ? getYogaCourseById(params.courseId) : undefined
+  const hasSession = isCustom || !!course
   const insets = useSafeAreaInsets()
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()
   const ringSize = windowHeight < 700 ? 148 : 164
   const imageSize = Math.min(windowWidth * 0.8, windowHeight * 0.44, 400)
   const scrollBottomPadding = Math.max(insets.bottom, 8) + 40
 
-  if (!isCustom && !course) {
-    return (
-      <SafeAreaView style={styles.completeSafe}>
-        <Text style={styles.completeTitle}>Session not found</Text>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.exitCompleteText}>Go back</Text>
-        </TouchableOpacity>
-      </SafeAreaView>
-    )
-  }
+  const sequence = useMemo(() => {
+    if (isCustom && params.customSession) return params.customSession.sequence
+    if (course) return resolveCourseSchedule(course)
+    return []
+  }, [isCustom, course, params])
 
-  const sequence = isCustom ? params.customSession!.sequence : resolveCourseSchedule(course!)
   const restBetweenPoses = isCustom
-    ? params.customSession!.restBetweenPoses
-    : course!.rest_between_poses
-  const color = isCustom ? params.customSession!.colorAccent : course!.color_accent
-  const sessionTitle = isCustom ? params.customSession!.title : course!.name
+    ? params.customSession?.restBetweenPoses ?? 0
+    : course?.rest_between_poses ?? 0
+  const color = isCustom
+    ? params.customSession?.colorAccent ?? YogaTheme.accent
+    : course?.color_accent ?? YogaTheme.accent
+  const sessionTitle = isCustom
+    ? params.customSession?.title ?? 'Session'
+    : course?.name ?? 'Session'
   const durationMinutes = isCustom
-    ? params.customSession!.durationMinutes
-    : course!.duration_minutes
-  const courseId = isCustom ? 'generated-session' : course!.id
+    ? params.customSession?.durationMinutes ?? 0
+    : course?.duration_minutes ?? 0
+  const courseId = isCustom ? 'generated-session' : course?.id ?? ''
 
   const dispatch = useDispatch()
   const activeProgram = useSelector((s: RootState) => s.yoga?.activeProgram ?? null)
   const [modTier, setModTier] = useState<ModTier>('standard')
   const [infoOpen, setInfoOpen] = useState(false)
+  const [sessionStarted, setSessionStarted] = useState(false)
 
   const {
     state,
@@ -135,10 +136,6 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
       Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
     ]).start()
   }, [currentPoseIndex, fadeAnim])
-
-  useEffect(() => {
-    play()
-  }, [])
 
   const uniquePoseSlugs = useMemo(() => new Set(sequence.map((s) => s.pose_slug)).size, [sequence])
 
@@ -191,6 +188,48 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
     navigation.goBack()
   }, [navigation, programId, programStepIndex])
 
+  if (!hasSession) {
+    return (
+      <SafeAreaView style={styles.completeSafe} edges={['top', 'bottom']}>
+        <Text style={styles.completeTitle}>Session not found</Text>
+        <Text style={styles.completeSub}>
+          This session may have been removed or the link is invalid.
+        </Text>
+        <HeaderBackButton onPress={() => navigation.goBack()} />
+      </SafeAreaView>
+    )
+  }
+
+  const firstPose = sequence[0] ? POSE_MAP[sequence[0].pose_slug] : null
+
+  if (!sessionStarted && state !== 'complete') {
+    return (
+      <SafeAreaView style={styles.completeSafe} edges={['top', 'bottom']}>
+        <HeaderBackButton onPress={() => navigation.goBack()} style={{ alignSelf: 'flex-start' }} />
+        {firstPose ? (
+          <PoseIllustration poseSlug={firstPose.slug} style={styles.readyImage} />
+        ) : null}
+        <Text style={styles.readyTitle}>{sessionTitle}</Text>
+        <Text style={styles.readySub}>
+          {durationMinutes} min · {sequence.length} poses
+        </Text>
+        {firstPose ? (
+          <Text style={styles.readyPose}>Opens with {firstPose.english_name}</Text>
+        ) : null}
+        <TouchableOpacity
+          style={styles.readyBtn}
+          onPress={() => {
+            setSessionStarted(true)
+            play()
+          }}
+          activeOpacity={0.88}
+        >
+          <Text style={styles.readyBtnText}>Let&apos;s go</Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    )
+  }
+
   if (state === 'complete') {
     return (
       <SessionCompleteScreen
@@ -209,7 +248,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   const isPlaying = state === 'playing' || state === 'rest' || state === 'side_switch'
 
   return (
-    <View style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={{ paddingBottom: scrollBottomPadding }}
@@ -314,7 +353,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
       >
         {currentPose ? <PoseDetailModalContent pose={currentPose} /> : null}
       </PoseInfoSheet>
-    </View>
+    </SafeAreaView>
   )
 }
 
@@ -409,7 +448,7 @@ const SessionCompleteScreen = ({
   onExit: () => void
   exitLabel?: string
 }) => (
-  <SafeAreaView style={styles.completeSafe}>
+  <SafeAreaView style={styles.completeSafe} edges={['top', 'bottom']}>
     <Ionicons
       name="checkmark-circle"
       size={64}
@@ -471,7 +510,7 @@ const styles = StyleSheet.create({
     marginHorizontal: YogaTheme.spacing.lg,
     borderRadius: YogaTheme.radius.sm,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: YogaTheme.journeyGold,
   },
   sideBannerText: {
     color: YogaTheme.warning,
@@ -542,4 +581,30 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.pill,
   },
   chipText: { fontSize: 12, color: YogaTheme.accent, fontWeight: '600' },
+  readyImage: { width: 200, height: 200, marginBottom: 24 },
+  readyTitle: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: YogaTheme.textPrimary,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  readySub: {
+    fontSize: 15,
+    color: YogaTheme.textSecondary,
+    marginBottom: 8,
+  },
+  readyPose: {
+    fontSize: 14,
+    color: YogaTheme.textMuted,
+    marginBottom: 32,
+    textAlign: 'center',
+  },
+  readyBtn: {
+    backgroundColor: YogaTheme.accent,
+    paddingHorizontal: 40,
+    paddingVertical: 16,
+    borderRadius: YogaTheme.radius.pill,
+  },
+  readyBtnText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
 })

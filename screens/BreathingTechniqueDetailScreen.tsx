@@ -5,8 +5,9 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { BreatheDurationPicker } from '../components/breathing/BreatheDurationPicker'
+import { BreathePhasePreview } from '../components/breathing/BreathePhasePreview'
+import BreatheTheme from '../constants/BreatheTheme'
 import { HomeFonts } from '../constants/HomeTypography'
-import YogaTheme from '../constants/YogaTheme'
 import {
   formatBreatheDuration,
   getTechniqueById,
@@ -53,7 +54,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={YogaTheme.text} />
+          <Ionicons name="chevron-back" size={24} color={BreatheTheme.text} />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => toggle(techniqueToFavoritePayload(technique))}
@@ -63,7 +64,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
           <Ionicons
             name={isFavorite(technique.id) ? 'heart' : 'heart-outline'}
             size={24}
-            color={isFavorite(technique.id) ? '#E11D48' : YogaTheme.text}
+            color={isFavorite(technique.id) ? '#E11D48' : BreatheTheme.text}
           />
         </TouchableOpacity>
       </View>
@@ -86,6 +87,8 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
           <Text style={styles.timing}>{technique.timingLabel}</Text>
         </View>
 
+        <BreathePhasePreview steps={technique.steps} stepLabels={technique.stepLabels} />
+
         <Text style={styles.title}>{technique.name}</Text>
         <Text style={styles.benefit}>{technique.benefit}</Text>
         <Text style={styles.useWhen}>{technique.useWhen}</Text>
@@ -100,12 +103,12 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
 
         {technique.proTip ? (
           <View style={[styles.noteCard, styles.proTipCard]}>
-            <Ionicons name="bulb-outline" size={18} color="#5B4FCF" />
+            <Ionicons name="bulb-outline" size={18} color={BreatheTheme.accentPurple} />
             <Text style={[styles.noteText, styles.proTipText]}>{technique.proTip}</Text>
           </View>
         ) : null}
 
-        <Text style={styles.durationLabel}>Session length</Text>
+        <Text style={styles.durationLabel}>Practice length</Text>
         <BreatheDurationPicker
           valueSec={durationSec}
           onChange={setDurationSec}
@@ -113,7 +116,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
           usualDurationSec={technique.defaultDurationSec}
         />
         <Text style={styles.durationHint}>
-          Default for this technique: {formatBreatheDuration(technique.defaultDurationSec)}
+          Recommended: {formatBreatheDuration(technique.defaultDurationSec)} for this technique
         </Text>
       </ScrollView>
 
@@ -134,24 +137,24 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FAFCFF' },
+  safe: { flex: 1, backgroundColor: BreatheTheme.appBackground },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: YogaTheme.spacing.md,
+    paddingHorizontal: BreatheTheme.spacing.md,
     paddingVertical: 4,
   },
   backBtn: { padding: 8 },
-  backText: { fontFamily: HomeFonts.semiBold, fontSize: 16, color: YogaTheme.text },
+  backText: { fontFamily: HomeFonts.semiBold, fontSize: 16, color: BreatheTheme.text },
   heartBtn: { padding: 8 },
-  scroll: { paddingHorizontal: YogaTheme.spacing.lg, paddingBottom: 24 },
+  scroll: { paddingHorizontal: BreatheTheme.spacing.lg, paddingBottom: 24 },
   heroFrame: {
-    aspectRatio: 4 / 5,
-    maxHeight: 320,
-    borderRadius: 20,
+    aspectRatio: 16 / 10,
+    maxHeight: 260,
+    borderRadius: BreatheTheme.radius.lg,
     overflow: 'hidden',
-    backgroundColor: '#E8EDF3',
+    backgroundColor: BreatheTheme.surface,
     marginBottom: 16,
   },
   heroImage: { width: '100%', height: '100%' },
@@ -162,39 +165,52 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(21, 34, 56, 0.75)',
+    backgroundColor: 'rgba(17, 24, 39, 0.75)',
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: BreatheTheme.radius.pill,
   },
   lockText: { color: '#fff', fontFamily: HomeFonts.bold, fontSize: 12 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   levelPill: {
-    backgroundColor: '#F0EEFF',
+    backgroundColor: BreatheTheme.accentLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: BreatheTheme.radius.pill,
   },
-  levelText: { fontFamily: HomeFonts.bold, fontSize: 12, color: '#5B4FCF' },
-  timing: { fontFamily: HomeFonts.medium, fontSize: 13, color: YogaTheme.textSecondary },
+  levelText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 12,
+    color: BreatheTheme.accentPurple,
+  },
+  timing: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: BreatheTheme.textSecondary,
+  },
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 28,
-    color: YogaTheme.text,
+    color: BreatheTheme.text,
     letterSpacing: -0.6,
     marginBottom: 6,
   },
-  benefit: { fontFamily: HomeFonts.semiBold, fontSize: 16, color: '#0D9488', marginBottom: 4 },
+  benefit: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: BreatheTheme.accentTeal,
+    marginBottom: 4,
+  },
   useWhen: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: YogaTheme.textSecondary,
+    color: BreatheTheme.textSecondary,
     marginBottom: 12,
   },
   description: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: YogaTheme.text,
+    color: BreatheTheme.text,
     lineHeight: 22,
     marginBottom: 16,
   },
@@ -203,7 +219,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: '#FFFBEB',
     padding: 12,
-    borderRadius: 12,
+    borderRadius: BreatheTheme.radius.sm,
     marginBottom: 10,
     alignItems: 'flex-start',
   },
@@ -217,39 +233,41 @@ const styles = StyleSheet.create({
   },
   proTipText: { color: '#4338CA' },
   durationLabel: {
+    ...BreatheTheme.typography.sectionLabel,
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: YogaTheme.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    color: BreatheTheme.textMuted,
     marginTop: 8,
     marginBottom: 12,
   },
   durationHint: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textMuted,
+    color: BreatheTheme.textMuted,
     textAlign: 'center',
     marginTop: 12,
   },
   footer: {
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: BreatheTheme.spacing.lg,
     paddingBottom: Platform.OS === 'ios' ? 8 : 16,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(21, 34, 56, 0.06)',
-    backgroundColor: '#FAFCFF',
+    borderTopColor: BreatheTheme.borderLight,
+    backgroundColor: BreatheTheme.appBackground,
   },
   startBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#5B4FCF',
+    backgroundColor: BreatheTheme.accent,
     paddingVertical: 16,
-    borderRadius: 999,
+    borderRadius: BreatheTheme.radius.pill,
   },
-  startBtnLocked: { backgroundColor: YogaTheme.textMuted },
+  startBtnLocked: { backgroundColor: BreatheTheme.textMuted },
   startBtnText: { fontFamily: HomeFonts.bold, fontSize: 16, color: '#fff' },
-  error: { padding: YogaTheme.spacing.lg, fontFamily: HomeFonts.medium, color: YogaTheme.text },
+  error: {
+    padding: BreatheTheme.spacing.lg,
+    fontFamily: HomeFonts.medium,
+    color: BreatheTheme.text,
+  },
 })

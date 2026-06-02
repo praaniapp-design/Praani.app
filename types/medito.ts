@@ -144,7 +144,9 @@ export interface MeditoTrackSearchResult {
   path: string
 }
 
-export type MeditoFavoriteItemType = 'track' | 'pack' | 'breathe'
+export type MeditoFavoriteItemType = 'track' | 'pack' | 'breathe' | 'essentials-track'
+
+export type ListenPlayerSource = 'essentials' | 'medito'
 
 export interface MeditoFavoriteItem {
   id: string
@@ -189,6 +191,8 @@ export interface MeditoDownloadedTrack {
 }
 
 export type MeditoPlayerParams = {
+  /** essentials = Hey Linda owned library; medito = extended library (default). */
+  source?: ListenPlayerSource
   trackId: string
   fileId: string
   audioUrl: string

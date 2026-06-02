@@ -1,5 +1,6 @@
 import React from 'react'
 import { View, StyleSheet, Animated } from 'react-native'
+import YogaTheme from '../../constants/YogaTheme'
 
 interface Props {
   progress: number
@@ -9,7 +10,7 @@ interface Props {
 
 export const SessionProgressBar: React.FC<Props> = ({
   progress,
-  color = '#6366F1',
+  color = YogaTheme.accent,
   marginBottom = 0,
 }) => (
   <View style={[styles.track, marginBottom > 0 && { marginBottom }]}>

@@ -5,6 +5,7 @@ import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import YogaTheme from '../../constants/YogaTheme'
 
 import type { MeditoCarouselItem } from '../../types/medito'
+import { displaySessionTitle } from '../../utils/displaySessionText'
 
 import { MeditoCoverImage } from './MeditoCoverImage'
 
@@ -59,9 +60,11 @@ export const MeditoCarousel: React.FC<Props> = ({
                 />
               ) : null}
 
-              <Text style={styles.title}>{item.title}</Text>
+              <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
 
-              <Text style={styles.subtitle}>{item.subtitle}</Text>
+              {item.subtitle ? (
+                <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
+              ) : null}
             </View>
           </TouchableOpacity>
         )

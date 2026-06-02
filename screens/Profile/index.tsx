@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { AccountSection } from '../../components/billing/AccountSection'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { AppConfig } from '../../constants/AppConfig'
 import YogaTheme from '../../constants/YogaTheme'
 import { useAppDispatch } from '../../hooks'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
@@ -122,7 +123,7 @@ export default function ProfileScreen({ navigation }: Props) {
           <ProfileRow
             icon="shield-checkmark-outline"
             title="Privacy policy"
-            onPress={() => openURL('https://heylinda.netlify.app/privacy')}
+            onPress={() => openURL(AppConfig.privacyPolicyUrl)}
           />
           <ProfileRow
             icon="information-circle-outline"
@@ -139,7 +140,7 @@ export default function ProfileScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#FAFCFF',
+    backgroundColor: YogaTheme.appBackground,
   },
   scroll: {
     paddingHorizontal: YogaTheme.spacing.lg,
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: YogaTheme.surface,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(21, 34, 56, 0.06)',

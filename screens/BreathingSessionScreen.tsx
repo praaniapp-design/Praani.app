@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback, useEffect, useMemo } from 'react'
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -7,8 +7,11 @@ import { Ionicons } from '@expo/vector-icons'
 import { BreathingExercise } from '../components/breathing/BreathingExercise'
 import { HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
-import { getTechniqueById, MORNING_ROUTINE } from '../data/breathingTechniques'
-import YogaTheme from '../constants/YogaTheme'
+import {
+  getBreathProgramById,
+  getTechniqueById,
+  MORNING_ROUTINE,
+} from '../data/breathingTechniques'
 import type { MainStackParamList } from '../types'
 import type { RootState } from '../redux/store'
 import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
@@ -40,8 +43,21 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
   const programStepIndex = route.params.programStepIndex
   const programId = route.params.programId
+  const breathProgram = programId ? getBreathProgramById(programId) : undefined
 
-  const handleSessionComplete = useCallback(() => {
+  const programEyebrow = useMemo(() => {
+    if (programId === 'morning' && programStepIndex != null) {
+      return `Morning reset · Step ${programStepIndex + 1} of ${MORNING_ROUTINE.steps.length}`
+    }
+    if (breathProgram && programStepIndex != null) {
+      return `${breathProgram.title} · Step ${programStepIndex + 1} of ${
+        breathProgram.steps.length
+      }`
+    }
+    return null
+  }, [programId, programStepIndex, breathProgram])
+
+  const advanceProgram = useCallback(() => {
     if (programId === 'morning' && programStepIndex === 0) {
       const next = MORNING_ROUTINE.steps[1]
       if (!tryBreathingTechnique(next.techniqueId)) {
@@ -56,8 +72,47 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
       })
       return
     }
+
+    if (breathProgram && programStepIndex != null) {
+      const nextIndex = programStepIndex + 1
+      const next = breathProgram.steps[nextIndex]
+      if (next) {
+        if (!tryBreathingTechnique(next.techniqueId)) {
+          navigation.goBack()
+          return
+        }
+        navigation.replace('BreathingSession', {
+          techniqueId: next.techniqueId,
+          durationSec: next.durationSec,
+          programId: breathProgram.id,
+          programStepIndex: nextIndex,
+        })
+        return
+      }
+    }
+
     navigation.goBack()
-  }, [navigation, programId, programStepIndex, tryBreathingTechnique])
+  }, [navigation, programId, programStepIndex, breathProgram, tryBreathingTechnique])
+
+  const hasNextProgramStep = useMemo(() => {
+    if (programId === 'morning' && programStepIndex === 0) return true
+    if (breathProgram && programStepIndex != null) {
+      return programStepIndex < breathProgram.steps.length - 1
+    }
+    return false
+  }, [programId, programStepIndex, breathProgram])
+
+  const handleStartSuggested = useCallback(
+    (techniqueId: string) => {
+      const next = getTechniqueById(techniqueId)
+      if (!next || !tryBreathingTechnique(techniqueId)) return
+      navigation.replace('BreathingSession', {
+        techniqueId,
+        durationSec: next.defaultDurationSec,
+      })
+    },
+    [navigation, tryBreathingTechnique]
+  )
 
   if (!allowed) {
     return (
@@ -80,18 +135,11 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     )
   }
 
-  const isMorningStep1 = programId === 'morning' && programStepIndex === 0
-  const isMorningStep2 = programId === 'morning' && programStepIndex === 1
-
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 4 : 12 }]}>
         <View style={styles.topBarText}>
-          {isMorningStep1 || isMorningStep2 ? (
-            <Text style={styles.eyebrow}>
-              {isMorningStep1 ? 'Morning reset · Step 1 of 2' : 'Morning reset · Step 2 of 2'}
-            </Text>
-          ) : null}
+          {programEyebrow ? <Text style={styles.eyebrow}>{programEyebrow}</Text> : null}
           <Text style={styles.title} numberOfLines={1}>
             {technique.name}
           </Text>
@@ -110,8 +158,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
       <BreathingExercise
         technique={technique}
         initialDurationSec={durationSec}
-        onSessionComplete={handleSessionComplete}
-        continueLabel={isMorningStep1 ? 'Continue to step 2' : 'Done'}
+        onSessionComplete={hasNextProgramStep ? advanceProgram : () => navigation.goBack()}
+        onStartSuggested={handleStartSuggested}
+        continueLabel={hasNextProgramStep ? 'Continue to next step' : 'Done'}
       />
     </SafeAreaView>
   )
@@ -163,7 +212,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
   error: {
-    padding: YogaTheme.spacing.lg,
+    padding: 24,
     color: '#fff',
     fontFamily: HomeFonts.medium,
   },

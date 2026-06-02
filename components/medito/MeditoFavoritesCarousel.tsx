@@ -5,6 +5,7 @@ import YogaTheme from '../../constants/YogaTheme'
 import type { MainStackParamList } from '../../types'
 import type { MeditoFavoriteItem } from '../../types/medito'
 import { MeditoCoverImage } from './MeditoCoverImage'
+import { displaySessionTitle } from '../../utils/displaySessionText'
 import { navigateMeditoContent } from '../../utils/meditoNavigationHandler'
 
 const BREATHE_IMAGE = require('../../assets/images/meditate2.jpg')
@@ -12,12 +13,17 @@ const BREATHE_IMAGE = require('../../assets/images/meditate2.jpg')
 type Props = {
   items: MeditoFavoriteItem[]
   navigation: StackNavigationProp<MainStackParamList>
+  onPressItem?: (item: MeditoFavoriteItem) => void
 }
 
-export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation }) => {
+export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation, onPressItem }) => {
   if (items.length === 0) return null
 
   const onPress = (item: MeditoFavoriteItem) => {
+    if (onPressItem) {
+      onPressItem(item)
+      return
+    }
     if (item.type === 'breathe') {
       navigation.navigate('BreathingScreen')
       return
@@ -38,21 +44,25 @@ export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation }) 
           {item.localImageKey === 'breathe' ? (
             <ImageBackground source={BREATHE_IMAGE} style={styles.image} resizeMode="cover">
               <View style={styles.overlay}>
-                <Text style={styles.title}>{item.title}</Text>
-                {item.subtitle ? <Text style={styles.subtitle}>{item.subtitle}</Text> : null}
+                <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
+                {item.subtitle ? (
+                  <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
+                ) : null}
               </View>
             </ImageBackground>
           ) : item.coverUrl ? (
             <>
               <MeditoCoverImage url={item.coverUrl} style={styles.image} />
               <View style={styles.overlay}>
-                <Text style={styles.title}>{item.title}</Text>
-                {item.subtitle ? <Text style={styles.subtitle}>{item.subtitle}</Text> : null}
+                <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
+                {item.subtitle ? (
+                  <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
+                ) : null}
               </View>
             </>
           ) : (
             <View style={[styles.image, styles.placeholder]}>
-              <Text style={styles.title}>{item.title}</Text>
+              <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
             </View>
           )}
         </TouchableOpacity>

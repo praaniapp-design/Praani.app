@@ -1,41 +1,72 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { HomeFeature } from '../../data/homeFeatures'
 
 type Props = {
   feature: HomeFeature
+  entranceDelay?: number
   onPress: () => void
 }
 
-export const HomeEditorialCard: React.FC<Props> = ({ feature, onPress }) => (
-  <TouchableOpacity
-    style={styles.card}
-    onPress={onPress}
-    activeOpacity={0.94}
-    accessibilityRole="button"
-    accessibilityLabel={`${feature.title}. ${feature.ctaLabel}`}
-  >
-    <View style={styles.imageFrame}>
-      <Image source={feature.image} style={styles.image} resizeMode="cover" />
-      <View style={[styles.accentLine, { backgroundColor: feature.accentColor }]} />
-    </View>
-    <View style={styles.body}>
-      <Text style={styles.title}>{feature.title}</Text>
-      <Text style={styles.subtitle}>{feature.subtitle}</Text>
-      <View style={[styles.cta, { backgroundColor: feature.accentColor }]}>
-        <Text style={styles.ctaText}>{feature.ctaLabel}</Text>
-        <Ionicons name="arrow-forward" size={16} color="#fff" />
-      </View>
-    </View>
-  </TouchableOpacity>
-)
+export const HomeEditorialCard: React.FC<Props> = ({ feature, entranceDelay = 0, onPress }) => {
+  const translateY = useSharedValue(20)
+  const opacity = useSharedValue(0)
+
+  useEffect(() => {
+    translateY.value = withDelay(entranceDelay, withTiming(0, { duration: 340 }))
+    opacity.value = withDelay(entranceDelay, withTiming(1, { duration: 340 }))
+  }, [entranceDelay, opacity, translateY])
+
+  const entranceAnim = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+    opacity: opacity.value,
+  }))
+
+  return (
+    <Animated.View style={[styles.cardWrap, entranceAnim]}>
+      <TouchableOpacity
+        style={styles.card}
+        onPress={onPress}
+        activeOpacity={0.94}
+        accessibilityRole="button"
+        accessibilityLabel={`${feature.title}. ${feature.ctaLabel}`}
+      >
+        <View
+          style={[styles.accentBorder, { backgroundColor: feature.accentColor }]}
+          pointerEvents="none"
+        />
+        <View style={styles.imageFrame}>
+          <Image source={feature.image} style={styles.image} resizeMode="cover" />
+        </View>
+        <View style={styles.body}>
+          <View style={styles.titleRow}>
+            <View style={styles.titleBlock}>
+              <Text style={styles.title}>{feature.title}</Text>
+              <Text style={styles.subtitle}>{feature.subtitle}</Text>
+            </View>
+            <Ionicons name="arrow-forward-circle" size={26} color={feature.accentColor} />
+          </View>
+        </View>
+      </TouchableOpacity>
+    </Animated.View>
+  )
+}
 
 const styles = StyleSheet.create({
+  cardWrap: {
+    flex: 1,
+  },
   card: {
     flex: 1,
-    borderRadius: 20,
+    borderRadius: 22,
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
     borderWidth: 1,
@@ -52,6 +83,16 @@ const styles = StyleSheet.create({
       default: {},
     }),
   },
+  accentBorder: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 4,
+    borderTopLeftRadius: 22,
+    borderBottomLeftRadius: 22,
+    zIndex: 2,
+  },
   imageFrame: {
     aspectRatio: 4 / 5,
     width: '100%',
@@ -62,43 +103,30 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  accentLine: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 3,
-  },
   body: {
     paddingHorizontal: 14,
     paddingTop: 12,
     paddingBottom: 14,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  titleBlock: {
+    flex: 1,
     gap: 2,
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 19,
+    fontSize: 20,
     color: '#152238',
-    letterSpacing: -0.35,
+    letterSpacing: -0.5,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
     color: '#5C6B7E',
-    marginBottom: 10,
-  },
-  cta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 6,
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-  },
-  ctaText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 13,
-    color: '#fff',
   },
 })

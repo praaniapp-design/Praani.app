@@ -1,15 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { MeditoFavoriteItem } from '../../types/medito'
-import {
-  fetchMeditoFavoritesFromServer,
-  fetchMeditoPack,
-  syncMeditoFavoritesToServer,
-} from './meditoApi'
+import type { ListenEssentialSession } from '../../types/listenEssentials'
+import { fetchMeditoFavoritesFromServer, syncMeditoFavoritesToServer } from './meditoApi'
+import { getBundledEssentialsCatalog } from '../listen/listenEssentialsLoader'
+import { favoriteFromEssentialsSession } from '../listen/playEssentialsSession'
 
 const STORAGE_KEY = '@medito/favorites'
-
-/** Medito Sleep shortcut pack (staging API). */
-export const DEFAULT_SLEEP_PACK_ID = '2adEdsVRJwmU27G8'
 
 const DEFAULT_BREATHE: MeditoFavoriteItem = {
   id: 'local-breathe',
@@ -45,27 +41,14 @@ export async function getMeditoFavorites(): Promise<MeditoFavoriteItem[]> {
 }
 
 async function seedDefaultFavorites(): Promise<MeditoFavoriteItem[]> {
+  const catalog = getBundledEssentialsCatalog()
   const defaults: MeditoFavoriteItem[] = [{ ...DEFAULT_BREATHE, timestamp: Date.now() }]
 
-  try {
-    const sleepPack = await fetchMeditoPack(DEFAULT_SLEEP_PACK_ID)
+  const freeSessions = catalog.sessions.filter((s: ListenEssentialSession) => s.isFree).slice(0, 2)
+  for (const [i, session] of freeSessions.entries()) {
     defaults.unshift({
-      id: sleepPack.id,
-      title: sleepPack.title,
-      subtitle: sleepPack.subtitle,
-      coverUrl: sleepPack.coverUrl,
-      type: 'pack',
-      path: sleepPack.path ?? `/packs/${sleepPack.id}`,
-      timestamp: Date.now() - 1,
-    })
-  } catch {
-    defaults.unshift({
-      id: DEFAULT_SLEEP_PACK_ID,
-      title: 'Sleep',
-      subtitle: 'Rest & unwind',
-      type: 'pack',
-      path: `/packs/${DEFAULT_SLEEP_PACK_ID}`,
-      timestamp: Date.now() - 1,
+      ...favoriteFromEssentialsSession(session),
+      timestamp: Date.now() - (i + 1),
     })
   }
 

@@ -3,9 +3,10 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { ScreenScrollView } from '../components/ScreenScrollView'
-import { MeditoLoadingError } from '../components/medito/MeditoLoadingError'
+import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
-import { useMeditoAuth, useMeditoBackgroundSounds } from '../hooks'
+import { displaySessionTitle } from '../utils/displaySessionText'
+import { useListenEssentials } from '../hooks/useListenEssentials'
 import {
   DEFAULT_BG_VOLUME,
   getBackgroundVolume,
@@ -15,16 +16,26 @@ import {
 } from '../services/medito/meditoBackgroundPrefs'
 import type { MeditoBackgroundSound } from '../types/medito'
 import type { MainStackParamList } from '../types'
+import { HomeFonts } from '../constants/HomeTypography'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MeditoBackgroundSounds'>
 }
 
 export const MeditoBackgroundSoundsScreen: React.FC<Props> = ({ navigation }) => {
-  const { isReady, isLoading: authLoading, error: authError, retry } = useMeditoAuth()
-  const { data: sounds, isLoading, error, reload } = useMeditoBackgroundSounds(isReady)
+  const { catalog } = useListenEssentials()
   const [selectedId, setSelectedId] = useState<string>('0')
   const [volume, setVolume] = useState(DEFAULT_BG_VOLUME)
+
+  const sounds: MeditoBackgroundSound[] = [
+    { id: '0', title: 'None', path: '', duration: 0 },
+    ...catalog.ambient.map((a) => ({
+      id: a.id,
+      title: a.title,
+      path: a.audioUrl,
+      duration: a.durationMs ?? 0,
+    })),
+  ]
 
   useEffect(() => {
     ;(async () => {
@@ -49,105 +60,131 @@ export const MeditoBackgroundSoundsScreen: React.FC<Props> = ({ navigation }) =>
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.back}>← Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.title}>Background sounds</Text>
-        <Text style={styles.sub}>
-          Mix ambient sounds during guided meditations (from Medito API)
-        </Text>
-      </View>
+      <ScreenScrollView>
+        <Text style={styles.title}>{ListenLibraryCopy.ambientLayerTitle}</Text>
+        <Text style={styles.sub}>{ListenLibraryCopy.ambientLayerSub}</Text>
 
-      <MeditoLoadingError
-        isLoading={authLoading || isLoading}
-        error={authError ?? error}
-        onRetry={() => {
-          retry()
-          reload()
-        }}
-      />
+        {sounds.map((sound) => (
+          <TouchableOpacity
+            key={sound.id}
+            style={[styles.row, selectedId === sound.id && styles.rowSelected]}
+            onPress={() => handleSelect(sound)}
+          >
+            <Text style={styles.rowTitle}>{displaySessionTitle(sound.title)}</Text>
+            {selectedId === sound.id ? <Text style={styles.check}>✓</Text> : null}
+          </TouchableOpacity>
+        ))}
 
-      {sounds && !authLoading && !isLoading && (
-        <ScreenScrollView contentContainerStyle={styles.scroll}>
-          {sounds.map((sound) => (
-            <TouchableOpacity
-              key={sound.id}
-              style={[styles.row, selectedId === sound.id && styles.rowSelected]}
-              onPress={() => handleSelect(sound)}
-            >
-              <Text style={styles.rowTitle}>{sound.title}</Text>
-              {selectedId === sound.id ? <Text style={styles.check}>✓</Text> : null}
-            </TouchableOpacity>
-          ))}
-
+        <View style={styles.volumeBlock}>
           <Text style={styles.volumeLabel}>Volume</Text>
           <View style={styles.volumeRow}>
-            {[0.15, 0.35, 0.55, 0.75].map((level) => (
+            {[0.15, 0.25, 0.35, 0.5, 0.65].map((v) => (
               <TouchableOpacity
-                key={level}
-                style={[
-                  styles.volumeChip,
-                  Math.abs(volume - level) < 0.05 && styles.volumeChipActive,
-                ]}
-                onPress={() => handleVolumeChange(level)}
+                key={v}
+                style={[styles.volChip, Math.abs(volume - v) < 0.01 && styles.volChipOn]}
+                onPress={() => handleVolumeChange(v)}
               >
                 <Text
-                  style={[
-                    styles.volumeChipText,
-                    Math.abs(volume - level) < 0.05 && styles.volumeChipTextActive,
-                  ]}
+                  style={[styles.volChipText, Math.abs(volume - v) < 0.01 && styles.volChipTextOn]}
                 >
-                  {level <= 0.2 ? 'Quiet' : level <= 0.4 ? 'Low' : level <= 0.6 ? 'Medium' : 'High'}
+                  {Math.round(v * 100)}%
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
-        </ScreenScrollView>
-      )}
+        </View>
+
+        <TouchableOpacity style={styles.doneBtn} onPress={() => navigation.goBack()}>
+          <Text style={styles.doneText}>Done</Text>
+        </TouchableOpacity>
+      </ScreenScrollView>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: YogaTheme.canvas },
-  header: { padding: YogaTheme.spacing.lg },
-  back: { color: YogaTheme.accent, fontSize: 16, fontWeight: '600', marginBottom: 8 },
-  title: { fontSize: 24, fontWeight: '700', color: YogaTheme.text },
-  sub: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 6 },
-  scroll: { paddingHorizontal: YogaTheme.spacing.lg, paddingBottom: 48 },
+  title: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 22,
+    color: YogaTheme.text,
+    paddingHorizontal: YogaTheme.spacing.lg,
+    marginTop: 8,
+  },
+  sub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    color: YogaTheme.textSecondary,
+    paddingHorizontal: YogaTheme.spacing.lg,
+    marginTop: 4,
+    marginBottom: 16,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 16,
-    backgroundColor: YogaTheme.surface,
+    marginHorizontal: YogaTheme.spacing.lg,
+    marginBottom: 8,
+    padding: 14,
     borderRadius: YogaTheme.radius.md,
+    backgroundColor: YogaTheme.surface,
     borderWidth: 1,
     borderColor: YogaTheme.borderLight,
+  },
+  rowSelected: {
+    borderColor: YogaTheme.accent,
+    backgroundColor: YogaTheme.accentSoft,
+  },
+  rowTitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: YogaTheme.text,
+  },
+  check: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 16,
+    color: YogaTheme.accent,
+  },
+  volumeBlock: {
+    marginTop: 24,
+    paddingHorizontal: YogaTheme.spacing.lg,
+  },
+  volumeLabel: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    color: YogaTheme.textSecondary,
     marginBottom: 10,
   },
-  rowSelected: { borderColor: YogaTheme.accent, backgroundColor: YogaTheme.accentSoft },
-  rowTitle: { fontSize: 16, fontWeight: '600', color: YogaTheme.text },
-  check: { color: YogaTheme.accent, fontSize: 18, fontWeight: '700' },
-  volumeLabel: {
-    marginTop: 24,
-    fontSize: 13,
-    fontWeight: '700',
-    color: YogaTheme.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  volumeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  volumeChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+  volumeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  volChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: YogaTheme.radius.pill,
-    backgroundColor: YogaTheme.surface,
     borderWidth: 1,
     borderColor: YogaTheme.borderLight,
+    backgroundColor: YogaTheme.surface,
   },
-  volumeChipActive: { backgroundColor: YogaTheme.accent, borderColor: YogaTheme.accent },
-  volumeChipText: { fontSize: 13, fontWeight: '600', color: YogaTheme.text },
-  volumeChipTextActive: { color: '#fff' },
+  volChipOn: {
+    backgroundColor: YogaTheme.accent,
+    borderColor: YogaTheme.accent,
+  },
+  volChipText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: YogaTheme.text,
+  },
+  volChipTextOn: { color: '#fff' },
+  doneBtn: {
+    margin: YogaTheme.spacing.lg,
+    marginTop: 32,
+    padding: 16,
+    borderRadius: YogaTheme.radius.pill,
+    backgroundColor: YogaTheme.accent,
+    alignItems: 'center',
+  },
+  doneText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 16,
+    color: '#fff',
+  },
 })

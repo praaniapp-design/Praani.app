@@ -3,7 +3,7 @@
  * https://reactnavigation.org/docs/typescript/
  */
 
-import type { ScheduledPose } from './data/yoga-types'
+import type { ScheduledPose, YogaProgramId } from './data/yoga-types'
 import type { MeditoPlayerParams } from './types/medito'
 import type { NavigatorScreenParams } from '@react-navigation/native'
 import type { StackScreenProps } from '@react-navigation/stack'
@@ -40,11 +40,13 @@ export type MainStackParamList = {
   BreathingSession: {
     techniqueId: string
     durationSec?: number
-    programId?: 'morning'
+    /** Multi-step breath program id (e.g. morning-clarity, deep-calm, or legacy morning). */
+    programId?: string
     programStepIndex?: number
   }
   YogaHome: NO_PARAMS
   YogaExplore: { initialFilter?: string } | undefined
+  YogaJourneyDetail: { programId: YogaProgramId }
   YogaCourseDetail: { courseId: string }
   GuidedSession: GuidedSessionParams
   YogaSessionBuilder: NO_PARAMS

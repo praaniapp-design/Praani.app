@@ -1,18 +1,28 @@
 import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { AppConfig } from '../constants/AppConfig'
+import { HomeFonts } from '../constants/HomeTypography'
+import YogaTheme from '../constants/YogaTheme'
 import { useServiceWorkerUpdate } from '../hooks/useServiceWorkerUpdate'
 
 export function PwaUpdateBanner() {
   const { updateAvailable, applyUpdate } = useServiceWorkerUpdate()
+  const insets = useSafeAreaInsets()
 
   if (Platform.OS !== 'web' || !updateAvailable) {
     return null
   }
 
   return (
-    <View style={styles.banner}>
-      <Text style={styles.text}>A new version of Hey Linda is ready.</Text>
-      <Pressable style={styles.btn} onPress={applyUpdate}>
+    <View style={[styles.banner, { paddingTop: insets.top + 10 }]}>
+      <Text style={styles.text}>A new version of {AppConfig.appName} is ready.</Text>
+      <Pressable
+        style={styles.btn}
+        onPress={applyUpdate}
+        accessibilityRole="button"
+        accessibilityLabel="Update app"
+      >
         <Text style={styles.btnText}>Update</Text>
       </Pressable>
     </View>
@@ -29,25 +39,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#152238',
+    backgroundColor: YogaTheme.text,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingBottom: 10,
     gap: 12,
   },
   text: {
     flex: 1,
-    color: '#fff',
+    fontFamily: HomeFonts.medium,
+    color: '#FFFFFF',
     fontSize: 13,
   },
   btn: {
-    backgroundColor: '#6b9bd1',
+    backgroundColor: YogaTheme.accent,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: YogaTheme.radius.sm,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   btnText: {
-    color: '#fff',
-    fontWeight: '700',
+    fontFamily: HomeFonts.bold,
+    color: '#FFFFFF',
     fontSize: 13,
   },
 })

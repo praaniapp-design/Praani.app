@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 8,
-    marginHorizontal: 0,
+    marginHorizontal: YogaTheme.spacing.lg,
     marginTop: YogaTheme.spacing.sm,
   },
   label: {

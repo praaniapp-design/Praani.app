@@ -1,4 +1,5 @@
 import Constants from 'expo-constants'
+import { AppConfig } from '../../constants/AppConfig'
 
 export type BillingExtra = {
   supabaseUrl: string
@@ -7,6 +8,7 @@ export type BillingExtra = {
   stripePriceId: string
   billingSiteUrl: string
   freeMeditoTrackIds: string
+  freeEssentialsTrackIds: string
   freeYogaCourseIds: string
   freeBreathingTechniqueIds: string
 }
@@ -24,8 +26,9 @@ export function getBillingExtra(): BillingExtra {
     supabaseAnonKey: extra.supabaseAnonKey ?? '',
     stripePublishableKey: extra.stripePublishableKey ?? '',
     stripePriceId: extra.stripePriceId ?? '',
-    billingSiteUrl: extra.billingSiteUrl ?? 'https://webheylinda.netlify.app',
+    billingSiteUrl: extra.billingSiteUrl ?? AppConfig.siteUrl,
     freeMeditoTrackIds: extra.freeMeditoTrackIds ?? '',
+    freeEssentialsTrackIds: extra.freeEssentialsTrackIds ?? '',
     freeYogaCourseIds: extra.freeYogaCourseIds ?? '',
     freeBreathingTechniqueIds: extra.freeBreathingTechniqueIds ?? '',
   }

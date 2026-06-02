@@ -1,76 +1,51 @@
-import * as React from 'react'
-import { StyleSheet, ScrollView, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { Card, Title, Paragraph } from 'react-native-paper'
 import { AntDesign as Icon } from '@expo/vector-icons'
+import * as React from 'react'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { HomeFonts } from '../../constants/HomeTypography'
 import YogaTheme from '../../constants/YogaTheme'
 import useColorScheme from '../../hooks/useColorScheme'
-import Calendar from './Calendar'
 import { useAppSelector, useMinutesToStatsTime, useMsToMinutes, useQuote } from '../../hooks'
 import { selectStreak, selectTotalDuration, selectTotalSessions } from '../../redux/selectors'
+import Calendar from './Calendar'
 import ManualEntry from './ManualEntry'
-import { useThemeColor } from '../../components'
 
 export default function StatsScreen() {
-  //Component key will redraw calendars color switch issue.
   const colorScheme = useColorScheme()
   const totalSessions = useAppSelector(selectTotalSessions)
   const totalDuration = useAppSelector(selectTotalDuration)
   const streak = useAppSelector(selectStreak)
   const totalMinutes = useMsToMinutes(totalDuration)
   const listenedStat = useMinutesToStatsTime(totalMinutes)
-  const primary = useThemeColor({}, 'primary')
   const [manualEntryTimestamp, setManualEntryTimestamp] = React.useState<number>()
   const { quote, author } = useQuote()
-
   return (
     <>
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           <Text style={styles.title}>Progress</Text>
           <Text style={styles.subtitle}>Streaks, sessions, and your practice calendar</Text>
+
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.cards}>
-            <Card style={styles.card}>
-              <Card.Content style={styles.cardContent}>
-                <Icon name={'Trophy' as never} style={styles.icon} size={30} color={primary} />
-                <Paragraph>Current Streak</Paragraph>
-                <Title>
-                  {streak} day{streak === 1 ? '' : 's'}
-                </Title>
-              </Card.Content>
-            </Card>
-            <Card style={styles.card}>
-              <Card.Content style={styles.cardContent}>
-                <Icon name="calendar" style={styles.icon} size={30} color={primary} />
-                <Paragraph>Total Sessions</Paragraph>
-                <Title>
-                  {totalSessions} session{totalSessions === 1 ? '' : 's'}
-                </Title>
-              </Card.Content>
-            </Card>
-            <Card style={styles.card}>
-              <Card.Content style={styles.cardContent}>
-                <Icon
-                  name={'clockcircleo' as never}
-                  style={styles.icon}
-                  size={30}
-                  color={primary}
-                />
-                <Paragraph>Time Meditating</Paragraph>
-                <Title>{listenedStat}</Title>
-              </Card.Content>
-            </Card>
+            <StatCard
+              icon="Trophy"
+              label="Current streak"
+              value={`${streak} day${streak === 1 ? '' : 's'}`}
+            />
+            <StatCard
+              icon="calendar"
+              label="Total sessions"
+              value={`${totalSessions} session${totalSessions === 1 ? '' : 's'}`}
+            />
+            <StatCard icon="clockcircleo" label="Time meditating" value={listenedStat} />
           </ScrollView>
+
           <Calendar key={colorScheme} setManualEntryTimestamp={setManualEntryTimestamp} />
-          <View style={styles.quoteContainer}>
-            <Card style={styles.quoteCard}>
-              <Card.Content style={styles.cardContent}>
-                <Paragraph>{author}</Paragraph>
-                <Title style={styles.quoteTitle}>{quote}</Title>
-              </Card.Content>
-            </Card>
+
+          <View style={styles.quoteCard}>
+            <Text style={styles.quoteAuthor}>{author}</Text>
+            <Text style={styles.quoteText}>{quote}</Text>
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -84,10 +59,20 @@ export default function StatsScreen() {
   )
 }
 
+function StatCard({ icon, label, value }: { icon: string; label: string; value: string }) {
+  return (
+    <View style={styles.card}>
+      <Icon name={icon as never} size={28} color={YogaTheme.accent} style={styles.cardIcon} />
+      <Text style={styles.cardLabel}>{label}</Text>
+      <Text style={styles.cardValue}>{value}</Text>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#FAFCFF',
+    backgroundColor: YogaTheme.appBackground,
   },
   scroll: {
     paddingHorizontal: YogaTheme.spacing.lg,
@@ -113,21 +98,49 @@ const styles = StyleSheet.create({
   card: {
     width: 150,
     marginRight: 10,
-    textAlign: 'center',
-  },
-  quoteContainer: { marginRight: 10, marginBottom: 30 },
-  quoteCard: {
-    width: '100%',
-  },
-  quoteTitle: {
-    textAlign: 'center',
-  },
-  cardContent: {
-    flex: 1,
-    justifyContent: 'center',
+    backgroundColor: YogaTheme.surface,
+    borderRadius: YogaTheme.radius.md,
+    borderWidth: 1,
+    borderColor: YogaTheme.borderLight,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
     alignItems: 'center',
   },
-  icon: {
+  cardIcon: {
     marginBottom: 10,
+  },
+  cardLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: YogaTheme.textMuted,
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+  cardValue: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 18,
+    color: YogaTheme.text,
+    textAlign: 'center',
+  },
+  quoteCard: {
+    backgroundColor: YogaTheme.surface,
+    borderRadius: YogaTheme.radius.md,
+    borderWidth: 1,
+    borderColor: YogaTheme.borderLight,
+    padding: 16,
+    marginBottom: 30,
+  },
+  quoteAuthor: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: YogaTheme.textMuted,
+    marginBottom: 8,
+  },
+  quoteText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 16,
+    color: YogaTheme.text,
+    textAlign: 'center',
+    lineHeight: 24,
   },
 })

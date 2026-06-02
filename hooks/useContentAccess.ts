@@ -4,6 +4,7 @@ import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import {
   canAccessBreathingTechnique,
   canAccessCustomYogaSession,
+  canAccessEssentialsTrack,
   canAccessMeditoTrack,
   canAccessYogaCourse,
 } from '../services/billing/contentAccess'
@@ -15,6 +16,15 @@ export function useContentAccess() {
   const tryMeditoTrack = useCallback(
     (trackId: string): boolean => {
       if (canAccessMeditoTrack(state, trackId)) return true
+      openPaywall()
+      return false
+    },
+    [state, openPaywall]
+  )
+
+  const tryEssentialsTrack = useCallback(
+    (trackId: string): boolean => {
+      if (canAccessEssentialsTrack(state, trackId)) return true
       openPaywall()
       return false
     },
@@ -47,10 +57,12 @@ export function useContentAccess() {
 
   return {
     canPlayMeditoTrack: (id: string) => canAccessMeditoTrack(state, id),
+    canPlayEssentialsTrack: (id: string) => canAccessEssentialsTrack(state, id),
     canStartYogaCourse: (id: string) => canAccessYogaCourse(state, id),
     canStartBreathing: (id: string) => canAccessBreathingTechnique(state, id),
     canUseCustomYoga: () => canAccessCustomYogaSession(state),
     tryMeditoTrack,
+    tryEssentialsTrack,
     tryYogaCourse,
     tryBreathingTechnique,
     tryCustomYogaSession,

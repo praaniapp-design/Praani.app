@@ -5,6 +5,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
 
 import type { MeditoPack } from '../../types/medito'
+import { displaySessionTitle } from '../../utils/displaySessionText'
 
 import { MeditoCoverImage } from './MeditoCoverImage'
 
@@ -52,12 +53,12 @@ export const MeditoPackCard: React.FC<Props> = ({
 
     <View style={styles.info}>
       <Text style={styles.title} numberOfLines={2}>
-        {pack.title}
+        {displaySessionTitle(pack.title)}
       </Text>
 
       {pack.subtitle ? (
         <Text style={styles.subtitle} numberOfLines={1}>
-          {pack.subtitle}
+          {displaySessionTitle(pack.subtitle)}
         </Text>
       ) : null}
     </View>

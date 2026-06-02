@@ -61,20 +61,30 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
   return (
     <PaywallContext.Provider value={ctx}>
       {children}
-      <Modal visible={visible} animationType="slide" transparent onRequestClose={closePaywall}>
+      <Modal
+        visible={visible}
+        animationType="slide"
+        transparent
+        onRequestClose={closePaywall}
+        accessibilityViewIsModal
+      >
         <View style={styles.backdrop}>
           <View style={styles.sheet}>
             <Text style={styles.title}>Unlock everything</Text>
             <Paragraph style={styles.body}>
-              Subscribe for full access to all guided Medito sessions, yoga courses, and breathing
+              Subscribe for full access to all guided audio sessions, yoga courses, and breathing
               techniques. Your progress stays on this device until you link an email.
             </Paragraph>
             <View style={styles.bullets}>
-              <Text style={styles.bullet}>• Full Medito library and playback</Text>
+              <Text style={styles.bullet}>• Full session library and playback</Text>
               <Text style={styles.bullet}>• All yoga courses and builders</Text>
               <Text style={styles.bullet}>• Every breathing technique</Text>
             </View>
-            {checkoutError ? <Text style={styles.error}>{checkoutError}</Text> : null}
+            {checkoutError ? (
+              <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {checkoutError}
+              </Text>
+            ) : null}
             <Button
               mode="contained"
               onPress={onSubscribe}
@@ -87,7 +97,12 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
             <Button mode="text" onPress={() => void refreshServer()} disabled={busy}>
               Refresh subscription status
             </Button>
-            <TouchableOpacity onPress={closePaywall} style={styles.dismissWrap}>
+            <TouchableOpacity
+              onPress={closePaywall}
+              style={styles.dismissWrap}
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss paywall"
+            >
               <Text style={styles.dismiss}>Not now</Text>
             </TouchableOpacity>
           </View>

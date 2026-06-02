@@ -1,10 +1,14 @@
 import {
   BREATHE_DEFAULT_SESSION_SEC,
+  BREATH_PROGRAMS,
   getAdvancedTechniques,
+  getAllBreathPrograms,
   getAllTechniques,
   getBeginnerTechniques,
+  getBreathProgramById,
   getIntermediateTechniques,
   getPopularTechniques,
+  getSuggestedNextTechnique,
   getTechniqueById,
   getTechniquesByGoalChip,
   getTechniquesByLevel,
@@ -12,13 +16,14 @@ import {
   MORNING_ROUTINE,
   QUICK_START_PRESETS,
 } from '../data/breathingTechniques'
+import { buildStepsMetadata } from '../data/breathingStepMetadata'
 
 describe('breathingTechniques', () => {
   const all = getAllTechniques()
   const popular = getPopularTechniques()
 
-  it('defines 11 library techniques', () => {
-    expect(all).toHaveLength(11)
+  it('defines 14 library techniques', () => {
+    expect(all).toHaveLength(14)
   })
 
   it('has exactly 5 popular techniques', () => {
@@ -35,11 +40,11 @@ describe('breathingTechniques', () => {
     }
   })
 
-  it('has 5 beginner, 3 intermediate, 3 advanced techniques', () => {
-    expect(getBeginnerTechniques()).toHaveLength(5)
-    expect(getIntermediateTechniques()).toHaveLength(3)
-    expect(getAdvancedTechniques()).toHaveLength(3)
-    expect(getTechniquesByLevel('beginner')).toHaveLength(5)
+  it('has 6 beginner, 4 intermediate, 4 advanced techniques', () => {
+    expect(getBeginnerTechniques()).toHaveLength(6)
+    expect(getIntermediateTechniques()).toHaveLength(4)
+    expect(getAdvancedTechniques()).toHaveLength(4)
+    expect(getTechniquesByLevel('beginner')).toHaveLength(6)
   })
 
   it('gives each technique four step values, all non-negative, with at least one phase > 0', () => {
@@ -69,10 +74,36 @@ describe('breathingTechniques', () => {
     expect(MORNING_ROUTINE.steps[0].durationSec).toBe(120)
   })
 
-  it('physiological sigh uses custom step labels and 60s default', () => {
+  it('physiological sigh uses custom step labels, inhale audio on second slot, 60s default', () => {
     const sigh = getTechniqueById('physiological-sigh')
     expect(sigh?.stepLabels).toEqual(['Inhale', 'Inhale more', 'Sigh out', ''])
+    expect(sigh?.stepAudioIds).toEqual(['inhale', 'inhale', 'exhale', ''])
     expect(sigh?.defaultDurationSec).toBe(60)
+    const meta = buildStepsMetadata(sigh!.steps, sigh!.stepLabels, sigh!.stepAudioIds).filter(
+      (s) => !s.skipped
+    )
+    expect(meta[1].audioId).toBe('inhale')
+    expect(meta[1].id).toBe('hold')
+  })
+
+  it('includes new premium techniques', () => {
+    expect(getTechniqueById('sama-vritti')?.level).toBe('beginner')
+    expect(getTechniqueById('sitali')?.level).toBe('intermediate')
+    expect(getTechniqueById('kapalabhati')?.level).toBe('advanced')
+  })
+
+  it('defines three curated breath programs', () => {
+    expect(BREATH_PROGRAMS).toHaveLength(3)
+    expect(getAllBreathPrograms()).toHaveLength(3)
+    const focus = getBreathProgramById('focus-sprint')
+    expect(focus?.steps).toHaveLength(3)
+    expect(focus?.steps[0].techniqueId).toBe('physiological-sigh')
+  })
+
+  it('suggests a different technique as next step', () => {
+    const next = getSuggestedNextTechnique('box')
+    expect(next).toBeDefined()
+    expect(next?.id).not.toBe('box')
   })
 
   it('popular ids match plan defaults', () => {
@@ -89,7 +120,7 @@ describe('breathingTechniques', () => {
     const calm = getTechniquesByGoalChip('calm')
     expect(calm.length).toBeGreaterThan(0)
     expect(calm.some((t) => t.tags.includes('stress'))).toBe(true)
-    expect(getTechniquesByGoalChip('all')).toHaveLength(11)
+    expect(getTechniquesByGoalChip('all')).toHaveLength(14)
   })
 
   it('defines quick start presets', () => {

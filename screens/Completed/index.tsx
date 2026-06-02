@@ -1,15 +1,14 @@
-import * as React from 'react'
+import { Ionicons } from '@expo/vector-icons'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { StyleSheet } from 'react-native'
-import { AntDesign as Icon } from '@expo/vector-icons'
-import { Button } from 'react-native-paper'
+import * as React from 'react'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Screen, Text, useThemeColor } from '../../components'
-import Colors from '../../constants/Colors'
-import { MainStackParamList } from '../../types'
-import { Linking } from 'react-native'
+import { HomeFonts } from '../../constants/HomeTypography'
+import YogaTheme from '../../constants/YogaTheme'
 import { useAppSelector } from '../../hooks'
-import { selectTotalSessions } from '../../redux/selectors'
+import { selectStreak, selectTotalSessions } from '../../redux/selectors'
+import { MainStackParamList } from '../../types'
 
 interface Props {
   navigation: StackNavigationProp<MainStackParamList, 'CompletedScreen'>
@@ -17,69 +16,102 @@ interface Props {
 
 const Completed = ({ navigation }: Props) => {
   const totalSessions = useAppSelector(selectTotalSessions)
-  const backgroundColor = useThemeColor({}, 'completedBackground')
-  const primaryColor = useThemeColor({}, 'completedPrimary')
-  const onPressDonate = () => {
-    Linking.openURL('https://opencollective.com/heylinda/donate')
-  }
-  const onPressSkip = () =>
+  const streak = useAppSelector(selectStreak)
+
+  const goHome = () =>
     navigation.replace('Main', { screen: 'Home', params: { screen: 'HomeScreen' } })
 
+  const goProgress = () => navigation.replace('Main', { screen: 'Progress' })
+
   return (
-    <Screen style={[styles.screen, { backgroundColor }]}>
-      <Icon size={50} name={'checkcircle' as never} color={primaryColor} style={styles.checkMark} />
-      <Text style={styles.title}> Congratulations!</Text>
-      <Text style={styles.description}>
-        You have completed {totalSessions} meditation{totalSessions === 1 ? '' : 's'}!{'\n'}Do you
-        want to give a donation?
-      </Text>
-      <Button onPress={onPressDonate} style={styles.button} mode="contained" color={primaryColor}>
-        Donate
-      </Button>
-      <Button
-        onPress={onPressSkip}
-        style={[styles.button, styles.skipButton]}
-        mode="outlined"
-        color={Colors.light.white}
-      >
-        Skip
-      </Button>
-    </Screen>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <View style={styles.inner}>
+        <Ionicons name="checkmark-circle" size={64} color={YogaTheme.success} style={styles.icon} />
+        <Text style={styles.title}>Session complete</Text>
+        <Text style={styles.description}>
+          {totalSessions} meditation{totalSessions === 1 ? '' : 's'} logged on this device.
+          {streak > 0 ? `\nYou're on a ${streak}-day streak.` : ''}
+        </Text>
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          onPress={goHome}
+          accessibilityRole="button"
+          accessibilityLabel="Done"
+        >
+          <Text style={styles.primaryBtnText}>Done</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.secondaryBtn}
+          onPress={goProgress}
+          accessibilityRole="button"
+          accessibilityLabel="View progress"
+        >
+          <Text style={styles.secondaryBtnText}>View progress</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  safe: {
+    flex: 1,
+    backgroundColor: YogaTheme.appBackground,
+  },
+  inner: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: Colors.light.primary,
-    padding: 40,
+    paddingHorizontal: 32,
   },
-  checkMark: {
-    marginBottom: 20,
-  },
+  icon: { marginBottom: 20 },
   title: {
-    color: Colors.light.white,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 28,
+    color: YogaTheme.text,
     textAlign: 'center',
-    fontSize: 24,
-    fontWeight: '600',
-    marginBottom: 20,
+    marginBottom: 12,
+    letterSpacing: -0.5,
   },
   description: {
-    color: Colors.light.white,
-    fontSize: 18,
+    fontFamily: HomeFonts.medium,
+    fontSize: 16,
+    color: YogaTheme.textSecondary,
     textAlign: 'center',
-    lineHeight: 28,
-    marginBottom: 60,
+    lineHeight: 24,
+    marginBottom: 36,
   },
-  button: {
-    padding: 8,
+  primaryBtn: {
     width: '100%',
-    marginBottom: 20,
+    maxWidth: 320,
+    backgroundColor: YogaTheme.accent,
+    paddingVertical: 14,
+    borderRadius: YogaTheme.radius.pill,
+    alignItems: 'center',
+    marginBottom: 12,
+    minHeight: 48,
+    justifyContent: 'center',
   },
-  skipButton: {
-    borderColor: Colors.light.white,
+  primaryBtnText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 16,
+    color: '#FFFFFF',
+  },
+  secondaryBtn: {
+    width: '100%',
+    maxWidth: 320,
+    paddingVertical: 14,
+    borderRadius: YogaTheme.radius.pill,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: YogaTheme.border,
+    minHeight: 48,
+    justifyContent: 'center',
+  },
+  secondaryBtnText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: YogaTheme.text,
   },
 })
 

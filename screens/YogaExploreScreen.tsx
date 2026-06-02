@@ -1,24 +1,13 @@
-import React, { useMemo, useState } from 'react'
-import {
-  FlatList,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import React, { useCallback, useMemo, useState } from 'react'
+import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { RouteProp } from '@react-navigation/native'
-import { YogaSessionCard } from '../components/yoga/YogaSessionCard'
-import {
-  YOGA_COURSES,
-  YOGA_COLLECTIONS,
-  getExploreCourses,
-  BODY_AREA_LABELS,
-} from '../data/yoga-data'
-import type { DifficultyLevel, YogaBodyArea } from '../data/yoga-types'
+import { YogaSessionGridCard } from '../components/yoga/YogaSessionGridCard'
+import { YogaSegmentedControl } from '../components/yoga/YogaSegmentedControl'
+import { HeaderBackButton } from '../components/ui/HeaderBackButton'
+import { YOGA_COURSES, getExploreCourses, getEditorialCollection } from '../data/yoga-data'
+import type { DifficultyLevel, YogaCourse } from '../data/yoga-types'
 import YogaTheme from '../constants/YogaTheme'
 import type { MainStackParamList } from '../types'
 
@@ -27,45 +16,83 @@ type Props = {
   route: RouteProp<MainStackParamList, 'YogaExplore'>
 }
 
-type FilterMode = 'all' | 'level' | 'body' | 'collection'
+type FilterTab = 'goal' | 'duration' | 'level'
 
-const LEVELS: DifficultyLevel[] = ['Beginner', 'Intermediate', 'Expert']
-const BODY_AREAS = Object.keys(BODY_AREA_LABELS) as YogaBodyArea[]
+const GOAL_OPTIONS = [
+  { id: 'all', label: 'All' },
+  { id: 'morning-energy', label: 'Morning' },
+  { id: 'midday-reset', label: 'Midday' },
+  { id: 'hips-lower-back', label: 'Hips & back' },
+  { id: 'de-stress-breath', label: 'De-stress' },
+  { id: 'evening-wind-down', label: 'Evening' },
+]
 
-function parseInitialFilter(raw?: string): { mode: FilterMode; value: string } {
-  if (!raw) return { mode: 'all', value: '' }
+const DURATION_OPTIONS = [
+  { id: 'all', label: 'Any' },
+  { id: 'under10', label: 'Under 10' },
+  { id: '10-15', label: '10–15' },
+  { id: '15plus', label: '15+' },
+]
+
+const LEVEL_OPTIONS = [
+  { id: 'all', label: 'All' },
+  { id: 'Beginner', label: 'Beginner' },
+  { id: 'Intermediate', label: 'Intermediate' },
+]
+
+function parseInitialGoal(raw?: string): string {
+  if (!raw) return 'all'
+  if (raw.startsWith('editorial:')) return raw.replace('editorial:', '')
   if (raw.startsWith('collection:')) {
-    return { mode: 'collection', value: raw.replace('collection:', '') }
+    const legacy = raw.replace('collection:', '')
+    const map: Record<string, string> = {
+      'energy-boost': 'morning-energy',
+      'lunch-reset': 'midday-reset',
+      'hip-lower-back': 'hips-lower-back',
+      'pre-meeting-calm': 'de-stress-breath',
+      'post-meeting-decompress': 'de-stress-breath',
+      'sleep-wind-down': 'evening-wind-down',
+    }
+    return map[legacy] ?? 'all'
   }
-  if (raw.startsWith('level:')) {
-    return { mode: 'level', value: raw.replace('level:', '') }
-  }
-  if (raw.startsWith('body:')) {
-    return { mode: 'body', value: raw.replace('body:', '') }
-  }
-  return { mode: 'all', value: '' }
+  return 'all'
 }
 
 export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
-  const initial = parseInitialFilter(route.params?.initialFilter)
+  const insets = useSafeAreaInsets()
+  const initialGoal = parseInitialGoal(route.params?.initialFilter)
   const [query, setQuery] = useState('')
-  const [filterMode, setFilterMode] = useState<FilterMode>(initial.mode)
-  const [filterValue, setFilterValue] = useState(initial.value)
+  const [activeTab, setActiveTab] = useState<FilterTab>('goal')
+  const [goalId, setGoalId] = useState(initialGoal)
+  const [durationId, setDurationId] = useState('all')
+  const [levelId, setLevelId] = useState('all')
 
   const allCourses = useMemo(() => getExploreCourses(), [])
 
   const filtered = useMemo(() => {
     let list = allCourses
-    const q = query.trim().toLowerCase()
 
-    if (filterMode === 'level' && filterValue) {
-      list = list.filter((c) => c.level === filterValue)
-    } else if (filterMode === 'body' && filterValue) {
-      list = list.filter((c) => c.body_areas?.includes(filterValue as YogaBodyArea))
-    } else if (filterMode === 'collection' && filterValue) {
-      list = list.filter((c) => c.collection_id === filterValue)
+    if (goalId !== 'all') {
+      const col = getEditorialCollection(goalId)
+      if (col) {
+        const ids = new Set(col.courseIds)
+        list = list.filter((c) => ids.has(c.id))
+      }
     }
 
+    if (durationId === 'under10') {
+      list = list.filter((c) => c.duration_minutes <= 10)
+    } else if (durationId === '10-15') {
+      list = list.filter((c) => c.duration_minutes > 10 && c.duration_minutes <= 15)
+    } else if (durationId === '15plus') {
+      list = list.filter((c) => c.duration_minutes > 15)
+    }
+
+    if (levelId !== 'all') {
+      list = list.filter((c) => c.level === (levelId as DifficultyLevel))
+    }
+
+    const q = query.trim().toLowerCase()
     if (q.length >= 2) {
       list = list.filter(
         (c) =>
@@ -76,179 +103,179 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
     }
 
     return list
-  }, [allCourses, query, filterMode, filterValue])
+  }, [allCourses, query, goalId, durationId, levelId])
 
-  const setFilter = (mode: FilterMode, value = '') => {
-    setFilterMode(mode)
-    setFilterValue(value)
-  }
+  const segmentOptions =
+    activeTab === 'goal'
+      ? GOAL_OPTIONS
+      : activeTab === 'duration'
+      ? DURATION_OPTIONS
+      : LEVEL_OPTIONS
+
+  const selectedSegmentId =
+    activeTab === 'goal' ? goalId : activeTab === 'duration' ? durationId : levelId
+
+  const onSegmentSelect = useCallback(
+    (id: string) => {
+      if (activeTab === 'goal') setGoalId(id)
+      else if (activeTab === 'duration') setDurationId(id)
+      else setLevelId(id)
+    },
+    [activeTab]
+  )
+
+  const ListHeader = useCallback(
+    () => (
+      <View style={styles.listHeader}>
+        <View style={styles.header}>
+          <HeaderBackButton onPress={() => navigation.goBack()} />
+          <View style={styles.headerText}>
+            <Text style={styles.title}>All sessions</Text>
+            <Text style={styles.sub}>
+              {filtered.length} of {YOGA_COURSES.length}
+            </Text>
+          </View>
+        </View>
+
+        <TextInput
+          style={styles.search}
+          placeholder="Search by name or benefit…"
+          placeholderTextColor={YogaTheme.textMuted}
+          value={query}
+          onChangeText={setQuery}
+        />
+
+        <View style={styles.tabRow}>
+          {(['goal', 'duration', 'level'] as FilterTab[]).map((tab) => (
+            <TouchableOpacity
+              key={tab}
+              onPress={() => setActiveTab(tab)}
+              style={[styles.tab, activeTab === tab && styles.tabActive]}
+            >
+              <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
+                {tab === 'goal' ? 'Goal' : tab === 'duration' ? 'Duration' : 'Level'}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <YogaSegmentedControl
+          options={segmentOptions}
+          selectedId={selectedSegmentId}
+          onSelect={onSegmentSelect}
+        />
+      </View>
+    ),
+    [
+      activeTab,
+      filtered.length,
+      navigation,
+      onSegmentSelect,
+      query,
+      segmentOptions,
+      selectedSegmentId,
+    ]
+  )
+
+  const renderItem = useCallback(
+    ({ item }: { item: YogaCourse }) => (
+      <View style={styles.gridCell}>
+        <YogaSessionGridCard
+          course={item}
+          onPress={() => navigation.navigate('YogaCourseDetail', { courseId: item.id })}
+        />
+      </View>
+    ),
+    [navigation]
+  )
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.back}>← Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.title}>Explore yoga</Text>
-        <Text style={styles.sub}>{YOGA_COURSES.length} sessions</Text>
-      </View>
-
-      <TextInput
-        style={styles.search}
-        placeholder="Search by name or benefit…"
-        placeholderTextColor={YogaTheme.textMuted}
-        value={query}
-        onChangeText={setQuery}
-      />
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipRow}
-      >
-        <TouchableOpacity
-          onPress={() => setFilter('all')}
-          style={[styles.chip, filterMode === 'all' && styles.chipActive]}
-        >
-          <Text style={[styles.chipText, filterMode === 'all' && styles.chipTextActive]}>All</Text>
-        </TouchableOpacity>
-        {LEVELS.map((level) => (
-          <TouchableOpacity
-            key={level}
-            onPress={() => setFilter('level', level)}
-            style={[
-              styles.chip,
-              filterMode === 'level' && filterValue === level && styles.chipActive,
-            ]}
-          >
-            <Text
-              style={[
-                styles.chipText,
-                filterMode === 'level' && filterValue === level && styles.chipTextActive,
-              ]}
-            >
-              {level}
-            </Text>
-          </TouchableOpacity>
-        ))}
-        {BODY_AREAS.map((area) => (
-          <TouchableOpacity
-            key={area}
-            onPress={() => setFilter('body', area)}
-            style={[
-              styles.chip,
-              filterMode === 'body' && filterValue === area && styles.chipActive,
-            ]}
-          >
-            <Text
-              style={[
-                styles.chipText,
-                filterMode === 'body' && filterValue === area && styles.chipTextActive,
-              ]}
-              numberOfLines={1}
-            >
-              {BODY_AREA_LABELS[area]}
-            </Text>
-          </TouchableOpacity>
-        ))}
-        {YOGA_COLLECTIONS.map((col) => (
-          <TouchableOpacity
-            key={col.id}
-            onPress={() => setFilter('collection', col.id)}
-            style={[
-              styles.chip,
-              filterMode === 'collection' && filterValue === col.id && styles.chipActive,
-            ]}
-          >
-            <Text
-              style={[
-                styles.chipText,
-                filterMode === 'collection' && filterValue === col.id && styles.chipTextActive,
-              ]}
-              numberOfLines={1}
-            >
-              {col.title}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <FlatList
         data={filtered}
+        key={`explore-${activeTab}`}
         keyExtractor={(item) => item.id}
         numColumns={2}
+        ListHeaderComponent={ListHeader}
         columnWrapperStyle={styles.gridRow}
-        contentContainerStyle={styles.grid}
+        contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 80 }]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <Text style={styles.empty}>No sessions match — try another filter or search.</Text>
+          <Text style={styles.empty}>No sessions match — try another filter.</Text>
         }
-        renderItem={({ item }) => (
-          <View style={styles.gridCell}>
-            <YogaSessionCard
-              course={item}
-              variant="grid"
-              onPress={() => navigation.navigate('YogaCourseDetail', { courseId: item.id })}
-            />
-          </View>
-        )}
+        ListFooterComponent={
+          <TouchableOpacity
+            style={styles.customBtn}
+            onPress={() => navigation.navigate('YogaSessionBuilder')}
+            activeOpacity={0.88}
+          >
+            <Text style={styles.customBtnText}>Build a custom session</Text>
+          </TouchableOpacity>
+        }
+        renderItem={renderItem}
       />
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: YogaTheme.canvas },
+  safe: { flex: 1, backgroundColor: YogaTheme.appBackground },
+  listHeader: {
+    backgroundColor: YogaTheme.appBackground,
+    paddingBottom: 4,
+  },
   header: {
-    paddingHorizontal: YogaTheme.spacing.lg,
-    paddingTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: YogaTheme.spacing.md,
+    paddingTop: 4,
     paddingBottom: 8,
   },
-  back: { color: YogaTheme.accent, fontSize: 16, fontWeight: '600', marginBottom: 8 },
-  title: { fontSize: 24, fontWeight: '700', color: YogaTheme.text },
-  sub: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 4 },
+  headerText: { flex: 1, marginLeft: 4 },
+  title: { fontSize: 24, fontWeight: '700', color: YogaTheme.textPrimary },
+  sub: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 2 },
   search: {
     marginHorizontal: YogaTheme.spacing.lg,
     marginBottom: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: YogaTheme.radius.lg,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: YogaTheme.cardBackground,
     borderWidth: 1,
     borderColor: YogaTheme.borderLight,
     fontSize: 16,
-    color: YogaTheme.text,
+    color: YogaTheme.textPrimary,
   },
-  chipRow: {
-    paddingHorizontal: YogaTheme.spacing.lg,
-    paddingBottom: 12,
-    gap: 8,
+  tabRow: {
+    flexDirection: 'row',
+    marginHorizontal: YogaTheme.spacing.lg,
+    marginBottom: 10,
+    backgroundColor: YogaTheme.surfaceMuted,
+    borderRadius: YogaTheme.radius.md,
+    padding: 4,
   },
-  chip: {
-    paddingHorizontal: 14,
+  tab: {
+    flex: 1,
     paddingVertical: 8,
-    borderRadius: YogaTheme.radius.pill,
-    backgroundColor: YogaTheme.surface,
-    borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
-    marginRight: 8,
+    alignItems: 'center',
+    borderRadius: YogaTheme.radius.sm,
   },
-  chipActive: {
-    backgroundColor: YogaTheme.accentSoft,
-    borderColor: YogaTheme.accent,
-  },
-  chipText: { fontSize: 13, fontWeight: '600', color: YogaTheme.textSecondary },
-  chipTextActive: { color: YogaTheme.accent },
+  tabActive: { backgroundColor: YogaTheme.cardBackground },
+  tabText: { fontSize: 13, fontWeight: '600', color: YogaTheme.textMuted },
+  tabTextActive: { color: YogaTheme.textPrimary },
   grid: {
     paddingHorizontal: YogaTheme.spacing.lg,
-    paddingBottom: 32,
+    paddingTop: 4,
   },
   gridRow: {
-    justifyContent: 'space-between',
+    gap: 12,
     marginBottom: 12,
+    alignItems: 'flex-start',
   },
   gridCell: {
-    width: '48%',
+    flex: 1,
+    maxWidth: '48%',
+    minWidth: 0,
   },
   empty: {
     textAlign: 'center',
@@ -256,4 +283,14 @@ const styles = StyleSheet.create({
     padding: 24,
     fontSize: 15,
   },
+  customBtn: {
+    marginTop: 8,
+    marginBottom: 16,
+    paddingVertical: 14,
+    borderRadius: YogaTheme.radius.pill,
+    borderWidth: 1.5,
+    borderColor: YogaTheme.accent,
+    alignItems: 'center',
+  },
+  customBtnText: { color: YogaTheme.accent, fontSize: 15, fontWeight: '700' },
 })

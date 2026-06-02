@@ -1,6 +1,7 @@
 import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import BreatheTheme from '../../constants/BreatheTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { LEVEL_LABELS } from '../../data/breathingTechniques'
 import type { BreathingTechnique } from '../../data/breathingTechniques'
@@ -28,9 +29,9 @@ export const BreatheBrowseRow: React.FC<Props> = ({ technique, onPress, locked }
       </Text>
     </View>
     {locked ? (
-      <Ionicons name="lock-closed" size={18} color="#8A97A8" />
+      <Ionicons name="lock-closed" size={18} color={BreatheTheme.textMuted} />
     ) : (
-      <Ionicons name="chevron-forward" size={20} color="#8A97A8" />
+      <Ionicons name="chevron-forward" size={20} color={BreatheTheme.textMuted} />
     )}
   </TouchableOpacity>
 )
@@ -42,13 +43,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(21, 34, 56, 0.06)',
+    borderBottomColor: BreatheTheme.borderLight,
   },
   thumb: {
     width: 52,
     height: 52,
-    borderRadius: 12,
-    backgroundColor: '#E8EDF3',
+    borderRadius: BreatheTheme.radius.sm,
+    backgroundColor: BreatheTheme.surface,
   },
   text: { flex: 1, gap: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -56,14 +57,22 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: HomeFonts.semiBold,
     fontSize: 16,
-    color: '#152238',
+    color: BreatheTheme.text,
   },
   pill: {
-    backgroundColor: '#F0EEFF',
+    backgroundColor: BreatheTheme.accentLight,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: BreatheTheme.radius.pill,
   },
-  pillText: { fontFamily: HomeFonts.bold, fontSize: 10, color: '#5B4FCF' },
-  benefit: { fontFamily: HomeFonts.medium, fontSize: 13, color: '#5C6B7E' },
+  pillText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 10,
+    color: BreatheTheme.accentPurple,
+  },
+  benefit: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: BreatheTheme.textSecondary,
+  },
 })

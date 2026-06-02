@@ -13,8 +13,11 @@ const billingSiteUrl =
   process.env.EXPO_PUBLIC_BILLING_SITE_URL ||
   'https://webheylinda.netlify.app'
 const freeMeditoTrackIds = process.env.FREE_MEDITO_TRACK_IDS || ''
+const freeEssentialsTrackIds = process.env.FREE_ESSENTIALS_TRACK_IDS || ''
 const freeYogaCourseIds = process.env.FREE_YOGA_COURSE_IDS || ''
 const freeBreathingTechniqueIds = process.env.FREE_BREATHING_TECHNIQUE_IDS || ''
+const listenCdnUrl = process.env.EXPO_PUBLIC_LISTEN_CDN_URL || 'https://cdn.heylinda.com'
+const amplitudeApiKey = process.env.EXPO_PUBLIC_AMPLITUDE_KEY || ''
 
 module.exports = {
   expo: {
@@ -29,8 +32,11 @@ module.exports = {
       stripePriceId,
       billingSiteUrl,
       freeMeditoTrackIds,
+      freeEssentialsTrackIds,
       freeYogaCourseIds,
       freeBreathingTechniqueIds,
+      listenCdnUrl,
+      amplitudeApiKey,
     },
   },
 }
