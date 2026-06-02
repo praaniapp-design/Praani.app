@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons'
+import { AntDesign, Ionicons, MaterialIcons } from '@expo/vector-icons'
 import {
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
@@ -22,6 +22,8 @@ export default function useCachedResources() {
         // Load fonts
         await Font.loadAsync({
           ...Ionicons.font,
+          ...MaterialIcons.font,
+          ...AntDesign.font,
           PlusJakartaSans_400Regular,
           PlusJakartaSans_500Medium,
           PlusJakartaSans_600SemiBold,
