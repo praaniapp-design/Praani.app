@@ -114,6 +114,7 @@
     "**/*.ts?(x)": ["bash -c tsc -p tsconfig.json --noEmit"]
   },
   "private": true,
+  "packageManager": "npm@10.9.2",
   "engines": {
     "node": ">=18 <=22"
   },
