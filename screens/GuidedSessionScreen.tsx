@@ -15,7 +15,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { getYogaCourseById, MORNING_ROUTINE, POSE_MAP, YogaPose } from '../data/yoga-data'
 import { resolveCourseSchedule } from '../data/yoga-courses'
+import AppTheme from '../constants/AppTheme'
 import YogaTheme from '../constants/YogaTheme'
+import YogaSessionTheme from '../constants/YogaSessionTheme'
+import { getSessionCoachingLine, truncatePoseBenefit } from '../utils/yogaSessionCoaching'
+import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
+import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { useSessionTimer } from '../hooks/useSessionTimer'
 import { PoseCard } from '../components/yoga/PoseCard'
 import { UpNextBanner } from '../components/yoga/UpNextBanner'
@@ -27,6 +32,11 @@ import { SessionHeaderButton } from '../components/yoga/SessionHeaderButton'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
 import { PoseInfoSheet } from '../components/yoga/PoseInfoSheet'
 import { useDispatch, useSelector } from 'react-redux'
+import { store } from '../redux/store'
+import type { AppDispatch } from '../redux/store'
+import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
+import { useResetFlowNav } from '../hooks/useResetFlowNav'
+import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 import { getProgramById, nextUnlockedProgramDay } from '../data/yoga-data'
 import { completeProgramDay, completeSession } from '../redux/yogaSlice'
 import type { RootState } from '../redux/store'
@@ -81,7 +91,20 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()
   const ringSize = windowHeight < 700 ? 148 : 164
   const imageSize = Math.min(windowWidth * 0.8, windowHeight * 0.44, 400)
-  const scrollBottomPadding = Math.max(insets.bottom, 8) + 40
+
+  const resetFlowParams =
+    !isCustom && 'resetFlowId' in params && params.resetFlowId != null
+      ? { resetFlowId: params.resetFlowId, resetStepIndex: params.resetStepIndex ?? 0 }
+      : undefined
+
+  const {
+    ctx: resetCtx,
+    onBack: resetBack,
+    onNext: resetNext,
+    onExit: resetExit,
+  } = useResetFlowNav(resetFlowParams)
+
+  const scrollBottomPadding = Math.max(insets.bottom, 8) + (resetCtx ? 128 : 40)
 
   const sequence = useMemo(() => {
     if (isCustom && params.customSession) return params.customSession.sequence
@@ -98,13 +121,17 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   const sessionTitle = isCustom
     ? params.customSession?.title ?? 'Session'
     : course?.name ?? 'Session'
+  const sessionBenefitHeadline = isCustom
+    ? 'Move with intention — modify any pose as needed.'
+    : course?.benefit_headline ?? 'Guided practice at your own pace.'
   const durationMinutes = isCustom
     ? params.customSession?.durationMinutes ?? 0
     : course?.duration_minutes ?? 0
   const courseId = isCustom ? 'generated-session' : course?.id ?? ''
 
-  const dispatch = useDispatch()
+  const dispatch = useDispatch<AppDispatch>()
   const activeProgram = useSelector((s: RootState) => s.yoga?.activeProgram ?? null)
+  const currentStreak = useSelector((s: RootState) => s.yoga?.currentStreak ?? 0)
   const [modTier, setModTier] = useState<ModTier>('standard')
   const [infoOpen, setInfoOpen] = useState(false)
   const [sessionStarted, setSessionStarted] = useState(false)
@@ -173,7 +200,21 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
     [currentPose, modTier]
   )
 
+  const schedItem = sequence[currentPoseIndex]
+
+  const coachingLine = useMemo(
+    () => getSessionCoachingLine(schedItem, currentPose ?? null),
+    [schedItem, currentPose]
+  )
+
+  const openingBenefitLine = useMemo(() => {
+    if (currentPoseIndex !== 0 || !currentPose?.pose_benefits?.trim()) return null
+    return truncatePoseBenefit(currentPose.pose_benefits)
+  }, [currentPoseIndex, currentPose])
+
   const showModTiers = !!currentPose?.modifications
+
+  const resetHasMoreSteps = resetCtx?.canGoNext ?? false
 
   const handleExitComplete = useCallback(() => {
     if (programId === 'morning' && programStepIndex === 0) {
@@ -182,11 +223,20 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
         courseId: next.courseId,
         programId: 'morning',
         programStepIndex: 1,
+        resetFlowId: resetFlowParams?.resetFlowId,
+        resetStepIndex: resetFlowParams?.resetStepIndex,
       })
       return
     }
+    if (
+      shouldAdvanceResetFlow(resetFlowParams, store.getState()) &&
+      resetFlowParams?.resetStepIndex != null
+    ) {
+      advanceResetFlow(dispatch, navigation, store.getState(), resetFlowParams.resetStepIndex)
+      return
+    }
     navigation.goBack()
-  }, [navigation, programId, programStepIndex])
+  }, [navigation, programId, programStepIndex, resetFlowParams, dispatch])
 
   if (!hasSession) {
     return (
@@ -204,15 +254,19 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
 
   if (!sessionStarted && state !== 'complete') {
     return (
-      <SafeAreaView style={styles.completeSafe} edges={['top', 'bottom']}>
-        <HeaderBackButton onPress={() => navigation.goBack()} style={{ alignSelf: 'flex-start' }} />
+      <SafeAreaView style={styles.readySafe} edges={['top', 'bottom']}>
+        <HeaderBackButton
+          onPress={() => (resetCtx ? resetBack() : navigation.goBack())}
+          style={{ alignSelf: 'flex-start' }}
+        />
         {firstPose ? (
           <PoseIllustration poseSlug={firstPose.slug} style={styles.readyImage} />
         ) : null}
-        <Text style={styles.readyTitle}>{sessionTitle}</Text>
+        <Text style={styles.readyTitleSerif}>{sessionTitle}</Text>
         <Text style={styles.readySub}>
           {durationMinutes} min · {sequence.length} poses
         </Text>
+        <Text style={styles.readyBenefit}>{sessionBenefitHeadline}</Text>
         {firstPose ? (
           <Text style={styles.readyPose}>Opens with {firstPose.english_name}</Text>
         ) : null}
@@ -224,31 +278,49 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
           }}
           activeOpacity={0.88}
         >
-          <Text style={styles.readyBtnText}>Let&apos;s go</Text>
+          <Text style={styles.readyBtnText}>Begin session</Text>
         </TouchableOpacity>
+        {resetCtx ? (
+          <ResetFlowNavBar
+            stepIndex={resetCtx.stepIndex}
+            totalSteps={resetCtx.totalSteps}
+            currentStep={resetCtx.currentStep}
+            canGoBack={resetCtx.canGoBack}
+            canGoNext={resetCtx.canGoNext}
+            onBack={resetBack}
+            onNext={resetNext}
+            onExit={resetExit}
+            variant="dark"
+          />
+        ) : null}
       </SafeAreaView>
     )
   }
 
   if (state === 'complete') {
     return (
-      <SessionCompleteScreen
+      <SessionCompleteStudio
         title={sessionTitle}
         durationMinutes={durationMinutes}
+        streak={currentStreak}
+        modality="yoga"
         onRestart={restart}
         onExit={handleExitComplete}
         exitLabel={
-          programId === 'morning' && programStepIndex === 0 ? 'Continue to step 2' : 'Back to Yoga'
+          programId === 'morning' && programStepIndex === 0
+            ? 'Continue to step 2'
+            : resetHasMoreSteps
+            ? 'Continue to next step'
+            : 'Back to Yoga'
         }
       />
     )
   }
 
-  const schedItem = sequence[currentPoseIndex]
   const isPlaying = state === 'playing' || state === 'rest' || state === 'side_switch'
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safeDark} edges={['top', 'bottom']}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={{ paddingBottom: scrollBottomPadding }}
@@ -266,21 +338,23 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
               marginBottom={YogaTheme.session.progressGap}
             />
             <View style={[styles.headerRow, styles.headerRowInset]} pointerEvents="auto">
-              <Text style={styles.poseCounterText}>
-                {currentPoseIndex + 1} / {sequence.length}
-              </Text>
+              <View style={styles.progressPill}>
+                <Text style={styles.progressPillText}>
+                  Pose {currentPoseIndex + 1} of {sequence.length}
+                </Text>
+              </View>
               <View style={styles.headerActions}>
                 <SessionHeaderButton
                   bare
                   icon="information-circle-outline"
                   onPress={() => setInfoOpen(true)}
                   accessibilityLabel="Pose details"
-                  iconColor={YogaTheme.accent}
+                  iconColor={YogaSessionTheme.labelAccent}
                 />
                 <SessionHeaderButton
                   bare
                   icon="close"
-                  onPress={() => navigation.goBack()}
+                  onPress={() => (resetCtx ? resetExit() : navigation.goBack())}
                   accessibilityLabel="Exit session"
                 />
               </View>
@@ -293,6 +367,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
               fadeAnim={fadeAnim}
               imageSize={imageSize}
               imageTopInset={0}
+              variant="session"
             />
           )}
         </View>
@@ -303,13 +378,16 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
           </View>
         )}
 
-        {schedItem?.transition_note && !isResting && !isSideSwitch && (
-          <View style={styles.transitionNote}>
-            <Text style={styles.transitionText}>{schedItem.transition_note}</Text>
-          </View>
-        )}
+        <SessionInstructionCard text={instructionText} variant="session" />
 
-        <SessionInstructionCard text={instructionText} />
+        {!isResting && !isSideSwitch && coachingLine ? (
+          <View style={styles.coachingBlock}>
+            {openingBenefitLine ? (
+              <Text style={styles.coachingBenefit}>{openingBenefitLine}</Text>
+            ) : null}
+            <Text style={styles.coachingText}>{coachingLine}</Text>
+          </View>
+        ) : null}
 
         {showModTiers && (
           <View style={styles.modRow}>
@@ -341,10 +419,25 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
           isPlaying={isPlaying}
           canGoPrevious={currentPoseIndex > 0}
           accentColor={color}
+          variant="session"
         />
 
         <UpNextBanner pose={nextPose} compact />
       </ScrollView>
+
+      {resetCtx ? (
+        <ResetFlowNavBar
+          stepIndex={resetCtx.stepIndex}
+          totalSteps={resetCtx.totalSteps}
+          currentStep={resetCtx.currentStep}
+          canGoBack={resetCtx.canGoBack}
+          canGoNext={resetCtx.canGoNext}
+          onBack={resetBack}
+          onNext={resetNext}
+          onExit={resetExit}
+          variant="dark"
+        />
+      ) : null}
 
       <PoseInfoSheet
         visible={infoOpen}
@@ -435,36 +528,44 @@ function PoseDetailModalContent({ pose }: { pose: YogaPose }) {
   )
 }
 
-const SessionCompleteScreen = ({
-  title,
-  durationMinutes,
-  onRestart,
-  onExit,
-  exitLabel = 'Back to Yoga',
-}: {
-  title: string
-  durationMinutes: number
-  onRestart: () => void
-  onExit: () => void
-  exitLabel?: string
-}) => (
-  <SafeAreaView style={styles.completeSafe} edges={['top', 'bottom']}>
-    <Icon name="checkmark-circle" size={64} color={YogaTheme.success} style={styles.completeIcon} />
-    <Text style={styles.completeTitle}>Session Complete</Text>
-    <Text style={styles.completeSub}>
-      {title} · {durationMinutes} min
-    </Text>
-    <TouchableOpacity onPress={onRestart} style={styles.restartBtn}>
-      <Text style={styles.restartText}>Practice Again</Text>
-    </TouchableOpacity>
-    <TouchableOpacity onPress={onExit}>
-      <Text style={styles.exitCompleteText}>{exitLabel}</Text>
-    </TouchableOpacity>
-  </SafeAreaView>
-)
-
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: YogaTheme.canvas },
+  safeDark: { flex: 1, backgroundColor: AppTheme.dark.background },
+  readySafe: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 32,
+    backgroundColor: AppTheme.dark.background,
+  },
+  readyTitleSerif: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: 32,
+    color: AppTheme.dark.text,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  readyBenefit: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    color: AppTheme.dark.textSecondary,
+    textAlign: 'center',
+    marginBottom: 8,
+    paddingHorizontal: 12,
+  },
+  progressPill: {
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
+  },
+  progressPillText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    color: AppTheme.dark.text,
+  },
   hero: {
     position: 'relative',
     marginTop: 0,
@@ -496,7 +597,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 6,
   },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: YogaTheme.spacing.sm },
-  scroll: { flex: 1, backgroundColor: YogaTheme.canvas },
+  scroll: { flex: 1, backgroundColor: AppTheme.dark.background },
   sideBanner: {
     backgroundColor: YogaTheme.warningSoft,
     paddingVertical: 8,
@@ -513,13 +614,25 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 13,
   },
-  transitionNote: { paddingHorizontal: YogaTheme.spacing.lg, marginTop: YogaTheme.spacing.xs },
-  transitionText: {
+  coachingBlock: {
+    marginHorizontal: YogaTheme.spacing.lg,
+    marginTop: YogaTheme.spacing.sm,
+    paddingHorizontal: 4,
+    gap: 6,
+  },
+  coachingBenefit: {
+    fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: YogaSessionTheme.labelAccent,
     textAlign: 'center',
-    fontStyle: 'italic',
     lineHeight: 18,
+  },
+  coachingText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    color: YogaSessionTheme.coachingText,
+    textAlign: 'center',
+    lineHeight: 22,
   },
   modRow: {
     flexDirection: 'row',

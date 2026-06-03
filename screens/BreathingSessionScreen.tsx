@@ -16,8 +16,13 @@ import type { RootState } from '../redux/store'
 import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { useContentAccess } from '../hooks/useContentAccess'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { Icon } from '../components/ui/Icon'
+import { store } from '../redux/store'
+import type { AppDispatch } from '../redux/store'
+import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
+import { useResetFlowNav } from '../hooks/useResetFlowNav'
+import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingSession'>
@@ -25,6 +30,7 @@ type Props = {
 }
 
 export default function BreathingSessionScreen({ navigation, route }: Props) {
+  const dispatch = useDispatch<AppDispatch>()
   const insets = useSafeAreaInsets()
   const { openPaywall } = usePaywall()
   const { tryBreathingTechnique } = useContentAccess()
@@ -91,8 +97,29 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
       }
     }
 
+    const resetParams =
+      route.params.resetFlowId != null && route.params.resetStepIndex != null
+        ? {
+            resetFlowId: route.params.resetFlowId,
+            resetStepIndex: route.params.resetStepIndex,
+          }
+        : undefined
+    if (shouldAdvanceResetFlow(resetParams, store.getState())) {
+      advanceResetFlow(dispatch, navigation, store.getState(), route.params.resetStepIndex!)
+      return
+    }
+
     navigation.goBack()
-  }, [navigation, programId, programStepIndex, breathProgram, tryBreathingTechnique])
+  }, [
+    navigation,
+    programId,
+    programStepIndex,
+    breathProgram,
+    tryBreathingTechnique,
+    dispatch,
+    route.params.resetFlowId,
+    route.params.resetStepIndex,
+  ])
 
   const hasNextProgramStep = useMemo(() => {
     if (programId === 'morning' && programStepIndex === 0) return true
@@ -101,6 +128,35 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     }
     return false
   }, [programId, programStepIndex, breathProgram])
+
+  const resetFlowParams =
+    route.params.resetFlowId != null && route.params.resetStepIndex != null
+      ? {
+          resetFlowId: route.params.resetFlowId,
+          resetStepIndex: route.params.resetStepIndex,
+        }
+      : undefined
+  const {
+    ctx: resetCtx,
+    onBack: resetBack,
+    onNext: resetNext,
+    onExit: resetExit,
+  } = useResetFlowNav(resetFlowParams)
+
+  const resetFlowActive = resetCtx != null
+  const resetHasMoreSteps = resetCtx?.canGoNext ?? false
+
+  const resetEyebrow = resetCtx
+    ? `Daily routine · Step ${resetCtx.stepIndex + 1} of ${resetCtx.totalSteps}`
+    : null
+
+  const handleSessionComplete = useCallback(() => {
+    if (hasNextProgramStep || resetFlowActive) {
+      advanceProgram()
+      return
+    }
+    navigation.goBack()
+  }, [hasNextProgramStep, resetFlowActive, advanceProgram, navigation])
 
   const handleStartSuggested = useCallback(
     (techniqueId: string) => {
@@ -139,7 +195,10 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 4 : 12 }]}>
         <View style={styles.topBarText}>
-          {programEyebrow ? <Text style={styles.eyebrow}>{programEyebrow}</Text> : null}
+          {resetEyebrow ? <Text style={styles.eyebrow}>{resetEyebrow}</Text> : null}
+          {!resetEyebrow && programEyebrow ? (
+            <Text style={styles.eyebrow}>{programEyebrow}</Text>
+          ) : null}
           <Text style={styles.title} numberOfLines={1}>
             {technique.name}
           </Text>
@@ -155,13 +214,29 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
         </TouchableOpacity>
       </View>
 
-      <BreathingExercise
-        technique={technique}
-        initialDurationSec={durationSec}
-        onSessionComplete={hasNextProgramStep ? advanceProgram : () => navigation.goBack()}
-        onStartSuggested={handleStartSuggested}
-        continueLabel={hasNextProgramStep ? 'Continue to next step' : 'Done'}
-      />
+      <View style={styles.exerciseFlex}>
+        <BreathingExercise
+          technique={technique}
+          initialDurationSec={durationSec}
+          onSessionComplete={handleSessionComplete}
+          onStartSuggested={handleStartSuggested}
+          continueLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
+        />
+      </View>
+
+      {resetCtx ? (
+        <ResetFlowNavBar
+          stepIndex={resetCtx.stepIndex}
+          totalSteps={resetCtx.totalSteps}
+          currentStep={resetCtx.currentStep}
+          canGoBack={resetCtx.canGoBack}
+          canGoNext={resetCtx.canGoNext}
+          onBack={resetBack}
+          onNext={resetNext}
+          onExit={resetExit}
+          variant="dark"
+        />
+      ) : null}
     </SafeAreaView>
   )
 }
@@ -170,6 +245,9 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: BreatheSessionTheme.bg,
+  },
+  exerciseFlex: {
+    flex: 1,
   },
   topBar: {
     flexDirection: 'row',

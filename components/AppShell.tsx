@@ -4,6 +4,7 @@ import { Provider as PaperProvider } from 'react-native-paper'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import useColorScheme from '../hooks/useColorScheme'
+import { useNotificationBootstrap } from '../hooks/useNotificationBootstrap'
 import useSetNavigationBarColor from '../hooks/useSetNavigationBarColor'
 import Navigation from '../navigation'
 import { BillingBootstrapRunner } from './billing/BillingBootstrapRunner'
@@ -17,6 +18,7 @@ import { SplashHider } from './SplashHider'
 export function AppShell() {
   const colorScheme = useColorScheme()
   useSetNavigationBarColor()
+  useNotificationBootstrap()
 
   return (
     <SplashHider>

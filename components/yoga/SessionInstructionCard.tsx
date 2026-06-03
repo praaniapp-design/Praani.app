@@ -1,18 +1,24 @@
 import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
+import YogaSessionTheme from '../../constants/YogaSessionTheme'
 
 export interface SessionInstructionCardProps {
   text: string
+  variant?: 'hub' | 'session'
 }
 
-export const SessionInstructionCard: React.FC<SessionInstructionCardProps> = ({ text }) => {
+export const SessionInstructionCard: React.FC<SessionInstructionCardProps> = ({
+  text,
+  variant = 'hub',
+}) => {
   if (!text.trim()) return null
+  const isSession = variant === 'session'
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.label}>How to practice</Text>
-      <Text style={styles.body}>{text}</Text>
+    <View style={[styles.card, isSession && styles.cardSession]}>
+      <Text style={[styles.label, isSession && styles.labelSession]}>How to practice</Text>
+      <Text style={[styles.body, isSession && styles.bodySession]}>{text}</Text>
     </View>
   )
 }
@@ -39,5 +45,15 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: YogaTheme.text,
     lineHeight: 22,
+  },
+  cardSession: {
+    backgroundColor: YogaSessionTheme.surfaceInstruction,
+    borderColor: YogaSessionTheme.surfaceInstructionBorder,
+  },
+  labelSession: {
+    color: YogaSessionTheme.labelAccent,
+  },
+  bodySession: {
+    color: YogaSessionTheme.text,
   },
 })

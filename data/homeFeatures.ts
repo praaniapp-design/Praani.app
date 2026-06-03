@@ -3,7 +3,7 @@ import type { MainStackParamList } from '../types'
 
 export type HomeFeatureRoute = keyof Pick<
   MainStackParamList,
-  'BreathingScreen' | 'YogaHome' | 'MeditoHome'
+  'BreathingScreen' | 'YogaHome' | 'MeditoHome' | 'SoundTherapy'
 >
 
 export interface HomeFeature {
@@ -19,18 +19,18 @@ export interface HomeFeature {
 export const HOME_FEATURE_HERO: HomeFeature = {
   id: 'meditation',
   title: 'Meditation',
-  subtitle: 'Deep calm · better sleep',
+  subtitle: 'Private studio sessions · deep calm',
   image: require('../assets/images/home/home-meditation-hero.webp'),
   route: 'MeditoHome',
   accentColor: '#5B4FCF',
-  ctaLabel: 'Browse sessions',
+  ctaLabel: 'Enter studio',
 }
 
 export const HOME_FEATURE_ROW: HomeFeature[] = [
   {
     id: 'breathe',
     title: 'Breathe',
-    subtitle: '2-minute reset',
+    subtitle: 'Cortisol reset · 120 sec',
     image: require('../assets/images/home/home-breathe-portrait.webp'),
     route: 'BreathingScreen',
     accentColor: '#0D9488',
@@ -39,11 +39,20 @@ export const HOME_FEATURE_ROW: HomeFeature[] = [
   {
     id: 'yoga',
     title: 'Yoga',
-    subtitle: 'Desk-friendly',
+    subtitle: 'Desk yoga · 10 min',
     image: require('../assets/images/home/home-yoga-portrait.webp'),
     route: 'YogaHome',
     accentColor: '#2563EB',
     ctaLabel: 'Explore',
+  },
+  {
+    id: 'sound',
+    title: 'Sound',
+    subtitle: 'Binaural focus protocols',
+    image: require('../assets/images/meditate3.jpg'),
+    route: 'SoundTherapy',
+    accentColor: '#7B5EA7',
+    ctaLabel: 'Listen',
   },
 ]
 

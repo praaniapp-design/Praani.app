@@ -1,7 +1,6 @@
 /**
  * Authenticated user → Stripe Checkout (subscription).
- * Body: { priceId?: string } — must match STRIPE_PRICE_ID unless omitted (server default).
- * Secrets: STRIPE_SECRET_KEY, SUPABASE_URL, SUPABASE_ANON_KEY
+ * Body: { priceId?: string, trialPeriodDays?: number }
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import Stripe from 'npm:stripe@14.14.0'
@@ -20,7 +19,10 @@ Deno.serve(async (req) => {
   const supabaseAnon = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
   const stripeSecret = Deno.env.get('STRIPE_SECRET_KEY') ?? ''
   const defaultPrice = Deno.env.get('STRIPE_PRICE_ID') ?? ''
+  const annualPrice = Deno.env.get('STRIPE_ANNUAL_PRICE_ID') ?? ''
   const siteUrl = Deno.env.get('BILLING_SITE_URL') ?? 'http://localhost:8081'
+
+  const allowedPrices = [defaultPrice, annualPrice].filter(Boolean)
 
   if (!stripeSecret || !defaultPrice) {
     return new Response(JSON.stringify({ error: 'Missing STRIPE_SECRET_KEY or STRIPE_PRICE_ID' }), {
@@ -52,10 +54,11 @@ Deno.serve(async (req) => {
   }
 
   let requestedPrice = defaultPrice
+  let trialPeriodDays: number | undefined
   try {
     const json = await req.json().catch(() => ({}))
     if (json?.priceId && typeof json.priceId === 'string') {
-      if (json.priceId !== defaultPrice) {
+      if (!allowedPrices.includes(json.priceId)) {
         return new Response(JSON.stringify({ error: 'Invalid price' }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -63,8 +66,12 @@ Deno.serve(async (req) => {
       }
       requestedPrice = json.priceId
     }
+    if (json?.trialPeriodDays != null) {
+      const n = Number(json.trialPeriodDays)
+      if (Number.isFinite(n) && n > 0 && n <= 30) trialPeriodDays = Math.floor(n)
+    }
   } catch {
-    /* use default */
+    /* use defaults */
   }
 
   const stripe = new Stripe(stripeSecret, {
@@ -75,6 +82,15 @@ Deno.serve(async (req) => {
   const successUrl = `${siteUrl.replace(/\/$/, '')}/?checkout=success`
   const cancelUrl = `${siteUrl.replace(/\/$/, '')}/?checkout=cancel`
 
+  const subscriptionData: Stripe.Checkout.SessionCreateParams['subscription_data'] = {
+    metadata: {
+      supabase_user_id: user.id,
+    },
+  }
+  if (trialPeriodDays) {
+    subscriptionData.trial_period_days = trialPeriodDays
+  }
+
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     line_items: [{ price: requestedPrice, quantity: 1 }],
@@ -84,11 +100,7 @@ Deno.serve(async (req) => {
     metadata: {
       supabase_user_id: user.id,
     },
-    subscription_data: {
-      metadata: {
-        supabase_user_id: user.id,
-      },
-    },
+    subscription_data: subscriptionData,
   })
 
   return new Response(JSON.stringify({ url: session.url }), {

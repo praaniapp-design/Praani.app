@@ -11,6 +11,9 @@ type Props = {
   animValue?: Animated.Value
   /** Passive pulse when playing meditation (no breath phases) */
   isPlaying?: boolean
+  passiveCycleMs?: number
+  /** Petal orbit degrees per half-cycle (default 180). */
+  passiveRotationDeg?: number
   petalColor?: string
   /** Smooth phase color drift (use instead of petalColor when set) */
   petalColorAnim?: Animated.AnimatedInterpolation<string | number>
@@ -27,6 +30,8 @@ export const BreathPetalRing: React.FC<Props> = ({
   size = DEFAULT_SIZE,
   animValue,
   isPlaying = false,
+  passiveCycleMs = 3000,
+  passiveRotationDeg = 180,
   petalColor,
   petalColorAnim,
   lightTheme = false,
@@ -47,19 +52,19 @@ export const BreathPetalRing: React.FC<Props> = ({
       Animated.sequence([
         Animated.timing(passivePulse, {
           toValue: 1,
-          duration: 3000,
+          duration: passiveCycleMs,
           useNativeDriver: true,
         }),
         Animated.timing(passivePulse, {
           toValue: 0,
-          duration: 3000,
+          duration: passiveCycleMs,
           useNativeDriver: true,
         }),
       ])
     )
     pulseLoop.current.start()
     return () => pulseLoop.current?.stop()
-  }, [animValue, isPlaying, passivePulse])
+  }, [animValue, isPlaying, passivePulse, passiveCycleMs])
 
   const drive = animValue ?? passivePulse
   const circleWidth = size
@@ -114,7 +119,7 @@ export const BreathPetalRing: React.FC<Props> = ({
       {Array.from({ length: 8 }).map((_, index) => {
         const rotation = drive.interpolate({
           inputRange: [0, 1],
-          outputRange: [`${index * 45}deg`, `${index * 45 + 180}deg`],
+          outputRange: [`${index * 45}deg`, `${index * 45 + passiveRotationDeg}deg`],
         })
         const translate = drive.interpolate({
           inputRange: [0, 1],

@@ -23,6 +23,10 @@ const linkingScreens = {
             path: '',
             screens: {
               HomeScreen: '',
+              HomeDesignGallery: 'home-preview',
+              HomeConceptFitness: 'home-preview/fitness',
+              HomeConceptStudio: 'home-preview/studio',
+              HomeConceptEditorial: 'home-preview/editorial',
               PlayScreen: 'play/:id',
             },
           },

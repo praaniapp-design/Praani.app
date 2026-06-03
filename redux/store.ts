@@ -17,7 +17,7 @@ import type { BillingState } from './billingSlice'
 
 const persistConfig = {
   key: 'root',
-  version: 5,
+  version: 8,
   storage: AsyncStorage,
   migrate: async (state: unknown) => {
     if (!state || typeof state !== 'object') return state as never

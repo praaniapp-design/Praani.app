@@ -22,6 +22,11 @@ import { MeditoPlayerScreen } from '../screens/MeditoPlayerScreen'
 import { MeditoBackgroundSoundsScreen } from '../screens/MeditoBackgroundSoundsScreen'
 import { MeditoDownloadsScreen } from '../screens/MeditoDownloadsScreen'
 import { MeditoFavoritesScreen } from '../screens/MeditoFavoritesScreen'
+import SoundTherapyScreen from '../screens/SoundTherapyScreen'
+import CheckInScreen from '../screens/CheckIn'
+import { HomeExploreScreen } from '../screens/HomeExploreScreen'
+import DailyResetPickerScreen from '../screens/DailyResetPickerScreen'
+import DailyRoutineEditorScreen from '../screens/DailyRoutineEditorScreen'
 import Colors from '../constants/Colors'
 import { MainStackParamList } from '../types'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
@@ -147,6 +152,31 @@ export default function MainNavigator() {
         name="MeditoFavorites"
         component={MeditoFavoritesScreen}
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="SoundTherapy"
+        component={SoundTherapyScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="CheckIn"
+        component={CheckInScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="HomeExplore"
+        component={HomeExploreScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="DailyResetPicker"
+        component={DailyResetPickerScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="DailyRoutineEditor"
+        component={DailyRoutineEditorScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
     </Stack.Navigator>
   )

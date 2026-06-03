@@ -5,7 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { HomeFonts } from '../../constants/HomeTypography'
 import YogaTheme from '../../constants/YogaTheme'
 import useColorScheme from '../../hooks/useColorScheme'
+import { MoodTrendChart } from '../../components/premium/MoodTrendChart'
+import { WellnessPatternsSection } from '../../components/premium/WellnessPatternsSection'
 import { useAppSelector, useMinutesToStatsTime, useMsToMinutes, useQuote } from '../../hooks'
+import { getHomeDisclosure } from '../../utils/homeProgressiveDisclosure'
+import { BADGE_LABELS } from '../../engine/streakEngine'
 import { selectStreak, selectTotalDuration, selectTotalSessions } from '../../redux/selectors'
 import Calendar from './Calendar'
 import ManualEntry from './ManualEntry'
@@ -18,6 +22,10 @@ export default function StatsScreen() {
   const streak = useAppSelector(selectStreak)
   const totalMinutes = useMsToMinutes(totalDuration)
   const listenedStat = useMinutesToStatsTime(totalMinutes)
+  const moodCheckins = useAppSelector((s) => s.mood?.dailyCheckins ?? [])
+  const firstOpenAt = useAppSelector((s) => s.homePrefs?.firstOpenAt ?? null)
+  const disclosure = React.useMemo(() => getHomeDisclosure(firstOpenAt), [firstOpenAt])
+  const badges = useAppSelector((s) => s.yoga?.badgesEarned ?? [])
   const [manualEntryTimestamp, setManualEntryTimestamp] = React.useState<number>()
   const { quote, author } = useQuote()
   return (
@@ -40,6 +48,27 @@ export default function StatsScreen() {
             />
             <StatCard icon="time-outline" label="Time meditating" value={listenedStat} />
           </ScrollView>
+
+          <MoodTrendChart checkins={moodCheckins} />
+
+          {disclosure.showPatternsInProgress ? (
+            <WellnessPatternsSection checkins={moodCheckins} />
+          ) : null}
+
+          {badges.length > 0 ? (
+            <View style={styles.badgesCard}>
+              <Text style={styles.badgesTitle}>Achievements</Text>
+              <View style={styles.badgeRow}>
+                {badges.map((id) => (
+                  <View key={id} style={styles.badgeChip}>
+                    <Text style={styles.badgeChipText}>
+                      {BADGE_LABELS[id as keyof typeof BADGE_LABELS] ?? id}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
 
           <Calendar key={colorScheme} setManualEntryTimestamp={setManualEntryTimestamp} />
 
@@ -150,5 +179,33 @@ const styles = StyleSheet.create({
     color: YogaTheme.text,
     textAlign: 'center',
     lineHeight: 24,
+  },
+  badgesCard: {
+    backgroundColor: YogaTheme.surface,
+    borderRadius: YogaTheme.radius.md,
+    borderWidth: 1,
+    borderColor: YogaTheme.borderLight,
+    padding: 16,
+    marginBottom: 16,
+  },
+  badgesTitle: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 12,
+    color: YogaTheme.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginBottom: 10,
+  },
+  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  badgeChip: {
+    backgroundColor: YogaTheme.accentSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  badgeChipText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    color: YogaTheme.accent,
   },
 })

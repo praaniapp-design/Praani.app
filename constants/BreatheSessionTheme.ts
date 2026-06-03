@@ -1,6 +1,6 @@
 /** Vivid immersive tokens for the breathe session player */
 export const BreatheSessionTheme = {
-  bg: '#050C1A',
+  bg: '#0A0E1A',
 
   /** phaseAnim inputRange: 0 idle, 1 inhale, 2 hold-in, 3 exhale, 4 hold-out */
   phaseInput: [0, 1, 2, 3, 4] as const,

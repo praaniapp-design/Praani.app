@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { ImageBackground, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 import type { DayPhase } from '../../utils/homeTheme'
 import { DAY_PHASE_TINT } from '../../utils/homeTheme'
@@ -16,7 +16,9 @@ type Props = {
   isPro?: boolean
   dayPhase: DayPhase
   headerTop: number
-  onPress: () => void
+  eyebrow?: string
+  showCta?: boolean
+  onPress?: () => void
 }
 
 export const HomeHeroTile: React.FC<Props> = ({
@@ -27,6 +29,8 @@ export const HomeHeroTile: React.FC<Props> = ({
   isPro = false,
   dayPhase,
   headerTop,
+  eyebrow = 'Guided audio',
+  showCta = true,
   onPress,
 }) => {
   const opacity = useSharedValue(0)
@@ -41,58 +45,78 @@ export const HomeHeroTile: React.FC<Props> = ({
 
   const nameLine = displayName?.trim() ? displayName.trim() : 'Hey Linda'
 
-  return (
-    <TouchableOpacity
-      style={[styles.tile, { height }]}
-      onPress={onPress}
-      activeOpacity={0.92}
-      accessibilityRole="button"
-      accessibilityLabel={`${feature.title}. ${feature.ctaLabel}`}
-    >
-      <Animated.View style={[styles.imageWrap, fadeAnim]}>
-        <ImageBackground source={feature.image} style={styles.image} resizeMode="cover">
-          <LinearGradient
-            colors={[DAY_PHASE_TINT[dayPhase], 'transparent']}
-            locations={[0, 0.55]}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
-          <LinearGradient
-            colors={['rgba(0,0,0,0.28)', 'transparent']}
-            locations={[0, 0.38]}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
-          <LinearGradient
-            colors={['transparent', 'rgba(12, 18, 32, 0.15)', 'rgba(12, 18, 32, 0.82)']}
-            locations={[0.45, 0.75, 1]}
-            style={styles.gradient}
-          >
-            <View style={[styles.topZone, { paddingTop: headerTop }]}>
-              <Text style={styles.greetingLabel}>{greetingLabel.toUpperCase()}</Text>
-              <View style={styles.nameRow}>
-                <Text style={styles.name}>{nameLine}</Text>
-                {isPro ? (
-                  <View style={styles.memberBadge}>
-                    <Text style={styles.memberBadgeText}>Member</Text>
-                  </View>
-                ) : null}
-              </View>
+  const content = (
+    <Animated.View style={[styles.imageWrap, fadeAnim]}>
+      <ImageBackground source={feature.image} style={styles.image} resizeMode="cover">
+        <LinearGradient
+          colors={[DAY_PHASE_TINT[dayPhase], 'transparent']}
+          locations={[0, 0.55]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+        <LinearGradient
+          colors={['rgba(0,0,0,0.28)', 'transparent']}
+          locations={[0, 0.38]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+        <LinearGradient
+          colors={['transparent', 'rgba(12, 18, 32, 0.15)', 'rgba(12, 18, 32, 0.82)']}
+          locations={[0.45, 0.75, 1]}
+          style={styles.gradient}
+        >
+          <View style={[styles.topZone, { paddingTop: headerTop }]}>
+            <Text style={styles.greetingLabel}>{greetingLabel.toUpperCase()}</Text>
+            <View style={styles.nameRow}>
+              <Text style={styles.name}>{nameLine}</Text>
+              {isPro ? (
+                <View style={styles.memberBadge}>
+                  <Text style={styles.memberBadgeText}>Member</Text>
+                </View>
+              ) : null}
             </View>
+          </View>
 
-            <View style={styles.bottom}>
-              <Text style={styles.eyebrow}>Guided audio</Text>
-              <Text style={styles.title}>{feature.title}</Text>
-              <Text style={styles.subtitle}>{feature.subtitle}</Text>
+          <View style={styles.bottom}>
+            <Text style={styles.eyebrow}>{eyebrow}</Text>
+            <Text style={styles.title}>{feature.title}</Text>
+            <Text style={[styles.subtitle, !showCta && styles.subtitleNoCta]}>
+              {feature.subtitle}
+            </Text>
+            {showCta ? (
               <View style={[styles.cta, { backgroundColor: feature.accentColor }]}>
                 <Text style={styles.ctaText}>{feature.ctaLabel}</Text>
                 <Icon name="arrow-forward" size={16} color="#fff" />
               </View>
-            </View>
-          </LinearGradient>
-        </ImageBackground>
-      </Animated.View>
-    </TouchableOpacity>
+            ) : null}
+          </View>
+        </LinearGradient>
+      </ImageBackground>
+    </Animated.View>
+  )
+
+  if (showCta && onPress) {
+    return (
+      <TouchableOpacity
+        style={[styles.tile, { height }]}
+        onPress={onPress}
+        activeOpacity={0.92}
+        accessibilityRole="button"
+        accessibilityLabel={`${feature.title}. ${feature.ctaLabel}`}
+      >
+        {content}
+      </TouchableOpacity>
+    )
+  }
+
+  return (
+    <View
+      style={[styles.tile, { height }]}
+      accessibilityRole="image"
+      accessibilityLabel={feature.title}
+    >
+      {content}
+    </View>
   )
 }
 
@@ -134,10 +158,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   name: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: DisplayFonts.bold,
     color: '#fff',
-    fontSize: 28,
-    letterSpacing: -0.6,
+    fontSize: 30,
+    letterSpacing: -0.5,
   },
   memberBadge: {
     borderWidth: 1,
@@ -165,7 +189,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   title: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: DisplayFonts.bold,
     color: '#fff',
     fontSize: 42,
     letterSpacing: -1.2,
@@ -175,6 +199,9 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.9)',
     fontSize: 15,
     marginBottom: 12,
+  },
+  subtitleNoCta: {
+    marginBottom: 0,
   },
   cta: {
     flexDirection: 'row',

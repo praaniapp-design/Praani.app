@@ -8,6 +8,7 @@ const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || ''
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || ''
 const stripePublishableKey = process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''
 const stripePriceId = process.env.EXPO_PUBLIC_STRIPE_PRICE_ID || ''
+const stripeAnnualPriceId = process.env.EXPO_PUBLIC_STRIPE_ANNUAL_PRICE_ID || ''
 const billingSiteUrl =
   process.env.EXPO_PUBLIC_SITE_URL ||
   process.env.EXPO_PUBLIC_BILLING_SITE_URL ||
@@ -18,6 +19,8 @@ const freeYogaCourseIds = process.env.FREE_YOGA_COURSE_IDS || ''
 const freeBreathingTechniqueIds = process.env.FREE_BREATHING_TECHNIQUE_IDS || ''
 const listenCdnUrl = process.env.EXPO_PUBLIC_LISTEN_CDN_URL || 'https://cdn.heylinda.com'
 const amplitudeApiKey = process.env.EXPO_PUBLIC_AMPLITUDE_KEY || ''
+/** Set to true to unlock everything and hide checkout until Stripe is ready */
+const billingDisabled = process.env.EXPO_PUBLIC_BILLING_DISABLED || 'true'
 
 module.exports = {
   expo: {
@@ -30,6 +33,7 @@ module.exports = {
       supabaseAnonKey,
       stripePublishableKey,
       stripePriceId,
+      stripeAnnualPriceId,
       billingSiteUrl,
       freeMeditoTrackIds,
       freeEssentialsTrackIds,
@@ -37,6 +41,7 @@ module.exports = {
       freeBreathingTechniqueIds,
       listenCdnUrl,
       amplitudeApiKey,
+      billingDisabled,
     },
   },
 }

@@ -1,4 +1,10 @@
 import {
+  CormorantGaramond_400Regular,
+  CormorantGaramond_500Medium,
+  CormorantGaramond_600SemiBold,
+  CormorantGaramond_700Bold,
+} from '@expo-google-fonts/cormorant-garamond'
+import {
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
@@ -25,6 +31,10 @@ export default function useCachedResources() {
           PlusJakartaSans_600SemiBold,
           PlusJakartaSans_700Bold,
           PlusJakartaSans_800ExtraBold,
+          CormorantGaramond_400Regular,
+          CormorantGaramond_500Medium,
+          CormorantGaramond_600SemiBold,
+          CormorantGaramond_700Bold,
         })
       } catch (e) {
         if (__DEV__) {

@@ -6,6 +6,7 @@ export type BillingExtra = {
   supabaseAnonKey: string
   stripePublishableKey: string
   stripePriceId: string
+  stripeAnnualPriceId: string
   billingSiteUrl: string
   freeMeditoTrackIds: string
   freeEssentialsTrackIds: string
@@ -26,6 +27,7 @@ export function getBillingExtra(): BillingExtra {
     supabaseAnonKey: extra.supabaseAnonKey ?? '',
     stripePublishableKey: extra.stripePublishableKey ?? '',
     stripePriceId: extra.stripePriceId ?? '',
+    stripeAnnualPriceId: extra.stripeAnnualPriceId ?? extra.stripePriceId ?? '',
     billingSiteUrl: extra.billingSiteUrl ?? AppConfig.siteUrl,
     freeMeditoTrackIds: extra.freeMeditoTrackIds ?? '',
     freeEssentialsTrackIds: extra.freeEssentialsTrackIds ?? '',
@@ -34,10 +36,27 @@ export function getBillingExtra(): BillingExtra {
   }
 }
 
-/** Billing / Supabase is configured (enforces free tier + paywall when not Pro). */
+/** True when user explicitly turns off subscriptions (preview / before Stripe is ready). */
+export function isBillingExplicitlyDisabled(): boolean {
+  const extra = readExtra()
+  const flag = (extra.billingDisabled ?? '').toLowerCase()
+  return flag === 'true' || flag === '1' || flag === 'yes'
+}
+
+/** Supabase auth + sync is wired (may still be preview mode without Stripe). */
 export function isBillingConfigured(): boolean {
   const b = getBillingExtra()
   return Boolean(b.supabaseUrl && b.supabaseAnonKey)
+}
+
+/**
+ * Paywall + paid tiers only when Supabase AND Stripe price are configured.
+ * If Stripe is not set up yet, the app stays fully unlocked (no checkout prompts).
+ */
+export function isPaywallEnabled(): boolean {
+  if (isBillingExplicitlyDisabled()) return false
+  const b = getBillingExtra()
+  return Boolean(b.supabaseUrl && b.supabaseAnonKey && b.stripePriceId && b.stripePublishableKey)
 }
 
 export function parseIdList(csv: string | undefined | null): string[] {

@@ -63,6 +63,17 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
 
         <YogaStreakBar streak={streak} totalMinutes={totalMinutes} doneToday={doneToday} />
 
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Made for your desk</Text>
+        <TouchableOpacity
+          style={styles.deskCard}
+          onPress={() => startCourse('chair-professional-10')}
+          activeOpacity={0.9}
+        >
+          <Text style={styles.deskTitle}>Desk yoga reset</Text>
+          <Text style={styles.deskSub}>10 min · seated · no mat · at your chair</Text>
+          <Text style={styles.deskCta}>Start desk session →</Text>
+        </TouchableOpacity>
+
         <Text style={styles.sectionLabel}>Today</Text>
         <YogaTodayCard
           activeProgram={activeProgram}
@@ -171,5 +182,28 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     color: YogaTheme.accent,
+  },
+  deskCard: {
+    marginHorizontal: YogaTheme.spacing.lg,
+    marginBottom: 8,
+    padding: 18,
+    borderRadius: YogaTheme.radius.lg,
+    backgroundColor: '#1C1917',
+  },
+  deskTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  deskSub: {
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.72)',
+    marginBottom: 10,
+  },
+  deskCta: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: YogaTheme.accentMuted,
   },
 })

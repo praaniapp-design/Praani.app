@@ -9,6 +9,7 @@ import YogaTheme from '../../constants/YogaTheme'
 import { useAppDispatch } from '../../hooks'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { reset } from '../../redux/meditationSlice'
+import { resetOnboarding } from '../../redux/moodSlice'
 import { resetYoga } from '../../redux/yogaSlice'
 import { ProfileParamList } from '../../types'
 import { openURL } from '../../utils'
@@ -110,6 +111,58 @@ export default function ProfileScreen({ navigation }: Props) {
             />
           ) : null}
           <ProfileRow
+            icon="shield-checkmark-outline"
+            title="Privacy policy"
+            onPress={() => openURL(AppConfig.privacyPolicyUrl)}
+          />
+          <ProfileRow
+            icon="information-circle-outline"
+            title="About Hey Linda"
+            onPress={() => navigation.navigate('AboutScreen')}
+            isLast={false}
+          />
+          <ProfileRow
+            icon="calendar-outline"
+            title="Customize daily routine"
+            subtitle="Your breathe → yoga → listen stack for Start"
+            onPress={() => {
+              const parent = navigation.getParent() as {
+                navigate: (name: string) => void
+              } | null
+              parent?.navigate('DailyRoutineEditor')
+            }}
+            isLast={false}
+          />
+          <ProfileRow
+            icon="apps-outline"
+            title="Compare home designs (3 options)"
+            subtitle="Readiness · Studio · Editorial previews"
+            onPress={() => {
+              const parent = navigation.getParent() as {
+                navigate: (tab: string, cfg?: { screen: string }) => void
+              } | null
+              parent?.navigate('Home', { screen: 'HomeDesignGallery' })
+            }}
+            isLast={false}
+          />
+          <ProfileRow
+            icon="refresh-outline"
+            title="Replay welcome questions"
+            subtitle="3 short steps, then return to Home"
+            onPress={() => {
+              Alert.alert(
+                'Replay welcome?',
+                'You will answer 3 quick questions again, then land on your Home screen.',
+                [{ text: 'Cancel' }, { text: 'Replay', onPress: () => dispatch(resetOnboarding()) }]
+              )
+            }}
+            isLast
+          />
+        </View>
+
+        <Text style={styles.sectionLabel}>Danger zone</Text>
+        <View style={styles.card}>
+          <ProfileRow
             icon="leaf-outline"
             title="Clear yoga progress"
             onPress={clearYogaOnly}
@@ -120,16 +173,6 @@ export default function ProfileScreen({ navigation }: Props) {
             title="Clear all data"
             onPress={clearAllData}
             destructive
-          />
-          <ProfileRow
-            icon="shield-checkmark-outline"
-            title="Privacy policy"
-            onPress={() => openURL(AppConfig.privacyPolicyUrl)}
-          />
-          <ProfileRow
-            icon="information-circle-outline"
-            title="About Hey Linda"
-            onPress={() => navigation.navigate('AboutScreen')}
             isLast
           />
         </View>

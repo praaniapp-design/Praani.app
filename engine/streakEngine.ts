@@ -3,14 +3,34 @@ import { distinctPracticeDaysInLast7 } from './dailySessionPicker'
 
 export type BadgeId =
   | 'first_session'
+  | 'first_breathe'
+  | 'first_sound'
   | 'streak_3'
   | 'streak_7'
+  | 'streak_14'
   | 'streak_30'
   | 'minutes_60'
+  | 'minutes_100'
   | 'minutes_300'
   | 'poses_10_unique'
   | 'program_complete'
   | 'practice_4_of_7'
+
+export const BADGE_LABELS: Record<BadgeId, string> = {
+  first_session: 'First session',
+  first_breathe: 'First breathwork',
+  first_sound: 'Sound explorer',
+  streak_3: '3-day streak',
+  streak_7: '7-day streak',
+  streak_14: '14-day streak',
+  streak_30: '30-day streak',
+  minutes_60: '60 minutes practiced',
+  minutes_100: '100 minutes practiced',
+  minutes_300: '300 minutes practiced',
+  poses_10_unique: '10 unique poses',
+  program_complete: 'Program graduate',
+  practice_4_of_7: '4 days this week',
+}
 
 type BadgeStateSlice = {
   badgesEarned: BadgeId[]
@@ -38,6 +58,10 @@ export function computeNewBadges(state: BadgeStateSlice, session: CompletedSessi
     next.push('streak_7')
     earned.add('streak_7')
   }
+  if (!earned.has('streak_14') && state.currentStreak >= 14) {
+    next.push('streak_14')
+    earned.add('streak_14')
+  }
   if (!earned.has('streak_30') && state.currentStreak >= 30) {
     next.push('streak_30')
     earned.add('streak_30')
@@ -45,6 +69,10 @@ export function computeNewBadges(state: BadgeStateSlice, session: CompletedSessi
   if (!earned.has('minutes_60') && minutesTotal >= 60) {
     next.push('minutes_60')
     earned.add('minutes_60')
+  }
+  if (!earned.has('minutes_100') && minutesTotal >= 100) {
+    next.push('minutes_100')
+    earned.add('minutes_100')
   }
   if (!earned.has('minutes_300') && minutesTotal >= 300) {
     next.push('minutes_300')

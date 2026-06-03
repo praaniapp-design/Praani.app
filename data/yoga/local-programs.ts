@@ -1,7 +1,12 @@
 import { YOGA_COURSES_ALL } from '../yoga-courses'
 import type { YogaCourse } from '../yoga-types'
 
-export type YogaProgramId = 'starter-5' | 'consistency-21' | 'morning-7' | 'sleep-7'
+export type YogaProgramId =
+  | 'starter-5'
+  | 'consistency-21'
+  | 'morning-7'
+  | 'sleep-7'
+  | 'high-performance-5'
 
 export interface LocalProgramDay {
   dayIndex: number
@@ -19,6 +24,20 @@ export interface LocalProgramDefinition {
 
 /** Multi-day journeys — standing → floor progression. */
 export const LOCAL_PROGRAMS: LocalProgramDefinition[] = [
+  {
+    id: 'high-performance-5',
+    name: 'High-Performance Protocol',
+    description:
+      'Five days built for banking professionals — breath, desk yoga, sound focus, and recovery.',
+    totalDays: 5,
+    days: [
+      { dayIndex: 1, courseId: 'calm-breath-10', title: 'Day 1 — Breath reset' },
+      { dayIndex: 2, courseId: 'chair-professional-10', title: 'Day 2 — Desk yoga' },
+      { dayIndex: 3, courseId: 'energy-quick-8', title: 'Day 3 — Energy flow' },
+      { dayIndex: 4, courseId: 'stress-relief-15', title: 'Day 4 — Stress release' },
+      { dayIndex: 5, courseId: 'evening-unwind', title: 'Day 5 — Full recovery' },
+    ],
+  },
   {
     id: 'starter-5',
     name: 'First Steps',

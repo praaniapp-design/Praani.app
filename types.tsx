@@ -20,6 +20,8 @@ export type GuidedSessionParams =
       customSession?: undefined
       programId?: 'morning'
       programStepIndex?: number
+      resetFlowId?: string
+      resetStepIndex?: number
     }
   | {
       courseId?: undefined
@@ -43,6 +45,9 @@ export type MainStackParamList = {
     /** Multi-step breath program id (e.g. morning-clarity, deep-calm, or legacy morning). */
     programId?: string
     programStepIndex?: number
+    /** Daily reset stack — advance to next modality when this step completes. */
+    resetFlowId?: string
+    resetStepIndex?: number
   }
   YogaHome: NO_PARAMS
   YogaExplore: { initialFilter?: string } | undefined
@@ -60,6 +65,11 @@ export type MainStackParamList = {
   MeditoBackgroundSounds: undefined
   MeditoDownloads: undefined
   MeditoFavorites: undefined
+  SoundTherapy: undefined
+  CheckIn: undefined
+  HomeExplore: { showBuildProgram?: boolean } | undefined
+  DailyResetPicker: undefined
+  DailyRoutineEditor: undefined
 }
 
 export type RootTabScreenProps<T extends keyof MainStackParamList> = StackScreenProps<
@@ -69,12 +79,17 @@ export type RootTabScreenProps<T extends keyof MainStackParamList> = StackScreen
 
 export type BottomTabParamList = {
   Home: NavigatorScreenParams<HomeParamList>
+  Sound: NO_PARAMS
   Progress: NO_PARAMS
   Profile: NO_PARAMS
 }
 
 export type HomeParamList = {
   HomeScreen: NO_PARAMS
+  HomeDesignGallery: NO_PARAMS
+  HomeConceptFitness: NO_PARAMS
+  HomeConceptStudio: NO_PARAMS
+  HomeConceptEditorial: NO_PARAMS
   PlayScreen: {
     id: string
   }

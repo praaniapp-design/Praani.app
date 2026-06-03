@@ -37,6 +37,8 @@ type Props = {
   rippleColor?: string
   petalColor?: string
   isPlaying?: boolean
+  /** Half-cycle ms for passive listen pulse (default 3000). */
+  passiveCycleMs?: number
   children?: React.ReactNode
 }
 
@@ -50,6 +52,7 @@ export const BreathHybridOrb: React.FC<Props> = ({
   rippleColor: rippleColorStatic,
   petalColor: petalColorStatic,
   isPlaying = false,
+  passiveCycleMs = 3000,
   children,
 }) => {
   const passivePulse = useRef(new Animated.Value(0)).current
@@ -66,19 +69,19 @@ export const BreathHybridOrb: React.FC<Props> = ({
       Animated.sequence([
         Animated.timing(passivePulse, {
           toValue: 1,
-          duration: 3000,
+          duration: passiveCycleMs,
           useNativeDriver: true,
         }),
         Animated.timing(passivePulse, {
           toValue: 0,
-          duration: 3000,
+          duration: passiveCycleMs,
           useNativeDriver: true,
         }),
       ])
     )
     pulseLoop.current.start()
     return () => pulseLoop.current?.stop()
-  }, [animValue, isPlaying, passivePulse])
+  }, [animValue, isPlaying, passivePulse, passiveCycleMs])
 
   const drive = animValue ?? passivePulse
   const stage = size * 1.5
@@ -207,6 +210,8 @@ export const BreathHybridOrb: React.FC<Props> = ({
             size={size}
             animValue={animValue}
             isPlaying={isPlaying}
+            passiveCycleMs={passiveCycleMs}
+            passiveRotationDeg={passiveCycleMs > 5000 ? 72 : 180}
             petalColor={petalColorAnim ? undefined : petalColor}
             petalColorAnim={petalColorAnim ?? undefined}
             hybrid

@@ -4,12 +4,19 @@ import { getBillingExtra } from './billingConfig'
 
 export type CheckoutInvokeResult = { url?: string; error?: string }
 
+export type CheckoutOptions = {
+  priceId?: string
+  /** Stripe subscription trial length in days */
+  trialPeriodDays?: number
+}
+
 export async function startSubscriptionCheckout(
   supabase: SupabaseClient,
-  options?: { priceId?: string }
+  options?: CheckoutOptions
 ): Promise<void> {
-  const body: { priceId?: string } = {}
+  const body: { priceId?: string; trialPeriodDays?: number } = {}
   if (options?.priceId) body.priceId = options.priceId
+  if (options?.trialPeriodDays != null) body.trialPeriodDays = options.trialPeriodDays
 
   const { data, error } = await supabase.functions.invoke<CheckoutInvokeResult>(
     'create-checkout-session',
@@ -48,4 +55,8 @@ export async function openCustomerPortal(supabase: SupabaseClient): Promise<void
 
 export function getDefaultStripePriceId(): string {
   return getBillingExtra().stripePriceId
+}
+
+export function getAnnualStripePriceId(): string {
+  return getBillingExtra().stripeAnnualPriceId
 }

@@ -15,6 +15,7 @@ const PATHS: Record<string, string> = {
     'M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41z',
   'chevron-back': 'M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z',
   'chevron-down': 'M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z',
+  'chevron-up': 'M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z',
   'chevron-forward': 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
   'chevron-right': 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
   close:
@@ -70,6 +71,19 @@ const PATHS: Record<string, string> = {
     'M6 2v6c0 2.2 1.8 4 4 4-2.2 0-4 1.8-4 4v6h12v-6c0-2.2-1.8-4-4-4 2.2 0 4-1.8 4-4V2H6zm10 2v3a2 2 0 01-2 2h-4a2 2 0 01-2-2V4h8zm-8 16v-3a2 2 0 012-2h4a2 2 0 012 2v3H8z',
   'home-outline': 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
   home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+  'musical-notes-outline': 'M12 3v10.55A4 4 0 1014 17V7h4V3h-6zm-2 14a2 2 0 11-2-2 2 2 0 012 2z',
+  'musical-notes': 'M12 3v10.55A4 4 0 1014 17V7h4V3h-6zm-2 14a2 2 0 11-2-2 2 2 0 012 2z',
+  'stats-chart-outline': 'M5 19h2V9H5v10zm6 0h2V5h-2v14zm6 0h2v-7h-2v7zM3 21h18v-2H3v2z',
+  'stats-chart': 'M5 19h2V9H5v10zm6 0h2V5h-2v14zm6 0h2v-7h-2v7zM3 21h18v-2H3v2z',
+  'person-outline':
+    'M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.31 0-6 2.02-6 4.5V20h12v-1.5c0-2.48-2.69-4.5-6-4.5z',
+  person:
+    'M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.31 0-6 2.02-6 4.5V20h12v-1.5c0-2.48-2.69-4.5-6-4.5z',
+  'pulse-outline': 'M3 13h2l3-7 4 14 3-7h5v2h-4l-3 7-4-14-3 7H3v-2z',
+  'briefcase-outline':
+    'M10 4h4a2 2 0 012 2v2h4v12H4V8h4V6a2 2 0 012-2zm2 0v2h-2V6zm-8 6v8h16v-8H4z',
+  'refresh-outline':
+    'M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 108 8h-2a6 6 0 11-6-6c0-1.66.67-3.16 1.76-4.24L15 9h6V3l-2.35 2.35z',
   'search-outline':
     'M15.5 14h-.79l-.28-.27A6.5 6.5 0 1014 15.5l.27.28v.79L20 21.5 21.5 20l-6-6zM10 15a5 5 0 110-10 5 5 0 010 10z',
   search:

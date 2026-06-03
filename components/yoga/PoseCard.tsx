@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Animated, Dimensions } from 'react-native'
 import { YogaPose } from '../../data/yoga-data'
 import { PoseIllustration } from './PoseIllustration'
 import YogaTheme from '../../constants/YogaTheme'
+import YogaSessionTheme from '../../constants/YogaSessionTheme'
 
 interface Props {
   pose: YogaPose
@@ -10,6 +11,8 @@ interface Props {
   imageSize?: number
   /** Pushes illustration below a floating top overlay (progress + toolbar). */
   imageTopInset?: number
+  /** Dark immersive session player (GuidedSession). */
+  variant?: 'hub' | 'session'
 }
 
 const BREATH_LABEL: Record<NonNullable<YogaPose['breath_cue']>, string> = {
@@ -23,7 +26,14 @@ const defaultImageSize = () => {
   return Math.min(width * 0.72, height * 0.4, 360)
 }
 
-export const PoseCard: React.FC<Props> = ({ pose, fadeAnim, imageSize, imageTopInset = 0 }) => {
+export const PoseCard: React.FC<Props> = ({
+  pose,
+  fadeAnim,
+  imageSize,
+  imageTopInset = 0,
+  variant = 'hub',
+}) => {
+  const isSession = variant === 'session'
   const size = imageSize ?? defaultImageSize()
   const pulseAnim = useRef(new Animated.Value(1)).current
   const loopRef = useRef<Animated.CompositeAnimation | null>(null)
@@ -60,17 +70,30 @@ export const PoseCard: React.FC<Props> = ({ pose, fadeAnim, imageSize, imageTopI
         style={{ width: size, height: size, marginTop: imageTopInset }}
       />
       <View style={styles.nameBlock}>
-        <Text style={styles.englishName} numberOfLines={2}>
+        <Text
+          style={[styles.englishName, isSession && styles.englishNameSession]}
+          numberOfLines={2}
+        >
           {pose.english_name}
         </Text>
         {pose.category_label ? (
-          <Text style={styles.categoryLabel}>{pose.category_label}</Text>
+          <Text style={[styles.categoryLabel, isSession && styles.categoryLabelSession]}>
+            {pose.category_label}
+          </Text>
         ) : null}
       </View>
       {breathLabel && (
         <View style={styles.breathRow}>
-          <Animated.View style={[styles.breathDot, { transform: [{ scale: pulseAnim }] }]} />
-          <Text style={styles.breathLabel}>{breathLabel}</Text>
+          <Animated.View
+            style={[
+              styles.breathDot,
+              isSession && { backgroundColor: YogaSessionTheme.labelAccent },
+              { transform: [{ scale: pulseAnim }] },
+            ]}
+          />
+          <Text style={[styles.breathLabel, isSession && styles.breathLabelSession]}>
+            {breathLabel}
+          </Text>
         </View>
       )}
     </Animated.View>
@@ -119,5 +142,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: YogaTheme.accent,
     fontWeight: '600',
+  },
+  englishNameSession: {
+    color: YogaSessionTheme.poseName,
+  },
+  categoryLabelSession: {
+    color: YogaSessionTheme.poseCategory,
+  },
+  breathLabelSession: {
+    color: YogaSessionTheme.labelAccent,
   },
 })

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ImageSourcePropType } from 'react-native'
 import {
   View,
   Text,
@@ -19,6 +20,7 @@ import { ListenSessionStage } from '../components/medito/ListenSessionStage'
 import { MeditoTransportControls } from '../components/medito/MeditoTransportControls'
 import { HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
+import { pickListenBackdrop } from '../constants/ListenSessionBackdrops'
 import { ListenSessionTheme } from '../constants/ListenSessionTheme'
 import type { MainStackParamList } from '../types'
 import { useMsToTime } from '../hooks'
@@ -30,6 +32,11 @@ import { downloadMeditoTrack, isMeditoTrackDownloaded } from '../services/medito
 import { resolveMeditoImageUrl, resolveMeditoMediaUrl } from '../services/medito/meditoImages'
 import { resolveListenCoverUrl } from '../services/listen/resolveListenMediaUrl'
 import { store } from '../redux/store'
+import type { AppDispatch } from '../redux/store'
+import { useDispatch } from 'react-redux'
+import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
+import { useResetFlowNav } from '../hooks/useResetFlowNav'
+import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 import { canAccessEssentialsTrack, canAccessMeditoTrack } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { displaySessionTitle } from '../utils/displaySessionText'
@@ -41,6 +48,7 @@ type Props = {
 }
 
 export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
+  const dispatch = useDispatch<AppDispatch>()
   const { openPaywall } = usePaywall()
   const {
     audioUrl,
@@ -51,9 +59,20 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     fileId,
     remoteAudioUrl,
     source = 'medito',
+    resetFlowId,
+    resetStepIndex,
   } = route.params
   const insets = useSafeAreaInsets()
   const displayTitle = displaySessionTitle(title)
+
+  const resetFlowParams =
+    resetFlowId != null && resetStepIndex != null ? { resetFlowId, resetStepIndex } : undefined
+  const {
+    ctx: resetCtx,
+    onBack: resetBack,
+    onNext: resetNext,
+    onExit: resetExit,
+  } = useResetFlowNav(resetFlowParams)
 
   const [isLoadingAudio, setIsLoadingAudio] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -74,6 +93,13 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
       ? resolveListenCoverUrl(coverUrl) ?? resolveMeditoImageUrl(coverUrl)
       : resolveMeditoImageUrl(coverUrl)
 
+  const hasSessionCover = Boolean(coverUri?.trim())
+
+  const backdropSource = useMemo((): ImageSourcePropType => {
+    if (hasSessionCover) return { uri: coverUri! }
+    return pickListenBackdrop(trackId || fileId || title)
+  }, [hasSessionCover, coverUri, trackId, fileId, title])
+
   const unloadAll = useCallback(async () => {
     if (mainSoundRef.current) {
       await mainSoundRef.current.unloadAsync()
@@ -85,6 +111,24 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     }
   }, [])
 
+  const handleResetBack = useCallback(async () => {
+    loadGeneration.current += 1
+    await unloadAll()
+    resetBack()
+  }, [unloadAll, resetBack])
+
+  const handleResetNext = useCallback(async () => {
+    loadGeneration.current += 1
+    await unloadAll()
+    resetNext()
+  }, [unloadAll, resetNext])
+
+  const handleResetExit = useCallback(async () => {
+    loadGeneration.current += 1
+    await unloadAll()
+    resetExit()
+  }, [unloadAll, resetExit])
+
   const navigationRef = useRef(navigation)
   navigationRef.current = navigation
 
@@ -95,11 +139,21 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
         if (status.durationMillis != null) setDurationMillis(status.durationMillis)
         if (status.didJustFinish) {
           setIsPlaying(false)
-          unloadAll().then(() => navigationRef.current.goBack())
+          unloadAll().then(() => {
+            const resetParams =
+              resetFlowId != null && resetStepIndex != null
+                ? { resetFlowId, resetStepIndex }
+                : undefined
+            if (shouldAdvanceResetFlow(resetParams, store.getState())) {
+              advanceResetFlow(dispatch, navigationRef.current, store.getState(), resetStepIndex!)
+              return
+            }
+            navigationRef.current.goBack()
+          })
         }
       }
     },
-    [unloadAll]
+    [unloadAll, dispatch, resetFlowId, resetStepIndex]
   )
 
   const loadAudio = useCallback(async () => {
@@ -258,6 +312,10 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   const handleClose = async () => {
     loadGeneration.current += 1
     await unloadAll()
+    if (resetCtx) {
+      await handleResetExit()
+      return
+    }
     navigation.goBack()
   }
 
@@ -266,21 +324,29 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      {coverUri ? (
-        <ImageBackground
-          source={{ uri: coverUri }}
-          style={StyleSheet.absoluteFillObject}
-          resizeMode="cover"
-        />
-      ) : (
-        <View style={[StyleSheet.absoluteFillObject, styles.fallbackBg]} />
-      )}
+      <ImageBackground
+        source={backdropSource}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
 
       {blurSupported ? (
-        <BlurView intensity={70} tint="dark" style={StyleSheet.absoluteFillObject} />
+        <BlurView
+          intensity={
+            hasSessionCover
+              ? ListenSessionTheme.coverBlurIntensity
+              : ListenSessionTheme.fallbackBlurIntensity
+          }
+          tint="dark"
+          style={StyleSheet.absoluteFillObject}
+        />
       ) : null}
       <View
-        style={[StyleSheet.absoluteFillObject, styles.scrim, !blurSupported && styles.scrimStrong]}
+        style={[
+          StyleSheet.absoluteFillObject,
+          hasSessionCover ? styles.scrimWithCover : styles.scrim,
+          !blurSupported && !hasSessionCover && styles.scrimStrong,
+        ]}
       />
 
       <View style={[styles.content, { paddingTop: insets.top + 8 }]}>
@@ -340,7 +406,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
           )}
         </View>
 
-        <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
+        <View style={[styles.footer, { paddingBottom: resetCtx ? 8 : insets.bottom + 16 }]}>
           <Text style={styles.title} numberOfLines={2}>
             {displayTitle}
           </Text>
@@ -357,6 +423,20 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
             />
           ) : null}
         </View>
+
+        {resetCtx ? (
+          <ResetFlowNavBar
+            stepIndex={resetCtx.stepIndex}
+            totalSteps={resetCtx.totalSteps}
+            currentStep={resetCtx.currentStep}
+            canGoBack={resetCtx.canGoBack}
+            canGoNext={resetCtx.canGoNext}
+            onBack={handleResetBack}
+            onNext={handleResetNext}
+            onExit={handleResetExit}
+            variant="light"
+          />
+        ) : null}
       </View>
     </View>
   )
@@ -367,8 +447,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: ListenSessionTheme.bg,
   },
-  fallbackBg: {
-    backgroundColor: ListenSessionTheme.fallbackBg,
+  scrimWithCover: {
+    backgroundColor: ListenSessionTheme.scrimWithCover,
   },
   scrim: {
     backgroundColor: ListenSessionTheme.scrim,

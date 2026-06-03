@@ -13,7 +13,7 @@ import {
 } from 'react-native'
 import { Audio } from 'expo-av'
 import { LinearGradient } from 'expo-linear-gradient'
-import { BreathHybridOrb } from '../medito/BreathHybridOrb'
+import { SkiaBreathOrb } from '../skia/SkiaBreathOrb'
 import { BreatheSessionDurationPicker } from './BreatheSessionDurationPicker'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
@@ -354,7 +354,7 @@ export const BreathingExercise: React.FC<Props> = ({
     if (isComplete) {
       return (
         <View style={styles.stageContent}>
-          <BreathHybridOrb
+          <SkiaBreathOrb
             size={ORB_SIZE}
             isPlaying
             petalColor={BreatheSessionTheme.phasePetal[1]}
@@ -368,9 +368,9 @@ export const BreathingExercise: React.FC<Props> = ({
 
     return (
       <View style={styles.stageContent}>
-        <BreathHybridOrb size={ORB_SIZE} animValue={exerciseAnimVal} phaseAnim={phaseAnim}>
+        <SkiaBreathOrb size={ORB_SIZE} animValue={exerciseAnimVal} phaseAnim={phaseAnim}>
           {renderPhaseText()}
-        </BreathHybridOrb>
+        </SkiaBreathOrb>
       </View>
     )
   }

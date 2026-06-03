@@ -8,11 +8,15 @@ type Props = {
   children?: React.ReactNode
 }
 
+/** ~18s full orb cycle — calm motion for listen / meditation playback. */
+const LISTEN_PASSIVE_CYCLE_MS = 9000
+
 /** Passive hybrid orb for guided audio playback (breathe-style pulse when playing). */
 export const ListenSessionStage: React.FC<Props> = ({ isPlaying, children }) => (
   <View style={styles.wrap}>
     <BreathHybridOrb
       isPlaying={isPlaying}
+      passiveCycleMs={LISTEN_PASSIVE_CYCLE_MS}
       orbColor={ListenSessionTheme.orbColor}
       glowColor={ListenSessionTheme.orbGlow}
       rippleColor={ListenSessionTheme.rippleColor}

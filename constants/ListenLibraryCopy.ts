@@ -1,9 +1,10 @@
 /** User-facing copy for the guided audio / listen feature (no Medito branding). */
 export const ListenLibraryCopy = {
   wordmark: 'Listen',
-  hubTitle: 'Listen with intention',
-  hubSubtitle: 'Calm guided audio for focus, rest, and everyday resets.',
-  hubGreetingSub: 'Ready when you are.',
+  hubTitle: 'Your private audio studio',
+  hubSubtitle: 'Guided sessions for focus, recovery, and sleep — built for high-performance days.',
+  hubGreetingSub: 'Find your practice.',
+  essentialsSub: 'Curated essentials for banking professionals',
 
   quickPicks: 'Quick picks',
   yourPicks: 'Your picks',
@@ -56,7 +57,7 @@ export const ListenLibraryCopy = {
   duration: 'Duration',
 
   essentialsTitle: 'Hey Linda Essentials',
-  essentialsSub: 'Curated sessions — always available',
+  essentialsSubDetail: 'Curated sessions — always available',
   extendedLibraryTitle: 'More sessions',
   extendedLibrarySub: 'Extended library (online)',
   extendedLibraryUnavailable: 'Additional meditation library is temporarily unavailable.',

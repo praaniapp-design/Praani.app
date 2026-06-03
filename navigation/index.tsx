@@ -10,7 +10,7 @@ import { ColorSchemeName } from 'react-native'
 
 import NotFoundScreen from '../screens/NotFoundScreen'
 import { RootStackParamList } from '../types'
-import MainNavigator from './MainNavigator'
+import { OnboardingGate } from '../components/OnboardingGate'
 import LinkingConfiguration from './LinkingConfiguration'
 import { stackScreenOptions } from './stackScreenOptions'
 import { initializeAnalytics, logEvent } from '../utils/analytics'
@@ -46,7 +46,7 @@ const Stack = createStackNavigator<RootStackParamList>()
 function RootNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false, ...stackScreenOptions }}>
-      <Stack.Screen name="Root" component={MainNavigator} />
+      <Stack.Screen name="Root" component={OnboardingGate} />
       <Stack.Screen name="NotFound" component={NotFoundScreen} options={{ title: 'Oops!' }} />
     </Stack.Navigator>
   )

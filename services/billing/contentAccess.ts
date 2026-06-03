@@ -2,7 +2,7 @@ import { YOGA_COURSES } from '../../data/yoga-courses'
 import type { RootState } from '../../redux/store'
 import { getBundledEssentialsCatalog } from '../listen/listenEssentialsLoader'
 import type { ListenEssentialSession } from '../../types/listenEssentials'
-import { getBillingExtra, isBillingConfigured, parseIdList } from './billingConfig'
+import { getBillingExtra, isPaywallEnabled, parseIdList } from './billingConfig'
 
 function freeEssentialsIds(): string[] {
   const raw = parseIdList(getBillingExtra().freeEssentialsTrackIds)
@@ -39,9 +39,9 @@ export function selectIsPro(state: RootState): boolean {
   return planExpiresAt > Date.now()
 }
 
-/** When billing is not configured, everything stays unlocked (dev / OSS builds). */
+/** Full access — no paywall (Stripe not ready, billing disabled, or dev build). */
 export function isAccessUnrestricted(): boolean {
-  return !isBillingConfigured()
+  return !isPaywallEnabled()
 }
 
 export function canAccessMeditoTrack(state: RootState, trackId: string): boolean {

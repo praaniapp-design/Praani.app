@@ -37,6 +37,10 @@ export const CANONICAL_COURSE_IDS: readonly string[] = [
   // Seated centering & breath (~10% of catalog)
   'calm-breath-10',
   'calm-evening-12',
+  // Desk / chair (stay seated — no mat)
+  'chair-professional-10',
+  'chair-boardroom-6',
+  'chair-workday-12',
   // Cool-down & evening
   'stress-relief-15',
   'decompress-8',
@@ -291,7 +295,32 @@ export const COURSE_DISPLAY_OVERRIDES: Partial<
     benefit_headline: 'End class the traditional way — seated then corpse pose.',
     workplace_tag: 'Final relaxation',
   },
+  'chair-professional-10': {
+    name: 'Desk yoga reset',
+    subtitle: 'Seated · 10 min · no mat',
+    benefit_headline: 'Reset posture and breath without leaving your chair.',
+    workplace_tag: 'At your chair',
+  },
+  'chair-boardroom-6': {
+    name: 'Quick seated calm',
+    subtitle: 'Seated · 5 min · before a call',
+    benefit_headline: 'Steady nerves while seated — discreet and simple.',
+    workplace_tag: 'Pre-meeting',
+  },
+  'chair-workday-12': {
+    name: 'Desk yoga flow',
+    subtitle: 'Seated · 12 min · full chair sequence',
+    benefit_headline: 'Hips, spine, and shoulders — all from your chair.',
+    workplace_tag: 'Lunch at desk',
+  },
 }
+
+/** Flagship desk sessions — always loadable for direct navigation. */
+export const DESK_SESSION_COURSE_IDS: readonly string[] = [
+  'chair-professional-10',
+  'chair-boardroom-6',
+  'chair-workday-12',
+] as const
 
 const WORKPLACE_JARGON =
   /boardroom|executive|desk|office|meeting|chair at|keyboard|workplace|professional flow|sitters/i
@@ -348,6 +377,7 @@ export function getCoursesByBodyArea(courses: YogaCourse[], area: YogaBodyArea):
 }
 
 export const START_HERE_IDS: readonly string[] = [
+  'chair-professional-10',
   'morning-flow',
   'lunch-standing-10',
   'energy-sun-12',

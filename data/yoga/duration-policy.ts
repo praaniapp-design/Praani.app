@@ -36,6 +36,10 @@ export function baseHoldSeconds(
 ): number {
   if (pose.slug === SAVASANA_SLUG) return 90
   if (pose.is_transition) return 18
+  /** Centering pose — short hold for beginners, not a long sit. */
+  if (pose.slug === 'easy') {
+    return seniorFriendly ? 35 : 32
+  }
 
   let min = 35
   let max = 50

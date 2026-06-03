@@ -115,6 +115,14 @@ export const BREATHE_GOAL_CHIPS: BreatheGoalChip[] = [
 
 export const QUICK_START_PRESETS: QuickStartPreset[] = [
   {
+    id: 'banker-desk',
+    title: 'Desk reset',
+    subtitle: '2 min · chair-friendly',
+    techniqueId: 'physiological-sigh',
+    durationSec: 120,
+    accentColor: '#1A6B4A',
+  },
+  {
     id: 'reset-60',
     title: '60s reset',
     subtitle: 'Fast relief when stress spikes',
@@ -124,8 +132,8 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
   },
   {
     id: 'focus-120',
-    title: '2 min focus',
-    subtitle: 'Steady nerves before a meeting',
+    title: 'Pre-meeting',
+    subtitle: 'Steady nerves before a call',
     techniqueId: 'box',
     durationSec: 120,
     accentColor: '#5B4FCF',
@@ -217,7 +225,7 @@ const TECHNIQUES: BreathingTechnique[] = [
     steps: [1200, 1200, 5500, 0],
     timingLabel: '2 quick in · long sigh out',
     stepLabels: ['Inhale', 'Inhale more', 'Sigh out', ''],
-    stepAudioIds: ['inhale', 'inhale', 'exhale', ''],
+    stepAudioIds: ['inhale', 'inhale', '', ''],
     level: 'beginner',
     intensity: 'gentle',
     defaultDurationSec: 60,
@@ -304,6 +312,7 @@ const TECHNIQUES: BreathingTechnique[] = [
     steps: [4000, 0, 6000, 0],
     timingLabel: 'In · hum out',
     stepLabels: ['Inhale', '', 'Hum', ''],
+    stepAudioIds: ['inhale', '', '', ''],
     level: 'advanced',
     intensity: 'gentle',
     defaultDurationSec: 120,
@@ -338,6 +347,7 @@ const TECHNIQUES: BreathingTechnique[] = [
     steps: [3000, 0, 4000, 0],
     timingLabel: 'In nose · out mouth',
     stepLabels: ['Inhale', '', 'Ha!', ''],
+    stepAudioIds: ['inhale', '', '', ''],
     level: 'advanced',
     intensity: 'energizing',
     defaultDurationSec: 60,

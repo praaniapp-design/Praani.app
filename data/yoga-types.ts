@@ -133,7 +133,12 @@ export interface SequenceGenerationConfig {
   sessionKind?: SessionKind
 }
 
-export type YogaProgramId = 'starter-5' | 'consistency-21' | 'morning-7' | 'sleep-7'
+export type YogaProgramId =
+  | 'starter-5'
+  | 'consistency-21'
+  | 'morning-7'
+  | 'sleep-7'
+  | 'high-performance-5'
 
 export interface ActiveProgramState {
   id: YogaProgramId

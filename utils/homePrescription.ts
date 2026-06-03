@@ -1,0 +1,228 @@
+import type { PrimaryNeed } from '../redux/moodSlice'
+import type { StackNavigationProp } from '@react-navigation/stack'
+import type { MainStackParamList } from '../types'
+import type { DayPhase } from './homeTheme'
+import { DAY_PHASE_LABEL } from './homeTheme'
+import { recommendFromCheckin, recommendFromOnboardingGoal } from './wellnessRecommender'
+import type { WellnessRecommendation } from './wellnessRecommender'
+import type { OnboardingGoal } from '../redux/moodSlice'
+
+export type QuickFeeling = 'wired' | 'flat' | 'ok'
+
+export type Prescription = {
+  headline: string
+  title: string
+  benefit: string
+  durationLabel: string
+  isFirstReset: boolean
+  isStressAdaptive: boolean
+  stressNote: string | null
+  recommendation: WellnessRecommendation
+}
+
+export function quickFeelingToCheckin(feeling: QuickFeeling): {
+  primaryNeed: PrimaryNeed
+  stress: number
+  mood: number
+  energy: number
+} {
+  switch (feeling) {
+    case 'wired':
+      return { primaryNeed: 'energy', stress: 7, mood: 5, energy: 7 }
+    case 'flat':
+      return { primaryNeed: 'rest', stress: 5, mood: 4, energy: 3 }
+    default:
+      return { primaryNeed: 'clarity', stress: 4, mood: 6, energy: 5 }
+  }
+}
+
+function formatResetTime(date = new Date()): string {
+  const h = date.getHours()
+  const m = date.getMinutes()
+  const hour12 = h % 12 || 12
+  const ampm = h < 12 ? 'am' : 'pm'
+  return `${hour12}:${String(m).padStart(2, '0')}${ampm}`
+}
+
+function phaseResetLabel(phase: DayPhase): string {
+  switch (phase) {
+    case 'morning':
+      return 'morning reset'
+    case 'afternoon':
+      return 'afternoon reset'
+    case 'evening':
+      return 'evening reset'
+    default:
+      return 'night reset'
+  }
+}
+
+function durationLabelFromRec(rec: WellnessRecommendation): string {
+  const params = rec.params as { durationSec?: number } | undefined
+  if (params?.durationSec) {
+    const sec = params.durationSec
+    if (sec < 120) return `${sec} seconds`
+    const min = Math.round(sec / 60)
+    return min === 1 ? '1 minute' : `${min} minutes`
+  }
+  if (rec.subtitle.includes('90')) return '90 seconds'
+  if (rec.subtitle.includes('2 min') || rec.subtitle.includes('2-minute')) return '2 minutes'
+  if (rec.subtitle.includes('7 min')) return '7 minutes'
+  return '2 minutes'
+}
+
+/** Home prioritizes desk resets (breathe) over opening the sound library. */
+function applyHomePrescriptionBias(
+  rec: WellnessRecommendation,
+  primaryNeed: PrimaryNeed,
+  stress: number | null
+): WellnessRecommendation {
+  if (rec.route !== 'SoundTherapy') return rec
+  if (primaryNeed === 'rest' && (stress ?? 0) < 7) return rec
+  if (primaryNeed === 'focus' && (stress ?? 0) < 8) {
+    return {
+      title: 'Box breathing',
+      subtitle: '2-minute clarity · desk reset',
+      route: 'BreathingSession',
+      params: { techniqueId: 'box', durationSec: 120 },
+    }
+  }
+  if ((stress ?? 0) >= 7 || primaryNeed === 'calm') {
+    return {
+      title: 'Physiological sigh',
+      subtitle: '90-second cortisol reset',
+      route: 'BreathingSession',
+      params: { techniqueId: 'physiological-sigh', durationSec: 90 },
+    }
+  }
+  return rec
+}
+
+function benefitCopy(rec: WellnessRecommendation, stress: number | null): string {
+  if (stress != null && stress >= 8) return 'Drops cortisol in 90 seconds. No equipment needed.'
+  const courseId = (rec.params as { courseId?: string } | undefined)?.courseId
+  if (rec.route === 'GuidedSession') {
+    if (courseId === 'morning-flow') return 'Wake the body gently. Standing poses, no mat needed.'
+    if (courseId === 'evening-unwind') return 'Release the day. Floor stretches, sleep better.'
+    if (courseId === 'chair-professional-10')
+      return '10 minutes at your desk. No mat, no clothes change.'
+    return 'Guided movement. Reset the body in minutes.'
+  }
+  if (rec.route === 'BreathingSession') {
+    const id = (rec.params as { techniqueId?: string } | undefined)?.techniqueId
+    if (id === 'physiological-sigh') return 'Fastest cortisol reset known. Two breaths.'
+    if (id === 'box') return 'Steadies racing thoughts before any meeting.'
+    if (id === 'long-exhale') return 'Activates the calm response in under 2 minutes.'
+    return 'Nervous system reset. Under 2 minutes.'
+  }
+  if (rec.route === 'SoundTherapy') return 'Focus without leaving your desk.'
+  return 'One protocol. No decisions.'
+}
+
+/** Deterministic aggregate social proof — no network required. */
+export function aggregateResettingCount(hour: number, date = new Date()): number {
+  const day = date.getDate()
+  return 2100 + hour * 47 + (day % 7) * 31
+}
+
+export function buildPrescription(input: {
+  phase: DayPhase
+  hour: number
+  todayStress: number | null
+  todayPrimaryNeed: PrimaryNeed | null
+  checkinCount: number
+  onboardingGoal: OnboardingGoal | null
+  isFirstHomeVisit: boolean
+}): Prescription {
+  const {
+    phase,
+    hour,
+    todayStress,
+    todayPrimaryNeed,
+    checkinCount,
+    onboardingGoal,
+    isFirstHomeVisit,
+  } = input
+
+  const stress = todayStress
+  const need = todayPrimaryNeed ?? 'clarity'
+  const usePersonalized = checkinCount >= 3 || todayStress != null
+
+  let rec: WellnessRecommendation
+  if (usePersonalized && (todayStress != null || todayPrimaryNeed != null)) {
+    rec = applyHomePrescriptionBias(recommendFromCheckin(need, stress ?? 5, hour), need, stress)
+  } else if (onboardingGoal) {
+    rec = applyHomePrescriptionBias(recommendFromOnboardingGoal(onboardingGoal), need, stress)
+  } else if (phase === 'morning') {
+    rec = {
+      title: 'Morning flow',
+      subtitle: 'Gentle yoga · 12 min',
+      route: 'GuidedSession',
+      params: { courseId: 'morning-flow' },
+    }
+  } else if (phase === 'afternoon' || (hour >= 11 && hour < 17)) {
+    rec = applyHomePrescriptionBias(recommendFromCheckin('calm', stress ?? 6, hour), 'calm', stress)
+  } else if (phase === 'evening' || phase === 'night') {
+    rec = recommendFromCheckin('rest', stress ?? 5, hour)
+  } else {
+    rec = applyHomePrescriptionBias(recommendFromCheckin(need, stress ?? 5, hour), need, stress)
+  }
+
+  const isStressAdaptive = (stress ?? 0) >= 7
+  const timeLabel = formatResetTime()
+  const isFirstReset = isFirstHomeVisit && todayStress == null
+
+  let headline: string
+  if (isFirstReset) {
+    headline = 'Your first reset'
+  } else if (isStressAdaptive) {
+    headline = `Your ${timeLabel} reset`
+  } else {
+    headline = `Your ${phaseResetLabel(phase)} · ${timeLabel}`
+  }
+
+  let stressNote: string | null = null
+  if (stress != null && stress >= 6) {
+    stressNote = `You logged stress: ${stress} this morning.`
+  }
+
+  return {
+    headline,
+    title: rec.title,
+    benefit: benefitCopy(rec, stress),
+    durationLabel: durationLabelFromRec(rec),
+    isFirstReset,
+    isStressAdaptive,
+    stressNote,
+    recommendation: rec,
+  }
+}
+
+export function prescriptionGreeting(
+  phase: DayPhase,
+  displayName: string | null | undefined
+): string {
+  const base = DAY_PHASE_LABEL[phase]
+  const name = displayName?.trim()
+  if (!name) return base
+  return `${base}, ${name}`
+}
+
+export function navigatePrescription(
+  navigation: StackNavigationProp<MainStackParamList>,
+  rec: WellnessRecommendation
+): void {
+  if (rec.route === 'BreathingSession' && rec.params) {
+    navigation.navigate('BreathingSession', rec.params as MainStackParamList['BreathingSession'])
+    return
+  }
+  if (rec.route === 'GuidedSession' && rec.params) {
+    navigation.navigate('GuidedSession', rec.params as MainStackParamList['GuidedSession'])
+    return
+  }
+  if (rec.route === 'SoundTherapy') {
+    navigation.navigate('SoundTherapy')
+    return
+  }
+  navigation.navigate(rec.route as 'MeditoHome')
+}

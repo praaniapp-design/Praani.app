@@ -12,6 +12,7 @@ export interface SessionControlStripProps extends SessionTransportControlsProps 
   isSideSwitch: boolean
   sideSwitchRemaining: number
   ringSize: number
+  variant?: 'hub' | 'session'
 }
 
 export const SessionControlStrip: React.FC<SessionControlStripProps> = ({
@@ -23,6 +24,7 @@ export const SessionControlStrip: React.FC<SessionControlStripProps> = ({
   sideSwitchRemaining,
   ringSize,
   accentColor,
+  variant = 'hub',
   ...transportProps
 }) => (
   <View style={styles.strip}>
@@ -35,6 +37,7 @@ export const SessionControlStrip: React.FC<SessionControlStripProps> = ({
       sideSwitchRemaining={sideSwitchRemaining}
       color={accentColor}
       size={ringSize}
+      variant={variant}
     />
     <SessionTransportControls accentColor={accentColor} {...transportProps} />
   </View>

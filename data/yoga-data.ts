@@ -29,6 +29,7 @@ export type { YogaHubSectionId } from './yoga/yoga-hub-taxonomy'
 
 export {
   CANONICAL_COURSE_IDS,
+  DESK_SESSION_COURSE_IDS,
   YOGA_QUICK_START_PRESETS,
   YOGA_TIME_BUCKETS,
   DAILY_EVENING_PICK,
@@ -43,7 +44,11 @@ export type { YogaTimeBucket, YogaQuickStartPreset } from './yoga/canonical-cata
 export { SENIOR_POSE_SLUGS, isSeniorPoseSlug } from './yoga/senior-pose-shortlist'
 export { YOGA_CLASS_PHASES } from './yoga/class-structure'
 
-import { applyCourseDisplayOverrides, isCanonicalCourseId } from './yoga/canonical-catalog'
+import {
+  applyCourseDisplayOverrides,
+  DESK_SESSION_COURSE_IDS,
+  isCanonicalCourseId,
+} from './yoga/canonical-catalog'
 import {
   getCoursesForHubSection as getHubSection,
   getMorningRoutineCourses as getMorningCourses,
@@ -61,7 +66,10 @@ export const getExploreCourses = () => sortExploreCourses(YOGA_COURSES)
 
 export function getYogaCourseById(id: string) {
   const raw = getCourseByIdImpl(id, YOGA_COURSES_ALL)
-  if (!raw || !isCanonicalCourseId(id)) return undefined
+  if (!raw) return undefined
+  const loadable =
+    isCanonicalCourseId(id) || (DESK_SESSION_COURSE_IDS as readonly string[]).includes(id)
+  if (!loadable) return undefined
   return applyCourseDisplayOverrides(raw)
 }
 

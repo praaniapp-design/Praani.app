@@ -201,4 +201,7 @@ export type MeditoPlayerParams = {
   guideName?: string
   hasBackgroundSound?: boolean
   remoteAudioUrl?: string
+  /** Daily reset stack — advance when playback completes. */
+  resetFlowId?: string
+  resetStepIndex?: number
 }

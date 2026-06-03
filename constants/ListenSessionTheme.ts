@@ -4,8 +4,12 @@ import { BreatheSessionTheme } from './BreatheSessionTheme'
 export const ListenSessionTheme = {
   accent: '#5B4FCF',
   bg: BreatheSessionTheme.bg,
+  /** Lighter overlay when session cover art is visible behind the orb. */
+  scrimWithCover: 'rgba(5, 12, 26, 0.38)',
   scrim: 'rgba(5, 12, 26, 0.55)',
   scrimStrong: 'rgba(5, 12, 26, 0.72)',
+  coverBlurIntensity: 22,
+  fallbackBlurIntensity: 50,
   fallbackBg: BreatheSessionTheme.bg,
 
   orbColor: BreatheSessionTheme.orbColor[1],

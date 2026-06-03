@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import { Animated, View, Text, StyleSheet } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import YogaTheme from '../../constants/YogaTheme'
+import YogaSessionTheme from '../../constants/YogaSessionTheme'
 
 interface Props {
   progress: number
@@ -12,6 +13,7 @@ interface Props {
   sideSwitchRemaining?: number
   size?: number
   color?: string
+  variant?: 'hub' | 'session'
 }
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle)
@@ -25,7 +27,9 @@ export const PoseCountdownRing: React.FC<Props> = ({
   sideSwitchRemaining = 0,
   size = 180,
   color = YogaTheme.accent,
+  variant = 'hub',
 }) => {
+  const isSession = variant === 'session'
   const radius = (size - 16) / 2
   const circumference = 2 * Math.PI * radius
   const strokeDash = circumference * (1 - progress)
@@ -51,7 +55,11 @@ export const PoseCountdownRing: React.FC<Props> = ({
     ? YogaTheme.rest
     : isSideSwitch
     ? YogaTheme.journeyGold
+    : isSession
+    ? YogaSessionTheme.text
     : YogaTheme.textPrimary
+
+  const trackStroke = isSession ? YogaSessionTheme.ringTrack : 'rgba(0,0,0,0.08)'
 
   return (
     <View style={[styles.container, { width: size, height: size }]}>
@@ -60,7 +68,7 @@ export const PoseCountdownRing: React.FC<Props> = ({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="rgba(0,0,0,0.08)"
+          stroke={trackStroke}
           strokeWidth={8}
           fill="none"
         />
@@ -80,7 +88,7 @@ export const PoseCountdownRing: React.FC<Props> = ({
       </Svg>
       <View style={styles.center} pointerEvents="none">
         <Text style={[styles.timeText, { color: centerColor }]}>{displayTime}</Text>
-        <Text style={styles.labelText}>{displayLabel}</Text>
+        <Text style={[styles.labelText, isSession && styles.labelTextSession]}>{displayLabel}</Text>
       </View>
     </View>
   )
@@ -96,5 +104,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
     letterSpacing: 1,
     textTransform: 'uppercase',
+  },
+  labelTextSession: {
+    color: YogaSessionTheme.textMuted,
   },
 })

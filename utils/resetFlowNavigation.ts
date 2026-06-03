@@ -1,0 +1,210 @@
+import type { StackNavigationProp } from '@react-navigation/stack'
+import { getSoundTrackById } from '../data/soundTherapy'
+import { CUSTOM_FLOW_ID, getResetProtocolById } from '../data/resetProtocols'
+import type { DailyRoutineStep } from '../data/resetProtocols'
+import type { RootState } from '../redux/store'
+import {
+  clearActiveFlow,
+  setActiveFlowStepIndex,
+  startActiveFlow,
+} from '../redux/dailyRoutineSlice'
+import type { AppDispatch } from '../redux/store'
+import type { MainStackParamList } from '../types'
+
+export type ResetFlowRouteParams = {
+  resetFlowId: string
+  resetStepIndex: number
+}
+
+export function resolveFlowSteps(
+  flowId: string,
+  customSteps: DailyRoutineStep[]
+): DailyRoutineStep[] {
+  if (flowId === CUSTOM_FLOW_ID) return customSteps
+  const preset = getResetProtocolById(flowId)
+  return preset?.steps ?? customSteps
+}
+
+export function beginResetFlow(
+  dispatch: AppDispatch,
+  flowId: string,
+  steps: DailyRoutineStep[]
+): void {
+  dispatch(startActiveFlow({ flowId, steps }))
+}
+
+function goHome(navigation: StackNavigationProp<MainStackParamList>): void {
+  const nav = navigation.navigate as unknown as (name: string) => void
+  nav('Main')
+}
+
+export function navigateToResetStep(
+  navigation: StackNavigationProp<MainStackParamList>,
+  flowId: string,
+  stepIndex: number,
+  steps: DailyRoutineStep[]
+): void {
+  const step = steps[stepIndex]
+  if (!step) {
+    goHome(navigation)
+    return
+  }
+
+  const flowParams: ResetFlowRouteParams = { resetFlowId: flowId, resetStepIndex: stepIndex }
+
+  const replace = navigation.replace as unknown as (
+    name: keyof MainStackParamList,
+    params?: object
+  ) => void
+
+  switch (step.modality) {
+    case 'breathe':
+      replace('BreathingSession', {
+        techniqueId: step.techniqueId,
+        durationSec: step.durationSec,
+        ...flowParams,
+      })
+      return
+    case 'yoga':
+      replace('GuidedSession', {
+        courseId: step.courseId,
+        ...flowParams,
+      })
+      return
+    case 'listen': {
+      const track = getSoundTrackById(step.soundTrackId)
+      if (!track) {
+        navigation.navigate('SoundTherapy')
+        return
+      }
+      replace('MeditoPlayer', {
+        audioUrl: track.audioPath,
+        title: track.title,
+        coverUrl: '',
+        hasBackgroundSound: false,
+        trackId: track.id,
+        fileId: track.id,
+        remoteAudioUrl: track.audioPath,
+        source: 'essentials',
+        ...flowParams,
+      })
+      return
+    }
+    default:
+      goHome(navigation)
+  }
+}
+
+export function startResetFlow(
+  dispatch: AppDispatch,
+  navigation: StackNavigationProp<MainStackParamList>,
+  flowId: string,
+  steps: DailyRoutineStep[]
+): void {
+  beginResetFlow(dispatch, flowId, steps)
+  navigateToResetStep(navigation, flowId, 0, steps)
+}
+
+/** After a step finishes (and any in-step program chain is done). */
+export function advanceResetFlow(
+  dispatch: AppDispatch,
+  navigation: StackNavigationProp<MainStackParamList>,
+  state: RootState,
+  completedStepIndex: number
+): void {
+  const active = state.dailyRoutine.activeFlow
+  if (!active) {
+    goHome(navigation)
+    return
+  }
+
+  const nextIndex = completedStepIndex + 1
+  if (nextIndex >= active.steps.length) {
+    dispatch(clearActiveFlow())
+    goHome(navigation)
+    return
+  }
+
+  dispatch(setActiveFlowStepIndex(nextIndex))
+  navigateToResetStep(navigation, active.flowId, nextIndex, active.steps)
+}
+
+export function shouldAdvanceResetFlow(
+  params: ResetFlowRouteParams | undefined,
+  state: RootState
+): boolean {
+  if (!params?.resetFlowId) return false
+  const active = state.dailyRoutine.activeFlow
+  return (
+    active != null &&
+    active.flowId === params.resetFlowId &&
+    active.stepIndex === params.resetStepIndex
+  )
+}
+
+export type ResetFlowContext = {
+  flowId: string
+  stepIndex: number
+  totalSteps: number
+  currentStep: DailyRoutineStep
+  canGoBack: boolean
+  canGoNext: boolean
+}
+
+export function getResetFlowContext(
+  params: ResetFlowRouteParams | undefined,
+  state: RootState
+): ResetFlowContext | null {
+  if (!params?.resetFlowId || params.resetStepIndex == null) return null
+  const active = state.dailyRoutine.activeFlow
+  if (!active || active.flowId !== params.resetFlowId) return null
+  const currentStep = active.steps[params.resetStepIndex]
+  if (!currentStep) return null
+  return {
+    flowId: active.flowId,
+    stepIndex: params.resetStepIndex,
+    totalSteps: active.steps.length,
+    currentStep,
+    canGoBack: params.resetStepIndex > 0,
+    canGoNext: params.resetStepIndex < active.steps.length - 1,
+  }
+}
+
+export function exitResetFlow(
+  dispatch: AppDispatch,
+  navigation: StackNavigationProp<MainStackParamList>
+): void {
+  dispatch(clearActiveFlow())
+  goHome(navigation)
+}
+
+export function goBackResetFlow(
+  dispatch: AppDispatch,
+  navigation: StackNavigationProp<MainStackParamList>,
+  state: RootState,
+  currentStepIndex: number
+): void {
+  const active = state.dailyRoutine.activeFlow
+  if (!active) {
+    goHome(navigation)
+    return
+  }
+  if (currentStepIndex <= 0) {
+    dispatch(clearActiveFlow())
+    navigation.goBack()
+    return
+  }
+  const prevIndex = currentStepIndex - 1
+  dispatch(setActiveFlowStepIndex(prevIndex))
+  navigateToResetStep(navigation, active.flowId, prevIndex, active.steps)
+}
+
+/** Skip current step and continue the daily routine stack. */
+export function skipToNextResetFlow(
+  dispatch: AppDispatch,
+  navigation: StackNavigationProp<MainStackParamList>,
+  state: RootState,
+  currentStepIndex: number
+): void {
+  advanceResetFlow(dispatch, navigation, state, currentStepIndex)
+}
