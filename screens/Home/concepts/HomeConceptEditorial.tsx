@@ -1,6 +1,7 @@
 import { StackNavigationProp } from '@react-navigation/stack'
 import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HomeAmbientBackground } from '../../../components/home/HomeAmbientBackground'
 import { HomeConceptBackHeader } from '../../../components/home/concepts/HomeConceptBackHeader'
 import { HomeConceptModalityTile } from '../../../components/home/concepts/HomeConceptModalityTile'
@@ -15,10 +16,15 @@ import type { HomeParamList } from '../../../types'
 import { Icon } from '../../../components/ui/Icon'
 
 type Props = {
-  navigation: StackNavigationProp<HomeParamList, 'HomeConceptEditorial'>
+  navigation: StackNavigationProp<HomeParamList, 'HomeScreen' | 'HomeConceptEditorial'>
+  isMainTab?: boolean
 }
 
-export default function HomeConceptEditorial({ navigation }: Props): React.ReactElement {
+export default function HomeConceptEditorial({
+  navigation: _navigation,
+  isMainTab = false,
+}: Props): React.ReactElement {
+  const insets = useSafeAreaInsets()
   const { openModality, openCheckIn, startPrescription, goBack } = useHomeConceptNav()
   const { greeting, dayPhase, todayCheckin, prescription } = useHomeConceptState()
 
@@ -31,7 +37,10 @@ export default function HomeConceptEditorial({ navigation }: Props): React.React
       <HomeAmbientBackground phase={dayPhase} />
       <HomeConceptShell
         backgroundColor="transparent"
-        header={<HomeConceptBackHeader onBack={goBack} />}
+        header={
+          isMainTab ? undefined : <HomeConceptBackHeader onBack={goBack} label="Back to compare" />
+        }
+        contentStyle={isMainTab ? { paddingTop: insets.top + 8 } : undefined}
       >
         <Text style={styles.greeting}>{greeting}</Text>
 

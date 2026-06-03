@@ -70,8 +70,9 @@ export const CONCEPT_GALLERY_ITEMS = [
     id: 'editorial' as const,
     route: 'HomeConceptEditorial' as const,
     title: 'Editorial',
-    tagline: 'Magazine layout',
-    description: 'Calm / Headspace feel — hero listen, asymmetric yoga + breathe grid.',
+    tagline: 'Magazine layout · Live on Home',
+    description:
+      'Calm / Headspace feel — hero listen, asymmetric yoga + breathe grid. Shipped as the main Home tab.',
     gradient: ['#F5F0EB', '#FDFAF6'],
     accent: '#5B4FCF',
   },

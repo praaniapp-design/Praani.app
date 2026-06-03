@@ -1,13 +1,13 @@
 import { StackNavigationProp } from '@react-navigation/stack'
 import React from 'react'
-import { HomeReadiness } from './HomeReadiness'
+import HomeConceptEditorial from './concepts/HomeConceptEditorial'
 import type { HomeParamList } from '../../types'
 
 interface Props {
   navigation: StackNavigationProp<HomeParamList, 'HomeScreen'>
 }
 
-/** Main Home tab — Readiness concept (rings + studio tiles) */
+/** Main Home tab — Editorial concept (magazine layout) */
 export default function Home({ navigation }: Props): React.ReactElement {
-  return <HomeReadiness navigation={navigation} isMainTab />
+  return <HomeConceptEditorial navigation={navigation} isMainTab />
 }
