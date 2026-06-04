@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
 
 type Props = {
   children: ReactNode
@@ -28,7 +29,11 @@ export function HomeConceptShell({
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: Math.max(insets.bottom, 16) + (footer ? 88 : 24) },
+          {
+            paddingBottom: footer
+              ? tabBarFloatingBottomInset(insets, 64)
+              : tabBarFloatingBottomInset(insets),
+          },
           contentStyle,
         ]}
         showsVerticalScrollIndicator={false}

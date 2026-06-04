@@ -1,8 +1,9 @@
 import React from 'react'
 import { FlatList, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import AppTheme from '../constants/AppTheme'
+import { tabBarFloatingBottomInset } from '../constants/TabTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import {
   SOUND_CATEGORIES,
@@ -34,9 +35,15 @@ function openTrack(navigation: Props['navigation'], track: SoundTrack) {
 }
 
 export default function SoundTherapyScreen({ navigation }: Props) {
+  const insets = useSafeAreaInsets()
+  const scrollBottom = tabBarFloatingBottomInset(insets)
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: scrollBottom }]}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.eyebrow}>SOUND THERAPY</Text>
         <Text style={styles.title}>Binaural studio</Text>
         <Text style={styles.sub}>
@@ -100,7 +107,7 @@ function SoundTrackCard({ track, onPress }: { track: SoundTrack; onPress: () => 
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: AppTheme.hub.appBackground },
-  scroll: { paddingHorizontal: 20, paddingBottom: 32 },
+  scroll: { paddingHorizontal: 20 },
   eyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,

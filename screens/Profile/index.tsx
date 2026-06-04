@@ -1,10 +1,11 @@
 import * as React from 'react'
 import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { AccountSection } from '../../components/billing/AccountSection'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { AppConfig } from '../../constants/AppConfig'
+import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
 import YogaTheme from '../../constants/YogaTheme'
 import { useAppDispatch } from '../../hooks'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
@@ -49,6 +50,8 @@ function ProfileRow({ icon, title, subtitle, onPress, destructive, isLast }: Row
 }
 
 export default function ProfileScreen({ navigation }: Props) {
+  const insets = useSafeAreaInsets()
+  const scrollBottom = tabBarFloatingBottomInset(insets)
   const dispatch = useAppDispatch()
   const { isInstalled, canPromptInstall, promptInstall, isIosSafari } = usePwaInstall()
 
@@ -93,7 +96,10 @@ export default function ProfileScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: scrollBottom }]}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.title}>Profile</Text>
         <Text style={styles.subtitle}>Account, membership, and app preferences</Text>
 
@@ -188,7 +194,6 @@ const styles = StyleSheet.create({
   },
   scroll: {
     paddingHorizontal: YogaTheme.spacing.lg,
-    paddingBottom: 32,
   },
   title: {
     fontFamily: HomeFonts.extraBold,

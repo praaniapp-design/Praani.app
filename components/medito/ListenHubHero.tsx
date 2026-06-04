@@ -1,6 +1,7 @@
 import React from 'react'
 import { Image, Platform, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
+import YogaTheme from '../../constants/YogaTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 
@@ -35,8 +36,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(17, 24, 39, 0.07)',
-    backgroundColor: '#E8EDF3',
+    borderColor: YogaTheme.borderLight,
+    backgroundColor: YogaTheme.surface,
   },
   photo: {
     ...StyleSheet.absoluteFillObject,

@@ -70,10 +70,10 @@ export const CONCEPT_GALLERY_ITEMS = [
     id: 'editorial' as const,
     route: 'HomeConceptEditorial' as const,
     title: 'Editorial',
-    tagline: 'Magazine layout · Live on Home',
+    tagline: 'Evening wellness · Live on Home',
     description:
-      'Calm / Headspace feel — hero listen, asymmetric yoga + breathe grid. Shipped as the main Home tab.',
-    gradient: ['#F5F0EB', '#FDFAF6'],
-    accent: '#5B4FCF',
+      'Dark evening canvas — mood pills, glass prescription hero, studio listen card, yoga + breathe grid. Shipped as the main Home tab.',
+    gradient: ['#0F1020', '#2A1B3D'],
+    accent: '#5CE1E6',
   },
 ]

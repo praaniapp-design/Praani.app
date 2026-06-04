@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     padding: 18,
     borderRadius: YogaTheme.radius.lg,
-    backgroundColor: '#1C1917',
+    backgroundColor: YogaTheme.surface,
   },
   deskTitle: {
     fontSize: 17,

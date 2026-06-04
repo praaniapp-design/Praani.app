@@ -3,14 +3,14 @@ import { createStackNavigator } from '@react-navigation/stack'
 import { BlurView } from 'expo-blur'
 import * as Haptics from 'expo-haptics'
 import * as React from 'react'
-import { Platform, StyleSheet } from 'react-native'
+import { Platform, StyleSheet, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import AppTheme from '../constants/AppTheme'
-import { getTabTheme } from '../constants/TabTheme'
+import { eveningTabBarStyle, eveningTabTheme } from '../constants/TabTheme'
 import { HomeFonts } from '../constants/HomeTypography'
-import useColorScheme from '../hooks/useColorScheme'
 import HomeScreen from '../screens/Home'
 import HomeDesignGallery from '../screens/Home/HomeDesignGallery'
 import HomeConceptFitness from '../screens/Home/concepts/HomeConceptFitness'
@@ -37,6 +37,41 @@ function tabHaptic() {
   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
 }
 
+function EveningTabBarBackground() {
+  if (Platform.OS === 'web') {
+    return (
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          tabBarBgStyles.webFill,
+          { backgroundColor: 'rgba(15, 16, 32, 0.92)' },
+        ]}
+      />
+    )
+  }
+  return (
+    <BlurView intensity={72} tint="dark" style={[StyleSheet.absoluteFill, tabBarBgStyles.blur]} />
+  )
+}
+
+function TabBarIcon({
+  name,
+  color,
+  focused,
+  size,
+}: {
+  name: React.ComponentProps<typeof Icon>['name']
+  color: string
+  focused: boolean
+  size: number
+}) {
+  return (
+    <View style={focused ? tabBarBgStyles.iconGlow : undefined}>
+      <Icon name={name} size={size} color={color} style={styles.tabBarIcon} />
+    </View>
+  )
+}
+
 function SoundTabScreen() {
   const navigation = useNavigation<StackNavigationProp<MainStackParamList>>()
   const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
@@ -49,29 +84,21 @@ function SoundTabScreen() {
 }
 
 export default function BottomTabNavigator() {
-  const colorScheme = useColorScheme()
-  const tabTheme = getTabTheme(colorScheme)
-  const blurSupported = Platform.OS === 'ios' || Platform.OS === 'android'
+  const insets = useSafeAreaInsets()
+  const tabBottom = Math.max(insets.bottom, 16)
 
   return (
     <BottomTab.Navigator
       initialRouteName="Home"
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: tabTheme.activeTint,
-        tabBarInactiveTintColor: tabTheme.inactiveTint,
-        tabBarStyle: tabTheme.barStyle,
-        tabBarLabelStyle: tabTheme.labelStyle,
+        tabBarActiveTintColor: eveningTabTheme.activeTint,
+        tabBarInactiveTintColor: eveningTabTheme.inactiveTint,
+        tabBarStyle: eveningTabBarStyle(tabBottom),
+        tabBarLabelStyle: eveningTabTheme.labelStyle,
         tabBarHideOnKeyboard: true,
-        tabBarBackground: blurSupported
-          ? () => (
-              <BlurView
-                intensity={80}
-                tint={colorScheme === 'dark' ? 'dark' : 'light'}
-                style={StyleSheet.absoluteFill}
-              />
-            )
-          : undefined,
+        tabBarShowLabel: true,
+        tabBarBackground: () => <EveningTabBarBackground />,
       }}
       screenListeners={{
         tabPress: () => tabHaptic(),
@@ -83,11 +110,11 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Home',
           tabBarIcon: ({ color, focused }) => (
-            <Icon
+            <TabBarIcon
               name={focused ? 'home' : 'home-outline'}
-              size={24}
+              size={22}
               color={color}
-              style={styles.tabBarIcon}
+              focused={focused}
             />
           ),
         }}
@@ -98,11 +125,11 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Sound',
           tabBarIcon: ({ color, focused }) => (
-            <Icon
+            <TabBarIcon
               name={focused ? 'musical-notes' : 'musical-notes-outline'}
               size={22}
               color={color}
-              style={styles.tabBarIcon}
+              focused={focused}
             />
           ),
         }}
@@ -113,11 +140,11 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Progress',
           tabBarIcon: ({ color, focused }) => (
-            <Icon
+            <TabBarIcon
               name={focused ? 'stats-chart' : 'stats-chart-outline'}
               size={22}
               color={color}
-              style={styles.tabBarIcon}
+              focused={focused}
             />
           ),
         }}
@@ -128,11 +155,11 @@ export default function BottomTabNavigator() {
         options={{
           tabBarLabel: 'Profile',
           tabBarIcon: ({ color, focused }) => (
-            <Icon
+            <TabBarIcon
               name={focused ? 'person' : 'person-outline'}
               size={22}
               color={color}
-              style={styles.tabBarIcon}
+              focused={focused}
             />
           ),
         }}
@@ -222,6 +249,32 @@ function ProfileNavigator() {
     </ProfileStack.Navigator>
   )
 }
+
+const tabBarBgStyles = StyleSheet.create({
+  webFill: {
+    borderRadius: 34,
+    borderWidth: 1,
+    borderColor: eveningTabTheme.borderColor,
+  },
+  blur: {
+    borderRadius: 34,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: eveningTabTheme.borderColor,
+  },
+  iconGlow: Platform.select({
+    ios: {
+      shadowColor: '#5CE1E6',
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0.45,
+      shadowRadius: 8,
+    },
+    web: {
+      filter: 'drop-shadow(0 0 8px rgba(92, 225, 230, 0.45))',
+    },
+    default: {},
+  }),
+})
 
 const styles = StyleSheet.create({
   headerTitle: {

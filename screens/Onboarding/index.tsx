@@ -36,7 +36,7 @@ export default function OnboardingFlow() {
 
   return (
     <View style={styles.root}>
-      <LinearGradient colors={['#121826', '#0A0E1A']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#0F1020', '#0A0B14']} style={StyleSheet.absoluteFill} />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.progressRow}>
           {[0, 1, 2].map((i) => (
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.15)',
   },
   progressDotOn: {
-    backgroundColor: AppTheme.dark.accentTeal,
+    backgroundColor: '#5CE1E6',
   },
   step: { flex: 1, justifyContent: 'center', paddingBottom: 24 },
   eyebrow: {

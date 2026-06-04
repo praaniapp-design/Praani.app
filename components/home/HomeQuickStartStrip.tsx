@@ -130,9 +130,19 @@ const QUICK_START_CHIPS: QuickStartChip[] = [
 type Props = {
   phase: DayPhase
   navigation: StackNavigationProp<MainStackParamList>
+  theme?: 'light' | 'dark'
 }
 
-export const HomeQuickStartStrip: React.FC<Props> = ({ phase, navigation }) => {
+const DARK_CHIP = {
+  bg: 'rgba(255,255,255,0.06)',
+  border: 'rgba(255,255,255,0.08)',
+  text: '#D1D5DB',
+  activeBorder: '#5CE1E6',
+  activeBg: 'rgba(92,225,230,0.15)',
+  activeText: '#E0FEFF',
+}
+
+export const HomeQuickStartStrip: React.FC<Props> = ({ phase, navigation, theme = 'light' }) => {
   const sorted = useMemo(() => {
     const active = QUICK_START_CHIPS.filter((c) => c.phases.includes(phase))
     const rest = QUICK_START_CHIPS.filter((c) => !c.phases.includes(phase))
@@ -180,25 +190,50 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ phase, navigation }) => {
       {sorted.map((chip) => {
         const isPhaseMatch = chip.phases.includes(phase)
         const palette = MODALITY_CHIP[chip.modality]
+        const isDark = theme === 'dark'
 
         return (
           <TouchableOpacity
             key={chip.id}
             style={[
               styles.chip,
-              {
-                backgroundColor: palette.bg,
-                borderColor: isPhaseMatch ? palette.accent : palette.border,
-                borderWidth: isPhaseMatch ? 2 : 1.5,
-              },
+              isDark
+                ? {
+                    backgroundColor: isPhaseMatch ? DARK_CHIP.activeBg : DARK_CHIP.bg,
+                    borderColor: isPhaseMatch ? DARK_CHIP.activeBorder : DARK_CHIP.border,
+                    borderWidth: 1,
+                  }
+                : {
+                    backgroundColor: palette.bg,
+                    borderColor: isPhaseMatch ? palette.accent : palette.border,
+                    borderWidth: isPhaseMatch ? 2 : 1.5,
+                  },
             ]}
             onPress={() => handlePress(chip)}
             activeOpacity={0.88}
             accessibilityRole="button"
             accessibilityLabel={chip.label}
           >
-            <Icon name={chip.icon} size={14} color={palette.text} style={styles.chipIcon} />
-            <Text style={[styles.chipLabel, { color: palette.text }]}>{chip.label}</Text>
+            <Icon
+              name={chip.icon}
+              size={14}
+              color={isDark ? (isPhaseMatch ? DARK_CHIP.activeText : DARK_CHIP.text) : palette.text}
+              style={styles.chipIcon}
+            />
+            <Text
+              style={[
+                styles.chipLabel,
+                {
+                  color: isDark
+                    ? isPhaseMatch
+                      ? DARK_CHIP.activeText
+                      : DARK_CHIP.text
+                    : palette.text,
+                },
+              ]}
+            >
+              {chip.label}
+            </Text>
           </TouchableOpacity>
         )
       })}

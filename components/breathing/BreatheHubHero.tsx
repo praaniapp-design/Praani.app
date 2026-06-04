@@ -1,6 +1,7 @@
 import React from 'react'
 import { Image, Platform, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
+import AppTheme from '../../constants/AppTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { BREATHE_IMAGES } from '../../data/breathingTechniques'
 
@@ -37,8 +38,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(17, 24, 39, 0.07)',
-    backgroundColor: '#E8EDF3',
+    borderColor: AppTheme.breatheHub.borderLight,
+    backgroundColor: AppTheme.breatheHub.surface,
   },
   photo: {
     ...StyleSheet.absoluteFillObject,

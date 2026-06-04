@@ -1,8 +1,9 @@
 import * as React from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { HomeFonts } from '../../constants/HomeTypography'
+import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
 import YogaTheme from '../../constants/YogaTheme'
 import useColorScheme from '../../hooks/useColorScheme'
 import { MoodTrendChart } from '../../components/premium/MoodTrendChart'
@@ -16,6 +17,8 @@ import ManualEntry from './ManualEntry'
 import { Icon } from '../../components/ui/Icon'
 
 export default function StatsScreen() {
+  const insets = useSafeAreaInsets()
+  const scrollBottom = tabBarFloatingBottomInset(insets)
   const colorScheme = useColorScheme()
   const totalSessions = useAppSelector(selectTotalSessions)
   const totalDuration = useAppSelector(selectTotalDuration)
@@ -31,7 +34,10 @@ export default function StatsScreen() {
   return (
     <>
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.scroll, { paddingBottom: scrollBottom }]}
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.title}>Progress</Text>
           <Text style={styles.subtitle}>Streaks, sessions, and your practice calendar</Text>
 
@@ -113,7 +119,6 @@ const styles = StyleSheet.create({
   },
   scroll: {
     paddingHorizontal: YogaTheme.spacing.lg,
-    paddingBottom: 32,
   },
   title: {
     fontFamily: HomeFonts.extraBold,

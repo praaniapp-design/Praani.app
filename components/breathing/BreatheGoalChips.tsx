@@ -1,5 +1,6 @@
 import React from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native'
+import AppTheme from '../../constants/AppTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { BreatheGoalChip } from '../../data/breathingTechniques'
 
@@ -41,20 +42,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 999,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppTheme.breatheHub.surface,
     borderWidth: 1,
-    borderColor: 'rgba(21, 34, 56, 0.1)',
+    borderColor: AppTheme.breatheHub.borderLight,
   },
   chipSelected: {
-    backgroundColor: '#5B4FCF',
-    borderColor: '#5B4FCF',
+    backgroundColor: AppTheme.breatheHub.accent,
+    borderColor: AppTheme.breatheHub.accent,
   },
   label: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#5C6B7E',
+    color: AppTheme.breatheHub.textSecondary,
   },
   labelSelected: {
-    color: '#FFFFFF',
+    color: AppTheme.dark.background,
   },
 })

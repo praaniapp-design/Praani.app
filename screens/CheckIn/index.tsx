@@ -149,9 +149,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: AppTheme.hub.border,
   },
-  chipOn: { backgroundColor: AppTheme.hub.text, borderColor: AppTheme.hub.text },
+  chipOn: { backgroundColor: AppTheme.hub.accent, borderColor: AppTheme.hub.accent },
   chipText: { fontFamily: HomeFonts.semiBold, fontSize: 13, color: AppTheme.hub.textSecondary },
-  chipTextOn: { color: '#fff' },
+  chipTextOn: { color: AppTheme.dark.background },
   option: {
     padding: 16,
     borderRadius: 12,

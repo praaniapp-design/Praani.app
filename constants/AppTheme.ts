@@ -58,7 +58,59 @@ const shadows = {
 const radius = { sm: 10, md: 14, lg: 20, pill: 999 } as const
 const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const
 
-/** Warm editorial hub — Home, Yoga, Meditate, Breathe, Sound */
+/** Dark evening hub — Home, Yoga, Meditate, Breathe, Sound (matches evening Home) */
+const hubDark = {
+  appBackground: '#0A0B14',
+  canvas: '#0A0B14',
+  cardBackground: '#121826',
+  surface: '#121826',
+  surfaceMuted: '#1A2235',
+  border: 'rgba(255, 255, 255, 0.1)',
+  borderLight: 'rgba(255, 255, 255, 0.08)',
+  separator: 'rgba(255, 255, 255, 0.08)',
+  text: '#FFFFFF',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#A1A1B5',
+  textMuted: '#8A8FA3',
+  accent: '#5CE1E6',
+  accentSoft: 'rgba(92, 225, 230, 0.15)',
+  accentLight: 'rgba(92, 225, 230, 0.10)',
+  accentMuted: '#2DD4BF',
+  journeyGold: '#D4952B',
+  success: '#2DD4BF',
+  successSoft: 'rgba(45, 212, 191, 0.15)',
+  warning: '#F59E0B',
+  warningSoft: 'rgba(245, 158, 11, 0.15)',
+  rest: '#6B8FEE',
+  transition: '#A78BFA',
+  shadow: 'rgba(0, 0, 0, 0.4)',
+  overlay: 'rgba(10, 11, 20, 0.8)',
+  typography,
+  shadows,
+  radius,
+  spacing,
+  category: {
+    seated: '#1A6B4A',
+    standing: '#1A6B4A',
+    arm_leg_support: '#0D9488',
+    supine: '#7C3AED',
+    prone: '#D97706',
+    arm_balance_and_inversion: '#DC2626',
+  } as Record<string, string>,
+  difficulty: {
+    beginner: '#1A6B4A',
+    intermediate: '#0D9488',
+    expert: '#B45309',
+  } as Record<string, string>,
+  session: {
+    headerTop: 4,
+    progressGap: 8,
+    heroGap: 4,
+    controlBottom: 8,
+  },
+} as const
+
+/** Warm editorial hub — kept for reference / legacy */
 const hubLight = {
   appBackground: '#FDFAF6',
   canvas: '#FDFAF6',
@@ -110,18 +162,18 @@ const hubLight = {
   },
 } as const
 
-/** Breathe hub variant — same cream base, breathe accent */
+/** Breathe hub variant — evening base, breathe phase accents */
 const breatheHub = {
-  ...hubLight,
-  accent: '#1A4B7A',
+  ...hubDark,
+  accent: '#5CE1E6',
   accentTeal: '#0D9488',
-  accentPurple: '#5B4FCF',
-  accentSoft: '#E8EEF5',
-  accentLight: '#DBEAFE',
+  accentPurple: '#A78BFA',
+  accentSoft: 'rgba(92, 225, 230, 0.15)',
+  accentLight: 'rgba(92, 225, 230, 0.10)',
   phase: {
     inhale: '#0D9488',
-    hold: '#1A4B7A',
-    exhale: '#5B4FCF',
+    hold: '#5CE1E6',
+    exhale: '#A78BFA',
   },
 } as const
 
@@ -169,7 +221,7 @@ const legacyColors = {
 
 const AppTheme = {
   colors: AppThemeColors,
-  hub: hubLight,
+  hub: hubDark,
   breatheHub,
   dark: darkSession,
   light: hubLight,
@@ -207,4 +259,4 @@ const AppTheme = {
 } as const
 
 export default AppTheme
-export { hubLight, breatheHub, darkSession, motion, typography, shadows, radius, spacing }
+export { hubLight, hubDark, breatheHub, darkSession, motion, typography, shadows, radius, spacing }

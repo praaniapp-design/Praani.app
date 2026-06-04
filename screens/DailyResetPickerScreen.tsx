@@ -211,8 +211,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   bucketChipActive: {
-    backgroundColor: AppTheme.hub.text,
-    borderColor: AppTheme.hub.text,
+    backgroundColor: AppTheme.hub.accentSoft,
+    borderColor: AppTheme.hub.accent,
   },
   bucketLabel: {
     fontFamily: HomeFonts.bold,

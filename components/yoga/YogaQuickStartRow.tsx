@@ -1,5 +1,6 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import YogaTheme from '../../constants/YogaTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { YogaQuickStartPreset } from '../../data/yoga-data'
 import { Icon } from '../ui/Icon'
@@ -43,11 +44,11 @@ const styles = StyleSheet.create({
   },
   chip: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: YogaTheme.surface,
     borderRadius: 20,
     padding: 14,
     borderWidth: 1,
-    borderColor: 'rgba(21, 34, 56, 0.06)',
+    borderColor: YogaTheme.borderLight,
     overflow: 'hidden',
   },
   accent: {
@@ -60,14 +61,14 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 17,
-    color: '#152238',
+    color: YogaTheme.textPrimary,
     marginTop: 4,
     marginBottom: 4,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: '#5C6B7E',
+    color: YogaTheme.textSecondary,
     lineHeight: 17,
     marginBottom: 12,
     minHeight: 34,

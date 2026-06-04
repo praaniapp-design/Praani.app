@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import AppTheme from '../../constants/AppTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
@@ -20,7 +21,11 @@ export const BreatheHowItWorks: React.FC = () => {
         activeOpacity={0.8}
       >
         <Text style={styles.headerText}>How it works</Text>
-        <Icon name={open ? 'chevron-up' : 'chevron-down'} size={20} color="#5C6B7E" />
+        <Icon
+          name={open ? 'chevron-up' : 'chevron-down'}
+          size={20}
+          color={AppTheme.breatheHub.textMuted}
+        />
       </TouchableOpacity>
       {open ? (
         <View style={styles.body}>
@@ -40,10 +45,10 @@ const styles = StyleSheet.create({
   wrap: {
     marginHorizontal: 16,
     marginBottom: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: AppTheme.breatheHub.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(21, 34, 56, 0.06)',
+    borderColor: AppTheme.breatheHub.borderLight,
     overflow: 'hidden',
   },
   header: {
@@ -53,7 +58,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  headerText: { fontFamily: HomeFonts.bold, fontSize: 15, color: '#152238' },
+  headerText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 15,
+    color: AppTheme.breatheHub.text,
+  },
   body: { paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
   bulletRow: { flexDirection: 'row', gap: 8 },
   bullet: { fontFamily: HomeFonts.bold, fontSize: 14, color: '#0D9488' },
@@ -61,7 +70,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#5C6B7E',
+    color: AppTheme.breatheHub.textSecondary,
     lineHeight: 20,
   },
 })

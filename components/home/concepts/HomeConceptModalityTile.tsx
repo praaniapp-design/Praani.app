@@ -1,11 +1,14 @@
 import * as Haptics from 'expo-haptics'
-import React, { useEffect } from 'react'
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
+import React, { useEffect, useState } from 'react'
+import { AccessibilityInfo, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withRepeat,
+  withSequence,
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
@@ -60,6 +63,37 @@ export function HomeConceptModalityTile({
   const isPortrait = variant === 'portrait'
   const isEditorialTall = variant === 'editorial-tall'
   const isEditorialShort = variant === 'editorial-short'
+  const isEditorial = isEditorialTall || isEditorialShort
+  const showBreathePulse = dark && modality.id === 'breathe'
+
+  const [reduceMotion, setReduceMotion] = useState(false)
+  const pulseScale = useSharedValue(1)
+
+  useEffect(() => {
+    let cancelled = false
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (!cancelled) setReduceMotion(enabled)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!showBreathePulse || reduceMotion) {
+      pulseScale.value = 1
+      return
+    }
+    pulseScale.value = withRepeat(
+      withSequence(withTiming(1.08, { duration: 2000 }), withTiming(0.92, { duration: 2000 })),
+      -1,
+      true
+    )
+  }, [showBreathePulse, reduceMotion, pulseScale])
+
+  const pulseAnim = useAnimatedStyle(() => ({
+    transform: [{ scale: pulseScale.value }],
+  }))
 
   return (
     <Animated.View style={[anim, style]}>
@@ -85,21 +119,76 @@ export function HomeConceptModalityTile({
           ]}
           resizeMode="cover"
         />
-        <View
-          style={[styles.overlay, isPortrait && styles.overlayPortrait, dark && styles.overlayDark]}
-        />
-        <View style={[styles.accent, { backgroundColor: modality.accentColor }]} />
+        {dark && isEditorial ? (
+          <LinearGradient
+            colors={
+              showBreathePulse
+                ? ['rgba(92,225,230,0.18)', 'rgba(12,18,30,0.2)', 'rgba(0,0,0,0.88)']
+                : ['transparent', 'rgba(0,0,0,0.85)']
+            }
+            locations={showBreathePulse ? [0, 0.35, 1] : [0.35, 1]}
+            style={styles.overlay}
+          />
+        ) : (
+          <View
+            style={[
+              styles.overlay,
+              isPortrait && styles.overlayPortrait,
+              dark && styles.overlayDark,
+            ]}
+          />
+        )}
+        {!dark ? <View style={[styles.accent, { backgroundColor: modality.accentColor }]} /> : null}
+        {showBreathePulse ? (
+          <Animated.View style={[styles.breathePulse, pulseAnim]}>
+            <View style={styles.breatheCore}>
+              <View style={styles.breatheCoreDot} />
+            </View>
+          </Animated.View>
+        ) : null}
         <View style={styles.body}>
-          <View style={styles.iconWrap}>
-            <Icon name={modality.icon} size={18} color="#fff" />
-          </View>
-          <Text style={[styles.title, dark && styles.titleDark]}>{modality.title}</Text>
+          {!dark ? (
+            <View style={styles.iconWrap}>
+              <Icon name={modality.icon} size={18} color="#fff" />
+            </View>
+          ) : null}
+          {dark && isEditorial ? (
+            <Text style={styles.cardLabel}>{modality.title.toUpperCase()}</Text>
+          ) : null}
+          <Text
+            style={[
+              styles.title,
+              dark && styles.titleDark,
+              dark && isEditorial && styles.titleEditorial,
+            ]}
+          >
+            {dark && isEditorial
+              ? modality.id === 'yoga'
+                ? 'Desk flows'
+                : modality.id === 'breathe'
+                ? 'Cortisol reset'
+                : modality.title
+              : modality.title}
+          </Text>
           <Text style={[styles.sub, dark && styles.subDark]} numberOfLines={2}>
-            {modality.subtitle}
+            {dark && isEditorial
+              ? modality.id === 'yoga'
+                ? 'At your chair · 10 min'
+                : modality.id === 'breathe'
+                ? '2 min'
+                : modality.subtitle
+              : modality.subtitle}
           </Text>
-          <Text style={[styles.duration, { color: modality.accentColor }]}>
-            {modality.duration}
-          </Text>
+          {!dark || !isEditorial ? (
+            <Text
+              style={[
+                styles.duration,
+                { color: dark && modality.id === 'breathe' ? '#5CE1E6' : modality.accentColor },
+              ]}
+            >
+              {modality.duration}
+            </Text>
+          ) : null}
         </View>
         {isPortrait || isEditorialTall ? (
           <View style={styles.chevron}>
@@ -138,8 +227,8 @@ const styles = StyleSheet.create({
     minHeight: 220,
   },
   cardEditorialShort: {
-    minHeight: 160,
-    marginTop: 14,
+    minHeight: 190,
+    marginTop: 0,
   },
   cardDark: {
     borderWidth: 1,
@@ -162,6 +251,28 @@ const styles = StyleSheet.create({
   },
   overlayDark: {
     backgroundColor: 'rgba(10, 14, 26, 0.5)',
+  },
+  breathePulse: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    zIndex: 2,
+  },
+  breatheCore: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(92,225,230,0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(92,225,230,0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  breatheCoreDot: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#5CE1E6',
   },
   accent: {
     position: 'absolute',
@@ -192,6 +303,17 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   titleDark: { color: '#FFFFFF' },
+  cardLabel: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 10,
+    letterSpacing: 1.3,
+    color: 'rgba(255,255,255,0.7)',
+    marginBottom: 5,
+  },
+  titleEditorial: {
+    fontSize: 18,
+    letterSpacing: -0.2,
+  },
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
