@@ -58,7 +58,9 @@ const yogaSlice = createSlice({
       }
 
       const cid = session.courseId
-      state.recentCourseIds = [cid, ...state.recentCourseIds.filter((x) => x !== cid)].slice(0, 8)
+      if (session.modality !== 'breathe') {
+        state.recentCourseIds = [cid, ...state.recentCourseIds.filter((x) => x !== cid)].slice(0, 8)
+      }
     },
     toggleFavorite: (state, action: PayloadAction<string>) => {
       const id = action.payload

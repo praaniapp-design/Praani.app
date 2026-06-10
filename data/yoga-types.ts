@@ -152,4 +152,6 @@ export interface CompletedSession {
   durationMinutes: number
   uniquePoseSlugs: number
   programCompleted?: boolean
+  /** Defaults to yoga when omitted (legacy sessions). */
+  modality?: 'yoga' | 'breathe' | 'meditate' | 'sound'
 }

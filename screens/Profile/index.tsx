@@ -3,6 +3,7 @@ import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View }
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { AccountSection } from '../../components/billing/AccountSection'
+import { BreatheSettingsSection } from '../../components/profile/BreatheSettingsSection'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { AppConfig } from '../../constants/AppConfig'
 import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
@@ -104,6 +105,8 @@ export default function ProfileScreen({ navigation }: Props) {
         <Text style={styles.subtitle}>Account, membership, and app preferences</Text>
 
         <AccountSection />
+
+        <BreatheSettingsSection />
 
         <Text style={styles.sectionLabel}>App</Text>
         <View style={styles.card}>

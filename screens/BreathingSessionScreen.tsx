@@ -1,9 +1,11 @@
-import React, { useCallback, useEffect, useMemo } from 'react'
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useDispatch, useSelector } from 'react-redux'
 import { BreathingExercise } from '../components/breathing/BreathingExercise'
+import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
 import {
@@ -13,16 +15,16 @@ import {
 } from '../data/breathingTechniques'
 import type { MainStackParamList } from '../types'
 import type { RootState } from '../redux/store'
+import type { AppDispatch } from '../redux/store'
 import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { useContentAccess } from '../hooks/useContentAccess'
-import { useDispatch, useSelector } from 'react-redux'
 import { Icon } from '../components/ui/Icon'
 import { store } from '../redux/store'
-import type { AppDispatch } from '../redux/store'
 import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
+import { completeSession } from '../redux/yogaSlice'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingSession'>
@@ -34,9 +36,15 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const insets = useSafeAreaInsets()
   const { openPaywall } = usePaywall()
   const { tryBreathingTechnique } = useContentAccess()
+  const currentStreak = useSelector((s: RootState) => s.yoga?.currentStreak ?? 0)
   const allowed = useSelector((s: RootState) =>
     canAccessBreathingTechnique(s, route.params.techniqueId)
   )
+
+  const [sessionKey, setSessionKey] = useState(0)
+  const [studioOpen, setStudioOpen] = useState(false)
+  const [completedMinutes, setCompletedMinutes] = useState(1)
+  const sessionLoggedRef = useRef(false)
 
   useEffect(() => {
     if (allowed) return
@@ -150,6 +158,38 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     ? `Daily routine · Step ${resetCtx.stepIndex + 1} of ${resetCtx.totalSteps}`
     : null
 
+  const handleTimerComplete = useCallback(
+    (stats: { elapsedSec: number; completedBreaths: number }) => {
+      if (sessionLoggedRef.current) return
+      sessionLoggedRef.current = true
+
+      const durationMinutes = Math.max(1, Math.round(stats.elapsedSec / 60))
+      setCompletedMinutes(durationMinutes)
+
+      const isLastProgramStep = !hasNextProgramStep && (programId != null || breathProgram != null)
+
+      dispatch(
+        completeSession({
+          courseId: route.params.techniqueId,
+          completedAt: new Date().toISOString(),
+          durationMinutes,
+          uniquePoseSlugs: 0,
+          modality: 'breathe',
+          programCompleted: isLastProgramStep ? true : undefined,
+        })
+      )
+
+      setStudioOpen(true)
+    },
+    [dispatch, route.params.techniqueId, hasNextProgramStep, programId, breathProgram]
+  )
+
+  const handleStudioRestart = useCallback(() => {
+    sessionLoggedRef.current = false
+    setStudioOpen(false)
+    setSessionKey((k) => k + 1)
+  }, [])
+
   const handleSessionComplete = useCallback(() => {
     if (hasNextProgramStep || resetFlowActive) {
       advanceProgram()
@@ -191,6 +231,20 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     )
   }
 
+  if (studioOpen) {
+    return (
+      <SessionCompleteStudio
+        title={technique.name}
+        durationMinutes={completedMinutes}
+        streak={currentStreak}
+        modality="breathe"
+        onRestart={handleStudioRestart}
+        onExit={handleSessionComplete}
+        exitLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
+      />
+    )
+  }
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 4 : 12 }]}>
@@ -216,9 +270,10 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
       <View style={styles.exerciseFlex}>
         <BreathingExercise
+          key={sessionKey}
           technique={technique}
           initialDurationSec={durationSec}
-          onSessionComplete={handleSessionComplete}
+          onTimerComplete={handleTimerComplete}
           onStartSuggested={handleStartSuggested}
           continueLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
         />

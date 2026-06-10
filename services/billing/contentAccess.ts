@@ -1,3 +1,4 @@
+import { getBreatheFreeTechniqueIds, getTechniqueById } from '../../data/breathingTechniques'
 import { YOGA_COURSES } from '../../data/yoga-courses'
 import type { RootState } from '../../redux/store'
 import { getBundledEssentialsCatalog } from '../listen/listenEssentialsLoader'
@@ -29,7 +30,7 @@ function freeYogaIds(): string[] {
 function freeBreathingIds(): string[] {
   const raw = parseIdList(getBillingExtra().freeBreathingTechniqueIds)
   if (raw.length) return raw
-  return ['box']
+  return getBreatheFreeTechniqueIds()
 }
 
 export function selectIsPro(state: RootState): boolean {
@@ -63,6 +64,7 @@ export function canAccessYogaCourse(state: RootState, courseId: string): boolean
 }
 
 export function canAccessBreathingTechnique(state: RootState, techniqueId: string): boolean {
+  if (!getTechniqueById(techniqueId)) return false
   if (isAccessUnrestricted()) return true
   if (selectIsPro(state)) return true
   return freeBreathingIds().includes(techniqueId)

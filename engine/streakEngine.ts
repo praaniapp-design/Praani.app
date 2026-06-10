@@ -34,7 +34,7 @@ export const BADGE_LABELS: Record<BadgeId, string> = {
 
 type BadgeStateSlice = {
   badgesEarned: BadgeId[]
-  completedSessions: { completedAt: string }[]
+  completedSessions: { completedAt: string; modality?: CompletedSession['modality'] }[]
   totalMinutesPracticed: number
   currentStreak: number
 }
@@ -49,6 +49,10 @@ export function computeNewBadges(state: BadgeStateSlice, session: CompletedSessi
   if (!earned.has('first_session') && sessionCount === 1) {
     next.push('first_session')
     earned.add('first_session')
+  }
+  if (!earned.has('first_breathe') && session.modality === 'breathe') {
+    next.push('first_breathe')
+    earned.add('first_breathe')
   }
   if (!earned.has('streak_3') && state.currentStreak >= 3) {
     next.push('streak_3')

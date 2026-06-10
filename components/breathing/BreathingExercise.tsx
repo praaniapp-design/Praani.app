@@ -11,9 +11,10 @@ import {
   TouchableOpacity,
   Vibration,
 } from 'react-native'
-import { Audio } from 'expo-av'
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SkiaBreathOrb } from '../skia/SkiaBreathOrb'
+import { BreatheInterlude } from './BreatheInterlude'
 import { BreatheSessionDurationPicker } from './BreatheSessionDurationPicker'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
@@ -21,6 +22,16 @@ import { getSuggestedNextTechnique } from '../../data/breathingTechniques'
 import type { BreathingTechnique } from '../../data/breathingTechniques'
 import { buildStepsMetadata } from '../../data/breathingStepMetadata'
 import type { StepMetadata } from '../../data/breathingStepMetadata'
+import type { BreatheSessionSounds } from '../../data/breatheAudioAssets'
+import {
+  playEndingBell,
+  playResolvedPhaseCue,
+  releaseBreatheSessionAudio,
+  setupBreatheSessionAudio,
+  stopPhaseAudio,
+} from '../../data/breatheAudioAssets'
+import { resolveAudioForPhase } from '../../utils/breatheAudioResolver'
+import { useBreatheSettings } from '../../hooks/useBreatheSettings'
 import { Icon } from '../ui/Icon'
 
 export type { StepMetadata } from '../../data/breathingStepMetadata'
@@ -67,6 +78,8 @@ type Props = {
   onSessionComplete?: () => void
   onStartSuggested?: (techniqueId: string) => void
   continueLabel?: string
+  /** When set, timer completion is delegated to the parent (e.g. SessionCompleteStudio). */
+  onTimerComplete?: (stats: { elapsedSec: number; completedBreaths: number }) => void
 }
 
 export const BreathingExercise: React.FC<Props> = ({
@@ -75,6 +88,7 @@ export const BreathingExercise: React.FC<Props> = ({
   onSessionComplete,
   onStartSuggested,
   continueLabel,
+  onTimerComplete,
 }) => {
   const defaultSec = initialDurationSec ?? technique.defaultDurationSec
   const [durationSec, setDurationSec] = useState(defaultSec)
@@ -85,6 +99,8 @@ export const BreathingExercise: React.FC<Props> = ({
   const [phaseSecondsLeft, setPhaseSecondsLeft] = useState(0)
   const [completedBreaths, setCompletedBreaths] = useState(0)
   const [audioReady, setAudioReady] = useState(false)
+  const [isSessionActive, setIsSessionActive] = useState(false)
+  const { settings, isLoading: settingsLoading } = useBreatheSettings()
   const exerciseAnimVal = useRef(new Animated.Value(0)).current
   const phaseAnim = useRef(new Animated.Value(0)).current
   const mountAnimationValue = useRef(new Animated.Value(0)).current
@@ -92,11 +108,9 @@ export const BreathingExercise: React.FC<Props> = ({
   const stopLoopRef = useRef<(() => void) | null>(null)
   const isPausedRef = useRef(false)
   const phaseTickRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const soundsRef = useRef<{
-    inhale?: Audio.Sound
-    exhale?: Audio.Sound
-    hold?: Audio.Sound
-  }>({})
+  const soundsRef = useRef<BreatheSessionSounds>({})
+  const endingBellPlayedRef = useRef(false)
+  const timerCompleteFiredRef = useRef(false)
 
   const allSteps = useMemo(
     () => buildStepsMetadata(technique.steps, technique.stepLabels, technique.stepAudioIds),
@@ -129,7 +143,7 @@ export const BreathingExercise: React.FC<Props> = ({
   }, [mountAnimationValue])
 
   useEffect(() => {
-    if (isPaused || isComplete || elapsedTime >= durationSec) return
+    if (isPaused || isComplete || !isSessionActive || elapsedTime >= durationSec) return
     const interval = setInterval(() => {
       setElapsedTime((prev) => {
         const next = prev + 1
@@ -141,10 +155,10 @@ export const BreathingExercise: React.FC<Props> = ({
       })
     }, 1000)
     return () => clearInterval(interval)
-  }, [isPaused, isComplete, elapsedTime, durationSec])
+  }, [isPaused, isComplete, isSessionActive, elapsedTime, durationSec])
 
   useEffect(() => {
-    if (!currentStep || isPaused || isComplete) {
+    if (!currentStep || isPaused || isComplete || !isSessionActive) {
       if (phaseTickRef.current) clearInterval(phaseTickRef.current)
       phaseTickRef.current = null
       return
@@ -159,7 +173,7 @@ export const BreathingExercise: React.FC<Props> = ({
       if (phaseTickRef.current) clearInterval(phaseTickRef.current)
       phaseTickRef.current = null
     }
-  }, [currentStepIndex, currentStep?.duration, isPaused, isComplete, technique.id])
+  }, [currentStepIndex, currentStep?.duration, isPaused, isComplete, isSessionActive, technique.id])
 
   useEffect(() => {
     const target = resolvePhaseTarget(
@@ -178,48 +192,75 @@ export const BreathingExercise: React.FC<Props> = ({
   }, [currentStepIndex, currentStep?.id, isPaused, isComplete, activeSteps, phaseAnim])
 
   useEffect(() => {
+    void activateKeepAwakeAsync()
+    return () => {
+      void deactivateKeepAwake()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (settingsLoading) return
+    if (!settings.showSessionCountdown) {
+      setIsSessionActive(true)
+    }
+  }, [settingsLoading, settings.showSessionCountdown])
+
+  useEffect(() => {
+    if (settingsLoading) return
     let mounted = true
     ;(async () => {
       try {
-        const { sound: inhale } = await Audio.Sound.createAsync(
-          require('../../assets/audio/laurainhale.mp3')
-        )
-        const { sound: exhale } = await Audio.Sound.createAsync(
-          require('../../assets/audio/lauraexhale.mp3')
-        )
-        const { sound: hold } = await Audio.Sound.createAsync(
-          require('../../assets/audio/laurahold.mp3')
-        )
+        await releaseBreatheSessionAudio(soundsRef.current)
+        const sounds = await setupBreatheSessionAudio(settings.guidedBreathingMode)
         if (!mounted) {
-          await inhale.unloadAsync()
-          await exhale.unloadAsync()
-          await hold.unloadAsync()
+          await releaseBreatheSessionAudio(sounds)
           return
         }
-        soundsRef.current = { inhale, exhale, hold }
+        soundsRef.current = sounds
         setAudioReady(true)
       } catch {
         if (__DEV__) console.warn('Breathing audio not loaded')
-        setAudioReady(true)
+        if (mounted) setAudioReady(true)
       }
     })()
     return () => {
       mounted = false
-      soundsRef.current.inhale?.unloadAsync()
-      soundsRef.current.exhale?.unloadAsync()
-      soundsRef.current.hold?.unloadAsync()
+      void releaseBreatheSessionAudio(soundsRef.current)
       soundsRef.current = {}
     }
-  }, [])
+  }, [settings.guidedBreathingMode, settingsLoading])
+
+  useEffect(() => {
+    if (isComplete && !endingBellPlayedRef.current) {
+      endingBellPlayedRef.current = true
+      void playEndingBell(soundsRef.current)
+    }
+    if (!isComplete) {
+      endingBellPlayedRef.current = false
+    }
+  }, [isComplete])
+
+  useEffect(() => {
+    if (!isComplete || timerCompleteFiredRef.current) return
+    timerCompleteFiredRef.current = true
+    onTimerComplete?.({ elapsedSec: elapsedTime, completedBreaths })
+  }, [isComplete, elapsedTime, completedBreaths, onTimerComplete])
 
   useEffect(() => {
     isPausedRef.current = isPaused
   }, [isPaused])
 
   useEffect(() => {
-    if (!audioReady || isPaused || isComplete) {
+    if (isPaused || isComplete) {
+      void stopPhaseAudio(soundsRef.current)
+    }
+  }, [isPaused, isComplete])
+
+  useEffect(() => {
+    if (!audioReady || !isSessionActive || isPaused || isComplete) {
       stopLoopRef.current?.()
       stopLoopRef.current = null
+      void stopPhaseAudio(soundsRef.current)
       return
     }
 
@@ -229,10 +270,15 @@ export const BreathingExercise: React.FC<Props> = ({
     setCompletedBreaths(0)
 
     const playStepSound = (step: StepMetadata) => {
-      Vibration.vibrate(100)
-      if (!step.audioId) return
-      const sound = soundsRef.current[step.audioId]
-      sound?.playFromPositionAsync(0).catch(() => {})
+      if (settings.vibrationEnabled) {
+        Vibration.vibrate(100)
+      }
+      const resolved = resolveAudioForPhase(
+        step.duration,
+        step.audioId,
+        settings.guidedBreathingMode
+      )
+      void playResolvedPhaseCue(soundsRef.current, resolved)
     }
 
     const animateStep = (
@@ -275,6 +321,7 @@ export const BreathingExercise: React.FC<Props> = ({
       playStepSound(step)
 
       animations[stepIndex].start(({ finished }) => {
+        void stopPhaseAudio(soundsRef.current)
         if (!finished || isStopped || isPausedRef.current) return
         stepIndex += 1
         if (stepIndex >= animations.length) {
@@ -291,13 +338,24 @@ export const BreathingExercise: React.FC<Props> = ({
     stopLoopRef.current = () => {
       isStopped = true
       animations.forEach((a) => a.stop())
+      void stopPhaseAudio(soundsRef.current)
     }
 
     return () => {
       stopLoopRef.current?.()
       stopLoopRef.current = null
+      void stopPhaseAudio(soundsRef.current)
     }
-  }, [audioReady, isPaused, isComplete, technique.id, activeSteps, exerciseAnimVal])
+  }, [
+    audioReady,
+    isSessionActive,
+    isPaused,
+    isComplete,
+    technique.id,
+    activeSteps,
+    exerciseAnimVal,
+    settings.vibrationEnabled,
+  ])
 
   const handlePlayPause = () => {
     if (isComplete) {
@@ -376,6 +434,15 @@ export const BreathingExercise: React.FC<Props> = ({
   }
 
   const renderFloatingControls = () => {
+    if (isComplete && onTimerComplete) {
+      return (
+        <View style={styles.hudContent}>
+          <Text style={styles.completeTitle}>Session complete</Text>
+          <Text style={styles.completeStats}>Wrapping up…</Text>
+        </View>
+      )
+    }
+
     if (isComplete) {
       return (
         <View style={styles.hudContent}>
@@ -450,8 +517,16 @@ export const BreathingExercise: React.FC<Props> = ({
     )
   }
 
+  const handleInterludeComplete = () => {
+    setIsSessionActive(true)
+  }
+
+  const showInterlude =
+    !settingsLoading && settings.showSessionCountdown && !isSessionActive && !isComplete
+
   return (
     <Animated.View style={[styles.container, { opacity: mountAnimationValue }]}>
+      {showInterlude ? <BreatheInterlude onComplete={handleInterludeComplete} /> : null}
       {isComplete ? (
         <View
           style={[StyleSheet.absoluteFill, { backgroundColor: BreatheSessionTheme.bgComplete }]}

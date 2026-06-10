@@ -10,7 +10,6 @@ import { HomeConceptShell } from '../../../components/home/concepts/HomeConceptS
 import { HOME_MODALITIES } from '../../../components/home/concepts/homeConceptData'
 import { HomeEveningBackdrop } from '../../../components/home/HomeEveningBackdrop'
 import { HomeEveningHeader } from '../../../components/home/HomeEveningHeader'
-import { HomeMoodPills } from '../../../components/home/HomeMoodPills'
 import { HomePrescriptionHero } from '../../../components/home/HomePrescriptionHero'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { useEntitlements } from '../../../hooks/useEntitlements'
@@ -30,9 +29,8 @@ export default function HomeConceptEditorial({
 }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const { displayName } = useEntitlements()
-  const { openModality, openCheckIn, startPrescription, goBack } = useHomeConceptNav()
-  const { dayPhase, prescription, ringProgress, currentStreak, todayCheckin } =
-    useHomeConceptState()
+  const { openModality, startPrescription, goBack } = useHomeConceptNav()
+  const { dayPhase, prescription, ringProgress, currentStreak } = useHomeConceptState()
 
   const meditate = HOME_MODALITIES.find((m) => m.id === 'meditate')!
   const yoga = HOME_MODALITIES.find((m) => m.id === 'yoga')!
@@ -55,8 +53,6 @@ export default function HomeConceptEditorial({
           displayName={displayName}
           currentStreak={currentStreak}
         />
-
-        <HomeMoodPills todayCheckin={todayCheckin} onFullCheckIn={openCheckIn} />
 
         <HomePrescriptionHero
           dayPhase={dayPhase}

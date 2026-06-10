@@ -1,10 +1,26 @@
 import { ImageSourcePropType } from 'react-native'
 
 export type BreathingStepId = 'inhale' | 'exhale' | 'hold'
-export type BreathingAudioId = 'inhale' | 'exhale' | 'hold'
+export type BreathingAudioId =
+  | 'inhale'
+  | 'exhale'
+  | 'hold'
+  | 'sighOut'
+  | 'hum'
+  | 'ha'
+  | 'inhaleMore'
 export type BreathingLevel = 'beginner' | 'intermediate' | 'advanced'
 export type BreathingIntensity = 'gentle' | 'moderate' | 'energizing'
 export type BreathingGoalTag = 'morning' | 'stress' | 'focus' | 'calm' | 'energy' | 'quick'
+export type BreathingAccessTier = 'free' | 'pro'
+
+/** Hidden technique ids — not shown in hub until fixed. */
+export const BREATHE_HIDDEN_TECHNIQUE_IDS = [
+  'kapalabhati',
+  'pursed-lip',
+  'sama-vritti',
+  'sitali',
+] as const
 
 /** Default session length when none is passed (2 minutes). */
 export const BREATHE_DEFAULT_SESSION_SEC = 120
@@ -59,6 +75,10 @@ export type BreathingTechnique = {
   safetyNote?: string
   proTip?: string
   featuredOrder?: number
+  /** When false, technique is omitted from hub, programs, and deep links. */
+  visible: boolean
+  /** Monetization tier — all visible techniques are free while paywall is off. */
+  accessTier: BreathingAccessTier
 }
 
 export type MorningRoutineStep = {
@@ -115,14 +135,6 @@ export const BREATHE_GOAL_CHIPS: BreatheGoalChip[] = [
 
 export const QUICK_START_PRESETS: QuickStartPreset[] = [
   {
-    id: 'banker-desk',
-    title: 'Desk reset',
-    subtitle: '2 min · chair-friendly',
-    techniqueId: 'physiological-sigh',
-    durationSec: 120,
-    accentColor: '#1A6B4A',
-  },
-  {
     id: 'reset-60',
     title: '60s reset',
     subtitle: 'Fast relief when stress spikes',
@@ -131,12 +143,20 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     accentColor: '#0D9488',
   },
   {
-    id: 'focus-120',
-    title: 'Pre-meeting',
-    subtitle: 'Steady nerves before a call',
+    id: 'box-120',
+    title: 'Box breathing',
+    subtitle: '2 min · steady nerves',
     techniqueId: 'box',
     durationSec: 120,
     accentColor: '#5B4FCF',
+  },
+  {
+    id: 'deep-calm-120',
+    title: '4-7-8 calm',
+    subtitle: '2 min · wind down',
+    techniqueId: 'deep-calm',
+    durationSec: 120,
+    accentColor: '#1A4B7A',
   },
 ]
 
@@ -180,6 +200,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     featuredOrder: 1,
     proTip: 'Count silently at your own pace if four seconds feels long.',
     safetyNote: 'Holds may feel strong at first — shorten counts if needed.',
+    visible: true,
+    accessTier: 'free',
   },
   {
     id: 'deep-calm',
@@ -198,6 +220,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     isPopular: true,
     tags: ['calm', 'stress'],
     safetyNote: 'Holds may feel strong at first — skip the hold if you feel lightheaded.',
+    visible: true,
+    accessTier: 'pro',
   },
   {
     id: 'coherent',
@@ -215,6 +239,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     isPopular: true,
     tags: ['morning', 'focus', 'energy'],
     featuredOrder: 2,
+    visible: true,
+    accessTier: 'free',
   },
   {
     id: 'physiological-sigh',
@@ -225,7 +251,7 @@ const TECHNIQUES: BreathingTechnique[] = [
     steps: [1200, 1200, 5500, 0],
     timingLabel: '2 quick in · long sigh out',
     stepLabels: ['Inhale', 'Inhale more', 'Sigh out', ''],
-    stepAudioIds: ['inhale', 'inhale', '', ''],
+    stepAudioIds: ['inhale', 'inhale', 'sighOut', ''],
     level: 'beginner',
     intensity: 'gentle',
     defaultDurationSec: 60,
@@ -234,6 +260,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     isPopular: true,
     tags: ['quick', 'stress'],
     featuredOrder: 0,
+    visible: true,
+    accessTier: 'free',
   },
   {
     id: 'ujjayi',
@@ -251,6 +279,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     isPopular: true,
     tags: ['focus', 'calm'],
     proTip: 'Slight constriction in the throat creates the ocean sound — keep it subtle.',
+    visible: true,
+    accessTier: 'pro',
   },
   {
     id: 'pursed-lip',
@@ -267,6 +297,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     image: BREATHE_IMAGES.pursedLip,
     isPopular: false,
     tags: ['stress', 'quick'],
+    visible: false,
+    accessTier: 'pro',
   },
   {
     id: 'diaphragmatic',
@@ -283,6 +315,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     image: BREATHE_IMAGES.diaphragmatic,
     isPopular: false,
     tags: ['calm', 'stress'],
+    visible: true,
+    accessTier: 'pro',
   },
   {
     id: 'alternate-nostril',
@@ -302,6 +336,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     safetyNote: 'Holds may feel strong at first — shorten counts if needed.',
     proTip:
       'Alternate nostrils with your fingers if comfortable, or breathe evenly without blocking.',
+    visible: true,
+    accessTier: 'pro',
   },
   {
     id: 'bhramari',
@@ -312,7 +348,7 @@ const TECHNIQUES: BreathingTechnique[] = [
     steps: [4000, 0, 6000, 0],
     timingLabel: 'In · hum out',
     stepLabels: ['Inhale', '', 'Hum', ''],
-    stepAudioIds: ['inhale', '', '', ''],
+    stepAudioIds: ['inhale', '', 'hum', ''],
     level: 'advanced',
     intensity: 'gentle',
     defaultDurationSec: 120,
@@ -321,6 +357,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     isPopular: false,
     tags: ['calm', 'stress'],
     safetyNote: 'Best in a private space — humming is audible to others nearby.',
+    visible: true,
+    accessTier: 'pro',
   },
   {
     id: 'long-exhale',
@@ -337,6 +375,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     image: BREATHE_IMAGES.longExhale,
     isPopular: false,
     tags: ['stress', 'calm'],
+    visible: true,
+    accessTier: 'pro',
   },
   {
     id: 'lions-breath',
@@ -347,7 +387,7 @@ const TECHNIQUES: BreathingTechnique[] = [
     steps: [3000, 0, 4000, 0],
     timingLabel: 'In nose · out mouth',
     stepLabels: ['Inhale', '', 'Ha!', ''],
-    stepAudioIds: ['inhale', '', '', ''],
+    stepAudioIds: ['inhale', '', 'ha', ''],
     level: 'advanced',
     intensity: 'energizing',
     defaultDurationSec: 60,
@@ -356,6 +396,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     isPopular: false,
     tags: ['quick', 'stress'],
     safetyNote: 'Use in a private space — the exhale is audible.',
+    visible: true,
+    accessTier: 'pro',
   },
   {
     id: 'sama-vritti',
@@ -374,6 +416,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     tags: ['focus', 'calm'],
     featuredOrder: 3,
     proTip: 'Match the length of your inhale to your exhale — use a silent count if helpful.',
+    visible: false,
+    accessTier: 'pro',
   },
   {
     id: 'sitali',
@@ -393,6 +437,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     tags: ['calm', 'stress'],
     safetyNote: 'Skip if you have asthma, low blood pressure, or feel dizzy.',
     proTip: 'Roll the tongue into a tube if comfortable, or breathe through pursed lips instead.',
+    visible: false,
+    accessTier: 'pro',
   },
   {
     id: 'kapalabhati',
@@ -413,6 +459,8 @@ const TECHNIQUES: BreathingTechnique[] = [
     safetyNote:
       'Not during pregnancy, high blood pressure, hernia, or if dizzy. Stop if lightheaded.',
     proTip: 'Keep the inhale passive — only the exhale is active. Start with 20–30 pumps.',
+    visible: false,
+    accessTier: 'pro',
   },
 ]
 
@@ -426,9 +474,9 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
     image: BREATHE_IMAGES.programMorning,
     steps: [
       {
-        techniqueId: 'kapalabhati',
+        techniqueId: 'physiological-sigh',
         durationSec: 60,
-        label: 'Kapalabhati · 1 min',
+        label: 'Physiological sigh · 1 min',
       },
       {
         techniqueId: 'box',
@@ -486,30 +534,63 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
         label: 'Ujjayi · 2 min',
       },
       {
-        techniqueId: 'sama-vritti',
+        techniqueId: 'coherent',
         durationSec: 120,
-        label: 'Sama Vritti · 2 min',
+        label: 'Coherent breath · 2 min',
       },
     ],
   },
 ]
 
-export function getAllTechniques(): BreathingTechnique[] {
-  return [...TECHNIQUES]
-}
-
-export function getPopularTechniques(): BreathingTechnique[] {
-  return TECHNIQUES.filter((t) => t.isPopular)
-}
-
-export function getTechniqueById(id: string): BreathingTechnique | undefined {
+export function getTechniqueByIdRaw(id: string): BreathingTechnique | undefined {
   return TECHNIQUES.find((t) => t.id === id)
 }
 
+export function getVisibleTechniques(): BreathingTechnique[] {
+  return TECHNIQUES.filter((t) => t.visible)
+}
+
+/** All visible techniques — hub-facing catalog (10 techniques). */
+export function getAllTechniques(): BreathingTechnique[] {
+  return getVisibleTechniques()
+}
+
+/** Default free ids while paywall is off: every visible technique. */
+export function getBreatheFreeTechniqueIds(): string[] {
+  return getVisibleTechniques().map((t) => t.id)
+}
+
+export function getPopularTechniques(): BreathingTechnique[] {
+  return getVisibleTechniques().filter((t) => t.isPopular)
+}
+
+export function getTechniqueById(id: string): BreathingTechnique | undefined {
+  const t = getTechniqueByIdRaw(id)
+  return t?.visible ? t : undefined
+}
+
 export function getTechniquesByLevel(level: BreathingLevel): BreathingTechnique[] {
-  return TECHNIQUES.filter((t) => t.level === level).sort(
-    (a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99)
-  )
+  return getVisibleTechniques()
+    .filter((t) => t.level === level)
+    .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
+}
+
+const byIds = (ids: string[]) =>
+  ids.map((id) => getTechniqueById(id)).filter((t): t is BreathingTechnique => t != null)
+
+/** Hub "Start here" carousel order. */
+export function getStartHereTechniques(): BreathingTechnique[] {
+  return byIds(['coherent', 'long-exhale', 'diaphragmatic'])
+}
+
+/** Hub intermediate carousel order. */
+export function getHubIntermediateTechniques(): BreathingTechnique[] {
+  return byIds(['ujjayi', 'alternate-nostril', 'deep-calm'])
+}
+
+/** Hub advanced carousel order. */
+export function getHubAdvancedTechniques(): BreathingTechnique[] {
+  return byIds(['bhramari', 'lions-breath'])
 }
 
 export function getBeginnerTechniques(): BreathingTechnique[] {
@@ -525,14 +606,16 @@ export function getAdvancedTechniques(): BreathingTechnique[] {
 }
 
 export function getTechniquesByTag(tag: BreathingGoalTag): BreathingTechnique[] {
-  return TECHNIQUES.filter((t) => t.tags.includes(tag))
+  return getVisibleTechniques().filter((t) => t.tags.includes(tag))
 }
 
 /** Goal chip filter — "calm" includes stress-tagged techniques. */
 export function getTechniquesByGoalChip(chipId: string): BreathingTechnique[] {
   if (chipId === 'all') return getAllTechniques()
   if (chipId === 'calm') {
-    return TECHNIQUES.filter((t) => t.tags.includes('calm') || t.tags.includes('stress'))
+    return getVisibleTechniques().filter(
+      (t) => t.tags.includes('calm') || t.tags.includes('stress')
+    )
   }
   const tag = chipId as BreathingGoalTag
   return getTechniquesByTag(tag)
@@ -590,7 +673,8 @@ export function getAllBreathPrograms(): BreathProgram[] {
 export function getSuggestedNextTechnique(currentId: string): BreathingTechnique | undefined {
   const current = getTechniqueById(currentId)
   if (!current) return undefined
-  const sameLevel = TECHNIQUES.filter((t) => t.level === current.level && t.id !== currentId)
+  const visible = getVisibleTechniques()
+  const sameLevel = visible.filter((t) => t.level === current.level && t.id !== currentId)
   if (sameLevel.length > 0) return sameLevel[0]
-  return TECHNIQUES.find((t) => t.id !== currentId)
+  return visible.find((t) => t.id !== currentId)
 }

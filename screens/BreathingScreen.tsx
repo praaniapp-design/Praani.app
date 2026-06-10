@@ -3,6 +3,7 @@ import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from '
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { BreatheBrowseRow } from '../components/breathing/BreatheBrowseRow'
+import { BreatheHowItWorks } from '../components/breathing/BreatheHowItWorks'
 import { BreatheHubHero } from '../components/breathing/BreatheHubHero'
 import { BreatheGoalChips } from '../components/breathing/BreatheGoalChips'
 import { BreatheProgramCard } from '../components/breathing/BreatheProgramCard'
@@ -12,12 +13,12 @@ import BreatheTheme from '../constants/BreatheTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import {
   BREATHE_GOAL_CHIPS,
-  getAdvancedTechniques,
   getAllBreathPrograms,
   getAllTechniques,
-  getBeginnerTechniques,
-  getIntermediateTechniques,
+  getHubAdvancedTechniques,
+  getHubIntermediateTechniques,
   getQuickStartPresets,
+  getStartHereTechniques,
   getTechniquesByGoalChip,
 } from '../data/breathingTechniques'
 import type {
@@ -40,9 +41,9 @@ export default function BreathingScreen({ navigation }: Props) {
   const [goalChip, setGoalChip] = useState('all')
 
   const quickStarts = useMemo(() => getQuickStartPresets(), [])
-  const beginners = useMemo(() => getBeginnerTechniques(), [])
-  const intermediate = useMemo(() => getIntermediateTechniques(), [])
-  const advanced = useMemo(() => getAdvancedTechniques(), [])
+  const startHere = useMemo(() => getStartHereTechniques(), [])
+  const intermediate = useMemo(() => getHubIntermediateTechniques(), [])
+  const advanced = useMemo(() => getHubAdvancedTechniques(), [])
   const programs = useMemo(() => getAllBreathPrograms(), [])
   const filtered = useMemo(() => getTechniquesByGoalChip(goalChip), [goalChip])
   const all = useMemo(() => getAllTechniques(), [])
@@ -118,6 +119,8 @@ export default function BreathingScreen({ navigation }: Props) {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <BreatheHubHero />
 
+        <BreatheHowItWorks />
+
         <BreatheQuickStartRow presets={quickStarts} onPressPreset={handleQuickStart} />
 
         <BreatheGoalChips chips={BREATHE_GOAL_CHIPS} selectedId={goalChip} onSelect={setGoalChip} />
@@ -146,7 +149,7 @@ export default function BreathingScreen({ navigation }: Props) {
 
         <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Start here</Text>
         <Text style={styles.sectionHint}>Gentle techniques to build your practice</Text>
-        {renderPortraitCarousel(beginners)}
+        {renderPortraitCarousel(startHere)}
 
         <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Intermediate</Text>
         <Text style={styles.sectionHint}>Deeper rhythms when you are ready</Text>

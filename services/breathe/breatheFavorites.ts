@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { getTechniqueById } from '../../data/breathingTechniques'
+import { getTechniqueByIdRaw } from '../../data/breathingTechniques'
 
 const STORAGE_KEY = '@breathe/favorites'
 
@@ -31,7 +31,7 @@ async function writeAll(items: BreatheFavoriteItem[]): Promise<void> {
 async function seedDefaults(): Promise<BreatheFavoriteItem[]> {
   const now = Date.now()
   const defaults: BreatheFavoriteItem[] = DEFAULT_IDS.map((id, i) => {
-    const t = getTechniqueById(id)!
+    const t = getTechniqueByIdRaw(id)!
     return {
       id: t.id,
       name: t.name,
