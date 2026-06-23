@@ -1,6 +1,10 @@
 import React, { useMemo, useState } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { ScreenScrollView } from '../components/ScreenScrollView'
+import { PoseIllustration } from '../components/yoga/PoseIllustration'
+import { Icon } from '../components/ui/Icon'
+import type { IconName } from '../components/ui/Icon'
 import { StackNavigationProp } from '@react-navigation/stack'
 import type { DifficultyRank } from '../data/yoga-types'
 import {
@@ -20,6 +24,14 @@ type Props = {
 
 type Step = 'setup' | 'review'
 
+const INTENT_ICONS: Record<string, IconName> = {
+  energize: 'sunny-outline',
+  unwind: 'moon-outline',
+  strengthen: 'barbell-outline',
+  mobilize: 'body-outline',
+  release: 'water-outline',
+}
+
 const DURATION_OPTIONS = [
   { id: 8 as const, label: '8 min', hint: 'Express' },
   { id: 15 as const, label: '15 min', hint: 'Full flow' },
@@ -32,8 +44,12 @@ const LEVEL_OPTIONS: { label: string; value: DifficultyRank; hint: string }[] = 
 ]
 
 function formatHold(seconds?: number): string {
-  if (!seconds) return ''
-  if (seconds < 60) return `${seconds}s`
+  if (!seconds) {
+    return ''
+  }
+  if (seconds < 60) {
+    return `${seconds}s`
+  }
   const m = Math.floor(seconds / 60)
   const s = seconds % 60
   return s > 0 ? `${m}m ${s}s` : `${m}m`
@@ -63,7 +79,9 @@ export const YogaSessionBuilderScreen: React.FC<Props> = ({ navigation }) => {
   const onReview = () => setStep('review')
 
   const onStart = () => {
-    if (!tryCustomYogaSession()) return
+    if (!tryCustomYogaSession()) {
+      return
+    }
     navigation.navigate('GuidedSession', {
       customSession: {
         sequence: plan.sequence,
@@ -86,7 +104,7 @@ export const YogaSessionBuilderScreen: React.FC<Props> = ({ navigation }) => {
   if (step === 'review') {
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScreenScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.backRow}>
             <HeaderBackButton onPress={onBack} accessibilityLabel="Edit choices" />
             <TouchableOpacity onPress={onBack} activeOpacity={0.7}>
@@ -118,6 +136,7 @@ export const YogaSessionBuilderScreen: React.FC<Props> = ({ navigation }) => {
               {phase.poses.map((pose, pi) => (
                 <View key={pose.slug} style={styles.poseRow}>
                   <Text style={styles.poseIndex}>{pi + 1}</Text>
+                  <PoseIllustration poseSlug={pose.slug} style={styles.poseThumb} />
                   <Text style={styles.poseName}>{pose.name}</Text>
                   <Text style={styles.poseHold}>{formatHold(pose.seconds)}</Text>
                 </View>
@@ -131,16 +150,16 @@ export const YogaSessionBuilderScreen: React.FC<Props> = ({ navigation }) => {
           </View>
 
           <TouchableOpacity style={styles.cta} onPress={onStart} activeOpacity={0.88}>
-            <Text style={styles.ctaText}>Begin session</Text>
+            <Text style={styles.ctaText}>Start session</Text>
           </TouchableOpacity>
-        </ScrollView>
+        </ScreenScrollView>
       </SafeAreaView>
     )
   }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView contentContainerStyle={styles.scroll}>
         <HeaderBackButton onPress={onBack} />
         <Text style={styles.eyebrow}>Custom practice</Text>
         <Text style={styles.title}>Build your flow</Text>
@@ -160,7 +179,13 @@ export const YogaSessionBuilderScreen: React.FC<Props> = ({ navigation }) => {
                 onPress={() => setIntent(opt.id)}
                 activeOpacity={0.88}
               >
-                <Text style={styles.intentIcon}>{opt.icon}</Text>
+                <View style={[styles.intentIconWrap, selected && styles.intentIconWrapOn]}>
+                  <Icon
+                    name={INTENT_ICONS[opt.id] ?? 'body-outline'}
+                    size={20}
+                    color={selected ? '#0A0B14' : YogaTheme.accent}
+                  />
+                </View>
                 <View style={styles.intentBody}>
                   <Text style={[styles.intentLabel, selected && styles.intentLabelOn]}>
                     {opt.label}
@@ -220,7 +245,7 @@ export const YogaSessionBuilderScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity style={styles.cta} onPress={onReview} activeOpacity={0.88}>
           <Text style={styles.ctaText}>Review flow</Text>
         </TouchableOpacity>
-      </ScrollView>
+      </ScreenScrollView>
     </SafeAreaView>
   )
 }
@@ -262,7 +287,24 @@ const styles = StyleSheet.create({
     borderColor: YogaTheme.accent,
     backgroundColor: YogaTheme.accentLight,
   },
-  intentIcon: { fontSize: 28, marginRight: 14, marginTop: 2 },
+  poseThumb: {
+    width: 36,
+    height: 36,
+    marginRight: 10,
+  },
+  intentIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(92,225,230,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 2,
+  },
+  intentIconWrapOn: {
+    backgroundColor: '#5CE1E6',
+  },
+  intentIconLegacy: { fontSize: 28, marginRight: 14, marginTop: 2 },
   intentBody: { flex: 1 },
   intentLabel: { fontSize: 17, fontWeight: '700', color: YogaTheme.textPrimary },
   intentLabelOn: { color: YogaTheme.accent },

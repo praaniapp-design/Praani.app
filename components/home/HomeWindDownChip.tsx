@@ -9,7 +9,9 @@ type Props = {
 }
 
 export function HomeWindDownChip({ visible }: Props): React.ReactElement | null {
-  if (!visible) return null
+  if (!visible) {
+    return null
+  }
 
   const onPress = () => {
     void (async () => {

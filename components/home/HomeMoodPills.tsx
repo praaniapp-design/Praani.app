@@ -23,7 +23,9 @@ export function HomeMoodPills({ todayCheckin, onFullCheckIn }: Props): React.Rea
 
   const onPick = useCallback(
     (id: HomeMoodPillId) => {
-      if (Platform.OS !== 'web') void Haptics.selectionAsync()
+      if (Platform.OS !== 'web') {
+        void Haptics.selectionAsync()
+      }
       dispatch(logDailyCheckin(moodPillToCheckin(id)))
     },
     [dispatch]

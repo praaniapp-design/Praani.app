@@ -1,4 +1,6 @@
 import React, { useState } from 'react'
+import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
+import { webMaxWidth } from '../constants/responsive'
 import { Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -43,7 +45,9 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
   const locked = !canStartBreathing(technique.id)
 
   const handleStart = () => {
-    if (!tryBreathingTechnique(technique.id)) return
+    if (!tryBreathingTechnique(technique.id)) {
+      return
+    }
     navigation.navigate('BreathingSession', {
       techniqueId: technique.id,
       durationSec,
@@ -69,7 +73,11 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SCREEN_SCROLL_STYLE}
+        contentContainerStyle={[styles.scroll, webMaxWidth()]}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.heroFrame}>
           <Image source={technique.image} style={styles.heroImage} resizeMode="cover" />
           {locked ? (

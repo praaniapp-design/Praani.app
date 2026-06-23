@@ -19,9 +19,9 @@ type Props = {
 
 const VALUE_PROPS = [
   '100+ guided audio sessions',
-  '14 science-backed breathing protocols',
+  'Guided breathing for stress, focus, and sleep',
   'Binaural focus & sleep sound therapy',
-  'Desk yoga built for banking professionals',
+  'Desk yoga designed for the workday',
 ]
 
 export function PaywallSheet({ visible, onClose, onSubscribed }: Props) {
@@ -87,8 +87,6 @@ export function PaywallSheet({ visible, onClose, onSubscribed }: Props) {
                 <Text style={styles.bullet}>{line}</Text>
               </View>
             ))}
-
-            <Text style={styles.social}>Trusted by banking & corporate teams across India</Text>
 
             <View style={styles.planRow}>
               <TouchableOpacity
@@ -207,13 +205,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     flex: 1,
   },
-  social: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: AppTheme.dark.textMuted,
-    marginVertical: 16,
-    textAlign: 'center',
-  },
   planRow: {
     flexDirection: 'row',
     gap: 12,
@@ -261,7 +252,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   cta: {
-    backgroundColor: AppTheme.colors.brand.primary,
+    backgroundColor: '#FFFFFF',
     paddingVertical: 18,
     borderRadius: 999,
     alignItems: 'center',
@@ -270,7 +261,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#fff',
+    color: '#0A0B14',
   },
   dismiss: {
     alignItems: 'center',

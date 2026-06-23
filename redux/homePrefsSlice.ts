@@ -24,9 +24,18 @@ const homePrefsSlice = createSlice({
     dismissSocialProof(state) {
       state.socialProofDismissed = true
     },
+    /** Merge in cloud-synced fields (cross-device sync). */
+    hydrate: (state, action: PayloadAction<Partial<HomePrefsState>>) => {
+      return { ...state, ...action.payload }
+    },
     resetHomePrefs: () => initialState,
   },
 })
 
-export const { recordFirstHomeOpen, dismissSocialProof, resetHomePrefs } = homePrefsSlice.actions
+export const {
+  recordFirstHomeOpen,
+  dismissSocialProof,
+  resetHomePrefs,
+  hydrate: hydrateHomePrefs,
+} = homePrefsSlice.actions
 export default homePrefsSlice.reducer

@@ -10,7 +10,6 @@ import {
 } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { MeditoCoverImage } from './MeditoCoverImage'
-import { SectionLabel } from '../ui/SectionLabel'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 import YogaTheme from '../../constants/YogaTheme'
@@ -102,8 +101,8 @@ export const ListenEssentialsSection: React.FC<Props> = ({
 
   return (
     <View style={styles.root}>
-      <SectionLabel>{ListenLibraryCopy.essentialsTitle}</SectionLabel>
-      <Text style={styles.subline}>{ListenLibraryCopy.essentialsSub}</Text>
+      <Text style={styles.sectionHeading}>Guided sessions</Text>
+      <Text style={styles.subline}>Tap any session to start — no setup needed</Text>
       {categories.map((category) => {
         const items = sessions.filter((s) => s.category === category)
         if (items.length === 0) return null
@@ -138,6 +137,14 @@ export const ListenEssentialsSection: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   root: { marginBottom: 8 },
+  sectionHeading: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 18,
+    color: YogaTheme.text,
+    paddingHorizontal: YogaTheme.spacing.lg,
+    marginBottom: 4,
+    marginTop: 8,
+  },
   subline: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,

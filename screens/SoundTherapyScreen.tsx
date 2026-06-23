@@ -1,199 +1,377 @@
-import React from 'react'
-import { FlatList, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
+import { GRID_MAX_WIDTH, useResponsive, webMaxWidth } from '../constants/responsive'
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
-import AppTheme from '../constants/AppTheme'
+import { Audio } from 'expo-av'
+import { HomeEveningBackdrop } from '../components/home/HomeEveningBackdrop'
 import { tabBarFloatingBottomInset } from '../constants/TabTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
-import {
-  SOUND_CATEGORIES,
-  SOUND_COVER_IMAGES,
-  SOUND_TRACKS,
-  getSoundTracksByCategory,
-} from '../data/soundTherapy'
-import type { SoundCategory, SoundTrack } from '../data/soundTherapy'
+import { SOUND_COVER_IMAGES } from '../data/soundTherapy'
+import { useListenEssentials } from '../hooks/useListenEssentials'
 import type { MainStackParamList } from '../types'
+import { saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { Icon } from '../components/ui/Icon'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'SoundTherapy'>
 }
 
-function openTrack(navigation: Props['navigation'], track: SoundTrack) {
-  const parent = navigation.getParent()
-  const root = parent?.getParent() ?? parent ?? navigation
-  ;(root as Props['navigation']).navigate('MeditoPlayer', {
-    audioUrl: track.audioPath,
-    title: track.title,
-    coverUrl: '',
-    hasBackgroundSound: false,
-    trackId: track.id,
-    fileId: track.id,
-    remoteAudioUrl: track.audioPath,
-    source: 'essentials',
-  })
-}
+const COVER_KEYS = [
+  'rocks',
+  'meditate3',
+  'meditate5',
+  'tea',
+  'meditate1',
+  'sleep',
+  'meditate2',
+  'sleep2',
+  'meditate4',
+  'love',
+  'meditate6',
+  'rocks',
+  'tea',
+]
 
-export default function SoundTherapyScreen({ navigation }: Props) {
+const VOLUMES = [
+  { id: 'soft', label: 'Soft', value: 0.45 },
+  { id: 'medium', label: 'Medium', value: 0.7 },
+  { id: 'full', label: 'Full', value: 1 },
+]
+
+export default function SoundTherapyScreen(_props: Props) {
   const insets = useSafeAreaInsets()
   const scrollBottom = tabBarFloatingBottomInset(insets)
+  const { gridColumns } = useResponsive()
+  const { catalog } = useListenEssentials()
 
-  return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingBottom: scrollBottom }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={styles.eyebrow}>SOUND THERAPY</Text>
-        <Text style={styles.title}>Binaural studio</Text>
-        <Text style={styles.sub}>
-          Frequency protocols for focus, calm, sleep, and nervous system recovery.
-        </Text>
+  const [playingId, setPlayingId] = useState<string | null>(null)
+  const [loadingId, setLoadingId] = useState<string | null>(null)
+  const [volume, setVolume] = useState(0.7)
+  const soundRef = useRef<Audio.Sound | null>(null)
 
-        <View style={styles.scienceCard}>
-          <Icon
-            name="information-circle-outline"
-            size={20}
-            color={AppTheme.colors.modality.sound}
-          />
-          <Text style={styles.scienceText}>
-            Binaural beats entrain brainwave activity. Use headphones for the full effect.
-          </Text>
-        </View>
-
-        {SOUND_CATEGORIES.map((cat) => (
-          <View key={cat.id} style={styles.section}>
-            <Text style={styles.sectionTitle}>{cat.label}</Text>
-            <Text style={styles.sectionHint}>{cat.description}</Text>
-            <FlatList
-              horizontal
-              data={getSoundTracksByCategory(cat.id)}
-              keyExtractor={(t) => t.id}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.carousel}
-              renderItem={({ item }) => (
-                <SoundTrackCard track={item} onPress={() => openTrack(navigation, item)} />
-              )}
-            />
-          </View>
-        ))}
-      </ScrollView>
-    </SafeAreaView>
+  const scapes = useMemo(
+    () =>
+      catalog.ambient.map((a, i) => ({
+        id: a.id,
+        title: a.title,
+        url: a.audioUrl,
+        cover: SOUND_COVER_IMAGES[COVER_KEYS[i % COVER_KEYS.length]],
+      })),
+    [catalog.ambient]
   )
-}
 
-function SoundTrackCard({ track, onPress }: { track: SoundTrack; onPress: () => void }) {
-  const cover = SOUND_COVER_IMAGES[track.coverKey]
+  const stop = useCallback(async () => {
+    const s = soundRef.current
+    soundRef.current = null
+    setPlayingId(null)
+    if (s) {
+      try {
+        await s.stopAsync()
+        await s.unloadAsync()
+      } catch {
+        // already released
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    void Audio.setAudioModeAsync({ playsInSilentModeIOS: true, staysActiveInBackground: false })
+    return () => {
+      void stop()
+    }
+  }, [stop])
+
+  const toggle = useCallback(
+    async (id: string, url: string) => {
+      if (playingId === id) {
+        await stop()
+        return
+      }
+      await stop()
+      setLoadingId(id)
+      try {
+        const { sound } = await Audio.Sound.createAsync(
+          { uri: url },
+          { isLooping: true, volume, shouldPlay: true }
+        )
+        soundRef.current = sound
+        setPlayingId(id)
+        // Save as the breathing background so breathing sessions use this track
+        const title = scapes.find((s) => s.id === id)?.title ?? id
+        void saveBreatheSettings({
+          selectedSoundscapeId: id,
+          selectedSoundscapeUrl: url,
+          selectedSoundscapeTitle: title,
+        })
+      } catch {
+        setPlayingId(null)
+      } finally {
+        setLoadingId(null)
+      }
+    },
+    [playingId, stop, volume]
+  )
+
+  const changeVolume = useCallback(async (v: number) => {
+    setVolume(v)
+    try {
+      await soundRef.current?.setVolumeAsync(v)
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  const playingTitle = scapes.find((s) => s.id === playingId)?.title
+
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
-      {cover ? (
-        <Image source={cover} style={styles.cardImage} resizeMode="cover" />
-      ) : (
-        <View style={[styles.cardImage, styles.cardImageFallback]} />
-      )}
-      <View style={styles.cardOverlay} />
-      <View style={styles.cardBody}>
-        <Text style={styles.cardFreq}>{track.frequencyHz} Hz</Text>
-        <Text style={styles.cardTitle} numberOfLines={2}>
-          {track.title}
-        </Text>
-        <Text style={styles.cardSub} numberOfLines={1}>
-          {track.durationMin} min
-        </Text>
-      </View>
-    </TouchableOpacity>
+    <View style={styles.root}>
+      <HomeEveningBackdrop />
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <ScrollView
+          style={SCREEN_SCROLL_STYLE}
+          contentContainerStyle={[
+            styles.scroll,
+            webMaxWidth(GRID_MAX_WIDTH),
+            { paddingBottom: scrollBottom },
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.eyebrow}>SOUNDSCAPES</Text>
+          <Text style={styles.title}>Sound studio</Text>
+          <Text style={styles.sub}>
+            Real recorded atmospheres — rain, waves, fireside. Press one and keep working.
+          </Text>
+
+          <View style={styles.grid}>
+            {scapes.map((s) => {
+              const isPlaying = playingId === s.id
+              const isLoading = loadingId === s.id
+              return (
+                <TouchableOpacity
+                  key={s.id}
+                  style={[
+                    styles.card,
+                    gridColumns === 3 && styles.cardThreeUp,
+                    isPlaying && styles.cardOn,
+                  ]}
+                  onPress={() => void toggle(s.id, s.url)}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isPlaying }}
+                  accessibilityLabel={isPlaying ? `Stop ${s.title}` : `Play ${s.title} soundscape`}
+                >
+                  {s.cover ? (
+                    <Image source={s.cover} style={styles.cardImage} resizeMode="cover" />
+                  ) : null}
+                  <View style={[styles.cardScrim, isPlaying && styles.cardScrimOn]} />
+                  <View style={styles.cardBody}>
+                    <View style={[styles.playBadge, isPlaying && styles.playBadgeOn]}>
+                      <Icon
+                        name={isLoading ? 'ellipsis-horizontal' : isPlaying ? 'pause' : 'play'}
+                        size={14}
+                        color={isPlaying ? '#0A0B14' : '#FFFFFF'}
+                      />
+                    </View>
+                    <Text style={styles.cardTitle} numberOfLines={1}>
+                      {s.title}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              )
+            })}
+          </View>
+
+          <View style={styles.volumeRow}>
+            <Text style={styles.volumeLabel}>Volume</Text>
+            <View style={styles.volumeChips}>
+              {VOLUMES.map((v) => (
+                <TouchableOpacity
+                  key={v.id}
+                  style={[styles.volChip, Math.abs(volume - v.value) < 0.01 && styles.volChipOn]}
+                  onPress={() => void changeVolume(v.value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: Math.abs(volume - v.value) < 0.01 }}
+                >
+                  <Text
+                    style={[
+                      styles.volChipText,
+                      Math.abs(volume - v.value) < 0.01 && styles.volChipTextOn,
+                    ]}
+                  >
+                    {v.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          <Text style={styles.hint}>
+            Loops until you stop it. The track you play here also plays during breathing sessions
+            when Background music is on.
+          </Text>
+        </ScrollView>
+      </SafeAreaView>
+
+      {playingId ? (
+        <View style={[styles.nowPlaying, { bottom: scrollBottom - 8 }]}>
+          <View style={styles.nowDot} />
+          <Text style={styles.nowText} numberOfLines={1}>
+            {playingTitle}
+          </Text>
+          <TouchableOpacity
+            onPress={() => void stop()}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityRole="button"
+            accessibilityLabel="Stop sound"
+          >
+            <Icon name="stop-circle" size={26} color="#5CE1E6" />
+          </TouchableOpacity>
+        </View>
+      ) : null}
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: AppTheme.hub.appBackground },
+  root: { flex: 1, backgroundColor: '#0A0B14' },
+  safe: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
   eyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 2,
-    color: AppTheme.colors.modality.sound,
-    marginTop: 8,
+    color: '#5CE1E6',
+    marginTop: 14,
   },
   title: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 36,
-    color: AppTheme.hub.text,
-    letterSpacing: -0.5,
-    marginBottom: 8,
+    fontSize: 34,
+    color: '#FFFFFF',
+    letterSpacing: -0.6,
+    marginTop: 6,
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 15,
-    color: AppTheme.hub.textSecondary,
-    lineHeight: 22,
-    marginBottom: 16,
+    fontSize: 14,
+    color: '#8A8FA3',
+    lineHeight: 20,
+    marginTop: 6,
+    marginBottom: 20,
   },
-  scienceCard: {
+  grid: {
     flexDirection: 'row',
-    gap: 10,
-    backgroundColor: AppTheme.hub.surface,
-    padding: 14,
-    borderRadius: AppTheme.radius.md,
-    borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
-    marginBottom: 24,
+    flexWrap: 'wrap',
+    gap: 12,
   },
-  scienceText: {
-    flex: 1,
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: AppTheme.hub.textSecondary,
-    lineHeight: 18,
-  },
-  section: { marginBottom: 24 },
-  sectionTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 18,
-    color: AppTheme.hub.text,
-    marginBottom: 4,
-  },
-  sectionHint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: AppTheme.hub.textMuted,
-    marginBottom: 12,
-  },
-  carousel: { gap: 12, paddingRight: 8 },
   card: {
-    width: 160,
-    height: 200,
-    borderRadius: AppTheme.radius.lg,
+    width: '47.8%',
+    height: 110,
+    borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: AppTheme.dark.surface,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  cardThreeUp: {
+    width: '31.8%',
+  },
+  cardOn: {
+    borderColor: '#5CE1E6',
   },
   cardImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
-  cardImageFallback: { backgroundColor: AppTheme.colors.modality.sound },
-  cardOverlay: {
+  cardScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(10, 14, 26, 0.45)',
+    backgroundColor: 'rgba(10,11,20,0.55)',
+  },
+  cardScrimOn: {
+    backgroundColor: 'rgba(10,11,20,0.35)',
   },
   cardBody: {
     flex: 1,
-    justifyContent: 'flex-end',
     padding: 12,
+    justifyContent: 'space-between',
   },
-  cardFreq: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    color: AppTheme.dark.accentTeal,
-    letterSpacing: 0.5,
-    marginBottom: 4,
+  playBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.28)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playBadgeOn: {
+    backgroundColor: '#5CE1E6',
+    borderColor: '#5CE1E6',
   },
   cardTitle: {
-    fontFamily: HomeFonts.bold,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#fff',
-    marginBottom: 2,
+    color: '#FFFFFF',
   },
-  cardSub: {
+  volumeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 24,
+  },
+  volumeLabel: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    color: '#C9CCDA',
+  },
+  volumeChips: { flexDirection: 'row', gap: 8 },
+  volChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  volChipOn: {
+    backgroundColor: 'rgba(92,225,230,0.14)',
+    borderColor: '#5CE1E6',
+  },
+  volChipText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: '#A1A1B5',
+  },
+  volChipTextOn: { color: '#5CE1E6' },
+  hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.75)',
+    color: '#8A8FA3',
+    lineHeight: 18,
+    marginTop: 14,
+  },
+  nowPlaying: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: 'rgba(15,16,32,0.96)',
+    borderWidth: 1,
+    borderColor: 'rgba(92,225,230,0.4)',
+    borderRadius: 18,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  nowDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#5CE1E6',
+  },
+  nowText: {
+    flex: 1,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    color: '#FFFFFF',
   },
 })

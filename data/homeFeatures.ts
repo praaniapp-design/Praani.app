@@ -30,7 +30,7 @@ export const HOME_FEATURE_ROW: HomeFeature[] = [
   {
     id: 'breathe',
     title: 'Breathe',
-    subtitle: 'Cortisol reset · 120 sec',
+    subtitle: 'Calm in 2 minutes',
     image: require('../assets/images/home/home-breathe-portrait.webp'),
     route: 'BreathingScreen',
     accentColor: '#0D9488',

@@ -182,9 +182,14 @@ export function getCourseById(id: string, courses: YogaCourse[]): YogaCourse | u
   return courseMap(courses).get(id)
 }
 
+const HUB_SECTION_MAX = 6
+
 function resolveCuratedIds(ids: readonly string[], courses: YogaCourse[]): YogaCourse[] {
   const map = courseMap(courses)
-  return ids.map((id) => map.get(id)).filter((c): c is YogaCourse => c != null)
+  return ids
+    .map((id) => map.get(id))
+    .filter((c): c is YogaCourse => c != null)
+    .slice(0, HUB_SECTION_MAX)
 }
 
 export function getCoursesForHubSection(

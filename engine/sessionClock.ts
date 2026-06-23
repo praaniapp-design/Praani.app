@@ -34,10 +34,9 @@ export interface SessionClockSnapshot {
   nextPose: YogaPose | null
 }
 
-function splitBilateral(total: number, side: string | undefined) {
-  if (side !== 'both') return { first: total, second: 0 }
-  const first = Math.ceil(total / 2)
-  return { first, second: total - first }
+function splitBilateral(total: number, _side: string | undefined) {
+  // Side-switch cues are disabled — all poses run their full duration
+  return { first: total, second: 0 }
 }
 
 function splitsFor(sequence: ScheduledPose[], index: number) {
@@ -133,8 +132,7 @@ export class SessionClock {
     const totalDuration =
       seq.reduce((acc, p) => {
         const pose = POSE_MAP[p.pose_slug]
-        const extra = pose?.side === 'both' ? SIDE_SWITCH_SECONDS : 0
-        return acc + p.duration_seconds + extra
+        return acc + p.duration_seconds
       }, 0) +
       this.restBetween * Math.max(0, seq.length - 1)
 
@@ -142,8 +140,7 @@ export class SessionClock {
     for (let i = 0; i < this.poseIndex; i++) {
       const p = seq[i]
       const pose = POSE_MAP[p.pose_slug]
-      elapsed +=
-        p.duration_seconds + (pose?.side === 'both' ? SIDE_SWITCH_SECONDS : 0) + this.restBetween
+      elapsed += p.duration_seconds + this.restBetween
     }
 
     const cur = seq[this.poseIndex]

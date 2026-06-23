@@ -3,7 +3,7 @@ import { createStackNavigator } from '@react-navigation/stack'
 import { BlurView } from 'expo-blur'
 import * as Haptics from 'expo-haptics'
 import * as React from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { Platform, StyleSheet, Text, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -12,11 +12,6 @@ import AppTheme from '../constants/AppTheme'
 import { eveningTabBarStyle, eveningTabTheme } from '../constants/TabTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import HomeScreen from '../screens/Home'
-import HomeDesignGallery from '../screens/Home/HomeDesignGallery'
-import HomeConceptFitness from '../screens/Home/concepts/HomeConceptFitness'
-import HomeConceptStudio from '../screens/Home/concepts/HomeConceptStudio'
-import HomeConceptEditorial from '../screens/Home/concepts/HomeConceptEditorial'
-import PlayScreen from '../screens/Play'
 import ProfileScreen from '../screens/Profile'
 import StatsScreen from '../screens/Stats'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
@@ -39,36 +34,56 @@ function tabHaptic() {
 
 function EveningTabBarBackground() {
   if (Platform.OS === 'web') {
-    return (
-      <View
-        style={[
-          StyleSheet.absoluteFill,
-          tabBarBgStyles.webFill,
-          { backgroundColor: 'rgba(15, 16, 32, 0.92)' },
-        ]}
-      />
-    )
+    return <View style={[StyleSheet.absoluteFill, tabBarBgStyles.webFill]} />
   }
   return (
     <BlurView intensity={72} tint="dark" style={[StyleSheet.absoluteFill, tabBarBgStyles.blur]} />
   )
 }
 
+type TabName = 'Home' | 'Sound' | 'Progress' | 'Profile'
+
+const TAB_ACCENTS: Record<TabName, string> = {
+  Home: '#5CE1E6',
+  Sound: '#A78BFA',
+  Progress: '#34D399',
+  Profile: '#C084FC',
+}
+
 function TabBarIcon({
   name,
   color,
   focused,
-  size,
+  tab,
 }: {
   name: React.ComponentProps<typeof Icon>['name']
   color: string
   focused: boolean
-  size: number
+  tab: TabName
 }) {
+  const accent = TAB_ACCENTS[tab]
   return (
-    <View style={focused ? tabBarBgStyles.iconGlow : undefined}>
-      <Icon name={name} size={size} color={color} style={styles.tabBarIcon} />
+    <View style={styles.iconWrapper}>
+      <Icon name={name} size={21} color={focused ? accent : color} />
+      {focused && <View style={[styles.dot, { backgroundColor: accent }]} />}
     </View>
+  )
+}
+
+function TabBarLabel({ label, focused, tab }: { label: string; focused: boolean; tab: TabName }) {
+  const accent = TAB_ACCENTS[tab]
+  return (
+    <Text
+      style={[
+        styles.tabLabel,
+        {
+          color: focused ? accent : eveningTabTheme.inactiveTint,
+          fontFamily: focused ? HomeFonts.semiBold : HomeFonts.regular,
+        },
+      ]}
+    >
+      {label}
+    </Text>
   )
 }
 
@@ -95,57 +110,56 @@ export default function BottomTabNavigator() {
         tabBarActiveTintColor: eveningTabTheme.activeTint,
         tabBarInactiveTintColor: eveningTabTheme.inactiveTint,
         tabBarStyle: eveningTabBarStyle(tabBottom),
-        tabBarLabelStyle: eveningTabTheme.labelStyle,
         tabBarHideOnKeyboard: true,
         tabBarShowLabel: true,
         tabBarBackground: () => <EveningTabBarBackground />,
       }}
-      screenListeners={{
-        tabPress: () => tabHaptic(),
-      }}
+      screenListeners={{ tabPress: () => tabHaptic() }}
     >
       <BottomTab.Screen
         name="Home"
         component={TabOneNavigator}
         options={{
-          tabBarLabel: 'Home',
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon
               name={focused ? 'home' : 'home-outline'}
-              size={22}
               color={color}
               focused={focused}
+              tab="Home"
             />
           ),
+          tabBarLabel: ({ focused }) => <TabBarLabel label="Home" focused={focused} tab="Home" />,
         }}
       />
       <BottomTab.Screen
         name="Sound"
         component={SoundTabScreen}
         options={{
-          tabBarLabel: 'Sound',
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon
               name={focused ? 'musical-notes' : 'musical-notes-outline'}
-              size={22}
               color={color}
               focused={focused}
+              tab="Sound"
             />
           ),
+          tabBarLabel: ({ focused }) => <TabBarLabel label="Sound" focused={focused} tab="Sound" />,
         }}
       />
       <BottomTab.Screen
         name="Progress"
         component={StatsNavigator}
         options={{
-          tabBarLabel: 'Progress',
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon
               name={focused ? 'stats-chart' : 'stats-chart-outline'}
-              size={22}
               color={color}
               focused={focused}
+              tab="Progress"
             />
+          ),
+          tabBarLabel: ({ focused }) => (
+            <TabBarLabel label="Progress" focused={focused} tab="Progress" />
           ),
         }}
       />
@@ -153,14 +167,16 @@ export default function BottomTabNavigator() {
         name="Profile"
         component={ProfileNavigator}
         options={{
-          tabBarLabel: 'Profile',
           tabBarIcon: ({ color, focused }) => (
             <TabBarIcon
               name={focused ? 'person' : 'person-outline'}
-              size={22}
               color={color}
               focused={focused}
+              tab="Profile"
             />
+          ),
+          tabBarLabel: ({ focused }) => (
+            <TabBarLabel label="Profile" focused={focused} tab="Profile" />
           ),
         }}
       />
@@ -169,64 +185,28 @@ export default function BottomTabNavigator() {
 }
 
 const HomeStack = createStackNavigator<HomeParamList>()
-
 function TabOneNavigator() {
   return (
     <HomeStack.Navigator screenOptions={stackScreenOptions}>
       <HomeStack.Screen name="HomeScreen" component={HomeScreen} options={{ headerShown: false }} />
-      <HomeStack.Screen
-        name="HomeDesignGallery"
-        component={HomeDesignGallery}
-        options={{ headerShown: false }}
-      />
-      <HomeStack.Screen
-        name="HomeConceptFitness"
-        component={HomeConceptFitness}
-        options={{ headerShown: false }}
-      />
-      <HomeStack.Screen
-        name="HomeConceptStudio"
-        component={HomeConceptStudio}
-        options={{ headerShown: false }}
-      />
-      <HomeStack.Screen
-        name="HomeConceptEditorial"
-        component={HomeConceptEditorial}
-        options={{ headerShown: false }}
-      />
-      <HomeStack.Screen
-        name="PlayScreen"
-        component={PlayScreen}
-        options={{
-          headerBackTitle: 'Back',
-          headerTitle: 'Play',
-          headerStyle: styles.header,
-          headerTitleStyle: styles.headerTitle,
-          headerTintColor: '#fff',
-        }}
-      />
     </HomeStack.Navigator>
   )
 }
 
 const StatsStack = createStackNavigator<StatsParamList>()
-
 function StatsNavigator() {
   return (
     <StatsStack.Navigator screenOptions={stackScreenOptions}>
       <StatsStack.Screen
         name="StatsScreen"
         component={StatsScreen}
-        options={{
-          headerShown: false,
-        }}
+        options={{ headerShown: false }}
       />
     </StatsStack.Navigator>
   )
 }
 
 const ProfileStack = createStackNavigator<ProfileParamList>()
-
 function ProfileNavigator() {
   return (
     <ProfileStack.Navigator screenOptions={stackScreenOptions}>
@@ -255,6 +235,7 @@ const tabBarBgStyles = StyleSheet.create({
     borderRadius: 34,
     borderWidth: 1,
     borderColor: eveningTabTheme.borderColor,
+    backgroundColor: 'rgba(15, 16, 32, 0.93)',
   },
   blur: {
     borderRadius: 34,
@@ -262,18 +243,6 @@ const tabBarBgStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: eveningTabTheme.borderColor,
   },
-  iconGlow: Platform.select({
-    ios: {
-      shadowColor: '#5CE1E6',
-      shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.45,
-      shadowRadius: 8,
-    },
-    web: {
-      filter: 'drop-shadow(0 0 8px rgba(92, 225, 230, 0.45))',
-    },
-    default: {},
-  }),
 })
 
 const styles = StyleSheet.create({
@@ -286,7 +255,18 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: AppTheme.hub.text,
   },
-  tabBarIcon: {
-    marginBottom: -2,
+  iconWrapper: {
+    alignItems: 'center',
+    gap: 3,
+  },
+  dot: {
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
+  },
+  tabLabel: {
+    fontSize: 10,
+    letterSpacing: 0.1,
+    marginTop: -1,
   },
 })

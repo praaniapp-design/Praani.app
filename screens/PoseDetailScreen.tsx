@@ -1,4 +1,6 @@
 import React from 'react'
+import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
+import { webMaxWidth } from '../constants/responsive'
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { RouteProp } from '@react-navigation/native'
@@ -37,7 +39,11 @@ export const PoseDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SCREEN_SCROLL_STYLE}
+        contentContainerStyle={[styles.scroll, webMaxWidth()]}
+        showsVerticalScrollIndicator={false}
+      >
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.back}>← Back</Text>
         </TouchableOpacity>

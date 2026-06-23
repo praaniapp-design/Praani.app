@@ -1,7 +1,7 @@
 import React from 'react'
 import { TouchableOpacity, StyleSheet, Platform } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
-import Colors from '../../constants/Colors'
+import AppTheme from '../../constants/AppTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -27,7 +27,7 @@ const shadow = Platform.select({
 export const MeditoPlayButton: React.FC<Props> = ({
   onPress,
   size = 48,
-  accentColor = Colors.light.primary,
+  accentColor = AppTheme.colors.brand.meditate,
   accessibilityLabel = 'Play session',
   showPause = false,
 }) => {

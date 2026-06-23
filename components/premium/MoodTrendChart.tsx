@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import Svg, { Circle, Line, Polyline } from 'react-native-svg'
-import AppTheme from '../../constants/AppTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { DailyCheckin } from '../../redux/moodSlice'
 
@@ -29,7 +28,9 @@ export function MoodTrendChart({ checkins, width = 320, height = 120 }: Props) {
   }, [checkins, days])
 
   const hasData = byDate.some(Boolean)
-  if (!hasData) return null
+  if (!hasData) {
+    return null
+  }
 
   const pad = 12
   const chartW = width - pad * 2
@@ -56,27 +57,24 @@ export function MoodTrendChart({ checkins, width = 320, height = 120 }: Props) {
           y1={pad + chartH}
           x2={pad + chartW}
           y2={pad + chartH}
-          stroke={AppTheme.hub.border}
+          stroke="rgba(255,255,255,0.12)"
           strokeWidth={1}
         />
-        <Polyline
-          points={moodPoints.join(' ')}
-          fill="none"
-          stroke={AppTheme.colors.brand.primary}
-          strokeWidth={2}
-        />
+        <Polyline points={moodPoints.join(' ')} fill="none" stroke="#5CE1E6" strokeWidth={2} />
         <Polyline
           points={stressPoints.join(' ')}
           fill="none"
-          stroke={AppTheme.colors.modality.sound}
+          stroke="#A78BFA"
           strokeWidth={2}
           strokeDasharray="4 4"
         />
         {byDate.map((c, i) => {
-          if (!c) return null
+          if (!c) {
+            return null
+          }
           const x = pad + (i / 6) * chartW
           const y = pad + chartH - ((c.mood - 1) / 4) * chartH
-          return <Circle key={days[i]} cx={x} cy={y} r={4} fill={AppTheme.colors.brand.primary} />
+          return <Circle key={days[i]} cx={x} cy={y} r={4} fill="#5CE1E6" />
         })}
       </Svg>
       <View style={styles.legend}>
@@ -89,25 +87,25 @@ export function MoodTrendChart({ checkins, width = 320, height = 120 }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    backgroundColor: AppTheme.hub.surface,
-    borderRadius: AppTheme.radius.md,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
-    padding: 12,
+    borderColor: 'rgba(255,255,255,0.1)',
+    padding: 16,
     marginBottom: 16,
   },
   label: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: AppTheme.hub.textMuted,
+    fontSize: 11,
+    color: '#8A8FA3',
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: 1.4,
     marginBottom: 8,
   },
   legend: { flexDirection: 'row', gap: 16, marginTop: 4 },
   legendItem: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: AppTheme.hub.textSecondary,
+    color: '#8A8FA3',
   },
 })

@@ -1,5 +1,14 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  Platform,
+} from 'react-native'
+import { ScreenScrollView } from '../components/ScreenScrollView'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { RouteProp } from '@react-navigation/native'
@@ -9,6 +18,7 @@ import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { YOGA_COURSES, getExploreCourses, getEditorialCollection } from '../data/yoga-data'
 import type { DifficultyLevel, YogaCourse } from '../data/yoga-types'
 import YogaTheme from '../constants/YogaTheme'
+import { GRID_MAX_WIDTH, useResponsive } from '../constants/responsive'
 import type { MainStackParamList } from '../types'
 
 type Props = {
@@ -41,8 +51,12 @@ const LEVEL_OPTIONS = [
 ]
 
 function parseInitialGoal(raw?: string): string {
-  if (!raw) return 'all'
-  if (raw.startsWith('editorial:')) return raw.replace('editorial:', '')
+  if (!raw) {
+    return 'all'
+  }
+  if (raw.startsWith('editorial:')) {
+    return raw.replace('editorial:', '')
+  }
   if (raw.startsWith('collection:')) {
     const legacy = raw.replace('collection:', '')
     const map: Record<string, string> = {
@@ -60,6 +74,7 @@ function parseInitialGoal(raw?: string): string {
 
 export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
   const insets = useSafeAreaInsets()
+  const { gridColumns } = useResponsive()
   const initialGoal = parseInitialGoal(route.params?.initialFilter)
   const [query, setQuery] = useState('')
   const [activeTab, setActiveTab] = useState<FilterTab>('goal')
@@ -117,9 +132,13 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const onSegmentSelect = useCallback(
     (id: string) => {
-      if (activeTab === 'goal') setGoalId(id)
-      else if (activeTab === 'duration') setDurationId(id)
-      else setLevelId(id)
+      if (activeTab === 'goal') {
+        setGoalId(id)
+      } else if (activeTab === 'duration') {
+        setDurationId(id)
+      } else {
+        setLevelId(id)
+      }
     },
     [activeTab]
   )
@@ -179,31 +198,41 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const renderItem = useCallback(
     ({ item }: { item: YogaCourse }) => (
-      <View style={styles.gridCell}>
+      <View style={[styles.gridCell, gridColumns === 3 && styles.gridCellThreeUp]}>
         <YogaSessionGridCard
           course={item}
           onPress={() => navigation.navigate('YogaCourseDetail', { courseId: item.id })}
         />
       </View>
     ),
-    [navigation]
+    [navigation, gridColumns]
   )
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <FlatList
-        data={filtered}
-        key={`explore-${activeTab}`}
-        keyExtractor={(item) => item.id}
-        numColumns={2}
-        ListHeaderComponent={ListHeader}
-        columnWrapperStyle={styles.gridRow}
-        contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 80 }]}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <Text style={styles.empty}>No sessions match — try another filter.</Text>
-        }
-        ListFooterComponent={
+      {Platform.OS === 'web' ? (
+        <ScreenScrollView
+          maxContentWidth={GRID_MAX_WIDTH}
+          contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 80 }]}
+        >
+          <ListHeader />
+          {filtered.length === 0 ? (
+            <Text style={styles.empty}>No sessions match — try another filter.</Text>
+          ) : (
+            <View style={styles.webGrid}>
+              {filtered.map((item) => (
+                <View
+                  key={item.id}
+                  style={[styles.webGridItem, gridColumns === 3 && styles.webGridItemThreeUp]}
+                >
+                  <YogaSessionGridCard
+                    course={item}
+                    onPress={() => navigation.navigate('YogaCourseDetail', { courseId: item.id })}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
           <TouchableOpacity
             style={styles.customBtn}
             onPress={() => navigation.navigate('YogaSessionBuilder')}
@@ -211,9 +240,33 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
           >
             <Text style={styles.customBtnText}>Build a custom session</Text>
           </TouchableOpacity>
-        }
-        renderItem={renderItem}
-      />
+        </ScreenScrollView>
+      ) : (
+        <FlatList
+          style={{ flex: 1 }}
+          data={filtered}
+          key={`explore-${activeTab}-${gridColumns}`}
+          keyExtractor={(item) => item.id}
+          numColumns={gridColumns}
+          ListHeaderComponent={ListHeader}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 80 }]}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <Text style={styles.empty}>No sessions match — try another filter.</Text>
+          }
+          ListFooterComponent={
+            <TouchableOpacity
+              style={styles.customBtn}
+              onPress={() => navigation.navigate('YogaSessionBuilder')}
+              activeOpacity={0.88}
+            >
+              <Text style={styles.customBtnText}>Build a custom session</Text>
+            </TouchableOpacity>
+          }
+          renderItem={renderItem}
+        />
+      )}
     </SafeAreaView>
   )
 }
@@ -267,6 +320,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: YogaTheme.spacing.lg,
     paddingTop: 4,
   },
+  webGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  webGridItem: {
+    width: '48.5%',
+  },
+  webGridItemThreeUp: {
+    width: '31.8%',
+  },
   gridRow: {
     gap: 12,
     marginBottom: 12,
@@ -276,6 +340,9 @@ const styles = StyleSheet.create({
     flex: 1,
     maxWidth: '48%',
     minWidth: 0,
+  },
+  gridCellThreeUp: {
+    maxWidth: '31.8%',
   },
   empty: {
     textAlign: 'center',

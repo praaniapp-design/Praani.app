@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { FlatList, StyleSheet, Text, TouchableOpacity, View, Platform } from 'react-native'
+import { ScreenScrollView } from '../components/ScreenScrollView'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -9,6 +10,7 @@ import { getProgramById, nextUnlockedProgramDay, resolveProgramCourse } from '..
 import YogaTheme from '../constants/YogaTheme'
 import type { MainStackParamList } from '../types'
 import type { RootState } from '../redux/store'
+import type { LocalProgramDay } from '../data/yoga/local-programs'
 import { startProgram } from '../redux/yogaSlice'
 import { Icon } from '../components/ui/Icon'
 
@@ -30,7 +32,9 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
   const progressPct = program ? Math.round((completedDays.length / program.totalDays) * 100) : 0
 
   const listHeader = useMemo(() => {
-    if (!program) return null
+    if (!program) {
+      return null
+    }
     return (
       <View style={styles.hero}>
         <Text style={styles.title}>{program.name}</Text>
@@ -63,63 +67,71 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
     )
   }
 
+  const renderDay = ({ item }: { item: LocalProgramDay }) => {
+    const done = completedDays.includes(String(item.dayIndex))
+    const isToday = isEnrolled && item.dayIndex === nextDay && !done
+    const locked = isEnrolled && item.dayIndex > nextDay
+    const course = resolveProgramCourse(item.courseId)
+
+    return (
+      <View style={[styles.dayRow, isToday && styles.dayRowToday]}>
+        <View style={styles.dayBadge}>
+          {done ? (
+            <Icon name="checkmark-circle" size={28} color={YogaTheme.accent} />
+          ) : (
+            <Text style={[styles.dayNum, isToday && styles.dayNumToday]}>{item.dayIndex}</Text>
+          )}
+        </View>
+        <View style={styles.dayInfo}>
+          <Text style={styles.dayTitle}>{item.title}</Text>
+          {course ? (
+            <Text style={styles.dayMeta}>
+              {course.duration_minutes} min · {course.level}
+            </Text>
+          ) : null}
+        </View>
+        {isToday ? (
+          <TouchableOpacity
+            style={styles.startDayBtn}
+            onPress={() => navigation.navigate('GuidedSession', { courseId: item.courseId })}
+          >
+            <Text style={styles.startDayText}>Start</Text>
+          </TouchableOpacity>
+        ) : locked ? (
+          <Icon name="lock-closed" size={18} color={YogaTheme.textMuted} />
+        ) : done ? null : (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('YogaCourseDetail', { courseId: item.courseId })}
+          >
+            <Text style={styles.previewLink}>Preview</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    )
+  }
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
         <HeaderBackButton onPress={() => navigation.goBack()} />
       </View>
-      <FlatList
-        data={program.days}
-        keyExtractor={(d) => String(d.dayIndex)}
-        ListHeaderComponent={listHeader}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-        renderItem={({ item }) => {
-          const done = completedDays.includes(String(item.dayIndex))
-          const isToday = isEnrolled && item.dayIndex === nextDay && !done
-          const locked = isEnrolled && item.dayIndex > nextDay
-          const course = resolveProgramCourse(item.courseId)
-
-          return (
-            <View style={[styles.dayRow, isToday && styles.dayRowToday]}>
-              <View style={styles.dayBadge}>
-                {done ? (
-                  <Icon name="checkmark-circle" size={28} color={YogaTheme.accent} />
-                ) : (
-                  <Text style={[styles.dayNum, isToday && styles.dayNumToday]}>
-                    {item.dayIndex}
-                  </Text>
-                )}
-              </View>
-              <View style={styles.dayInfo}>
-                <Text style={styles.dayTitle}>{item.title}</Text>
-                {course ? (
-                  <Text style={styles.dayMeta}>
-                    {course.duration_minutes} min · {course.level}
-                  </Text>
-                ) : null}
-              </View>
-              {isToday ? (
-                <TouchableOpacity
-                  style={styles.startDayBtn}
-                  onPress={() => navigation.navigate('GuidedSession', { courseId: item.courseId })}
-                >
-                  <Text style={styles.startDayText}>Start</Text>
-                </TouchableOpacity>
-              ) : locked ? (
-                <Icon name="lock-closed" size={18} color={YogaTheme.textMuted} />
-              ) : done ? null : (
-                <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate('YogaCourseDetail', { courseId: item.courseId })
-                  }
-                >
-                  <Text style={styles.previewLink}>Preview</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          )
-        }}
-      />
+      {Platform.OS === 'web' ? (
+        <ScreenScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+          {listHeader}
+          {program.days.map((item) => (
+            <View key={String(item.dayIndex)}>{renderDay({ item })}</View>
+          ))}
+        </ScreenScrollView>
+      ) : (
+        <FlatList
+          style={{ flex: 1 }}
+          data={program.days}
+          keyExtractor={(d) => String(d.dayIndex)}
+          ListHeaderComponent={listHeader}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+          renderItem={renderDay}
+        />
+      )}
     </SafeAreaView>
   )
 }

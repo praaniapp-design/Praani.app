@@ -1,7 +1,7 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
-import Colors from '../../constants/Colors'
+import AppTheme from '../../constants/AppTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -33,7 +33,7 @@ export const MeditoTransportControls: React.FC<Props> = ({
   onForward,
   positionTime,
   durationTime,
-  accentColor = Colors.light.primary,
+  accentColor = AppTheme.colors.brand.meditate,
   lightTheme = false,
 }) => {
   const sideIconColor = lightTheme ? '#fff' : YogaTheme.text

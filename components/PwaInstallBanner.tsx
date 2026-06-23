@@ -1,7 +1,7 @@
 import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { usePwaInstall } from '../hooks/usePwaInstall'
-import Colors from '../constants/Colors'
+import AppTheme from '../constants/AppTheme'
 
 export function PwaInstallBanner() {
   const { showAndroidBanner, isInAppBrowser, dismiss, promptInstall } = usePwaInstall()
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     right: 12,
     bottom: 88,
     zIndex: 1000,
-    backgroundColor: Colors.light.primary,
+    backgroundColor: AppTheme.colors.brand.primary,
     borderRadius: 14,
     padding: 16,
     shadowColor: '#000',
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   primaryText: {
-    color: Colors.light.primary,
+    color: AppTheme.colors.brand.primary,
     fontWeight: '700',
     fontSize: 14,
   },

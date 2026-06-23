@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Animated, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -20,6 +20,7 @@ import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
+import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { store } from '../redux/store'
 import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
@@ -45,6 +46,86 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const [studioOpen, setStudioOpen] = useState(false)
   const [completedMinutes, setCompletedMinutes] = useState(1)
   const sessionLoggedRef = useRef(false)
+
+  // ── Sound control ────────────────────────────────────────────────────────
+  // Curated soundscapes — short display labels, fixed order
+  // "off" id = full silence (no music + no voice cue)
+  type Scape = { id: string; title: string; url: string | null }
+  const CURATED_SCAPES: Scape[] = [
+    {
+      id: 'peaceful-moment',
+      title: 'Peace',
+      url: 'https://cdn.medito.app/mp3/backgroundsounds/peaceful-moment-30024.mp3',
+    },
+    {
+      id: 'chimes-and-tones',
+      title: 'Chimes',
+      url: 'https://cdn.medito.app/mp3/backgroundsounds/chimes-and-tones-60024.mp3',
+    },
+    {
+      id: 'rain',
+      title: 'Rain',
+      url: 'https://cdn.medito.app/mp3/backgroundsounds/rain-30024.mp3',
+    },
+    {
+      id: 'safe-haven',
+      title: 'Safe',
+      url: 'https://cdn.medito.app/mp3/backgroundsounds/safe-haven-30024.mp3',
+    },
+    {
+      id: 'waves',
+      title: 'Waves',
+      url: 'https://cdn.medito.app/mp3/backgroundsounds/waves-30024.mp3',
+    },
+    { id: 'off', title: 'Off', url: null },
+  ]
+
+  const [soundOn, setSoundOn] = useState(false)
+  const [selectedScape, setSelectedScape] = useState<Scape>(CURATED_SCAPES[0])
+
+  // Animated toggle thumb position (0 = off/left, 1 = on/right)
+  const toggleAnim = useRef(new Animated.Value(0)).current
+
+  // Load persisted sound preference on mount
+  useEffect(() => {
+    getBreatheSettings()
+      .then((s) => {
+        const enabled =
+          typeof s.backgroundMusicEnabled === 'boolean' ? s.backgroundMusicEnabled : true
+        setSoundOn(enabled)
+        toggleAnim.setValue(enabled ? 1 : 0)
+        if (s.selectedSoundscapeId) {
+          const match = CURATED_SCAPES.find((c) => c.id === s.selectedSoundscapeId)
+          if (match) setSelectedScape(match)
+        }
+      })
+      .catch(() => {})
+  }, [toggleAnim])
+
+  const toggleSound = useCallback(() => {
+    const next = !soundOn
+    setSoundOn(next)
+    Animated.timing(toggleAnim, {
+      toValue: next ? 1 : 0,
+      duration: 180,
+      useNativeDriver: false,
+    }).start()
+    void saveBreatheSettings({ backgroundMusicEnabled: next })
+  }, [soundOn, toggleAnim])
+
+  const pickScape = (scape: Scape) => {
+    setSelectedScape(scape)
+    void saveBreatheSettings({
+      selectedSoundscapeId: scape.id,
+      selectedSoundscapeUrl: scape.url ?? undefined,
+      selectedSoundscapeTitle: scape.title,
+    })
+  }
+
+  // backgroundMusicUrl: music URL when toggle ON + real scape selected
+  // muteVoice: true when toggle ON + "Off" scape = complete silence (no music, no hold cue)
+  const backgroundMusicUrl = soundOn && selectedScape.url ? selectedScape.url : null
+  const muteVoice = soundOn && selectedScape.id === 'off'
 
   useEffect(() => {
     if (allowed) return
@@ -258,21 +339,95 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           </Text>
           <Text style={styles.pattern}>{technique.timingLabel}</Text>
         </View>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.closeBtn}
-          accessibilityLabel="Close session"
-          hitSlop={12}
-        >
-          <Icon name="close" size={22} color="rgba(255,255,255,0.9)" />
-        </TouchableOpacity>
+        <View style={styles.topBarActions}>
+          {/* Animated sound toggle — label outside, ON/OFF inside track */}
+          <TouchableOpacity
+            onPress={toggleSound}
+            style={styles.toggleWrapper}
+            accessibilityLabel={soundOn ? 'Sound on — tap to mute' : 'Sound off — tap to enable'}
+            hitSlop={10}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.toggleLabel}>Sound</Text>
+            <Animated.View
+              style={[
+                styles.toggleTrack,
+                {
+                  backgroundColor: toggleAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['rgba(255,255,255,0.10)', 'rgba(92,225,230,0.25)'],
+                  }),
+                  borderColor: toggleAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['rgba(255,255,255,0.10)', 'rgba(92,225,230,0.5)'],
+                  }),
+                },
+              ]}
+            >
+              <Text style={[styles.toggleStateText, soundOn && styles.toggleStateTextOn]}>
+                {soundOn ? 'ON' : 'OFF'}
+              </Text>
+              <Animated.View
+                style={[
+                  styles.toggleThumb,
+                  {
+                    transform: [
+                      {
+                        translateX: toggleAnim.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [2, 26],
+                        }),
+                      },
+                    ],
+                  },
+                ]}
+              />
+            </Animated.View>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.closeBtn}
+            accessibilityLabel="Close session"
+            hitSlop={12}
+          >
+            <Icon name="close" size={22} color="rgba(255,255,255,0.9)" />
+          </TouchableOpacity>
+        </View>
       </View>
+
+      {/* Soundscape picker strip — always visible when sound is ON */}
+      {soundOn && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.pickerScroll}
+          contentContainerStyle={styles.pickerContent}
+        >
+          {CURATED_SCAPES.map((s) => {
+            const active = s.id === selectedScape.id
+            return (
+              <TouchableOpacity
+                key={s.id}
+                style={[styles.scapeChip, active && styles.scapeChipOn]}
+                onPress={() => pickScape(s)}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.scapeChipText, active && styles.scapeChipTextOn]}>
+                  {s.title}
+                </Text>
+              </TouchableOpacity>
+            )
+          })}
+        </ScrollView>
+      )}
 
       <View style={styles.exerciseFlex}>
         <BreathingExercise
           key={sessionKey}
           technique={technique}
           initialDurationSec={durationSec}
+          backgroundMusicUrl={backgroundMusicUrl}
+          muteVoice={muteVoice}
           onTimerComplete={handleTimerComplete}
           onStartSuggested={handleStartSuggested}
           continueLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
@@ -336,14 +491,90 @@ const styles = StyleSheet.create({
     color: BreatheSessionTheme.textMuted,
     marginTop: 2,
   },
+  topBarActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  toggleWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  toggleLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.55)',
+    letterSpacing: 0.2,
+  },
+  toggleTrack: {
+    width: 62,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  toggleStateText: {
+    position: 'absolute',
+    right: 7,
+    fontFamily: HomeFonts.bold,
+    fontSize: 9,
+    color: 'rgba(255,255,255,0.35)',
+    letterSpacing: 0.5,
+  },
+  toggleStateTextOn: {
+    left: 7,
+    right: undefined,
+    color: 'rgba(92,225,230,0.9)',
+  },
+  toggleThumb: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.22,
+    shadowRadius: 2,
+    elevation: 3,
+  },
   closeBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
+  pickerScroll: {
+    maxHeight: 48,
+    marginBottom: 4,
+  },
+  pickerContent: {
+    paddingHorizontal: 20,
+    gap: 8,
+    alignItems: 'center',
+  },
+  scapeChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+  },
+  scapeChipOn: {
+    backgroundColor: 'rgba(92,225,230,0.15)',
+    borderColor: '#5CE1E6',
+  },
+  scapeChipText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.6)',
+  },
+  scapeChipTextOn: { color: '#5CE1E6' },
   error: {
     padding: 24,
     color: '#fff',

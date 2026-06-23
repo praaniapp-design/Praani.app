@@ -25,7 +25,6 @@ import {
   getEssentialSessionById,
   loadListenEssentialsCatalog,
 } from '../services/listen/listenEssentialsLoader'
-import { getTimeOfDayGreeting } from '../utils/greeting'
 import { navigateMeditoContent } from '../utils/meditoNavigationHandler'
 
 type Props = {
@@ -44,8 +43,6 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
     retry: retryExtended,
     reload: reloadExtended,
   } = useExtendedMeditoLibrary(extendedEnabled)
-
-  const greeting = useMemo(() => getTimeOfDayGreeting(), [])
 
   const handleRetryAll = () => {
     reloadEssentials()
@@ -74,8 +71,6 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
     [navigation]
   )
 
-  const collectionSubline = ListenLibraryCopy.essentialsSub
-
   return (
     <SafeAreaView style={styles.safe}>
       <ScreenScrollView
@@ -90,20 +85,6 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
         </View>
 
         <ListenHubHero />
-
-        <View style={styles.greetingBlock}>
-          <Text style={styles.greetingDisplay}>{greeting}</Text>
-          <Text style={styles.greetingSub}>{ListenLibraryCopy.hubGreetingSub}</Text>
-          <Text style={styles.collectionLine}>{collectionSubline}</Text>
-        </View>
-
-        <ListenEssentialsSection
-          sessions={catalog.sessions}
-          categories={catalog.categories}
-          navigation={navigation}
-          isFavorite={isFavorite}
-          onToggleFavorite={(session) => toggle(favoriteFromEssentialsSession(session))}
-        />
 
         {favorites.length > 0 ? (
           <>
@@ -122,6 +103,14 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
             />
           </>
         ) : null}
+
+        <ListenEssentialsSection
+          sessions={catalog.sessions}
+          categories={catalog.categories}
+          navigation={navigation}
+          isFavorite={isFavorite}
+          onToggleFavorite={(session) => toggle(favoriteFromEssentialsSession(session))}
+        />
 
         <SectionLabel>{ListenLibraryCopy.ambientLayer}</SectionLabel>
         <TouchableOpacity
@@ -174,30 +163,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   headerSpacer: { width: 40 },
-  greetingBlock: {
-    paddingHorizontal: YogaTheme.spacing.lg,
-    paddingBottom: 8,
-  },
-  greetingDisplay: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 24,
-    color: YogaTheme.text,
-    letterSpacing: -0.4,
-    marginBottom: 4,
-  },
-  greetingSub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 15,
-    color: YogaTheme.textSecondary,
-    lineHeight: 22,
-    marginBottom: 4,
-  },
-  collectionLine: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: YogaTheme.textMuted,
-    lineHeight: 18,
-  },
   sectionRow: {
     flexDirection: 'row',
     alignItems: 'center',

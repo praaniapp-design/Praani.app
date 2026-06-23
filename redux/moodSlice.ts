@@ -74,6 +74,10 @@ const moodSlice = createSlice({
     resetOnboarding(state) {
       state.onboardingComplete = false
     },
+    /** Merge in cloud-synced fields (cross-device sync). */
+    hydrate: (state, action: PayloadAction<Partial<MoodState>>) => {
+      return { ...state, ...action.payload }
+    },
     resetMood: () => initialState,
   },
 })
@@ -86,6 +90,7 @@ export const {
   logSessionMood,
   resetOnboarding,
   resetMood,
+  hydrate: hydrateMood,
 } = moodSlice.actions
 
 export default moodSlice.reducer

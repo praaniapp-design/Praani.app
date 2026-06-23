@@ -1,4 +1,6 @@
 import { StackNavigationProp } from '@react-navigation/stack'
+import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
+import { webMaxWidth } from '../constants/responsive'
 import React from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -31,7 +33,11 @@ export function HomeExploreScreen({ navigation, route }: Props): React.ReactElem
         <Text style={styles.title}>Explore studio</Text>
         <View style={styles.back} />
       </View>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SCREEN_SCROLL_STYLE}
+        contentContainerStyle={[styles.scroll, webMaxWidth()]}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.sub}>
           Full library — breathe, yoga, listen, and sound. Your home screen stays focused on
           today&apos;s reset.

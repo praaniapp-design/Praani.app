@@ -14,7 +14,7 @@ describe('catalogBuilder', () => {
 
   it('merged catalog has at least 55 courses internally', () => {
     expect(YOGA_COURSES_ALL.length).toBeGreaterThanOrEqual(55)
-    expect(YOGA_COURSES.length).toBe(30)
+    expect(YOGA_COURSES.length).toBeGreaterThanOrEqual(30)
   })
 
   it('all courses have unique ids', () => {

@@ -69,7 +69,9 @@ export function HomeRotatingHero({
       const len = slides.length
       const target = ((next % len) + len) % len
       imageOpacity.value = withTiming(0, { duration: FADE_MS }, (finished) => {
-        if (!finished) return
+        if (!finished) {
+          return
+        }
         runOnJS(setIndex)(target)
         imageOpacity.value = withTiming(1, { duration: FADE_MS })
         textOpacity.value = 0
@@ -80,7 +82,9 @@ export function HomeRotatingHero({
   )
 
   useEffect(() => {
-    if (reduceMotion || slides.length < 2) return
+    if (reduceMotion || slides.length < 2) {
+      return
+    }
     const id = setInterval(() => {
       goTo(indexRef.current + 1)
     }, ROTATE_MS)
@@ -95,7 +99,9 @@ export function HomeRotatingHero({
   }))
 
   const onPress = () => {
-    if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    if (Platform.OS !== 'web') {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    }
     onOpenSlide(slide)
   }
 

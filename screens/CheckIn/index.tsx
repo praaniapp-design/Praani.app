@@ -23,7 +23,7 @@ const MOODS = [
 ]
 
 const NEEDS: { id: PrimaryNeed; label: string }[] = [
-  { id: 'calm', label: 'Calm down' },
+  { id: 'calm', label: 'Calm' },
   { id: 'focus', label: 'Focus' },
   { id: 'energy', label: 'Energy' },
   { id: 'rest', label: 'Rest' },
@@ -38,14 +38,7 @@ export default function CheckInScreen({ navigation }: Props) {
   const [stress, setStress] = useState(5)
 
   const finish = () => {
-    dispatch(
-      logDailyCheckin({
-        mood,
-        energy: mood,
-        stress,
-        primaryNeed: need,
-      })
-    )
+    dispatch(logDailyCheckin({ mood, energy: mood, stress, primaryNeed: need }))
     const rec = recommendFromCheckin(need, stress, new Date().getHours())
     navigation.goBack()
     if (rec.route === 'BreathingSession' && rec.params) {
@@ -65,19 +58,41 @@ export default function CheckInScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.close}>
-        <Text style={styles.closeText}>Close</Text>
-      </TouchableOpacity>
+      <View style={styles.topBar}>
+        {step > 0 ? (
+          <TouchableOpacity
+            onPress={() => setStep(step - 1)}
+            style={styles.navBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Go back a step"
+          >
+            <Text style={styles.navText}>Back</Text>
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.navBtn} />
+        )}
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.navBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Close check-in"
+        >
+          <Text style={styles.navText}>Close</Text>
+        </TouchableOpacity>
+      </View>
 
       {step === 0 && (
         <View style={styles.body}>
           <Text style={styles.title}>How do you feel?</Text>
-          <View style={styles.row}>
+          <View style={styles.chipRow}>
             {MOODS.map((m) => (
               <TouchableOpacity
                 key={m.value}
                 style={[styles.chip, mood === m.value && styles.chipOn]}
                 onPress={() => setMood(m.value)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: mood === m.value }}
+                accessibilityLabel={m.label}
               >
                 <Text style={[styles.chipText, mood === m.value && styles.chipTextOn]}>
                   {m.label}
@@ -99,6 +114,9 @@ export default function CheckInScreen({ navigation }: Props) {
               key={n.id}
               style={[styles.option, need === n.id && styles.optionOn]}
               onPress={() => setNeed(n.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: need === n.id }}
+              accessibilityLabel={n.label}
             >
               <Text style={styles.optionText}>{n.label}</Text>
             </TouchableOpacity>
@@ -118,11 +136,14 @@ export default function CheckInScreen({ navigation }: Props) {
                 key={n}
                 style={[styles.stressDot, stress >= n && styles.stressDotOn]}
                 onPress={() => setStress(n)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: stress === n }}
+                accessibilityLabel={`Stress level ${n} of 10`}
               />
             ))}
           </View>
           <TouchableOpacity style={styles.cta} onPress={finish}>
-            <Text style={styles.ctaText}>See my recommendation</Text>
+            <Text style={styles.ctaText}>Start my reset</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -130,53 +151,108 @@ export default function CheckInScreen({ navigation }: Props) {
   )
 }
 
+const TEAL = '#5CE1E6'
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: AppTheme.hub.appBackground, padding: 24 },
-  close: { alignSelf: 'flex-end', padding: 8 },
-  closeText: { fontFamily: HomeFonts.semiBold, color: AppTheme.hub.textMuted },
-  body: { flex: 1, justifyContent: 'center' },
+  safe: {
+    flex: 1,
+    backgroundColor: AppTheme.hub.appBackground,
+    paddingHorizontal: 24,
+  },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  navBtn: { padding: 8 },
+  navText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    color: AppTheme.hub.textMuted,
+  },
+  body: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingBottom: 24,
+  },
   title: {
     fontFamily: HomeFonts.bold,
     fontSize: 24,
-    color: AppTheme.hub.text,
+    color: '#FFFFFF',
     marginBottom: 20,
   },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 24 },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 28,
+  },
   chip: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: AppTheme.hub.border,
+    borderColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
   },
-  chipOn: { backgroundColor: AppTheme.hub.accent, borderColor: AppTheme.hub.accent },
-  chipText: { fontFamily: HomeFonts.semiBold, fontSize: 13, color: AppTheme.hub.textSecondary },
-  chipTextOn: { color: AppTheme.dark.background },
+  chipOn: {
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderColor: 'rgba(255,255,255,0.55)',
+  },
+  chipText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.50)',
+  },
+  chipTextOn: {
+    color: '#FFFFFF',
+  },
   option: {
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: AppTheme.hub.border,
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.04)',
     marginBottom: 8,
   },
   optionOn: {
-    borderColor: AppTheme.colors.brand.primary,
-    backgroundColor: AppTheme.hub.accentSoft,
+    borderColor: TEAL,
+    backgroundColor: 'rgba(92,225,230,0.08)',
   },
-  optionText: { fontFamily: HomeFonts.semiBold, fontSize: 16, color: AppTheme.hub.text },
-  stressRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 32 },
+  optionText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: '#FFFFFF',
+  },
+  stressRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 32,
+  },
   stressDot: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: AppTheme.hub.surfaceMuted,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
-  stressDotOn: { backgroundColor: AppTheme.colors.brand.primary },
+  stressDotOn: {
+    backgroundColor: TEAL,
+    borderColor: TEAL,
+  },
   cta: {
-    backgroundColor: AppTheme.colors.brand.primary,
-    paddingVertical: 16,
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 17,
     borderRadius: 999,
     alignItems: 'center',
+    marginTop: 8,
   },
-  ctaText: { fontFamily: HomeFonts.bold, fontSize: 16, color: '#fff' },
+  ctaText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 16,
+    color: '#0A0B14',
+  },
 })

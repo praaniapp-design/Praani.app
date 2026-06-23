@@ -16,7 +16,7 @@ function flagship(c: Omit<YogaCourse, 'scheduled'> & { scheduled: ScheduledPose[
 export const OFFICE_CHAIR_FLAGSHIP: YogaCourse[] = [
   flagship({
     id: 'chair-professional-10',
-    name: 'Professional Seated Reset · 10 min',
+    name: 'Professional Seated Reset',
     subtitle: 'Discreet practice for open-plan offices',
     level: 'Beginner',
     duration_minutes: 10,
@@ -41,7 +41,7 @@ export const OFFICE_CHAIR_FLAGSHIP: YogaCourse[] = [
   }),
   flagship({
     id: 'chair-boardroom-6',
-    name: 'Boardroom Chair Calm · 6 min',
+    name: 'Boardroom Chair Calm',
     subtitle: 'Composed breath work before you speak',
     level: 'Beginner',
     duration_minutes: 5,
@@ -62,7 +62,7 @@ export const OFFICE_CHAIR_FLAGSHIP: YogaCourse[] = [
   }),
   flagship({
     id: 'chair-workday-12',
-    name: 'Workday Chair Flow · 12 min',
+    name: 'Workday Chair Flow',
     subtitle: 'Structured seated combinations for long desk days',
     level: 'Beginner',
     duration_minutes: 12,

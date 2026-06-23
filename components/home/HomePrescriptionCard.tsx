@@ -7,10 +7,8 @@ import AppTheme from '../../constants/AppTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { logDailyCheckin } from '../../redux/moodSlice'
-import { dismissSocialProof } from '../../redux/homePrefsSlice'
 import type { MainStackParamList } from '../../types'
 import {
-  aggregateResettingCount,
   buildPrescription,
   navigatePrescription,
   quickFeelingToCheckin,
@@ -26,7 +24,6 @@ type Props = {
   checkinCount: number
   onboardingGoal: OnboardingGoal | null
   isFirstHomeVisit: boolean
-  socialProofDismissed: boolean
   onChooseSomethingElse: () => void
 }
 
@@ -42,7 +39,6 @@ export function HomePrescriptionCard({
   checkinCount,
   onboardingGoal,
   isFirstHomeVisit,
-  socialProofDismissed,
   onChooseSomethingElse,
 }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
@@ -89,7 +85,9 @@ export function HomePrescriptionCard({
     let cancelled = false
     const run = async () => {
       const reduce = await AccessibilityInfo.isReduceMotionEnabled()
-      if (cancelled) return
+      if (cancelled) {
+        return
+      }
       if (reduce) {
         cardOpacity.value = 1
         cardY.value = 0
@@ -128,10 +126,6 @@ export function HomePrescriptionCard({
     navigatePrescription(navigation, prescription.recommendation)
   }, [navigation, prescription.recommendation])
 
-  const socialCount = aggregateResettingCount(hour)
-  const showSocialProof =
-    !socialProofDismissed && !needsFeeling && (checkinCount >= 3 || (effectiveStress ?? 0) >= 6)
-
   const cardTone = prescription.isStressAdaptive ? styles.cardStress : styles.cardDefault
 
   return (
@@ -166,20 +160,6 @@ export function HomePrescriptionCard({
           >
             <Text style={styles.startBtnText}>Start</Text>
           </TouchableOpacity>
-
-          {showSocialProof ? (
-            <View style={styles.socialRow}>
-              <Text style={[styles.socialText, prescription.isStressAdaptive && styles.subOnDark]}>
-                {socialCount.toLocaleString()} Linda members are resetting right now
-              </Text>
-              <TouchableOpacity
-                onPress={() => dispatch(dismissSocialProof())}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Text style={styles.socialDismiss}>Dismiss</Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
 
           <TouchableOpacity onPress={onChooseSomethingElse} style={styles.altLink}>
             <Text style={[styles.altLinkText, prescription.isStressAdaptive && styles.subOnDark]}>
@@ -289,25 +269,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: '#FFFFFF',
     letterSpacing: 0.3,
-  },
-  socialRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 12,
-    gap: 8,
-  },
-  socialText: {
-    flex: 1,
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
-    color: AppTheme.hub.textMuted,
-    lineHeight: 15,
-  },
-  socialDismiss: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 11,
-    color: AppTheme.hub.textMuted,
   },
   altLink: {
     marginTop: 14,

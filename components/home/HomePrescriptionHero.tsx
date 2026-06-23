@@ -1,23 +1,37 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import Svg, { Circle } from 'react-native-svg'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import type { Prescription } from '../../utils/homePrescription'
 import type { DayPhase } from '../../utils/homeTheme'
 import type { WellnessRecommendation } from '../../utils/wellnessRecommender'
 import { Icon } from '../ui/Icon'
 
-const RING_SIZE = 80
-const STROKE = 6
-const R = (RING_SIZE - STROKE) / 2
-const C = 2 * Math.PI * R
+const HERO_IMAGES = {
+  yoga: require('../../assets/images/home/home-yoga-portrait.webp'),
+  breathe: require('../../assets/images/home/home-breathe-portrait.webp'),
+  meditate: require('../../assets/images/home/home-meditation-hero.webp'),
+} as const
 
 function prescriptionEyebrow(phase: DayPhase): string {
-  if (phase === 'evening' || phase === 'night') return 'FOR TONIGHT'
-  if (phase === 'morning') return 'FOR THIS MORNING'
+  if (phase === 'evening' || phase === 'night') {
+    return 'FOR TONIGHT'
+  }
+  if (phase === 'morning') {
+    return 'FOR THIS MORNING'
+  }
   return 'FOR TODAY'
+}
+
+function heroImageFor(rec: WellnessRecommendation) {
+  if (rec.route === 'GuidedSession') {
+    return HERO_IMAGES.yoga
+  }
+  if (rec.route === 'BreathingSession') {
+    return HERO_IMAGES.breathe
+  }
+  return HERO_IMAGES.meditate
 }
 
 type Props = {
@@ -27,62 +41,6 @@ type Props = {
   onPlay: (rec: WellnessRecommendation) => void
 }
 
-function CompactProgressRing({ progress }: { progress: number }) {
-  const offset = C * (1 - progress)
-  const percent = Math.round(progress * 100)
-
-  return (
-    <View style={ringStyles.wrap}>
-      <Svg width={RING_SIZE} height={RING_SIZE}>
-        <Circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          r={R}
-          stroke="rgba(255,255,255,0.1)"
-          strokeWidth={STROKE}
-          fill="none"
-        />
-        <Circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          r={R}
-          stroke="#5CE1E6"
-          strokeWidth={STROKE}
-          fill="none"
-          strokeDasharray={`${C} ${C}`}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          rotation={-90}
-          origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
-        />
-      </Svg>
-      <View style={ringStyles.center}>
-        <Text style={ringStyles.percent}>{percent}%</Text>
-      </View>
-    </View>
-  )
-}
-
-const ringStyles = StyleSheet.create({
-  wrap: {
-    width: RING_SIZE,
-    height: RING_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  center: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  percent: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
-    color: '#FFFFFF',
-    letterSpacing: -0.2,
-  },
-})
-
 export function HomePrescriptionHero({
   dayPhase,
   prescription,
@@ -90,32 +48,63 @@ export function HomePrescriptionHero({
   onPlay,
 }: Props): React.ReactElement {
   const onPressPlay = () => {
-    if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    if (Platform.OS !== 'web') {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    }
     onPlay(prescription.recommendation)
   }
 
+  const doneToday = ringProgress >= 1
+
   return (
-    <LinearGradient
-      colors={['rgba(92,225,230,0.15)', 'rgba(167,139,250,0.15)']}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+    <TouchableOpacity
       style={styles.card}
+      onPress={onPressPlay}
+      activeOpacity={0.93}
+      accessibilityRole="button"
+      accessibilityLabel={`Start ${prescription.title}, ${prescription.durationLabel}`}
     >
-      <View style={styles.inner}>
-        <View style={styles.left}>
+      <Image
+        source={heroImageFor(prescription.recommendation)}
+        style={styles.image}
+        resizeMode="cover"
+      />
+      <LinearGradient
+        colors={['rgba(10,11,20,0.1)', 'rgba(10,11,20,0.55)', 'rgba(10,11,20,0.92)']}
+        locations={[0, 0.55, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      <View style={styles.content}>
+        <View style={styles.topRow}>
           <Text style={styles.eyebrow}>{prescriptionEyebrow(dayPhase)}</Text>
-          <Text style={styles.title}>{prescription.title}</Text>
-          <Text style={styles.sub}>{prescription.benefit}</Text>
+          {doneToday ? (
+            <View style={styles.doneChip}>
+              <Icon name="checkmark" size={11} color="#0A0B14" />
+              <Text style={styles.doneChipText}>Done today</Text>
+            </View>
+          ) : null}
         </View>
-        <View style={styles.right}>
-          <CompactProgressRing progress={ringProgress} />
-          <TouchableOpacity style={styles.playBtn} onPress={onPressPlay} activeOpacity={0.9}>
-            <Icon name="play" size={14} color="#000000" />
-            <Text style={styles.playText}>Play</Text>
-          </TouchableOpacity>
+
+        <View>
+          <Text style={styles.title}>{prescription.title}</Text>
+          <Text style={styles.sub} numberOfLines={2}>
+            {prescription.benefit}
+          </Text>
+
+          <View style={styles.bottomRow}>
+            <View style={styles.durationChip}>
+              <Icon name="time-outline" size={13} color="#E5E7EB" />
+              <Text style={styles.durationText}>{prescription.durationLabel}</Text>
+            </View>
+            <View style={styles.playBtn}>
+              <Icon name="play" size={15} color="#0A0B14" />
+              <Text style={styles.playText}>Start</Text>
+            </View>
+          </View>
         </View>
       </View>
-    </LinearGradient>
+    </TouchableOpacity>
   )
 }
 
@@ -123,40 +112,77 @@ const styles = StyleSheet.create({
   card: {
     marginTop: 16,
     marginBottom: 16,
+    height: 240,
     borderRadius: 28,
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
-    overflow: 'hidden',
   },
-  inner: {
+  image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  content: {
+    flex: 1,
+    padding: 22,
+    justifyContent: 'space-between',
+  },
+  topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 20,
   },
-  left: { flex: 1, paddingRight: 10 },
-  right: { alignItems: 'center', gap: 12 },
   eyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
-    letterSpacing: 1.5,
+    letterSpacing: 1.6,
     color: '#5CE1E6',
-    marginBottom: 10,
+  },
+  doneChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#5CE1E6',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  doneChipText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    color: '#0A0B14',
   },
   title: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 24,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 30,
     color: '#FFFFFF',
-    letterSpacing: -0.3,
-    lineHeight: 28,
+    letterSpacing: -0.5,
+    lineHeight: 34,
   },
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#A1A1B5',
+    color: '#D1D5DB',
     lineHeight: 20,
-    marginTop: 8,
-    maxWidth: '95%',
+    marginTop: 6,
+    maxWidth: '92%',
+  },
+  bottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 16,
+  },
+  durationChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+  },
+  durationText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    color: '#E5E7EB',
   },
   playBtn: {
     flexDirection: 'row',
@@ -164,23 +190,13 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: '#FFFFFF',
     borderRadius: 22,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.35,
-        shadowRadius: 8,
-      },
-      android: { elevation: 4 },
-      default: {},
-    }),
+    paddingHorizontal: 20,
+    paddingVertical: 11,
   },
   playText: {
-    fontFamily: HomeFonts.semiBold,
+    fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#000000',
+    color: '#0A0B14',
     letterSpacing: -0.1,
   },
 })

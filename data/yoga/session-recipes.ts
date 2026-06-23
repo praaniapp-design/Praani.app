@@ -5,7 +5,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Desk Recovery
   {
     id: 'desk-neck-8',
-    name: 'Neck & Shoulder Release · 8 min',
+    name: 'Neck & Shoulder Release',
     subtitle: 'Seated mobility for desk posture',
     collection_id: 'desk-recovery',
     level: 'Beginner',
@@ -21,7 +21,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'desk-upper-10',
-    name: 'Upper Back Opener · 10 min',
+    name: 'Upper Back Opener',
     subtitle: 'Counter rounded shoulders from typing',
     collection_id: 'desk-recovery',
     level: 'Beginner',
@@ -36,7 +36,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'desk-wrist-6',
-    name: 'Wrist & Forearm Care · 6 min',
+    name: 'Wrist & Forearm Care',
     subtitle: 'Micro-break for keyboard users',
     collection_id: 'desk-recovery',
     level: 'Beginner',
@@ -52,7 +52,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'desk-spine-12',
-    name: 'Desk Spine Reset · 12 min',
+    name: 'Desk Spine Reset',
     subtitle: 'Gentle flexion and extension at your chair',
     collection_id: 'desk-recovery',
     level: 'Beginner',
@@ -68,7 +68,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Pre-Meeting Calm
   {
     id: 'calm-boardroom-6',
-    name: 'Boardroom Breath Reset · 6 min',
+    name: 'Boardroom Breath Reset',
     subtitle: 'Center attention before presentations',
     collection_id: 'pre-meeting-calm',
     level: 'Beginner',
@@ -84,7 +84,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'calm-focus-8',
-    name: 'Focused Attention · 8 min',
+    name: 'Focused Attention',
     subtitle: 'Grounded seated practice',
     collection_id: 'pre-meeting-calm',
     level: 'Beginner',
@@ -99,7 +99,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'calm-breath-10',
-    name: 'Breath & Presence · 10 min',
+    name: 'Breath & Presence',
     subtitle: 'Quiet the mind without fatigue',
     collection_id: 'pre-meeting-calm',
     level: 'Beginner',
@@ -115,7 +115,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Lunch Reset
   {
     id: 'lunch-standing-10',
-    name: 'Standing Lunch Flow · 10 min',
+    name: 'Standing Lunch Flow',
     subtitle: 'Midday energy without heavy sweat',
     collection_id: 'lunch-reset',
     level: 'Beginner',
@@ -132,7 +132,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'lunch-hips-12',
-    name: 'Midday Hip Opener · 12 min',
+    name: 'Midday Hip Opener',
     subtitle: 'Counter sitting through the morning',
     collection_id: 'lunch-reset',
     level: 'Beginner',
@@ -148,7 +148,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'lunch-quick-8',
-    name: 'Quick Lunch Stretch · 8 min',
+    name: 'Quick Lunch Stretch',
     subtitle: 'Efficient full-body reset',
     collection_id: 'lunch-reset',
     level: 'Beginner',
@@ -165,7 +165,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Post-Meeting Decompress
   {
     id: 'decompress-8',
-    name: 'Post-Meeting Unwind · 8 min',
+    name: 'Post-Meeting Unwind',
     subtitle: 'Down-regulate after intense discussions',
     collection_id: 'post-meeting-decompress',
     level: 'Beginner',
@@ -181,7 +181,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'decompress-12',
-    name: 'Nervous System Reset · 12 min',
+    name: 'Nervous System Reset',
     subtitle: 'Supine recovery for overstimulation',
     collection_id: 'post-meeting-decompress',
     level: 'Beginner',
@@ -196,7 +196,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'decompress-15',
-    name: 'Deep Decompress · 15 min',
+    name: 'Deep Decompress',
     subtitle: 'Extended restorative close to the workday',
     collection_id: 'post-meeting-decompress',
     level: 'Beginner',
@@ -212,7 +212,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Executive Focus
   {
     id: 'focus-balance-10',
-    name: 'Standing Focus & Balance · 10 min',
+    name: 'Standing Focus & Balance',
     subtitle: 'Clarity without physical fatigue',
     collection_id: 'executive-focus',
     level: 'Intermediate',
@@ -228,7 +228,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'focus-center-8',
-    name: 'Centered Leadership · 8 min',
+    name: 'Centered Leadership',
     subtitle: 'Grounded standing practice',
     collection_id: 'executive-focus',
     level: 'Beginner',
@@ -243,7 +243,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'focus-power-12',
-    name: 'Decision-Ready Flow · 12 min',
+    name: 'Decision-Ready Flow',
     subtitle: 'Alert body, steady mind',
     collection_id: 'executive-focus',
     level: 'Intermediate',
@@ -259,7 +259,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Hip & Lower Back
   {
     id: 'hip-sitters-15',
-    name: 'Hip Mobility for Long Sitters · 15 min',
+    name: 'Hip Mobility for Long Sitters',
     subtitle: 'Target hips and lumbar spine',
     collection_id: 'hip-lower-back',
     level: 'Beginner',
@@ -269,12 +269,20 @@ export const SESSION_RECIPES: SessionRecipe[] = [
     focus: 'Flexibility',
     thumbnail_pose_slug: 'pigeon',
     color_accent: '#7C3AED',
-    anchor_slugs: ['easy', 'bound-angle', 'lunge-crescent', 'pigeon', 'child', 'corpse'],
+    anchor_slugs: [
+      'easy',
+      'bound-angle',
+      'lunge-crescent',
+      'supine-pigeon',
+      'blissful-baby',
+      'child',
+      'corpse',
+    ],
     max_difficulty_rank: 1,
   },
   {
     id: 'hip-deep-20',
-    name: 'Deep Hip Opening · 20 min',
+    name: 'Deep Hip Opening',
     subtitle: 'Progressive hip and glute release',
     collection_id: 'hip-lower-back',
     level: 'Intermediate',
@@ -297,7 +305,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'hip-lunch-12',
-    name: 'Lower Back Ease · 12 min',
+    name: 'Lower Back Ease',
     subtitle: 'Gentle lumbar decompression',
     collection_id: 'hip-lower-back',
     level: 'Beginner',
@@ -312,7 +320,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'hip-evening-25',
-    name: 'Hip Restoration · 25 min',
+    name: 'Hip Restoration',
     subtitle: 'Extended hip-focused practice',
     collection_id: 'hip-lower-back',
     level: 'Intermediate',
@@ -336,7 +344,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Spinal Mobility
   {
     id: 'spine-desk-15',
-    name: 'Spinal Flow for Desk Athletes · 15 min',
+    name: 'Spinal Flow for Desk Athletes',
     subtitle: 'Twists and gentle extension',
     collection_id: 'spinal-mobility',
     level: 'Intermediate',
@@ -351,7 +359,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'spine-twist-12',
-    name: 'Twist & Release · 12 min',
+    name: 'Twist & Release',
     subtitle: 'Rotational mobility for the spine',
     collection_id: 'spinal-mobility',
     level: 'Beginner',
@@ -366,7 +374,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'spine-backbend-20',
-    name: 'Safe Backbend Progression · 20 min',
+    name: 'Safe Backbend Progression',
     subtitle: 'Supported extension with neutral spacers',
     collection_id: 'spinal-mobility',
     level: 'Intermediate',
@@ -383,7 +391,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Strength & Posture
   {
     id: 'strength-core-15',
-    name: 'Core & Posture · 15 min',
+    name: 'Core & Posture',
     subtitle: 'Plank-based stability for alignment',
     collection_id: 'strength-posture',
     level: 'Intermediate',
@@ -398,7 +406,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'strength-standing-20',
-    name: 'Standing Strength · 20 min',
+    name: 'Standing Strength',
     subtitle: 'Warrior series for leg stability',
     collection_id: 'strength-posture',
     level: 'Intermediate',
@@ -413,7 +421,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'strength-express-10',
-    name: 'Power Posture Express · 10 min',
+    name: 'Power Posture Express',
     subtitle: 'Quick strength for busy schedules',
     collection_id: 'strength-posture',
     level: 'Intermediate',
@@ -429,7 +437,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Energy Boost
   {
     id: 'energy-sun-12',
-    name: 'Afternoon Sun Activation · 12 min',
+    name: 'Afternoon Sun Activation',
     subtitle: 'Light sun-salutation patterns',
     collection_id: 'energy-boost',
     level: 'Intermediate',
@@ -453,7 +461,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'energy-power-15',
-    name: 'Power Lunch Flow · 15 min',
+    name: 'Power Lunch Flow',
     subtitle: 'Athletic standing sequence',
     collection_id: 'energy-boost',
     level: 'Intermediate',
@@ -476,7 +484,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'energy-quick-8',
-    name: 'Quick Energy Reset · 8 min',
+    name: 'Quick Energy Reset',
     subtitle: 'Standing activation',
     collection_id: 'energy-boost',
     level: 'Beginner',
@@ -492,7 +500,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Sleep & Wind-Down
   {
     id: 'sleep-evening-10',
-    name: 'Evening Nervous System Reset · 10 min',
+    name: 'Evening Nervous System Reset',
     subtitle: 'Prepare body and mind for sleep',
     collection_id: 'sleep-wind-down',
     level: 'Beginner',
@@ -507,7 +515,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'sleep-deep-15',
-    name: 'Bedtime Wind-Down · 15 min',
+    name: 'Bedtime Wind-Down',
     subtitle: 'Restorative holds for quality sleep',
     collection_id: 'sleep-wind-down',
     level: 'Beginner',
@@ -522,7 +530,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'sleep-express-8',
-    name: 'Quick Sleep Prep · 8 min',
+    name: 'Quick Sleep Prep',
     subtitle: 'Minimal sequence for late evenings',
     collection_id: 'sleep-wind-down',
     level: 'Beginner',
@@ -538,7 +546,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Travel Recovery
   {
     id: 'travel-hips-12',
-    name: 'Post-Travel Hip Recovery · 12 min',
+    name: 'Post-Travel Hip Recovery',
     subtitle: 'Gentle hip opening after flights',
     collection_id: 'travel-recovery',
     level: 'Beginner',
@@ -554,7 +562,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'travel-standing-10',
-    name: 'Travel Leg Reset · 10 min',
+    name: 'Travel Leg Reset',
     subtitle: 'Standing circulation for jet lag',
     collection_id: 'travel-recovery',
     level: 'Beginner',
@@ -570,7 +578,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'travel-full-20',
-    name: 'Full Travel Recovery · 20 min',
+    name: 'Full Travel Recovery',
     subtitle: 'Comprehensive gentle re-entry',
     collection_id: 'travel-recovery',
     level: 'Beginner',
@@ -595,7 +603,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Advanced Optional
   {
     id: 'adv-power-25',
-    name: 'Athletic Power Flow · 25 min',
+    name: 'Athletic Power Flow',
     subtitle: 'Graph-linked standing peaks',
     collection_id: 'advanced-optional',
     level: 'Expert',
@@ -620,7 +628,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'adv-vinyasa-30',
-    name: 'Executive Vinyasa · 30 min',
+    name: 'Executive Vinyasa',
     subtitle: 'Full athletic flow with transitions',
     collection_id: 'advanced-optional',
     level: 'Expert',
@@ -649,7 +657,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'adv-balance-15',
-    name: 'Advanced Balance Lab · 15 min',
+    name: 'Advanced Balance Lab',
     subtitle: 'Standing balances and control',
     collection_id: 'advanced-optional',
     level: 'Expert',
@@ -665,7 +673,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   // Additional variants to reach ~40
   {
     id: 'desk-shoulders-15',
-    name: 'Shoulder & Chest Opener · 15 min',
+    name: 'Shoulder & Chest Opener',
     subtitle: 'Reverse desk posture patterns',
     collection_id: 'desk-recovery',
     level: 'Beginner',
@@ -675,12 +683,12 @@ export const SESSION_RECIPES: SessionRecipe[] = [
     focus: 'Flexibility',
     thumbnail_pose_slug: 'sphinx',
     color_accent: '#2563EB',
-    anchor_slugs: ['easy', 'cat', 'sphinx', 'bridge', 'child', 'corpse'],
-    max_difficulty_rank: 0,
+    anchor_slugs: ['easy', 'cat', 'cow', 'eagle', 'sphinx', 'bridge', 'child', 'corpse'],
+    max_difficulty_rank: 1,
   },
   {
     id: 'lunch-flow-15',
-    name: 'Complete Lunch Flow · 15 min',
+    name: 'Complete Lunch Flow',
     subtitle: 'Balanced midday practice',
     collection_id: 'lunch-reset',
     level: 'Intermediate',
@@ -704,7 +712,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'spinal-express-8',
-    name: 'Spine Wake-Up · 8 min',
+    name: 'Spine Wake-Up',
     subtitle: 'Quick cat-cow and twist',
     collection_id: 'spinal-mobility',
     level: 'Beginner',
@@ -719,7 +727,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'calm-evening-12',
-    name: 'End-of-Day Calm · 12 min',
+    name: 'End-of-Day Calm',
     subtitle: 'Transition from work to personal time',
     collection_id: 'pre-meeting-calm',
     level: 'Beginner',
@@ -734,7 +742,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'strength-25',
-    name: 'Full Strength Session · 25 min',
+    name: 'Full Strength Session',
     subtitle: 'Extended core and standing work',
     collection_id: 'strength-posture',
     level: 'Intermediate',
@@ -759,7 +767,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'energy-20',
-    name: 'Sustained Energy Flow · 20 min',
+    name: 'Sustained Energy Flow',
     subtitle: 'Moderate flow for long afternoons',
     collection_id: 'energy-boost',
     level: 'Intermediate',
@@ -783,7 +791,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'sleep-20',
-    name: 'Deep Evening Restore · 20 min',
+    name: 'Deep Evening Restore',
     subtitle: 'Extended wind-down practice',
     collection_id: 'sleep-wind-down',
     level: 'Beginner',
@@ -806,7 +814,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'executive-15',
-    name: 'Leadership Presence · 15 min',
+    name: 'Leadership Presence',
     subtitle: 'Balance and grounded standing',
     collection_id: 'executive-focus',
     level: 'Intermediate',
@@ -821,7 +829,7 @@ export const SESSION_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'decompress-express-6',
-    name: 'Micro Decompress · 6 min',
+    name: 'Micro Decompress',
     subtitle: 'Ultra-short nervous system reset',
     collection_id: 'post-meeting-decompress',
     level: 'Beginner',

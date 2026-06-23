@@ -1,15 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import type { GuidedBreathingMode } from '../../data/breatheAudioAssets'
 import { HomeFonts } from '../../constants/HomeTypography'
-import YogaTheme from '../../constants/YogaTheme'
 import { useBreatheSettings } from '../../hooks/useBreatheSettings'
-
-const VOICE_OPTIONS: { id: GuidedBreathingMode; label: string; hint: string }[] = [
-  { id: 'voice', label: 'Breath sounds', hint: 'Tibetan bell on inhale/exhale · spoken Hold' },
-  { id: 'bell', label: 'Bells', hint: 'Chime on each phase' },
-  { id: 'disabled', label: 'Off', hint: 'Visual guide only' },
-]
 
 type ToggleRowProps = {
   title: string
@@ -40,35 +32,12 @@ function ToggleRow({ title, subtitle, enabled, onToggle, isLast }: ToggleRowProp
 }
 
 export const BreatheSettingsSection: React.FC = () => {
-  const { settings, setGuidedMode, setVibrationEnabled, setShowSessionCountdown } =
-    useBreatheSettings()
+  const { settings, setVibrationEnabled, setShowSessionCountdown } = useBreatheSettings()
 
   return (
     <>
       <Text style={styles.sectionLabel}>Breathe</Text>
       <View style={styles.card}>
-        <View style={styles.voiceBlock}>
-          <Text style={styles.voiceLabel}>Guided cues</Text>
-          <Text style={styles.voiceHint}>Voice or bell at each breath phase</Text>
-          <View style={styles.chipRow}>
-            {VOICE_OPTIONS.map((opt) => {
-              const selected = settings.guidedBreathingMode === opt.id
-              return (
-                <TouchableOpacity
-                  key={opt.id}
-                  style={[styles.chip, selected && styles.chipSelected]}
-                  onPress={() => void setGuidedMode(opt.id)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                    {opt.label}
-                  </Text>
-                </TouchableOpacity>
-              )
-            })}
-          </View>
-        </View>
-
         <ToggleRow
           title="Phase vibration"
           subtitle="Short pulse when each phase starts"
@@ -90,64 +59,20 @@ export const BreatheSettingsSection: React.FC = () => {
 const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: YogaTheme.textMuted,
+    fontSize: 11,
+    color: '#8A8FA3',
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 1.4,
     marginBottom: 8,
     marginTop: 4,
   },
   card: {
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: YogaTheme.border,
+    borderColor: 'rgba(255,255,255,0.12)',
     marginBottom: 20,
     overflow: 'hidden',
-  },
-  voiceBlock: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: YogaTheme.border,
-  },
-  voiceLabel: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 15,
-    color: YogaTheme.text,
-  },
-  voiceHint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: YogaTheme.textSecondary,
-    marginTop: 2,
-    marginBottom: 12,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: YogaTheme.appBackground,
-    borderWidth: 1,
-    borderColor: YogaTheme.border,
-  },
-  chipSelected: {
-    backgroundColor: '#EDE9FE',
-    borderColor: '#5B4FCF',
-  },
-  chipText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: YogaTheme.textSecondary,
-  },
-  chipTextSelected: {
-    color: '#5B4FCF',
   },
   toggleRow: {
     flexDirection: 'row',
@@ -155,46 +80,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: YogaTheme.border,
+    borderBottomColor: 'rgba(255,255,255,0.12)',
   },
-  rowLast: {
-    borderBottomWidth: 0,
-  },
-  toggleText: {
-    flex: 1,
-    paddingRight: 12,
-  },
+  rowLast: { borderBottomWidth: 0 },
+  toggleText: { flex: 1, paddingRight: 12 },
   toggleTitle: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: YogaTheme.text,
+    color: '#FFFFFF',
   },
   toggleSubtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: '#A1A1B5',
     marginTop: 2,
   },
   pill: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
-    backgroundColor: YogaTheme.appBackground,
+    backgroundColor: 'rgba(255,255,255,0.07)',
     borderWidth: 1,
-    borderColor: YogaTheme.border,
+    borderColor: 'rgba(255,255,255,0.12)',
     minWidth: 48,
     alignItems: 'center',
   },
   pillOn: {
-    backgroundColor: '#D1FAE5',
-    borderColor: '#0D9488',
+    backgroundColor: 'rgba(92,225,230,0.14)',
+    borderColor: '#5CE1E6',
   },
   pillText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: YogaTheme.textMuted,
+    color: '#8A8FA3',
   },
-  pillTextOn: {
-    color: '#0D9488',
-  },
+  pillTextOn: { color: '#5CE1E6' },
 })

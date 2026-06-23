@@ -1,111 +1,124 @@
-import { LinearGradient } from 'expo-linear-gradient'
+import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React from 'react'
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useMemo } from 'react'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { HomeConceptBackHeader } from '../../../components/home/concepts/HomeConceptBackHeader'
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { HomeConceptModalityTile } from '../../../components/home/concepts/HomeConceptModalityTile'
 import { HomeConceptQuickStrip } from '../../../components/home/concepts/HomeConceptQuickStrip'
 import { HomeConceptShell } from '../../../components/home/concepts/HomeConceptShell'
 import { HOME_MODALITIES } from '../../../components/home/concepts/homeConceptData'
 import { HomeEveningBackdrop } from '../../../components/home/HomeEveningBackdrop'
 import { HomeEveningHeader } from '../../../components/home/HomeEveningHeader'
-import { HomePrescriptionHero } from '../../../components/home/HomePrescriptionHero'
-import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { HomeFonts } from '../../../constants/HomeTypography'
+import { useAppDispatch } from '../../../hooks/useAppDispatch'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
-import type { HomeParamList } from '../../../types'
+import { useAppSelector } from '../../../hooks/useAppSelector'
+import type { HomeParamList, MainStackParamList } from '../../../types'
 import { Icon } from '../../../components/ui/Icon'
+import { HomeJourneyCard } from '../../../components/home/HomeJourneyCard'
 
 type Props = {
-  navigation: StackNavigationProp<HomeParamList, 'HomeScreen' | 'HomeConceptEditorial'>
-  isMainTab?: boolean
+  navigation: StackNavigationProp<HomeParamList, 'HomeScreen'>
 }
 
+/**
+ * Section header with an explanatory subtitle.
+ */
+function SectionHeader({ label, sub }: { label: string; sub: string }) {
+  return (
+    <View style={sh.wrap}>
+      <Text style={sh.label}>{label}</Text>
+      <Text style={sh.sub}>{sub}</Text>
+    </View>
+  )
+}
+
+const sh = StyleSheet.create({
+  wrap: { marginTop: 28, marginBottom: 14 },
+  label: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    color: '#8A8FA3',
+  },
+  sub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.45)',
+    marginTop: 4,
+    lineHeight: 18,
+  },
+})
+
+/** Main Home tab — Editorial concept (magazine layout) */
 export default function HomeConceptEditorial({
   navigation: _navigation,
-  isMainTab = false,
 }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
+  const dispatch = useAppDispatch()
   const { displayName } = useEntitlements()
-  const { openModality, startPrescription, goBack } = useHomeConceptNav()
-  const { dayPhase, prescription, ringProgress, currentStreak } = useHomeConceptState()
+  const { openModality } = useHomeConceptNav()
+  const rootNavigation = useNavigation()
+  const { dayPhase, currentStreak, minutesToday } = useHomeConceptState()
+  const scrollY = useSharedValue(0)
 
-  const meditate = HOME_MODALITIES.find((m) => m.id === 'meditate')!
-  const yoga = HOME_MODALITIES.find((m) => m.id === 'yoga')!
   const breathe = HOME_MODALITIES.find((m) => m.id === 'breathe')!
+  const yoga = HOME_MODALITIES.find((m) => m.id === 'yoga')!
+  const meditate = HOME_MODALITIES.find((m) => m.id === 'meditate')!
+
+  // Backdrop drifts upward at 30% of scroll speed — subtle 3D parallax
+  const backdropStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: scrollY.value * -0.3 }],
+  }))
 
   return (
     <View style={styles.root}>
-      <HomeEveningBackdrop />
+      <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]} pointerEvents="none">
+        <HomeEveningBackdrop phase={dayPhase} />
+      </Animated.View>
+
       <HomeConceptShell
         backgroundColor="transparent"
-        header={
-          isMainTab ? undefined : (
-            <HomeConceptBackHeader onBack={goBack} label="Back to compare" dark />
-          )
-        }
-        contentStyle={isMainTab ? { paddingTop: insets.top + 8 } : undefined}
+        contentStyle={{ paddingTop: insets.top + 8 }}
+        scrollY={scrollY}
       >
+        {/* ── 1. Greeting ──────────────────────────────────────────── */}
         <HomeEveningHeader
           dayPhase={dayPhase}
           displayName={displayName}
           currentStreak={currentStreak}
         />
 
-        <HomePrescriptionHero
-          dayPhase={dayPhase}
-          prescription={prescription}
-          ringProgress={ringProgress}
-          onPlay={startPrescription}
-        />
+        {/* ── 2. Daily Journey — the user's saved practice sequence ── */}
+        <HomeJourneyCard />
 
-        <TouchableOpacity
-          style={styles.studio}
-          onPress={() => openModality('meditate')}
-          activeOpacity={0.94}
+        {/* ── 3. Practice discovery ─────────────────────────────────── */}
+        <SectionHeader label="YOUR PRACTICES" sub="Three disciplines · pick any one, any time" />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.practicesScroll}
+          contentContainerStyle={styles.practicesContent}
         >
-          <Image source={meditate.image} style={styles.studioImage} resizeMode="cover" />
-          <LinearGradient
-            colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.7)']}
-            locations={[0.2, 0.85]}
-            style={styles.studioOverlay}
-          />
-          <View style={styles.studioContent}>
-            <View style={styles.studioLeft}>
-              <Text style={styles.studioEyebrow}>MEDITATION STUDIO</Text>
-              <Text style={styles.studioTitle}>Listen</Text>
-              <Text style={styles.studioSub}>{meditate.subtitle}</Text>
+          {[breathe, yoga, meditate].map((modality, i) => (
+            <View key={modality.id} style={styles.practiceCard}>
+              <HomeConceptModalityTile
+                modality={modality}
+                variant="portrait"
+                delay={i * 70}
+                dark
+                onPress={() => openModality(modality.id)}
+              />
             </View>
-            <View style={styles.studioPlay}>
-              <Icon name="play" size={22} color="#FFFFFF" />
-            </View>
-          </View>
-        </TouchableOpacity>
+          ))}
+          <View style={styles.practicesEnd} />
+        </ScrollView>
 
-        <View style={styles.grid}>
-          <View style={styles.gridLeft}>
-            <HomeConceptModalityTile
-              modality={yoga}
-              variant="editorial-tall"
-              delay={80}
-              dark
-              onPress={() => openModality('yoga')}
-            />
-          </View>
-          <View style={styles.gridRight}>
-            <HomeConceptModalityTile
-              modality={breathe}
-              variant="editorial-short"
-              delay={140}
-              dark
-              onPress={() => openModality('breathe')}
-            />
-          </View>
-        </View>
-
-        <Text style={styles.sectionLabel}>START NOW</Text>
+        {/* ── 4. Quick start ─────────────────────────────────────────── */}
+        <SectionHeader label="START INSTANTLY" sub="Ready-to-go sessions · no setup needed" />
         <HomeConceptQuickStrip phase={dayPhase} theme="dark" />
       </HomeConceptShell>
     </View>
@@ -114,66 +127,23 @@ export default function HomeConceptEditorial({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0A0B14' },
-  studio: {
-    height: 200,
-    borderRadius: 28,
-    overflow: 'hidden',
-    marginBottom: 16,
-  },
-  studioImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
-  studioOverlay: { ...StyleSheet.absoluteFillObject },
-  studioContent: {
-    flex: 1,
+
+  moodBadge: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    padding: 22,
-    zIndex: 1,
-  },
-  studioLeft: { flex: 1 },
-  studioEyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.3,
-    color: 'rgba(255,255,255,0.72)',
-    marginBottom: 8,
-  },
-  studioTitle: {
-    fontFamily: DisplayFonts.regular,
-    fontSize: 36,
-    color: '#FFFFFF',
-    letterSpacing: -0.5,
-    lineHeight: 38,
-  },
-  studioSub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: '#D1D5DB',
-    marginTop: 8,
-  },
-  studioPlay: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 6,
+    marginTop: 16,
+    marginBottom: 4,
   },
-  grid: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 20,
-    minHeight: 240,
-  },
-  gridLeft: { flex: 1 },
-  gridRight: { flex: 1 },
-  sectionLabel: {
-    fontFamily: HomeFonts.bold,
+  moodBadgeText: {
+    fontFamily: HomeFonts.medium,
     fontSize: 12,
-    letterSpacing: 1.4,
-    color: '#8A8FA3',
-    marginBottom: 12,
+    color: '#5CE1E6',
+    letterSpacing: 0.2,
   },
+
+  practicesScroll: { marginHorizontal: -20, marginBottom: 4 },
+  practicesContent: { paddingHorizontal: 20, gap: 12 },
+  practiceCard: { width: 168 },
+  practicesEnd: { width: 8 },
 })

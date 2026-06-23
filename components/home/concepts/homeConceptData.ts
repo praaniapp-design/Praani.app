@@ -28,7 +28,7 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'breathe',
     title: 'Breathe',
-    subtitle: 'Cortisol reset protocols',
+    subtitle: 'Calm in two minutes',
     duration: '2 min',
     image: require('../../../assets/images/home/home-breathe-portrait.webp'),
     accentColor: '#0D9488',
@@ -44,36 +44,5 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
     accentColor: '#5B4FCF',
     route: 'MeditoHome',
     icon: 'play-circle-outline',
-  },
-]
-
-export const CONCEPT_GALLERY_ITEMS = [
-  {
-    id: 'fitness' as const,
-    route: 'HomeConceptFitness' as const,
-    title: 'Readiness',
-    tagline: 'Rings & activity tiles',
-    description: 'Apple Fitness+ style — progress ring, one Start CTA, three modality tiles.',
-    gradient: ['#E8F5EE', '#FDFAF6'],
-    accent: '#0D9488',
-  },
-  {
-    id: 'studio' as const,
-    route: 'HomeConceptStudio' as const,
-    title: 'Studio',
-    tagline: 'Dark premium',
-    description: 'Cinematic dark canvas — tall portrait cards and a floating Start bar.',
-    gradient: ['#0A0E1A', '#1C1917'],
-    accent: '#2DD4BF',
-  },
-  {
-    id: 'editorial' as const,
-    route: 'HomeConceptEditorial' as const,
-    title: 'Editorial',
-    tagline: 'Evening wellness · Live on Home',
-    description:
-      'Dark evening canvas — mood pills, glass prescription hero, studio listen card, yoga + breathe grid. Shipped as the main Home tab.',
-    gradient: ['#0F1020', '#2A1B3D'],
-    accent: '#5CE1E6',
   },
 ]

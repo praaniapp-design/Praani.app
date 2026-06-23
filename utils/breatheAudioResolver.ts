@@ -17,10 +17,7 @@ export const CONFIRMED_AUDIO_IDS: ReadonlySet<BreathingAudioId> = new Set([HOLD_
 /** @deprecated Use CONFIRMED_AUDIO_IDS */
 export const CONFIRMED_VOICE_IDS = CONFIRMED_AUDIO_IDS
 
-export type ResolvedPhaseAudio =
-  | { kind: 'none' }
-  | { kind: 'tibetanBell' }
-  | { kind: 'voiceCue'; audioId: 'hold' }
+export type ResolvedPhaseAudio = { kind: 'none' } | { kind: 'voiceCue'; audioId: 'hold' }
 
 const PHASE_BELL_MIN_MS = 1500
 
@@ -37,28 +34,30 @@ export function isBreathSfxId(_audioId: BreathingAudioId): boolean {
   return false
 }
 
-export function isTibetanBellPhase(audioId: BreathingAudioId): boolean {
-  return TIBETAN_BELL_PHASE_IDS.has(audioId) || audioId === 'inhaleMore'
+/** @deprecated No bell mode — always returns false */
+export function isTibetanBellPhase(_audioId: BreathingAudioId): boolean {
+  return false
 }
 
-/** Inhale/exhale/specialty → Tibetan bell; hold → Laura voice. */
+/**
+ * Resolve audio for a breathing phase.
+ *
+ * voice mode — Laura "hold" cue on hold phases only; silence on everything else.
+ * music mode — always silent (background music handled separately in BreathingExercise).
+ * disabled   — always silent.
+ */
 export function resolveAudioForPhase(
   phaseMs: number,
   audioId: BreathingAudioId | null,
-  mode: GuidedBreathingMode
+  mode: GuidedBreathingMode,
+  /** Unused — kept for API compatibility. */
+  _isFirstStep: boolean = false
 ): ResolvedPhaseAudio {
-  if (mode === 'disabled' || phaseMs <= 0) return { kind: 'none' }
+  if (mode === 'disabled' || mode === 'music' || phaseMs <= 0) return { kind: 'none' }
 
   const clipId = resolveClipId(audioId)
-  if (!clipId) return { kind: 'none' }
+  if (!clipId || clipId !== 'hold') return { kind: 'none' }
 
-  if (clipId === 'hold') {
-    return { kind: 'voiceCue', audioId: 'hold' }
-  }
-
-  if (mode === 'bell' && phaseMs < PHASE_BELL_MIN_MS) {
-    return { kind: 'none' }
-  }
-
-  return { kind: 'tibetanBell' }
+  // voice mode — only the hold phase gets a cue
+  return { kind: 'voiceCue', audioId: 'hold' }
 }

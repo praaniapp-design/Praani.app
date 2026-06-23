@@ -56,7 +56,9 @@ export function HomeConceptModalityTile({
     scale.value = withSpring(1, { damping: 18, stiffness: 320 })
   }
   const handlePress = () => {
-    if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    if (Platform.OS !== 'web') {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    }
     onPress()
   }
 
@@ -72,7 +74,9 @@ export function HomeConceptModalityTile({
   useEffect(() => {
     let cancelled = false
     void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (!cancelled) setReduceMotion(enabled)
+      if (!cancelled) {
+        setReduceMotion(enabled)
+      }
     })
     return () => {
       cancelled = true
@@ -166,7 +170,7 @@ export function HomeConceptModalityTile({
               ? modality.id === 'yoga'
                 ? 'Desk flows'
                 : modality.id === 'breathe'
-                ? 'Cortisol reset'
+                ? 'Quick calm'
                 : modality.title
               : modality.title}
           </Text>

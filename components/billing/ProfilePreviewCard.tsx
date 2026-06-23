@@ -1,24 +1,27 @@
 import React, { useEffect, useState } from 'react'
 import { Alert, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import AppTheme from '../../constants/AppTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { setDisplayName } from '../../redux/billingSlice'
+import { pushProfileFields } from '../../services/sync/userStateSync'
 
-/** Shown on Profile when subscriptions are not live yet (no Stripe). */
+/** Shown on Profile while membership billing is not live yet. */
 export function ProfilePreviewCard(): React.ReactElement {
   const dispatch = useAppDispatch()
   const { displayName } = useEntitlements()
   const [nameInput, setNameInput] = useState('')
 
   useEffect(() => {
-    if (displayName) setNameInput(displayName)
+    if (displayName) {
+      setNameInput(displayName)
+    }
   }, [displayName])
 
   const onSaveDisplayName = () => {
     const n = nameInput.trim()
     dispatch(setDisplayName(n.length ? n : null))
+    void pushProfileFields({ displayName: n.length ? n : null })
     Alert.alert('Saved', 'Your name is stored on this device.')
   }
 
@@ -31,16 +34,16 @@ export function ProfilePreviewCard(): React.ReactElement {
           <Text style={styles.avatarText}>{initials}</Text>
         </View>
         <View style={styles.headerText}>
-          <Text style={styles.status}>Preview mode</Text>
+          <Text style={styles.status}>Early access</Text>
           <Text style={styles.memberSub}>
-            All sessions unlocked. Membership billing is not turned on yet.
+            Every session is unlocked while we’re in early access.
           </Text>
         </View>
       </View>
 
       <View style={styles.previewBanner}>
         <Text style={styles.previewBannerText}>
-          Stripe is not connected. You will not see payment screens or be asked to subscribe.
+          Membership plans are coming soon. Until then, enjoy the full studio — on us.
         </Text>
       </View>
 
@@ -48,7 +51,7 @@ export function ProfilePreviewCard(): React.ReactElement {
       <TextInput
         style={styles.input}
         placeholder="How should we greet you?"
-        placeholderTextColor={AppTheme.hub.textMuted}
+        placeholderTextColor={'#8A8FA3'}
         value={nameInput}
         onChangeText={setNameInput}
         onSubmitEditing={onSaveDisplayName}
@@ -62,13 +65,12 @@ export function ProfilePreviewCard(): React.ReactElement {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: AppTheme.hub.surface,
+    backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
+    borderColor: 'rgba(255,255,255,0.1)',
     padding: 20,
     marginBottom: 16,
-    ...AppTheme.shadows.card,
   },
   headerRow: {
     flexDirection: 'row',
@@ -80,29 +82,29 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: AppTheme.hub.accentSoft,
+    backgroundColor: 'rgba(92,225,230,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: AppTheme.hub.text,
+    color: '#FFFFFF',
   },
   headerText: { flex: 1 },
   status: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: AppTheme.hub.text,
+    color: '#FFFFFF',
   },
   memberSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: AppTheme.hub.textSecondary,
+    color: '#A1A1B5',
     marginTop: 2,
   },
   previewBanner: {
-    backgroundColor: AppTheme.hub.surfaceMuted,
+    backgroundColor: 'rgba(255,255,255,0.07)',
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
@@ -110,31 +112,31 @@ const styles = StyleSheet.create({
   previewBannerText: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: AppTheme.hub.textSecondary,
+    color: '#A1A1B5',
     lineHeight: 18,
   },
   label: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: AppTheme.hub.textMuted,
+    color: '#8A8FA3',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginBottom: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: AppTheme.hub.border,
+    borderColor: 'rgba(255,255,255,0.16)',
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: Platform.OS === 'ios' ? 12 : 10,
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: AppTheme.hub.text,
+    color: '#FFFFFF',
     marginBottom: 8,
   },
   secondaryBtn: {
     borderWidth: 1,
-    borderColor: AppTheme.hub.border,
+    borderColor: 'rgba(255,255,255,0.16)',
     paddingVertical: 12,
     borderRadius: 12,
     alignItems: 'center',
@@ -142,6 +144,6 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: AppTheme.hub.text,
+    color: '#FFFFFF',
   },
 })

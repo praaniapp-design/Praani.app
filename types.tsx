@@ -36,7 +36,6 @@ export type GuidedSessionParams =
 
 export type MainStackParamList = {
   Main: NavigatorScreenParams<BottomTabParamList>
-  CompletedScreen: NO_PARAMS
   BreathingScreen: NO_PARAMS
   BreathingTechniqueDetail: { techniqueId: string }
   BreathingSession: {
@@ -70,6 +69,7 @@ export type MainStackParamList = {
   HomeExplore: { showBuildProgram?: boolean } | undefined
   DailyResetPicker: undefined
   DailyRoutineEditor: undefined
+  JourneyBuilder: { journeyId?: string } | undefined
 }
 
 export type RootTabScreenProps<T extends keyof MainStackParamList> = StackScreenProps<
@@ -86,13 +86,6 @@ export type BottomTabParamList = {
 
 export type HomeParamList = {
   HomeScreen: NO_PARAMS
-  HomeDesignGallery: NO_PARAMS
-  HomeConceptFitness: NO_PARAMS
-  HomeConceptStudio: NO_PARAMS
-  HomeConceptEditorial: NO_PARAMS
-  PlayScreen: {
-    id: string
-  }
 }
 
 export type StatsParamList = {

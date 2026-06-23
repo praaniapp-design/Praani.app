@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react'
+import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
+import { webMaxWidth } from '../constants/responsive'
 import {
   Alert,
   ScrollView,
@@ -16,7 +18,7 @@ import { HomeFonts } from '../constants/HomeTypography'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { getBeginnerTechniques } from '../data/breathingTechniques'
 import { YOGA_COURSES } from '../data/yoga-courses'
-import { SOUND_TRACKS } from '../data/soundTherapy'
+import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
 import { DEFAULT_CUSTOM_ROUTINE, flowStepsSummary, stepSummaryLabel } from '../data/resetProtocols'
 import type { DailyRoutineStep } from '../data/resetProtocols'
 import { setCustomRoutine } from '../redux/dailyRoutineSlice'
@@ -33,7 +35,9 @@ type PickerKind = 'breathe' | 'yoga' | 'listen' | null
 
 const YOGA_PICKS = YOGA_COURSES.filter((c) => c.duration_minutes <= 20).slice(0, 12)
 
-const LISTEN_PICKS = SOUND_TRACKS.filter((t) => t.durationMin <= 20)
+const LISTEN_PICKS = getBundledEssentialsCatalog()
+  .sessions.filter((t) => (t.durationMs ?? 0) <= 12 * 60 * 1000)
+  .slice(0, 10)
 
 const BREATHE_PICKS = getBeginnerTechniques().slice(0, 8)
 
@@ -66,7 +70,9 @@ export default function DailyRoutineEditorScreen({ navigation }: Props) {
 
   const moveStep = (index: number, dir: -1 | 1) => {
     const next = index + dir
-    if (next < 0 || next >= steps.length) return
+    if (next < 0 || next >= steps.length) {
+      return
+    }
     setSteps((prev) => {
       const copy = [...prev]
       const tmp = copy[index]
@@ -101,7 +107,11 @@ export default function DailyRoutineEditorScreen({ navigation }: Props) {
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SCREEN_SCROLL_STYLE}
+        contentContainerStyle={[styles.scroll, webMaxWidth()]}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.hint}>
           Order matters: most people start with breath, then yoga, then listen.
         </Text>
@@ -215,7 +225,7 @@ export default function DailyRoutineEditorScreen({ navigation }: Props) {
               <PickerRow
                 key={t.id}
                 label={t.title}
-                sub={`${t.durationMin} min`}
+                sub={`${Math.max(1, Math.round((t.durationMs ?? 0) / 60000))} min`}
                 onPress={() => addListen(t.id, t.title)}
               />
             ))}

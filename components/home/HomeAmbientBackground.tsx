@@ -12,7 +12,9 @@ type Props = {
 /** Soft time-of-day gradient — no hero photography. */
 export function HomeAmbientBackground({ phase, stressAdaptive }: Props): React.ReactElement {
   const tint = useMemo(() => {
-    if (stressAdaptive) return 'rgba(28, 25, 23, 0.14)'
+    if (stressAdaptive) {
+      return 'rgba(28, 25, 23, 0.14)'
+    }
     return DAY_PHASE_TINT[phase]
   }, [phase, stressAdaptive])
 

@@ -27,8 +27,7 @@ export const LOCAL_PROGRAMS: LocalProgramDefinition[] = [
   {
     id: 'high-performance-5',
     name: 'High-Performance Protocol',
-    description:
-      'Five days built for banking professionals — breath, desk yoga, sound focus, and recovery.',
+    description: 'Five days for busy professionals — breath, desk yoga, sound focus, and recovery.',
     totalDays: 5,
     days: [
       { dayIndex: 1, courseId: 'calm-breath-10', title: 'Day 1 — Breath reset' },

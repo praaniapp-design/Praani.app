@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { Animated, StyleSheet, View, Dimensions } from 'react-native'
-import Colors from '../../constants/Colors'
+import AppTheme from '../../constants/AppTheme'
 
 const { width: screenWidth } = Dimensions.get('window')
 const DEFAULT_SIZE = Math.min(screenWidth * 0.55, 220)
@@ -70,7 +70,7 @@ export const BreathPetalRing: React.FC<Props> = ({
   const circleWidth = size
   const petalDiameter = hybrid || !immersive ? circleWidth : circleWidth * 0.34
   const resolvedPetalColor =
-    petalColor ?? (lightTheme ? 'rgba(255,255,255,0.25)' : `${Colors.light.primary}33`)
+    petalColor ?? (lightTheme ? 'rgba(255,255,255,0.25)' : `${AppTheme.colors.brand.meditate}33`)
 
   const showInnerDisc = !immersive && !hybrid
 

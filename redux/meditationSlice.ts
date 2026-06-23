@@ -56,6 +56,10 @@ const meditationSlice = createSlice({
       }
       state.filepaths.push(action.payload)
     },
+    /** Merge in cloud-synced fields (cross-device sync). */
+    hydrate: (state, action: PayloadAction<Partial<MeditationState>>) => {
+      return { ...state, ...action.payload }
+    },
     reset: () => initialState,
     updateFavourite: (state, action) => {
       if (!state.favourites) {
@@ -74,6 +78,12 @@ const meditationSlice = createSlice({
   },
 })
 
-export const { completed, manualEntry, reset, addFilePath, updateFavourite } =
-  meditationSlice.actions
+export const {
+  completed,
+  manualEntry,
+  reset,
+  addFilePath,
+  updateFavourite,
+  hydrate: hydrateMeditation,
+} = meditationSlice.actions
 export default meditationSlice.reducer

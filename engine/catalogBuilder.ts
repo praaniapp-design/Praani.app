@@ -99,7 +99,7 @@ export function buildCourseFromRecipe(recipe: SessionRecipe): YogaCourse {
       scheduled.push({
         pose_slug: slug,
         duration_seconds: dur,
-        transition_note: isAnchor ? undefined : 'Flow transition',
+        // No canned note — the live coach falls back to the pose's breath cue.
       })
       remaining -= dur
     }

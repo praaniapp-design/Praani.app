@@ -1,9 +1,12 @@
 import React from 'react'
 import type { ReactNode } from 'react'
-import { ScrollView, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import type { ViewStyle } from 'react-native'
+import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
+import type { SharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
+import { webMaxWidth } from '../../../constants/responsive'
 
 type Props = {
   children: ReactNode
@@ -11,6 +14,8 @@ type Props = {
   header?: ReactNode
   footer?: ReactNode
   contentStyle?: ViewStyle
+  /** Pass a SharedValue to receive live scroll offset (for parallax, etc.) */
+  scrollY?: SharedValue<number>
 }
 
 export function HomeConceptShell({
@@ -19,16 +24,27 @@ export function HomeConceptShell({
   header,
   footer,
   contentStyle,
+  scrollY,
 }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
+
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      'worklet'
+      if (scrollY !== undefined) {
+        scrollY.value = event.contentOffset.y
+      }
+    },
+  })
 
   return (
     <View style={[styles.root, { backgroundColor }]}>
       {header}
-      <ScrollView
+      <Animated.ScrollView
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
+          webMaxWidth(),
           {
             paddingBottom: footer
               ? tabBarFloatingBottomInset(insets, 64)
@@ -37,9 +53,11 @@ export function HomeConceptShell({
           contentStyle,
         ]}
         showsVerticalScrollIndicator={false}
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
       >
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
       {footer ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + 8 }]}>{footer}</View>
       ) : null}

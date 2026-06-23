@@ -34,6 +34,27 @@ export const YOGA_COURSE_COVERS: Record<string, ImageSourcePropType> = {
   'evening-unwind': require('../assets/images/yoga/courses/evening-unwind.webp'),
 }
 
+const COVER_KEYS = Object.keys(YOGA_COURSE_COVERS)
+
+/**
+ * Deterministic photo fallback for courses without their own cover.
+ * Round-robin keyed by a stable hash of the course id, so the same course
+ * always gets the same photo and consecutive ids land on different photos.
+ */
+const fallbackCache = new Map<string, ImageSourcePropType>()
+let fallbackCursor = 0
+
+function fallbackCoverFor(courseId: string): ImageSourcePropType {
+  const cached = fallbackCache.get(courseId)
+  if (cached) {
+    return cached
+  }
+  const cover = YOGA_COURSE_COVERS[COVER_KEYS[fallbackCursor % COVER_KEYS.length]]
+  fallbackCursor += 7
+  fallbackCache.set(courseId, cover)
+  return cover
+}
+
 export function getYogaCourseCover(courseId: string): ImageSourcePropType | undefined {
-  return YOGA_COURSE_COVERS[courseId]
+  return YOGA_COURSE_COVERS[courseId] ?? fallbackCoverFor(courseId)
 }

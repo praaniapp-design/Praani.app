@@ -41,6 +41,10 @@ export const CANONICAL_COURSE_IDS: readonly string[] = [
   'chair-professional-10',
   'chair-boardroom-6',
   'chair-workday-12',
+  // Flagship desk classes (hand-crafted)
+  'corporate-desk-8',
+  'corporate-boardroom-6',
+  'corporate-lunch-12',
   // Cool-down & evening
   'stress-relief-15',
   'decompress-8',
@@ -115,8 +119,26 @@ export const DAILY_EVENING_PICK = {
 export const COURSE_DISPLAY_OVERRIDES: Partial<
   Record<string, Pick<YogaCourse, 'name' | 'subtitle' | 'benefit_headline' | 'workplace_tag'>>
 > = {
+  'corporate-desk-8': {
+    name: 'Shoulders Down',
+    subtitle: 'Seated · 8 min',
+    benefit_headline: 'Melt screen-day neck and shoulder tension.',
+    workplace_tag: 'Seated release',
+  },
+  'corporate-boardroom-6': {
+    name: 'The Six-Minute Reset',
+    subtitle: 'Seated · 6 min',
+    benefit_headline: 'Composure before you walk into the room.',
+    workplace_tag: 'Seated calm',
+  },
+  'corporate-lunch-12': {
+    name: 'Midday Fire',
+    subtitle: 'Standing · 12 min',
+    benefit_headline: 'Clean energy without breaking a sweat.',
+    workplace_tag: 'Standing sequence',
+  },
   'morning-flow': {
-    name: 'Morning class',
+    name: 'First Light',
     subtitle: 'Full mini-class · 12 min',
     benefit_headline: 'Center, warm-up, standing sequence, and savasana.',
     workplace_tag: 'Class · opening & standing',
@@ -188,13 +210,13 @@ export const COURSE_DISPLAY_OVERRIDES: Partial<
     workplace_tag: 'Strength block',
   },
   'full-body-stretch': {
-    name: 'Complete hatha class',
+    name: 'The Full Sweep',
     subtitle: 'Standing → floor · 30 min',
     benefit_headline: 'Warm-up through warriors, hips on the mat, savasana.',
     workplace_tag: 'Full class',
   },
   'flexibility-focus-15': {
-    name: 'Hamstrings & side body',
+    name: 'Open Lines',
     subtitle: 'Standing + floor · 15 min',
     benefit_headline: 'Forward fold, triangle, warrior, then seated fold.',
     workplace_tag: 'Standing then floor',
@@ -212,7 +234,7 @@ export const COURSE_DISPLAY_OVERRIDES: Partial<
     workplace_tag: 'Floor · hips',
   },
   'hip-opener': {
-    name: 'Deep hip class',
+    name: 'Undo the Chair',
     subtitle: 'Standing → floor · 20 min',
     benefit_headline: 'Warriors and lunges, then bound angle and pigeon.',
     workplace_tag: 'Floor · hips',
@@ -260,7 +282,7 @@ export const COURSE_DISPLAY_OVERRIDES: Partial<
     workplace_tag: 'Cool-down',
   },
   'stress-relief-15': {
-    name: 'Restorative close',
+    name: 'Pressure Valve',
     subtitle: 'Floor · 15 min',
     benefit_headline: 'Child’s pose and long holds before savasana.',
     workplace_tag: 'Floor · restorative',
@@ -290,7 +312,7 @@ export const COURSE_DISPLAY_OVERRIDES: Partial<
     workplace_tag: 'Evening · restorative',
   },
   'evening-unwind': {
-    name: 'Night relaxation',
+    name: 'Lights Down',
     subtitle: 'Seated → savasana · 12 min',
     benefit_headline: 'End class the traditional way — seated then corpse pose.',
     workplace_tag: 'Final relaxation',
@@ -346,7 +368,9 @@ export function applyCourseDisplayOverrides(course: YogaCourse): YogaCourse {
 }
 
 export function toPublicCourse(course: YogaCourse): YogaCourse | null {
-  if (!isCanonicalCourseId(course.id)) return null
+  if (!isCanonicalCourseId(course.id)) {
+    return null
+  }
   return applyCourseDisplayOverrides(course)
 }
 
@@ -362,12 +386,20 @@ export function getCoursesByTimeBucket(
   bucket: YogaTimeBucket
 ): YogaCourse[] {
   const rule = YOGA_TIME_BUCKETS.find((b) => b.id === bucket)
-  if (!rule) return []
+  if (!rule) {
+    return []
+  }
   return courses.filter((c) => {
     const m = c.duration_minutes
-    if (bucket === '5') return m <= rule.maxMinutes
-    if (bucket === '10') return m > 6 && m <= rule.maxMinutes
-    if (bucket === '15') return m > 12 && m <= rule.maxMinutes
+    if (bucket === '5') {
+      return m <= rule.maxMinutes
+    }
+    if (bucket === '10') {
+      return m > 6 && m <= rule.maxMinutes
+    }
+    if (bucket === '15') {
+      return m > 12 && m <= rule.maxMinutes
+    }
     return m > 18
   })
 }

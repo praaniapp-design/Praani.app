@@ -1,5 +1,9 @@
 import type { StackNavigationProp } from '@react-navigation/stack'
-import { getSoundTrackById } from '../data/soundTherapy'
+import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
+import {
+  resolveListenCoverUrl,
+  resolveListenMediaUrl,
+} from '../services/listen/resolveListenMediaUrl'
 import { CUSTOM_FLOW_ID, getResetProtocolById } from '../data/resetProtocols'
 import type { DailyRoutineStep } from '../data/resetProtocols'
 import type { RootState } from '../redux/store'
@@ -20,7 +24,9 @@ export function resolveFlowSteps(
   flowId: string,
   customSteps: DailyRoutineStep[]
 ): DailyRoutineStep[] {
-  if (flowId === CUSTOM_FLOW_ID) return customSteps
+  if (flowId === CUSTOM_FLOW_ID) {
+    return customSteps
+  }
   const preset = getResetProtocolById(flowId)
   return preset?.steps ?? customSteps
 }
@@ -72,20 +78,22 @@ export function navigateToResetStep(
       })
       return
     case 'listen': {
-      const track = getSoundTrackById(step.soundTrackId)
-      if (!track) {
-        navigation.navigate('SoundTherapy')
+      const session = getBundledEssentialsCatalog().sessions.find((t) => t.id === step.soundTrackId)
+      const audioUrl = session ? resolveListenMediaUrl(session.audioUrl) : null
+      if (!session || !audioUrl) {
+        navigation.navigate('MeditoHome')
         return
       }
       replace('MeditoPlayer', {
-        audioUrl: track.audioPath,
-        title: track.title,
-        coverUrl: '',
-        hasBackgroundSound: false,
-        trackId: track.id,
-        fileId: track.id,
-        remoteAudioUrl: track.audioPath,
+        audioUrl,
+        title: session.title,
+        coverUrl: resolveListenCoverUrl(session.coverUrl) ?? '',
+        hasBackgroundSound: session.hasBackgroundSound,
+        trackId: session.id,
+        fileId: session.fileId,
+        remoteAudioUrl: audioUrl,
         source: 'essentials',
+        guideName: session.guideName ?? undefined,
         ...flowParams,
       })
       return
@@ -133,7 +141,9 @@ export function shouldAdvanceResetFlow(
   params: ResetFlowRouteParams | undefined,
   state: RootState
 ): boolean {
-  if (!params?.resetFlowId) return false
+  if (!params?.resetFlowId) {
+    return false
+  }
   const active = state.dailyRoutine.activeFlow
   return (
     active != null &&
@@ -155,11 +165,17 @@ export function getResetFlowContext(
   params: ResetFlowRouteParams | undefined,
   state: RootState
 ): ResetFlowContext | null {
-  if (!params?.resetFlowId || params.resetStepIndex == null) return null
+  if (!params?.resetFlowId || params.resetStepIndex == null) {
+    return null
+  }
   const active = state.dailyRoutine.activeFlow
-  if (!active || active.flowId !== params.resetFlowId) return null
+  if (!active || active.flowId !== params.resetFlowId) {
+    return null
+  }
   const currentStep = active.steps[params.resetStepIndex]
-  if (!currentStep) return null
+  if (!currentStep) {
+    return null
+  }
   return {
     flowId: active.flowId,
     stepIndex: params.resetStepIndex,

@@ -88,6 +88,10 @@ const yogaSlice = createSlice({
     dismissDailyBanner: (state, action: PayloadAction<string>) => {
       state.dailyDismissedDay = action.payload
     },
+    /** Merge in cloud-synced fields (cross-device sync). */
+    hydrate: (state, action: PayloadAction<Partial<YogaState>>) => {
+      return { ...state, ...action.payload }
+    },
     resetYoga: () => initialState,
   },
 })
@@ -100,5 +104,6 @@ export const {
   completeProgramDay,
   dismissDailyBanner,
   resetYoga,
+  hydrate: hydrateYoga,
 } = yogaSlice.actions
 export default yogaSlice.reducer

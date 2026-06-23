@@ -13,7 +13,7 @@ type Props = {
 const IMAGE_HEIGHT = 100
 
 export const YogaCollectionGrid: React.FC<Props> = ({ collections, onPressCollection }) => {
-  const visible = collections.slice(0, 4)
+  const visible = collections.slice(0, 6)
 
   return (
     <View style={styles.grid}>

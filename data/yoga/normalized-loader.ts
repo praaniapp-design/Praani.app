@@ -1,11 +1,6 @@
 import normalizedJson from './normalized_poses.json'
-import type {
-  DifficultyLevel,
-  DifficultyRank,
-  PostureFamily,
-  YogaPose,
-  YogaPoseSide,
-} from '../yoga-types'
+import { breathCueForPose, contraindicationsForPose } from './pose-safety'
+import type { DifficultyLevel, DifficultyRank, PostureFamily, YogaPose } from '../yoga-types'
 
 export interface NormalizedPoseRaw {
   slug: string
@@ -37,6 +32,10 @@ const DIFFICULTY_RANK: Record<NormalizedPoseRaw['difficulty'], DifficultyRank> =
 
 /** Poses that run left then right in a guided session. */
 const BILATERAL_SLUGS = new Set([
+  'eagle',
+  'knee-pile-eagle',
+  'knee-pile-eagle-forward',
+  'tree',
   'triangle',
   'triangle-revolved',
   'warrior-i',
@@ -72,18 +71,24 @@ function isTransitionPose(p: NormalizedPoseRaw): boolean {
   if (name.includes('preparation') || name.includes('mid-point') || name.includes('mid point')) {
     return true
   }
-  if (p.description?.toLowerCase().includes('transitional pose')) return true
+  if (p.description?.toLowerCase().includes('transitional pose')) {
+    return true
+  }
   return false
 }
 
 function isBackbend(p: NormalizedPoseRaw): boolean {
-  if (p.category === 'prone') return true
+  if (p.category === 'prone') {
+    return true
+  }
   const s = `${p.slug} ${p.display_name}`.toLowerCase()
   return /camel|bow|bridge|wheel|cobra|locust|fish/.test(s)
 }
 
 function isInversion(p: NormalizedPoseRaw): boolean {
-  if (p.category !== 'arm_balance_and_inversion') return false
+  if (p.category !== 'arm_balance_and_inversion') {
+    return false
+  }
   const s = p.slug.toLowerCase()
   return /headstand|handstand|shoulderstand|forearm|plow|feathered|crow|pincha/.test(s)
 }
@@ -108,6 +113,13 @@ function parseInlinePoseRefs(text: string): string[] {
 function toYogaPose(p: NormalizedPoseRaw, slugByRawName: Map<string, string>): YogaPose {
   const steps = splitDescriptionSteps(p.description)
   const inlineRefs = parseInlinePoseRefs(p.description)
+  const safetyInput = {
+    slug: p.slug,
+    category: p.category,
+    is_backbend: isBackbend(p),
+    is_inversion: isInversion(p),
+    difficulty_rank: DIFFICULTY_RANK[p.difficulty],
+  }
   const relatedSlugs = [
     ...((p.next_poses ?? []).map((r) => slugByRawName.get(r)).filter(Boolean) as string[]),
     ...((p.previous_poses ?? []).map((r) => slugByRawName.get(r)).filter(Boolean) as string[]),
@@ -134,7 +146,8 @@ function toYogaPose(p: NormalizedPoseRaw, slugByRawName: Map<string, string>): Y
     alignment_cues: [],
     instructions: steps,
     target_muscles: [],
-    contraindications: [],
+    contraindications: contraindicationsForPose(safetyInput),
+    breath_cue: breathCueForPose(safetyInput),
     image: p.image,
     next_pose_slugs: (p.next_poses ?? [])
       .map((r) => slugByRawName.get(r))
@@ -168,7 +181,9 @@ export const POSE_MAP: Record<string, YogaPose> = Object.fromEntries(
 )
 
 export const POSES_BY_CATEGORY: Record<string, YogaPose[]> = YOGA_POSES.reduce((acc, p) => {
-  if (!acc[p.category]) acc[p.category] = []
+  if (!acc[p.category]) {
+    acc[p.category] = []
+  }
   acc[p.category].push(p)
   return acc
 }, {} as Record<string, YogaPose[]>)

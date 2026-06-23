@@ -1,32 +1,22 @@
-import React, { useMemo, useState } from 'react'
+import React, { useMemo } from 'react'
+import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
+import { webMaxWidth } from '../constants/responsive'
 import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { BreatheBrowseRow } from '../components/breathing/BreatheBrowseRow'
 import { BreatheHowItWorks } from '../components/breathing/BreatheHowItWorks'
 import { BreatheHubHero } from '../components/breathing/BreatheHubHero'
-import { BreatheGoalChips } from '../components/breathing/BreatheGoalChips'
 import { BreatheProgramCard } from '../components/breathing/BreatheProgramCard'
 import { BreatheQuickStartRow } from '../components/breathing/BreatheQuickStartRow'
-import { BreatheTechniquePortraitCard } from '../components/breathing/BreatheTechniquePortraitCard'
 import BreatheTheme from '../constants/BreatheTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import {
-  BREATHE_GOAL_CHIPS,
   getAllBreathPrograms,
   getAllTechniques,
-  getHubAdvancedTechniques,
-  getHubIntermediateTechniques,
   getQuickStartPresets,
-  getStartHereTechniques,
-  getTechniquesByGoalChip,
 } from '../data/breathingTechniques'
-import type {
-  BreathProgram,
-  BreathingTechnique,
-  QuickStartPreset,
-} from '../data/breathingTechniques'
-import { useBreatheFavorites } from '../hooks/useBreatheFavorites'
+import type { BreathProgram, QuickStartPreset } from '../data/breathingTechniques'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
 import { Icon } from '../components/ui/Icon'
@@ -37,26 +27,10 @@ type Props = {
 
 export default function BreathingScreen({ navigation }: Props) {
   const { tryBreathingTechnique, canStartBreathing } = useContentAccess()
-  const { favorites } = useBreatheFavorites()
-  const [goalChip, setGoalChip] = useState('all')
 
   const quickStarts = useMemo(() => getQuickStartPresets(), [])
-  const startHere = useMemo(() => getStartHereTechniques(), [])
-  const intermediate = useMemo(() => getHubIntermediateTechniques(), [])
-  const advanced = useMemo(() => getHubAdvancedTechniques(), [])
   const programs = useMemo(() => getAllBreathPrograms(), [])
-  const filtered = useMemo(() => getTechniquesByGoalChip(goalChip), [goalChip])
   const all = useMemo(() => getAllTechniques(), [])
-
-  const favoriteTechniques = useMemo(() => {
-    return favorites
-      .map((f) => all.find((t) => t.id === f.id))
-      .filter((t): t is BreathingTechnique => t != null)
-  }, [favorites, all])
-
-  const openDetail = (technique: BreathingTechnique) => {
-    navigation.navigate('BreathingTechniqueDetail', { techniqueId: technique.id })
-  }
 
   const openSession = (
     techniqueId: string,
@@ -64,11 +38,7 @@ export default function BreathingScreen({ navigation }: Props) {
     program?: { programId: string; programStepIndex: number }
   ) => {
     if (!tryBreathingTechnique(techniqueId)) return
-    navigation.navigate('BreathingSession', {
-      techniqueId,
-      durationSec,
-      ...program,
-    })
+    navigation.navigate('BreathingSession', { techniqueId, durationSec, ...program })
   }
 
   const handleQuickStart = (preset: QuickStartPreset) => {
@@ -83,23 +53,6 @@ export default function BreathingScreen({ navigation }: Props) {
       programStepIndex: 0,
     })
   }
-
-  const renderPortraitCarousel = (techniques: BreathingTechnique[]) => (
-    <FlatList
-      horizontal
-      data={techniques}
-      keyExtractor={(t) => t.id}
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.carouselPad}
-      renderItem={({ item }) => (
-        <BreatheTechniquePortraitCard
-          technique={item}
-          locked={!canStartBreathing(item.id)}
-          onPress={() => openDetail(item)}
-        />
-      )}
-    />
-  )
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -116,26 +69,20 @@ export default function BreathingScreen({ navigation }: Props) {
         <View style={styles.backBtn} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SCREEN_SCROLL_STYLE}
+        contentContainerStyle={[styles.scroll, webMaxWidth()]}
+        showsVerticalScrollIndicator={false}
+      >
         <BreatheHubHero />
 
         <BreatheHowItWorks />
 
         <BreatheQuickStartRow presets={quickStarts} onPressPreset={handleQuickStart} />
 
-        <BreatheGoalChips chips={BREATHE_GOAL_CHIPS} selectedId={goalChip} onSelect={setGoalChip} />
-
-        {goalChip !== 'all' ? (
-          <>
-            <Text style={styles.sectionLabel}>
-              {BREATHE_GOAL_CHIPS.find((c) => c.id === goalChip)?.label ?? 'Filtered'}
-            </Text>
-            {renderPortraitCarousel(filtered)}
-          </>
-        ) : null}
-
+        {/* Curated multi-step programs */}
         <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Breath programs</Text>
-        <Text style={styles.sectionHint}>Curated multi-technique paths</Text>
+        <Text style={styles.sectionHint}>Guided multi-step sessions — just press play</Text>
         <FlatList
           horizontal
           data={programs}
@@ -147,48 +94,16 @@ export default function BreathingScreen({ navigation }: Props) {
           )}
         />
 
-        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Start here</Text>
-        <Text style={styles.sectionHint}>Gentle techniques to build your practice</Text>
-        {renderPortraitCarousel(startHere)}
-
-        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Intermediate</Text>
-        <Text style={styles.sectionHint}>Deeper rhythms when you are ready</Text>
-        {renderPortraitCarousel(intermediate)}
-
-        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Advanced practice</Text>
-        <Text style={styles.sectionHint}>
-          For experienced practitioners — use safety notes on each technique
-        </Text>
-        {renderPortraitCarousel(advanced)}
-
-        {favoriteTechniques.length > 0 ? (
-          <>
-            <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Saved</Text>
-            <FlatList
-              horizontal
-              data={favoriteTechniques}
-              keyExtractor={(t) => t.id}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.carouselPad}
-              renderItem={({ item }) => (
-                <BreatheTechniquePortraitCard
-                  technique={item}
-                  locked={!canStartBreathing(item.id)}
-                  onPress={() => openDetail(item)}
-                />
-              )}
-            />
-          </>
-        ) : null}
-
-        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>All techniques</Text>
+        {/* Full technique list — tap to open detail & start */}
+        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Choose a technique</Text>
+        <Text style={styles.sectionHint}>Tap any technique to see how it works and start</Text>
         <View style={styles.browseCard}>
           {all.map((t) => (
             <BreatheBrowseRow
               key={t.id}
               technique={t}
               locked={!canStartBreathing(t.id)}
-              onPress={() => openDetail(t)}
+              onPress={() => navigation.navigate('BreathingTechniqueDetail', { techniqueId: t.id })}
             />
           ))}
         </View>
@@ -210,12 +125,13 @@ const styles = StyleSheet.create({
   topTitle: { fontFamily: HomeFonts.bold, fontSize: 17, color: BreatheTheme.text },
   scroll: { paddingBottom: 40, paddingTop: 8 },
   sectionLabel: {
-    ...BreatheTheme.typography.sectionLabel,
     fontFamily: HomeFonts.bold,
+    fontSize: 13,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
     color: BreatheTheme.textMuted,
     paddingHorizontal: 16,
-    marginBottom: 6,
-    marginTop: 8,
+    marginBottom: 4,
   },
   sectionHint: {
     fontFamily: HomeFonts.medium,
@@ -224,7 +140,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 10,
   },
-  sectionSpaced: { marginTop: 16 },
+  sectionSpaced: { marginTop: 24 },
   carouselPad: { paddingHorizontal: 16, paddingBottom: 8 },
   browseCard: {
     marginHorizontal: 16,

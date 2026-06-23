@@ -14,7 +14,7 @@ type Props = {
   onBack: () => void
   onNext: () => void
   onExit: () => void
-  /** 'dark' for breathe/yoga session; 'light' for listen player overlay */
+  /** 'dark' for breathe/yoga session; 'light' for listen player overlay (both render the same studio-dock look) */
   variant?: 'dark' | 'light'
 }
 
@@ -42,55 +42,61 @@ export function ResetFlowNavBar({
   onExit,
   variant = 'dark',
 }: Props): React.ReactElement {
-  const isDark = variant === 'dark'
-  const titleColor = isDark ? '#F8FAFC' : '#1C1917'
-  const subColor = isDark ? 'rgba(248,250,252,0.65)' : '#6B6560'
-  const barBg = isDark ? 'rgba(10, 14, 26, 0.92)' : 'rgba(253, 250, 246, 0.96)'
-  const btnBg = isDark ? 'rgba(255,255,255,0.12)' : '#FFFFFF'
-  const btnBorder = isDark ? 'rgba(255,255,255,0.15)' : 'rgba(21,34,56,0.08)'
-  const btnText = isDark ? '#F8FAFC' : '#1C1917'
-  const nextBg = isDark ? '#2DD4BF' : '#1C1917'
-  const nextText = isDark ? '#0A0E1A' : '#FFFFFF'
+  const cardBg = variant === 'light' ? 'rgba(8, 10, 20, 0.9)' : 'rgba(18, 24, 38, 0.9)'
 
   return (
-    <View style={[styles.wrap, { backgroundColor: barBg }]}>
-      <View style={styles.headerRow}>
-        <Text style={[styles.eyebrow, { color: subColor }]}>DAILY ROUTINE</Text>
-        <TouchableOpacity onPress={onExit} hitSlop={10} accessibilityLabel="Exit routine">
-          <Text style={[styles.exit, { color: subColor }]}>Exit</Text>
+    <View style={[styles.wrap, { backgroundColor: cardBg }]}>
+      <View style={styles.topRow}>
+        <View style={styles.progressTrack}>
+          {Array.from({ length: totalSteps }).map((_, i) => (
+            <View
+              key={i}
+              style={[styles.progressSegment, i <= stepIndex && styles.progressSegmentDone]}
+            />
+          ))}
+        </View>
+        <Text style={styles.stepLabel}>
+          STEP {stepIndex + 1}/{totalSteps} · {modalityLabel(currentStep).toUpperCase()}
+        </Text>
+        <TouchableOpacity
+          onPress={onExit}
+          hitSlop={10}
+          style={styles.exitBtn}
+          accessibilityLabel="Exit routine"
+        >
+          <Icon name="close" size={14} color="rgba(255,255,255,0.5)" />
         </TouchableOpacity>
       </View>
-      <Text style={[styles.progress, { color: titleColor }]}>
-        Step {stepIndex + 1} of {totalSteps} · {modalityLabel(currentStep)}
-      </Text>
-      <Text style={[styles.stepName, { color: subColor }]} numberOfLines={1}>
+
+      <Text style={styles.stepName} numberOfLines={1}>
         {stepSummaryLabel(currentStep)}
       </Text>
 
       <View style={styles.btnRow}>
         <TouchableOpacity
-          style={[
-            styles.sideBtn,
-            { backgroundColor: btnBg, borderColor: btnBorder },
-            !canGoBack && styles.sideBtnDisabled,
-          ]}
+          style={[styles.backBtn, !canGoBack && styles.btnDisabled]}
           onPress={onBack}
           disabled={!canGoBack}
           accessibilityLabel="Previous step"
         >
-          <Icon name="skip-previous" size={22} color={canGoBack ? btnText : subColor} />
-          <Text style={[styles.sideBtnText, { color: canGoBack ? btnText : subColor }]}>Back</Text>
+          <Icon
+            name="chevron-back"
+            size={18}
+            color={canGoBack ? '#FFFFFF' : 'rgba(255,255,255,0.4)'}
+          />
+          <Text style={[styles.backBtnText, !canGoBack && styles.btnDisabled]}>Back</Text>
         </TouchableOpacity>
-
         <TouchableOpacity
-          style={[styles.nextBtn, { backgroundColor: nextBg }]}
+          style={styles.nextBtn}
           onPress={onNext}
           accessibilityLabel={canGoNext ? 'Next step in routine' : 'Finish routine'}
         >
-          <Text style={[styles.nextBtnText, { color: nextText }]}>
-            {canGoNext ? 'Next step' : 'Finish'}
-          </Text>
-          <Icon name={canGoNext ? 'skip-next' : 'checkmark-circle'} size={20} color={nextText} />
+          <Text style={styles.nextBtnText}>{canGoNext ? 'Next step' : 'Finish'}</Text>
+          <Icon
+            name={canGoNext ? 'chevron-forward' : 'checkmark-circle'}
+            size={18}
+            color="#0A0B14"
+          />
         </TouchableOpacity>
       </View>
     </View>
@@ -99,84 +105,78 @@ export function ResetFlowNavBar({
 
 const styles = StyleSheet.create({
   wrap: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: Platform.OS === 'ios' ? 8 : 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    marginHorizontal: 16,
+    marginTop: 16,
+    marginBottom: Platform.OS === 'ios' ? 8 : 14,
+    padding: 12,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: -4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.3,
+        shadowRadius: 16,
       },
       android: { elevation: 12 },
-      web: { boxShadow: '0 -8px 24px rgba(0,0,0,0.15)' },
+      web: { boxShadow: '0 8px 24px rgba(0,0,0,0.35)' },
       default: {},
     }),
   },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  progressTrack: { flexDirection: 'row', gap: 4, width: 48 },
+  progressSegment: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255,255,255,0.15)',
   },
-  eyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    letterSpacing: 1.2,
-  },
-  exit: {
+  progressSegmentDone: { backgroundColor: 'rgba(255,255,255,0.85)' },
+  stepLabel: {
+    flex: 1,
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 10,
+    letterSpacing: 0.8,
+    color: 'rgba(255,255,255,0.5)',
   },
-  progress: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 15,
-    marginBottom: 2,
+  exitBtn: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   stepName: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontFamily: HomeFonts.bold,
+    fontSize: 16,
+    color: '#FFFFFF',
     marginBottom: 12,
   },
-  btnRow: {
+  btnRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-  },
-  sideBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    height: 48,
     borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1,
-    minWidth: 100,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
-  sideBtnDisabled: {
-    opacity: 0.4,
-  },
-  sideBtnText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-  },
+  backBtnText: { fontFamily: HomeFonts.semiBold, fontSize: 14, color: '#FFFFFF' },
+  btnDisabled: { opacity: 0.4 },
   nextBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 14,
+    height: 48,
     borderRadius: 14,
+    backgroundColor: '#FFFFFF',
   },
-  nextBtnDisabled: {
-    opacity: 0.85,
-  },
-  nextBtnText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 15,
-  },
+  nextBtnText: { fontFamily: HomeFonts.bold, fontSize: 15, color: '#0A0B14' },
 })

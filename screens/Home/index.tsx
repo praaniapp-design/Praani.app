@@ -9,5 +9,5 @@ interface Props {
 
 /** Main Home tab — Editorial concept (magazine layout) */
 export default function Home({ navigation }: Props): React.ReactElement {
-  return <HomeConceptEditorial navigation={navigation} isMainTab />
+  return <HomeConceptEditorial navigation={navigation} />
 }

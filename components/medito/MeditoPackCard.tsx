@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import type { StyleProp, ViewStyle } from 'react-native'
 
 import YogaTheme from '../../constants/YogaTheme'
 
@@ -21,6 +22,8 @@ type Props = {
   isFavorite?: boolean
 
   onToggleFavorite?: () => void
+
+  style?: StyleProp<ViewStyle>
 }
 
 export const MeditoPackCard: React.FC<Props> = ({
@@ -33,9 +36,11 @@ export const MeditoPackCard: React.FC<Props> = ({
   isFavorite = false,
 
   onToggleFavorite,
+
+  style,
 }) => (
   <TouchableOpacity
-    style={[styles.card, variant === 'carousel' && styles.cardCarousel]}
+    style={[styles.card, variant === 'carousel' && styles.cardCarousel, style]}
     onPress={onPress}
     activeOpacity={0.85}
   >

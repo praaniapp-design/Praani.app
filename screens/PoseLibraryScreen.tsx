@@ -1,5 +1,14 @@
 import React, { useMemo, useState } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput } from 'react-native'
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  TextInput,
+  Platform,
+} from 'react-native'
+import { ScreenScrollView } from '../components/ScreenScrollView'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -22,7 +31,9 @@ type Props = {
 }
 
 function formatCategoryLabel(category?: string): string {
-  if (!category) return 'Pose dictionary'
+  if (!category) {
+    return 'Pose dictionary'
+  }
   return category
     .split('_')
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
@@ -51,7 +62,9 @@ export const PoseLibraryScreen: React.FC<Props> = ({ route, navigation }) => {
       ? POSES_BY_CATEGORY[category] ?? []
       : YOGA_POSES
     const q = query.trim().toLowerCase()
-    if (!q) return base.filter((p) => !p.is_transition)
+    if (!q) {
+      return base.filter((p) => !p.is_transition)
+    }
     return base.filter(
       (p) =>
         p.english_name.toLowerCase().includes(q) ||
@@ -78,8 +91,8 @@ export const PoseLibraryScreen: React.FC<Props> = ({ route, navigation }) => {
     </TouchableOpacity>
   )
 
-  return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+  const listHeader = (
+    <>
       <View style={styles.header}>
         <HeaderBackButton onPress={() => navigation.goBack()} />
         <Text style={styles.title}>{screenTitle}</Text>
@@ -92,22 +105,49 @@ export const PoseLibraryScreen: React.FC<Props> = ({ route, navigation }) => {
         value={query}
         onChangeText={setQuery}
       />
-      <FlatList
-        data={poses}
-        keyExtractor={(p) => p.slug}
-        renderItem={renderItem}
-        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <Text style={styles.empty}>No poses match your search. Try a different term.</Text>
-        }
-      />
+    </>
+  )
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      {Platform.OS === 'web' ? (
+        <ScreenScrollView
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
+          keyboardShouldPersistTaps="handled"
+        >
+          {listHeader}
+          {poses.length === 0 ? (
+            <Text style={styles.empty}>No poses match your search. Try a different term.</Text>
+          ) : (
+            poses.map((item) => <View key={item.slug}>{renderItem({ item })}</View>)
+          )}
+        </ScreenScrollView>
+      ) : (
+        <FlatList
+          style={styles.listFlex}
+          data={poses}
+          keyExtractor={(p) => p.slug}
+          renderItem={renderItem}
+          ListHeaderComponent={listHeader}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <Text style={styles.empty}>No poses match your search. Try a different term.</Text>
+          }
+        />
+      )}
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: YogaTheme.appBackground },
+  safe: {
+    flex: 1,
+    backgroundColor: YogaTheme.appBackground,
+    ...(Platform.OS === 'web' ? ({ height: '100%', overflow: 'hidden' } as const) : null),
+  },
+  listFlex: { flex: 1 },
   header: { padding: YogaTheme.spacing.lg, paddingBottom: 8 },
   title: { fontSize: 24, fontWeight: '700', color: YogaTheme.textPrimary, marginTop: 8 },
   count: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 4 },

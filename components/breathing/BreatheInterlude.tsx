@@ -1,17 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native'
+import { Animated, Easing, StyleSheet, Text } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
 
 type Props = {
   onComplete: () => void
+  /** Override the backdrop (yoga sessions pass their own). */
+  backgroundColor?: string
+  /** Optional line under the countdown, e.g. the opening pose. */
+  sub?: string
 }
 
 const INITIAL_DELAY_MS = 600
 const STEP_MS = 1000
 const FADE_MS = 400
 
-export const BreatheInterlude: React.FC<Props> = ({ onComplete }) => {
+export const BreatheInterlude: React.FC<Props> = ({ onComplete, backgroundColor, sub }) => {
   const [step, setStep] = useState(3)
   const containerOpacity = useRef(new Animated.Value(1)).current
   const textOpacity = useRef(new Animated.Value(0)).current
@@ -51,18 +55,26 @@ export const BreatheInterlude: React.FC<Props> = ({ onComplete }) => {
 
     const run = async () => {
       await new Promise((r) => setTimeout(r, INITIAL_DELAY_MS))
-      if (!mountedRef.current) return
+      if (!mountedRef.current) {
+        return
+      }
       await fadeInText()
 
       for (const n of [3, 2, 1] as const) {
-        if (!mountedRef.current) return
+        if (!mountedRef.current) {
+          return
+        }
         setStep(n)
         await new Promise((r) => setTimeout(r, STEP_MS))
       }
 
-      if (!mountedRef.current) return
+      if (!mountedRef.current) {
+        return
+      }
       await fadeOutAll()
-      if (mountedRef.current) onComplete()
+      if (mountedRef.current) {
+        onComplete()
+      }
     }
 
     void run()
@@ -76,7 +88,13 @@ export const BreatheInterlude: React.FC<Props> = ({ onComplete }) => {
   }, [containerOpacity, textOpacity, textTranslateY, onComplete])
 
   return (
-    <Animated.View style={[styles.overlay, { opacity: containerOpacity }]}>
+    <Animated.View
+      style={[
+        styles.overlay,
+        backgroundColor ? { backgroundColor } : null,
+        { opacity: containerOpacity },
+      ]}
+    >
       <Animated.View
         style={{
           opacity: textOpacity,
@@ -86,6 +104,7 @@ export const BreatheInterlude: React.FC<Props> = ({ onComplete }) => {
       >
         <Text style={styles.relax}>Relax</Text>
         <Text style={styles.countdown}>{step}</Text>
+        {sub ? <Text style={styles.sub}>{sub}</Text> : null}
       </Animated.View>
     </Animated.View>
   )
@@ -112,5 +131,11 @@ const styles = StyleSheet.create({
     fontSize: 72,
     color: BreatheSessionTheme.text,
     letterSpacing: -2,
+  },
+  sub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    color: BreatheSessionTheme.textMuted,
+    marginTop: 14,
   },
 })

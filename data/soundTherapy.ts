@@ -31,7 +31,7 @@ export const SOUND_CATEGORIES: { id: SoundCategory; label: string; description: 
   {
     id: 'calm',
     label: 'Calm',
-    description: 'Alpha waves to lower cortisol after intense meetings',
+    description: 'Alpha-range soundscapes to help you unwind after intense meetings',
   },
   {
     id: 'sleep',
@@ -56,7 +56,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 25,
     audioPath: audio('focus-deep-work.mp3'),
     coverKey: 'meditate1',
-    scienceNote: 'Gamma entrainment supports sustained executive attention.',
+    scienceNote: 'Steady 40 Hz tones — many people find them helpful for settling into deep work.',
   },
   {
     id: 'focus-laser',
@@ -67,7 +67,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 15,
     audioPath: audio('focus-laser.mp3'),
     coverKey: 'meditate2',
-    scienceNote: 'Mid-beta supports analytical tasks without agitation.',
+    scienceNote: 'Mid-beta-range audio designed as a backdrop for analytical work.',
   },
   {
     id: 'focus-meeting',
@@ -78,7 +78,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 8,
     audioPath: audio('focus-meeting.mp3'),
     coverKey: 'tea',
-    scienceNote: 'Brief alpha induction before high-stakes calls.',
+    scienceNote: 'A short alpha-range wind-down before high-stakes calls.',
     pro: false,
   },
   {
@@ -90,18 +90,18 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 12,
     audioPath: audio('calm-stress.mp3'),
     coverKey: 'meditate3',
-    scienceNote: 'Alpha synchrony correlates with parasympathetic activation.',
+    scienceNote: 'Slow alpha-range audio paired with a longer exhale helps many people relax.',
   },
   {
     id: 'calm-market',
-    title: 'After-Market Calm',
+    title: 'End-of-Day Calm',
     subtitle: '8 Hz alpha · wind-down',
     category: 'calm',
     frequencyHz: 8,
     durationMin: 10,
     audioPath: audio('calm-market.mp3'),
     coverKey: 'rocks',
-    scienceNote: 'Post-close recovery for finance professionals.',
+    scienceNote: 'A wind-down soundscape for the end of an intense workday.',
   },
   {
     id: 'calm-anxiety',
@@ -112,7 +112,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 7,
     audioPath: audio('calm-anxiety.mp3'),
     coverKey: 'meditate4',
-    scienceNote: 'Downshifts limbic arousal within minutes.',
+    scienceNote: 'Designed to give a racing mind something slow and steady to follow.',
     pro: false,
   },
   {
@@ -124,7 +124,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 20,
     audioPath: audio('sleep-fast.mp3'),
     coverKey: 'sleep',
-    scienceNote: 'Theta entrainment supports transition to sleep stages.',
+    scienceNote: 'Slow theta-range audio designed to accompany the drift toward sleep.',
   },
   {
     id: 'sleep-dream',
@@ -135,7 +135,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 30,
     audioPath: audio('sleep-dream.mp3'),
     coverKey: 'sleep2',
-    scienceNote: 'Extended theta for restless nights.',
+    scienceNote: 'An extended slow soundscape for restless nights.',
   },
   {
     id: 'sleep-onset',
@@ -146,7 +146,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 12,
     audioPath: audio('sleep-onset.mp3'),
     coverKey: 'meditate5',
-    scienceNote: 'Short protocol when you need to sleep in under 15 minutes.',
+    scienceNote: 'A short wind-down track for when you want to fall asleep soon.',
     pro: false,
   },
   {
@@ -158,7 +158,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 20,
     audioPath: audio('restore-nsdr.mp3'),
     coverKey: 'meditate6',
-    scienceNote: 'NSDR restores dopamine and prefrontal capacity without sleep.',
+    scienceNote: 'Non-sleep deep rest — a guided way to deeply rest without napping.',
   },
   {
     id: 'restore-full',
@@ -169,7 +169,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 25,
     audioPath: audio('restore-full.mp3'),
     coverKey: 'love',
-    scienceNote: 'Deep delta for burnout recovery days.',
+    scienceNote: 'A long, slow soundscape for days when you are running on empty.',
   },
   {
     id: 'restore-quick',
@@ -180,7 +180,7 @@ export const SOUND_TRACKS: SoundTrack[] = [
     durationMin: 5,
     audioPath: audio('restore-quick.mp3'),
     coverKey: 'rocks',
-    scienceNote: 'Micro-NSDR between back-to-back meetings.',
+    scienceNote: 'A short deep-rest break between back-to-back meetings.',
     pro: false,
   },
 ]

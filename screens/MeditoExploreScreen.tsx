@@ -10,6 +10,7 @@ import { MeditoTrackRow } from '../components/medito/MeditoTrackRow'
 import { HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
+import { GRID_MAX_WIDTH, useResponsive } from '../constants/responsive'
 import { useMeditoAuth, useMeditoPacks, useMeditoTrackSearch } from '../hooks'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { getIdFromMeditoPath } from '../services/medito/meditoNavigation'
@@ -22,6 +23,7 @@ type Props = {
 }
 
 export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
+  const { gridColumns } = useResponsive()
   const { isReady, isLoading: authLoading, error: authError, retry } = useMeditoAuth()
   const { tryMeditoTrack } = useContentAccess()
   const { data: packs, isLoading, error, reload } = useMeditoPacks(isReady)
@@ -69,7 +71,7 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
       />
 
       {!authLoading && !authError && (
-        <ScreenScrollView>
+        <ScreenScrollView maxContentWidth={GRID_MAX_WIDTH}>
           {showSearchTracks ? (
             <>
               <Text style={styles.section}>{ListenLibraryCopy.sessionsSection}</Text>
@@ -109,7 +111,8 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.section}>{ListenLibraryCopy.collectionsSection}</Text>
           <FlatList
             data={filteredPacks}
-            numColumns={2}
+            key={`packs-${gridColumns}`}
+            numColumns={gridColumns}
             scrollEnabled={false}
             keyExtractor={(p) => p.id}
             columnWrapperStyle={styles.packRow}
@@ -117,6 +120,7 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
             renderItem={({ item }) => (
               <MeditoPackCard
                 pack={item}
+                style={gridColumns === 3 ? styles.packCardThreeUp : undefined}
                 onPress={() => navigation.push('MeditoPackDetail', { packId: item.id })}
               />
             )}
@@ -166,6 +170,7 @@ const styles = StyleSheet.create({
   },
   packGrid: { paddingHorizontal: YogaTheme.spacing.lg, gap: 12 },
   packRow: { justifyContent: 'space-between', marginBottom: 12 },
+  packCardThreeUp: { width: '31.5%' },
   trackList: { paddingHorizontal: YogaTheme.spacing.lg, gap: 10, marginBottom: 24 },
   muted: { paddingHorizontal: YogaTheme.spacing.lg, color: YogaTheme.textMuted },
   error: {

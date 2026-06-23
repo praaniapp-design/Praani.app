@@ -59,6 +59,10 @@ const dailyRoutineSlice = createSlice({
     clearActiveFlow(state) {
       state.activeFlow = null
     },
+    /** Merge in cloud-synced fields (cross-device sync). */
+    hydrate: (state, action: PayloadAction<Partial<DailyRoutineState>>) => {
+      return { ...state, ...action.payload }
+    },
     resetDailyRoutine: () => initialState,
   },
 })
@@ -71,6 +75,7 @@ export const {
   setActiveFlowStepIndex,
   clearActiveFlow,
   resetDailyRoutine,
+  hydrate: hydrateDailyRoutine,
 } = dailyRoutineSlice.actions
 
 export default dailyRoutineSlice.reducer

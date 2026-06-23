@@ -4,7 +4,7 @@ import type { SessionRecipe } from '../yoga-types'
 export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   {
     id: 'chair-micro-5',
-    name: 'Micro Break at Your Desk · 5 min',
+    name: 'Micro Break at Your Desk',
     subtitle: 'Quiet reset without leaving your chair',
     collection_id: 'chair-at-desk',
     level: 'Beginner',
@@ -20,7 +20,7 @@ export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'chair-neck-8',
-    name: 'Seated Neck & Shoulder Release · 8 min',
+    name: 'Seated Neck & Shoulder Release',
     subtitle: 'Upper-body relief while you remain seated',
     collection_id: 'chair-at-desk',
     level: 'Beginner',
@@ -36,7 +36,7 @@ export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'chair-spine-10',
-    name: 'Chair Spinal Mobility · 10 min',
+    name: 'Chair Spinal Mobility',
     subtitle: 'Gentle twists and flexion at your workstation',
     collection_id: 'chair-at-desk',
     level: 'Beginner',
@@ -52,7 +52,7 @@ export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'chair-focus-6',
-    name: 'Quiet Focus at Your Desk · 6 min',
+    name: 'Quiet Focus at Your Desk',
     subtitle: 'Center breath before calls and reviews',
     collection_id: 'chair-at-desk',
     level: 'Beginner',
@@ -68,7 +68,7 @@ export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'chair-hips-8',
-    name: 'Seated Hip Opener · 8 min',
+    name: 'Seated Hip Opener',
     subtitle: 'Hip release you can do in business attire',
     collection_id: 'chair-at-desk',
     level: 'Beginner',
@@ -84,7 +84,7 @@ export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'chair-afternoon-12',
-    name: 'Afternoon Chair Stretch · 12 min',
+    name: 'Afternoon Chair Stretch',
     subtitle: 'Full seated sequence for the afternoon slump',
     collection_id: 'chair-at-desk',
     level: 'Beginner',
@@ -108,7 +108,7 @@ export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'chair-post-call-5',
-    name: 'After the Call · 5 min',
+    name: 'After the Call',
     subtitle: 'Decompress immediately when video ends',
     collection_id: 'chair-at-desk',
     level: 'Beginner',
@@ -124,7 +124,7 @@ export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'chair-full-15',
-    name: 'Complete Chair Wellness · 15 min',
+    name: 'Complete Chair Wellness',
     subtitle: 'Professional full-body seated practice',
     collection_id: 'chair-at-desk',
     level: 'Beginner',
@@ -150,7 +150,7 @@ export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'chair-wrist-5',
-    name: 'Typing Strain Relief · 5 min',
+    name: 'Typing Strain Relief',
     subtitle: 'Forearms, shoulders, and breath — seated only',
     collection_id: 'chair-at-desk',
     level: 'Beginner',
@@ -166,7 +166,7 @@ export const OFFICE_CHAIR_RECIPES: SessionRecipe[] = [
   },
   {
     id: 'chair-twist-8',
-    name: 'Seated Twist Series · 8 min',
+    name: 'Seated Twist Series',
     subtitle: 'Rotational mobility in your office chair',
     collection_id: 'chair-at-desk',
     level: 'Beginner',

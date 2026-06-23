@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   Vibration,
 } from 'react-native'
+import { Audio } from 'expo-av'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SkiaBreathOrb } from '../skia/SkiaBreathOrb'
@@ -24,10 +25,13 @@ import { buildStepsMetadata } from '../../data/breathingStepMetadata'
 import type { StepMetadata } from '../../data/breathingStepMetadata'
 import type { BreatheSessionSounds } from '../../data/breatheAudioAssets'
 import {
+  pauseBackgroundMusic,
   playEndingBell,
   playResolvedPhaseCue,
   releaseBreatheSessionAudio,
+  resumeBackgroundMusic,
   setupBreatheSessionAudio,
+  stopBackgroundMusic,
   stopPhaseAudio,
 } from '../../data/breatheAudioAssets'
 import { resolveAudioForPhase } from '../../utils/breatheAudioResolver'
@@ -80,6 +84,13 @@ type Props = {
   continueLabel?: string
   /** When set, timer completion is delegated to the parent (e.g. SessionCompleteStudio). */
   onTimerComplete?: (stats: { elapsedSec: number; completedBreaths: number }) => void
+  /**
+   * URL of the ambient track to loop during the session.
+   * null / undefined = no background music (voice mode only).
+   * Managed by the parent screen — changing this swaps the track live.
+   */
+  backgroundMusicUrl?: string | null
+  muteVoice?: boolean
 }
 
 export const BreathingExercise: React.FC<Props> = ({
@@ -89,6 +100,8 @@ export const BreathingExercise: React.FC<Props> = ({
   onStartSuggested,
   continueLabel,
   onTimerComplete,
+  backgroundMusicUrl,
+  muteVoice = false,
 }) => {
   const defaultSec = initialDurationSec ?? technique.defaultDurationSec
   const [durationSec, setDurationSec] = useState(defaultSec)
@@ -107,6 +120,7 @@ export const BreathingExercise: React.FC<Props> = ({
   const playBtnScale = useRef(new Animated.Value(1)).current
   const stopLoopRef = useRef<(() => void) | null>(null)
   const isPausedRef = useRef(false)
+  const effectiveModeRef = useRef<'disabled' | 'voice'>('voice')
   const phaseTickRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const soundsRef = useRef<BreatheSessionSounds>({})
   const endingBellPlayedRef = useRef(false)
@@ -211,7 +225,8 @@ export const BreathingExercise: React.FC<Props> = ({
     ;(async () => {
       try {
         await releaseBreatheSessionAudio(soundsRef.current)
-        const sounds = await setupBreatheSessionAudio(settings.guidedBreathingMode)
+        // Always load voice assets — effective mode derived from backgroundMusicUrl prop
+        const sounds = await setupBreatheSessionAudio('voice')
         if (!mounted) {
           await releaseBreatheSessionAudio(sounds)
           return
@@ -228,11 +243,12 @@ export const BreathingExercise: React.FC<Props> = ({
       void releaseBreatheSessionAudio(soundsRef.current)
       soundsRef.current = {}
     }
-  }, [settings.guidedBreathingMode, settingsLoading])
+  }, [settingsLoading])
 
   useEffect(() => {
     if (isComplete && !endingBellPlayedRef.current) {
       endingBellPlayedRef.current = true
+      void stopBackgroundMusic(soundsRef.current)
       void playEndingBell(soundsRef.current)
     }
     if (!isComplete) {
@@ -250,11 +266,62 @@ export const BreathingExercise: React.FC<Props> = ({
     isPausedRef.current = isPaused
   }, [isPaused])
 
+  // Keep effectiveModeRef current so the running loop reads the latest value
   useEffect(() => {
-    if (isPaused || isComplete) {
+    effectiveModeRef.current = backgroundMusicUrl || muteVoice ? 'disabled' : 'voice'
+  }, [backgroundMusicUrl, muteVoice])
+
+  useEffect(() => {
+    if (isComplete) {
       void stopPhaseAudio(soundsRef.current)
+      return
+    }
+    if (isPaused) {
+      void stopPhaseAudio(soundsRef.current)
+      void pauseBackgroundMusic(soundsRef.current)
+    } else {
+      void resumeBackgroundMusic(soundsRef.current)
     }
   }, [isPaused, isComplete])
+
+  // ── Background music — driven by prop from parent screen ───────────────────
+  useEffect(() => {
+    if (!isSessionActive || isComplete || !backgroundMusicUrl) {
+      void stopBackgroundMusic(soundsRef.current)
+      return
+    }
+    let cancelled = false
+    const url = backgroundMusicUrl
+    void (async () => {
+      // Stop any previous music first
+      await stopBackgroundMusic(soundsRef.current)
+      if (cancelled) return
+      try {
+        // Ensure audio session is ready for playback
+        await Audio.setAudioModeAsync({
+          playsInSilentModeIOS: true,
+          staysActiveInBackground: false,
+        })
+        if (cancelled) return
+        const { sound } = await Audio.Sound.createAsync(
+          { uri: url },
+          { isLooping: true, volume: 0.3, shouldPlay: true }
+        )
+        if (cancelled) {
+          // Effect was cleaned up while we were loading — discard
+          await sound.unloadAsync().catch(() => {})
+          return
+        }
+        soundsRef.current.backgroundMusic = sound
+      } catch (e) {
+        if (__DEV__) console.warn('[BreathingExercise] Background music load failed:', e)
+      }
+    })()
+    return () => {
+      cancelled = true
+      void stopBackgroundMusic(soundsRef.current)
+    }
+  }, [backgroundMusicUrl, isSessionActive, isComplete])
 
   useEffect(() => {
     if (!audioReady || !isSessionActive || isPaused || isComplete) {
@@ -269,14 +336,17 @@ export const BreathingExercise: React.FC<Props> = ({
     setCurrentStepIndex(0)
     setCompletedBreaths(0)
 
-    const playStepSound = (step: StepMetadata) => {
+    // effectiveModeRef is kept in sync by a dedicated effect — read it per-step
+    // so toggling sound mid-session takes effect on the very next breath phase
+    const playStepSound = (step: StepMetadata, isFirstStep: boolean) => {
       if (settings.vibrationEnabled) {
         Vibration.vibrate(100)
       }
       const resolved = resolveAudioForPhase(
         step.duration,
         step.audioId,
-        settings.guidedBreathingMode
+        effectiveModeRef.current as 'disabled' | 'voice' | 'music',
+        isFirstStep
       )
       void playResolvedPhaseCue(soundsRef.current, resolved)
     }
@@ -318,7 +388,7 @@ export const BreathingExercise: React.FC<Props> = ({
 
       const step = activeSteps[stepIndex]
       setCurrentStepIndex(stepIndex)
-      playStepSound(step)
+      playStepSound(step, stepIndex === 0)
 
       animations[stepIndex].start(({ finished }) => {
         void stopPhaseAudio(soundsRef.current)

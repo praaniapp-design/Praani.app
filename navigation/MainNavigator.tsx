@@ -1,8 +1,6 @@
 import { createStackNavigator } from '@react-navigation/stack'
 import React from 'react'
-import { StyleSheet } from 'react-native'
 import BottomTabNavigator from './BottomTabNavigator'
-import CompletedScreen from '../screens/Completed'
 import BreathingScreen from '../screens/BreathingScreen'
 import BreathingSessionScreen from '../screens/BreathingSessionScreen'
 import BreathingTechniqueDetailScreen from '../screens/BreathingTechniqueDetailScreen'
@@ -27,7 +25,7 @@ import CheckInScreen from '../screens/CheckIn'
 import { HomeExploreScreen } from '../screens/HomeExploreScreen'
 import DailyResetPickerScreen from '../screens/DailyResetPickerScreen'
 import DailyRoutineEditorScreen from '../screens/DailyRoutineEditorScreen'
-import Colors from '../constants/Colors'
+import JourneyBuilderScreen from '../screens/JourneyBuilderScreen'
 import { MainStackParamList } from '../types'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 
@@ -37,18 +35,6 @@ export default function MainNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false, ...stackScreenOptions }}>
       <Stack.Screen name="Main" component={BottomTabNavigator} />
-      <Stack.Screen
-        name="CompletedScreen"
-        component={CompletedScreen}
-        options={{
-          headerShown: false,
-          headerBackTitle: 'Back',
-          headerTitle: 'Completed',
-          headerStyle: styles.header,
-          headerTitleStyle: styles.headerTitle,
-          headerTintColor: Colors.light.white,
-        }}
-      />
       <Stack.Screen
         name="BreathingScreen"
         component={BreathingScreen}
@@ -178,17 +164,11 @@ export default function MainNavigator() {
         component={DailyRoutineEditorScreen}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
+      <Stack.Screen
+        name="JourneyBuilder"
+        component={JourneyBuilderScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
     </Stack.Navigator>
   )
 }
-
-const styles = StyleSheet.create({
-  headerTitle: {
-    fontWeight: '600',
-    color: Colors.light.white,
-    fontSize: 16,
-  },
-  header: {
-    backgroundColor: Colors.light.primary,
-  },
-})

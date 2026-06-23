@@ -1,4 +1,5 @@
 export type EditorialCollectionId =
+  | 'at-your-chair'
   | 'morning-energy'
   | 'midday-reset'
   | 'hips-lower-back'
@@ -16,6 +17,19 @@ export interface EditorialCollection {
 
 /** Curated packs shown on the yoga home screen. */
 export const EDITORIAL_COLLECTIONS: EditorialCollection[] = [
+  {
+    id: 'at-your-chair',
+    title: 'At Your Chair',
+    subtitle: 'No mat, no changing — right at the desk',
+    representativeCourseId: 'chair-professional-10',
+    courseIds: [
+      'chair-professional-10',
+      'chair-boardroom-6',
+      'chair-workday-12',
+      'corporate-desk-8',
+      'corporate-boardroom-6',
+    ],
+  },
   {
     id: 'morning-energy',
     title: 'Morning Energy',

@@ -27,10 +27,12 @@ export function quickFeelingToCheckin(feeling: QuickFeeling): {
   energy: number
 } {
   switch (feeling) {
+    // "Wired" = overstimulated — needs to come down, not ramp up.
     case 'wired':
-      return { primaryNeed: 'energy', stress: 7, mood: 5, energy: 7 }
+      return { primaryNeed: 'calm', stress: 7, mood: 5, energy: 7 }
+    // "Flat" = low energy — needs a gentle lift.
     case 'flat':
-      return { primaryNeed: 'rest', stress: 5, mood: 4, energy: 3 }
+      return { primaryNeed: 'energy', stress: 4, mood: 4, energy: 3 }
     default:
       return { primaryNeed: 'clarity', stress: 4, mood: 6, energy: 5 }
   }
@@ -57,18 +59,24 @@ function phaseResetLabel(phase: DayPhase): string {
   }
 }
 
+const COURSE_MINUTES: Record<string, number> = {
+  'morning-flow': 12,
+  'evening-unwind': 15,
+  'chair-professional-10': 10,
+}
+
 function durationLabelFromRec(rec: WellnessRecommendation): string {
-  const params = rec.params as { durationSec?: number } | undefined
+  const params = rec.params as { durationSec?: number; courseId?: string } | undefined
   if (params?.durationSec) {
     const sec = params.durationSec
     if (sec < 120) return `${sec} seconds`
     const min = Math.round(sec / 60)
     return min === 1 ? '1 minute' : `${min} minutes`
   }
-  if (rec.subtitle.includes('90')) return '90 seconds'
-  if (rec.subtitle.includes('2 min') || rec.subtitle.includes('2-minute')) return '2 minutes'
-  if (rec.subtitle.includes('7 min')) return '7 minutes'
-  return '2 minutes'
+  if (params?.courseId && COURSE_MINUTES[params.courseId]) {
+    return `${COURSE_MINUTES[params.courseId]} minutes`
+  }
+  return 'A few minutes'
 }
 
 /** Home prioritizes desk resets (breathe) over opening the sound library. */
@@ -82,7 +90,7 @@ function applyHomePrescriptionBias(
   if (primaryNeed === 'focus' && (stress ?? 0) < 8) {
     return {
       title: 'Box breathing',
-      subtitle: '2-minute clarity · desk reset',
+      subtitle: '2 minutes · steady focus at your desk',
       route: 'BreathingSession',
       params: { techniqueId: 'box', durationSec: 120 },
     }
@@ -90,7 +98,7 @@ function applyHomePrescriptionBias(
   if ((stress ?? 0) >= 7 || primaryNeed === 'calm') {
     return {
       title: 'Physiological sigh',
-      subtitle: '90-second cortisol reset',
+      subtitle: '90 seconds · settle a stress spike',
       route: 'BreathingSession',
       params: { techniqueId: 'physiological-sigh', durationSec: 90 },
     }
@@ -99,30 +107,26 @@ function applyHomePrescriptionBias(
 }
 
 function benefitCopy(rec: WellnessRecommendation, stress: number | null): string {
-  if (stress != null && stress >= 8) return 'Drops cortisol in 90 seconds. No equipment needed.'
+  if (stress != null && stress >= 8)
+    return 'Two stacked inhales, one long sigh. The quickest way to slow things down.'
   const courseId = (rec.params as { courseId?: string } | undefined)?.courseId
   if (rec.route === 'GuidedSession') {
     if (courseId === 'morning-flow') return 'Wake the body gently. Standing poses, no mat needed.'
-    if (courseId === 'evening-unwind') return 'Release the day. Floor stretches, sleep better.'
+    if (courseId === 'evening-unwind') return 'Release the day. Floor stretches before sleep.'
     if (courseId === 'chair-professional-10')
-      return '10 minutes at your desk. No mat, no clothes change.'
+      return '10 minutes at your desk. No mat, no change of clothes.'
     return 'Guided movement. Reset the body in minutes.'
   }
   if (rec.route === 'BreathingSession') {
     const id = (rec.params as { techniqueId?: string } | undefined)?.techniqueId
-    if (id === 'physiological-sigh') return 'Fastest cortisol reset known. Two breaths.'
+    if (id === 'physiological-sigh')
+      return 'Two stacked inhales, one long sigh. The quickest way to slow things down.'
     if (id === 'box') return 'Steadies racing thoughts before any meeting.'
-    if (id === 'long-exhale') return 'Activates the calm response in under 2 minutes.'
-    return 'Nervous system reset. Under 2 minutes.'
+    if (id === 'long-exhale') return 'A longer exhale eases the body toward calm.'
+    return 'A short breathing reset. Under 2 minutes.'
   }
   if (rec.route === 'SoundTherapy') return 'Focus without leaving your desk.'
-  return 'One protocol. No decisions.'
-}
-
-/** Deterministic aggregate social proof — no network required. */
-export function aggregateResettingCount(hour: number, date = new Date()): number {
-  const day = date.getDate()
-  return 2100 + hour * 47 + (day % 7) * 31
+  return 'One session. No decisions.'
 }
 
 export function buildPrescription(input: {
@@ -156,7 +160,7 @@ export function buildPrescription(input: {
   } else if (phase === 'morning') {
     rec = {
       title: 'Morning flow',
-      subtitle: 'Gentle yoga · 12 min',
+      subtitle: 'Gentle yoga · 12 min to wake the body',
       route: 'GuidedSession',
       params: { courseId: 'morning-flow' },
     }
@@ -183,7 +187,7 @@ export function buildPrescription(input: {
 
   let stressNote: string | null = null
   if (stress != null && stress >= 6) {
-    stressNote = `You logged stress: ${stress} this morning.`
+    stressNote = `You logged stress ${stress}/10 today — this pick is tuned for that.`
   }
 
   return {

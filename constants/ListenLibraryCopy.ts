@@ -4,7 +4,7 @@ export const ListenLibraryCopy = {
   hubTitle: 'Your private audio studio',
   hubSubtitle: 'Guided sessions for focus, recovery, and sleep — built for high-performance days.',
   hubGreetingSub: 'Find your practice.',
-  essentialsSub: 'Curated essentials for banking professionals',
+  essentialsSub: 'Curated essentials for busy workdays',
 
   quickPicks: 'Quick picks',
   yourPicks: 'Your picks',

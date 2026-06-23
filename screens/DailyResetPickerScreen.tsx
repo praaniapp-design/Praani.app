@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react'
+import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
+import { webMaxWidth } from '../constants/responsive'
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -52,7 +54,11 @@ export default function DailyResetPickerScreen({ navigation }: Props) {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SCREEN_SCROLL_STYLE}
+        contentContainerStyle={[styles.scroll, webMaxWidth()]}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.eyebrow}>{DAY_PHASE_LABEL[phase].toUpperCase()} PRACTICE</Text>
         <Text style={styles.title}>How much time do you have?</Text>
         <Text style={styles.sub}>

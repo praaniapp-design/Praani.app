@@ -10,8 +10,8 @@ describe('breatheAudioResolver', () => {
     expect(resolveAudioForPhase(1200, 'inhale', 'voice').kind).toBe('tibetanBell')
     expect(resolveAudioForPhase(1200, 'inhaleMore', 'voice').kind).toBe('tibetanBell')
     expect(resolveAudioForPhase(4000, 'exhale', 'voice').kind).toBe('tibetanBell')
-    expect(resolveAudioForPhase(4000, 'inhale', 'bell').kind).toBe('tibetanBell')
-    expect(resolveAudioForPhase(4000, 'exhale', 'bell').kind).toBe('tibetanBell')
+    expect(resolveAudioForPhase(4000, 'inhale', 'music').kind).toBe('tibetanBell')
+    expect(resolveAudioForPhase(4000, 'exhale', 'music').kind).toBe('tibetanBell')
   })
 
   it('plays Tibetan bell for specialty phases', () => {
@@ -25,7 +25,7 @@ describe('breatheAudioResolver', () => {
       kind: 'voiceCue',
       audioId: 'hold',
     })
-    expect(resolveAudioForPhase(4000, 'hold', 'bell')).toEqual({
+    expect(resolveAudioForPhase(4000, 'hold', 'music')).toEqual({
       kind: 'voiceCue',
       audioId: 'hold',
     })
@@ -38,7 +38,7 @@ describe('breatheAudioResolver', () => {
   })
 
   it('skips very short non-hold phases in bell mode', () => {
-    expect(resolveAudioForPhase(500, 'exhale', 'bell').kind).toBe('none')
-    expect(resolveAudioForPhase(4000, 'hold', 'bell').kind).toBe('voiceCue')
+    expect(resolveAudioForPhase(500, 'exhale', 'music').kind).toBe('none')
+    expect(resolveAudioForPhase(4000, 'hold', 'music').kind).toBe('voiceCue')
   })
 })

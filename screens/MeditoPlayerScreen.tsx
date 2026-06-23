@@ -423,8 +423,10 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
             />
           ) : null}
         </View>
+      </View>
 
-        {resetCtx ? (
+      {resetCtx ? (
+        <View style={{ paddingBottom: insets.bottom }}>
           <ResetFlowNavBar
             stepIndex={resetCtx.stepIndex}
             totalSteps={resetCtx.totalSteps}
@@ -436,8 +438,8 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
             onExit={handleResetExit}
             variant="light"
           />
-        ) : null}
-      </View>
+        </View>
+      ) : null}
     </View>
   )
 }

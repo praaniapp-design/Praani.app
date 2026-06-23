@@ -1,9 +1,11 @@
 import { combineReducers } from '@reduxjs/toolkit'
+import journeyReducer from './journeySlice'
 import billingReducer from './billingSlice'
 import homePrefsReducer from './homePrefsSlice'
 import dailyRoutineReducer from './dailyRoutineSlice'
 import meditationReducer from './meditationSlice'
 import moodReducer from './moodSlice'
+import syncReducer from './syncSlice'
 import yogaReducer from './yogaSlice'
 
 const rootReducer = combineReducers({
@@ -12,7 +14,9 @@ const rootReducer = combineReducers({
   dailyRoutine: dailyRoutineReducer,
   meditation: meditationReducer,
   mood: moodReducer,
+  sync: syncReducer,
   yoga: yogaReducer,
+  journey: journeyReducer,
 })
 
 export default rootReducer

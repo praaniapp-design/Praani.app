@@ -1,17 +1,20 @@
 import * as React from 'react'
+import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
+import { webMaxWidth } from '../../constants/responsive'
 import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { AccountSection } from '../../components/billing/AccountSection'
+import { HomeEveningBackdrop } from '../../components/home/HomeEveningBackdrop'
 import { BreatheSettingsSection } from '../../components/profile/BreatheSettingsSection'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { AppConfig } from '../../constants/AppConfig'
 import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
-import YogaTheme from '../../constants/YogaTheme'
 import { useAppDispatch } from '../../hooks'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { reset } from '../../redux/meditationSlice'
 import { resetOnboarding } from '../../redux/moodSlice'
+import { resetJourneys } from '../../redux/journeySlice'
 import { resetYoga } from '../../redux/yogaSlice'
 import { ProfileParamList } from '../../types'
 import { openURL } from '../../utils'
@@ -39,13 +42,13 @@ function ProfileRow({ icon, title, subtitle, onPress, destructive, isLast }: Row
       activeOpacity={0.7}
     >
       <View style={[styles.rowIcon, destructive && styles.rowIconDestructive]}>
-        <Icon name={icon} size={20} color={destructive ? '#B45309' : '#5B4FCF'} />
+        <Icon name={icon} size={20} color={destructive ? '#F4B23E' : '#5CE1E6'} />
       </View>
       <View style={styles.rowText}>
         <Text style={[styles.rowTitle, destructive && styles.rowTitleDestructive]}>{title}</Text>
         {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
       </View>
-      <Icon name="chevron-forward" size={18} color={YogaTheme.textMuted} />
+      <Icon name="chevron-forward" size={18} color="#8A8FA3" />
     </TouchableOpacity>
   )
 }
@@ -59,7 +62,7 @@ export default function ProfileScreen({ navigation }: Props) {
   const clearAllData = () => {
     Alert.alert(
       'Clear all data',
-      'Delete meditation and yoga progress from this device? This cannot be undone.',
+      'Delete all practice history from this device? This cannot be undone.',
       [
         {
           text: 'Clear all',
@@ -67,6 +70,7 @@ export default function ProfileScreen({ navigation }: Props) {
           onPress: () => {
             dispatch(reset())
             dispatch(resetYoga())
+            dispatch(resetJourneys())
           },
         },
         { text: 'Cancel' },
@@ -96,149 +100,133 @@ export default function ProfileScreen({ navigation }: Props) {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingBottom: scrollBottom }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={styles.title}>Profile</Text>
-        <Text style={styles.subtitle}>Account, membership, and app preferences</Text>
+    <View style={styles.root}>
+      <HomeEveningBackdrop />
+      <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+        <ScrollView
+          style={SCREEN_SCROLL_STYLE}
+          contentContainerStyle={[styles.scroll, webMaxWidth(), { paddingBottom: scrollBottom }]}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.title}>Profile</Text>
+          <Text style={styles.subtitle}>Account, membership, and app preferences</Text>
 
-        <AccountSection />
+          <AccountSection />
 
-        <BreatheSettingsSection />
+          <BreatheSettingsSection />
 
-        <Text style={styles.sectionLabel}>App</Text>
-        <View style={styles.card}>
-          {Platform.OS === 'web' && !isInstalled ? (
+          <Text style={styles.sectionLabel}>App</Text>
+          <View style={styles.card}>
+            {Platform.OS === 'web' && !isInstalled ? (
+              <ProfileRow
+                icon="download-outline"
+                title="Install app"
+                subtitle="Add Hey Linda to your home screen"
+                onPress={handleInstall}
+                isLast={false}
+              />
+            ) : null}
             <ProfileRow
-              icon="download-outline"
-              title="Install app"
-              subtitle="Add Hey Linda to your home screen"
-              onPress={handleInstall}
+              icon="shield-checkmark-outline"
+              title="Privacy policy"
+              onPress={() => openURL(AppConfig.privacyPolicyUrl)}
+            />
+            <ProfileRow
+              icon="information-circle-outline"
+              title="About Hey Linda"
+              onPress={() => navigation.navigate('AboutScreen')}
               isLast={false}
             />
-          ) : null}
-          <ProfileRow
-            icon="shield-checkmark-outline"
-            title="Privacy policy"
-            onPress={() => openURL(AppConfig.privacyPolicyUrl)}
-          />
-          <ProfileRow
-            icon="information-circle-outline"
-            title="About Hey Linda"
-            onPress={() => navigation.navigate('AboutScreen')}
-            isLast={false}
-          />
-          <ProfileRow
-            icon="calendar-outline"
-            title="Customize daily routine"
-            subtitle="Your breathe → yoga → listen stack for Start"
-            onPress={() => {
-              const parent = navigation.getParent() as {
-                navigate: (name: string) => void
-              } | null
-              parent?.navigate('DailyRoutineEditor')
-            }}
-            isLast={false}
-          />
-          <ProfileRow
-            icon="apps-outline"
-            title="Compare home designs (3 options)"
-            subtitle="Readiness · Studio · Editorial previews"
-            onPress={() => {
-              const parent = navigation.getParent() as {
-                navigate: (tab: string, cfg?: { screen: string }) => void
-              } | null
-              parent?.navigate('Home', { screen: 'HomeDesignGallery' })
-            }}
-            isLast={false}
-          />
-          <ProfileRow
-            icon="refresh-outline"
-            title="Replay welcome questions"
-            subtitle="3 short steps, then return to Home"
-            onPress={() => {
-              Alert.alert(
-                'Replay welcome?',
-                'You will answer 3 quick questions again, then land on your Home screen.',
-                [{ text: 'Cancel' }, { text: 'Replay', onPress: () => dispatch(resetOnboarding()) }]
-              )
-            }}
-            isLast
-          />
-        </View>
+            <ProfileRow
+              icon="calendar-outline"
+              title="Build your Journey"
+              subtitle="Customise your daily breathe → yoga → listen sequence"
+              onPress={() => {
+                const parent = navigation.getParent() as {
+                  navigate: (name: string) => void
+                } | null
+                parent?.navigate('JourneyBuilder')
+              }}
+              isLast={false}
+            />
+            <ProfileRow
+              icon="refresh-outline"
+              title="Replay welcome questions"
+              subtitle="3 short steps, then return to Home"
+              onPress={() => {
+                Alert.alert(
+                  'Replay welcome?',
+                  'You will answer 3 quick questions again, then land on your Home screen.',
+                  [
+                    { text: 'Cancel' },
+                    { text: 'Replay', onPress: () => dispatch(resetOnboarding()) },
+                  ]
+                )
+              }}
+              isLast
+            />
+          </View>
 
-        <Text style={styles.sectionLabel}>Danger zone</Text>
-        <View style={styles.card}>
-          <ProfileRow
-            icon="leaf-outline"
-            title="Clear yoga progress"
-            onPress={clearYogaOnly}
-            destructive
-          />
-          <ProfileRow
-            icon="trash-outline"
-            title="Clear all data"
-            onPress={clearAllData}
-            destructive
-            isLast
-          />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+          <Text style={styles.sectionLabel}>Danger zone</Text>
+          <View style={styles.card}>
+            <ProfileRow
+              icon="leaf-outline"
+              title="Clear yoga progress"
+              onPress={clearYogaOnly}
+              destructive
+            />
+            <ProfileRow
+              icon="trash-outline"
+              title="Clear all data"
+              onPress={clearAllData}
+              destructive
+              isLast
+            />
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#0A0B14' },
   safe: {
     flex: 1,
-    backgroundColor: YogaTheme.appBackground,
   },
   scroll: {
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: 20,
   },
   title: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 30,
-    color: YogaTheme.text,
-    letterSpacing: -0.8,
-    marginTop: 8,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 34,
+    color: '#FFFFFF',
+    letterSpacing: -0.6,
+    marginTop: 12,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: YogaTheme.textSecondary,
+    color: '#8A8FA3',
     marginTop: 4,
     marginBottom: 20,
   },
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: YogaTheme.textMuted,
-    letterSpacing: 0.8,
+    fontSize: 11,
+    color: '#8A8FA3',
+    letterSpacing: 1.4,
     textTransform: 'uppercase',
     marginBottom: 10,
     marginTop: 8,
   },
   card: {
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(21, 34, 56, 0.06)',
+    borderColor: 'rgba(255,255,255,0.1)',
     overflow: 'hidden',
     marginBottom: 16,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#152238',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.06,
-        shadowRadius: 12,
-      },
-      android: { elevation: 3 },
-      web: { boxShadow: '0 4px 16px rgba(21, 34, 56, 0.06)' },
-      default: {},
-    }),
   },
   row: {
     flexDirection: 'row',
@@ -246,7 +234,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(21, 34, 56, 0.06)',
+    borderBottomColor: 'rgba(255,255,255,0.07)',
     gap: 12,
   },
   rowLast: {
@@ -256,12 +244,12 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#F0EEFF',
+    backgroundColor: 'rgba(92,225,230,0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   rowIconDestructive: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: 'rgba(244,178,62,0.12)',
   },
   rowText: {
     flex: 1,
@@ -270,14 +258,14 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 16,
-    color: YogaTheme.text,
+    color: '#FFFFFF',
   },
   rowTitleDestructive: {
-    color: '#B45309',
+    color: '#F4B23E',
   },
   rowSubtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: '#8A8FA3',
   },
 })

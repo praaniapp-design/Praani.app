@@ -1,4 +1,6 @@
 import React, { useState } from 'react'
+import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
+import { webMaxWidth } from '../constants/responsive'
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -38,9 +40,18 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
   const sequence = resolveCourseSchedule(course)
   const cover = getYogaCourseCover(course.id) ?? getPoseIllustration(course.thumbnail_pose_slug)
 
-  const pills = [course.focus, course.session_kind, course.workplace_tag].filter(
-    Boolean
-  ) as string[]
+  const KIND_LABEL: Record<string, string> = {
+    express: 'Express pace',
+    standard: 'Steady pace',
+    deep: 'Deep practice',
+  }
+  const prettify = (raw: string) =>
+    raw.replace(/[-_]/g, ' ').replace(/^\w/, (ch) => ch.toUpperCase())
+  const pills = [
+    course.focus ? prettify(course.focus) : null,
+    KIND_LABEL[course.session_kind] ?? null,
+    course.workplace_tag ? prettify(course.workplace_tag) : null,
+  ].filter(Boolean) as string[]
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -61,7 +72,10 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        style={SCREEN_SCROLL_STYLE}
+        contentContainerStyle={[styles.scroll, webMaxWidth()]}
+      >
         <Text style={styles.title}>{course.name}</Text>
         <Text style={styles.subtitle}>{course.benefit_headline || course.subtitle}</Text>
 
@@ -93,7 +107,9 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
         {sequenceExpanded
           ? sequence.map((item, idx) => {
               const pose = POSE_MAP[item.pose_slug]
-              if (!pose) return null
+              if (!pose) {
+                return null
+              }
               return (
                 <TouchableOpacity
                   key={`${item.pose_slug}-${idx}`}
@@ -116,7 +132,9 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
           <TouchableOpacity
             style={styles.startBtn}
             onPress={() => {
-              if (!tryYogaCourse(course.id)) return
+              if (!tryYogaCourse(course.id)) {
+                return
+              }
               navigation.navigate('GuidedSession', { courseId: course.id })
             }}
             activeOpacity={0.88}
