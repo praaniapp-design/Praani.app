@@ -43,7 +43,7 @@ export const HomeHeroTile: React.FC<Props> = ({
     opacity: opacity.value,
   }))
 
-  const nameLine = displayName?.trim() ? displayName.trim() : 'Hey Linda'
+  const nameLine = displayName?.trim() ? displayName.trim() : 'there'
 
   const content = (
     <Animated.View style={[styles.imageWrap, fadeAnim]}>

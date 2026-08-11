@@ -2,25 +2,20 @@ import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { MeditoCarousel } from './MeditoCarousel'
 import { MeditoPackCarousel } from './MeditoPackCarousel'
-import { MeditoShortcutChip } from './MeditoShortcutChip'
 import { SectionLabel } from '../ui/SectionLabel'
 import { SkeletonRow } from '../ui/Skeleton'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 import { ListenSessionTheme } from '../../constants/ListenSessionTheme'
 import YogaTheme from '../../constants/YogaTheme'
-import type { MeditoCarouselItem, MeditoPack, MeditoShortcut } from '../../types/medito'
-import { meditoListKey } from '../../utils/meditoListKey'
+import type { MeditoCarouselItem, MeditoPack } from '../../types/medito'
 import { Icon } from '../ui/Icon'
 
 type Props = {
-  enabled: boolean
-  onEnable: () => void
   isLoading: boolean
   error: string | null
   onRetry: () => void
   home: {
-    shortcuts: MeditoShortcut[]
     carousel: MeditoCarouselItem[]
   } | null
   packs: MeditoPack[] | null
@@ -32,9 +27,8 @@ type Props = {
   onPressPack: (pack: MeditoPack) => void
 }
 
+/** Online collections only — Quick Picks live at the top of MeditoHome. */
 export const ExtendedLibrarySection: React.FC<Props> = ({
-  enabled,
-  onEnable,
   isLoading,
   error,
   onRetry,
@@ -46,108 +40,67 @@ export const ExtendedLibrarySection: React.FC<Props> = ({
   onToggleFavoriteCarousel,
   onToggleFavoritePack,
   onPressPack,
-}) => {
-  if (!enabled) {
-    return (
-      <View style={styles.enableBlock}>
-        <View style={styles.dividerRow}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>{ListenLibraryCopy.extendedLibrarySub}</Text>
-          <View style={styles.dividerLine} />
-        </View>
-        <TouchableOpacity style={styles.loadBtn} onPress={onEnable} activeOpacity={0.9}>
-          <View style={styles.loadBtnText}>
-            <Text style={styles.loadBtnTitle}>{ListenLibraryCopy.extendedLibraryTitle}</Text>
-            <Text style={styles.loadBtnSub}>{ListenLibraryCopy.browseAllCollections}</Text>
-          </View>
-          <Icon name="cloud-download-outline" size={22} color={ListenSessionTheme.accent} />
+}) => (
+  <View style={styles.root}>
+    <View style={styles.dividerRow}>
+      <View style={styles.dividerLine} />
+      <Text style={styles.dividerText}>{ListenLibraryCopy.moreCollectionsSub}</Text>
+      <View style={styles.dividerLine} />
+    </View>
+
+    {isLoading && !packs ? <SkeletonRow /> : null}
+
+    {error && !packs ? (
+      <View style={styles.errorBox}>
+        <Text style={styles.errorText}>{ListenLibraryCopy.extendedLibraryUnavailable}</Text>
+        <TouchableOpacity style={styles.retryBtn} onPress={onRetry}>
+          <Text style={styles.retryText}>{ListenLibraryCopy.extendedLibraryRetry}</Text>
         </TouchableOpacity>
       </View>
-    )
-  }
+    ) : null}
 
-  return (
-    <View style={styles.root}>
-      <View style={styles.dividerRow}>
-        <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>{ListenLibraryCopy.extendedLibrarySub}</Text>
-        <View style={styles.dividerLine} />
-      </View>
-
-      {isLoading && !packs ? <SkeletonRow /> : null}
-
-      {error && !packs ? (
-        <View style={styles.errorBox}>
-          <Text style={styles.errorText}>{ListenLibraryCopy.extendedLibraryUnavailable}</Text>
-          <TouchableOpacity style={styles.retryBtn} onPress={onRetry}>
-            <Text style={styles.retryText}>{ListenLibraryCopy.extendedLibraryRetry}</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
-      {home ? (
-        <>
-          {home.shortcuts.length > 0 ? (
-            <>
-              <SectionLabel>{ListenLibraryCopy.quickPicks}</SectionLabel>
-              <View style={styles.shortcutsRow}>
-                {home.shortcuts.map((shortcut, index) => (
-                  <MeditoShortcutChip
-                    key={meditoListKey('shortcut', index, shortcut.id, shortcut.path)}
-                    shortcut={shortcut}
-                    onPress={() => onNavigate(shortcut.type, shortcut.path)}
-                  />
-                ))}
-              </View>
-            </>
-          ) : null}
-
-          {home.carousel.length > 0 ? (
-            <>
-              <SectionLabel>{ListenLibraryCopy.featured}</SectionLabel>
-              <MeditoCarousel
-                items={home.carousel}
-                onPressItem={(item) => onNavigate(item.type, item.path)}
-                isFavorite={isFavorite}
-                onToggleFavorite={onToggleFavoriteCarousel}
-              />
-            </>
-          ) : null}
-        </>
-      ) : null}
-
-      <TouchableOpacity style={styles.exploreCard} onPress={onExplore} activeOpacity={0.94}>
-        <View
-          style={[styles.exploreAccent, { backgroundColor: ListenSessionTheme.accent }]}
-          pointerEvents="none"
+    {home && home.carousel.length > 0 ? (
+      <>
+        <SectionLabel>{ListenLibraryCopy.featured}</SectionLabel>
+        <MeditoCarousel
+          items={home.carousel}
+          onPressItem={(item) => onNavigate(item.type, item.path)}
+          isFavorite={isFavorite}
+          onToggleFavorite={onToggleFavoriteCarousel}
         />
-        <View style={styles.exploreBody}>
-          <Text style={styles.exploreTitle}>{ListenLibraryCopy.browseAllCollections}</Text>
-          <Text style={styles.exploreSub}>{ListenLibraryCopy.exploreSub}</Text>
-        </View>
-        <Icon name="arrow-forward" size={20} color={ListenSessionTheme.accent} />
-      </TouchableOpacity>
+      </>
+    ) : null}
 
-      {packs && packs.length > 0 ? (
-        <>
-          <SectionLabel>{`${ListenLibraryCopy.sessionLibrary} (${packs.length})`}</SectionLabel>
-          <MeditoPackCarousel
-            packs={packs}
-            onPressPack={onPressPack}
-            isFavorite={isFavorite}
-            onToggleFavorite={onToggleFavoritePack}
-          />
-        </>
-      ) : enabled && !isLoading && !error ? (
-        <Text style={styles.muted}>{ListenLibraryCopy.noCollections}</Text>
-      ) : null}
-    </View>
-  )
-}
+    <TouchableOpacity style={styles.exploreCard} onPress={onExplore} activeOpacity={0.94}>
+      <View
+        style={[styles.exploreAccent, { backgroundColor: ListenSessionTheme.accent }]}
+        pointerEvents="none"
+      />
+      <View style={styles.exploreBody}>
+        <Text style={styles.exploreTitle}>{ListenLibraryCopy.browseAllCollections}</Text>
+        <Text style={styles.exploreSub}>{ListenLibraryCopy.exploreSub}</Text>
+      </View>
+      <Icon name="arrow-forward" size={20} color={ListenSessionTheme.accent} />
+    </TouchableOpacity>
+
+    {packs && packs.length > 0 ? (
+      <>
+        <SectionLabel>{`${ListenLibraryCopy.sessionLibrary} (${packs.length})`}</SectionLabel>
+        <MeditoPackCarousel
+          packs={packs}
+          onPressPack={onPressPack}
+          isFavorite={isFavorite}
+          onToggleFavorite={onToggleFavoritePack}
+        />
+      </>
+    ) : !isLoading && !error ? (
+      <Text style={styles.muted}>{ListenLibraryCopy.noCollections}</Text>
+    ) : null}
+  </View>
+)
 
 const styles = StyleSheet.create({
-  root: { marginTop: 8 },
-  enableBlock: { marginTop: 8, marginBottom: 24 },
+  root: { marginTop: 8, marginBottom: 24 },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -161,29 +114,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: YogaTheme.textMuted,
     textAlign: 'center',
-  },
-  loadBtn: {
-    marginHorizontal: YogaTheme.spacing.lg,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
-    backgroundColor: YogaTheme.surface,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  loadBtnText: { flex: 1 },
-  loadBtnTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 16,
-    color: YogaTheme.text,
-    marginBottom: 4,
-  },
-  loadBtnSub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: YogaTheme.textMuted,
   },
   errorBox: {
     marginHorizontal: YogaTheme.spacing.lg,
@@ -212,13 +142,6 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
     color: '#fff',
-  },
-  shortcutsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: YogaTheme.spacing.lg,
-    paddingBottom: 16,
-    gap: 8,
   },
   exploreCard: {
     flexDirection: 'row',

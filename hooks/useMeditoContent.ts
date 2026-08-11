@@ -22,7 +22,12 @@ type AsyncState<T> = {
   reload: () => Promise<void>
 }
 
-function useAsyncData<T>(loader: () => Promise<T>, enabled = true): AsyncState<T> {
+function useAsyncData<T>(
+  loader: () => Promise<T>,
+  enabled = true,
+  /** When this changes (e.g. packId), clear stale data and refetch. */
+  resourceKey = ''
+): AsyncState<T> {
   const [data, setData] = useState<T | null>(null)
   const [isLoading, setIsLoading] = useState(enabled)
   const [error, setError] = useState<string | null>(null)
@@ -39,12 +44,15 @@ function useAsyncData<T>(loader: () => Promise<T>, enabled = true): AsyncState<T
       setData(result)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong')
+      setData(null)
     } finally {
       setIsLoading(false)
     }
-  }, [enabled])
+  }, [enabled, resourceKey])
 
   useEffect(() => {
+    // Drop previous resource immediately so Challenges ≠ Course while loading.
+    setData(null)
     reload()
   }, [reload])
 
@@ -63,12 +71,12 @@ export function useMeditoPacks(enabled = true) {
 
 export function useMeditoPack(packId: string, enabled = true) {
   const loader = useCallback(() => fetchMeditoPack(packId), [packId])
-  return useAsyncData(loader, enabled)
+  return useAsyncData(loader, enabled && packId.length > 0, packId)
 }
 
 export function useMeditoTrack(trackId: string, enabled = true) {
   const loader = useCallback(() => fetchMeditoTrack(trackId), [trackId])
-  return useAsyncData(loader, enabled)
+  return useAsyncData(loader, enabled && trackId.length > 0, trackId)
 }
 
 export function useMeditoBackgroundSounds(enabled = true) {

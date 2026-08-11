@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native'
 import type { MainStackParamList } from '../../../types'
 
-export type HomeModalityId = 'yoga' | 'breathe' | 'meditate'
+export type HomeModalityId = 'yoga' | 'breathe' | 'meditate' | 'habits'
 
 export type HomeModalityConfig = {
   id: HomeModalityId
@@ -10,15 +10,22 @@ export type HomeModalityConfig = {
   duration: string
   image: ImageSourcePropType
   accentColor: string
-  route: keyof Pick<MainStackParamList, 'YogaHome' | 'BreathingScreen' | 'MeditoHome'>
-  icon: 'body-outline' | 'ellipse-outline' | 'play-circle-outline'
+  route: keyof Pick<
+    MainStackParamList,
+    'YogaHome' | 'BreathingScreen' | 'MeditoHome' | 'HabitsHome'
+  >
+  icon:
+    | 'body-outline'
+    | 'ellipse-outline'
+    | 'play-circle-outline'
+    | 'checkmark-done-outline'
 }
 
 export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'yoga',
     title: 'Yoga',
-    subtitle: 'Desk flows at your chair',
+    subtitle: 'Morning flow · at home',
     duration: '10 min',
     image: require('../../../assets/images/home/home-yoga-portrait.webp'),
     accentColor: '#1A6B4A',
@@ -44,5 +51,15 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
     accentColor: '#5B4FCF',
     route: 'MeditoHome',
     icon: 'play-circle-outline',
+  },
+  {
+    id: 'habits',
+    title: 'Habits',
+    subtitle: 'Small daily consistency',
+    duration: 'Daily',
+    image: require('../../../assets/images/home/home-habits-portrait.png'),
+    accentColor: '#D4952B',
+    route: 'HabitsHome',
+    icon: 'checkmark-done-outline',
   },
 ]

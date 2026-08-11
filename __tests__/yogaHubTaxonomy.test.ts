@@ -16,8 +16,8 @@ describe('yogaHubTaxonomy', () => {
     }
   })
 
-  it('exposes the full public canonical catalog', () => {
-    expect(CANONICAL_COURSE_IDS.length).toBeGreaterThanOrEqual(30)
+  it('exposes the 16-session studio catalog', () => {
+    expect(CANONICAL_COURSE_IDS.length).toBe(16)
     expect(YOGA_COURSES.length).toBe(CANONICAL_COURSE_IDS.length)
     for (const course of YOGA_COURSES) {
       expect(isCanonicalCourseId(course.id)).toBe(true)

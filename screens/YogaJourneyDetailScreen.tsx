@@ -83,12 +83,19 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
           )}
         </View>
         <View style={styles.dayInfo}>
-          <Text style={styles.dayTitle}>{item.title}</Text>
+          <Text style={styles.dayTitle}>{course?.name ?? item.title}</Text>
           {course ? (
-            <Text style={styles.dayMeta}>
-              {course.duration_minutes} min · {course.level}
-            </Text>
-          ) : null}
+            <>
+              <Text style={styles.dayBenefit} numberOfLines={2}>
+                {course.benefit_headline}
+              </Text>
+              <Text style={styles.dayMeta}>
+                Day {item.dayIndex} · {course.duration_minutes} min · {course.level}
+              </Text>
+            </>
+          ) : (
+            <Text style={styles.dayMeta}>{item.title}</Text>
+          )}
         </View>
         {isToday ? (
           <TouchableOpacity
@@ -200,7 +207,13 @@ const styles = StyleSheet.create({
   dayNumToday: { color: YogaTheme.accent },
   dayInfo: { flex: 1 },
   dayTitle: { fontSize: 15, fontWeight: '600', color: YogaTheme.textPrimary },
-  dayMeta: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 2 },
+  dayBenefit: {
+    fontSize: 13,
+    color: YogaTheme.textSecondary,
+    marginTop: 3,
+    lineHeight: 18,
+  },
+  dayMeta: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 4 },
   startDayBtn: {
     backgroundColor: YogaTheme.accent,
     paddingHorizontal: 16,

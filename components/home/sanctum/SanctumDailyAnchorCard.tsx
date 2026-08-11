@@ -1,0 +1,194 @@
+import { LinearGradient } from 'expo-linear-gradient'
+import React from 'react'
+import {
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
+import * as Haptics from 'expo-haptics'
+import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { Icon } from '../../ui/Icon'
+import type { WellnessPrescription } from '../../../utils/homePrescription'
+
+type Props = {
+  prescription: WellnessPrescription
+  onStart: () => void
+}
+
+export function SanctumDailyAnchorCard({
+  prescription,
+  onStart,
+}: Props): React.ReactElement {
+  const handleStart = () => {
+    if (Platform.OS !== 'web') {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    }
+    onStart()
+  }
+
+  return (
+    <View style={styles.cardContainer}>
+      <LinearGradient
+        colors={['rgba(26, 34, 53, 0.95)', 'rgba(15, 20, 32, 0.98)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.cardInner}
+      >
+        {/* Soft ambient background glow */}
+        <View style={styles.bgGlowOrb} />
+
+        {/* Top Badges */}
+        <View style={styles.tagRow}>
+          <View style={styles.anchorBadge}>
+            <Icon name="sparkle" size={11} color="#5CE1E6" />
+            <Text style={styles.anchorBadgeText}>DAILY ANCHOR PRACTICE</Text>
+          </View>
+
+          <View style={styles.durationPill}>
+            <Icon name="timer-outline" size={12} color="#5CE1E6" />
+            <Text style={styles.durationText}>{prescription.durationMinutes} Min</Text>
+          </View>
+        </View>
+
+        {/* Title & Explanations */}
+        <Text style={styles.title}>{prescription.title}</Text>
+        <Text style={styles.subtitle}>{prescription.subtitle}</Text>
+        <Text style={styles.benefitText}>{prescription.benefit}</Text>
+
+        {/* Action Row */}
+        <View style={styles.actionRow}>
+          <TouchableOpacity
+            style={styles.startBtn}
+            onPress={handleStart}
+            activeOpacity={0.88}
+          >
+            <Icon name="play" size={16} color="#0B132B" />
+            <Text style={styles.btnText}>
+              Begin Practice · {prescription.durationMinutes}m
+            </Text>
+          </TouchableOpacity>
+
+          <View style={styles.metaBadge}>
+            <Icon name="shield-checkmark-outline" size={13} color="#8A8FA3" />
+            <Text style={styles.metaText}>Evidence-Based</Text>
+          </View>
+        </View>
+      </LinearGradient>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  cardContainer: {
+    marginBottom: 24,
+    borderRadius: 28,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  cardInner: {
+    position: 'relative',
+    padding: 22,
+    overflow: 'hidden',
+  },
+  bgGlowOrb: {
+    position: 'absolute',
+    top: -40,
+    right: -40,
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    backgroundColor: 'rgba(13, 148, 136, 0.18)',
+    pointerEvents: 'none',
+  },
+  tagRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  anchorBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(92, 225, 230, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(92, 225, 230, 0.25)',
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
+  anchorBadgeText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 10,
+    letterSpacing: 1.3,
+    color: '#5CE1E6',
+  },
+  durationPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 14,
+  },
+  durationText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    color: '#5CE1E6',
+  },
+  title: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: 28,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+    lineHeight: 32,
+    marginBottom: 6,
+  },
+  subtitle: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    color: '#D1D5DB',
+    lineHeight: 20,
+    marginBottom: 8,
+  },
+  benefitText: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 12,
+    color: '#8A8FA3',
+    lineHeight: 16,
+    marginBottom: 20,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  startBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+  },
+  btnText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 14,
+    color: '#0B132B',
+  },
+  metaBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  metaText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: '#8A8FA3',
+  },
+})

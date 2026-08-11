@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { Alert, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { HabitGlassCard } from '../habits/HabitGlassCard'
+import { HabitTheme } from '../../constants/HabitTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useEntitlements } from '../../hooks/useEntitlements'
@@ -25,50 +27,45 @@ export function ProfilePreviewCard(): React.ReactElement {
     Alert.alert('Saved', 'Your name is stored on this device.')
   }
 
-  const initials = (displayName?.trim() || nameInput.trim() || 'HL').slice(0, 2).toUpperCase()
+  const initialsSource = displayName?.trim() || nameInput.trim()
+  const initials = initialsSource ? initialsSource.slice(0, 2).toUpperCase() : '?'
 
   return (
-    <View style={styles.card}>
+    <HabitGlassCard style={styles.card} accentEdge>
       <View style={styles.headerRow}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{initials}</Text>
         </View>
         <View style={styles.headerText}>
           <Text style={styles.status}>Early access</Text>
-          <Text style={styles.memberSub}>
-            Every session is unlocked while we’re in early access.
-          </Text>
+          <Text style={styles.memberSub}>Full studio unlocked while we are in early access.</Text>
         </View>
       </View>
 
       <View style={styles.previewBanner}>
         <Text style={styles.previewBannerText}>
-          Membership plans are coming soon. Until then, enjoy the full studio — on us.
+          Membership plans are coming soon. Until then, enjoy every session.
         </Text>
       </View>
 
-      <Text style={styles.label}>Your name (for greetings)</Text>
+      <Text style={styles.label}>Display name</Text>
       <TextInput
         style={styles.input}
-        placeholder="How should we greet you?"
-        placeholderTextColor={'#8A8FA3'}
+        placeholder="Optional — used in greetings"
+        placeholderTextColor={HabitTheme.textMuted}
         value={nameInput}
         onChangeText={setNameInput}
         onSubmitEditing={onSaveDisplayName}
       />
-      <TouchableOpacity style={styles.secondaryBtn} onPress={onSaveDisplayName}>
+      <Pressable style={styles.secondaryBtn} onPress={onSaveDisplayName} accessibilityRole="button">
         <Text style={styles.secondaryBtnText}>Save name</Text>
-      </TouchableOpacity>
-    </View>
+      </Pressable>
+    </HabitGlassCard>
   )
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
     padding: 20,
     marginBottom: 16,
   },
@@ -82,29 +79,29 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: 'rgba(92,225,230,0.12)',
+    backgroundColor: HabitTheme.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
   },
   headerText: { flex: 1 },
   status: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
   },
   memberSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: '#A1A1B5',
+    color: HabitTheme.textSecondary,
     marginTop: 2,
   },
   previewBanner: {
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
@@ -112,31 +109,31 @@ const styles = StyleSheet.create({
   previewBannerText: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: '#A1A1B5',
+    color: HabitTheme.textMuted,
     lineHeight: 18,
   },
   label: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: HabitTheme.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginBottom: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: HabitTheme.cardBorderStrong,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: Platform.OS === 'ios' ? 12 : 10,
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
     marginBottom: 8,
   },
   secondaryBtn: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: HabitTheme.cardBorderStrong,
     paddingVertical: 12,
     borderRadius: 12,
     alignItems: 'center',
@@ -144,6 +141,6 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
   },
 })

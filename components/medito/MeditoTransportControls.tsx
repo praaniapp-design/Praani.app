@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
 import AppTheme from '../../constants/AppTheme'
+import { NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -98,8 +99,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   time: {
+    fontFamily: NumericFonts.semiBold,
     fontSize: 14,
-    fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
   row: {

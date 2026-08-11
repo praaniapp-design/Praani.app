@@ -7,16 +7,20 @@ import {
   TouchableOpacity,
   View,
   Platform,
+  ScrollView,
 } from 'react-native'
 import { ScreenScrollView } from '../components/ScreenScrollView'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { RouteProp } from '@react-navigation/native'
 import { YogaSessionGridCard } from '../components/yoga/YogaSessionGridCard'
-import { YogaSegmentedControl } from '../components/yoga/YogaSegmentedControl'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import { YOGA_COURSES, getExploreCourses, getEditorialCollection } from '../data/yoga-data'
-import type { DifficultyLevel, YogaCourse } from '../data/yoga-types'
+import {
+  STUDIO_CATEGORIES,
+  STUDIO_SESSION_IDS,
+  getExploreCourses,
+} from '../data/yoga-data'
+import type { YogaCourse } from '../data/yoga-types'
 import YogaTheme from '../constants/YogaTheme'
 import { GRID_MAX_WIDTH, useResponsive } from '../constants/responsive'
 import type { MainStackParamList } from '../types'
@@ -26,85 +30,54 @@ type Props = {
   route: RouteProp<MainStackParamList, 'YogaExplore'>
 }
 
-type FilterTab = 'goal' | 'duration' | 'level'
-
-const GOAL_OPTIONS = [
-  { id: 'all', label: 'All' },
-  { id: 'morning-energy', label: 'Morning' },
-  { id: 'midday-reset', label: 'Midday' },
-  { id: 'hips-lower-back', label: 'Hips & back' },
-  { id: 'de-stress-breath', label: 'De-stress' },
-  { id: 'evening-wind-down', label: 'Evening' },
-]
-
-const DURATION_OPTIONS = [
-  { id: 'all', label: 'Any' },
-  { id: 'under10', label: 'Under 10' },
-  { id: '10-15', label: '10–15' },
-  { id: '15plus', label: '15+' },
-]
-
-const LEVEL_OPTIONS = [
-  { id: 'all', label: 'All' },
-  { id: 'Beginner', label: 'Beginner' },
-  { id: 'Intermediate', label: 'Intermediate' },
-]
-
-function parseInitialGoal(raw?: string): string {
-  if (!raw) {
-    return 'all'
-  }
+function parseInitialCategory(raw?: string): string {
+  if (!raw) return 'all'
   if (raw.startsWith('editorial:')) {
-    return raw.replace('editorial:', '')
+    const legacy = raw.replace('editorial:', '')
+    const map: Record<string, string> = {
+      'start-here': 'morning',
+      'morning-energy': 'morning',
+      'short-sessions': 'all',
+      'hips-lower-back': 'hips',
+      'de-stress-breath': 'calm',
+      'evening-wind-down': 'evening',
+    }
+    return map[legacy] ?? 'all'
   }
   if (raw.startsWith('collection:')) {
     const legacy = raw.replace('collection:', '')
     const map: Record<string, string> = {
-      'energy-boost': 'morning-energy',
-      'lunch-reset': 'midday-reset',
-      'hip-lower-back': 'hips-lower-back',
-      'pre-meeting-calm': 'de-stress-breath',
-      'post-meeting-decompress': 'de-stress-breath',
-      'sleep-wind-down': 'evening-wind-down',
+      'energy-boost': 'morning',
+      'lunch-reset': 'standing',
+      'hip-lower-back': 'hips',
+      'pre-meeting-calm': 'calm',
+      'post-meeting-decompress': 'calm',
+      'sleep-wind-down': 'evening',
+      'strength-posture': 'strength',
     }
     return map[legacy] ?? 'all'
   }
+  if (STUDIO_CATEGORIES.some((c) => c.id === raw)) return raw
   return 'all'
 }
 
 export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
   const insets = useSafeAreaInsets()
   const { gridColumns } = useResponsive()
-  const initialGoal = parseInitialGoal(route.params?.initialFilter)
+  const [categoryId, setCategoryId] = useState(parseInitialCategory(route.params?.initialFilter))
   const [query, setQuery] = useState('')
-  const [activeTab, setActiveTab] = useState<FilterTab>('goal')
-  const [goalId, setGoalId] = useState(initialGoal)
-  const [durationId, setDurationId] = useState('all')
-  const [levelId, setLevelId] = useState('all')
 
   const allCourses = useMemo(() => getExploreCourses(), [])
 
   const filtered = useMemo(() => {
     let list = allCourses
 
-    if (goalId !== 'all') {
-      const col = getEditorialCollection(goalId)
-      if (col) {
-        const ids = new Set(col.courseIds)
+    if (categoryId !== 'all') {
+      const cat = STUDIO_CATEGORIES.find((c) => c.id === categoryId)
+      if (cat) {
+        const ids = new Set(cat.courseIds)
         list = list.filter((c) => ids.has(c.id))
       }
-    }
-
-    if (durationId === 'under10') {
-      list = list.filter((c) => c.duration_minutes <= 10)
-    } else if (durationId === '10-15') {
-      list = list.filter((c) => c.duration_minutes > 10 && c.duration_minutes <= 15)
-    } else if (durationId === '15plus') {
-      list = list.filter((c) => c.duration_minutes > 15)
-    }
-
-    if (levelId !== 'all') {
-      list = list.filter((c) => c.level === (levelId as DifficultyLevel))
     }
 
     const q = query.trim().toLowerCase()
@@ -113,87 +86,55 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
         (c) =>
           c.name.toLowerCase().includes(q) ||
           c.benefit_headline.toLowerCase().includes(q) ||
-          (c.workplace_tag?.toLowerCase().includes(q) ?? false)
+          c.subtitle.toLowerCase().includes(q)
       )
     }
 
     return list
-  }, [allCourses, query, goalId, durationId, levelId])
-
-  const segmentOptions =
-    activeTab === 'goal'
-      ? GOAL_OPTIONS
-      : activeTab === 'duration'
-      ? DURATION_OPTIONS
-      : LEVEL_OPTIONS
-
-  const selectedSegmentId =
-    activeTab === 'goal' ? goalId : activeTab === 'duration' ? durationId : levelId
-
-  const onSegmentSelect = useCallback(
-    (id: string) => {
-      if (activeTab === 'goal') {
-        setGoalId(id)
-      } else if (activeTab === 'duration') {
-        setDurationId(id)
-      } else {
-        setLevelId(id)
-      }
-    },
-    [activeTab]
-  )
+  }, [allCourses, query, categoryId])
 
   const ListHeader = useCallback(
     () => (
       <View style={styles.listHeader}>
         <View style={styles.header}>
-          <HeaderBackButton onPress={() => navigation.goBack()} />
+          <HeaderBackButton onPress={() => navigation.navigate('YogaHome')} />
           <View style={styles.headerText}>
-            <Text style={styles.title}>All sessions</Text>
+            <Text style={styles.title}>Classes</Text>
             <Text style={styles.sub}>
-              {filtered.length} of {YOGA_COURSES.length}
+              {STUDIO_SESSION_IDS.length} guided home sessions · showing {filtered.length}
             </Text>
           </View>
         </View>
 
         <TextInput
           style={styles.search}
-          placeholder="Search by name or benefit…"
+          placeholder="Search classes…"
           placeholderTextColor={YogaTheme.textMuted}
           value={query}
           onChangeText={setQuery}
         />
 
-        <View style={styles.tabRow}>
-          {(['goal', 'duration', 'level'] as FilterTab[]).map((tab) => (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipRow}
+        >
+          {STUDIO_CATEGORIES.map((cat) => (
             <TouchableOpacity
-              key={tab}
-              onPress={() => setActiveTab(tab)}
-              style={[styles.tab, activeTab === tab && styles.tabActive]}
+              key={cat.id}
+              style={[styles.chip, categoryId === cat.id && styles.chipActive]}
+              onPress={() => setCategoryId(cat.id)}
+              activeOpacity={0.85}
             >
-              <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
-                {tab === 'goal' ? 'Goal' : tab === 'duration' ? 'Duration' : 'Level'}
+              <Text style={[styles.chipText, categoryId === cat.id && styles.chipTextActive]}>
+                {cat.label}
               </Text>
             </TouchableOpacity>
           ))}
-        </View>
-
-        <YogaSegmentedControl
-          options={segmentOptions}
-          selectedId={selectedSegmentId}
-          onSelect={onSegmentSelect}
-        />
+        </ScrollView>
       </View>
     ),
-    [
-      activeTab,
-      filtered.length,
-      navigation,
-      onSegmentSelect,
-      query,
-      segmentOptions,
-      selectedSegmentId,
-    ]
+    [categoryId, filtered.length, navigation, query]
   )
 
   const renderItem = useCallback(
@@ -213,11 +154,11 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
       {Platform.OS === 'web' ? (
         <ScreenScrollView
           maxContentWidth={GRID_MAX_WIDTH}
-          contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 80 }]}
+          contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 32 }]}
         >
           <ListHeader />
           {filtered.length === 0 ? (
-            <Text style={styles.empty}>No sessions match — try another filter.</Text>
+            <Text style={styles.empty}>No classes match — try another filter.</Text>
           ) : (
             <View style={styles.webGrid}>
               {filtered.map((item) => (
@@ -233,36 +174,20 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
               ))}
             </View>
           )}
-          <TouchableOpacity
-            style={styles.customBtn}
-            onPress={() => navigation.navigate('YogaSessionBuilder')}
-            activeOpacity={0.88}
-          >
-            <Text style={styles.customBtnText}>Build a custom session</Text>
-          </TouchableOpacity>
         </ScreenScrollView>
       ) : (
         <FlatList
           style={{ flex: 1 }}
           data={filtered}
-          key={`explore-${activeTab}-${gridColumns}`}
+          key={`explore-${categoryId}-${gridColumns}`}
           keyExtractor={(item) => item.id}
           numColumns={gridColumns}
           ListHeaderComponent={ListHeader}
           columnWrapperStyle={styles.gridRow}
-          contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 80 }]}
+          contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 32 }]}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <Text style={styles.empty}>No sessions match — try another filter.</Text>
-          }
-          ListFooterComponent={
-            <TouchableOpacity
-              style={styles.customBtn}
-              onPress={() => navigation.navigate('YogaSessionBuilder')}
-              activeOpacity={0.88}
-            >
-              <Text style={styles.customBtnText}>Build a custom session</Text>
-            </TouchableOpacity>
+            <Text style={styles.empty}>No classes match — try another filter.</Text>
           }
           renderItem={renderItem}
         />
@@ -275,7 +200,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: YogaTheme.appBackground },
   listHeader: {
     backgroundColor: YogaTheme.appBackground,
-    paddingBottom: 4,
+    paddingBottom: 8,
   },
   header: {
     flexDirection: 'row',
@@ -299,23 +224,25 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: YogaTheme.textPrimary,
   },
-  tabRow: {
-    flexDirection: 'row',
-    marginHorizontal: YogaTheme.spacing.lg,
-    marginBottom: 10,
-    backgroundColor: YogaTheme.surfaceMuted,
-    borderRadius: YogaTheme.radius.md,
-    padding: 4,
+  chipRow: {
+    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingBottom: 12,
+    gap: 8,
   },
-  tab: {
-    flex: 1,
+  chip: {
+    paddingHorizontal: 14,
     paddingVertical: 8,
-    alignItems: 'center',
-    borderRadius: YogaTheme.radius.sm,
+    borderRadius: YogaTheme.radius.pill,
+    backgroundColor: YogaTheme.surfaceMuted,
+    borderWidth: 1,
+    borderColor: YogaTheme.borderLight,
   },
-  tabActive: { backgroundColor: YogaTheme.cardBackground },
-  tabText: { fontSize: 13, fontWeight: '600', color: YogaTheme.textMuted },
-  tabTextActive: { color: YogaTheme.textPrimary },
+  chipActive: {
+    backgroundColor: YogaTheme.accentLight,
+    borderColor: YogaTheme.accent,
+  },
+  chipText: { fontSize: 13, fontWeight: '600', color: YogaTheme.textMuted },
+  chipTextActive: { color: YogaTheme.accent },
   grid: {
     paddingHorizontal: YogaTheme.spacing.lg,
     paddingTop: 4,
@@ -350,14 +277,4 @@ const styles = StyleSheet.create({
     padding: 24,
     fontSize: 15,
   },
-  customBtn: {
-    marginTop: 8,
-    marginBottom: 16,
-    paddingVertical: 14,
-    borderRadius: YogaTheme.radius.pill,
-    borderWidth: 1.5,
-    borderColor: YogaTheme.accent,
-    alignItems: 'center',
-  },
-  customBtnText: { color: YogaTheme.accent, fontSize: 15, fontWeight: '700' },
 })

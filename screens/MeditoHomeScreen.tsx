@@ -1,22 +1,22 @@
-import React, { useCallback, useMemo, useState } from 'react'
-import { RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useCallback, useMemo } from 'react'
+import { Alert, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { ScreenScrollView } from '../components/ScreenScrollView'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { ExtendedLibrarySection } from '../components/medito/ExtendedLibrarySection'
-import { ListenEssentialsSection } from '../components/medito/ListenEssentialsSection'
-import { MeditoFavoritesCarousel } from '../components/medito/MeditoFavoritesCarousel'
 import { ListenHubHero } from '../components/medito/ListenHubHero'
+import { ListenLibraryDoor } from '../components/medito/ListenLibraryDoor'
+import { ListenSessionBrowser } from '../components/medito/ListenSessionBrowser'
+import { ListenToolsSection } from '../components/medito/ListenToolsSection'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import { SectionLabel } from '../components/ui/SectionLabel'
 import { HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
+import { resolveListenQuickPicks } from '../data/listenQuickPicks'
 import { useExtendedMeditoLibrary } from '../hooks/useExtendedMeditoLibrary'
 import { useListenEssentials } from '../hooks/useListenEssentials'
 import { useMeditoFavorites } from '../hooks/useMeditoFavorites'
 import type { MainStackParamList } from '../types'
-import { favoriteFromCarouselItem, favoriteFromPack } from '../services/medito/meditoFavorites'
+import { favoriteFromCarouselItem } from '../services/medito/meditoFavorites'
 import {
   favoriteFromEssentialsSession,
   playEssentialsSession,
@@ -34,20 +34,19 @@ type Props = {
 export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
   const { catalog, isLoading: essentialsLoading, reload: reloadEssentials } = useListenEssentials()
   const { favorites, isFavorite, toggle, reload: reloadFavorites } = useMeditoFavorites(true)
-  const [extendedEnabled, setExtendedEnabled] = useState(false)
   const {
     home,
-    packs,
     isLoading: extendedLoading,
     error: extendedError,
     retry: retryExtended,
-    reload: reloadExtended,
-  } = useExtendedMeditoLibrary(extendedEnabled)
+  } = useExtendedMeditoLibrary(true)
+
+  const quickPicks = useMemo(() => resolveListenQuickPicks(home?.shortcuts), [home?.shortcuts])
 
   const handleRetryAll = () => {
     reloadEssentials()
     reloadFavorites()
-    if (extendedEnabled) retryExtended()
+    retryExtended()
   }
 
   const onNavigate = (type: string | null, path: string | null) => {
@@ -55,7 +54,7 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
   }
 
   const onFavoritePress = useCallback(
-    async (item: typeof favorites[number]) => {
+    async (item: (typeof favorites)[number]) => {
       if (item.type === 'breathe') {
         navigation.navigate('BreathingScreen')
         return
@@ -63,7 +62,12 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
       if (item.type === 'essentials-track') {
         const cat = await loadListenEssentialsCatalog()
         const session = getEssentialSessionById(cat, item.id)
-        if (session) playEssentialsSession(navigation, session)
+        if (!session) {
+          Alert.alert('Unable to play', 'This session is no longer available.')
+          return
+        }
+        const result = playEssentialsSession(navigation, session)
+        if (!result.ok) Alert.alert('Unable to play', result.message)
         return
       }
       navigateMeditoContent(navigation, item.type, item.path ?? null, item.id)
@@ -79,65 +83,41 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
         }
       >
         <View style={styles.header}>
-          <HeaderBackButton onPress={() => navigation.goBack()} style={styles.backBtn} />
+          <HeaderBackButton
+            onPress={() => navigation.navigate('Main')}
+            style={styles.backBtn}
+            accessibilityLabel="Back to home"
+          />
           <Text style={styles.wordmark}>{ListenLibraryCopy.wordmark}</Text>
           <View style={styles.headerSpacer} />
         </View>
 
         <ListenHubHero />
 
-        {favorites.length > 0 ? (
-          <>
-            <View style={styles.sectionRow}>
-              <SectionLabel style={styles.sectionRowLabel}>
-                {ListenLibraryCopy.yourPicks}
-              </SectionLabel>
-              <TouchableOpacity onPress={() => navigation.push('MeditoFavorites')}>
-                <Text style={styles.seeAll}>{ListenLibraryCopy.seeAll}</Text>
-              </TouchableOpacity>
-            </View>
-            <MeditoFavoritesCarousel
-              items={favorites}
-              navigation={navigation}
-              onPressItem={onFavoritePress}
-            />
-          </>
-        ) : null}
+        <ListenToolsSection
+          shortcuts={quickPicks}
+          favorites={favorites}
+          navigation={navigation}
+          onNavigate={onNavigate}
+          onFavoritePress={onFavoritePress}
+        />
 
-        <ListenEssentialsSection
+        <ListenSessionBrowser
           sessions={catalog.sessions}
-          categories={catalog.categories}
           navigation={navigation}
           isFavorite={isFavorite}
           onToggleFavorite={(session) => toggle(favoriteFromEssentialsSession(session))}
         />
 
-        <SectionLabel>{ListenLibraryCopy.ambientLayer}</SectionLabel>
-        <TouchableOpacity
-          style={styles.bgCard}
-          onPress={() => navigation.navigate('MeditoBackgroundSounds')}
-        >
-          <Text style={styles.bgTitle}>{ListenLibraryCopy.ambientCardTitle}</Text>
-          <Text style={styles.bgSub}>{ListenLibraryCopy.ambientCardSub}</Text>
-        </TouchableOpacity>
-
-        <ExtendedLibrarySection
-          enabled={extendedEnabled}
-          onEnable={() => setExtendedEnabled(true)}
+        <ListenLibraryDoor
           isLoading={extendedLoading}
           error={extendedError}
           onRetry={retryExtended}
-          home={home}
-          packs={packs}
+          featured={home?.carousel ?? []}
           onNavigate={onNavigate}
-          onExplore={() => {
-            setExtendedEnabled(true)
-            navigation.navigate('MeditoExplore')
-          }}
+          onExplore={() => navigation.navigate('MeditoExplore')}
           isFavorite={isFavorite}
           onToggleFavoriteCarousel={(item) => toggle(favoriteFromCarouselItem(item))}
-          onToggleFavoritePack={(pack) => toggle(favoriteFromPack(pack))}
-          onPressPack={(pack) => navigation.push('MeditoPackDetail', { packId: pack.id })}
         />
       </ScreenScrollView>
     </SafeAreaView>
@@ -163,38 +143,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   headerSpacer: { width: 40 },
-  sectionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingRight: YogaTheme.spacing.lg,
-    marginBottom: -4,
-  },
-  sectionRowLabel: { flex: 1, marginBottom: 12 },
-  seeAll: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: YogaTheme.accent,
-    marginBottom: 12,
-  },
-  bgCard: {
-    marginHorizontal: YogaTheme.spacing.lg,
-    marginBottom: 24,
-    padding: 16,
-    backgroundColor: YogaTheme.surface,
-    borderRadius: YogaTheme.radius.md,
-    borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
-  },
-  bgTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 16,
-    color: YogaTheme.text,
-  },
-  bgSub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: YogaTheme.textSecondary,
-    marginTop: 4,
-  },
 })

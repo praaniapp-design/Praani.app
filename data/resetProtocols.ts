@@ -21,10 +21,17 @@ export type DailyRoutineListenStep = {
   label?: string
 }
 
+export type DailyRoutineWalkStep = {
+  modality: 'walk'
+  targetMinutes: number
+  label?: string
+}
+
 export type DailyRoutineStep =
   | DailyRoutineBreatheStep
   | DailyRoutineYogaStep
   | DailyRoutineListenStep
+  | DailyRoutineWalkStep
 
 export type ResetProtocol = {
   id: string
@@ -42,7 +49,7 @@ export const RESET_DURATION_BUCKETS: {
   hint: string
 }[] = [
   { id: '5', label: '5 min', hint: 'Quick reset' },
-  { id: '10', label: '10 min', hint: 'Desk break' },
+  { id: '10', label: '10 min', hint: 'Short practice' },
   { id: '20', label: '20 min', hint: 'Morning flow' },
   { id: '45', label: '25+ min', hint: 'Full practice' },
 ]
@@ -67,15 +74,15 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
     ],
   },
   {
-    id: 'morning-desk-12',
-    title: 'Desk morning',
-    subtitle: 'Breathe → desk yoga',
-    totalMinutesLabel: '~12 min',
+    id: 'morning-yoga-12',
+    title: 'Morning yoga',
+    subtitle: 'Breathe → morning flow',
+    totalMinutesLabel: '~14 min',
     bucket: '10',
     phases: ['morning', 'afternoon'],
     steps: [
       { modality: 'breathe', techniqueId: 'box', durationSec: 120, label: 'Box breathing' },
-      { modality: 'yoga', courseId: 'chair-professional-10', label: 'Desk yoga reset' },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Morning yoga' },
     ],
   },
   {
@@ -116,18 +123,18 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
   {
     id: 'afternoon-reset-10',
     title: 'Afternoon reset',
-    subtitle: 'Sigh → desk yoga',
-    totalMinutesLabel: '~11 min',
+    subtitle: 'Sigh → short yoga',
+    totalMinutesLabel: '~10 min',
     bucket: '10',
     phases: ['afternoon'],
     steps: [
       {
         modality: 'breathe',
         techniqueId: 'physiological-sigh',
-        durationSec: 90,
+        durationSec: 60,
         label: 'Physiological sigh',
       },
-      { modality: 'yoga', courseId: 'chair-professional-10', label: 'Desk yoga' },
+      { modality: 'yoga', courseId: 'energy-quick-8', label: 'Quick energy flow' },
     ],
   },
   {
@@ -146,7 +153,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
   {
     id: 'ritual-afternoon-15',
     title: 'Afternoon ritual',
-    subtitle: 'Breathe → desk yoga → body scan',
+    subtitle: 'Breathe → yoga → body scan',
     totalMinutesLabel: '~15 min',
     bucket: '10',
     phases: ['afternoon'],
@@ -154,10 +161,10 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       {
         modality: 'breathe',
         techniqueId: 'physiological-sigh',
-        durationSec: 90,
+        durationSec: 60,
         label: 'Physiological sigh',
       },
-      { modality: 'yoga', courseId: 'chair-professional-10', label: 'Desk yoga reset' },
+      { modality: 'yoga', courseId: 'energy-quick-8', label: 'Quick energy flow' },
       {
         modality: 'listen',
         soundTrackId: 'legacy-deep-breathing',
@@ -193,7 +200,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       {
         modality: 'breathe',
         techniqueId: 'physiological-sigh',
-        durationSec: 90,
+        durationSec: 60,
         label: 'Physiological sigh',
       },
       { modality: 'breathe', techniqueId: 'long-exhale', durationSec: 120, label: 'Long exhale' },
@@ -206,7 +213,7 @@ export const CUSTOM_FLOW_ID = 'custom'
 
 export const DEFAULT_CUSTOM_ROUTINE: DailyRoutineStep[] = [
   { modality: 'breathe', techniqueId: 'box', durationSec: 120, label: 'Box breathing' },
-  { modality: 'yoga', courseId: 'chair-professional-10', label: 'Desk yoga reset' },
+  { modality: 'yoga', courseId: 'morning-flow', label: 'Morning yoga' },
   { modality: 'listen', soundTrackId: 'legacy-quick-powerful', label: 'Focus meditation · 5 min' },
 ]
 
@@ -220,7 +227,7 @@ export function moodAdaptedProtocolForPhase(
   }
   // Flat / low energy → yoga-heavy protocol to lift energy
   if (primaryNeed === 'energy') {
-    const id = phase === 'morning' ? 'morning-class-22' : 'morning-desk-12'
+    const id = phase === 'morning' ? 'morning-class-22' : 'morning-yoga-12'
     return getResetProtocolById(id) ?? defaultProtocolForPhase(phase)
   }
   // Focus need → breath-first short protocol
@@ -269,6 +276,8 @@ export function stepSummaryLabel(step: DailyRoutineStep): string {
       return 'Yoga'
     case 'listen':
       return 'Listen'
+    case 'walk':
+      return `Walk · ${step.targetMinutes} min`
     default:
       return 'Step'
   }

@@ -47,8 +47,8 @@ export function HomeConceptShell({
           webMaxWidth(),
           {
             paddingBottom: footer
-              ? tabBarFloatingBottomInset(insets, 64)
-              : tabBarFloatingBottomInset(insets),
+              ? tabBarFloatingBottomInset(insets, 80)
+              : tabBarFloatingBottomInset(insets, 48),
           },
           contentStyle,
         ]}

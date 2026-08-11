@@ -11,6 +11,7 @@ const PATHS: Record<string, string> = {
     'M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm0 16H5V8h14v11zM7 10h5v5H7z',
   'checkmark-circle':
     'M12 2a10 10 0 100 20 10 10 0 000-20zm-1.8 14.2L6 12l1.4-1.4 2.8 2.8 6.4-6.4L18 8.4l-7.8 7.8z',
+  checkmark: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z',
   'checkmark-done-outline':
     'M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41z',
   'chevron-back': 'M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z',
@@ -20,6 +21,7 @@ const PATHS: Record<string, string> = {
   'chevron-right': 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
   close:
     'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  stop: 'M6 6h12v12H6z',
   'cloud-download-outline':
     'M19.35 10.04A7.49 7.49 0 005.52 8.69 5.994 5.994 0 006 20h13a5 5 0 00.35-9.96zM13 12v4h3l-4 4-4-4h3v-4h2z',
   'delete-outline': 'M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1z',
@@ -40,7 +42,7 @@ const PATHS: Record<string, string> = {
   heart:
     'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.5 5.5 0 017.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0116.5 3 5.5 5.5 0 0122 8.5c0 3.78-3.4 6.86-8.55 11.54z',
   'information-circle-outline':
-    'M11 10h2V8h-2v2zm0 8h2v-6h-2v6zm1-16a10 10 0 100 20 10 10 0 000-20z',
+    'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zM11 7h2v2h-2V7zm0 4h2v6h-2v-6z',
   'lock-closed':
     'M18 8h-1V6a5 5 0 00-10 0v2H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V10a2 2 0 00-2-2zM9 6a3 3 0 116 0v2H9V6z',
   'moon-outline': 'M9.37 5.51A7 7 0 0016.49 12a7.5 7.5 0 01-9.98 6.98A8 8 0 019.37 5.51z',
@@ -62,6 +64,10 @@ const PATHS: Record<string, string> = {
     'M22 9.24l-7.19-.62L12 2 9.19 8.62 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24zM12 14.9l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 5.6l1.7 4.03 4.38.38-3.32 2.88 1 4.28L12 14.9z',
   'book-outline':
     'M18 2H8a3 3 0 00-3 3v14a3 3 0 013-3h10a2 2 0 012 2V4a2 2 0 00-2-2zm0 13H8a5 5 0 00-1 .1V5a1 1 0 011-1h10v11z',
+  'water-outline':
+    'M12 2.7C12 2.7 6 9.3 6 14a6 6 0 0012 0c0-4.7-6-11.3-6-11.3zM12 18a4 4 0 01-4-4c0-2.2 2.4-5.6 4-7.7 1.6 2.1 4 5.5 4 7.7a4 4 0 01-4 4z',
+  'create-outline':
+    'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
   'flame-outline':
     'M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14a8 8 0 0016 0c0-5.39-2.59-10.2-6.5-13.33z',
   'calendar-outline':
@@ -73,13 +79,28 @@ const PATHS: Record<string, string> = {
   home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
   'musical-notes-outline': 'M12 3v10.55A4 4 0 1014 17V7h4V3h-6zm-2 14a2 2 0 11-2-2 2 2 0 012 2z',
   'musical-notes': 'M12 3v10.55A4 4 0 1014 17V7h4V3h-6zm-2 14a2 2 0 11-2-2 2 2 0 012 2z',
-  'stats-chart-outline': 'M5 19h2V9H5v10zm6 0h2V5h-2v14zm6 0h2v-7h-2v7zM3 21h18v-2H3v2z',
-  'stats-chart': 'M5 19h2V9H5v10zm6 0h2V5h-2v14zm6 0h2v-7h-2v7zM3 21h18v-2H3v2z',
+  'volume-high-outline':
+    // Speaker + sound waves (outline weight)
+    'M5 9v6h3.2L13 20.2V3.8L8.2 9H5zm10.1 1.05a2.85 2.85 0 010 3.9l1.25 1.25a4.6 4.6 0 000-6.4l-1.25 1.25zM15.1 5.7l1.3-1.3a7.5 7.5 0 010 15.2l-1.3-1.3a5.7 5.7 0 000-12.6z',
+  'volume-high':
+    // Speaker + sound waves (filled) — Sound tab
+    'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
+  'stats-chart-outline':
+    // Rising bars + growth arrow — Progress tab (matches accent color)
+    'M3.5 19h1.8v-5H3.5v5zm4.6 0h1.8V11H8.1v8zm4.6 0h1.8V8.2h-1.8V19zm4.6 0h1.8V5.8h-1.8V19zM16 5.2l2.1 2.1-4.5 4.5-3.2-3.2-5.2 5.2-1.3-1.3 6.5-6.5 3.2 3.2 3.2-3.2L16 5.2zm.2-.7H21v4.8h-1.6V6.9l-.9.9-1.3-1.3z',
+  'stats-chart':
+    // Rising bars + growth arrow — Progress tab active
+    'M3 19.5h2.2v-5.5H3v5.5zm4.7 0h2.2V11H7.7v8.5zm4.7 0h2.2V8h-2.2v11.5zm4.7 0h2.2V5.5h-2.2v14zM16 6l2.29 2.29-4.88 4.88-4-4L2.5 16.59 3.91 18l6-6 4 4 6.3-6.29L22 12V6h-6z',
   'person-outline':
     'M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.31 0-6 2.02-6 4.5V20h12v-1.5c0-2.48-2.69-4.5-6-4.5z',
   person:
     'M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.31 0-6 2.02-6 4.5V20h12v-1.5c0-2.48-2.69-4.5-6-4.5z',
   'pulse-outline': 'M3 13h2l3-7 4 14 3-7h5v2h-4l-3 7-4-14-3 7H3v-2z',
+  'walk-outline':
+    // Material directions_walk — clear walking person
+    'M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7',
+  walk:
+    'M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7',
   'briefcase-outline':
     'M10 4h4a2 2 0 012 2v2h4v12H4V8h4V6a2 2 0 012-2zm2 0v2h-2V6zm-8 6v8h16v-8H4z',
   'refresh-outline':
@@ -96,6 +117,13 @@ const PATHS: Record<string, string> = {
   'time-outline': 'M12 2a10 10 0 100 20 10 10 0 000-20zm1 11h5v-2h-3V7h-2v6z',
   trophy:
     'M19 5h-2V3H7v2H5a2 2 0 00-2 2v1a5 5 0 004.42 4.95A5 5 0 0011 15.9V19H7v2h10v-2h-4v-3.1a5 5 0 003.58-3.95A5 5 0 0021 8V7a2 2 0 00-2-2z',
+  sparkles:
+    'M12 2L14.5 8.5L21 11L14.5 13.5L12 20L9.5 13.5L3 11L9.5 8.5L12 2zm6 13.5l1.25 3.25L22.5 20l-3.25 1.25L18 24.5l-1.25-3.25L13.5 20l3.25-1.25L18 15.5zm-12-14L7.25 4.75L10.5 6L7.25 7.25L6 10.5L4.75 7.25L1.5 6l3.25-1.25L6 1.5z',
+  sparkle:
+    'M12 2L14.5 8.5L21 11L14.5 13.5L12 20L9.5 13.5L3 11L9.5 8.5L12 2z',
+  lightning: 'M7 2v11h3v9l7-12h-4l4-8z',
+  compass:
+    'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm2.83-11.83l-2.12 4.95-4.95 2.12 2.12-4.95 4.95-2.12z',
 }
 
 const TEXT_FALLBACK: Record<string, string> = {
@@ -115,6 +143,12 @@ type Props = {
   accessibilityLabel?: string
 }
 
+const OUTLINE_ICONS = new Set([
+  'information-circle-outline',
+  'ellipse-outline',
+  'help-circle-outline',
+])
+
 export function Icon({
   name,
   size = 24,
@@ -124,9 +158,10 @@ export function Icon({
   accessibilityLabel,
 }: Props) {
   const path = PATHS[name]
+  const fillRule = OUTLINE_ICONS.has(name) ? 'evenodd' : 'nonzero'
   const content = path ? (
     <Svg width={size} height={size} viewBox="0 0 24 24" style={style as StyleProp<ViewStyle>}>
-      <Path d={path} fill={color} />
+      <Path d={path} fill={color} fillRule={fillRule} />
     </Svg>
   ) : (
     <Text

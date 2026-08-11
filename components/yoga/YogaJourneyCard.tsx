@@ -8,10 +8,7 @@ import YogaTheme from '../../constants/YogaTheme'
 
 /** Unique cover per journey (avoids duplicate thumbnails on home row). */
 const PROGRAM_COVER_ID: Record<string, string> = {
-  'starter-5': 'morning-flow',
-  'morning-7': 'energy-sun-12',
-  'sleep-7': 'sleep-deep-15',
-  'consistency-21': 'full-body-stretch',
+  'starter-5': 'calm-breath-10',
 }
 
 type Props = {
@@ -19,9 +16,16 @@ type Props = {
   completedDays: string[]
   isActive: boolean
   onPress: () => void
+  layout?: 'carousel' | 'full'
 }
 
-export const YogaJourneyCard: React.FC<Props> = ({ program, completedDays, isActive, onPress }) => {
+export const YogaJourneyCard: React.FC<Props> = ({
+  program,
+  completedDays,
+  isActive,
+  onPress,
+  layout = 'carousel',
+}) => {
   const nextDay = nextUnlockedProgramDay(program, completedDays)
   const doneCount = completedDays.length
   const progress = Math.min(doneCount / program.totalDays, 1)
@@ -30,7 +34,11 @@ export const YogaJourneyCard: React.FC<Props> = ({ program, completedDays, isAct
 
   return (
     <TouchableOpacity
-      style={[styles.card, YogaTheme.shadows.card]}
+      style={[
+        styles.card,
+        layout === 'full' && styles.cardFull,
+        YogaTheme.shadows.card,
+      ]}
       onPress={onPress}
       activeOpacity={0.9}
       accessibilityRole="button"
@@ -68,6 +76,10 @@ const styles = StyleSheet.create({
     backgroundColor: YogaTheme.cardBackground,
     borderWidth: 1,
     borderColor: YogaTheme.borderLight,
+  },
+  cardFull: {
+    width: '100%',
+    marginRight: 0,
   },
   image: { width: '100%', height: 130 },
   body: { padding: 14 },

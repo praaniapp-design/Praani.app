@@ -1,6 +1,8 @@
-import { buildCourseFromRecipe } from '../engine/catalogBuilder'
+import { buildCourseFromRecipe, buildCoursesFromRecipes } from '../engine/catalogBuilder'
 import { SESSION_RECIPES } from '../data/yoga/session-recipes'
+import { OFFICE_CHAIR_RECIPES } from '../data/yoga/office-chair-recipes'
 import { YOGA_COURSES, YOGA_COURSES_ALL } from '../data/yoga-courses'
+import { STUDIO_SESSION_IDS } from '../data/yoga/studio-library'
 
 describe('catalogBuilder', () => {
   it('builds course with required metadata from recipe', () => {
@@ -12,9 +14,10 @@ describe('catalogBuilder', () => {
     expect(course.benefit_headline).toBe(recipe.benefit_headline)
   })
 
-  it('merged catalog has at least 55 courses internally', () => {
-    expect(YOGA_COURSES_ALL.length).toBeGreaterThanOrEqual(55)
-    expect(YOGA_COURSES.length).toBeGreaterThanOrEqual(30)
+  it('studio catalog has 16 public sessions', () => {
+    expect(YOGA_COURSES_ALL.length).toBe(16)
+    expect(YOGA_COURSES.length).toBe(16)
+    expect(STUDIO_SESSION_IDS.length).toBe(16)
   })
 
   it('all courses have unique ids', () => {

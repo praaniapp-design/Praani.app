@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(255,255,255,0.22)',
   },
   image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
   content: {
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   emptyBody: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.65)',
+    color: 'rgba(255,255,255,0.85)',
     lineHeight: 18,
     marginTop: 8,
   },
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: 'rgba(92,225,230,0.16)',
+    backgroundColor: 'rgba(92,225,230,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   chainMin: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: 'rgba(255,255,255,0.65)',
+    color: 'rgba(255,255,255,0.85)',
   },
   bottomRow: {
     flexDirection: 'row',
@@ -281,6 +281,6 @@ const styles = StyleSheet.create({
   customize: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.75)',
+    color: '#FFFFFF',
   },
 })

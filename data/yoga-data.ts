@@ -37,6 +37,8 @@ export {
   getCoursesByBodyArea,
   getCoursesByTimeBucket,
   isCanonicalCourseId,
+  START_HERE_IDS,
+  DAILY_ROUTINE_IDS,
 } from './yoga/canonical-catalog'
 
 export type { YogaTimeBucket, YogaQuickStartPreset } from './yoga/canonical-catalog'
@@ -44,11 +46,7 @@ export type { YogaTimeBucket, YogaQuickStartPreset } from './yoga/canonical-cata
 export { SENIOR_POSE_SLUGS, isSeniorPoseSlug } from './yoga/senior-pose-shortlist'
 export { YOGA_CLASS_PHASES } from './yoga/class-structure'
 
-import {
-  applyCourseDisplayOverrides,
-  DESK_SESSION_COURSE_IDS,
-  isCanonicalCourseId,
-} from './yoga/canonical-catalog'
+import { isCanonicalCourseId } from './yoga/canonical-catalog'
 import {
   getCoursesForHubSection as getHubSection,
   getMorningRoutineCourses as getMorningCourses,
@@ -65,12 +63,8 @@ export const getMorningRoutineCourses = () => getMorningCourses(YOGA_COURSES)
 export const getExploreCourses = () => sortExploreCourses(YOGA_COURSES)
 
 export function getYogaCourseById(id: string) {
-  const raw = getCourseByIdImpl(id, YOGA_COURSES_ALL)
-  if (!raw) return undefined
-  const loadable =
-    isCanonicalCourseId(id) || (DESK_SESSION_COURSE_IDS as readonly string[]).includes(id)
-  if (!loadable) return undefined
-  return applyCourseDisplayOverrides(raw)
+  if (!isCanonicalCourseId(id)) return undefined
+  return getCourseByIdImpl(id, YOGA_COURSES_ALL)
 }
 
 export { YOGA_COLLECTIONS, COLLECTION_BY_ID } from './yoga/collections'
@@ -86,10 +80,29 @@ export {
   nextUnlockedProgramDay,
   resolveProgramCourse,
   getProgramDayCourse,
+  getProgramAverageMinutes,
 } from './yoga/local-programs'
 export type { LocalProgramDefinition, LocalProgramDay } from './yoga/local-programs'
-export { EDITORIAL_COLLECTIONS, getEditorialCollection } from './yoga/editorial-collections'
+export {
+  EDITORIAL_COLLECTIONS,
+  getEditorialCollection,
+} from './yoga/editorial-collections'
 export type { EditorialCollection, EditorialCollectionId } from './yoga/editorial-collections'
+export {
+  STUDIO_SESSIONS,
+  STUDIO_SESSION_IDS,
+  STUDIO_CATEGORIES,
+  getStudioSession,
+  getStudioSessionMeta,
+  getStudioCategoryLabel,
+  YOGA_BEGINNER_PICKS,
+  YOGA_HUB_PROGRAM_ID,
+  YOGA_HUB_PROGRAM_COPY,
+  getYogaHubDisplay,
+  heroCourseIdForHour,
+  heroEyebrowForHour,
+} from './yoga/studio-library'
+export type { StudioCategory, StudioSessionMeta } from './yoga/studio-library'
 
 export {
   YOGA_POSES,

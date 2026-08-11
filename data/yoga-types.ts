@@ -133,12 +133,7 @@ export interface SequenceGenerationConfig {
   sessionKind?: SessionKind
 }
 
-export type YogaProgramId =
-  | 'starter-5'
-  | 'consistency-21'
-  | 'morning-7'
-  | 'sleep-7'
-  | 'high-performance-5'
+export type YogaProgramId = 'starter-5'
 
 export interface ActiveProgramState {
   id: YogaProgramId
@@ -153,5 +148,9 @@ export interface CompletedSession {
   uniquePoseSlugs: number
   programCompleted?: boolean
   /** Defaults to yoga when omitted (legacy sessions). */
-  modality?: 'yoga' | 'breathe' | 'meditate' | 'sound'
+  modality?: 'yoga' | 'breathe' | 'meditate' | 'sound' | 'walk'
+  /** Walk sessions only — estimated from on-device motion during an intentional session. */
+  estimatedSteps?: number
+  estimatedDistanceKm?: number
+  avgCadenceSpm?: number
 }

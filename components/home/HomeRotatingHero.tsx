@@ -58,7 +58,7 @@ export function HomeRotatingHero({
 
   const slide = slides[index]
   const eyebrow = getHomeHeroEyebrow(slide)
-  const nameLine = displayName?.trim() ? displayName.trim() : 'Hey Linda'
+  const nameLine = displayName?.trim() ? displayName.trim() : 'there'
 
   useEffect(() => {
     void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion)

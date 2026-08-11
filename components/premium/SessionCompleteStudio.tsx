@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import * as Haptics from 'expo-haptics'
 import AppTheme from '../../constants/AppTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
 const COACH_NOTE: Record<'yoga' | 'breathe' | 'meditate' | 'sound', string> = {
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   streakTextWrap: { flex: 1 },
   streakValue: {
-    fontFamily: HomeFonts.bold,
+    fontFamily: NumericFonts.bold,
     fontSize: 16,
     color: '#FFFFFF',
   },

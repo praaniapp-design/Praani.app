@@ -1,5 +1,7 @@
 import React from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { HabitGlassCard } from '../habits/HabitGlassCard'
+import { HabitTheme } from '../../constants/HabitTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { useBreatheSettings } from '../../hooks/useBreatheSettings'
 
@@ -13,10 +15,11 @@ type ToggleRowProps = {
 
 function ToggleRow({ title, subtitle, enabled, onToggle, isLast }: ToggleRowProps) {
   return (
-    <TouchableOpacity
+    <Pressable
       style={[styles.toggleRow, isLast && styles.rowLast]}
       onPress={onToggle}
-      activeOpacity={0.7}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: enabled }}
     >
       <View style={styles.toggleText}>
         <Text style={styles.toggleTitle}>{title}</Text>
@@ -27,7 +30,7 @@ function ToggleRow({ title, subtitle, enabled, onToggle, isLast }: ToggleRowProp
           {enabled ? 'On' : 'Off'}
         </Text>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   )
 }
 
@@ -37,7 +40,7 @@ export const BreatheSettingsSection: React.FC = () => {
   return (
     <>
       <Text style={styles.sectionLabel}>Breathe</Text>
-      <View style={styles.card}>
+      <HabitGlassCard style={styles.card}>
         <ToggleRow
           title="Phase vibration"
           subtitle="Short pulse when each phase starts"
@@ -51,7 +54,7 @@ export const BreatheSettingsSection: React.FC = () => {
           onToggle={() => void setShowSessionCountdown(!settings.showSessionCountdown)}
           isLast
         />
-      </View>
+      </HabitGlassCard>
     </>
   )
 }
@@ -59,40 +62,37 @@ export const BreatheSettingsSection: React.FC = () => {
 const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    color: '#8A8FA3',
+    fontSize: 12,
+    letterSpacing: 0.5,
+    color: HabitTheme.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 1.4,
-    marginBottom: 8,
+    marginBottom: 12,
     marginTop: 4,
   },
   card: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    marginBottom: 20,
-    overflow: 'hidden',
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+    marginBottom: 18,
   },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.12)',
+    borderBottomColor: HabitTheme.hairline,
   },
   rowLast: { borderBottomWidth: 0 },
   toggleText: { flex: 1, paddingRight: 12 },
   toggleTitle: {
-    fontFamily: HomeFonts.bold,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
   },
   toggleSubtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: '#A1A1B5',
+    fontSize: 12,
+    color: HabitTheme.textMuted,
     marginTop: 2,
   },
   pill: {
@@ -101,18 +101,18 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: 'rgba(255,255,255,0.07)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: HabitTheme.cardBorder,
     minWidth: 48,
     alignItems: 'center',
   },
   pillOn: {
-    backgroundColor: 'rgba(92,225,230,0.14)',
-    borderColor: '#5CE1E6',
+    backgroundColor: HabitTheme.accentSoft,
+    borderColor: HabitTheme.accent,
   },
   pillText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: HabitTheme.textMuted,
   },
-  pillTextOn: { color: '#5CE1E6' },
+  pillTextOn: { color: HabitTheme.accent },
 })

@@ -22,7 +22,6 @@ import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
 import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { store } from '../redux/store'
-import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 import { completeSession } from '../redux/yogaSlice'
@@ -225,12 +224,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           resetStepIndex: route.params.resetStepIndex,
         }
       : undefined
-  const {
-    ctx: resetCtx,
-    onBack: resetBack,
-    onNext: resetNext,
-    onExit: resetExit,
-  } = useResetFlowNav(resetFlowParams)
+  const { ctx: resetCtx, onNext: resetNext } = useResetFlowNav(resetFlowParams)
 
   const resetFlowActive = resetCtx != null
   const resetHasMoreSteps = resetCtx?.canGoNext ?? false
@@ -431,22 +425,10 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           onTimerComplete={handleTimerComplete}
           onStartSuggested={handleStartSuggested}
           continueLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
+          onNextSession={resetCtx ? resetNext : undefined}
+          nextSessionLabel={resetCtx?.canGoNext ? 'Next session' : resetCtx ? 'Finish flow' : undefined}
         />
       </View>
-
-      {resetCtx ? (
-        <ResetFlowNavBar
-          stepIndex={resetCtx.stepIndex}
-          totalSteps={resetCtx.totalSteps}
-          currentStep={resetCtx.currentStep}
-          canGoBack={resetCtx.canGoBack}
-          canGoNext={resetCtx.canGoNext}
-          onBack={resetBack}
-          onNext={resetNext}
-          onExit={resetExit}
-          variant="dark"
-        />
-      ) : null}
     </SafeAreaView>
   )
 }

@@ -1,17 +1,20 @@
+import { STUDIO_SESSION_IDS } from '../data/yoga/studio-library'
 import { YOGA_COURSES, YOGA_COURSES_ALL } from '../data/yoga-courses'
 import { CANONICAL_COURSE_IDS } from '../data/yoga/canonical-catalog'
 import { POSE_MAP } from '../data/yoga/normalized-loader'
 import { estimateSessionSeconds } from '../data/yoga/duration-policy'
 
 const TOLERANCE = 0.12
+const STUDIO_COUNT = STUDIO_SESSION_IDS.length
 
 describe('yoga catalog validation', () => {
-  it('has 55+ unique courses with valid slugs and duration budgets', () => {
+  it('has 16 studio sessions with valid slugs and duration budgets', () => {
     const errors: string[] = []
     const ids = new Set<string>()
 
-    expect(YOGA_COURSES_ALL.length).toBeGreaterThanOrEqual(55)
+    expect(YOGA_COURSES_ALL.length).toBe(STUDIO_COUNT)
     expect(YOGA_COURSES.length).toBe(CANONICAL_COURSE_IDS.length)
+    expect(YOGA_COURSES.length).toBe(16)
 
     for (const course of YOGA_COURSES_ALL) {
       if (ids.has(course.id)) errors.push(`Duplicate course id: ${course.id}`)

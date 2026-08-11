@@ -168,7 +168,7 @@ export function HomeConceptModalityTile({
           >
             {dark && isEditorial
               ? modality.id === 'yoga'
-                ? 'Desk flows'
+                ? 'Morning yoga'
                 : modality.id === 'breathe'
                 ? 'Quick calm'
                 : modality.title
@@ -177,7 +177,7 @@ export function HomeConceptModalityTile({
           <Text style={[styles.sub, dark && styles.subDark]} numberOfLines={2}>
             {dark && isEditorial
               ? modality.id === 'yoga'
-                ? 'At your chair · 10 min'
+                ? 'At home · 12 min'
                 : modality.id === 'breathe'
                 ? '2 min'
                 : modality.subtitle
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
   },
   cardDark: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.18)',
   },
   image: {
     ...StyleSheet.absoluteFillObject,
@@ -248,13 +248,13 @@ const styles = StyleSheet.create({
   imageEditorialShort: {},
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(28, 25, 23, 0.35)',
+    backgroundColor: 'rgba(28, 25, 23, 0.25)',
   },
   overlayPortrait: {
-    backgroundColor: 'rgba(10, 14, 26, 0.55)',
+    backgroundColor: 'rgba(10, 14, 26, 0.38)',
   },
   overlayDark: {
-    backgroundColor: 'rgba(10, 14, 26, 0.5)',
+    backgroundColor: 'rgba(10, 14, 26, 0.35)',
   },
   breathePulse: {
     position: 'absolute',
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.3,
-    color: 'rgba(255,255,255,0.7)',
+    color: '#5CE1E6',
     marginBottom: 5,
   },
   titleEditorial: {
@@ -321,11 +321,11 @@ const styles = StyleSheet.create({
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.85)',
+    color: '#F3F4F6',
     marginTop: 2,
     lineHeight: 18,
   },
-  subDark: { color: 'rgba(255,255,255,0.75)' },
+  subDark: { color: '#E5E7EB' },
   duration: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,

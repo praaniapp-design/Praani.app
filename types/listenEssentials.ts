@@ -35,8 +35,17 @@ export type ListenEssentialsCatalog = {
 
 export const LISTEN_CATEGORY_LABELS: Record<ListenEssentialCategory, string> = {
   QuickReset: 'Quick reset',
-  Focus: 'Focus & productivity',
-  Stress: 'Stress relief',
-  Sleep: 'Sleep',
+  Focus: 'Focus',
+  Stress: 'Calm & unwind',
+  Sleep: 'Sleep & wind-down',
   BodyScan: 'Body scan',
 }
+
+/** Surface Sleep and Calm categories before others on MeditoHome. */
+export const LISTEN_CATEGORY_DISPLAY_ORDER: ListenEssentialCategory[] = [
+  'Sleep',
+  'Stress',
+  'QuickReset',
+  'Focus',
+  'BodyScan',
+]

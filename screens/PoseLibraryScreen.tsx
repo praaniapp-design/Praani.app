@@ -48,7 +48,7 @@ export const PoseLibraryScreen: React.FC<Props> = ({ route, navigation }) => {
   const insets = useSafeAreaInsets()
 
   const screenTitle = officeChair
-    ? 'Chair at your desk'
+    ? 'Seated poses'
     : seniorShortlist
     ? 'Gentle poses'
     : formatCategoryLabel(category)

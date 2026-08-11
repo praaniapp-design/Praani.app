@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { getYogaCourseById, POSE_MAP } from '../data/yoga-data'
+import { getStudioCategoryLabel, getStudioSessionMeta, getYogaCourseById, POSE_MAP } from '../data/yoga-data'
 import { getYogaCourseCover } from '../data/yoga-data'
 import { getPoseIllustration } from '../data/yoga-pose-illustrations'
 import { resolveCourseSchedule } from '../data/yoga-courses'
@@ -31,7 +31,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
   if (!course) {
     return (
       <SafeAreaView style={styles.safe}>
-        <HeaderBackButton onPress={() => navigation.goBack()} />
+        <HeaderBackButton onPress={() => navigation.navigate('YogaHome')} />
         <Text style={styles.title}>Session not found</Text>
       </SafeAreaView>
     )
@@ -39,18 +39,12 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
 
   const sequence = resolveCourseSchedule(course)
   const cover = getYogaCourseCover(course.id) ?? getPoseIllustration(course.thumbnail_pose_slug)
+  const meta = getStudioSessionMeta(course.id)
 
-  const KIND_LABEL: Record<string, string> = {
-    express: 'Express pace',
-    standard: 'Steady pace',
-    deep: 'Deep practice',
-  }
-  const prettify = (raw: string) =>
-    raw.replace(/[-_]/g, ' ').replace(/^\w/, (ch) => ch.toUpperCase())
   const pills = [
-    course.focus ? prettify(course.focus) : null,
-    KIND_LABEL[course.session_kind] ?? null,
-    course.workplace_tag ? prettify(course.workplace_tag) : null,
+    `${course.duration_minutes} min`,
+    course.level,
+    meta?.bestFor ?? getStudioCategoryLabel(course.id),
   ].filter(Boolean) as string[]
 
   return (
@@ -68,7 +62,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
           </View>
         </LinearGradient>
         <View style={styles.heroBack}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color="#FFFFFF" />
+          <HeaderBackButton onPress={() => navigation.navigate('YogaHome')} color="#FFFFFF" />
         </View>
       </View>
 
@@ -77,7 +71,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
         contentContainerStyle={[styles.scroll, webMaxWidth()]}
       >
         <Text style={styles.title}>{course.name}</Text>
-        <Text style={styles.subtitle}>{course.benefit_headline || course.subtitle}</Text>
+        <Text style={styles.subtitle}>{course.benefit_headline}</Text>
 
         {pills.length > 0 ? (
           <View style={styles.pillRow}>

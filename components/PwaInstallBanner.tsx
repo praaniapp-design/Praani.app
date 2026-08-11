@@ -2,6 +2,7 @@ import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { usePwaInstall } from '../hooks/usePwaInstall'
 import AppTheme from '../constants/AppTheme'
+import { AppConfig } from '../constants/AppConfig'
 
 export function PwaInstallBanner() {
   const { showAndroidBanner, isInAppBrowser, dismiss, promptInstall } = usePwaInstall()
@@ -15,8 +16,8 @@ export function PwaInstallBanner() {
       <View style={styles.banner}>
         <Text style={styles.title}>Open in your browser to install</Text>
         <Text style={styles.body}>
-          In-app browsers cannot add Hey Linda to your home screen. Open this page in Chrome or
-          Safari, then install the app.
+          In-app browsers cannot add {AppConfig.appName} to your home screen. Open this page in
+          Chrome or Safari, then install the app.
         </Text>
         <Pressable style={styles.secondaryBtn} onPress={dismiss}>
           <Text style={styles.secondaryText}>Dismiss</Text>
@@ -27,7 +28,7 @@ export function PwaInstallBanner() {
 
   return (
     <View style={styles.banner}>
-      <Text style={styles.title}>Install Hey Linda</Text>
+      <Text style={styles.title}>Install {AppConfig.appName}</Text>
       <Text style={styles.body}>
         Add to your home screen for a full-screen app experience with faster launch and offline yoga
         and breathing.

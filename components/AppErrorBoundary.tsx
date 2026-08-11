@@ -4,7 +4,12 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../constants/HomeTypography'
 import YogaTheme from '../constants/YogaTheme'
 
-type Props = { children: ReactNode }
+type Props = {
+  children: ReactNode
+  /** Optional secondary action (e.g. leave a crashed session screen). */
+  onLeave?: () => void
+  leaveLabel?: string
+}
 type State = { hasError: boolean; message: string }
 
 export class AppErrorBoundary extends Component<Props, State> {
@@ -22,6 +27,11 @@ export class AppErrorBoundary extends Component<Props, State> {
 
   private handleReset = () => {
     this.setState({ hasError: false, message: '' })
+  }
+
+  private handleLeave = () => {
+    this.setState({ hasError: false, message: '' })
+    this.props.onLeave?.()
   }
 
   render() {
@@ -44,6 +54,16 @@ export class AppErrorBoundary extends Component<Props, State> {
           >
             <Text style={styles.btnText}>Try again</Text>
           </TouchableOpacity>
+          {this.props.onLeave ? (
+            <TouchableOpacity
+              style={styles.leaveBtn}
+              onPress={this.handleLeave}
+              accessibilityRole="button"
+              accessibilityLabel={this.props.leaveLabel ?? 'Go back'}
+            >
+              <Text style={styles.leaveBtnText}>{this.props.leaveLabel ?? 'Go back'}</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       )
     }
@@ -94,5 +114,17 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 16,
     color: '#FFFFFF',
+  },
+  leaveBtn: {
+    marginTop: 16,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  leaveBtnText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    color: YogaTheme.textSecondary,
+    textAlign: 'center',
   },
 })

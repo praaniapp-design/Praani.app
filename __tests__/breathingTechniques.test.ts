@@ -21,27 +21,42 @@ import {
 } from '../data/breathingTechniques'
 import { buildStepsMetadata } from '../data/breathingStepMetadata'
 
+const PUBLIC_IDS = [
+  'physiological-sigh',
+  'box',
+  'coherent',
+  'deep-calm',
+  'diaphragmatic',
+  'long-exhale',
+  'ujjayi',
+  'bhramari',
+].sort()
+
 describe('breathingTechniques', () => {
   const all = getAllTechniques()
   const popular = getPopularTechniques()
 
-  it('exposes 10 visible techniques in hub catalog', () => {
-    expect(all).toHaveLength(10)
+  it('exposes 8 visible techniques in hub catalog', () => {
+    expect(all).toHaveLength(8)
     expect(all.every((t) => t.visible)).toBe(true)
+    expect(all.map((t) => t.id).sort()).toEqual(PUBLIC_IDS)
   })
 
-  it('hides four broken techniques from getTechniqueById', () => {
+  it('hides duplicate and unfinished techniques from getTechniqueById', () => {
     for (const id of BREATHE_HIDDEN_TECHNIQUE_IDS) {
       expect(getTechniqueById(id)).toBeUndefined()
       expect(getTechniqueByIdRaw(id)?.visible).toBe(false)
     }
+    expect(getTechniqueById('alternate-nostril')).toBeUndefined()
+    expect(getTechniqueById('lions-breath')).toBeUndefined()
   })
 
   it('lists all visible ids as free while paywall is off', () => {
-    expect(getBreatheFreeTechniqueIds()).toHaveLength(10)
+    expect(getBreatheFreeTechniqueIds()).toHaveLength(8)
     expect(getBreatheFreeTechniqueIds()).toContain('box')
     expect(getBreatheFreeTechniqueIds()).toContain('physiological-sigh')
     expect(getBreatheFreeTechniqueIds()).not.toContain('kapalabhati')
+    expect(getBreatheFreeTechniqueIds()).not.toContain('lions-breath')
   })
 
   it('has exactly 5 popular visible techniques', () => {
@@ -61,8 +76,18 @@ describe('breathingTechniques', () => {
   it('has expected visible level counts', () => {
     expect(getBeginnerTechniques()).toHaveLength(4)
     expect(getIntermediateTechniques()).toHaveLength(3)
-    expect(getAdvancedTechniques()).toHaveLength(3)
+    expect(getAdvancedTechniques()).toHaveLength(1)
     expect(getTechniquesByLevel('beginner')).toHaveLength(4)
+  })
+
+  it('gives each visible technique a unique benefit line', () => {
+    const benefits = all.map((t) => t.benefit.trim().toLowerCase())
+    expect(new Set(benefits).size).toBe(benefits.length)
+  })
+
+  it('gives each visible technique a unique step timing pattern', () => {
+    const keys = all.map((t) => t.steps.join('-'))
+    expect(new Set(keys).size).toBe(keys.length)
   })
 
   it('gives each visible technique four step values, all non-negative, with at least one phase > 0', () => {
@@ -112,7 +137,11 @@ describe('breathingTechniques', () => {
       }
     }
     const morning = getBreathProgramById('morning-clarity')
+    expect(morning?.durationLabel).toBe('5 min · 3 techniques')
     expect(morning?.steps[0].techniqueId).toBe('physiological-sigh')
+    const deep = getBreathProgramById('deep-calm-stack')
+    expect(deep).toBeDefined()
+    expect(getBreathProgramById('deep-calm')).toBeUndefined()
     const focus = getBreathProgramById('focus-sprint')
     expect(focus?.steps[2].techniqueId).toBe('coherent')
   })
@@ -146,15 +175,20 @@ describe('breathingTechniques', () => {
     const calm = getTechniquesByGoalChip('calm')
     expect(calm.length).toBeGreaterThan(0)
     expect(calm.some((t) => t.tags.includes('stress'))).toBe(true)
-    expect(getTechniquesByGoalChip('all')).toHaveLength(10)
+    expect(getTechniquesByGoalChip('all')).toHaveLength(8)
   })
 
-  it('defines quick start presets', () => {
+  it('defines quick start presets with one name each', () => {
     expect(QUICK_START_PRESETS).toHaveLength(3)
-    const reset60 = QUICK_START_PRESETS.find((p) => p.id === 'reset-60')
-    expect(reset60?.techniqueId).toBe('physiological-sigh')
-    expect(reset60?.durationSec).toBe(60)
-    expect(QUICK_START_PRESETS.find((p) => p.id === 'deep-calm-120')?.techniqueId).toBe('deep-calm')
+    const coherent60 = QUICK_START_PRESETS.find((p) => p.id === 'coherent-60')
+    expect(coherent60?.techniqueId).toBe('coherent')
+    expect(coherent60?.durationSec).toBe(60)
+    expect(coherent60?.title).toBe('Soft rest')
+    expect(coherent60?.subtitle).toBe('1 min · even mood')
+    expect(QUICK_START_PRESETS.find((p) => p.id === 'box-120')?.techniqueId).toBe('box')
+    const fourSevenEight = QUICK_START_PRESETS.find((p) => p.id === 'deep-calm-120')
+    expect(fourSevenEight?.techniqueId).toBe('deep-calm')
+    expect(fourSevenEight?.title).toBe('4-7-8')
   })
 
   it('estimates breath cycles for a session', () => {

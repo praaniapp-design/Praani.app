@@ -22,9 +22,9 @@ export const BreatheHubHero: React.FC = () => (
       pointerEvents="none"
     />
     <View style={styles.textBlock} pointerEvents="none">
-      <Text style={styles.title}>Breathe with intention</Text>
+      <Text style={styles.title}>Breathe when you need it</Text>
       <Text style={styles.sub}>
-        Guided sessions for stress, focus, and sleep — built for real desks and real days.
+        Short guided sessions for stress, focus, and sleep.
       </Text>
     </View>
   </View>

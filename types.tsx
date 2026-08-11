@@ -66,9 +66,20 @@ export type MainStackParamList = {
   MeditoFavorites: undefined
   SoundTherapy: undefined
   CheckIn: undefined
+  HabitsHome: NO_PARAMS
+  HabitsDashboard: NO_PARAMS
+  AddHabit: undefined
+  WalkHome: NO_PARAMS
+  WalkSession:
+    | {
+        targetMinutes?: number
+        resetFlowId?: string
+        resetStepIndex?: number
+      }
+    | undefined
   HomeExplore: { showBuildProgram?: boolean } | undefined
   DailyResetPicker: undefined
-  DailyRoutineEditor: undefined
+  DailyRoutineEditor: { editorTarget?: 'dailyFlow' } | undefined
   JourneyBuilder: { journeyId?: string } | undefined
 }
 

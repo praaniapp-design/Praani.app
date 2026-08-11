@@ -39,7 +39,7 @@ export const HOME_FEATURE_ROW: HomeFeature[] = [
   {
     id: 'yoga',
     title: 'Yoga',
-    subtitle: 'Desk yoga · 10 min',
+    subtitle: 'Morning yoga · at home',
     image: require('../assets/images/home/home-yoga-portrait.webp'),
     route: 'YogaHome',
     accentColor: '#2563EB',

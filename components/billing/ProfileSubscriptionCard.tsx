@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { Alert, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import AppTheme from '../../constants/AppTheme'
+import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { HabitGlassCard } from '../habits/HabitGlassCard'
+import { Icon } from '../ui/Icon'
+import { HabitTheme } from '../../constants/HabitTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
@@ -9,7 +11,6 @@ import { getSupabase } from '../../services/billing/supabase'
 import { openCustomerPortal } from '../../services/billing/checkout'
 import { requestEmailLink } from '../../services/billing/linkEmail'
 import { usePaywall } from './BillingPaywallProvider'
-import { Icon } from '../ui/Icon'
 
 export function ProfileSubscriptionCard(): React.ReactElement | null {
   const dispatch = useAppDispatch()
@@ -34,9 +35,9 @@ export function ProfileSubscriptionCard(): React.ReactElement | null {
   if (!isConfigured) return null
   if (!bootstrapComplete) {
     return (
-      <View style={styles.card}>
+      <HabitGlassCard style={styles.card}>
         <Text style={styles.muted}>Preparing account…</Text>
-      </View>
+      </HabitGlassCard>
     )
   }
 
@@ -80,60 +81,57 @@ export function ProfileSubscriptionCard(): React.ReactElement | null {
     Alert.alert('Saved', 'Your display name is stored on this device.')
   }
 
-  const initials = (displayName?.trim() || 'HL').slice(0, 2).toUpperCase()
+  const initialsSource = displayName?.trim()
+  const initials = initialsSource ? initialsSource.slice(0, 2).toUpperCase() : '?'
 
   return (
-    <View style={[styles.card, isPro && styles.cardPro]}>
+    <HabitGlassCard style={[styles.card, isPro && styles.cardPro]} accentEdge>
       <View style={styles.headerRow}>
         <View style={[styles.avatar, isPro && styles.avatarPro]}>
           <Text style={styles.avatarText}>{initials}</Text>
         </View>
         <View style={styles.headerText}>
-          <Text style={styles.status}>{isPro ? 'Hey Linda+ Member' : 'Free plan'}</Text>
+          <Text style={styles.status}>{isPro ? 'Pro member' : 'Free plan'}</Text>
           {isPro ? (
             <Text style={styles.memberSub}>Full studio access · all modalities</Text>
           ) : (
             <Text style={styles.memberSub}>Upgrade for unlimited sessions</Text>
           )}
         </View>
-        {isPro ? <Icon name="checkmark-circle" size={28} color={AppTheme.hub.journeyGold} /> : null}
+        {isPro ? <Icon name="checkmark-circle" size={28} color="#F4B23E" /> : null}
       </View>
 
       {lastSyncError ? <Text style={styles.warn}>{lastSyncError}</Text> : null}
       {linkedEmail ? <Text style={styles.muted}>Linked: {linkedEmail}</Text> : null}
 
       {!isPro ? (
-        <TouchableOpacity style={styles.primaryBtn} onPress={onUpgrade} disabled={busy}>
+        <Pressable style={styles.primaryBtn} onPress={onUpgrade} disabled={busy}>
           <Text style={styles.primaryBtnText}>Start 7-day free trial</Text>
-        </TouchableOpacity>
+        </Pressable>
       ) : (
-        <TouchableOpacity
-          style={styles.secondaryBtn}
-          onPress={() => void onPortal()}
-          disabled={busy}
-        >
+        <Pressable style={styles.secondaryBtn} onPress={() => void onPortal()} disabled={busy}>
           <Text style={styles.secondaryBtnText}>Manage subscription</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
 
-      <TouchableOpacity style={styles.linkBtn} onPress={() => void refreshEntitlements()}>
+      <Pressable style={styles.linkBtn} onPress={() => void refreshEntitlements()}>
         <Text style={styles.linkBtnText}>Refresh subscription status</Text>
-      </TouchableOpacity>
+      </Pressable>
 
       <View style={styles.divider} />
 
       <Text style={styles.label}>Display name</Text>
       <TextInput
         style={styles.input}
-        placeholder="How should we greet you?"
-        placeholderTextColor={AppTheme.hub.textMuted}
+        placeholder="Optional — used in greetings"
+        placeholderTextColor={HabitTheme.textMuted}
         value={nameInput}
         onChangeText={setNameInput}
         onSubmitEditing={onSaveDisplayName}
       />
-      <TouchableOpacity style={styles.secondaryBtn} onPress={onSaveDisplayName}>
+      <Pressable style={styles.secondaryBtn} onPress={onSaveDisplayName}>
         <Text style={styles.secondaryBtnText}>Save name</Text>
-      </TouchableOpacity>
+      </Pressable>
 
       <Text style={[styles.label, styles.labelSpaced]}>Link email (optional)</Text>
       <Text style={styles.hint}>
@@ -144,34 +142,28 @@ export function ProfileSubscriptionCard(): React.ReactElement | null {
         autoCapitalize="none"
         keyboardType="email-address"
         placeholder="you@example.com"
-        placeholderTextColor={AppTheme.hub.textMuted}
+        placeholderTextColor={HabitTheme.textMuted}
         value={emailInput}
         onChangeText={setEmailInput}
       />
-      <TouchableOpacity
+      <Pressable
         style={styles.secondaryBtn}
         onPress={() => void onLinkEmail()}
         disabled={busy || !emailInput.trim()}
       >
         <Text style={styles.secondaryBtnText}>Send confirmation link</Text>
-      </TouchableOpacity>
-    </View>
+      </Pressable>
+    </HabitGlassCard>
   )
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: AppTheme.hub.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
     padding: 20,
     marginBottom: 16,
-    ...AppTheme.shadows.card,
   },
   cardPro: {
-    borderColor: AppTheme.hub.journeyGold,
-    borderWidth: 2,
+    borderColor: 'rgba(244,178,62,0.45)',
   },
   headerRow: {
     flexDirection: 'row',
@@ -183,43 +175,43 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#F0EEFF',
+    backgroundColor: HabitTheme.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarPro: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: 'rgba(244,178,62,0.18)',
   },
   avatarText: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: AppTheme.hub.text,
+    color: HabitTheme.text,
   },
   headerText: { flex: 1 },
   status: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: AppTheme.hub.text,
+    color: HabitTheme.text,
   },
   memberSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: AppTheme.hub.textSecondary,
+    color: HabitTheme.textSecondary,
     marginTop: 2,
   },
   muted: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: AppTheme.hub.textMuted,
+    color: HabitTheme.textMuted,
     marginBottom: 8,
   },
   warn: {
-    color: '#c62828',
+    color: '#F87171',
     fontSize: 13,
     marginBottom: 8,
   },
   primaryBtn: {
-    backgroundColor: AppTheme.colors.brand.primary,
+    backgroundColor: HabitTheme.accent,
     paddingVertical: 14,
     borderRadius: 999,
     alignItems: 'center',
@@ -228,11 +220,11 @@ const styles = StyleSheet.create({
   primaryBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: '#fff',
+    color: '#0A0B14',
   },
   secondaryBtn: {
     borderWidth: 1,
-    borderColor: AppTheme.hub.border,
+    borderColor: HabitTheme.cardBorderStrong,
     paddingVertical: 12,
     borderRadius: 12,
     alignItems: 'center',
@@ -241,43 +233,43 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: AppTheme.hub.text,
+    color: HabitTheme.text,
   },
   linkBtn: { paddingVertical: 10, alignItems: 'center' },
   linkBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: AppTheme.colors.modality.meditate,
+    color: HabitTheme.accent,
   },
   divider: {
-    height: 1,
-    backgroundColor: AppTheme.hub.borderLight,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: HabitTheme.hairline,
     marginVertical: 16,
   },
   label: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: AppTheme.hub.textMuted,
+    color: HabitTheme.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginBottom: 6,
   },
-  labelSpaced: { marginTop: 4 },
+  labelSpaced: { marginTop: 12 },
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: AppTheme.hub.textSecondary,
+    color: HabitTheme.textSecondary,
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
-    borderColor: AppTheme.hub.border,
+    borderColor: HabitTheme.cardBorderStrong,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: Platform.OS === 'ios' ? 12 : 10,
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: AppTheme.hub.text,
+    color: HabitTheme.text,
     marginBottom: 4,
   },
 })

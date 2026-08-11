@@ -26,10 +26,21 @@ import { HomeExploreScreen } from '../screens/HomeExploreScreen'
 import DailyResetPickerScreen from '../screens/DailyResetPickerScreen'
 import DailyRoutineEditorScreen from '../screens/DailyRoutineEditorScreen'
 import JourneyBuilderScreen from '../screens/JourneyBuilderScreen'
+import { HabitsHomeScreen } from '../screens/HabitsHomeScreen'
+import { HabitsDashboardScreen } from '../screens/HabitsDashboardScreen'
+import { AddHabitScreen } from '../screens/AddHabitScreen'
+import { WalkHomeScreen } from '../screens/WalkHomeScreen'
+import { WalkSessionScreen } from '../screens/WalkSessionScreen'
 import { MainStackParamList } from '../types'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
+import { withSessionErrorBoundary } from './withSessionErrorBoundary'
 
 const Stack = createStackNavigator<MainStackParamList>()
+
+const SafeBreathingSession = withSessionErrorBoundary(BreathingSessionScreen)
+const SafeGuidedSession = withSessionErrorBoundary(GuidedSessionScreen)
+const SafeMeditoPlayer = withSessionErrorBoundary(MeditoPlayerScreen)
+const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
 
 export default function MainNavigator() {
   return (
@@ -55,7 +66,7 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="BreathingSession"
-        component={BreathingSessionScreen}
+        component={SafeBreathingSession}
         options={{
           headerShown: false,
           presentation: 'modal',
@@ -86,7 +97,7 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="GuidedSession"
-        component={GuidedSessionScreen}
+        component={SafeGuidedSession}
         options={{ headerShown: false, gestureEnabled: false }}
       />
       <Stack.Screen
@@ -126,7 +137,7 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="MeditoPlayer"
-        component={MeditoPlayerScreen}
+        component={SafeMeditoPlayer}
         options={{ headerShown: false, gestureEnabled: false }}
       />
       <Stack.Screen
@@ -148,6 +159,27 @@ export default function MainNavigator() {
         name="CheckIn"
         component={CheckInScreen}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="HabitsHome"
+        component={HabitsHomeScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="HabitsDashboard"
+        component={HabitsDashboardScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AddHabit"
+        component={AddHabitScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen name="WalkHome" component={WalkHomeScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="WalkSession"
+        component={SafeWalkSession}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="HomeExplore"

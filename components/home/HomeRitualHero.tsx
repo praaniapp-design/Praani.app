@@ -29,12 +29,14 @@ const PHASE_EYEBROW: Record<DayPhase, string> = {
 const MODALITY_ICON: Record<DailyRoutineStep['modality'], IconName> = {
   breathe: 'ellipse-outline',
   yoga: 'body-outline',
+  walk: 'walk-outline',
   listen: 'headset-outline',
 }
 
 const MODALITY_LABEL: Record<DailyRoutineStep['modality'], string> = {
   breathe: 'Breathe',
   yoga: 'Yoga',
+  walk: 'Walk',
   listen: 'Meditate',
 }
 
@@ -45,6 +47,9 @@ function stepMinutes(step: DailyRoutineStep): number {
   }
   if (step.modality === 'yoga') {
     return getYogaCourseById(step.courseId)?.duration_minutes ?? 10
+  }
+  if (step.modality === 'walk') {
+    return step.targetMinutes
   }
   const ms = getBundledEssentialsCatalog().sessions.find(
     (t) => t.id === step.soundTrackId

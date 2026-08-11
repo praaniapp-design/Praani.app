@@ -4,6 +4,7 @@ import {
   resolveListenCoverUrl,
   resolveListenMediaUrl,
 } from '../services/listen/resolveListenMediaUrl'
+import { getTodayDailyFlow } from '../data/dailyFlowWeek'
 import { CUSTOM_FLOW_ID, getResetProtocolById } from '../data/resetProtocols'
 import type { DailyRoutineStep } from '../data/resetProtocols'
 import type { RootState } from '../redux/store'
@@ -18,6 +19,15 @@ import type { MainStackParamList } from '../types'
 export type ResetFlowRouteParams = {
   resetFlowId: string
   resetStepIndex: number
+}
+
+/** Resolve Home Daily Flow steps: curated week or user's custom stack. */
+export function getTodayFlowSteps(state: RootState, date: Date = new Date()): DailyRoutineStep[] {
+  if (state.dailyRoutine.dailyFlowMode === 'custom') {
+    const custom = state.dailyRoutine.customDailyFlowSteps
+    if (custom.length > 0) return custom
+  }
+  return getTodayDailyFlow(date).steps
 }
 
 export function resolveFlowSteps(
@@ -74,6 +84,12 @@ export function navigateToResetStep(
     case 'yoga':
       replace('GuidedSession', {
         courseId: step.courseId,
+        ...flowParams,
+      })
+      return
+    case 'walk':
+      replace('WalkSession', {
+        targetMinutes: step.targetMinutes,
         ...flowParams,
       })
       return

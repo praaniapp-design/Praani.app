@@ -58,10 +58,10 @@ export default function BreathingScreen({ navigation }: Props) {
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.topBar}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPress={() => navigation.navigate('Main')}
           style={styles.backBtn}
           accessibilityRole="button"
-          accessibilityLabel="Go back"
+          accessibilityLabel="Back to home"
         >
           <Icon name="chevron-back" size={24} color={BreatheTheme.text} />
         </TouchableOpacity>
@@ -74,11 +74,13 @@ export default function BreathingScreen({ navigation }: Props) {
         contentContainerStyle={[styles.scroll, webMaxWidth()]}
         showsVerticalScrollIndicator={false}
       >
+        <Text style={styles.sectionLabel}>Quick start</Text>
+        <Text style={styles.sectionHint}>Tap to begin — eyes closed, phone in hand</Text>
+        <BreatheQuickStartRow presets={quickStarts} onPressPreset={handleQuickStart} />
+
         <BreatheHubHero />
 
         <BreatheHowItWorks />
-
-        <BreatheQuickStartRow presets={quickStarts} onPressPreset={handleQuickStart} />
 
         {/* Curated multi-step programs */}
         <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Breath programs</Text>
@@ -123,7 +125,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   topTitle: { fontFamily: HomeFonts.bold, fontSize: 17, color: BreatheTheme.text },
-  scroll: { paddingBottom: 40, paddingTop: 8 },
+  scroll: { paddingBottom: 40, paddingTop: 4 },
   sectionLabel: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,

@@ -17,7 +17,8 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { SkiaBreathOrb } from '../skia/SkiaBreathOrb'
 import { BreatheInterlude } from './BreatheInterlude'
 import { BreatheSessionDurationPicker } from './BreatheSessionDurationPicker'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { ResetFlowNextButton } from '../reset/ResetFlowNextButton'
+import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
 import { getSuggestedNextTechnique } from '../../data/breathingTechniques'
 import type { BreathingTechnique } from '../../data/breathingTechniques'
@@ -91,6 +92,9 @@ type Props = {
    */
   backgroundMusicUrl?: string | null
   muteVoice?: boolean
+  /** Daily Flow / reset stack — skip to next modality mid-session. */
+  onNextSession?: () => void
+  nextSessionLabel?: string
 }
 
 export const BreathingExercise: React.FC<Props> = ({
@@ -102,6 +106,8 @@ export const BreathingExercise: React.FC<Props> = ({
   onTimerComplete,
   backgroundMusicUrl,
   muteVoice = false,
+  onNextSession,
+  nextSessionLabel = 'Next session',
 }) => {
   const defaultSec = initialDurationSec ?? technique.defaultDurationSec
   const [durationSec, setDurationSec] = useState(defaultSec)
@@ -429,6 +435,8 @@ export const BreathingExercise: React.FC<Props> = ({
 
   const handlePlayPause = () => {
     if (isComplete) {
+      timerCompleteFiredRef.current = false
+      endingBellPlayedRef.current = false
       setElapsedTime(0)
       setIsComplete(false)
       setIsPaused(false)
@@ -638,7 +646,18 @@ export const BreathingExercise: React.FC<Props> = ({
         pointerEvents="none"
       />
 
-      <View style={styles.controlsOverlay}>{renderFloatingControls()}</View>
+      <View style={styles.controlsOverlay} pointerEvents="box-none">
+        {renderFloatingControls()}
+      </View>
+
+      {onNextSession && !isComplete ? (
+        <ResetFlowNextButton
+          floating
+          onPress={onNextSession}
+          label={nextSessionLabel}
+          style={styles.nextSessionCorner}
+        />
+      ) : null}
     </Animated.View>
   )
 }
@@ -676,14 +695,15 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingBottom: 110,
+    // Keep orb clear of play + duration dock
+    paddingBottom: 168,
   },
   controlsFade: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    height: 120,
+    height: 140,
     zIndex: 3,
   },
   controlsOverlay: {
@@ -692,12 +712,16 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     zIndex: 4,
-    paddingBottom: Platform.OS === 'ios' ? 28 : 20,
+    paddingBottom: Platform.OS === 'ios' ? 36 : 28,
     paddingHorizontal: 28,
   },
   hudContent: {
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
+  },
+  nextSessionCorner: {
+    // Sit above the duration chips; SafeArea handled by floating inset
+    bottom: Platform.OS === 'ios' ? 88 : 80,
   },
   playBtnOuter: {
     width: 64,
@@ -742,7 +766,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   phaseCountdown: {
-    fontFamily: HomeFonts.regular,
+    fontFamily: NumericFonts.extraBold,
     fontSize: 64,
     color: BreatheSessionTheme.text,
     fontVariant: ['tabular-nums'],

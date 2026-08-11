@@ -14,12 +14,14 @@ export type BreathingIntensity = 'gentle' | 'moderate' | 'energizing'
 export type BreathingGoalTag = 'morning' | 'stress' | 'focus' | 'calm' | 'energy' | 'quick'
 export type BreathingAccessTier = 'free' | 'pro'
 
-/** Hidden technique ids — not shown in hub until fixed. */
+/** Hidden technique ids — not shown in hub (duplicates, weak UX, or unfinished). */
 export const BREATHE_HIDDEN_TECHNIQUE_IDS = [
   'kapalabhati',
   'pursed-lip',
   'sama-vritti',
   'sitali',
+  'alternate-nostril',
+  'lions-breath',
 ] as const
 
 /** Default session length when none is passed (2 minutes). */
@@ -135,25 +137,25 @@ export const BREATHE_GOAL_CHIPS: BreatheGoalChip[] = [
 
 export const QUICK_START_PRESETS: QuickStartPreset[] = [
   {
-    id: 'reset-60',
-    title: '60s reset',
-    subtitle: 'Fast relief when stress spikes',
-    techniqueId: 'physiological-sigh',
+    id: 'coherent-60',
+    title: 'Soft rest',
+    subtitle: '1 min · even mood',
+    techniqueId: 'coherent',
     durationSec: 60,
     accentColor: '#0D9488',
   },
   {
     id: 'box-120',
     title: 'Box breathing',
-    subtitle: '2 min · steady nerves',
+    subtitle: '2 min · steady focus',
     techniqueId: 'box',
     durationSec: 120,
     accentColor: '#5B4FCF',
   },
   {
     id: 'deep-calm-120',
-    title: '4-7-8 calm',
-    subtitle: '2 min · wind down',
+    title: '4-7-8',
+    subtitle: '2 min · sleep wind-down',
     techniqueId: 'deep-calm',
     durationSec: 120,
     accentColor: '#1A4B7A',
@@ -186,7 +188,7 @@ const TECHNIQUES: BreathingTechnique[] = [
     id: 'box',
     name: 'Box breathing',
     description: 'Equal inhale, hold, exhale, hold. A simple count to steady your breath.',
-    benefit: 'Focus and steady nerves',
+    benefit: 'Steady focus when nerves run high',
     useWhen: 'Before a meeting or tough conversation',
     steps: [4000, 4000, 4000, 4000],
     timingLabel: '4-4-4-4',
@@ -207,9 +209,9 @@ const TECHNIQUES: BreathingTechnique[] = [
     id: 'deep-calm',
     name: '4-7-8',
     description:
-      'Long exhale helps your body shift into calm. Breathe through the nose if you can.',
-    benefit: 'Deep calm and better sleep wind-down',
-    useWhen: 'End of day or when anxiety is high',
+      'Inhale for 4, hold for 7, exhale for 8. A longer out-breath for sleep and evening calm.',
+    benefit: 'Sleep and evening wind-down',
+    useWhen: 'Bedtime or when you want to settle for the night',
     steps: [4000, 7000, 8000, 0],
     timingLabel: '4-7-8',
     level: 'intermediate',
@@ -226,9 +228,9 @@ const TECHNIQUES: BreathingTechnique[] = [
   {
     id: 'coherent',
     name: 'Coherent breath',
-    description: 'Even breath in and out, about five and a half seconds each way.',
-    benefit: 'Balanced mood and sustained focus',
-    useWhen: 'Mid-day slump or long focus blocks',
+    description: 'Even breath in and out, about five and a half seconds each way — no holds.',
+    benefit: 'Even rhythm for balanced mood',
+    useWhen: 'Mid-day slump or when mood feels uneven',
     steps: [5500, 0, 5500, 0],
     timingLabel: '5.5s in · 5.5s out',
     level: 'beginner',
@@ -266,11 +268,12 @@ const TECHNIQUES: BreathingTechnique[] = [
   {
     id: 'ujjayi',
     name: 'Ujjayi',
-    description: 'Soft ocean sound in the throat. Quiet enough for an open office.',
-    benefit: 'Grounded focus without hype',
-    useWhen: 'Deep work at your desk',
-    steps: [5500, 0, 5500, 0],
-    timingLabel: '~5.5s ocean breath',
+    description:
+      'Soft ocean sound in the throat. Inhale, a short hold, then a longer ocean exhale — different from even coherent breathing.',
+    benefit: 'Quiet focus with ocean breath',
+    useWhen: 'Deep work when you want a soft sound cue',
+    steps: [4000, 2000, 6000, 0],
+    timingLabel: '4s in · 2s hold · 6s ocean out',
     level: 'intermediate',
     intensity: 'moderate',
     defaultDurationSec: 120,
@@ -304,10 +307,10 @@ const TECHNIQUES: BreathingTechnique[] = [
     id: 'diaphragmatic',
     name: 'Diaphragmatic',
     description: 'Belly rises on inhale, slow exhale. Hand on belly optional.',
-    benefit: 'Relaxes tight shoulders and chest',
-    useWhen: 'Long typing or back-to-back calls',
+    benefit: 'Soften tight chest and shoulders',
+    useWhen: 'After long typing or back-to-back calls',
     steps: [4000, 0, 6000, 0],
-    timingLabel: 'Slow belly breath',
+    timingLabel: '4s in · 6s out (belly)',
     level: 'beginner',
     intensity: 'gentle',
     defaultDurationSec: 120,
@@ -336,17 +339,18 @@ const TECHNIQUES: BreathingTechnique[] = [
     safetyNote: 'Holds may feel strong at first — shorten counts if needed.',
     proTip:
       'Alternate nostrils with your fingers if comfortable, or breathe evenly without blocking.',
-    visible: true,
+    visible: false,
     accessTier: 'pro',
   },
   {
     id: 'bhramari',
     name: 'Bhramari (Bee hum)',
-    description: 'Inhale, exhale with a gentle hum. Fingers lightly on ears if you have privacy.',
-    benefit: 'Quiets a busy mind',
-    useWhen: 'After a difficult conversation',
-    steps: [4000, 0, 6000, 0],
-    timingLabel: 'In · hum out',
+    description:
+      'Short inhale, then a long gentle hum on the exhale. Fingers lightly on ears if you have privacy.',
+    benefit: 'Quiet a busy mind with a soft hum',
+    useWhen: 'After a difficult conversation, in a private space',
+    steps: [3000, 0, 8000, 0],
+    timingLabel: '3s in · 8s hum out',
     stepLabels: ['Inhale', '', 'Hum', ''],
     stepAudioIds: ['inhale', '', 'hum', ''],
     level: 'advanced',
@@ -363,8 +367,8 @@ const TECHNIQUES: BreathingTechnique[] = [
   {
     id: 'long-exhale',
     name: 'Long exhale',
-    description: 'Short inhale, long exhale. Helps when breath feels shallow at the desk.',
-    benefit: 'Eases anxiety and tension',
+    description: 'Short inhale, longer exhale (about 1:2). Helps when breath feels shallow or tight.',
+    benefit: 'Ease anxiety without a hold',
     useWhen: 'High-pressure deadlines or conflict',
     steps: [3000, 0, 6000, 0],
     timingLabel: '3s in · 6s out',
@@ -396,7 +400,7 @@ const TECHNIQUES: BreathingTechnique[] = [
     isPopular: false,
     tags: ['quick', 'stress'],
     safetyNote: 'Use in a private space — the exhale is audible.',
-    visible: true,
+    visible: false,
     accessTier: 'pro',
   },
   {
@@ -468,8 +472,8 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
   {
     id: 'morning-clarity',
     title: 'Morning clarity',
-    subtitle: 'Wake the body, steady the mind, then find your rhythm',
-    durationLabel: '7 min · 3 techniques',
+    subtitle: 'Wake up, steady the mind, then find an even rhythm',
+    durationLabel: '5 min · 3 techniques',
     accentColor: '#0D9488',
     image: BREATHE_IMAGES.programMorning,
     steps: [
@@ -491,9 +495,9 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
     ],
   },
   {
-    id: 'deep-calm',
+    id: 'deep-calm-stack',
     title: 'Deep calm',
-    subtitle: 'Layered down-regulation for evening or high stress',
+    subtitle: 'Layered wind-down for evening or high stress',
     durationLabel: '6 min · 3 techniques',
     accentColor: '#1A4B7A',
     image: BREATHE_IMAGES.deepCalm,
@@ -518,7 +522,7 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
   {
     id: 'focus-sprint',
     title: 'Focus sprint',
-    subtitle: 'Quick reset, then sustained desk-friendly focus',
+    subtitle: 'Clear the spike, then hold calm focus with ocean breath',
     durationLabel: '5 min · 3 techniques',
     accentColor: '#5B4FCF',
     image: BREATHE_IMAGES.ujjayi,
@@ -550,7 +554,7 @@ export function getVisibleTechniques(): BreathingTechnique[] {
   return TECHNIQUES.filter((t) => t.visible)
 }
 
-/** All visible techniques — hub-facing catalog (10 techniques). */
+/** All visible techniques — hub-facing catalog (8 techniques). */
 export function getAllTechniques(): BreathingTechnique[] {
   return getVisibleTechniques()
 }
@@ -585,12 +589,12 @@ export function getStartHereTechniques(): BreathingTechnique[] {
 
 /** Hub intermediate carousel order. */
 export function getHubIntermediateTechniques(): BreathingTechnique[] {
-  return byIds(['ujjayi', 'alternate-nostril', 'deep-calm'])
+  return byIds(['ujjayi', 'deep-calm', 'long-exhale'])
 }
 
 /** Hub advanced carousel order. */
 export function getHubAdvancedTechniques(): BreathingTechnique[] {
-  return byIds(['bhramari', 'lions-breath'])
+  return byIds(['bhramari'])
 }
 
 export function getBeginnerTechniques(): BreathingTechnique[] {

@@ -1,5 +1,5 @@
 import React from 'react'
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { HomeFonts } from '../../constants/HomeTypography'
 import type { DayPhase } from '../../utils/homeTheme'
@@ -22,12 +22,12 @@ type Props = {
 }
 
 const DARK_CHIP = {
-  bg: 'rgba(255,255,255,0.06)',
-  border: 'rgba(255,255,255,0.10)',
-  text: '#D1D5DB',
-  activeBg: 'rgba(92,225,230,0.12)',
-  activeBorder: 'rgba(92,225,230,0.45)',
-  activeText: '#E0FEFF',
+  bg: 'rgba(255,255,255,0.08)',
+  border: 'rgba(255,255,255,0.18)',
+  text: '#FFFFFF',
+  activeBg: 'rgba(92,225,230,0.22)',
+  activeBorder: 'rgba(92,225,230,0.65)',
+  activeText: '#FFFFFF',
 }
 
 export const HomeQuickStartStrip: React.FC<Props> = ({ navigation }) => {
@@ -38,9 +38,13 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ navigation }) => {
   const handleSleepMeditation = () => {
     const catalog = getBundledEssentialsCatalog()
     const session = getEssentialSessionById(catalog, 'legacy-deep-sleep')
-    if (session) {
-      playEssentialsSession(navigation, session)
-    } else {
+    if (!session) {
+      navigation.navigate('MeditoHome')
+      return
+    }
+    const result = playEssentialsSession(navigation, session)
+    if (!result.ok) {
+      Alert.alert('Unable to play', result.message)
       navigation.navigate('MeditoHome')
     }
   }

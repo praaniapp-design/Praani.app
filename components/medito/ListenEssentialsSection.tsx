@@ -9,14 +9,15 @@ import {
   View,
 } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { MeditoCoverImage } from './MeditoCoverImage'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 import YogaTheme from '../../constants/YogaTheme'
-import { getEssentialsLocalCover } from '../../data/listenEssentialsCovers'
+import { resolveEssentialsCover } from '../../data/listenEssentialsCovers'
 import type { MainStackParamList } from '../../types'
 import type { ListenEssentialCategory, ListenEssentialSession } from '../../types/listenEssentials'
-import { LISTEN_CATEGORY_LABELS } from '../../types/listenEssentials'
+import {
+  LISTEN_CATEGORY_DISPLAY_ORDER,
+  LISTEN_CATEGORY_LABELS,
+} from '../../types/listenEssentials'
 import { playEssentialsSession } from '../../services/listen/playEssentialsSession'
 import { displaySessionTitle } from '../../utils/displaySessionText'
 import { Icon } from '../ui/Icon'
@@ -43,7 +44,7 @@ function EssentialsCard({
   onToggleFavorite?: () => void
   isFavorite?: boolean
 }) {
-  const localCover = getEssentialsLocalCover(session.id)
+  const localCover = resolveEssentialsCover(session.id)
   const content = (
     <View style={styles.overlay}>
       <Text style={styles.cardTitle} numberOfLines={2}>
@@ -74,18 +75,9 @@ function EssentialsCard({
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
-      {localCover ? (
-        <ImageBackground source={localCover} style={styles.cardImage} resizeMode="cover">
-          {content}
-        </ImageBackground>
-      ) : session.coverUrl ? (
-        <>
-          <MeditoCoverImage url={session.coverUrl} style={styles.cardImage} />
-          {content}
-        </>
-      ) : (
-        <View style={[styles.cardImage, styles.cardPlaceholder]}>{content}</View>
-      )}
+      <ImageBackground source={localCover} style={styles.cardImage} resizeMode="cover">
+        {content}
+      </ImageBackground>
     </TouchableOpacity>
   )
 }
@@ -101,9 +93,9 @@ export const ListenEssentialsSection: React.FC<Props> = ({
 
   return (
     <View style={styles.root}>
-      <Text style={styles.sectionHeading}>Guided sessions</Text>
-      <Text style={styles.subline}>Tap any session to start — no setup needed</Text>
-      {categories.map((category) => {
+      <Text style={styles.sectionHeading}>Browse by mood</Text>
+      <Text style={styles.subline}>Longer guided sessions — tap to play</Text>
+      {LISTEN_CATEGORY_DISPLAY_ORDER.map((category) => {
         const items = sessions.filter((s) => s.category === category)
         if (items.length === 0) return null
         return (

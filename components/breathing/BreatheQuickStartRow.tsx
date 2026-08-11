@@ -12,8 +12,9 @@ type Props = {
 }
 
 const GRADIENTS: Record<string, [string, string]> = {
-  'reset-60': ['#0D9488', '#1A4B7A'],
-  'focus-120': ['#5B4FCF', '#312E81'],
+  'coherent-60': ['#0D9488', '#1A4B7A'],
+  'box-120': ['#5B4FCF', '#312E81'],
+  'deep-calm-120': ['#1A4B7A', '#0D9488'],
 }
 
 function gradientFor(preset: QuickStartPreset): [string, string] {

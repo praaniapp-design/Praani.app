@@ -21,7 +21,7 @@ const VALUE_PROPS = [
   '100+ guided audio sessions',
   'Guided breathing for stress, focus, and sleep',
   'Binaural focus & sleep sound therapy',
-  'Desk yoga designed for the workday',
+  'Morning yoga flows for home practice',
 ]
 
 export function PaywallSheet({ visible, onClose, onSubscribed }: Props) {

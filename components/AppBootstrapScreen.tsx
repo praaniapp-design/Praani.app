@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import { AppConfig } from '../constants/AppConfig'
 import { HomeFonts } from '../constants/HomeTypography'
 import YogaTheme from '../constants/YogaTheme'
 
@@ -7,7 +8,7 @@ import YogaTheme from '../constants/YogaTheme'
 export function AppBootstrapScreen() {
   return (
     <View style={styles.root} accessibilityRole="progressbar" accessibilityLabel="Loading app">
-      <Text style={styles.brand}>Hey Linda</Text>
+      <Text style={styles.brand}>{AppConfig.appName}</Text>
       <ActivityIndicator size="large" color={YogaTheme.accent} style={styles.spinner} />
     </View>
   )

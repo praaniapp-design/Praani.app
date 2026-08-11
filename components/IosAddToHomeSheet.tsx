@@ -1,5 +1,6 @@
 import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { AppConfig } from '../constants/AppConfig'
 import { usePwaInstall } from '../hooks/usePwaInstall'
 
 export function IosAddToHomeSheet() {
@@ -13,7 +14,7 @@ export function IosAddToHomeSheet() {
     <View style={styles.overlay} pointerEvents="box-none">
       <Pressable style={styles.backdrop} onPress={dismiss}>
         <View style={styles.sheet} onStartShouldSetResponder={() => true}>
-          <Text style={styles.title}>Add Hey Linda to Home Screen</Text>
+          <Text style={styles.title}>Add {AppConfig.appName} to Home Screen</Text>
           {isInAppBrowser ? (
             <Text style={styles.step}>
               1. Tap the menu (⋯) and choose &quot;Open in Safari&quot;
@@ -27,8 +28,8 @@ export function IosAddToHomeSheet() {
             {isInAppBrowser ? '3' : '2'}. Scroll and tap &quot;Add to Home Screen&quot;
           </Text>
           <Text style={styles.step}>
-            {isInAppBrowser ? '4' : '3'}. Tap Add — Hey Linda will open full screen like a native
-            app
+            {isInAppBrowser ? '4' : '3'}. Tap Add — {AppConfig.appName} will open full screen like
+            a native app
           </Text>
           <Pressable style={styles.btn} onPress={dismiss}>
             <Text style={styles.btnText}>Got it</Text>

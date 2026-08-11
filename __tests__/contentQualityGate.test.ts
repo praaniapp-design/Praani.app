@@ -7,7 +7,7 @@
  */
 import { YOGA_POSES, POSE_MAP } from '../data/yoga/normalized-loader'
 import { recommendFromCheckin, recommendFromOnboardingGoal } from '../utils/wellnessRecommender'
-import { getTechniqueByIdRaw } from '../data/breathingTechniques'
+import { getTechniqueById } from '../data/breathingTechniques'
 import { RESET_PROTOCOLS } from '../data/resetProtocols'
 import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
 import { YOGA_COURSES_ALL } from '../data/yoga-courses'
@@ -71,7 +71,7 @@ describe('recommendation integrity', () => {
       expect(courseIds.has(params.courseId)).toBe(true)
     }
     if (params?.techniqueId) {
-      expect(getTechniqueByIdRaw(params.techniqueId)).toBeDefined()
+      expect(getTechniqueById(params.techniqueId)).toBeDefined()
     }
   }
 
@@ -98,7 +98,10 @@ describe('recommendation integrity', () => {
     for (const protocol of RESET_PROTOCOLS) {
       for (const step of protocol.steps) {
         if (step.modality === 'breathe') {
-          expect(getTechniqueByIdRaw(step.techniqueId)).toBeDefined()
+          expect(getTechniqueById(step.techniqueId)).toBeDefined()
+          if (step.techniqueId === 'physiological-sigh') {
+            expect(step.durationSec).toBe(60)
+          }
         }
         if (step.modality === 'yoga') {
           expect(courseIds.has(step.courseId)).toBe(true)

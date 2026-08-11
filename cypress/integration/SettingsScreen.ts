@@ -10,7 +10,7 @@ describe('ProfileScreen', () => {
   })
 
   it('navigates to About', () => {
-    cy.contains('About Hey Linda').click()
+    cy.contains('About').click()
     cy.contains('About')
   })
 })

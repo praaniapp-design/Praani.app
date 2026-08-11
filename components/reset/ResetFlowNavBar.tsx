@@ -26,6 +26,8 @@ function modalityLabel(step: DailyRoutineStep): string {
       return 'Yoga'
     case 'listen':
       return 'Listen'
+    case 'walk':
+      return 'Walk'
     default:
       return 'Step'
   }

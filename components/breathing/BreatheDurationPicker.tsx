@@ -6,6 +6,7 @@ import {
   formatBreatheDuration,
 } from '../../data/breathingTechniques'
 import YogaTheme from '../../constants/YogaTheme'
+import { NumericFonts } from '../../constants/HomeTypography'
 
 type Props = {
   valueSec: number
@@ -92,7 +93,10 @@ const styles = StyleSheet.create({
     borderColor: '#5B4FCF',
   },
   chipDisabled: { opacity: 0.45 },
-  chipText: { fontSize: 14, fontWeight: '700' },
+  chipText: {
+    fontFamily: NumericFonts.bold,
+    fontSize: 14,
+  },
   chipTextLight: { color: 'rgba(255,255,255,0.85)' },
   chipTextDark: { color: YogaTheme.text },
   chipTextSelected: { color: '#fff' },

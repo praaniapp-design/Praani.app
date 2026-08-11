@@ -40,58 +40,34 @@ export const MORNING_COURSE_IDS = [
   'morning-flow',
   'energy-sun-12',
   'energy-quick-8',
-  'lunch-quick-8',
   'lunch-standing-10',
   'lunch-flow-15',
 ] as const
 
-/** Standing-heavy sessions (typical class middle block). */
 export const STANDING_FLOW_COURSE_IDS = [
   'lunch-flow-15',
   'energy-sun-12',
-  'energy-power-15',
-  'travel-standing-10',
   'focus-balance-10',
-  'focus-center-8',
+  'lunch-standing-10',
+  'strength-core-15',
 ] as const
 
-/** Floor, twists, hips, savasana — class closing chapters. */
 export const FLOOR_WORK_COURSE_IDS = [
   'hip-lunch-12',
   'hip-opener',
   'spine-twist-12',
   'stress-relief-15',
   'evening-unwind',
-  'sleep-deep-15',
+  'sleep-evening-10',
 ] as const
 
 export const BODY_AREA_COURSE_IDS: Record<YogaBodyArea, readonly string[]> = {
-  neck_shoulders: [
-    'desk-shoulders-15',
-    'flexibility-focus-15',
-    'morning-flow',
-    'spinal-express-8',
-    'focus-center-8',
-  ],
-  back_spine: [
-    'spine-twist-12',
-    'spine-desk-15',
-    'spinal-express-8',
-    'desk-shoulders-15',
-    'stress-relief-15',
-    'decompress-12',
-  ],
-  hips_lower_back: [
-    'hip-sitters-15',
-    'hip-lunch-12',
-    'hip-opener',
-    'lunch-flow-15',
-    'travel-full-20',
-  ],
-  wrists_arms: ['strength-core-15', 'strength-express-10', 'full-body-stretch', 'energy-sun-12'],
+  neck_shoulders: ['morning-flow', 'full-body-stretch', 'energy-sun-12', 'calm-breath-10'],
+  back_spine: ['spine-twist-12', 'stress-relief-15', 'full-body-stretch', 'decompress-8'],
+  hips_lower_back: ['hip-lunch-12', 'hip-opener', 'lunch-flow-15', 'full-body-stretch'],
+  wrists_arms: ['strength-core-15', 'full-body-stretch', 'energy-sun-12', 'morning-flow'],
   full_body: [
     'full-body-stretch',
-    'travel-full-20',
     'lunch-flow-15',
     'morning-flow',
     'energy-sun-12',
@@ -101,11 +77,8 @@ export const BODY_AREA_COURSE_IDS: Record<YogaBodyArea, readonly string[]> = {
 
 export const EXPRESS_COURSE_IDS = [
   'energy-quick-8',
-  'lunch-quick-8',
-  'spinal-express-8',
   'decompress-8',
   'sleep-evening-10',
-  'focus-center-8',
 ] as const
 
 const COLLECTION_BODY_AREA: Partial<Record<string, YogaBodyArea>> = {

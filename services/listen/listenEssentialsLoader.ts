@@ -65,6 +65,22 @@ export function getEssentialSessionById(
   return catalog.sessions.find((s: ListenEssentialSession) => s.id === sessionId)
 }
 
+export type ListenQuickIntent = 'calm' | 'focus' | 'sleep'
+
+const QUICK_ENTRY_SESSION_IDS: Record<ListenQuickIntent, string> = {
+  calm: 'legacy-calming',
+  focus: 'essential-breathing-6',
+  sleep: 'legacy-deep-sleep',
+}
+
+/** Bundled essentials track for Calm / Focus / Sleep quick-entry cards. */
+export function getQuickEntrySession(
+  catalog: ListenEssentialsCatalog,
+  intent: ListenQuickIntent
+): ListenEssentialSession | undefined {
+  return getEssentialSessionById(catalog, QUICK_ENTRY_SESSION_IDS[intent])
+}
+
 export function invalidateEssentialsCache(): void {
   cachedCatalog = null
   fetchPromise = null

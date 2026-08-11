@@ -3,6 +3,7 @@ import journeyReducer from './journeySlice'
 import billingReducer from './billingSlice'
 import homePrefsReducer from './homePrefsSlice'
 import dailyRoutineReducer from './dailyRoutineSlice'
+import habitsReducer from './habitsSlice'
 import meditationReducer from './meditationSlice'
 import moodReducer from './moodSlice'
 import syncReducer from './syncSlice'
@@ -12,6 +13,7 @@ const rootReducer = combineReducers({
   billing: billingReducer,
   homePrefs: homePrefsReducer,
   dailyRoutine: dailyRoutineReducer,
+  habits: habitsReducer,
   meditation: meditationReducer,
   mood: moodReducer,
   sync: syncReducer,

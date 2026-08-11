@@ -1,14 +1,16 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { FlatList, ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import type { ImageSourcePropType } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import YogaTheme from '../../constants/YogaTheme'
 import type { MainStackParamList } from '../../types'
 import type { MeditoFavoriteItem } from '../../types/medito'
 import { MeditoCoverImage } from './MeditoCoverImage'
+import { resolveEssentialsCover } from '../../data/listenEssentialsCovers'
 import { displaySessionTitle } from '../../utils/displaySessionText'
 import { navigateMeditoContent } from '../../utils/meditoNavigationHandler'
 
-const BREATHE_IMAGE = require('../../assets/images/meditate2.jpg')
+const BREATHE_IMAGE = require('../../assets/images/meditate5.jpg')
 
 type Props = {
   items: MeditoFavoriteItem[]
@@ -16,7 +18,35 @@ type Props = {
   onPressItem?: (item: MeditoFavoriteItem) => void
 }
 
+function localCoverForFavorite(item: MeditoFavoriteItem): ImageSourcePropType | null {
+  if (item.localImageKey === 'breathe' || item.type === 'breathe') return BREATHE_IMAGE
+  if (item.type === 'essentials-track') return resolveEssentialsCover(item.id)
+  return null
+}
+
 export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation, onPressItem }) => {
+  const covers = useMemo(() => {
+    const out: (ImageSourcePropType | null)[] = []
+    let prevKey = ''
+    const keyOf = (src: ImageSourcePropType | null) => {
+      if (src == null) return ''
+      if (typeof src === 'number') return `n:${src}`
+      return JSON.stringify(src)
+    }
+    for (const item of items) {
+      let cover = localCoverForFavorite(item)
+      let key = keyOf(cover)
+      // Avoid identical local images sitting next to each other
+      if (cover && key && key === prevKey && item.type === 'essentials-track') {
+        cover = resolveEssentialsCover(`${item.id}-alt`)
+        key = keyOf(cover)
+      }
+      out.push(cover)
+      prevKey = key
+    }
+    return out
+  }, [items])
+
   if (items.length === 0) return null
 
   const onPress = (item: MeditoFavoriteItem) => {
@@ -39,40 +69,49 @@ export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation, on
       data={items}
       keyExtractor={(item) => `${item.type}-${item.id}`}
       contentContainerStyle={styles.list}
-      renderItem={({ item }) => (
-        <TouchableOpacity style={styles.card} onPress={() => onPress(item)} activeOpacity={0.9}>
-          {item.localImageKey === 'breathe' ? (
-            <ImageBackground source={BREATHE_IMAGE} style={styles.image} resizeMode="cover">
-              <View style={styles.overlay}>
-                <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
-                {item.subtitle ? (
-                  <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
-                ) : null}
-              </View>
-            </ImageBackground>
-          ) : item.coverUrl ? (
-            <>
-              <MeditoCoverImage url={item.coverUrl} style={styles.image} />
-              <View style={styles.overlay}>
-                <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
-                {item.subtitle ? (
-                  <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
-                ) : null}
-              </View>
-            </>
-          ) : (
-            <View style={[styles.image, styles.placeholder]}>
-              <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-      )}
+      renderItem={({ item, index }) => {
+        const local = covers[index]
+        return (
+          <TouchableOpacity style={styles.card} onPress={() => onPress(item)} activeOpacity={0.9}>
+            {local ? (
+              <ImageBackground source={local} style={styles.image} resizeMode="cover">
+                <View style={styles.overlay}>
+                  <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
+                  {item.subtitle ? (
+                    <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
+                  ) : null}
+                </View>
+              </ImageBackground>
+            ) : item.coverUrl ? (
+              <>
+                <MeditoCoverImage url={item.coverUrl} style={styles.image} />
+                <View style={styles.overlay}>
+                  <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
+                  {item.subtitle ? (
+                    <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
+                  ) : null}
+                </View>
+              </>
+            ) : (
+              <ImageBackground
+                source={resolveEssentialsCover(item.id)}
+                style={styles.image}
+                resizeMode="cover"
+              >
+                <View style={styles.overlay}>
+                  <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
+                </View>
+              </ImageBackground>
+            )}
+          </TouchableOpacity>
+        )
+      }}
     />
   )
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: YogaTheme.spacing.lg, gap: 12 },
+  list: { paddingHorizontal: YogaTheme.spacing.lg },
   card: {
     width: 200,
     height: 140,
@@ -83,11 +122,6 @@ const styles = StyleSheet.create({
     borderColor: YogaTheme.borderLight,
   },
   image: { width: '100%', height: '100%' },
-  placeholder: {
-    backgroundColor: YogaTheme.accentSoft,
-    justifyContent: 'flex-end',
-    padding: 12,
-  },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(21, 34, 56, 0.4)',

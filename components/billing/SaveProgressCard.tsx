@@ -3,12 +3,14 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native'
+import { HabitGlassCard } from '../habits/HabitGlassCard'
+import { HabitTheme } from '../../constants/HabitTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { requestEmailLink } from '../../services/billing/linkEmail'
@@ -17,11 +19,7 @@ import { getSupabase } from '../../services/billing/supabase'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
- * "Profile creation" for the free, frictionless auth model: every install
- * already has an anonymous Supabase user (see bootstrapBilling). This card
- * lets that anonymous account become permanent — Google sign-in first,
- * email magic link as a fallback — so streaks and history follow the user
- * across devices via cross-device sync.
+ * Optional account link so streaks and history follow the user across devices.
  */
 export function SaveProgressCard(): React.ReactElement | null {
   const { isConfigured, linkedEmail } = useEntitlements()
@@ -34,13 +32,12 @@ export function SaveProgressCard(): React.ReactElement | null {
 
   if (linkedEmail) {
     return (
-      <View style={styles.card}>
+      <HabitGlassCard style={styles.card}>
         <Text style={styles.label}>Progress saved</Text>
         <Text style={styles.body}>
-          Linked to {linkedEmail}. Sign in with this on any device to pick up right where you left
-          off.
+          Linked to {linkedEmail}. Sign in with this on any device to pick up where you left off.
         </Text>
-      </View>
+      </HabitGlassCard>
     )
   }
 
@@ -82,18 +79,17 @@ export function SaveProgressCard(): React.ReactElement | null {
   }
 
   return (
-    <View style={styles.card}>
+    <HabitGlassCard style={styles.card}>
       <Text style={styles.label}>Save your progress</Text>
       <Text style={styles.body}>
-        Connect an account so your streaks and history follow you across devices — free, no password
+        Connect an account so streaks and history follow you across devices — free, no password
         needed.
       </Text>
 
-      <TouchableOpacity
+      <Pressable
         style={styles.googleBtn}
         onPress={onGoogle}
         disabled={googleBusy}
-        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel="Continue with Google"
       >
@@ -102,7 +98,7 @@ export function SaveProgressCard(): React.ReactElement | null {
         ) : (
           <Text style={styles.googleBtnText}>Continue with Google</Text>
         )}
-      </TouchableOpacity>
+      </Pressable>
 
       <Text style={styles.orLabel}>or use email</Text>
 
@@ -113,7 +109,7 @@ export function SaveProgressCard(): React.ReactElement | null {
           <TextInput
             style={styles.input}
             placeholder="you@example.com"
-            placeholderTextColor="#8A8FA3"
+            placeholderTextColor={HabitTheme.textMuted}
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -121,7 +117,7 @@ export function SaveProgressCard(): React.ReactElement | null {
             keyboardType="email-address"
             onSubmitEditing={onSendMagicLink}
           />
-          <TouchableOpacity
+          <Pressable
             style={styles.secondaryBtn}
             onPress={onSendMagicLink}
             disabled={sending}
@@ -129,36 +125,32 @@ export function SaveProgressCard(): React.ReactElement | null {
             accessibilityLabel="Send sign-in link"
           >
             {sending ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={HabitTheme.text} />
             ) : (
               <Text style={styles.secondaryBtnText}>Send sign-in link</Text>
             )}
-          </TouchableOpacity>
+          </Pressable>
         </>
       )}
-    </View>
+    </HabitGlassCard>
   )
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
     padding: 20,
     marginBottom: 16,
   },
   label: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
     marginBottom: 6,
   },
   body: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: '#A1A1B5',
+    color: HabitTheme.textMuted,
     lineHeight: 18,
     marginBottom: 14,
   },
@@ -179,24 +171,24 @@ const styles = StyleSheet.create({
   orLabel: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: HabitTheme.textMuted,
     textAlign: 'center',
     marginBottom: 12,
   },
   input: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: HabitTheme.cardBorderStrong,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: Platform.OS === 'ios' ? 12 : 10,
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
     marginBottom: 8,
   },
   secondaryBtn: {
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: HabitTheme.cardBorderStrong,
     paddingVertical: 12,
     borderRadius: 12,
     alignItems: 'center',
@@ -206,6 +198,6 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
   },
 })

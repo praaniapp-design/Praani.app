@@ -1,7 +1,10 @@
 import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
+import { DEFAULT_CUSTOM_DAILY_FLOW } from '../data/dailyFlowWeek'
 import { CUSTOM_FLOW_ID, DEFAULT_CUSTOM_ROUTINE } from '../data/resetProtocols'
 import type { DailyRoutineStep, ResetDurationBucket } from '../data/resetProtocols'
+
+export type DailyFlowMode = 'suggested' | 'custom'
 
 export type ActiveResetFlow = {
   flowId: string
@@ -16,6 +19,9 @@ export interface DailyRoutineState {
   preferredFlowId: string
   lastDurationBucket: ResetDurationBucket
   activeFlow: ActiveResetFlow | null
+  /** Home Daily Flow: use curated week vs user-built routine */
+  dailyFlowMode: DailyFlowMode
+  customDailyFlowSteps: DailyRoutineStep[]
 }
 
 const initialState: DailyRoutineState = {
@@ -24,6 +30,8 @@ const initialState: DailyRoutineState = {
   preferredFlowId: CUSTOM_FLOW_ID,
   lastDurationBucket: '10',
   activeFlow: null,
+  dailyFlowMode: 'suggested',
+  customDailyFlowSteps: DEFAULT_CUSTOM_DAILY_FLOW,
 }
 
 const dailyRoutineSlice = createSlice({
@@ -59,9 +67,24 @@ const dailyRoutineSlice = createSlice({
     clearActiveFlow(state) {
       state.activeFlow = null
     },
+    setDailyFlowMode(state, action: PayloadAction<DailyFlowMode>) {
+      state.dailyFlowMode = action.payload
+    },
+    setCustomDailyFlowSteps(state, action: PayloadAction<DailyRoutineStep[]>) {
+      state.customDailyFlowSteps = action.payload
+      state.dailyFlowMode = 'custom'
+    },
     /** Merge in cloud-synced fields (cross-device sync). */
     hydrate: (state, action: PayloadAction<Partial<DailyRoutineState>>) => {
-      return { ...state, ...action.payload }
+      return {
+        ...state,
+        ...action.payload,
+        dailyFlowMode: action.payload.dailyFlowMode ?? state.dailyFlowMode ?? 'suggested',
+        customDailyFlowSteps:
+          action.payload.customDailyFlowSteps ??
+          state.customDailyFlowSteps ??
+          DEFAULT_CUSTOM_DAILY_FLOW,
+      }
     },
     resetDailyRoutine: () => initialState,
   },
@@ -74,6 +97,8 @@ export const {
   startActiveFlow,
   setActiveFlowStepIndex,
   clearActiveFlow,
+  setDailyFlowMode,
+  setCustomDailyFlowSteps,
   resetDailyRoutine,
   hydrate: hydrateDailyRoutine,
 } = dailyRoutineSlice.actions

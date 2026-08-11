@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, StyleSheet, Text } from 'react-native'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
 
 type Props = {
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   countdown: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: NumericFonts.extraBold,
     fontSize: 72,
     color: BreatheSessionTheme.text,
     letterSpacing: -2,

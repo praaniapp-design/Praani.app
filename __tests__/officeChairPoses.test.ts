@@ -3,7 +3,8 @@ import {
   OFFICE_CHAIR_POSE_SLUGS,
   isOfficeChairPose,
 } from '../data/yoga/office-chair-poses'
-import { YOGA_COURSES_ALL } from '../data/yoga-courses'
+import { buildCoursesFromRecipes } from '../engine/catalogBuilder'
+import { OFFICE_CHAIR_RECIPES } from '../data/yoga/office-chair-recipes'
 import { POSES_BY_CATEGORY } from '../data/yoga/normalized-loader'
 
 describe('office chair poses', () => {
@@ -25,8 +26,10 @@ describe('office chair poses', () => {
     expect(isOfficeChairPose('mountain')).toBe(false)
   })
 
-  it('chair-at-desk sessions exist in full catalog', () => {
-    const chair = YOGA_COURSES_ALL.filter((c) => c.collection_id === 'chair-at-desk')
+  it('office chair recipes still build valid seated sessions', () => {
+    const chair = buildCoursesFromRecipes(OFFICE_CHAIR_RECIPES).filter(
+      (c) => c.collection_id === 'chair-at-desk'
+    )
     expect(chair.length).toBeGreaterThanOrEqual(10)
     for (const course of chair) {
       for (const s of course.scheduled) {

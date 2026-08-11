@@ -20,7 +20,8 @@ export function moodPillToCheckin(id: HomeMoodPillId): Omit<DailyCheckin, 'date'
     case 'calm':
       return { primaryNeed: 'calm', stress: 3, mood: 7, energy: 5 }
     case 'tired':
-      return { primaryNeed: 'rest', stress: 5, mood: 4, energy: 2 }
+      // Low energy → gentle lift, not wind-down (sleepy owns rest)
+      return { primaryNeed: 'energy', stress: 4, mood: 4, energy: 2 }
     case 'anxious':
       return { primaryNeed: 'calm', stress: 8, mood: 4, energy: 6 }
     case 'focused':

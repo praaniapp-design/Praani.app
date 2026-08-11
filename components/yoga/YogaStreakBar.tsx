@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
+import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -66,16 +67,16 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   num: {
+    fontFamily: NumericFonts.bold,
     fontSize: 20,
-    fontWeight: '700',
     color: YogaTheme.textPrimary,
   },
   numStreak: { color: YogaTheme.journeyGold },
-  numDone: { color: YogaTheme.accent, fontSize: 14 },
+  numDone: { color: YogaTheme.accent, fontSize: 14, fontFamily: HomeFonts.bold },
   label: {
+    fontFamily: HomeFonts.semiBold,
     fontSize: 11,
     color: YogaTheme.textMuted,
-    fontWeight: '600',
   },
   divider: {
     width: 1,

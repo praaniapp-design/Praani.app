@@ -61,8 +61,10 @@ function phaseResetLabel(phase: DayPhase): string {
 
 const COURSE_MINUTES: Record<string, number> = {
   'morning-flow': 12,
-  'evening-unwind': 15,
-  'chair-professional-10': 10,
+  'evening-unwind': 10,
+  'energy-quick-8': 8,
+  'hip-opener': 15,
+  'sleep-evening-10': 10,
 }
 
 function durationLabelFromRec(rec: WellnessRecommendation): string {
@@ -90,7 +92,7 @@ function applyHomePrescriptionBias(
   if (primaryNeed === 'focus' && (stress ?? 0) < 8) {
     return {
       title: 'Box breathing',
-      subtitle: '2 minutes · steady focus at your desk',
+      subtitle: '2 minutes · steady focus when you need it',
       route: 'BreathingSession',
       params: { techniqueId: 'box', durationSec: 120 },
     }
@@ -98,9 +100,9 @@ function applyHomePrescriptionBias(
   if ((stress ?? 0) >= 7 || primaryNeed === 'calm') {
     return {
       title: 'Physiological sigh',
-      subtitle: '90 seconds · settle a stress spike',
+      subtitle: '1 minute · settle a stress spike',
       route: 'BreathingSession',
-      params: { techniqueId: 'physiological-sigh', durationSec: 90 },
+      params: { techniqueId: 'physiological-sigh', durationSec: 60 },
     }
   }
   return rec
@@ -113,8 +115,7 @@ function benefitCopy(rec: WellnessRecommendation, stress: number | null): string
   if (rec.route === 'GuidedSession') {
     if (courseId === 'morning-flow') return 'Wake the body gently. Standing poses, no mat needed.'
     if (courseId === 'evening-unwind') return 'Release the day. Floor stretches before sleep.'
-    if (courseId === 'chair-professional-10')
-      return '10 minutes at your desk. No mat, no change of clothes.'
+    if (courseId === 'energy-quick-8') return 'Eight minutes of standing movement to wake up.'
     return 'Guided movement. Reset the body in minutes.'
   }
   if (rec.route === 'BreathingSession') {

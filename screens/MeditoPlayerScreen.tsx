@@ -34,13 +34,14 @@ import { resolveListenCoverUrl } from '../services/listen/resolveListenMediaUrl'
 import { store } from '../redux/store'
 import type { AppDispatch } from '../redux/store'
 import { useDispatch } from 'react-redux'
-import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
+import { ResetFlowNextButton } from '../components/reset/ResetFlowNextButton'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 import { canAccessEssentialsTrack, canAccessMeditoTrack } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { displaySessionTitle } from '../utils/displaySessionText'
 import { Icon } from '../components/ui/Icon'
+import { completeSession } from '../redux/yogaSlice'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MeditoPlayer'>
@@ -69,7 +70,6 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     resetFlowId != null && resetStepIndex != null ? { resetFlowId, resetStepIndex } : undefined
   const {
     ctx: resetCtx,
-    onBack: resetBack,
     onNext: resetNext,
     onExit: resetExit,
   } = useResetFlowNav(resetFlowParams)
@@ -111,12 +111,6 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     }
   }, [])
 
-  const handleResetBack = useCallback(async () => {
-    loadGeneration.current += 1
-    await unloadAll()
-    resetBack()
-  }, [unloadAll, resetBack])
-
   const handleResetNext = useCallback(async () => {
     loadGeneration.current += 1
     await unloadAll()
@@ -134,26 +128,45 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const onPlaybackStatusUpdate = useCallback(
     (status: AVPlaybackStatus) => {
-      if (status.isLoaded) {
-        if (status.positionMillis != null) setPositionMillis(status.positionMillis)
-        if (status.durationMillis != null) setDurationMillis(status.durationMillis)
-        if (status.didJustFinish) {
+      if (!status.isLoaded) {
+        if ('error' in status && status.error) {
+          setLoadError(typeof status.error === 'string' ? status.error : 'Playback failed')
+          setIsLoadingAudio(false)
           setIsPlaying(false)
-          unloadAll().then(() => {
-            const resetParams =
-              resetFlowId != null && resetStepIndex != null
-                ? { resetFlowId, resetStepIndex }
-                : undefined
-            if (shouldAdvanceResetFlow(resetParams, store.getState())) {
-              advanceResetFlow(dispatch, navigationRef.current, store.getState(), resetStepIndex!)
-              return
-            }
-            navigationRef.current.goBack()
-          })
         }
+        return
+      }
+      if (status.positionMillis != null) setPositionMillis(status.positionMillis)
+      if (status.durationMillis != null) setDurationMillis(status.durationMillis)
+      if (status.didJustFinish) {
+        setIsPlaying(false)
+        const durationMinutes = Math.max(
+          1,
+          Math.ceil((status.durationMillis ?? status.positionMillis ?? 60000) / 60000)
+        )
+        dispatch(
+          completeSession({
+            courseId: trackId || fileId || title || 'meditate',
+            completedAt: new Date().toISOString(),
+            durationMinutes,
+            uniquePoseSlugs: 0,
+            modality: 'meditate',
+          })
+        )
+        unloadAll().then(() => {
+          const resetParams =
+            resetFlowId != null && resetStepIndex != null
+              ? { resetFlowId, resetStepIndex }
+              : undefined
+          if (shouldAdvanceResetFlow(resetParams, store.getState())) {
+            advanceResetFlow(dispatch, navigationRef.current, store.getState(), resetStepIndex!)
+            return
+          }
+          navigationRef.current.goBack()
+        })
       }
     },
-    [unloadAll, dispatch, resetFlowId, resetStepIndex]
+    [unloadAll, dispatch, resetFlowId, resetStepIndex, trackId, fileId, title]
   )
 
   const loadAudio = useCallback(async () => {
@@ -310,12 +323,12 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   }
 
   const handleClose = async () => {
-    loadGeneration.current += 1
-    await unloadAll()
     if (resetCtx) {
       await handleResetExit()
       return
     }
+    loadGeneration.current += 1
+    await unloadAll()
     navigation.goBack()
   }
 
@@ -406,7 +419,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
           )}
         </View>
 
-        <View style={[styles.footer, { paddingBottom: resetCtx ? 8 : insets.bottom + 16 }]}>
+        <View style={[styles.footer, { paddingBottom: insets.bottom + (resetCtx ? 56 : 16) }]}>
           <Text style={styles.title} numberOfLines={2}>
             {displayTitle}
           </Text>
@@ -426,19 +439,11 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
       </View>
 
       {resetCtx ? (
-        <View style={{ paddingBottom: insets.bottom }}>
-          <ResetFlowNavBar
-            stepIndex={resetCtx.stepIndex}
-            totalSteps={resetCtx.totalSteps}
-            currentStep={resetCtx.currentStep}
-            canGoBack={resetCtx.canGoBack}
-            canGoNext={resetCtx.canGoNext}
-            onBack={handleResetBack}
-            onNext={handleResetNext}
-            onExit={handleResetExit}
-            variant="light"
-          />
-        </View>
+        <ResetFlowNextButton
+          floating
+          onPress={handleResetNext}
+          label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
+        />
       ) : null}
     </View>
   )

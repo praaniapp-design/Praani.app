@@ -67,61 +67,49 @@ export const TabTheme = {
   barStyle: getTabTheme('light').barStyle,
 }
 
-/** Floating evening pill — matches Home evening UI (setup_.md). */
-export const EVENING_TAB_BAR_HEIGHT = 68
-export const EVENING_TAB_FLOAT_MARGIN = 20
-export const EVENING_TAB_HORIZONTAL_MARGIN = 20
+/** Studio edge panel — content row height (icon + label + indicator), excluding safe area. */
+export const STUDIO_TAB_PANEL_CONTENT_HEIGHT = 64
+export const STUDIO_TAB_ACCENT = '#5CE1E6'
+export const STUDIO_TAB_INACTIVE = '#8B93A7'
 
-const eveningBarShadow = Platform.select({
-  ios: {
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.55,
-    shadowRadius: 20,
-  },
-  android: { elevation: 16 },
-  web: {
-    boxShadow: '0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
-  },
-  default: {},
-})
+/** @deprecated Prefer STUDIO_TAB_PANEL_CONTENT_HEIGHT */
+export const EVENING_TAB_BAR_HEIGHT = STUDIO_TAB_PANEL_CONTENT_HEIGHT
+/** @deprecated Floating dock removed — kept for call-site compatibility */
+export const EVENING_TAB_FLOAT_MARGIN = 0
+export const EVENING_TAB_HORIZONTAL_MARGIN = 0
 
 export const eveningTabTheme = {
-  activeTint: '#5CE1E6',
-  inactiveTint: '#6B7280',
-  background: 'rgba(15, 16, 32, 0.82)',
-  borderColor: 'rgba(255, 255, 255, 0.08)',
+  activeTint: STUDIO_TAB_ACCENT,
+  inactiveTint: STUDIO_TAB_INACTIVE,
+  background: 'rgba(12, 15, 28, 0.94)',
+  borderColor: 'rgba(255, 255, 255, 0.12)',
   labelStyle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 10,
-    fontWeight: '500' as const,
+    fontSize: 11,
+    fontWeight: '600' as const,
     letterSpacing: 0.2,
     marginTop: 0,
   },
 }
 
-/** Scroll padding so content clears the floating tab pill. */
+/**
+ * Scroll padding so content clears the edge-docked studio tab panel.
+ * Safe-area bottom is included by callers via insets.
+ */
 export function tabBarFloatingBottomInset(insets: { bottom: number }, extra = 0): number {
-  const safeBottom = Math.max(insets.bottom, EVENING_TAB_FLOAT_MARGIN)
-  return safeBottom + EVENING_TAB_BAR_HEIGHT + EVENING_TAB_FLOAT_MARGIN + extra
+  const safeBottom = Math.max(insets.bottom, 10)
+  // Extra headroom for the raised center Walk FAB
+  return STUDIO_TAB_PANEL_CONTENT_HEIGHT + safeBottom + 28 + extra
 }
 
-export function eveningTabBarStyle(bottomInset: number) {
+/** Hidden — custom StudioBottomPanel owns the chrome. */
+export function eveningTabBarStyle(_bottomInset: number) {
   return {
+    display: 'none' as const,
+    height: 0,
     position: 'absolute' as const,
-    left: EVENING_TAB_HORIZONTAL_MARGIN,
-    right: EVENING_TAB_HORIZONTAL_MARGIN,
-    bottom: bottomInset,
-    height: EVENING_TAB_BAR_HEIGHT,
-    borderRadius: 34,
-    borderTopWidth: 0,
-    borderWidth: 1,
-    borderColor: eveningTabTheme.borderColor,
     backgroundColor: 'transparent',
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingHorizontal: 16,
+    borderTopWidth: 0,
     elevation: 0,
-    ...eveningBarShadow,
   }
 }
