@@ -31,9 +31,7 @@ type Props = {
  * Premium Studio Home — marketing-grade landing with photo hero,
  * mood check-in, animated modality tiles, and vital progress strip.
  */
-export default function HomeConceptStudio({
-  navigation: _navigation,
-}: Props): React.ReactElement {
+export default function HomeConceptStudio({ navigation: _navigation }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const dispatch = useAppDispatch()
   const navigation = useNavigation()
@@ -78,6 +76,16 @@ export default function HomeConceptStudio({
     [openModality]
   )
 
+  const startMoodFlow = useCallback(
+    (flow: { id: string; steps: import('../../../data/resetProtocols').DailyRoutineStep[] }) => {
+      const mainNav =
+        (navigation.getParent() as StackNavigationProp<MainStackParamList> | undefined) ??
+        (navigation as unknown as StackNavigationProp<MainStackParamList>)
+      startResetFlow(dispatch, mainNav, flow.id, flow.steps)
+    },
+    [navigation, dispatch]
+  )
+
   const startRecommendation = useCallback(
     (route: keyof MainStackParamList, params?: object) => {
       navigateMain(route, params as MainStackParamList[typeof route])
@@ -99,11 +107,7 @@ export default function HomeConceptStudio({
         }}
         scrollY={scrollY}
       >
-        <StudioHeader
-          dayPhase={dayPhase}
-          displayName={displayName}
-          currentStreak={currentStreak}
-        />
+        <StudioHeader dayPhase={dayPhase} displayName={displayName} currentStreak={currentStreak} />
 
         <StudioMarketingHero
           dayPhase={dayPhase}
@@ -115,6 +119,7 @@ export default function HomeConceptStudio({
         <StudioMoodCheckIn
           todayCheckin={todayCheckin}
           onFullCheckIn={openCheckIn}
+          onStartMoodFlow={startMoodFlow}
           onStartRecommendation={startRecommendation}
         />
 

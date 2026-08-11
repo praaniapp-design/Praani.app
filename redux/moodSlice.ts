@@ -5,12 +5,18 @@ export type OnboardingGoal = 'stress' | 'focus' | 'sleep' | 'anxiety' | 'general
 export type PrimaryNeed = 'calm' | 'focus' | 'energy' | 'rest' | 'clarity'
 export type SessionMoodEmoji = 'calm' | 'tense' | 'tired' | 'grateful' | 'energized'
 
+export type CheckinReason = 'work' | 'sleep' | 'body' | 'people' | 'overwhelm' | 'unspecified'
+
 export type DailyCheckin = {
   date: string
   mood: number
   energy: number
   stress: number
   primaryNeed: PrimaryNeed
+  /** Optional context chips from full check-in */
+  reasons?: CheckinReason[]
+  /** Mood Flow id prescribed after check-in */
+  prescribedFlowId?: string
 }
 
 export type SessionMoodLog = {

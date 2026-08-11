@@ -3,28 +3,28 @@ import React, { useCallback, useMemo } from 'react'
 import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
+import { flowStepsSummary } from '../../../data/resetProtocols'
 import { useAppDispatch } from '../../../hooks/useAppDispatch'
 import type { DailyCheckin } from '../../../redux/moodSlice'
 import { logDailyCheckin } from '../../../redux/moodSlice'
 import type { MainStackParamList } from '../../../types'
-import {
-  checkinToMoodPill,
-  HOME_MOOD_PILLS,
-  moodPillToCheckin,
-} from '../../../utils/homeMoodPills'
+import { checkinToMoodPill, HOME_MOOD_PILLS, moodPillToCheckin } from '../../../utils/homeMoodPills'
 import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
-import { recommendFromMoodPill } from '../../../utils/wellnessRecommender'
+import { getMoodPrescription } from '../../../utils/moodFlowEngine'
+import type { MoodFlow } from '../../../data/moodFlows'
 import { Icon } from '../../ui/Icon'
 
 type Props = {
   todayCheckin: DailyCheckin | undefined
   onFullCheckIn: () => void
+  onStartMoodFlow: (flow: MoodFlow) => void
   onStartRecommendation: (route: keyof MainStackParamList, params?: object) => void
 }
 
 export function StudioMoodCheckIn({
   todayCheckin,
   onFullCheckIn,
+  onStartMoodFlow,
   onStartRecommendation,
 }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
@@ -34,25 +34,43 @@ export function StudioMoodCheckIn({
     [todayCheckin]
   )
 
-  const recommendation = useMemo(() => {
-    if (!activeId) return null
-    return recommendFromMoodPill(activeId, new Date().getHours())
-  }, [activeId])
+  const prescription = useMemo(() => {
+    if (!todayCheckin || !activeId) return null
+    return getMoodPrescription({
+      checkin: { ...todayCheckin, pillId: activeId },
+      hour: new Date().getHours(),
+    })
+  }, [activeId, todayCheckin])
 
   const onPick = useCallback(
     (id: HomeMoodPillId) => {
       if (Platform.OS !== 'web') {
         void Haptics.selectionAsync()
       }
-      dispatch(logDailyCheckin(moodPillToCheckin(id)))
+      const base = moodPillToCheckin(id)
+      const rx = getMoodPrescription({
+        checkin: { ...base, pillId: id },
+        hour: new Date().getHours(),
+      })
+      dispatch(
+        logDailyCheckin({
+          ...base,
+          prescribedFlowId: rx.flow.id,
+        })
+      )
     },
     [dispatch]
   )
 
-  const startRec = useCallback(() => {
-    if (!recommendation) return
-    onStartRecommendation(recommendation.route, recommendation.params as object | undefined)
-  }, [onStartRecommendation, recommendation])
+  const startFlow = useCallback(() => {
+    if (!prescription) return
+    onStartMoodFlow(prescription.flow)
+  }, [onStartMoodFlow, prescription])
+
+  const startQuick = useCallback(() => {
+    if (!prescription) return
+    onStartRecommendation(prescription.quick.route, prescription.quick.params as object | undefined)
+  }, [onStartRecommendation, prescription])
 
   return (
     <View style={styles.wrap}>
@@ -84,24 +102,37 @@ export function StudioMoodCheckIn({
         })}
       </View>
 
-      {recommendation ? (
-        <TouchableOpacity
-          style={styles.recCard}
-          onPress={startRec}
-          activeOpacity={0.88}
-          accessibilityRole="button"
-          accessibilityLabel={`Start ${recommendation.title}`}
-        >
+      {prescription ? (
+        <View style={styles.recCard}>
           <Text style={styles.recEyebrow}>FOR YOU TODAY</Text>
-          <Text style={styles.recTitle}>{recommendation.title}</Text>
-          <Text style={styles.recSub}>{recommendation.subtitle}</Text>
-          <View style={styles.recCtaRow}>
-            <Text style={styles.recCta}>Start now</Text>
+          <Text style={styles.recTitle}>{prescription.flow.title}</Text>
+          <Text style={styles.recSub}>{prescription.flow.intent}</Text>
+          <Text style={styles.recMeta}>
+            {prescription.flow.totalMinutesLabel} · {flowStepsSummary(prescription.flow.steps)}
+          </Text>
+
+          <TouchableOpacity
+            style={styles.primaryRow}
+            onPress={startFlow}
+            activeOpacity={0.88}
+            accessibilityRole="button"
+            accessibilityLabel={`Start ${prescription.flow.title}`}
+          >
+            <Text style={styles.recCta}>Start mood flow</Text>
             <Icon name="chevron-forward" size={16} color={HomeStudioTheme.accent} />
-          </View>
-        </TouchableOpacity>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={startQuick}
+            accessibilityRole="button"
+            accessibilityLabel={`Quick session ${prescription.quick.title}`}
+            hitSlop={6}
+          >
+            <Text style={styles.quickLink}>Quick only · {prescription.quick.title}</Text>
+          </TouchableOpacity>
+        </View>
       ) : (
-        <Text style={styles.hint}>Pick a mood to get a session matched to today.</Text>
+        <Text style={styles.hint}>Pick a mood to get a flow matched to how you feel.</Text>
       )}
     </View>
   )
@@ -197,15 +228,28 @@ const styles = StyleSheet.create({
     marginTop: 4,
     lineHeight: 18,
   },
-  recCtaRow: {
+  recMeta: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textMuted,
+    marginTop: 8,
+    lineHeight: 16,
+  },
+  primaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    marginTop: 12,
+    marginTop: 14,
   },
   recCta: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
     color: HomeStudioTheme.accent,
+  },
+  quickLink: {
+    marginTop: 12,
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textMuted,
   },
 })

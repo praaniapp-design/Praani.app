@@ -20,6 +20,10 @@ import type { BreathProgram, QuickStartPreset } from '../data/breathingTechnique
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
 import { Icon } from '../components/ui/Icon'
+import {
+  StudioHubTabBar,
+  useStudioHubTabBarPadding,
+} from '../components/navigation/StudioHubTabBar'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingScreen'>
@@ -27,6 +31,7 @@ type Props = {
 
 export default function BreathingScreen({ navigation }: Props) {
   const { tryBreathingTechnique, canStartBreathing } = useContentAccess()
+  const tabPad = useStudioHubTabBarPadding()
 
   const quickStarts = useMemo(() => getQuickStartPresets(), [])
   const programs = useMemo(() => getAllBreathPrograms(), [])
@@ -71,7 +76,7 @@ export default function BreathingScreen({ navigation }: Props) {
 
       <ScrollView
         style={SCREEN_SCROLL_STYLE}
-        contentContainerStyle={[styles.scroll, webMaxWidth()]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }, webMaxWidth()]}
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.sectionLabel}>Quick start</Text>
@@ -110,6 +115,7 @@ export default function BreathingScreen({ navigation }: Props) {
           ))}
         </View>
       </ScrollView>
+      <StudioHubTabBar />
     </SafeAreaView>
   )
 }
@@ -125,7 +131,7 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   topTitle: { fontFamily: HomeFonts.bold, fontSize: 17, color: BreatheTheme.text },
-  scroll: { paddingBottom: 40, paddingTop: 4 },
+  scroll: { paddingTop: 4 },
   sectionLabel: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,

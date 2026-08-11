@@ -9,6 +9,10 @@ import { HabitGlassCard } from '../components/habits/HabitGlassCard'
 import { HabitRow } from '../components/habits/HabitRow'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
+import {
+  StudioHubTabBar,
+  useStudioHubTabBarPadding,
+} from '../components/navigation/StudioHubTabBar'
 import { ScreenScrollView } from '../components/ScreenScrollView'
 import { HabitTheme } from '../constants/HabitTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
@@ -54,6 +58,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
   const habits = useAppSelector((s) => s.habits?.habits ?? [])
   const completions = useAppSelector((s) => s.habits?.completions ?? {})
   const completedSessions = useAppSelector((s) => s.yoga?.completedSessions ?? [])
+  const tabPad = useStudioHubTabBarPadding()
 
   const today = habitTodayKey()
   const practiceToday = new Date().toISOString().slice(0, 10)
@@ -169,7 +174,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
           </Pressable>
         </View>
 
-        <ScreenScrollView contentContainerStyle={styles.scroll}>
+        <ScreenScrollView contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}>
           <View style={styles.titleRow}>
             <View style={styles.titleBlock}>
               <Text style={styles.dateLine}>{formatHomeDate()}</Text>
@@ -362,6 +367,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
             })
           )}
         </ScreenScrollView>
+        <StudioHubTabBar />
       </SafeAreaView>
     </View>
   )
@@ -392,7 +398,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
   pressed: { opacity: 0.88, transform: [{ scale: 0.98 }] },
-  scroll: { paddingHorizontal: 20, paddingBottom: 44 },
+  scroll: { paddingHorizontal: 20 },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',

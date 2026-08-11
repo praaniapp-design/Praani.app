@@ -199,7 +199,8 @@ export function essentialsRec(
   const audioUrl = resolveListenMediaUrl(session.audioUrl)
   return {
     title: titleOverride ?? session.title,
-    subtitle: subtitleOverride ?? `${session.durationLabel} · ${session.subtitle || 'guided listen'}`,
+    subtitle:
+      subtitleOverride ?? `${session.durationLabel} · ${session.subtitle || 'guided listen'}`,
     route: 'MeditoPlayer',
     params: {
       source: 'essentials',
@@ -337,7 +338,8 @@ const isAfternoon = (h: number) => h >= 12 && h < 17
 
 /**
  * Home mood-pill recommender: disjoint pools + day/time-block rotation.
- * Different pills never share a session fingerprint.
+ * Prefer {@link getMoodPrescription} for Mood Flow stacks; this remains the
+ * quick-session fallback and legacy pool API.
  */
 export function recommendFromMoodPill(
   pillId: HomeMoodPillId,
@@ -401,7 +403,13 @@ export function recommendFromCheckin(
     }
     if (isAfternoon(hour)) {
       return pickRotating(
-        [REC.energyQuick, REC.lunchStanding, REC.energyBoost, REC.ujjayi, M('legacy-quick-powerful')],
+        [
+          REC.energyQuick,
+          REC.lunchStanding,
+          REC.energyBoost,
+          REC.ujjayi,
+          M('legacy-quick-powerful'),
+        ],
         date,
         `energy:pm`
       )
@@ -438,7 +446,13 @@ export function recommendFromCheckin(
   if (primaryNeed === 'rest') {
     if (hour >= 21 || hour < 5) {
       return pickRotating(
-        [REC.bedtimeYoga, REC.hipOpener, REC.longExhale, M('legacy-deep-sleep'), M('legacy-short-sleep')],
+        [
+          REC.bedtimeYoga,
+          REC.hipOpener,
+          REC.longExhale,
+          M('legacy-deep-sleep'),
+          M('legacy-short-sleep'),
+        ],
         date,
         `rest:night`
       )
@@ -458,7 +472,13 @@ export function recommendFromCheckin(
       )
     }
     return pickRotating(
-      [REC.hipOpener, REC.hipLunch, REC.eveningUnwind, M('essential-body-scan-3'), REC.diaphragmatic],
+      [
+        REC.hipOpener,
+        REC.hipLunch,
+        REC.eveningUnwind,
+        M('essential-body-scan-3'),
+        REC.diaphragmatic,
+      ],
       date,
       `rest:aft`
     )

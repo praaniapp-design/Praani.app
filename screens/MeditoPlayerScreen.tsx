@@ -68,11 +68,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const resetFlowParams =
     resetFlowId != null && resetStepIndex != null ? { resetFlowId, resetStepIndex } : undefined
-  const {
-    ctx: resetCtx,
-    onNext: resetNext,
-    onExit: resetExit,
-  } = useResetFlowNav(resetFlowParams)
+  const { ctx: resetCtx, onNext: resetNext, onExit: resetExit } = useResetFlowNav(resetFlowParams)
 
   const [isLoadingAudio, setIsLoadingAudio] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -368,9 +364,10 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
             onPress={handleClose}
             style={styles.closeBtn}
             hitSlop={12}
+            accessibilityRole="button"
             accessibilityLabel="Close session"
           >
-            <Icon name="chevron-down" size={26} color={ListenSessionTheme.text} />
+            <Icon name="close" size={22} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={styles.topActions}>
             <TouchableOpacity
@@ -491,11 +488,21 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: ListenSessionTheme.accent,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: 'rgba(255,255,255,0.35)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: ListenSessionTheme.accent,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.45,
+        shadowRadius: 6,
+      },
+      android: { elevation: 4 },
+      default: {},
+    }),
   },
   bgBtn: {
     paddingVertical: 8,

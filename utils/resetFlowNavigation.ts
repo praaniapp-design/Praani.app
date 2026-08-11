@@ -5,6 +5,7 @@ import {
   resolveListenMediaUrl,
 } from '../services/listen/resolveListenMediaUrl'
 import { getTodayDailyFlow } from '../data/dailyFlowWeek'
+import { getMoodFlowById } from '../data/moodFlows'
 import { CUSTOM_FLOW_ID, getResetProtocolById } from '../data/resetProtocols'
 import type { DailyRoutineStep } from '../data/resetProtocols'
 import type { RootState } from '../redux/store'
@@ -36,6 +37,10 @@ export function resolveFlowSteps(
 ): DailyRoutineStep[] {
   if (flowId === CUSTOM_FLOW_ID) {
     return customSteps
+  }
+  const mood = getMoodFlowById(flowId)
+  if (mood) {
+    return mood.steps
   }
   const preset = getResetProtocolById(flowId)
   return preset?.steps ?? customSteps

@@ -3,9 +3,12 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import type { MainStackParamList } from '../types'
 import type { DayPhase } from './homeTheme'
 import { DAY_PHASE_LABEL } from './homeTheme'
+import { getMoodPrescription } from './moodFlowEngine'
 import { recommendFromCheckin, recommendFromOnboardingGoal } from './wellnessRecommender'
 import type { WellnessRecommendation } from './wellnessRecommender'
 import type { OnboardingGoal } from '../redux/moodSlice'
+import { flowStepsSummary } from '../data/resetProtocols'
+import type { MoodFlow } from '../data/moodFlows'
 
 export type QuickFeeling = 'wired' | 'flat' | 'ok'
 
@@ -18,6 +21,8 @@ export type Prescription = {
   isStressAdaptive: boolean
   stressNote: string | null
   recommendation: WellnessRecommendation
+  /** When a check-in exists — trainer Mood Flow for multi-step start */
+  moodFlow?: MoodFlow
 }
 
 export function quickFeelingToCheckin(feeling: QuickFeeling): {
@@ -135,6 +140,8 @@ export function buildPrescription(input: {
   hour: number
   todayStress: number | null
   todayPrimaryNeed: PrimaryNeed | null
+  todayEnergy?: number | null
+  todayMood?: number | null
   checkinCount: number
   onboardingGoal: OnboardingGoal | null
   isFirstHomeVisit: boolean
@@ -144,6 +151,8 @@ export function buildPrescription(input: {
     hour,
     todayStress,
     todayPrimaryNeed,
+    todayEnergy,
+    todayMood,
     checkinCount,
     onboardingGoal,
     isFirstHomeVisit,
@@ -154,8 +163,20 @@ export function buildPrescription(input: {
   const usePersonalized = checkinCount >= 3 || todayStress != null
 
   let rec: WellnessRecommendation
+  let moodFlow: MoodFlow | undefined
+
   if (usePersonalized && (todayStress != null || todayPrimaryNeed != null)) {
-    rec = applyHomePrescriptionBias(recommendFromCheckin(need, stress ?? 5, hour), need, stress)
+    const rx = getMoodPrescription({
+      checkin: {
+        primaryNeed: need,
+        stress: stress ?? 5,
+        energy: todayEnergy ?? 5,
+        mood: todayMood ?? 5,
+      },
+      hour,
+    })
+    moodFlow = rx.flow
+    rec = applyHomePrescriptionBias(rx.quick, need, stress)
   } else if (onboardingGoal) {
     rec = applyHomePrescriptionBias(recommendFromOnboardingGoal(onboardingGoal), need, stress)
   } else if (phase === 'morning') {
@@ -180,6 +201,8 @@ export function buildPrescription(input: {
   let headline: string
   if (isFirstReset) {
     headline = 'Your first reset'
+  } else if (moodFlow) {
+    headline = moodFlow.title
   } else if (isStressAdaptive) {
     headline = `Your ${timeLabel} reset`
   } else {
@@ -193,13 +216,16 @@ export function buildPrescription(input: {
 
   return {
     headline,
-    title: rec.title,
-    benefit: benefitCopy(rec, stress),
-    durationLabel: durationLabelFromRec(rec),
+    title: moodFlow?.title ?? rec.title,
+    benefit: moodFlow
+      ? `${moodFlow.intent} · ${flowStepsSummary(moodFlow.steps)}`
+      : benefitCopy(rec, stress),
+    durationLabel: moodFlow?.totalMinutesLabel ?? durationLabelFromRec(rec),
     isFirstReset,
     isStressAdaptive,
     stressNote,
     recommendation: rec,
+    moodFlow,
   }
 }
 
@@ -223,6 +249,10 @@ export function navigatePrescription(
   }
   if (rec.route === 'GuidedSession' && rec.params) {
     navigation.navigate('GuidedSession', rec.params as MainStackParamList['GuidedSession'])
+    return
+  }
+  if (rec.route === 'MeditoPlayer' && rec.params) {
+    navigation.navigate('MeditoPlayer', rec.params as MainStackParamList['MeditoPlayer'])
     return
   }
   if (rec.route === 'SoundTherapy') {

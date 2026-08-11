@@ -268,6 +268,29 @@ const RAW_STUDIO: (YogaCourse & { studio: StudioSessionMeta })[] = [
     ]),
   }),
   studio({
+    id: 'easy-stretch-10',
+    name: 'Easy stretch',
+    benefit_headline: 'Slow floor stretches for your back and hips — no standing needed',
+    level: 'Beginner',
+    duration_minutes: 10,
+    focus: 'Flexibility',
+    thumbnail_pose_slug: 'child',
+    color_accent: '#0F766E',
+    rest_between_poses: 5,
+    collection_id: 'hip-lower-back',
+    session_kind: 'standard',
+    studio: { category: 'calm', format: 'Floor stretch', bestFor: 'Great first class' },
+    scheduled: sched([
+      { slug: 'child', seconds: 50, note: 'Settle onto the mat — soft breath.' },
+      { slug: 'cat', seconds: 30, note: 'Exhale — round the spine.' },
+      { slug: 'dog', seconds: 30, note: 'Inhale — open the chest.' },
+      { slug: 'bound-angle', seconds: 55, note: 'Let the knees drop gently.' },
+      { slug: 'supine-spinal-twist', seconds: 50, note: 'Twist both sides if you can.' },
+      { slug: 'blissful-baby', seconds: 40 },
+      { slug: 'corpse', seconds: 75, note: 'Rest — nothing to do.' },
+    ]),
+  }),
+  studio({
     id: 'calm-breath-10',
     name: 'Breath & center',
     benefit_headline: 'Simple seated breathing before you move',
@@ -451,7 +474,7 @@ export const STUDIO_CATEGORIES: StudioCategory[] = [
   {
     id: 'calm',
     label: 'Calm',
-    courseIds: ['calm-breath-10', 'stress-relief-15'],
+    courseIds: ['easy-stretch-10', 'calm-breath-10', 'stress-relief-15'],
   },
   {
     id: 'evening',
@@ -465,10 +488,14 @@ export const STUDIO_CATEGORIES: StudioCategory[] = [
   },
 ]
 
-/** Three curated beginner sessions — tap starts class directly */
+/**
+ * Curated beginner pool for the hub. Hero is filtered out, then the first
+ * three remaining are shown so the section always lists three classes.
+ */
 export const YOGA_BEGINNER_PICKS = [
   'morning-flow',
   'energy-quick-8',
+  'easy-stretch-10',
   'evening-unwind',
 ] as const
 

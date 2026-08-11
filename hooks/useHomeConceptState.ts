@@ -42,6 +42,8 @@ export function useHomeConceptState() {
         hour: new Date().getHours(),
         todayStress: todayCheckin?.stress ?? null,
         todayPrimaryNeed: todayCheckin?.primaryNeed ?? null,
+        todayEnergy: todayCheckin?.energy ?? null,
+        todayMood: todayCheckin?.mood ?? null,
         checkinCount: checkins.length,
         onboardingGoal,
         isFirstHomeVisit: false,

@@ -8,6 +8,10 @@ import { ListenLibraryDoor } from '../components/medito/ListenLibraryDoor'
 import { ListenSessionBrowser } from '../components/medito/ListenSessionBrowser'
 import { ListenToolsSection } from '../components/medito/ListenToolsSection'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
+import {
+  StudioHubTabBar,
+  useStudioHubTabBarPadding,
+} from '../components/navigation/StudioHubTabBar'
 import { HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
@@ -40,6 +44,7 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
     error: extendedError,
     retry: retryExtended,
   } = useExtendedMeditoLibrary(true)
+  const tabPad = useStudioHubTabBarPadding()
 
   const quickPicks = useMemo(() => resolveListenQuickPicks(home?.shortcuts), [home?.shortcuts])
 
@@ -54,7 +59,7 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
   }
 
   const onFavoritePress = useCallback(
-    async (item: (typeof favorites)[number]) => {
+    async (item: typeof favorites[number]) => {
       if (item.type === 'breathe') {
         navigation.navigate('BreathingScreen')
         return
@@ -76,8 +81,9 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
   )
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <ScreenScrollView
+        contentContainerStyle={{ paddingBottom: tabPad }}
         refreshControl={
           <RefreshControl refreshing={essentialsLoading} onRefresh={handleRetryAll} />
         }
@@ -120,6 +126,7 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
           onToggleFavoriteCarousel={(item) => toggle(favoriteFromCarouselItem(item))}
         />
       </ScreenScrollView>
+      <StudioHubTabBar />
     </SafeAreaView>
   )
 }

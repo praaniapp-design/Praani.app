@@ -1,4 +1,7 @@
 import type { DayPhase } from '../utils/homeTheme'
+import { getHighStressMoodFlow, getMoodFlowForPill } from './moodFlows'
+import type { PrimaryNeed } from '../redux/moodSlice'
+import { checkinToMoodPill } from '../utils/homeMoodPills'
 
 export type ResetDurationBucket = '5' | '10' | '20' | '45'
 
@@ -219,29 +222,29 @@ export const DEFAULT_CUSTOM_ROUTINE: DailyRoutineStep[] = [
 
 export function moodAdaptedProtocolForPhase(
   phase: DayPhase,
-  primaryNeed: import('../redux/moodSlice').PrimaryNeed
+  primaryNeed: PrimaryNeed
 ): ResetProtocol {
-  // Wired / stressed → fast breath protocol to down-regulate the nervous system
-  if (primaryNeed === 'calm') {
-    return getResetProtocolById('stress-reset-8') ?? defaultProtocolForPhase(phase)
+  // Bridge legacy callers into Mood Flow stacks (not weekday Daily Flow).
+  const stress = primaryNeed === 'calm' ? 7 : 4
+  const energy = primaryNeed === 'energy' || primaryNeed === 'rest' ? 2 : 5
+  const synthetic = {
+    date: '',
+    mood: 5,
+    energy,
+    stress,
+    primaryNeed,
   }
-  // Flat / low energy → yoga-heavy protocol to lift energy
-  if (primaryNeed === 'energy') {
-    const id = phase === 'morning' ? 'morning-class-22' : 'morning-yoga-12'
-    return getResetProtocolById(id) ?? defaultProtocolForPhase(phase)
+  const flow =
+    stress >= 8 ? getHighStressMoodFlow() : getMoodFlowForPill(checkinToMoodPill(synthetic))
+  return {
+    id: flow.id,
+    title: flow.title,
+    subtitle: flow.subtitle,
+    totalMinutesLabel: flow.totalMinutesLabel,
+    bucket: flow.bucket,
+    phases: [phase],
+    steps: flow.steps,
   }
-  // Focus need → breath-first short protocol
-  if (primaryNeed === 'focus') {
-    const id = phase === 'morning' ? 'morning-express-5' : 'afternoon-reset-10'
-    return getResetProtocolById(id) ?? defaultProtocolForPhase(phase)
-  }
-  // Rest / wind-down → match to evening/night protocols regardless of clock
-  if (primaryNeed === 'rest') {
-    const id = phase === 'night' ? 'ritual-night-20' : 'evening-wind-18'
-    return getResetProtocolById(id) ?? defaultProtocolForPhase(phase)
-  }
-  // Clarity (Steady) → standard phase default
-  return defaultProtocolForPhase(phase)
 }
 
 export function getResetProtocolById(id: string): ResetProtocol | undefined {

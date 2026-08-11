@@ -7,6 +7,10 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import { HabitGlassCard } from '../components/habits/HabitGlassCard'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
+import {
+  StudioHubTabBar,
+  useStudioHubTabBarPadding,
+} from '../components/navigation/StudioHubTabBar'
 import { ScreenScrollView } from '../components/ScreenScrollView'
 import { HabitTheme } from '../constants/HabitTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
@@ -29,6 +33,7 @@ function formatWalkWhen(iso: string): string {
 
 export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
   const completedSessions = useAppSelector((s) => s.yoga?.completedSessions ?? [])
+  const tabPad = useStudioHubTabBarPadding()
 
   const walks = useMemo(
     () =>
@@ -68,7 +73,7 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
           <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
         </View>
 
-        <ScreenScrollView contentContainerStyle={styles.scroll}>
+        <ScreenScrollView contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}>
           <Text style={styles.dateLine}>{formatHomeDate()}</Text>
           <Text style={styles.heroTitle}>Walk</Text>
           <Text style={styles.heroSub}>
@@ -146,6 +151,7 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
             </HabitGlassCard>
           )}
         </ScreenScrollView>
+        <StudioHubTabBar walkActive />
       </SafeAreaView>
     </View>
   )
@@ -160,7 +166,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  scroll: { paddingHorizontal: 20, paddingBottom: 40 },
+  scroll: { paddingHorizontal: 20 },
   dateLine: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,

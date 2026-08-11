@@ -20,6 +20,10 @@ import {
 import { YogaJourneyCard } from '../components/yoga/YogaJourneyCard'
 import { YogaStreakBar } from '../components/yoga/YogaStreakBar'
 import { YogaStudioBrowse } from '../components/yoga/YogaStudioBrowse'
+import {
+  StudioHubTabBar,
+  useStudioHubTabBarPadding,
+} from '../components/navigation/StudioHubTabBar'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
@@ -40,6 +44,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
   const totalMinutes = useSelector((s: RootState) => s.yoga?.totalMinutesPracticed ?? 0)
   const lastPracticeDay = useSelector((s: RootState) => s.yoga?.lastPracticeDay ?? null)
   const activeProgram = useSelector((s: RootState) => s.yoga?.activeProgram ?? null)
+  const tabPad = useStudioHubTabBarPadding()
 
   const doneToday = practicedToday(lastPracticeDay)
   const hour = useMemo(() => new Date().getHours(), [])
@@ -74,6 +79,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
   const beginnerPicks = useMemo(() => {
     const heroId = hero?.course.id
     return YOGA_BEGINNER_PICKS.filter((id) => id !== heroId)
+      .slice(0, 3)
       .map((id) => {
         const course = getYogaCourseById(id)
         if (!course) {
@@ -104,7 +110,10 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenScrollView keyboardDismissMode="on-drag">
+      <ScreenScrollView
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingBottom: tabPad }}
+      >
         <View style={styles.header}>
           <HeaderBackButton
             onPress={() => navigation.navigate('Main')}
@@ -229,10 +238,9 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
           </>
         ) : null}
 
-        <YogaStudioBrowse
-          onPressCourse={(course) => startCourse(course.id)}
-        />
+        <YogaStudioBrowse onPressCourse={(course) => startCourse(course.id)} />
       </ScreenScrollView>
+      <StudioHubTabBar />
     </SafeAreaView>
   )
 }

@@ -19,11 +19,30 @@ import { useAppSelector } from '../../hooks'
 import { computeHabitStreak, habitTodayKey, isHabitDoneOn } from '../../engine/habitEngine'
 import { BADGE_LABELS } from '../../engine/streakEngine'
 import type { MainStackParamList } from '../../types'
+import { getMoodFlowById } from '../../data/moodFlows'
+import { checkinToMoodPill, HOME_MOOD_PILLS } from '../../utils/homeMoodPills'
 
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
 function dateKey(d: Date): string {
   return d.toISOString().slice(0, 10)
+}
+
+function reasonLabel(id: string): string {
+  switch (id) {
+    case 'work':
+      return 'work'
+    case 'sleep':
+      return 'sleep'
+    case 'body':
+      return 'body'
+    case 'people':
+      return 'people'
+    case 'overwhelm':
+      return 'overwhelm'
+    default:
+      return ''
+  }
 }
 
 function sessionModality(
@@ -44,6 +63,21 @@ export default function StatsScreen() {
   const moodCheckins = useAppSelector((s) => s.mood?.dailyCheckins ?? [])
   const habits = useAppSelector((s) => s.habits?.habits ?? [])
   const completions = useAppSelector((s) => s.habits?.completions ?? {})
+
+  const todayMoodLine = React.useMemo(() => {
+    const today = dateKey(new Date())
+    const c = moodCheckins.find((x) => x.date === today)
+    if (!c) return null
+    const pill = HOME_MOOD_PILLS.find((p) => p.id === checkinToMoodPill(c))
+    const reasons = (c.reasons ?? []).map(reasonLabel).filter(Boolean).slice(0, 2)
+    const flow = c.prescribedFlowId ? getMoodFlowById(c.prescribedFlowId) : null
+    const bits = [
+      pill?.label ?? 'Checked in',
+      reasons.length ? `(${reasons.join(', ')})` : null,
+      flow ? flow.title : null,
+    ].filter(Boolean)
+    return bits.join(' · ')
+  }, [moodCheckins])
 
   const totalSessions = completedSessions.length
   const totalMinutes = React.useMemo(
@@ -285,6 +319,7 @@ export default function StatsScreen() {
           </HabitGlassCard>
 
           <Text style={styles.sectionLabel}>Mood</Text>
+          {todayMoodLine ? <Text style={styles.moodTodayLine}>Today · {todayMoodLine}</Text> : null}
           {moodCheckins.length > 0 ? (
             <MoodTrendChart checkins={moodCheckins} width={chartWidth} />
           ) : (
@@ -559,6 +594,14 @@ const styles = StyleSheet.create({
     color: HabitTheme.textMuted,
     marginBottom: 12,
     textTransform: 'uppercase',
+  },
+  moodTodayLine: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: HabitTheme.textSecondary,
+    marginTop: -4,
+    marginBottom: 12,
+    lineHeight: 18,
   },
   sectionSpaced: { marginTop: 8 },
   sectionHead: {
