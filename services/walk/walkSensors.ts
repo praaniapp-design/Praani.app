@@ -27,20 +27,23 @@ export function subscribeWalkMotion(onSample: MotionListener): () => void {
     const linear = e.acceleration
     const withG = e.accelerationIncludingGravity
     let mag = 0
+    let x: number | undefined
+    let y: number | undefined
+    let z: number | undefined
     if (linear && (linear.x != null || linear.y != null || linear.z != null)) {
-      const x = linear.x ?? 0
-      const y = linear.y ?? 0
-      const z = linear.z ?? 0
+      x = linear.x ?? 0
+      y = linear.y ?? 0
+      z = linear.z ?? 0
       mag = Math.sqrt(x * x + y * y + z * z)
     } else if (withG) {
-      const x = withG.x ?? 0
-      const y = withG.y ?? 0
-      const z = withG.z ?? 0
+      x = withG.x ?? 0
+      y = withG.y ?? 0
+      z = withG.z ?? 0
       mag = Math.sqrt(x * x + y * y + z * z)
     } else {
       return
     }
-    onSample({ magnitude: mag, timestampMs: Date.now() })
+    onSample({ magnitude: mag, timestampMs: Date.now(), x, y, z })
   }
 
   window.addEventListener('devicemotion', handler, { passive: true })

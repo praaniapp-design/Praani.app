@@ -153,4 +153,8 @@ export interface CompletedSession {
   estimatedSteps?: number
   estimatedDistanceKm?: number
   avgCadenceSpm?: number
+  /** 0–1 sensing confidence (motion SNR + carry mode / OS pedometer). */
+  walkConfidence?: number
+  /** Sensing source used for the session. */
+  walkSource?: 'motion' | 'pedometer' | 'fused'
 }

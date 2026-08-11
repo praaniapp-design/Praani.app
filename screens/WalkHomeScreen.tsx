@@ -94,9 +94,13 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
 
           <HabitGlassCard style={styles.guideCard}>
             <Text style={styles.guideTitle}>Before you begin</Text>
-            <Text style={styles.guideLine}>Keep the phone in your pocket or hand.</Text>
+            <Text style={styles.guideLine}>
+              Best accuracy in a pocket; hand works when you walk naturally.
+            </Text>
             <Text style={styles.guideLine}>Leave this screen open while you walk.</Text>
-            <Text style={styles.guideLine}>Steps and distance are estimated.</Text>
+            <Text style={styles.guideLine}>
+              Steps and distance are estimated with a confidence score.
+            </Text>
           </HabitGlassCard>
 
           <View style={styles.statRow}>

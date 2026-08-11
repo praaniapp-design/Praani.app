@@ -1,15 +1,8 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  AppState,
-  type AppStateStatus,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
+import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import type { AppStateStatus } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
@@ -23,31 +16,33 @@ import { WalkSessionControls } from '../components/walk/WalkSessionControls'
 import { HabitTheme } from '../constants/HabitTheme'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
+import { cadenceFromDetector, createStepDetector } from '../engine/walk/stepDetector'
+import type { StepDetectorState } from '../engine/walk/stepDetector'
+import { createFusionState, fuseMotionSample, fusePedometerSteps } from '../engine/walk/stepFusion'
+import type { FusionState } from '../engine/walk/stepFusion'
 import {
-  cadenceFromDetector,
-  createStepDetector,
-  pushMotionSample,
-  type StepDetectorState,
-} from '../engine/walk/stepDetector'
-import {
+  confidenceLabel,
   durationMinutesFromMs,
-  estimatedDistanceKm,
   formatElapsed,
+  resolveDistanceKm,
 } from '../engine/walk/walkMetrics'
 import { useAppDispatch } from '../hooks/useAppDispatch'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { completeSession } from '../redux/yogaSlice'
 import { store } from '../redux/store'
 import {
-  isWalkMotionSupported,
+  isWalkSensingSupported,
   requestWalkMotionPermission,
+  resolveWalkSensorPort,
 } from '../services/walk/walkPermission'
-import { subscribeWalkMotion } from '../services/walk/walkSensors'
-import {
-  WALK_COURSE_ID,
-  WALK_MIN_SESSION_MS,
-  type WalkPermissionStatus,
-  type WalkSessionPhase,
+import { startGpsDistanceTracking } from '../services/walk/gpsDistance'
+import type { GpsDistanceHandle } from '../services/walk/gpsDistance'
+import { WALK_COURSE_ID, WALK_MIN_SESSION_MS } from '../services/walk/walkTypes'
+import type {
+  CarryMode,
+  SignalQuality,
+  WalkPermissionStatus,
+  WalkSessionPhase,
 } from '../services/walk/walkTypes'
 import type { MainStackParamList } from '../types'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
@@ -72,11 +67,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
           resetStepIndex: route.params.resetStepIndex,
         }
       : undefined
-  const {
-    ctx: resetCtx,
-    onNext: resetNext,
-    onExit: resetExit,
-  } = useResetFlowNav(resetParams)
+  const { ctx: resetCtx, onNext: resetNext, onExit: resetExit } = useResetFlowNav(resetParams)
 
   const [permission, setPermission] = useState<WalkPermissionStatus>('unknown')
   const [phase, setPhase] = useState<WalkSessionPhase>('idle')
@@ -88,11 +79,17 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   const [targetMinutes, setTargetMinutes] = useState(
     routeTarget && routeTarget > 0 ? routeTarget : DEFAULT_TARGET_MIN
   )
+  const [signalQuality, setSignalQuality] = useState<SignalQuality | null>(null)
+  const [carryMode, setCarryMode] = useState<CarryMode>('unknown')
+  const [confidence, setConfidence] = useState(0.5)
+  const [sensorLabel, setSensorLabel] = useState('Device motion')
   const [summary, setSummary] = useState<{
     steps: number
     elapsedMs: number
     cadence: number
     distanceKm: number
+    confidence: number
+    source: string
   } | null>(null)
 
   useEffect(() => {
@@ -102,18 +99,23 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   }, [routeTarget])
 
   const detectorRef = useRef<StepDetectorState | null>(null)
+  const fusionRef = useRef<FusionState | null>(null)
   const unsubRef = useRef<(() => void) | null>(null)
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const gpsRef = useRef<GpsDistanceHandle | null>(null)
   const startedAtRef = useRef(0)
   const pausedAccumRef = useRef(0)
   const pauseStartedRef = useRef<number | null>(null)
   const phaseRef = useRef<WalkSessionPhase>('idle')
+  const walkSourceRef = useRef<'motion' | 'pedometer' | 'fused'>('motion')
 
   phaseRef.current = phase
 
   const stopSensors = useCallback(() => {
     unsubRef.current?.()
     unsubRef.current = null
+    gpsRef.current?.stop()
+    gpsRef.current = null
     if (tickRef.current) {
       clearInterval(tickRef.current)
       tickRef.current = null
@@ -124,58 +126,105 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
 
   const liveElapsed = useCallback(() => {
     if (!startedAtRef.current) return 0
-    const pauseExtra =
-      pauseStartedRef.current != null ? Date.now() - pauseStartedRef.current : 0
+    const pauseExtra = pauseStartedRef.current != null ? Date.now() - pauseStartedRef.current : 0
     return Math.max(0, Date.now() - startedAtRef.current - pausedAccumRef.current - pauseExtra)
   }, [])
 
-  const beginListening = useCallback(() => {
+  const applyTickUi = useCallback((fusion: FusionState) => {
+    const tick = fusion.lastTick
+    if (!tick) return
+    setSteps(tick.steps)
+    setCadence(tick.cadenceSpm)
+    setSignalQuality(tick.signalQuality)
+    setCarryMode(tick.carryMode)
+    setConfidence(tick.confidence)
+    if (fusion.detector) detectorRef.current = fusion.detector
+  }, [])
+
+  const beginListening = useCallback(async () => {
+    const resolved = await resolveWalkSensorPort()
+    if (!resolved) {
+      setPermission('unsupported')
+      return
+    }
+
     const now = Date.now()
     startedAtRef.current = now
     pausedAccumRef.current = 0
     pauseStartedRef.current = null
-    detectorRef.current = createStepDetector(now)
+    const detector = createStepDetector(now, 'unknown')
+    detectorRef.current = detector
+    const preferred = resolved.capabilities.kind
+    walkSourceRef.current = preferred === 'pedometer' ? 'pedometer' : 'motion'
+    fusionRef.current = createFusionState(preferred, detector)
+    setSensorLabel(resolved.capabilities.label)
     setSteps(0)
     setCadence(0)
     setElapsedMs(0)
     setSummary(null)
     setBgPaused(false)
     setConfirm(null)
+    setSignalQuality(null)
+    setCarryMode('unknown')
+    setConfidence(0.5)
     setPhase('calibrating')
 
     unsubRef.current?.()
-    unsubRef.current = subscribeWalkMotion((sample) => {
-      if (phaseRef.current !== 'calibrating' && phaseRef.current !== 'active') return
-      const det = detectorRef.current
-      if (!det) return
-      const next = pushMotionSample(det, sample)
-      detectorRef.current = next
-      if (next.calibrated && phaseRef.current === 'calibrating') {
-        setPhase('active')
-      }
-      setSteps(next.steps)
-      setCadence(cadenceFromDetector(next))
+    gpsRef.current?.stop()
+    gpsRef.current = startGpsDistanceTracking()
+
+    const unsub = await resolved.port.subscribe({
+      onSample: (sample) => {
+        if (phaseRef.current !== 'calibrating' && phaseRef.current !== 'active') return
+        const fusion = fusionRef.current
+        if (!fusion) return
+        const next = fuseMotionSample(fusion, sample)
+        fusionRef.current = next
+        if (next.detector?.calibrated && phaseRef.current === 'calibrating') {
+          setPhase('active')
+        }
+        applyTickUi(next)
+      },
+      onTick: (tick) => {
+        if (phaseRef.current !== 'calibrating' && phaseRef.current !== 'active') return
+        const fusion = fusionRef.current
+        if (!fusion) return
+        const next = fusePedometerSteps(fusion, tick.steps, tick.timestampMs)
+        fusionRef.current = next
+        walkSourceRef.current = 'pedometer'
+        if (phaseRef.current === 'calibrating') {
+          // Pedometer doesn't need 12s calibration — go active quickly.
+          setPhase('active')
+          if (next.detector) {
+            next.detector = { ...next.detector, calibrated: true }
+            fusionRef.current = next
+          }
+        }
+        applyTickUi(next)
+      },
     })
+    unsubRef.current = unsub
 
     if (tickRef.current) clearInterval(tickRef.current)
     tickRef.current = setInterval(() => {
       if (phaseRef.current === 'paused') return
       setElapsedMs(liveElapsed())
     }, 250)
-  }, [liveElapsed])
+  }, [applyTickUi, liveElapsed])
 
   const onStart = async () => {
     if (Platform.OS !== 'web') {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
     }
-    if (!isWalkMotionSupported()) {
+    const supported = await isWalkSensingSupported()
+    if (!supported) {
       setPermission('unsupported')
       return
     }
     const status = await requestWalkMotionPermission()
     setPermission(status)
     if (status !== 'granted') return
-    beginListening()
+    await beginListening()
   }
 
   const onPause = () => {
@@ -222,7 +271,12 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
 
   const finalizeSave = useCallback(
     (elapsed: number, stepCount: number, cad: number) => {
-      const distanceKm = estimatedDistanceKm(stepCount)
+      const distanceKm = resolveDistanceKm({
+        steps: stepCount,
+        gpsDistanceM: gpsRef.current?.getDistanceMeters() ?? null,
+      })
+      const conf = fusionRef.current?.lastTick?.confidence ?? confidence
+      const source = walkSourceRef.current
       dispatch(
         completeSession({
           courseId: WALK_COURSE_ID,
@@ -233,13 +287,22 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
           estimatedSteps: stepCount,
           estimatedDistanceKm: distanceKm,
           avgCadenceSpm: cad,
+          walkConfidence: conf,
+          walkSource: source,
         })
       )
       if (Platform.OS !== 'web') {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       }
       stopSensors()
-      setSummary({ steps: stepCount, elapsedMs: elapsed, cadence: cad, distanceKm })
+      setSummary({
+        steps: stepCount,
+        elapsedMs: elapsed,
+        cadence: cad,
+        distanceKm,
+        confidence: conf,
+        source,
+      })
       setPhase('ended')
       setConfirm(null)
 
@@ -247,7 +310,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
         // Defer so summary can flash briefly; user can also tap Next on summary
       }
     },
-    [dispatch, stopSensors, resetParams]
+    [dispatch, stopSensors, resetParams, confidence]
   )
 
   const continueAfterWalk = useCallback(() => {
@@ -269,8 +332,10 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
       setConfirm('discard-short')
       return
     }
-    const stepCount = detectorRef.current?.steps ?? steps
-    const cad = detectorRef.current ? cadenceFromDetector(detectorRef.current) : cadence
+    const stepCount = fusionRef.current?.lastTick?.steps ?? detectorRef.current?.steps ?? steps
+    const cad =
+      fusionRef.current?.lastTick?.cadenceSpm ??
+      (detectorRef.current ? cadenceFromDetector(detectorRef.current) : cadence)
     finalizeSave(elapsed, stepCount, cad)
   }
 
@@ -303,9 +368,14 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
     return () => sub.remove()
   }, [])
 
-  const distanceKm = estimatedDistanceKm(steps)
+  const distanceKm = resolveDistanceKm({
+    steps,
+    gpsDistanceM: gpsRef.current?.getDistanceMeters() ?? null,
+  })
   const calibrating = phase === 'calibrating'
   const running = phase === 'calibrating' || phase === 'active' || phase === 'paused'
+  const qualityMessage =
+    !calibrating && signalQuality?.message && phase === 'active' ? signalQuality.message : null
 
   return (
     <View style={styles.root}>
@@ -330,8 +400,8 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
                   {calibrating
                     ? 'Calibrating'
                     : phase === 'paused'
-                      ? 'Paused'
-                      : `${steps.toLocaleString()} steps`}
+                    ? 'Paused'
+                    : `${steps.toLocaleString()} steps`}
                 </Text>
               </View>
               <Pressable
@@ -351,8 +421,8 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
             <HabitGlassCard style={styles.statusCard} accentEdge>
               <Text style={styles.statusTitle}>Motion not available</Text>
               <Text style={styles.statusBody}>
-                Active Walk needs a phone browser or installed PWA with motion sensors. Open this
-                app on your phone to start a session.
+                Active Walk needs a phone browser/PWA with motion sensors, or a native build with
+                the OS pedometer. Open this app on your phone to start a session.
               </Text>
               <Pressable
                 onPress={onBackPress}
@@ -391,8 +461,8 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
             <Text style={styles.idleKicker}>READY</Text>
             <Text style={styles.idleTitle}>Begin when you mean to walk</Text>
             <Text style={styles.idleBody}>
-              Choose a soft goal, then start. We learn your pace and count estimated steps. Keep this
-              screen open.
+              Choose a soft goal, then start. We learn your pace and adapt to pocket or hand. Best
+              accuracy in a pocket; hand works when you walk naturally. Keep this screen open.
             </Text>
             <Text style={styles.durationLabel}>Walk length</Text>
             <WalkDurationPicker
@@ -430,9 +500,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
           <View style={styles.live}>
             <WalkFullscreenTimer
               elapsedMs={elapsedMs}
-              label={
-                calibrating ? 'Learning pace' : phase === 'paused' ? 'Paused' : 'Walking'
-              }
+              label={calibrating ? 'Learning pace' : phase === 'paused' ? 'Paused' : 'Walking'}
               paused={phase === 'paused'}
               targetMinutes={targetMinutes}
             />
@@ -448,6 +516,12 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
               {bgPaused ? (
                 <View style={styles.banner}>
                   <Text style={styles.bannerText}>Paused — app was in the background</Text>
+                </View>
+              ) : null}
+
+              {qualityMessage ? (
+                <View style={styles.qualityBanner}>
+                  <Text style={styles.qualityText}>{qualityMessage}</Text>
                 </View>
               ) : null}
 
@@ -473,7 +547,13 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
                 onTogglePlay={onTogglePlay}
                 onEnd={onEndPress}
               />
-              <Text style={styles.keepOpen}>Keep this screen open for reliable counting</Text>
+              <Text style={styles.keepOpen}>
+                {calibrating
+                  ? `Learning pace · ${carryMode === 'unknown' ? 'detecting hold' : carryMode}`
+                  : `${sensorLabel}${
+                      carryMode !== 'unknown' ? ` · ${carryMode}` : ''
+                    } · keep screen open`}
+              </Text>
             </View>
             {resetCtx ? (
               <ResetFlowNextButton
@@ -500,6 +580,10 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
               <SummaryRow
                 label="Avg cadence"
                 value={summary.cadence ? `${summary.cadence} / min` : '—'}
+              />
+              <SummaryRow
+                label="Confidence"
+                value={`${confidenceLabel(summary.confidence)} · ${summary.source}`}
               />
             </HabitGlassCard>
             <Pressable
@@ -548,9 +632,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
               style={[styles.secondaryBtn, styles.spacedBtn, styles.dangerBtn]}
               accessibilityRole="button"
             >
-              <Text style={styles.dangerBtnText}>
-                {confirm === 'leave' ? 'Leave' : 'Discard'}
-              </Text>
+              <Text style={styles.dangerBtnText}>{confirm === 'leave' ? 'Leave' : 'Discard'}</Text>
             </Pressable>
           </HabitGlassCard>
         </View>
@@ -787,6 +869,21 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 13,
     color: '#F4D9A0',
+    textAlign: 'center',
+  },
+  qualityBanner: {
+    backgroundColor: 'rgba(92, 225, 230, 0.12)',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(92, 225, 230, 0.35)',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginBottom: 12,
+  },
+  qualityText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: '#A8F0F2',
     textAlign: 'center',
   },
   dock: {

@@ -16,12 +16,7 @@ import { MoodTrendChart } from '../../components/premium/MoodTrendChart'
 import { HomeEveningBackdrop } from '../../components/home/HomeEveningBackdrop'
 import { Icon } from '../../components/ui/Icon'
 import { useAppSelector } from '../../hooks'
-import { distinctPracticeDaysInLast7 } from '../../engine/dailySessionPicker'
-import {
-  computeHabitStreak,
-  habitTodayKey,
-  isHabitDoneOn,
-} from '../../engine/habitEngine'
+import { computeHabitStreak, habitTodayKey, isHabitDoneOn } from '../../engine/habitEngine'
 import { BADGE_LABELS } from '../../engine/streakEngine'
 import type { MainStackParamList } from '../../types'
 
@@ -53,10 +48,6 @@ export default function StatsScreen() {
   const totalSessions = completedSessions.length
   const totalMinutes = React.useMemo(
     () => completedSessions.reduce((sum, s) => sum + (s.durationMinutes ?? 0), 0),
-    [completedSessions]
-  )
-  const daysThisWeek = React.useMemo(
-    () => distinctPracticeDaysInLast7(completedSessions),
     [completedSessions]
   )
 
@@ -97,18 +88,30 @@ export default function StatsScreen() {
 
   const week = React.useMemo(() => {
     const practiced = new Set(completedSessions.map((s) => s.completedAt.slice(0, 10)))
+    const today = new Date()
+    today.setHours(12, 0, 0, 0)
+    // Calendar week Mon → Sun (getDay: Sun=0 … Sat=6)
+    const dow = today.getDay()
+    const mondayOffset = dow === 0 ? -6 : 1 - dow
+    const monday = new Date(today)
+    monday.setDate(today.getDate() + mondayOffset)
+
+    const todayKey = dateKey(today)
     const out: { letter: string; done: boolean; isToday: boolean }[] = []
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date()
-      d.setDate(d.getDate() - i)
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday)
+      d.setDate(monday.getDate() + i)
+      const key = dateKey(d)
       out.push({
         letter: DAY_LETTERS[d.getDay()],
-        done: practiced.has(dateKey(d)),
-        isToday: i === 0,
+        done: practiced.has(key),
+        isToday: key === todayKey,
       })
     }
     return out
   }, [completedSessions])
+
+  const daysThisCalendarWeek = React.useMemo(() => week.filter((d) => d.done).length, [week])
 
   const today = habitTodayKey()
   const activeHabits = React.useMemo(() => habits.filter((h) => !h.archived), [habits])
@@ -204,12 +207,17 @@ export default function StatsScreen() {
           <View style={styles.statRow}>
             <StatTile value={`${totalSessions}`} label="Sessions" />
             <StatTile value={minutesLabel} label="Practiced" />
-            <StatTile value={`${daysThisWeek}/7`} label="This week" />
+            <StatTile value={`${daysThisCalendarWeek}/7`} label="This week" />
           </View>
 
           <Text style={styles.sectionLabel}>By practice</Text>
           <View style={styles.modalityRow}>
-            <ModalityTile label="Yoga" count={modalityCounts.yoga} accent="#1A6B4A" icon="body-outline" />
+            <ModalityTile
+              label="Yoga"
+              count={modalityCounts.yoga}
+              accent="#1A6B4A"
+              icon="body-outline"
+            />
             <ModalityTile
               label="Breathe"
               count={modalityCounts.breathe}
@@ -352,9 +360,7 @@ export default function StatsScreen() {
                           {habit.title}
                         </Text>
                         <Text style={styles.habitSub}>
-                          {done
-                            ? `${computeHabitStreak(days)}-day streak`
-                            : 'Not done today'}
+                          {done ? `${computeHabitStreak(days)}-day streak` : 'Not done today'}
                         </Text>
                       </View>
                       <View style={[styles.habitCheck, done && styles.habitCheckOn]}>

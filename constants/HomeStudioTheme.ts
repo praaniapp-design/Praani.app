@@ -1,10 +1,10 @@
 /** Design tokens for Premium Studio Home (marketing-grade landing). */
 export const HomeStudioTheme = {
-  canvas: '#0A0B14',
+  canvas: '#05060C',
   accent: '#5CE1E6',
-  accentGlow: 'rgba(92, 225, 230, 0.45)',
-  glassBorder: 'rgba(255, 255, 255, 0.12)',
-  glassSurface: 'rgba(255, 255, 255, 0.06)',
+  accentGlow: 'rgba(92, 225, 230, 0.4)',
+  glassBorder: 'rgba(255, 255, 255, 0.1)',
+  glassSurface: 'rgba(255, 255, 255, 0.05)',
   textPrimary: '#FFFFFF',
   textSecondary: 'rgba(255, 255, 255, 0.72)',
   textMuted: 'rgba(255, 255, 255, 0.45)',

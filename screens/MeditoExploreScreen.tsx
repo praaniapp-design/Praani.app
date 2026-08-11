@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native'
+import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { ScreenScrollView } from '../components/ScreenScrollView'
@@ -109,27 +109,22 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
           ) : null}
 
           <Text style={styles.section}>{ListenLibraryCopy.collectionsSection}</Text>
-          <FlatList
-            data={filteredPacks}
-            key={`packs-${gridColumns}`}
-            numColumns={gridColumns}
-            scrollEnabled={false}
-            keyExtractor={(p) => p.id}
-            columnWrapperStyle={styles.packRow}
-            contentContainerStyle={styles.packGrid}
-            renderItem={({ item }) => (
+          {/* Plain wrapping grid (not FlatList) — avoids nesting a VirtualizedList
+              inside this ScrollView, which on touch devices can swallow the drag
+              gesture and block scrolling once a finger lands on a card. */}
+          <View style={styles.packGrid}>
+            {filteredPacks.map((item) => (
               <MeditoPackCard
+                key={item.id}
                 pack={item}
                 style={gridColumns === 3 ? styles.packCardThreeUp : undefined}
                 onPress={() => navigation.push('MeditoPackDetail', { packId: item.id })}
               />
-            )}
-            ListEmptyComponent={
-              !isLoading ? (
-                <Text style={styles.muted}>{ListenLibraryCopy.noCollectionsMatch}</Text>
-              ) : null
-            }
-          />
+            ))}
+          </View>
+          {!isLoading && filteredPacks.length === 0 ? (
+            <Text style={styles.muted}>{ListenLibraryCopy.noCollectionsMatch}</Text>
+          ) : null}
         </ScreenScrollView>
       )}
     </SafeAreaView>
@@ -168,8 +163,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     marginTop: 8,
   },
-  packGrid: { paddingHorizontal: YogaTheme.spacing.lg, gap: 12 },
-  packRow: { justifyContent: 'space-between', marginBottom: 12 },
+  packGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    paddingHorizontal: YogaTheme.spacing.lg,
+    rowGap: 12,
+    marginBottom: 12,
+  },
   packCardThreeUp: { width: '31.5%' },
   trackList: { paddingHorizontal: YogaTheme.spacing.lg, gap: 10, marginBottom: 24 },
   muted: { paddingHorizontal: YogaTheme.spacing.lg, color: YogaTheme.textMuted },
