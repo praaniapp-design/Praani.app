@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
-import { HomeFonts } from '../../constants/HomeTypography'
-import { Icon } from '../ui/Icon'
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
+import { GuidedVideoBrandPoster } from './GuidedVideoBrandPoster'
+import { GuidedVideoChromeShields } from './GuidedVideoChromeShields'
+import { GuidedVideoTransport } from './GuidedVideoTransport'
 
 type Props = {
   youtubeId: string
@@ -9,13 +11,22 @@ type Props = {
   onEnded: () => void
   /** Hide transport while the completed overlay is up. */
   showControls?: boolean
+  /**
+   * Optional watch window. Only Psych Hub workplace series passes these.
+   * Other libraries leave both at 0 (full video).
+   */
+  playbackStartSec?: number
+  playbackEndPadSec?: number
 }
 
 const YT_ENDED = 0
 const YT_PLAYING = 1
 const YT_BUFFERING = 3
-const TOP_MASK_PX = 40
-const CONTROLS_HIDE_MS = 3000
+const CONTROLS_HIDE_MS = GuidedSessionTheme.controlsHideMs
+const SHIELD_HOLD_MS = GuidedSessionTheme.chromeShieldHoldMs
+const SHIELD_FIRST_PLAY_HOLD_MS = GuidedSessionTheme.chromeShieldFirstPlayHoldMs
+const SHIELD_FADE_MS = GuidedSessionTheme.chromeShieldFadeMs
+const SEEK_SHIELD_HOLD_MS = GuidedSessionTheme.chromeShieldHoldMs
 
 type YtPlayer = {
   playVideo: () => void
@@ -37,7 +48,7 @@ type YtPlayer = {
       width: string
       height: string
       transform: string
-      transformOrigin: string
+      objectFit?: string
     }
     setAttribute: (name: string, value: string) => void
   }
@@ -137,10 +148,9 @@ function lockIframe(player: YtPlayer): void {
   iframe.style.left = '0'
   iframe.style.top = '0'
   iframe.style.width = '100%'
-  // YouTube still reserves a control band when controls=0 — expand so the frame isn't cropped.
-  iframe.style.height = '122%'
-  iframe.style.transform = 'translateY(-11%)'
-  iframe.style.transformOrigin = 'center top'
+  iframe.style.height = '100%'
+  iframe.style.transform = 'none'
+  iframe.style.objectFit = 'contain'
   iframe.setAttribute('tabindex', '-1')
   iframe.setAttribute('allowfullscreen', 'false')
 }
@@ -162,6 +172,8 @@ export function GuidedYoutubePlayer({
   replayNonce,
   onEnded,
   showControls = true,
+  playbackStartSec = 0,
+  playbackEndPadSec = 0,
 }: Props): React.ReactElement {
   const frameId = useId().replace(/:/g, '')
   const hostId = `guided-yt-${frameId}`
@@ -170,17 +182,49 @@ export function GuidedYoutubePlayer({
   const frameSizeRef = useRef({ width: 0, height: 0 })
   const endedRef = useRef(onEnded)
   endedRef.current = onEnded
-  const barWidthRef = useRef(1)
-  const seekingRef = useRef(false)
+  const endedFiredRef = useRef(false)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const shieldReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const shieldFadeRef = useRef<Animated.CompositeAnimation | null>(null)
+  const shieldOpacity = useRef(new Animated.Value(0)).current
+  const firstPlayShieldRef = useRef(false)
+  const startSecRef = useRef(Math.max(0, playbackStartSec))
+  const endPadRef = useRef(Math.max(0, playbackEndPadSec))
+  startSecRef.current = Math.max(0, playbackStartSec)
+  endPadRef.current = Math.max(0, playbackEndPadSec)
 
   const [playerState, setPlayerState] = useState(-1)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [controlsVisible, setControlsVisible] = useState(true)
+  const [hasStarted, setHasStarted] = useState(false)
 
   const isPlaying = playerState === YT_PLAYING || playerState === YT_BUFFERING
-  const progress = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0
+  const showBrandPoster = !hasStarted
+  const startSec = Math.max(0, playbackStartSec)
+  const endPad = Math.max(0, playbackEndPadSec)
+  const hasTrim = startSec > 0 || endPad > 0
+  const effectiveDuration = duration > 0 ? Math.max(0, duration - startSec - endPad) : 0
+  const displayTime = hasTrim ? Math.max(0, currentTime - startSec) : currentTime
+  const progress =
+    effectiveDuration > 0
+      ? Math.min(1, Math.max(0, displayTime / effectiveDuration))
+      : duration > 0
+      ? Math.min(1, Math.max(0, currentTime / duration))
+      : 0
+
+  const fireEnded = useCallback(() => {
+    if (endedFiredRef.current) {
+      return
+    }
+    endedFiredRef.current = true
+    try {
+      playerRef.current?.pauseVideo()
+    } catch {
+      // ignore
+    }
+    endedRef.current()
+  }, [])
 
   const clearHideTimer = useCallback(() => {
     if (hideTimerRef.current) {
@@ -189,9 +233,40 @@ export function GuidedYoutubePlayer({
     }
   }, [])
 
+  const cancelShieldRelease = useCallback(() => {
+    if (shieldReleaseTimerRef.current) {
+      clearTimeout(shieldReleaseTimerRef.current)
+      shieldReleaseTimerRef.current = null
+    }
+    shieldFadeRef.current?.stop()
+    shieldFadeRef.current = null
+  }, [])
+
+  const showChromeShields = useCallback(() => {
+    cancelShieldRelease()
+    shieldOpacity.setValue(1)
+  }, [cancelShieldRelease, shieldOpacity])
+
+  const releaseChromeShields = useCallback(
+    (holdMs: number = SHIELD_HOLD_MS) => {
+      cancelShieldRelease()
+      shieldReleaseTimerRef.current = setTimeout(() => {
+        shieldFadeRef.current = Animated.timing(shieldOpacity, {
+          toValue: 0,
+          duration: SHIELD_FADE_MS,
+          useNativeDriver: true,
+        })
+        shieldFadeRef.current.start(() => {
+          shieldFadeRef.current = null
+        })
+      }, holdMs)
+    },
+    [cancelShieldRelease, shieldOpacity]
+  )
+
   const scheduleHideControls = useCallback(() => {
     clearHideTimer()
-    if (!isPlaying || seekingRef.current) {
+    if (!isPlaying) {
       return
     }
     hideTimerRef.current = setTimeout(() => {
@@ -215,29 +290,58 @@ export function GuidedYoutubePlayer({
 
   useEffect(() => {
     setControlsVisible(true)
+    setHasStarted(false)
+    firstPlayShieldRef.current = false
+    endedFiredRef.current = false
     clearHideTimer()
-  }, [youtubeId, replayNonce, clearHideTimer])
+    cancelShieldRelease()
+    shieldOpacity.setValue(0)
+  }, [youtubeId, replayNonce, clearHideTimer, cancelShieldRelease, shieldOpacity])
 
-  useEffect(() => clearHideTimer, [clearHideTimer])
+  useEffect(() => {
+    return () => {
+      clearHideTimer()
+      cancelShieldRelease()
+    }
+  }, [clearHideTimer, cancelShieldRelease])
+
+  useEffect(() => {
+    if (!hasStarted || showBrandPoster) {
+      return
+    }
+    if (!isPlaying) {
+      showChromeShields()
+      return
+    }
+    // Cover YouTube chrome while it settles, then slow-release.
+    showChromeShields()
+    const holdMs = firstPlayShieldRef.current ? SHIELD_FIRST_PLAY_HOLD_MS : SHIELD_HOLD_MS
+    firstPlayShieldRef.current = false
+    releaseChromeShields(holdMs)
+  }, [hasStarted, showBrandPoster, isPlaying, showChromeShields, releaseChromeShields])
 
   const syncTime = useCallback(() => {
     const player = playerRef.current
-    if (!player || seekingRef.current) {
+    if (!player) {
       return
     }
     try {
       const t = player.getCurrentTime()
       const d = player.getDuration()
-      if (typeof t === 'number' && Number.isFinite(t)) {
-        setCurrentTime(t)
-      }
       if (typeof d === 'number' && d > 0) {
         setDuration(d)
+      }
+      if (typeof t === 'number' && Number.isFinite(t)) {
+        setCurrentTime(t)
+        const pad = endPadRef.current
+        if (pad > 0 && typeof d === 'number' && d > pad && t >= d - pad) {
+          fireEnded()
+        }
       }
     } catch {
       // Player not ready
     }
-  }, [])
+  }, [fireEnded])
 
   useEffect(() => {
     if (Platform.OS !== 'web') {
@@ -328,7 +432,7 @@ export function GuidedYoutubePlayer({
                 } catch {
                   // ignore
                 }
-                endedRef.current()
+                fireEnded()
               }
               syncTime()
             },
@@ -356,7 +460,7 @@ export function GuidedYoutubePlayer({
         wrapper.innerHTML = ''
       }
     }
-  }, [youtubeId, replayNonce, hostId, syncTime])
+  }, [youtubeId, replayNonce, hostId, syncTime, fireEnded])
 
   const togglePlay = () => {
     const player = playerRef.current
@@ -368,7 +472,24 @@ export function GuidedYoutubePlayer({
       setPlayerState(2)
       clearHideTimer()
       setControlsVisible(true)
+      showChromeShields()
     } else {
+      const isFirstPlay = !hasStarted
+      if (isFirstPlay) {
+        firstPlayShieldRef.current = true
+        endedFiredRef.current = false
+        if (startSec > 0) {
+          try {
+            player.seekTo(startSec, true)
+            setCurrentTime(startSec)
+          } catch {
+            // ignore
+          }
+        }
+      }
+      // Opaque before poster lifts / YouTube chrome flashes.
+      showChromeShields()
+      setHasStarted(true)
       player.playVideo()
       setPlayerState(YT_PLAYING)
       revealControls()
@@ -377,7 +498,7 @@ export function GuidedYoutubePlayer({
 
   const onVideoTap = () => {
     if (!isPlaying) {
-      togglePlay()
+      revealControls()
       return
     }
     if (controlsVisible) {
@@ -388,36 +509,24 @@ export function GuidedYoutubePlayer({
     }
   }
 
-  const onControlPress = (action: () => void) => {
-    action()
-    revealControls()
-  }
-
   const seekTo = (seconds: number) => {
     const player = playerRef.current
-    const next = Math.max(0, duration > 0 ? Math.min(duration, seconds) : Math.max(0, seconds))
+    const minT = startSec
+    const maxT = duration > 0 ? Math.max(minT, duration - endPad) : Math.max(minT, seconds)
+    const next = Math.min(maxT, Math.max(minT, seconds))
     player?.seekTo(next, true)
     setCurrentTime(next)
   }
 
   const skip = (delta: number) => {
-    seekTo(currentTime + delta)
-  }
-
-  const stop = () => {
-    playerRef.current?.stopVideo()
-    setPlayerState(2)
-    setCurrentTime(0)
-    clearHideTimer()
-    setControlsVisible(true)
-  }
-
-  const onSeekBar = (locationX: number) => {
-    if (duration <= 0) {
-      return
+    if (hasStarted) {
+      showChromeShields()
     }
-    const ratio = Math.min(1, Math.max(0, locationX / barWidthRef.current))
-    seekTo(ratio * duration)
+    seekTo(currentTime + delta)
+    revealControls()
+    if (hasStarted && isPlaying) {
+      releaseChromeShields(SEEK_SHIELD_HOLD_MS)
+    }
   }
 
   if (Platform.OS !== 'web') {
@@ -444,7 +553,7 @@ export function GuidedYoutubePlayer({
         }
       }}
     >
-      <View style={styles.videoStage} pointerEvents="none">
+      <View style={[styles.videoStage, showBrandPoster && styles.videoHidden]} pointerEvents="none">
         {React.createElement('div', {
           ref: wrapperRef,
           style: {
@@ -458,7 +567,9 @@ export function GuidedYoutubePlayer({
         })}
       </View>
 
-      {!isPlaying ? <View style={styles.topMask} pointerEvents="none" /> : null}
+      <GuidedVideoBrandPoster visible={showBrandPoster} />
+
+      {hasStarted ? <GuidedVideoChromeShields opacity={shieldOpacity} /> : null}
 
       {showControls ? (
         <>
@@ -467,95 +578,21 @@ export function GuidedYoutubePlayer({
             onPress={onVideoTap}
             accessibilityRole="button"
             accessibilityLabel={
-              isPlaying ? (controlsVisible ? 'Hide controls' : 'Show controls') : 'Play'
+              isPlaying ? (controlsVisible ? 'Hide controls' : 'Show controls') : 'Show controls'
             }
           />
 
-          {!isPlaying ? (
-            <View style={styles.centerPlay} pointerEvents="none">
-              <View style={styles.centerPlayWell}>
-                <Icon name="play" size={28} color="#FFFFFF" />
-              </View>
-            </View>
-          ) : null}
-
           {controlsVisible ? (
             <View style={styles.dock} pointerEvents="box-none">
-              <View style={styles.progressRow}>
-                <Text style={styles.time}>{formatTime(currentTime)}</Text>
-                <Pressable
-                  style={styles.barHit}
-                  onLayout={(e) => {
-                    barWidthRef.current = e.nativeEvent.layout.width || 1
-                  }}
-                  onPressIn={(e) => {
-                    seekingRef.current = true
-                    clearHideTimer()
-                    setControlsVisible(true)
-                    onSeekBar(e.nativeEvent.locationX)
-                  }}
-                  onPress={(e) => onSeekBar(e.nativeEvent.locationX)}
-                  onTouchMove={(e) => {
-                    if (!seekingRef.current) {
-                      return
-                    }
-                    const ne = e.nativeEvent as {
-                      locationX?: number
-                      touches?: Array<{ locationX: number }>
-                    }
-                    onSeekBar(ne.touches?.[0]?.locationX ?? ne.locationX ?? 0)
-                  }}
-                  onPressOut={() => {
-                    seekingRef.current = false
-                    scheduleHideControls()
-                  }}
-                  accessibilityRole="adjustable"
-                  accessibilityLabel="Seek"
-                >
-                  <View style={styles.barTrack}>
-                    <View style={[styles.barFill, { width: `${progress * 100}%` }]} />
-                    <View style={[styles.barKnob, { left: `${progress * 100}%` }]} />
-                  </View>
-                </Pressable>
-                <Text style={styles.time}>{formatTime(duration)}</Text>
-              </View>
-
-              <View style={styles.transport}>
-                <Pressable
-                  onPress={() => onControlPress(() => skip(-10))}
-                  style={styles.iconBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Back 10 seconds"
-                >
-                  <Icon name="replay-10" size={20} color="#FFFFFF" />
-                  <Text style={styles.skipNum}>10</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => onControlPress(togglePlay)}
-                  style={styles.playBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
-                >
-                  <Icon name={isPlaying ? 'pause' : 'play'} size={22} color="#0A0B14" />
-                </Pressable>
-                <Pressable
-                  onPress={() => onControlPress(() => skip(10))}
-                  style={styles.iconBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Forward 10 seconds"
-                >
-                  <Icon name="forward-10" size={20} color="#FFFFFF" />
-                  <Text style={styles.skipNum}>10</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => onControlPress(stop)}
-                  style={styles.iconBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Stop"
-                >
-                  <Icon name="stop" size={18} color="#FFFFFF" />
-                </Pressable>
-              </View>
+              <GuidedVideoTransport
+                isPlaying={isPlaying}
+                currentTime={formatTime(hasTrim ? displayTime : currentTime)}
+                duration={formatTime(hasTrim ? effectiveDuration : duration)}
+                progress={progress}
+                onPlayPause={togglePlay}
+                onBack10={() => skip(-10)}
+                onForward10={() => skip(10)}
+              />
             </View>
           ) : null}
         </>
@@ -570,42 +607,18 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 16 / 9,
     backgroundColor: '#000',
-    borderRadius: 16,
     overflow: 'hidden',
   },
   videoStage: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 1,
   },
-  topMask: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: TOP_MASK_PX,
-    backgroundColor: '#000',
-    zIndex: 8,
+  videoHidden: {
+    opacity: 0,
   },
   tapLayer: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 4,
-  },
-  centerPlay: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centerPlayWell: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingLeft: 4,
   },
   dock: {
     position: 'absolute',
@@ -613,73 +626,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     zIndex: 7,
-    paddingHorizontal: 12,
-    paddingBottom: 10,
-    paddingTop: 20,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-  },
-  progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  time: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.8)',
-    minWidth: 36,
-  },
-  barHit: {
-    flex: 1,
-    height: 22,
-    justifyContent: 'center',
-  },
-  barTrack: {
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    overflow: 'visible',
-  },
-  barFill: {
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#5CE1E6',
-  },
-  barKnob: {
-    position: 'absolute',
-    top: -4,
-    width: 12,
-    height: 12,
-    marginLeft: -6,
-    borderRadius: 6,
-    backgroundColor: '#FFFFFF',
-  },
-  transport: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 18,
-    marginTop: 8,
-  },
-  iconBtn: {
-    minWidth: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  skipNum: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 9,
-    color: 'rgba(255,255,255,0.85)',
-    marginTop: -2,
-  },
-  playBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#5CE1E6',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   fallback: {
     width: '100%',

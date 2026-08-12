@@ -1,99 +1,223 @@
-import React from 'react'
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import React, { useMemo, useState } from 'react'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
-import { HabitGlassCard } from '../components/habits/HabitGlassCard'
-import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import { Icon } from '../components/ui/Icon'
+import type { RouteProp } from '@react-navigation/native'
+import { GuidedVideoCollectionCard } from '../components/guided/GuidedVideoCollectionCard'
+import { GuidedVideoSectionHeader } from '../components/guided/GuidedVideoSectionHeader'
+import { GuidedVideoHero } from '../components/guided/GuidedVideoHero'
+import { GuidedVideoLibraryCard } from '../components/guided/GuidedVideoLibraryCard'
 import {
   StudioHubTabBar,
   useStudioHubTabBarPadding,
 } from '../components/navigation/StudioHubTabBar'
-import { ScreenScrollView } from '../components/ScreenScrollView'
-import { HabitTheme } from '../constants/HabitTheme'
+import { HeaderBackButton } from '../components/ui/HeaderBackButton'
+import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
-import { getGuidedPlaylist, videosForPlaylist, youtubeThumbUrl } from '../data/guidedVideos'
-import type { GuidedVideo } from '../data/guidedVideos'
+import { HabitTheme } from '../constants/HabitTheme'
+import {
+  activeGuidedPlaylists,
+  getGuidedPlaylist,
+  playlistPillars,
+  playlistSessionSummary,
+  videosForPlaylist,
+} from '../data/guidedVideos'
+import type { GuidedPlaylistId, GuidedVideo } from '../data/guidedVideos'
 import type { MainStackParamList } from '../types'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoHome'>
+  route: RouteProp<MainStackParamList, 'GuidedVideoHome'>
 }
 
-const PLAYLIST_ID = 'calm_down_playlist' as const
+function resolvePlaylistId(raw?: string): GuidedPlaylistId | undefined {
+  if (
+    raw === 'calm_down_playlist' ||
+    raw === 'breathe_calm_playlist' ||
+    raw === 'health_at_work_playlist' ||
+    raw === 'psychhub_workplace_playlist'
+  ) {
+    return raw
+  }
+  return undefined
+}
 
-export function GuidedVideoHomeScreen({ navigation }: Props): React.ReactElement {
-  const tabPad = useStudioHubTabBarPadding()
-  const playlist = getGuidedPlaylist(PLAYLIST_ID)
-  const videos = videosForPlaylist(PLAYLIST_ID)
+function PlaylistView({
+  playlistId,
+  navigation,
+  tabPad,
+}: {
+  playlistId: GuidedPlaylistId
+  navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoHome'>
+  tabPad: number
+}): React.ReactElement {
+  const playlist = getGuidedPlaylist(playlistId)
+  const videos = videosForPlaylist(playlistId)
+  const summary = playlistSessionSummary(playlistId)
+  const pillars = useMemo(() => playlistPillars(playlistId), [playlistId])
+  const [pillarFilter, setPillarFilter] = useState<string | null>(null)
+
+  const visibleVideos = useMemo(() => {
+    if (!pillarFilter) {
+      return videos
+    }
+    return videos.filter((v) => v.pillar === pillarFilter)
+  }, [videos, pillarFilter])
 
   const openVideo = (video: GuidedVideo) => {
     navigation.navigate('GuidedVideoPlayer', { videoId: video.id })
   }
 
+  if (!playlist) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+        <Text style={styles.missing}>This collection is unavailable.</Text>
+      </SafeAreaView>
+    )
+  }
+
+  const courseHint = playlist.autoplayNext
+    ? `${summary.count} lessons · plays in order · autoplay next`
+    : `${summary.count} lessons · plays in order · tap next when ready`
+
+  return (
+    <>
+      <View style={styles.header}>
+        <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+      </View>
+
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <GuidedVideoHero
+          playlist={playlist}
+          sessionCount={summary.count}
+          totalMinutesLabel={summary.totalMinutesLabel}
+        />
+
+        {videos.length > 0 ? (
+          <>
+            <GuidedVideoSectionHeader
+              label={playlist.kind === 'course' ? 'Course lessons' : 'All sessions'}
+              hint={
+                playlist.kind === 'course' ? courseHint : `${summary.count} videos · tap to play`
+              }
+            />
+
+            {pillars.length > 1 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.pillarRow}
+              >
+                <Pressable
+                  onPress={() => setPillarFilter(null)}
+                  style={[styles.pillarChip, !pillarFilter && styles.pillarChipOn]}
+                >
+                  <Text style={[styles.pillarChipText, !pillarFilter && styles.pillarChipTextOn]}>
+                    All
+                  </Text>
+                </Pressable>
+                {pillars.map((pillar) => {
+                  const on = pillarFilter === pillar
+                  return (
+                    <Pressable
+                      key={pillar}
+                      onPress={() => setPillarFilter(on ? null : pillar)}
+                      style={[styles.pillarChip, on && styles.pillarChipOn]}
+                    >
+                      <Text style={[styles.pillarChipText, on && styles.pillarChipTextOn]}>
+                        {pillar}
+                      </Text>
+                    </Pressable>
+                  )
+                })}
+              </ScrollView>
+            ) : null}
+
+            {visibleVideos.map((video) => (
+              <GuidedVideoLibraryCard
+                key={video.id}
+                video={video}
+                onPress={() => openVideo(video)}
+              />
+            ))}
+          </>
+        ) : null}
+      </ScrollView>
+    </>
+  )
+}
+
+function HubView({
+  navigation,
+  tabPad,
+}: {
+  navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoHome'>
+  tabPad: number
+}): React.ReactElement {
+  const playlists = activeGuidedPlaylists()
+
+  return (
+    <>
+      <View style={styles.header}>
+        <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+      </View>
+
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.hubKicker}>GUIDED STUDIO</Text>
+        <Text style={styles.hubTitle}>Video sessions</Text>
+        <Text style={styles.hubIntro}>
+          Breath work, calm films, Health at Work, and Psych Hub workplace wellness — all watched
+          inside the app.
+        </Text>
+
+        <Text style={styles.sectionLabel}>Collections</Text>
+        {playlists.map((playlist) => (
+          <GuidedVideoCollectionCard
+            key={playlist.id}
+            playlist={playlist}
+            accent={
+              playlist.id === 'breathe_calm_playlist'
+                ? '#0D9488'
+                : playlist.id === 'health_at_work_playlist'
+                ? '#D4A017'
+                : playlist.id === 'psychhub_workplace_playlist'
+                ? '#7C9CFF'
+                : GuidedSessionTheme.accent
+            }
+            onPress={() => navigation.navigate('GuidedVideoHome', { playlistId: playlist.id })}
+          />
+        ))}
+      </ScrollView>
+    </>
+  )
+}
+
+export function GuidedVideoHomeScreen({ navigation, route }: Props): React.ReactElement {
+  const tabPad = useStudioHubTabBarPadding()
+  const playlistId = resolvePlaylistId(route.params?.playlistId)
+
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#152034', '#0C101A', HabitTheme.bg]}
-        locations={[0, 0.45, 1]}
+        colors={['#152034', '#0C101A', GuidedSessionTheme.bg]}
+        locations={[0, 0.42, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-        <View style={styles.header}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
-        </View>
-        <ScreenScrollView contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}>
-          <Text style={styles.kicker}>GUIDED VIDEO</Text>
-          <Text style={styles.title}>Calm the mind</Text>
-          <Text style={styles.intro}>
-            Short films for the moments that spike. Watch in the app — we stay with you at the end.
-          </Text>
-
-          {playlist ? (
-            <View style={styles.chip}>
-              <Text style={styles.chipText}>{playlist.title}</Text>
-            </View>
-          ) : null}
-
-          {videos.map((video) => (
-            <Pressable
-              key={video.id}
-              onPress={() => openVideo(video)}
-              style={({ pressed }) => [pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel={`${video.title}, ${video.durationLabel}`}
-            >
-              <HabitGlassCard style={styles.card} accentEdge>
-                <View style={styles.thumbWrap}>
-                  <Image
-                    source={{ uri: youtubeThumbUrl(video.youtubeId) }}
-                    style={styles.thumb}
-                    resizeMode="cover"
-                  />
-                  <LinearGradient
-                    colors={['transparent', 'rgba(8,10,18,0.75)']}
-                    style={styles.thumbFade}
-                  />
-                  <View style={styles.playBadge}>
-                    <Icon name="play" size={16} color="#0A0B14" />
-                  </View>
-                  <Text style={styles.duration}>{video.durationLabel}</Text>
-                </View>
-                <View style={styles.cardBody}>
-                  <Text style={styles.cardTitle}>{video.title}</Text>
-                  <Text style={styles.promise}>{video.promise}</Text>
-                  <Text style={styles.why}>{video.why}</Text>
-                  <View style={styles.rowCta}>
-                    <Text style={styles.watch}>Watch in app</Text>
-                    <Icon name="chevron-forward" size={16} color={HabitTheme.accent} />
-                  </View>
-                </View>
-              </HabitGlassCard>
-            </Pressable>
-          ))}
-        </ScreenScrollView>
+        {playlistId ? (
+          <PlaylistView playlistId={playlistId} navigation={navigation} tabPad={tabPad} />
+        ) : (
+          <HubView navigation={navigation} tabPad={tabPad} />
+        )}
         <StudioHubTabBar />
       </SafeAreaView>
     </View>
@@ -101,7 +225,7 @@ export function GuidedVideoHomeScreen({ navigation }: Props): React.ReactElement
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: HabitTheme.bg },
+  root: { flex: 1, backgroundColor: GuidedSessionTheme.bg },
   safe: { flex: 1 },
   header: {
     paddingHorizontal: 12,
@@ -109,111 +233,69 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  scroll: { paddingHorizontal: 20 },
-  kicker: {
+  scroll: {
+    paddingHorizontal: 20,
+    paddingTop: 4,
+  },
+  hubKicker: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: HabitTheme.accent,
+    color: GuidedSessionTheme.accent,
     marginTop: 4,
   },
-  title: {
+  hubTitle: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 34,
-    color: HabitTheme.text,
-    letterSpacing: -0.6,
+    fontSize: 32,
+    color: GuidedSessionTheme.text,
+    letterSpacing: -0.5,
     marginTop: 6,
   },
-  intro: {
+  hubIntro: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
     lineHeight: 22,
-    color: HabitTheme.textMuted,
+    color: GuidedSessionTheme.textMuted,
     marginTop: 8,
-    marginBottom: 16,
+    marginBottom: 20,
   },
-  chip: {
-    alignSelf: 'flex-start',
+  sectionLabel: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.2,
+    color: GuidedSessionTheme.textSecondary,
+    marginBottom: 12,
+    textTransform: 'uppercase',
+  },
+  pillarRow: {
+    gap: 8,
+    paddingBottom: 12,
+    paddingRight: 8,
+  },
+  pillarChip: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(92,225,230,0.35)',
-    backgroundColor: 'rgba(92,225,230,0.1)',
+    borderColor: GuidedSessionTheme.surfaceBorder,
+    backgroundColor: GuidedSessionTheme.surface,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    marginBottom: 16,
   },
-  chipText: {
+  pillarChipOn: {
+    borderColor: GuidedSessionTheme.accentBorder,
+    backgroundColor: GuidedSessionTheme.accentSoft,
+  },
+  pillarChipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: HabitTheme.accent,
+    fontSize: 11,
+    color: GuidedSessionTheme.textMuted,
   },
-  pressed: { opacity: 0.92 },
-  card: {
-    marginBottom: 14,
-    overflow: 'hidden',
-    padding: 0,
+  pillarChipTextOn: {
+    color: GuidedSessionTheme.accent,
   },
-  thumbWrap: {
-    height: 168,
-    backgroundColor: '#0C101A',
-  },
-  thumb: {
-    width: '100%',
-    height: '100%',
-  },
-  thumbFade: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  playBadge: {
-    position: 'absolute',
-    left: 14,
-    bottom: 12,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: HabitTheme.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  duration: {
-    position: 'absolute',
-    right: 14,
-    bottom: 16,
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: '#FFFFFF',
-  },
-  cardBody: {
-    padding: 16,
-  },
-  cardTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 18,
-    color: HabitTheme.text,
-    letterSpacing: -0.2,
-  },
-  promise: {
+  missing: {
     fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textSecondary,
-    marginTop: 4,
-  },
-  why: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 15,
     color: HabitTheme.textMuted,
-    marginTop: 8,
-  },
-  rowCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    marginTop: 12,
-  },
-  watch: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: HabitTheme.accent,
+    padding: 24,
   },
 })

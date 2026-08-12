@@ -5,6 +5,7 @@ import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from '
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { BreatheBrowseRow } from '../components/breathing/BreatheBrowseRow'
+import { BreatheGuidedVideosDoor } from '../components/breathing/BreatheGuidedVideosDoor'
 import { BreatheHowItWorks } from '../components/breathing/BreatheHowItWorks'
 import { BreatheHubHero } from '../components/breathing/BreatheHubHero'
 import { BreatheProgramCard } from '../components/breathing/BreatheProgramCard'
@@ -42,7 +43,9 @@ export default function BreathingScreen({ navigation }: Props) {
     durationSec: number,
     program?: { programId: string; programStepIndex: number }
   ) => {
-    if (!tryBreathingTechnique(techniqueId)) return
+    if (!tryBreathingTechnique(techniqueId)) {
+      return
+    }
     navigation.navigate('BreathingSession', { techniqueId, durationSec, ...program })
   }
 
@@ -52,7 +55,9 @@ export default function BreathingScreen({ navigation }: Props) {
 
   const handleProgramStart = (program: BreathProgram) => {
     const first = program.steps[0]
-    if (!first) return
+    if (!first) {
+      return
+    }
     openSession(first.techniqueId, first.durationSec, {
       programId: program.id,
       programStepIndex: 0,
@@ -82,6 +87,12 @@ export default function BreathingScreen({ navigation }: Props) {
         <Text style={styles.sectionLabel}>Quick start</Text>
         <Text style={styles.sectionHint}>Tap to begin — eyes closed, phone in hand</Text>
         <BreatheQuickStartRow presets={quickStarts} onPressPreset={handleQuickStart} />
+
+        <BreatheGuidedVideosDoor
+          onPress={() =>
+            navigation.navigate('GuidedVideoHome', { playlistId: 'breathe_calm_playlist' })
+          }
+        />
 
         <BreatheHubHero />
 

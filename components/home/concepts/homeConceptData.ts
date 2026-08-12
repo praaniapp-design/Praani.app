@@ -66,7 +66,7 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'guided',
     title: 'Guided',
-    subtitle: 'Stress and anxiety',
+    subtitle: 'Video sessions',
     duration: 'Watch',
     image: require('../../../assets/images/home/home-walk-portrait.png'),
     accentColor: '#C45C7A',

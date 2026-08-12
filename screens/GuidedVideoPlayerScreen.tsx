@@ -1,15 +1,24 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
+import { GuidedVideoCrisisDisclaimer } from '../components/guided/GuidedVideoCrisisDisclaimer'
 import { GuidedVideoEndOverlay } from '../components/guided/GuidedVideoEndOverlay'
-import { GuidedYoutubePlayer } from '../components/guided/GuidedYoutubePlayer'
+import { GuidedVideoMetaPanel } from '../components/guided/GuidedVideoMetaPanel'
+import { GuidedVideoStage } from '../components/guided/GuidedVideoStage'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import { HabitTheme } from '../constants/HabitTheme'
+import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
-import { getGuidedVideoById, nextGuidedVideo } from '../data/guidedVideos'
+import { HabitTheme } from '../constants/HabitTheme'
+import {
+  getGuidedPlaylist,
+  getGuidedVideoById,
+  isGuidedCoursePlaylist,
+  nextGuidedVideo,
+  videosForPlaylist,
+} from '../data/guidedVideos'
 import type { MainStackParamList } from '../types'
 
 type Props = {
@@ -17,33 +26,63 @@ type Props = {
   route: RouteProp<MainStackParamList, 'GuidedVideoPlayer'>
 }
 
+const COURSE_AUTOPLAY_MS = 1800
+
 export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.ReactElement {
   const [videoId, setVideoId] = useState(route.params.videoId)
   const [ended, setEnded] = useState(false)
   const [replayNonce, setReplayNonce] = useState(0)
+  const autoplayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const video = getGuidedVideoById(videoId)
+  const playlist = video ? getGuidedPlaylist(video.playlistId) : undefined
+  const isCourse = video ? isGuidedCoursePlaylist(video.playlistId) : false
+  const autoplayNext = playlist?.autoplayNext === true
+  const trim = playlist?.playbackTrim
+  const courseCount = video ? videosForPlaylist(video.playlistId).length : 0
   const next = useMemo(
-    () => (video ? nextGuidedVideo(video.playlistId, video.id) : undefined),
-    [video]
+    () => (video ? nextGuidedVideo(video.playlistId, video.id, { wrap: !isCourse }) : undefined),
+    [video, isCourse]
   )
+
+  const clearAutoplay = useCallback(() => {
+    if (autoplayTimerRef.current) {
+      clearTimeout(autoplayTimerRef.current)
+      autoplayTimerRef.current = null
+    }
+  }, [])
+
+  const onNext = useCallback(() => {
+    if (!next) {
+      return
+    }
+    clearAutoplay()
+    setEnded(false)
+    setReplayNonce((n) => n + 1)
+    setVideoId(next.id)
+  }, [next, clearAutoplay])
 
   const onEnded = useCallback(() => {
     setEnded(true)
   }, [])
 
-  const onReplay = () => {
-    setEnded(false)
-    setReplayNonce((n) => n + 1)
-  }
-
-  const onNext = () => {
-    if (!next) {
+  useEffect(() => {
+    clearAutoplay()
+    if (!ended || !autoplayNext || !next) {
       return
     }
+    autoplayTimerRef.current = setTimeout(() => {
+      onNext()
+    }, COURSE_AUTOPLAY_MS)
+    return clearAutoplay
+  }, [ended, autoplayNext, next, onNext, clearAutoplay])
+
+  useEffect(() => clearAutoplay, [clearAutoplay])
+
+  const onReplay = () => {
+    clearAutoplay()
     setEnded(false)
     setReplayNonce((n) => n + 1)
-    setVideoId(next.id)
   }
 
   if (!video) {
@@ -55,117 +94,134 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     )
   }
 
+  const nextTitle = next && next.id !== video.id ? next.title : undefined
+
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#0C101A', HabitTheme.bg]}
+        colors={['#0C101A', GuidedSessionTheme.bg]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
-        <View style={styles.top}>
+        <View style={styles.topBar}>
           <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
-          <Text style={styles.topTitle} numberOfLines={1}>
-            Guided
-          </Text>
-          <Pressable onPress={() => navigation.goBack()} hitSlop={8} accessibilityRole="button">
-            <Text style={styles.close}>Close</Text>
-          </Pressable>
+          <View style={styles.topCopy}>
+            <Text style={styles.kicker} numberOfLines={1}>
+              {playlist?.title?.toUpperCase() ?? 'GUIDED'}
+              {isCourse && courseCount > 0 ? ` · ${video.order}/${courseCount}` : ''}
+            </Text>
+            <Text style={styles.topTitle} numberOfLines={2}>
+              {video.title}
+            </Text>
+          </View>
+          <View style={styles.topRight}>
+            <View style={styles.durationPill}>
+              <Text style={styles.durationText}>{video.durationLabel}</Text>
+            </View>
+            <Pressable onPress={() => navigation.goBack()} hitSlop={8} accessibilityRole="button">
+              <Text style={styles.close}>Close</Text>
+            </Pressable>
+          </View>
         </View>
 
-        <View style={styles.playerShell}>
-          <GuidedYoutubePlayer
+        {video.sensitiveDisclaimer ? <GuidedVideoCrisisDisclaimer /> : null}
+
+        <View style={styles.stageWrap}>
+          <GuidedVideoStage
             youtubeId={video.youtubeId}
             replayNonce={replayNonce}
             onEnded={onEnded}
             showControls={!ended}
+            playbackStartSec={trim?.startSec ?? 0}
+            playbackEndPadSec={trim?.endPadSec ?? 0}
           />
           {ended ? (
-            <GuidedVideoEndOverlay
-              nextTitle={next && next.id !== video.id ? next.title : undefined}
-              onReplay={onReplay}
-              onNext={next && next.id !== video.id ? onNext : undefined}
-              onDone={() => navigation.goBack()}
-            />
+            <View style={styles.endOverlay}>
+              <GuidedVideoEndOverlay
+                videoTitle={video.title}
+                nextTitle={nextTitle}
+                isCourse={isCourse}
+                autoplayNext={autoplayNext}
+                onReplay={onReplay}
+                onNext={nextTitle ? onNext : undefined}
+                onDone={() => {
+                  clearAutoplay()
+                  navigation.goBack()
+                }}
+              />
+            </View>
           ) : null}
         </View>
 
-        <View style={styles.copy}>
-          <Text style={styles.kicker}>CALM THE MIND</Text>
-          <Text style={styles.title}>{video.title}</Text>
-          <Text style={styles.why}>{video.why}</Text>
-          {next ? (
-            <Text style={styles.upNext}>Up next · {next.title}</Text>
-          ) : (
-            <Text style={styles.upNext}>End of this playlist</Text>
-          )}
-        </View>
+        <GuidedVideoMetaPanel video={video} nextTitle={nextTitle} />
       </SafeAreaView>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: HabitTheme.bg },
+  root: { flex: 1, backgroundColor: GuidedSessionTheme.bg },
   safe: { flex: 1 },
-  top: {
+  topBar: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     paddingHorizontal: 8,
-    paddingBottom: 8,
+    paddingBottom: 6,
+    gap: 4,
   },
-  topTitle: {
+  topCopy: {
     flex: 1,
-    textAlign: 'center',
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 15,
-    color: HabitTheme.text,
-  },
-  close: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: HabitTheme.textMuted,
-    paddingHorizontal: 12,
-    minWidth: 56,
-    textAlign: 'right',
-  },
-  playerShell: {
-    position: 'relative',
-    marginHorizontal: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    backgroundColor: '#000',
-  },
-  copy: {
-    paddingHorizontal: 22,
-    paddingTop: 18,
+    paddingTop: 2,
+    minWidth: 0,
   },
   kicker: {
     fontFamily: HomeFonts.bold,
-    fontSize: 11,
+    fontSize: 10,
     letterSpacing: 1.4,
-    color: HabitTheme.accent,
+    color: GuidedSessionTheme.accent,
+    marginBottom: 2,
   },
-  title: {
+  topTitle: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 28,
-    color: HabitTheme.text,
-    letterSpacing: -0.4,
-    marginTop: 6,
-  },
-  why: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 15,
+    fontSize: 18,
     lineHeight: 22,
-    color: HabitTheme.textMuted,
-    marginTop: 10,
+    color: HabitTheme.text,
+    letterSpacing: -0.3,
   },
-  upNext: {
+  topRight: {
+    alignItems: 'flex-end',
+    gap: 6,
+    paddingTop: 2,
+  },
+  durationPill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: GuidedSessionTheme.surfaceBorder,
+    backgroundColor: GuidedSessionTheme.surface,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  durationText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 11,
+    color: HabitTheme.textSecondary,
+  },
+  close: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: HabitTheme.textSecondary,
-    marginTop: 16,
+    color: HabitTheme.textMuted,
+    paddingHorizontal: 4,
+    minWidth: 44,
+    textAlign: 'right',
+  },
+  stageWrap: {
+    flex: 1,
+    position: 'relative',
+  },
+  endOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 30,
   },
   missing: {
     fontFamily: HomeFonts.medium,

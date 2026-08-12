@@ -1,0 +1,40 @@
+import { HabitTheme } from './HabitTheme'
+import { HomeStudioTheme } from './HomeStudioTheme'
+import type { ImageSourcePropType } from 'react-native'
+
+/** Shared hero art for every guided collection — titles change, background stays. */
+export const GUIDED_STUDIO_HERO_IMAGE: ImageSourcePropType = require('../assets/images/home/home-meditation-hero.webp')
+
+/** Guided video studio — player, library, and session complete tokens. */
+export const GuidedSessionTheme = {
+  accent: HomeStudioTheme.accent,
+  accentSoft: 'rgba(92,225,230,0.12)',
+  accentBorder: 'rgba(92,225,230,0.35)',
+  bg: HabitTheme.bg,
+  surface: 'rgba(255,255,255,0.06)',
+  surfaceBorder: 'rgba(255,255,255,0.1)',
+  scrim: 'rgba(8, 10, 18, 0.55)',
+  scrimStrong: 'rgba(8, 10, 18, 0.88)',
+  text: HabitTheme.text,
+  textMuted: HabitTheme.textMuted,
+  textSecondary: HabitTheme.textSecondary,
+  playerMaxWidth: 480,
+  cardRadius: 18,
+  heroRadius: 20,
+  heroHeight: 196,
+  stageRadius: 16,
+  thumbAspect: 4 / 5,
+  controlsHideMs: 3000,
+  /** Pause/seek chrome covers snap on this fast. */
+  chromeShieldSnapMs: 80,
+  /**
+   * Hold shields after play/seek before fade-out.
+   * YouTube title / “More videos” often linger a few seconds after play starts.
+   */
+  chromeShieldHoldMs: 4600,
+  /** First play: poster lifts + YouTube chrome — hold longer. */
+  chromeShieldFirstPlayHoldMs: 5200,
+  /** Slow release after hold. */
+  chromeShieldFadeMs: 1400,
+  heroImage: GUIDED_STUDIO_HERO_IMAGE,
+} as const
