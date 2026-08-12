@@ -14,6 +14,7 @@ import { OfflineBanner } from './OfflineBanner'
 import { PwaInstallBanner } from './PwaInstallBanner'
 import { PwaUpdateBanner } from './PwaUpdateBanner'
 import { SplashHider } from './SplashHider'
+import { PwaInstallProvider } from '../hooks/usePwaInstall'
 
 export function AppShell() {
   const colorScheme = useColorScheme()
@@ -25,12 +26,14 @@ export function AppShell() {
       <BillingPaywallProvider>
         <SafeAreaProvider>
           <PaperProvider>
-            <BillingBootstrapRunner />
-            <PwaUpdateBanner />
-            <OfflineBanner />
-            <Navigation colorScheme={colorScheme} />
-            <PwaInstallBanner />
-            <IosAddToHomeSheet />
+            <PwaInstallProvider>
+              <BillingBootstrapRunner />
+              <PwaUpdateBanner />
+              <OfflineBanner />
+              <Navigation colorScheme={colorScheme} />
+              <PwaInstallBanner />
+              <IosAddToHomeSheet />
+            </PwaInstallProvider>
             <StatusBar style="light" />
           </PaperProvider>
         </SafeAreaProvider>

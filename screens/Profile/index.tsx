@@ -61,7 +61,7 @@ export default function ProfileScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets()
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const dispatch = useAppDispatch()
-  const { isInstalled, canPromptInstall, promptInstall, isIosSafari } = usePwaInstall()
+  const { isInstalled, requestInstall } = usePwaInstall()
 
   const clearAllData = () => {
     Alert.alert(
@@ -95,13 +95,7 @@ export default function ProfileScreen({ navigation }: Props) {
   }
 
   const handleInstall = () => {
-    if (canPromptInstall) {
-      void promptInstall()
-      return
-    }
-    if (Platform.OS === 'web' && isIosSafari && !isInstalled) {
-      Alert.alert('Add to Home Screen', 'Tap Share, then "Add to Home Screen".')
-    }
+    void requestInstall()
   }
 
   const showInstall = Platform.OS === 'web' && !isInstalled
@@ -135,7 +129,7 @@ export default function ProfileScreen({ navigation }: Props) {
               <ProfileRow
                 icon="download-outline"
                 title="Install app"
-                subtitle="Add to your home screen"
+                subtitle="Add to your home screen for offline access"
                 onPress={handleInstall}
               />
             ) : null}

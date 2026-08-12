@@ -20,11 +20,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
-import {
-  WEEKLY_DAILY_FLOW,
-  getDailyFlowForWeekday,
-  getTodayDailyFlow,
-} from '../../../data/dailyFlowWeek'
+import { getDailyFlowForWeekday, getTodayDailyFlow } from '../../../data/dailyFlowWeek'
 import {
   mondayBasedWeekdayIndex,
   resolveFeaturedPractice,
@@ -32,13 +28,6 @@ import {
 import type { DayPhase } from '../../../utils/homeTheme'
 import { DAY_PHASE_LABEL } from '../../../utils/homeTheme'
 import { Icon } from '../../ui/Icon'
-
-const FLOW_STEPS: { key: string; icon: string; label: string }[] = [
-  { key: 'breathe', icon: 'water-outline', label: 'Breathe' },
-  { key: 'yoga', icon: 'body-outline', label: 'Yoga' },
-  { key: 'walk', icon: 'walk-outline', label: 'Walk' },
-  { key: 'meditate', icon: 'moon-outline', label: 'Meditate' },
-]
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const
 
@@ -50,12 +39,7 @@ type Props = {
   flowModeLabel?: 'Suggested' | 'Custom'
 }
 
-export function StudioMarketingHero({
-  dayPhase,
-  onStart,
-  onCustomize,
-  flowModeLabel = 'Suggested',
-}: Props): React.ReactElement {
+export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): React.ReactElement {
   const glow = useSharedValue(0.35)
   const featured = useMemo(() => resolveFeaturedPractice(new Date(), dayPhase), [dayPhase])
   const todayIdx = useMemo(() => mondayBasedWeekdayIndex(), [])
@@ -94,12 +78,6 @@ export function StudioMarketingHero({
   }
 
   const phaseLabel = DAY_PHASE_LABEL[dayPhase]
-  const tagline =
-    flowModeLabel === 'Custom'
-      ? 'Your custom routine'
-      : isToday
-        ? "Today's full practice"
-        : WEEKLY_DAILY_FLOW[selectedDay]?.title.replace(/^(\w+)\s/, '') || 'Week day flow'
 
   return (
     <View style={styles.wrap}>
@@ -122,21 +100,8 @@ export function StudioMarketingHero({
           </View>
 
           <View style={styles.bottomSection}>
-            <Text style={styles.tagline}>{tagline}</Text>
             <Text style={styles.title}>{flow.title}</Text>
             <Text style={styles.subtitle}>{flow.subtitle}</Text>
-
-            <View style={styles.stepPreview}>
-              {FLOW_STEPS.map((s, i) => (
-                <React.Fragment key={s.key}>
-                  {i > 0 ? <View style={styles.stepDot} /> : null}
-                  <View style={styles.stepChip}>
-                    <Icon name={s.icon} size={12} color={HomeStudioTheme.accent} />
-                    <Text style={styles.stepChipText}>{s.label}</Text>
-                  </View>
-                </React.Fragment>
-              ))}
-            </View>
 
             <View style={styles.ctaRow}>
               <Animated.View style={[styles.ctaGlow, glowStyle]}>
@@ -283,7 +248,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 28,
-    color: HomeStudioTheme.textPrimary,
+    color: HomeStudioTheme.accent,
     letterSpacing: -0.5,
     lineHeight: 32,
   },
@@ -293,35 +258,6 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
     marginTop: 4,
     marginBottom: 10,
-  },
-  stepPreview: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 4,
-    marginBottom: 12,
-  },
-  stepChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-  },
-  stepChipText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.85)',
-  },
-  stepDot: {
-    width: 3,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: 'rgba(255,255,255,0.35)',
   },
   ctaRow: {
     flexDirection: 'row',
