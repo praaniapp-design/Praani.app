@@ -3,22 +3,37 @@
  * Next video always stays inside the same playlist.
  */
 
+import { DESK_YOGA_VIDEOS } from './deskYogaVideos'
 import { PSYCH_HUB_WORKPLACE_VIDEOS } from './psychHubWorkplaceVideos'
+import { YOGA_7_DAY_BEGINNER_VIDEOS } from './yoga7DayBeginnerVideos'
+import { YOGA_30_DAY_VIDEOS } from './yoga30DayVideos'
 
 export type GuidedPlaylistId =
   | 'calm_down_playlist'
   | 'breathe_calm_playlist'
   | 'health_at_work_playlist'
   | 'psychhub_workplace_playlist'
+  | 'yoga_video_playlist'
+  | 'yoga_30_day_playlist'
+  | 'yoga_7_day_beginner_playlist'
+
+export type GuidedLibraryId = 'guided' | 'yoga'
 
 export type GuidedPlaylistKind = 'collection' | 'course'
 
-/** Optional watch window — applied only when set on the playlist (Psych Hub series). */
+/** Playlist-level watch window (Psych Hub series only). */
 export type GuidedPlaybackTrim = {
   /** Seek here before first play (seconds). */
   startSec: number
   /** Stop this many seconds before the true end. */
   endPadSec: number
+}
+
+/** Optional per-video clip (e.g. desk yoga first 5 minutes). */
+export type GuidedVideoPlaybackTrim = {
+  startSec?: number
+  /** Absolute stop time in the source video (seconds from 0). */
+  endAtSec?: number
 }
 
 export type GuidedVideo = {
@@ -40,8 +55,12 @@ export type GuidedVideo = {
   pillar?: string
   faceless?: boolean
   animation?: boolean
+  /** Real body demo with no face in frame (desk yoga). */
+  facelessBody?: boolean
   /** Show crisis resources before / with this lesson. */
   sensitiveDisclaimer?: boolean
+  /** Per-video clip window — does not affect other libraries. */
+  playbackTrim?: GuidedVideoPlaybackTrim
 }
 
 export type GuidedPlaylist = {
@@ -62,6 +81,13 @@ export type GuidedPlaylist = {
   playbackTrim?: GuidedPlaybackTrim
   /** Hub / hero display name override. */
   displayTitle?: string
+  /**
+   * When false, playlist opens from Wellness library only —
+   * not listed inside the Guided studio hub.
+   */
+  showInStudioHub?: boolean
+  /** Wellness library shelf this course belongs to. */
+  library?: GuidedLibraryId
 }
 
 export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
@@ -101,6 +127,48 @@ export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
     autoplayNext: false,
     /** Strict: only this 25-video series starts at 10s and stops 6s early. */
     playbackTrim: { startSec: 10, endPadSec: 6 },
+  },
+  {
+    id: 'yoga_video_playlist',
+    title: 'Desk Yoga for Corporate',
+    displayTitle: 'Course: Desk Yoga for Corporate (11 Lessons)',
+    subtitle: 'Sarah Beth Yoga · body-only desk stretches for the workday',
+    kind: 'course',
+    category: 'corporate_desk_yoga',
+    badges: ['No Face - Body Only', 'Desk Friendly', '5-Min'],
+    youtubePlaylistId: 'PLP7Ou7uUiYzAP3RBUrQ5EOIT9IwreCDQp',
+    channel: 'Sarah Beth Yoga',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_30_day_playlist',
+    title: '30 Day Yoga Challenge',
+    displayTitle: 'Course: 30 Day Yoga Challenge (30 Lessons)',
+    subtitle: 'Sarah Beth Yoga · free 30-day full-body challenge',
+    kind: 'course',
+    category: 'yoga_30_day_challenge',
+    badges: ['30 Day Challenge', 'No Face - Body Only', '~10 Min'],
+    youtubePlaylistId: 'PLP7Ou7uUiYzBs5BcmRKguBaNLlcn1E5s5',
+    channel: 'Sarah Beth Yoga',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_7_day_beginner_playlist',
+    title: '7 Day Beginner Yoga',
+    displayTitle: 'Course: 7 Day Beginner Yoga Challenge (7 Lessons)',
+    subtitle: 'Sarah Beth Yoga · 10 minutes a day for complete beginners',
+    kind: 'course',
+    category: 'yoga_7_day_beginner_challenge',
+    badges: ['7 Day Challenge', 'Beginner', 'No Face - Body Only'],
+    youtubePlaylistId: 'PLP7Ou7uUiYzB1LMaRE2VWw0OX2cbt6O2p',
+    channel: 'Sarah Beth Yoga',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
   },
 ]
 
@@ -372,14 +440,24 @@ export const GUIDED_VIDEOS: GuidedVideo[] = [
     durationLabel: '2 min',
   },
   ...PSYCH_HUB_WORKPLACE_VIDEOS,
+  ...DESK_YOGA_VIDEOS,
+  ...YOGA_30_DAY_VIDEOS,
+  ...YOGA_7_DAY_BEGINNER_VIDEOS,
 ]
 
 const BY_ID = new Map(GUIDED_VIDEOS.map((v) => [v.id, v]))
 const PLAYLIST_BY_ID = new Map(GUIDED_PLAYLISTS.map((p) => [p.id, p]))
 
-/** Playlists that have at least one video, in display order. */
+/** Playlists for Guided studio hub (excludes yoga library courses). */
 export function activeGuidedPlaylists(): GuidedPlaylist[] {
-  return GUIDED_PLAYLISTS.filter((p) => videosForPlaylist(p.id).length > 0)
+  return GUIDED_PLAYLISTS.filter(
+    (p) => p.showInStudioHub !== false && videosForPlaylist(p.id).length > 0
+  )
+}
+
+/** Yoga Wellness-library courses that have at least one video. */
+export function activeYogaPlaylists(): GuidedPlaylist[] {
+  return GUIDED_PLAYLISTS.filter((p) => p.library === 'yoga' && videosForPlaylist(p.id).length > 0)
 }
 
 export function youtubeThumbUrl(youtubeId: string): string {
@@ -449,4 +527,20 @@ export function playlistPillars(playlistId: GuidedPlaylistId): string[] {
     }
   }
   return Array.from(set)
+}
+
+/** Merge playlist + video trim. Video endAtSec wins for early stop clips. */
+export function resolveGuidedPlaybackWindow(video: GuidedVideo): {
+  startSec: number
+  endPadSec: number
+  endAtSec: number
+} {
+  const playlist = getGuidedPlaylist(video.playlistId)
+  const startSec = Math.max(
+    0,
+    video.playbackTrim?.startSec ?? playlist?.playbackTrim?.startSec ?? 0
+  )
+  const endPadSec = Math.max(0, playlist?.playbackTrim?.endPadSec ?? 0)
+  const endAtSec = Math.max(0, video.playbackTrim?.endAtSec ?? 0)
+  return { startSec, endPadSec, endAtSec }
 }

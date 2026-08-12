@@ -8,9 +8,12 @@ type Props = {
   replayNonce: number
   onEnded: () => void
   showControls: boolean
-  /** Psych Hub series only — leave unset for all other libraries. */
+  /** Psych Hub series / desk yoga clips. */
   playbackStartSec?: number
   playbackEndPadSec?: number
+  playbackEndAtSec?: number
+  /** Landscape fullscreen — edge-to-edge player. */
+  fillScreen?: boolean
 }
 
 export function GuidedVideoStage({
@@ -20,13 +23,24 @@ export function GuidedVideoStage({
   showControls,
   playbackStartSec = 0,
   playbackEndPadSec = 0,
+  playbackEndAtSec = 0,
+  fillScreen = false,
 }: Props): React.ReactElement {
-  const { width: screenW } = useWindowDimensions()
-  const playerWidth = Math.min(screenW - 32, GuidedSessionTheme.playerMaxWidth)
+  const { width: screenW, height: screenH } = useWindowDimensions()
+  const playerWidth = fillScreen
+    ? screenW
+    : Math.min(screenW - 32, GuidedSessionTheme.playerMaxWidth)
 
   return (
-    <View style={styles.centerZone}>
-      <View style={[styles.playerHost, { width: playerWidth }]}>
+    <View style={[styles.centerZone, fillScreen && styles.centerZoneFill]}>
+      <View
+        style={[
+          styles.playerHost,
+          { width: playerWidth },
+          fillScreen && styles.playerHostFill,
+          fillScreen && { height: screenH },
+        ]}
+      >
         <GuidedYoutubePlayer
           youtubeId={youtubeId}
           replayNonce={replayNonce}
@@ -34,6 +48,8 @@ export function GuidedVideoStage({
           showControls={showControls}
           playbackStartSec={playbackStartSec}
           playbackEndPadSec={playbackEndPadSec}
+          playbackEndAtSec={playbackEndAtSec}
+          fillScreen={fillScreen}
         />
       </View>
     </View>
@@ -48,9 +64,18 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
   },
+  centerZoneFill: {
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+  },
   playerHost: {
     borderRadius: GuidedSessionTheme.stageRadius,
     overflow: 'hidden',
     backgroundColor: '#000',
+  },
+  playerHostFill: {
+    borderRadius: 0,
+    height: '100%',
+    maxHeight: '100%',
   },
 })

@@ -81,7 +81,7 @@ export type MainStackParamList = {
   DailyResetPicker: undefined
   DailyRoutineEditor: { editorTarget?: 'dailyFlow' } | undefined
   JourneyBuilder: { journeyId?: string } | undefined
-  GuidedVideoHome: { playlistId?: string } | undefined
+  GuidedVideoHome: { playlistId?: string; library?: 'guided' | 'yoga' } | undefined
   GuidedVideoPlayer: { videoId: string }
 }
 

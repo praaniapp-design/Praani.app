@@ -18,12 +18,13 @@ import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
 import {
   activeGuidedPlaylists,
+  activeYogaPlaylists,
   getGuidedPlaylist,
   playlistPillars,
   playlistSessionSummary,
   videosForPlaylist,
 } from '../data/guidedVideos'
-import type { GuidedPlaylistId, GuidedVideo } from '../data/guidedVideos'
+import type { GuidedLibraryId, GuidedPlaylistId, GuidedVideo } from '../data/guidedVideos'
 import type { MainStackParamList } from '../types'
 
 type Props = {
@@ -36,8 +37,18 @@ function resolvePlaylistId(raw?: string): GuidedPlaylistId | undefined {
     raw === 'calm_down_playlist' ||
     raw === 'breathe_calm_playlist' ||
     raw === 'health_at_work_playlist' ||
-    raw === 'psychhub_workplace_playlist'
+    raw === 'psychhub_workplace_playlist' ||
+    raw === 'yoga_video_playlist' ||
+    raw === 'yoga_30_day_playlist' ||
+    raw === 'yoga_7_day_beginner_playlist'
   ) {
+    return raw
+  }
+  return undefined
+}
+
+function resolveLibrary(raw?: string): GuidedLibraryId | undefined {
+  if (raw === 'yoga' || raw === 'guided') {
     return raw
   }
   return undefined
@@ -146,7 +157,18 @@ function PlaylistView({
               />
             ))}
           </>
-        ) : null}
+        ) : (
+          <View style={styles.emptyBlock}>
+            <Text style={styles.emptyTitle}>
+              {playlistId === 'yoga_video_playlist' ? 'Yoga videos coming soon' : 'No sessions yet'}
+            </Text>
+            <Text style={styles.emptyBody}>
+              {playlistId === 'yoga_video_playlist'
+                ? 'This shelf is reserved for follow-along yoga films only. Sessions will appear here as they are added.'
+                : 'Videos for this collection will show up here when they are added.'}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     </>
   )
@@ -155,11 +177,14 @@ function PlaylistView({
 function HubView({
   navigation,
   tabPad,
+  library,
 }: {
   navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoHome'>
   tabPad: number
+  library?: GuidedLibraryId
 }): React.ReactElement {
-  const playlists = activeGuidedPlaylists()
+  const isYogaLibrary = library === 'yoga'
+  const playlists = isYogaLibrary ? activeYogaPlaylists() : activeGuidedPlaylists()
 
   return (
     <>
@@ -171,20 +196,25 @@ function HubView({
         contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.hubKicker}>GUIDED STUDIO</Text>
-        <Text style={styles.hubTitle}>Video sessions</Text>
+        <Text style={styles.hubKicker}>{isYogaLibrary ? 'YOGA LIBRARY' : 'GUIDED STUDIO'}</Text>
+        <Text style={styles.hubTitle}>
+          {isYogaLibrary ? 'Yoga video courses' : 'Video sessions'}
+        </Text>
         <Text style={styles.hubIntro}>
-          Breath work, calm films, Health at Work, and Psych Hub workplace wellness — all watched
-          inside the app.
+          {isYogaLibrary
+            ? 'Desk yoga, challenges, and more follow-along yoga films — body-only demos watched in the app.'
+            : 'Breath work, calm films, Health at Work, and Psych Hub workplace wellness — all watched inside the app.'}
         </Text>
 
-        <Text style={styles.sectionLabel}>Collections</Text>
+        <Text style={styles.sectionLabel}>{isYogaLibrary ? 'Courses' : 'Collections'}</Text>
         {playlists.map((playlist) => (
           <GuidedVideoCollectionCard
             key={playlist.id}
             playlist={playlist}
             accent={
-              playlist.id === 'breathe_calm_playlist'
+              playlist.library === 'yoga'
+                ? '#1A6B4A'
+                : playlist.id === 'breathe_calm_playlist'
                 ? '#0D9488'
                 : playlist.id === 'health_at_work_playlist'
                 ? '#D4A017'
@@ -192,7 +222,12 @@ function HubView({
                 ? '#7C9CFF'
                 : GuidedSessionTheme.accent
             }
-            onPress={() => navigation.navigate('GuidedVideoHome', { playlistId: playlist.id })}
+            onPress={() =>
+              navigation.navigate('GuidedVideoHome', {
+                playlistId: playlist.id,
+                library: isYogaLibrary ? 'yoga' : undefined,
+              })
+            }
           />
         ))}
       </ScrollView>
@@ -203,6 +238,7 @@ function HubView({
 export function GuidedVideoHomeScreen({ navigation, route }: Props): React.ReactElement {
   const tabPad = useStudioHubTabBarPadding()
   const playlistId = resolvePlaylistId(route.params?.playlistId)
+  const library = resolveLibrary(route.params?.library)
 
   return (
     <View style={styles.root}>
@@ -216,7 +252,7 @@ export function GuidedVideoHomeScreen({ navigation, route }: Props): React.React
         {playlistId ? (
           <PlaylistView playlistId={playlistId} navigation={navigation} tabPad={tabPad} />
         ) : (
-          <HubView navigation={navigation} tabPad={tabPad} />
+          <HubView navigation={navigation} tabPad={tabPad} library={library} />
         )}
         <StudioHubTabBar />
       </SafeAreaView>
@@ -291,6 +327,27 @@ const styles = StyleSheet.create({
   },
   pillarChipTextOn: {
     color: GuidedSessionTheme.accent,
+  },
+  emptyBlock: {
+    marginTop: 8,
+    borderRadius: GuidedSessionTheme.cardRadius,
+    borderWidth: 1,
+    borderColor: GuidedSessionTheme.surfaceBorder,
+    backgroundColor: GuidedSessionTheme.surface,
+    paddingHorizontal: 18,
+    paddingVertical: 22,
+  },
+  emptyTitle: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 16,
+    color: GuidedSessionTheme.text,
+    marginBottom: 8,
+  },
+  emptyBody: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: GuidedSessionTheme.textMuted,
   },
   missing: {
     fontFamily: HomeFonts.medium,

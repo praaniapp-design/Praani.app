@@ -11,12 +11,13 @@ type Props = {
   onEnded: () => void
   /** Hide transport while the completed overlay is up. */
   showControls?: boolean
-  /**
-   * Optional watch window. Only Psych Hub workplace series passes these.
-   * Other libraries leave both at 0 (full video).
-   */
+  /** Psych Hub series only — leave unset for all other libraries. */
   playbackStartSec?: number
   playbackEndPadSec?: number
+  /** Absolute stop time (desk yoga clips). 0 = unused. */
+  playbackEndAtSec?: number
+  /** Edge-to-edge layout for landscape fullscreen. */
+  fillScreen?: boolean
 }
 
 const YT_ENDED = 0
@@ -37,6 +38,8 @@ type YtPlayer = {
   getDuration: () => number
   getPlayerState: () => number
   destroy: () => void
+  unloadModule?: (moduleName: string) => void
+  setOption?: (module: string, option: string, value: unknown) => void
   setSize?: (width: number, height: number) => void
   getIframe?: () => {
     style: {
@@ -155,6 +158,20 @@ function lockIframe(player: YtPlayer): void {
   iframe.setAttribute('allowfullscreen', 'false')
 }
 
+/** Turn off YouTube auto-generated on-screen subtitles (ASR). */
+function suppressAutoSubtitles(player: YtPlayer): void {
+  try {
+    player.unloadModule?.('captions')
+  } catch {
+    // ignore
+  }
+  try {
+    player.setOption?.('captions', 'track', {})
+  } catch {
+    // ignore
+  }
+}
+
 function fitPlayerHost(target: YtMountEl): void {
   target.style.position = 'absolute'
   target.style.inset = '0'
@@ -174,6 +191,8 @@ export function GuidedYoutubePlayer({
   showControls = true,
   playbackStartSec = 0,
   playbackEndPadSec = 0,
+  playbackEndAtSec = 0,
+  fillScreen = false,
 }: Props): React.ReactElement {
   const frameId = useId().replace(/:/g, '')
   const hostId = `guided-yt-${frameId}`
@@ -190,8 +209,10 @@ export function GuidedYoutubePlayer({
   const firstPlayShieldRef = useRef(false)
   const startSecRef = useRef(Math.max(0, playbackStartSec))
   const endPadRef = useRef(Math.max(0, playbackEndPadSec))
+  const endAtRef = useRef(Math.max(0, playbackEndAtSec))
   startSecRef.current = Math.max(0, playbackStartSec)
   endPadRef.current = Math.max(0, playbackEndPadSec)
+  endAtRef.current = Math.max(0, playbackEndAtSec)
 
   const [playerState, setPlayerState] = useState(-1)
   const [currentTime, setCurrentTime] = useState(0)
@@ -203,8 +224,14 @@ export function GuidedYoutubePlayer({
   const showBrandPoster = !hasStarted
   const startSec = Math.max(0, playbackStartSec)
   const endPad = Math.max(0, playbackEndPadSec)
-  const hasTrim = startSec > 0 || endPad > 0
-  const effectiveDuration = duration > 0 ? Math.max(0, duration - startSec - endPad) : 0
+  const endAt = Math.max(0, playbackEndAtSec)
+  const hasTrim = startSec > 0 || endPad > 0 || endAt > 0
+  const effectiveDuration =
+    endAt > startSec
+      ? endAt - startSec
+      : duration > 0
+      ? Math.max(0, duration - startSec - endPad)
+      : 0
   const displayTime = hasTrim ? Math.max(0, currentTime - startSec) : currentTime
   const progress =
     effectiveDuration > 0
@@ -333,8 +360,11 @@ export function GuidedYoutubePlayer({
       }
       if (typeof t === 'number' && Number.isFinite(t)) {
         setCurrentTime(t)
+        const stopAt = endAtRef.current
         const pad = endPadRef.current
-        if (pad > 0 && typeof d === 'number' && d > pad && t >= d - pad) {
+        if (stopAt > 0 && t >= stopAt) {
+          fireEnded()
+        } else if (pad > 0 && typeof d === 'number' && d > pad && t >= d - pad) {
           fireEnded()
         }
       }
@@ -350,6 +380,7 @@ export function GuidedYoutubePlayer({
 
     let cancelled = false
     let poll: ReturnType<typeof setInterval> | undefined
+    let captionGuard: ReturnType<typeof setInterval> | undefined
     let player: YtPlayer | null = null
 
     setPlayerState(-1)
@@ -392,6 +423,7 @@ export function GuidedYoutubePlayer({
             fs: 0,
             iv_load_policy: 3,
             disablekb: 1,
+            /** Never auto-show YouTube captions / auto-subtitles. */
             cc_load_policy: 0,
             playsinline: 1,
             autoplay: 0,
@@ -403,6 +435,7 @@ export function GuidedYoutubePlayer({
                 return
               }
               lockIframe(player)
+              suppressAutoSubtitles(player)
               playerRef.current = player
               const { width, height } = frameSizeRef.current
               if (width > 0 && height > 0) {
@@ -426,6 +459,10 @@ export function GuidedYoutubePlayer({
                 return
               }
               setPlayerState(event.data)
+              // Auto-subs often reappear when playback starts — suppress again.
+              if (event.data === YT_PLAYING || event.data === YT_BUFFERING || event.data === 2) {
+                suppressAutoSubtitles(player!)
+              }
               if (event.data === YT_ENDED) {
                 try {
                   player?.stopVideo()
@@ -440,6 +477,11 @@ export function GuidedYoutubePlayer({
         })
         playerRef.current = player
         poll = setInterval(syncTime, 250)
+        captionGuard = setInterval(() => {
+          if (playerRef.current) {
+            suppressAutoSubtitles(playerRef.current)
+          }
+        }, 2000)
       })
       .catch(() => {
         // API failed to load; iframe host stays empty
@@ -449,6 +491,9 @@ export function GuidedYoutubePlayer({
       cancelled = true
       if (poll) {
         clearInterval(poll)
+      }
+      if (captionGuard) {
+        clearInterval(captionGuard)
       }
       playerRef.current = null
       try {
@@ -512,7 +557,12 @@ export function GuidedYoutubePlayer({
   const seekTo = (seconds: number) => {
     const player = playerRef.current
     const minT = startSec
-    const maxT = duration > 0 ? Math.max(minT, duration - endPad) : Math.max(minT, seconds)
+    const maxT =
+      endAt > startSec
+        ? endAt
+        : duration > 0
+        ? Math.max(minT, duration - endPad)
+        : Math.max(minT, seconds)
     const next = Math.min(maxT, Math.max(minT, seconds))
     player?.seekTo(next, true)
     setCurrentTime(next)
@@ -539,7 +589,7 @@ export function GuidedYoutubePlayer({
 
   return (
     <View
-      style={styles.frame}
+      style={[styles.frame, fillScreen && styles.frameFill]}
       onLayout={(e) => {
         const { width, height } = e.nativeEvent.layout
         if (width <= 0 || height <= 0) {
@@ -608,6 +658,11 @@ const styles = StyleSheet.create({
     aspectRatio: 16 / 9,
     backgroundColor: '#000',
     overflow: 'hidden',
+  },
+  frameFill: {
+    aspectRatio: undefined,
+    flex: 1,
+    height: '100%',
   },
   videoStage: {
     ...StyleSheet.absoluteFillObject,

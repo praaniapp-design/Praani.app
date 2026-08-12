@@ -24,6 +24,10 @@ export function useHomeConceptNav() {
     (id: HomeModalityId) => {
       const mod = HOME_MODALITIES.find((m) => m.id === id)
       if (!mod) return
+      if (mod.routeParams) {
+        navigateMain(mod.route, mod.routeParams)
+        return
+      }
       navigateMain(mod.route)
     },
     [navigateMain]

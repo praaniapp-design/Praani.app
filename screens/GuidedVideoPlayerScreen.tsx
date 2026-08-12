@@ -1,14 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import {
+  Platform,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { GuidedVideoCrisisDisclaimer } from '../components/guided/GuidedVideoCrisisDisclaimer'
 import { GuidedVideoEndOverlay } from '../components/guided/GuidedVideoEndOverlay'
-import { GuidedVideoMetaPanel } from '../components/guided/GuidedVideoMetaPanel'
 import { GuidedVideoStage } from '../components/guided/GuidedVideoStage'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
+import { Icon } from '../components/ui/Icon'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
@@ -17,6 +25,7 @@ import {
   getGuidedVideoById,
   isGuidedCoursePlaylist,
   nextGuidedVideo,
+  resolveGuidedPlaybackWindow,
   videosForPlaylist,
 } from '../data/guidedVideos'
 import type { MainStackParamList } from '../types'
@@ -28,17 +37,76 @@ type Props = {
 
 const COURSE_AUTOPLAY_MS = 1800
 
+async function lockLandscapeWeb(): Promise<void> {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return
+  }
+  const doc = window.document
+  const el = doc.documentElement as HTMLElement & {
+    requestFullscreen?: () => Promise<void>
+    webkitRequestFullscreen?: () => Promise<void>
+  }
+  try {
+    if (!doc.fullscreenElement) {
+      await (el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.())
+    }
+  } catch {
+    // Fullscreen may be blocked — layout still goes landscape.
+  }
+  try {
+    const orientation = (
+      window.screen as Screen & {
+        orientation?: { lock?: (mode: string) => Promise<void> }
+      }
+    ).orientation
+    await orientation?.lock?.('landscape')
+  } catch {
+    // Orientation lock unsupported on many desktops.
+  }
+}
+
+async function unlockPortraitWeb(): Promise<void> {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return
+  }
+  const doc = window.document as Document & {
+    exitFullscreen?: () => Promise<void>
+    webkitExitFullscreen?: () => Promise<void>
+  }
+  try {
+    const orientation = (
+      window.screen as Screen & {
+        orientation?: { unlock?: () => void }
+      }
+    ).orientation
+    orientation?.unlock?.()
+  } catch {
+    // ignore
+  }
+  try {
+    if (doc.fullscreenElement) {
+      await (doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.())
+    }
+  } catch {
+    // ignore
+  }
+}
+
 export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.ReactElement {
   const [videoId, setVideoId] = useState(route.params.videoId)
   const [ended, setEnded] = useState(false)
   const [replayNonce, setReplayNonce] = useState(0)
+  const [landscapeFullscreen, setLandscapeFullscreen] = useState(false)
   const autoplayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const userForcedLandscapeRef = useRef(false)
+  const { width, height } = useWindowDimensions()
+  const isLandscape = width > height
 
   const video = getGuidedVideoById(videoId)
   const playlist = video ? getGuidedPlaylist(video.playlistId) : undefined
   const isCourse = video ? isGuidedCoursePlaylist(video.playlistId) : false
   const autoplayNext = playlist?.autoplayNext === true
-  const trim = playlist?.playbackTrim
+  const trim = video ? resolveGuidedPlaybackWindow(video) : undefined
   const courseCount = video ? videosForPlaylist(video.playlistId).length : 0
   const next = useMemo(
     () => (video ? nextGuidedVideo(video.playlistId, video.id, { wrap: !isCourse }) : undefined),
@@ -49,6 +117,35 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     if (autoplayTimerRef.current) {
       clearTimeout(autoplayTimerRef.current)
       autoplayTimerRef.current = null
+    }
+  }, [])
+
+  const enterLandscape = useCallback(async () => {
+    userForcedLandscapeRef.current = true
+    setLandscapeFullscreen(true)
+    await lockLandscapeWeb()
+  }, [])
+
+  const exitLandscape = useCallback(async () => {
+    userForcedLandscapeRef.current = false
+    setLandscapeFullscreen(false)
+    await unlockPortraitWeb()
+  }, [])
+
+  // Device rotated to landscape → fill the screen on mobile/PWA.
+  useEffect(() => {
+    if (isLandscape) {
+      setLandscapeFullscreen(true)
+      return
+    }
+    if (!userForcedLandscapeRef.current) {
+      setLandscapeFullscreen(false)
+    }
+  }, [isLandscape])
+
+  useEffect(() => {
+    return () => {
+      void unlockPortraitWeb()
     }
   }, [])
 
@@ -95,39 +192,69 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   }
 
   const nextTitle = next && next.id !== video.id ? next.title : undefined
+  const showChrome = !landscapeFullscreen
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, landscapeFullscreen && styles.rootLandscape]}>
+      <StatusBar hidden={landscapeFullscreen} />
       <LinearGradient
         colors={['#0C101A', GuidedSessionTheme.bg]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
-      <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
-        <View style={styles.topBar}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
-          <View style={styles.topCopy}>
-            <Text style={styles.kicker} numberOfLines={1}>
-              {playlist?.title?.toUpperCase() ?? 'GUIDED'}
-              {isCourse && courseCount > 0 ? ` · ${video.order}/${courseCount}` : ''}
-            </Text>
-            <Text style={styles.topTitle} numberOfLines={2}>
-              {video.title}
-            </Text>
-          </View>
-          <View style={styles.topRight}>
-            <View style={styles.durationPill}>
-              <Text style={styles.durationText}>{video.durationLabel}</Text>
+      <SafeAreaView
+        style={styles.safe}
+        edges={landscapeFullscreen ? [] : ['top', 'left', 'right', 'bottom']}
+      >
+        {showChrome ? (
+          <View style={styles.topBar}>
+            <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+            <View style={styles.topCopy}>
+              <Text style={styles.kicker} numberOfLines={1}>
+                {playlist?.title?.toUpperCase() ?? 'GUIDED'}
+                {isCourse && courseCount > 0 ? ` · ${video.order}/${courseCount}` : ''}
+              </Text>
+              <Text style={styles.topTitle} numberOfLines={2}>
+                {video.title}
+              </Text>
             </View>
-            <Pressable onPress={() => navigation.goBack()} hitSlop={8} accessibilityRole="button">
-              <Text style={styles.close}>Close</Text>
-            </Pressable>
+            <View style={styles.topRight}>
+              <Pressable
+                onPress={() => {
+                  void enterLandscape()
+                }}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Rotate to landscape fullscreen"
+                style={styles.iconBtn}
+              >
+                <Icon name="phone-landscape" size={20} color={HabitTheme.text} />
+              </Pressable>
+              <View style={styles.durationPill}>
+                <Text style={styles.durationText}>{video.durationLabel}</Text>
+              </View>
+              <Pressable onPress={() => navigation.goBack()} hitSlop={8} accessibilityRole="button">
+                <Text style={styles.close}>Close</Text>
+              </Pressable>
+            </View>
           </View>
-        </View>
+        ) : (
+          <Pressable
+            onPress={() => {
+              void exitLandscape()
+            }}
+            style={styles.exitLandscapeBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Exit landscape fullscreen"
+          >
+            <Icon name="contract-outline" size={18} color="#FFFFFF" />
+            <Text style={styles.exitLandscapeText}>Exit</Text>
+          </Pressable>
+        )}
 
-        {video.sensitiveDisclaimer ? <GuidedVideoCrisisDisclaimer /> : null}
+        {showChrome && video.sensitiveDisclaimer ? <GuidedVideoCrisisDisclaimer /> : null}
 
-        <View style={styles.stageWrap}>
+        <View style={[styles.stageWrap, landscapeFullscreen && styles.stageWrapLandscape]}>
           <GuidedVideoStage
             youtubeId={video.youtubeId}
             replayNonce={replayNonce}
@@ -135,6 +262,8 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
             showControls={!ended}
             playbackStartSec={trim?.startSec ?? 0}
             playbackEndPadSec={trim?.endPadSec ?? 0}
+            playbackEndAtSec={trim?.endAtSec ?? 0}
+            fillScreen={landscapeFullscreen}
           />
           {ended ? (
             <View style={styles.endOverlay}>
@@ -153,8 +282,6 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
             </View>
           ) : null}
         </View>
-
-        <GuidedVideoMetaPanel video={video} nextTitle={nextTitle} />
       </SafeAreaView>
     </View>
   )
@@ -162,17 +289,19 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: GuidedSessionTheme.bg },
+  rootLandscape: { backgroundColor: '#000' },
   safe: { flex: 1 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingHorizontal: 8,
-    paddingBottom: 6,
+    paddingTop: 18,
+    paddingBottom: 10,
     gap: 4,
   },
   topCopy: {
     flex: 1,
-    paddingTop: 2,
+    paddingTop: 6,
     minWidth: 0,
   },
   kicker: {
@@ -191,8 +320,18 @@ const styles = StyleSheet.create({
   },
   topRight: {
     alignItems: 'flex-end',
-    gap: 6,
-    paddingTop: 2,
+    gap: 8,
+    paddingTop: 4,
+  },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: GuidedSessionTheme.surfaceBorder,
+    backgroundColor: GuidedSessionTheme.surface,
   },
   durationPill: {
     borderRadius: 999,
@@ -215,9 +354,32 @@ const styles = StyleSheet.create({
     minWidth: 44,
     textAlign: 'right',
   },
+  exitLandscapeBtn: {
+    position: 'absolute',
+    top: Platform.OS === 'web' ? 16 : 48,
+    right: 16,
+    zIndex: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  exitLandscapeText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: '#FFFFFF',
+  },
   stageWrap: {
     flex: 1,
     position: 'relative',
+  },
+  stageWrapLandscape: {
+    ...StyleSheet.absoluteFillObject,
   },
   endOverlay: {
     ...StyleSheet.absoluteFillObject,

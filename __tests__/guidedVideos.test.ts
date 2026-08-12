@@ -1,5 +1,7 @@
 import {
   activeGuidedPlaylists,
+  activeYogaPlaylists,
+  getGuidedPlaylist,
   getGuidedVideoById,
   nextGuidedVideo,
   playlistSessionSummary,
@@ -86,5 +88,46 @@ describe('guided video catalogue', () => {
     expect(playlist?.autoplayNext).toBe(false)
     const breath = activeGuidedPlaylists().find((p) => p.id === 'breathe_calm_playlist')
     expect(breath?.playbackTrim).toBeUndefined()
+  })
+
+  it('keeps Yoga video playlist out of the Guided studio hub', () => {
+    const yoga = getGuidedPlaylist('yoga_video_playlist')
+    expect(yoga?.showInStudioHub).toBe(false)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_video_playlist')).toBe(false)
+  })
+
+  it('includes Desk Yoga for Corporate with eleven body-only lessons', () => {
+    const course = videosForPlaylist('yoga_video_playlist')
+    expect(course).toHaveLength(11)
+    expect(course[0]?.youtubeId).toBe('-HRSxAxMJO8')
+    expect(course.every((v) => v.facelessBody && v.faceless)).toBe(true)
+    expect(course[5]?.playbackTrim?.endAtSec).toBe(300)
+    expect(course[9]?.playbackTrim?.endAtSec).toBe(420)
+    const playlist = getGuidedPlaylist('yoga_video_playlist')
+    expect(playlist?.displayTitle).toContain('Desk Yoga for Corporate')
+    expect(playlist?.badges).toEqual(
+      expect.arrayContaining(['No Face - Body Only', 'Desk Friendly', '5-Min'])
+    )
+  })
+
+  it('includes 30 Day Yoga Challenge with thirty practice days', () => {
+    const course = videosForPlaylist('yoga_30_day_playlist')
+    expect(course).toHaveLength(30)
+    expect(course[0]?.youtubeId).toBe('OMZSf7WOB78')
+    expect(course[29]?.youtubeId).toBe('9El6tx56Q2g')
+    expect(course.every((v) => v.facelessBody && v.faceless)).toBe(true)
+    const yogaHub = activeYogaPlaylists()
+    expect(yogaHub.some((p) => p.id === 'yoga_video_playlist')).toBe(true)
+    expect(yogaHub.some((p) => p.id === 'yoga_30_day_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.library === 'yoga')).toBe(false)
+  })
+
+  it('includes 7 Day Beginner Yoga Challenge with seven practice days', () => {
+    const course = videosForPlaylist('yoga_7_day_beginner_playlist')
+    expect(course).toHaveLength(7)
+    expect(course[0]?.youtubeId).toBe('omh5JBndc14')
+    expect(course[6]?.youtubeId).toBe('Q1e1ps9t5rQ')
+    expect(course.every((v) => v.facelessBody && v.faceless)).toBe(true)
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_7_day_beginner_playlist')).toBe(true)
   })
 })
