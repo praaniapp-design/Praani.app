@@ -81,6 +81,8 @@ export type MainStackParamList = {
   DailyResetPicker: undefined
   DailyRoutineEditor: { editorTarget?: 'dailyFlow' } | undefined
   JourneyBuilder: { journeyId?: string } | undefined
+  GuidedVideoHome: NO_PARAMS
+  GuidedVideoPlayer: { videoId: string }
 }
 
 export type RootTabScreenProps<T extends keyof MainStackParamList> = StackScreenProps<

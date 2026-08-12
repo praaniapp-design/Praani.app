@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native'
 import type { MainStackParamList } from '../../../types'
 
-export type HomeModalityId = 'yoga' | 'breathe' | 'meditate' | 'habits'
+export type HomeModalityId = 'yoga' | 'breathe' | 'meditate' | 'habits' | 'guided'
 
 export type HomeModalityConfig = {
   id: HomeModalityId
@@ -12,13 +12,14 @@ export type HomeModalityConfig = {
   accentColor: string
   route: keyof Pick<
     MainStackParamList,
-    'YogaHome' | 'BreathingScreen' | 'MeditoHome' | 'HabitsHome'
+    'YogaHome' | 'BreathingScreen' | 'MeditoHome' | 'HabitsHome' | 'GuidedVideoHome'
   >
   icon:
     | 'body-outline'
     | 'ellipse-outline'
     | 'play-circle-outline'
     | 'checkmark-done-outline'
+    | 'videocam-outline'
 }
 
 export const HOME_MODALITIES: HomeModalityConfig[] = [
@@ -62,4 +63,22 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
     route: 'HabitsHome',
     icon: 'checkmark-done-outline',
   },
+  {
+    id: 'guided',
+    title: 'Guided',
+    subtitle: 'Stress and anxiety',
+    duration: 'Watch',
+    image: require('../../../assets/images/home/home-walk-portrait.png'),
+    accentColor: '#C45C7A',
+    route: 'GuidedVideoHome',
+    icon: 'videocam-outline',
+  },
 ]
+
+export const HOME_PRIMARY_MODALITIES = HOME_MODALITIES.filter(
+  (m) => m.id === 'yoga' || m.id === 'breathe' || m.id === 'meditate'
+)
+
+export const HOME_MORE_MODALITIES = HOME_MODALITIES.filter(
+  (m) => m.id === 'habits' || m.id === 'guided'
+)

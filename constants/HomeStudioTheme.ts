@@ -40,7 +40,9 @@ export const HomeStudioTheme = {
     heroEyebrow: 'FEATURED PRACTICE',
     ctaLabel: 'Start daily flow',
     modalitySection: 'Choose your practice',
-    modalitySub: 'Yoga · breath · meditation · habits',
+    modalitySub: 'Yoga · breath · meditation',
+    moreSection: 'More',
+    moreSub: 'Habits and guided video',
     vitalEyebrow: 'TODAY',
   },
 } as const

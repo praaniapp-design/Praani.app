@@ -31,6 +31,8 @@ import { HabitsDashboardScreen } from '../screens/HabitsDashboardScreen'
 import { AddHabitScreen } from '../screens/AddHabitScreen'
 import { WalkHomeScreen } from '../screens/WalkHomeScreen'
 import { WalkSessionScreen } from '../screens/WalkSessionScreen'
+import { GuidedVideoHomeScreen } from '../screens/GuidedVideoHomeScreen'
+import { GuidedVideoPlayerScreen } from '../screens/GuidedVideoPlayerScreen'
 import { MainStackParamList } from '../types'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 import { withSessionErrorBoundary } from './withSessionErrorBoundary'
@@ -199,6 +201,16 @@ export default function MainNavigator() {
       <Stack.Screen
         name="JourneyBuilder"
         component={JourneyBuilderScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="GuidedVideoHome"
+        component={GuidedVideoHomeScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="GuidedVideoPlayer"
+        component={GuidedVideoPlayerScreen}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
     </Stack.Navigator>

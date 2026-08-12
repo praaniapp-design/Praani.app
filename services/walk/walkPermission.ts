@@ -67,7 +67,9 @@ export async function requestWalkMotionPermission(): Promise<WalkPermissionStatu
   const resolved = await resolveWalkSensorPort()
   if (!resolved) return 'unsupported'
 
-  if (resolved.port.requestPermission) {
+  // Only delegate permission requests to native pedometer adapters.
+  // For web motion we handle DeviceMotion permission directly below to avoid recursion.
+  if (resolved.capabilities.kind === 'pedometer' && resolved.port.requestPermission) {
     return resolved.port.requestPermission()
   }
 
