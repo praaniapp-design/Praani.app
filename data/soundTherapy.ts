@@ -1,3 +1,5 @@
+import { getListenCdnUrl } from '../services/listen/listenConfig'
+
 export type SoundCategory = 'focus' | 'calm' | 'sleep' | 'restore'
 
 export type SoundTrack = {
@@ -14,9 +16,7 @@ export type SoundTrack = {
   pro?: boolean
 }
 
-const CDN =
-  (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_LISTEN_CDN_URL) ||
-  'https://cdn.heylinda.com'
+const CDN = getListenCdnUrl()
 
 function audio(path: string): string {
   return `${CDN.replace(/\/$/, '')}/sound/${path}`

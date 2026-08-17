@@ -3,15 +3,9 @@ import { useAppSelector } from '../hooks/useAppSelector'
 import OnboardingFlow from '../screens/Onboarding'
 import MainNavigator from '../navigation/MainNavigator'
 
-/**
- * Short onboarding until mood.onboardingComplete is saved (PersistGate loads state first).
- */
+/** First launch only. Guests can skip name and mobile and still enter the studio. */
 export function OnboardingGate() {
   const complete = useAppSelector((s) => s.mood?.onboardingComplete ?? false)
-
-  if (!complete) {
-    return <OnboardingFlow />
-  }
-
+  if (!complete) return <OnboardingFlow />
   return <MainNavigator />
 }

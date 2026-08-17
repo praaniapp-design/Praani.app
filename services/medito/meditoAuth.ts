@@ -64,7 +64,7 @@ async function signInAnonymous(): Promise<AuthTokens> {
   })
 
   if (!response.ok) {
-    throw new Error(`Medito sign-in failed (${response.status})`)
+    throw new Error(`Listen library sign-in failed (${response.status})`)
   }
 
   const data = await response.json()

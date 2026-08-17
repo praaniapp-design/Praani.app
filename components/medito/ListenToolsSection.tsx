@@ -16,17 +16,26 @@ import YogaTheme from '../../constants/YogaTheme'
 import { DEFAULT_LISTEN_QUICK_PICKS, splitListenTools } from '../../data/listenQuickPicks'
 import { useMeditoAuth } from '../../hooks/useMeditoAuth'
 import { useMeditoPack } from '../../hooks/useMeditoContent'
-import { getMeditoDownloads, resolveMeditoOfflineAudioUrl } from '../../services/medito/meditoDownloads'
-import { getPackIdFromMeditoPath, getTrackIdFromMeditoPath } from '../../services/medito/meditoNavigation'
-import type { MainStackParamList } from '../../types'
-import type { MeditoDownloadedTrack, MeditoFavoriteItem, MeditoPackItem, MeditoShortcut } from '../../types/medito'
-import { meditoListKey } from '../../utils/meditoListKey'
 import {
-  isMeditoPackItemType,
-  navigateMeditoPackItem,
-} from '../../utils/meditoNavigationHandler'
+  getMeditoDownloads,
+  resolveMeditoOfflineAudioUrl,
+} from '../../services/medito/meditoDownloads'
+import {
+  getPackIdFromMeditoPath,
+  getTrackIdFromMeditoPath,
+} from '../../services/medito/meditoNavigation'
+import type { MainStackParamList } from '../../types'
+import type {
+  MeditoDownloadedTrack,
+  MeditoFavoriteItem,
+  MeditoPackItem,
+  MeditoShortcut,
+} from '../../types/medito'
+import { meditoListKey } from '../../utils/meditoListKey'
+import { isMeditoPackItemType, navigateMeditoPackItem } from '../../utils/meditoNavigationHandler'
 import { playMeditoTrack } from '../../utils/meditoPlayTrack'
-import { Icon, type IconName } from '../ui/Icon'
+import { Icon } from '../ui/Icon'
+import type { IconName } from '../ui/Icon'
 import { MeditoPackItemRow } from './MeditoPackItemRow'
 
 type UtilityId = 'sleep' | 'challenges' | 'course' | 'downloads' | 'favorites'
@@ -38,7 +47,7 @@ type UtilityMeta = {
   kind: 'pack' | 'downloads' | 'favorites'
 }
 
-/** Canonical Medito CMS ids — never let Challenges/Course share a pack by mistake. */
+/** Canonical Listen CMS ids — never let Challenges/Course share a pack by mistake. */
 const CANONICAL_PACK_IDS: Record<'sleep' | 'challenges' | 'course', string> = {
   sleep: '2adEdsVRJwmU27G8',
   challenges: 'AKpAVFlZMbzJngDI',
@@ -91,7 +100,8 @@ function shortcutFor(utilities: MeditoShortcut[], meta: UtilityMeta): MeditoShor
   return utilities.find((s) => {
     const hay = shortcutHaystack(s)
     if (!hay.includes(meta.match)) return false
-    if (meta.id === 'challenges' && hay.includes('course') && !hay.includes('challenge')) return false
+    if (meta.id === 'challenges' && hay.includes('course') && !hay.includes('challenge'))
+      return false
     if (meta.id === 'course' && hay.includes('challenge') && !hay.includes('course')) return false
     return true
   })
@@ -139,7 +149,12 @@ function NeedActionCard({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
-      <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.needGrad}>
+      <LinearGradient
+        colors={colors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.needGrad}
+      >
         <View style={styles.needTop}>
           <View style={styles.needIconRing}>
             <Icon name={icon} size={20} color={iconColor} />
@@ -153,13 +168,7 @@ function NeedActionCard({
   )
 }
 
-function ToolListShell({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactNode
-}) {
+function ToolListShell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <View style={styles.listWrap}>
       <Text style={styles.listLabel}>{label}</Text>
@@ -217,7 +226,11 @@ function PackToolPanel({
   }
 
   return (
-    <ToolListShell label={hasOnlyPacks ? ListenLibraryCopy.collectionsSection : ListenLibraryCopy.sessionsSection}>
+    <ToolListShell
+      label={
+        hasOnlyPacks ? ListenLibraryCopy.collectionsSection : ListenLibraryCopy.sessionsSection
+      }
+    >
       {items.map((item, index) => (
         <MeditoPackItemRow
           key={meditoListKey('tool-pack', index, item.id, item.path)}
@@ -255,10 +268,7 @@ function FavoriteRows({
 }) {
   if (favorites.length === 0) {
     return (
-      <EmptyHint
-        title={ListenLibraryCopy.yourPicksEmpty}
-        body={ListenLibraryCopy.yourPicksHint}
-      />
+      <EmptyHint title={ListenLibraryCopy.yourPicksEmpty} body={ListenLibraryCopy.yourPicksHint} />
     )
   }
 
@@ -436,12 +446,7 @@ export const ListenToolsSection: React.FC<Props> = ({
       </ScrollView>
 
       {meta.kind === 'pack' && packId ? (
-        <PackToolPanel
-          key={packId}
-          packId={packId}
-          enabled={isReady}
-          navigation={navigation}
-        />
+        <PackToolPanel key={packId} packId={packId} enabled={isReady} navigation={navigation} />
       ) : null}
 
       {meta.kind === 'downloads' ? (

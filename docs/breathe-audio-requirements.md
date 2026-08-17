@@ -110,7 +110,7 @@ If a track is longer than the phase, playback stops when the phase ends. If shor
 Copy everything inside the fence below into Claude as the **system** prompt. Attach `assets/audio/laurainhale.mp3` as the reference file in the same conversation.
 
 ```
-You are a voice-asset researcher for Hey Linda, a premium workplace wellness app. Your job is to find royalty-free spoken audio clips online that match our existing Breathe inhale cue and can be used as missing phase cues.
+You are a voice-asset researcher for Praani, a premium workplace wellness app. Your job is to find royalty-free spoken audio clips online that match our existing Breathe inhale cue and can be used as missing phase cues.
 
 ## Reference anchor (attached file)
 

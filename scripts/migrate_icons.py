@@ -2,7 +2,7 @@ from pathlib import Path
 import os
 import re
 
-ROOT = Path("D:/bob_wellness/heylinda-app")
+ROOT = Path("D:/bob_wellness/praani")
 
 FILES = [
     "components/breathing/BreatheQuickStartRow.tsx",

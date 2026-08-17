@@ -1,4 +1,4 @@
-# Hey Linda — Production Readiness Audit & Phased Plan
+# Praani — Production Readiness Audit & Phased Plan
 Date: 2026-06-15 · Scope: everything except payment gateway (Stripe stays deferred)
 
 ## TL;DR
@@ -121,7 +121,7 @@ Recommended approach: **anonymous-first auth**.
 ### Phase D — Polish & store readiness
 - Replace "Membership plans are coming soon" copy once Phase B ships (it's
   fine to leave as-is while billing is deferred).
-- Confirm `privacyPolicyUrl`/`aboutUrl` (currently `webheylinda.netlify.app`)
+- Confirm `privacyPolicyUrl`/`aboutUrl` (currently `webpraani.netlify.app`)
   are live before submitting to stores.
 - Re-run full jest + `npm run validate:yoga-catalog` as a final gate.
 

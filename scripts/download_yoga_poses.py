@@ -2,7 +2,7 @@
 """
 Download yoga pose PNGs from the public Yoga API and save as app pose ids.
 
-Run from the repository root (heylinda-app):
+Run from the repository root (praani):
 
   pip install -r scripts/requirements-yoga-download.txt
   python scripts/download_yoga_poses.py

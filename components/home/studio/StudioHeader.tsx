@@ -1,10 +1,12 @@
 import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { DisplayFonts, HomeFonts, NumericFonts } from '../../../constants/HomeTypography'
+import { Image, StyleSheet, Text, View } from 'react-native'
+import { AppConfig } from '../../../constants/AppConfig'
+import { HomeFonts, NumericFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import type { DayPhase } from '../../../utils/homeTheme'
 import { DAY_PHASE_LABEL } from '../../../utils/homeTheme'
 import { formatHomeDate } from '../../../utils/homeMoodPills'
+import { PraaniWordmark } from '../../brand/PraaniWordmark'
 import { Icon } from '../../ui/Icon'
 
 type Props = {
@@ -13,77 +15,111 @@ type Props = {
   currentStreak: number
 }
 
-export function StudioHeader({
-  dayPhase,
-  displayName,
-  currentStreak,
-}: Props): React.ReactElement {
+function titleCaseName(raw: string): string {
+  return raw
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(' ')
+}
+
+export function StudioHeader({ dayPhase, displayName, currentStreak }: Props): React.ReactElement {
   const greeting = DAY_PHASE_LABEL[dayPhase]
-  const name = displayName?.trim() || 'there'
+  const name = titleCaseName(displayName?.trim() || 'there')
 
   return (
-    <View style={styles.row}>
-      <View style={styles.left}>
-        <Text style={styles.greeting}>{greeting},</Text>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.date}>{formatHomeDate()}</Text>
-      </View>
-      {currentStreak >= 1 ? (
-        <View style={styles.streak}>
-          <Icon name="flame-outline" size={14} color="#FBBF24" />
-          <Text style={styles.streakText}>
-            {currentStreak} day{currentStreak === 1 ? '' : 's'}
-          </Text>
+    <View style={styles.wrap}>
+      <View style={styles.brandRow}>
+        <View
+          style={styles.brandMark}
+          accessibilityRole="header"
+          accessibilityLabel={AppConfig.appName}
+        >
+          <Image
+            source={require('../../../assets/images/icon.png')}
+            style={styles.logo}
+            accessibilityIgnoresInvertColors
+          />
+          <PraaniWordmark />
         </View>
-      ) : null}
+        {currentStreak >= 1 ? (
+          <View style={styles.streak}>
+            <Icon name="flame-outline" size={13} color={HomeStudioTheme.cream} />
+            <Text style={styles.streakText}>
+              {currentStreak} day{currentStreak === 1 ? '' : 's'}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+
+      <Text style={styles.greetingLine}>
+        <Text style={styles.greeting}>{greeting}, </Text>
+        <Text style={styles.greetingName}>{name}</Text>
+      </Text>
+      <Text style={styles.date}>{formatHomeDate()}</Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  row: {
+  wrap: {
+    marginBottom: 8,
+  },
+  brandRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 4,
+    alignItems: 'center',
+    marginBottom: 20,
   },
-  left: { flex: 1, paddingRight: 12 },
+  brandMark: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  logo: {
+    width: 40,
+    height: 40,
+    borderRadius: 11,
+  },
+  greetingLine: {
+    marginTop: 2,
+  },
   greeting: {
     fontFamily: HomeFonts.medium,
-    fontSize: 16,
+    fontSize: 17,
     color: HomeStudioTheme.textSecondary,
-    letterSpacing: 0.2,
-    lineHeight: 22,
+    letterSpacing: -0.1,
+    lineHeight: 24,
   },
-  name: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 42,
-    color: HomeStudioTheme.textPrimary,
-    letterSpacing: -0.8,
-    lineHeight: 46,
-    marginTop: 2,
+  greetingName: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 17,
+    color: HomeStudioTheme.cream,
+    letterSpacing: -0.2,
+    lineHeight: 24,
   },
   date: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HomeStudioTheme.accent,
-    marginTop: 8,
-    letterSpacing: 0.3,
+    color: HomeStudioTheme.textMuted,
+    marginTop: 6,
+    letterSpacing: 0.2,
   },
   streak: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(251, 191, 36, 0.12)',
+    backgroundColor: HomeStudioTheme.accentWash,
     borderWidth: 1,
-    borderColor: 'rgba(251, 191, 36, 0.35)',
+    borderColor: HomeStudioTheme.accentLine,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: HomeStudioTheme.pillRadius,
   },
   streakText: {
-    fontFamily: NumericFonts.bold,
+    fontFamily: NumericFonts.semiBold,
     fontSize: 12,
-    color: '#FDE68A',
+    color: HomeStudioTheme.cream,
+    letterSpacing: 0.2,
   },
 })

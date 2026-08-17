@@ -367,7 +367,8 @@ const TECHNIQUES: BreathingTechnique[] = [
   {
     id: 'long-exhale',
     name: 'Long exhale',
-    description: 'Short inhale, longer exhale (about 1:2). Helps when breath feels shallow or tight.',
+    description:
+      'Short inhale, longer exhale (about 1:2). Helps when breath feels shallow or tight.',
     benefit: 'Ease anxiety without a hold',
     useWhen: 'High-pressure deadlines or conflict',
     steps: [3000, 0, 6000, 0],
@@ -562,6 +563,13 @@ export function getAllTechniques(): BreathingTechnique[] {
 /** Default free ids while paywall is off: every visible technique. */
 export function getBreatheFreeTechniqueIds(): string[] {
   return getVisibleTechniques().map((t) => t.id)
+}
+
+/** Preview techniques when the membership paywall is on. */
+export function getBreathePaywallFreeIds(): string[] {
+  return getVisibleTechniques()
+    .filter((t) => t.accessTier === 'free')
+    .map((t) => t.id)
 }
 
 export function getPopularTechniques(): BreathingTechnique[] {

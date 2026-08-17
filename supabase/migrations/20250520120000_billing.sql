@@ -1,4 +1,4 @@
--- Hey Linda billing: profiles + Stripe subscription mirror (written by Edge Functions with service role).
+-- Praani billing: profiles + Stripe subscription mirror (written by Edge Functions with service role).
 -- Enable RLS; authenticated users read own rows only.
 
 create table if not exists public.profiles (
@@ -53,7 +53,7 @@ begin
 end;
 $$;
 
-drop trigger if exists heylinda_billing_on_auth_user on auth.users;
-create trigger heylinda_billing_on_auth_user
+drop trigger if exists praani_billing_on_auth_user on auth.users;
+create trigger praani_billing_on_auth_user
   after insert on auth.users
   for each row execute procedure public.handle_new_user();

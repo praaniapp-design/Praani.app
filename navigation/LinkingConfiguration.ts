@@ -3,6 +3,7 @@
  * https://reactnavigation.org/docs/deep-linking
  */
 
+import { AppConfig } from '../constants/AppConfig'
 import { getStateFromPath, LinkingOptions } from '@react-navigation/native'
 import * as Linking from 'expo-linking'
 
@@ -11,6 +12,9 @@ function normalizeLegacyPath(path: string): string {
   const trimmed = path.replace(/^\//, '')
   if (trimmed === 'settings') return 'profile'
   if (trimmed.startsWith('settings/')) return `profile/${trimmed.slice('settings/'.length)}`
+  if (trimmed === 'medito' || trimmed.startsWith('medito/')) {
+    return `listen${trimmed.slice('medito'.length)}`
+  }
   return path
 }
 
@@ -50,14 +54,14 @@ const linkingScreens = {
       YogaSessionBuilder: 'yoga/builder',
       PoseLibrary: 'yoga/poses',
       PoseDetail: 'yoga/pose/:poseSlug',
-      MeditoHome: 'medito',
-      MeditoExplore: 'medito/explore',
-      MeditoPackDetail: 'medito/pack/:packId',
-      MeditoTrackDetail: 'medito/track/:trackId',
-      MeditoBackgroundSounds: 'medito/backgrounds',
-      MeditoPlayer: 'medito/player',
-      MeditoDownloads: 'medito/downloads',
-      MeditoFavorites: 'medito/favorites',
+      MeditoHome: 'listen',
+      MeditoExplore: 'listen/explore',
+      MeditoPackDetail: 'listen/pack/:packId',
+      MeditoTrackDetail: 'listen/track/:trackId',
+      MeditoBackgroundSounds: 'listen/backgrounds',
+      MeditoPlayer: 'listen/player',
+      MeditoDownloads: 'listen/downloads',
+      MeditoFavorites: 'listen/favorites',
       SoundTherapy: 'sound',
       CheckIn: 'checkin',
       HabitsHome: 'habits',
@@ -69,17 +73,17 @@ const linkingScreens = {
       DailyRoutineEditor: 'reset/edit',
       JourneyBuilder: 'journey/builder',
       DailyResetPicker: 'reset',
+      GuidedVideoHome: 'video',
+      GuidedVideoPlayer: 'video/player/:videoId',
+      KitJoin: 'membership',
+      HeadphoneClaim: 'membership/headphones',
     },
   },
   NotFound: '*',
 }
 
 const LinkingConfiguration: LinkingOptions<{}> = {
-  prefixes: [
-    Linking.createURL('/'),
-    'https://webheylinda.netlify.app',
-    'https://heylinda.netlify.app',
-  ],
+  prefixes: [Linking.createURL('/'), AppConfig.siteUrl],
   config: {
     screens: linkingScreens,
   },

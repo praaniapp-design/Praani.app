@@ -1,6 +1,6 @@
 import type { IconName } from '../components/ui/Icon'
 
-/** Map Medito CMS icon keys to shared app icons. */
+/** Map Listen CMS icon keys to shared app icons. */
 const MEDITO_ICON_MAP: Record<string, IconName> = {
   solidRoundedSun01: 'sunny-outline',
   solidRoundedDownloadSquare02: 'download-outline',

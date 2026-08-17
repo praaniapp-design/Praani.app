@@ -2,7 +2,6 @@ import React from 'react'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { usePwaInstall } from '../hooks/usePwaInstall'
-import { AppConfig } from '../constants/AppConfig'
 import { HabitTheme } from '../constants/HabitTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { tabBarFloatingBottomInset } from '../constants/TabTheme'
@@ -39,10 +38,8 @@ export function PwaInstallBanner() {
           <Icon name="download-outline" size={20} color={HabitTheme.accent} />
         </View>
         <View style={styles.copy}>
-          <Text style={styles.title}>Install {AppConfig.appName}</Text>
-          <Text style={styles.body}>
-            Add to your home screen for faster launch and offline yoga & breathing.
-          </Text>
+          <Text style={styles.title}>Add to Home Screen</Text>
+          <Text style={styles.body}>Open it like an app. Faster launch, full screen.</Text>
         </View>
         <View style={styles.actions}>
           <Pressable
@@ -55,7 +52,7 @@ export function PwaInstallBanner() {
               end={{ x: 1, y: 1 }}
               style={styles.primaryGradient}
             >
-              <Text style={styles.primaryText}>Install</Text>
+              <Text style={styles.primaryText}>Add</Text>
             </LinearGradient>
           </Pressable>
           <Pressable style={styles.secondaryBtn} onPress={dismiss} hitSlop={8}>

@@ -1,13 +1,25 @@
-/** Design tokens for Premium Studio Home (marketing-grade landing). */
+/**
+ * Praani home — forest + cream.
+ * Icon field #1E6B57 · monogram cream #FBF6EC. No cyan, no gold.
+ */
 export const HomeStudioTheme = {
-  canvas: '#05060C',
-  accent: '#5CE1E6',
-  accentGlow: 'rgba(92, 225, 230, 0.4)',
-  glassBorder: 'rgba(255, 255, 255, 0.1)',
-  glassSurface: 'rgba(255, 255, 255, 0.05)',
-  textPrimary: '#FFFFFF',
-  textSecondary: 'rgba(255, 255, 255, 0.72)',
-  textMuted: 'rgba(255, 255, 255, 0.45)',
+  canvas: '#0B1412',
+  forest: '#1E6B57',
+  forestDeep: '#0E2A24',
+  cream: '#FBF6EC',
+  ink: '#12241F',
+
+  /** Highlights and selected states on dark — cream, not neon. */
+  accent: '#FBF6EC',
+  accentGlow: 'rgba(30, 107, 87, 0.42)',
+  accentWash: 'rgba(30, 107, 87, 0.32)',
+  accentLine: 'rgba(251, 246, 236, 0.28)',
+
+  glassBorder: 'rgba(251, 246, 236, 0.12)',
+  glassSurface: 'rgba(251, 246, 236, 0.06)',
+  textPrimary: '#FBF6EC',
+  textSecondary: 'rgba(251, 246, 236, 0.74)',
+  textMuted: 'rgba(251, 246, 236, 0.46)',
 
   heroHeight: 288,
   cardRadius: 24,
@@ -15,13 +27,13 @@ export const HomeStudioTheme = {
 
   modality: {
     yoga: '#1A6B4A',
-    breathe: '#0D9488',
-    meditate: '#5B4FCF',
+    breathe: '#1E6B57',
+    meditate: '#3D5A4C',
   },
 
   ring: {
-    track: 'rgba(255, 255, 255, 0.08)',
-    fill: '#2DD4BF',
+    track: 'rgba(251, 246, 236, 0.12)',
+    fill: '#3D8F75',
     size: 56,
     stroke: 5,
   },

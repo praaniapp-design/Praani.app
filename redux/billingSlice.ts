@@ -8,6 +8,7 @@ export interface BillingState {
   lastSyncedAt: number | null
   bootstrapComplete: boolean
   linkedEmail: string | null
+  username: string | null
   displayName: string | null
   installId: string | null
   lastSyncError: string | null
@@ -19,6 +20,7 @@ const initialState: BillingState = {
   lastSyncedAt: null,
   bootstrapComplete: false,
   linkedEmail: null,
+  username: null,
   displayName: null,
   installId: null,
   lastSyncError: null,
@@ -32,6 +34,8 @@ const billingSlice = createSlice({
       state.isPro = action.payload.isPro
       state.planExpiresAt = action.payload.planExpiresAt
       state.linkedEmail = action.payload.linkedEmail
+      if (action.payload.username) state.username = action.payload.username
+      if (action.payload.fullName) state.displayName = action.payload.fullName
       state.lastSyncedAt = Date.now()
       state.lastSyncError = null
     },
@@ -43,6 +47,9 @@ const billingSlice = createSlice({
     },
     setDisplayName(state, action: PayloadAction<string | null>) {
       state.displayName = action.payload
+    },
+    setUsername(state, action: PayloadAction<string | null>) {
+      state.username = action.payload
     },
     setSyncError(state, action: PayloadAction<string | null>) {
       state.lastSyncError = action.payload
@@ -56,6 +63,7 @@ export const {
   setBootstrapComplete,
   setInstallId,
   setDisplayName,
+  setUsername,
   setSyncError,
   resetBilling,
 } = billingSlice.actions

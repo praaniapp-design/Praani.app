@@ -1,0 +1,45 @@
+# Yearly membership (Razorpay + username/PIN)
+
+## Price
+- ₹4000 / year
+- ₹2000 / year with a work email (honor system: `@bankofbaroda.co.in`, `.com`, `.bank.in`, or any non-Gmail/Yahoo domain)
+- Charged as those amounts — no extra GST line in checkout
+
+## Account
+- Username + 4–6 digit PIN
+- Recovery code shown once at signup (`XXXX-XXXX-XXXX`) — only way to reset PIN
+- Forgot PIN: username + recovery code → new PIN + new recovery code
+- No email OTP
+
+## Access
+- Catalogs stay open to browse
+- Free preview: first studio yoga course, free-tier breaths, Listen tracks marked free, first video in each guided playlist
+- Everything else plays after Razorpay `payment.captured` (`kit_payments.status = captured` and `period_end` in the future)
+
+## Funnel
+1. Create username + PIN (or sign in)
+2. Optional work email → ₹2000
+3. Pay Razorpay
+4. Library unlocks
+5. Optional: add to Home Screen, then request headphones
+
+## Deploy
+1. Apply migrations:
+   - `supabase/migrations/20260813150000_kit_payments_claims_push.sql`
+   - `supabase/migrations/20260813180000_membership_accounts.sql`
+2. Enable anonymous auth in Supabase (browse without an account)
+3. Deploy Edge Functions:
+   - `member-auth`
+   - `create-razorpay-order`
+   - `verify-razorpay-payment`
+   - `razorpay-webhook`
+   - `submit-headphone-claim`
+   - `save-push-subscription`
+   - `send-web-push`
+4. Set secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+5. Client `.env`: `EXPO_PUBLIC_SUPABASE_*`, `EXPO_PUBLIC_RAZORPAY_KEY_ID`, then `EXPO_PUBLIC_BILLING_DISABLED=false`
+6. Point Razorpay webhook to `.../functions/v1/razorpay-webhook` for `payment.captured`
+
+## App entry
+- Locked play → membership sheet → `/membership`
+- Profile → Username, PIN, and yearly plan

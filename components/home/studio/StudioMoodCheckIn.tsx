@@ -182,8 +182,8 @@ const styles = StyleSheet.create({
     borderColor: HomeStudioTheme.glassBorder,
   },
   pillActive: {
-    backgroundColor: 'rgba(92,225,230,0.16)',
-    borderColor: 'rgba(92,225,230,0.55)',
+    backgroundColor: HomeStudioTheme.accentWash,
+    borderColor: HomeStudioTheme.accentLine,
   },
   pillText: {
     fontFamily: HomeFonts.semiBold,

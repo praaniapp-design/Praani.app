@@ -1,4 +1,5 @@
 {
+  "name": "praani",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "node ./node_modules/expo/bin/cli start",

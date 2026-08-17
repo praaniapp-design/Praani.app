@@ -1,4 +1,4 @@
-# Hey Linda Breathe — CTO Product Brief
+# Praani Breathe — CTO Product Brief
 
 **Purpose:** What the user sees, hears, and feels today; exact timing per exercise; audio system; where UX lags vs a polished standalone breath app.
 
@@ -8,7 +8,7 @@
 
 ## 1. Executive summary
 
-Hey Linda Breathe is a **10-technique visible catalog** (4 hidden Tier C techniques retained in data for future use) with hub browse, technique detail, immersive dark session player (Skia orb + phase colors), multi-step programs, favorites, paywall wiring, and integration with Home / Daily Reset / Check-in.
+Praani Breathe is a **10-technique visible catalog** (4 hidden Tier C techniques retained in data for future use) with hub browse, technique detail, immersive dark session player (Skia orb + phase colors), multi-step programs, favorites, paywall wiring, and integration with Home / Daily Reset / Check-in.
 
 **Session model:** Time-boxed (user picks 1 / 2 / 3 / 5 min). The app loops inhale → hold → exhale → hold until the timer ends — not “complete N breaths then stop.”
 
@@ -30,7 +30,7 @@ Hey Linda Breathe is a **10-technique visible catalog** (4 hidden Tier C techniq
 | Home quick-start chips (4 of 8) | Preset breathe sessions | Session directly |
 | Check-in / wellness prescription | Mood-based recommendation | Session |
 | Daily Reset / custom routine | Breathe step in stack | Session (+ step nav bar) |
-| Medito home | Link to Breathe | Hub |
+| Listen home | Link to Breathe | Hub |
 | Deep link | `/breathe`, `/breathe/technique/:id`, `/breathe/:techniqueId` | Hub / detail / session |
 
 ### A. Breathe hub — `screens/BreathingScreen.tsx`

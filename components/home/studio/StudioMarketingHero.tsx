@@ -112,7 +112,7 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
                   accessibilityRole="button"
                   accessibilityLabel={`Start daily flow, ${flow.title}`}
                 >
-                  <Icon name="play" size={16} color="#0A0B14" />
+                  <Icon name="play" size={16} color={HomeStudioTheme.ink} />
                   <Text style={styles.playBtnText}>{HomeStudioTheme.copy.ctaLabel}</Text>
                 </TouchableOpacity>
               </Animated.View>
@@ -184,16 +184,16 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: '#121826',
+    backgroundColor: HomeStudioTheme.forestDeep,
     ...Platform.select({
       ios: {
-        shadowColor: HomeStudioTheme.accent,
+        shadowColor: HomeStudioTheme.forest,
         shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.2,
+        shadowOpacity: 0.28,
         shadowRadius: 20,
       },
       android: { elevation: 6 },
-      web: { boxShadow: '0 12px 40px rgba(92, 225, 230, 0.15)' },
+      web: { boxShadow: '0 12px 40px rgba(30, 107, 87, 0.22)' },
       default: {},
     }),
   },
@@ -211,9 +211,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   tagPill: {
-    backgroundColor: 'rgba(92, 225, 230, 0.18)',
+    backgroundColor: 'rgba(251, 246, 236, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(92, 225, 230, 0.35)',
+    borderColor: HomeStudioTheme.accentLine,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 14,
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     borderRadius: HomeStudioTheme.pillRadius,
     ...Platform.select({
       ios: {
-        shadowColor: HomeStudioTheme.accent,
+        shadowColor: HomeStudioTheme.forest,
         shadowOffset: { width: 0, height: 0 },
         shadowRadius: 14,
       },
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   playBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0A0B14',
+    color: HomeStudioTheme.ink,
     letterSpacing: 0.2,
   },
   customizeBtn: {
@@ -299,9 +299,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: HomeStudioTheme.pillRadius,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(251, 246, 236, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(92, 225, 230, 0.35)',
+    borderColor: HomeStudioTheme.accentLine,
   },
   customizeBtnText: {
     fontFamily: HomeFonts.semiBold,
@@ -332,9 +332,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   weekDaySelected: {
-    backgroundColor: 'rgba(92, 225, 230, 0.12)',
+    backgroundColor: HomeStudioTheme.accentWash,
     borderWidth: 1,
-    borderColor: 'rgba(92, 225, 230, 0.35)',
+    borderColor: HomeStudioTheme.accentLine,
   },
   weekDot: {
     width: 8,
@@ -348,9 +348,9 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: 'rgba(92,225,230,0.25)',
+    backgroundColor: HomeStudioTheme.accentWash,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.accent,
+    borderColor: HomeStudioTheme.forest,
   },
   weekDotCore: {
     width: 4,

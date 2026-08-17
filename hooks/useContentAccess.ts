@@ -5,6 +5,7 @@ import {
   canAccessBreathingTechnique,
   canAccessCustomYogaSession,
   canAccessEssentialsTrack,
+  canAccessGuidedVideo,
   canAccessMeditoTrack,
   canAccessYogaCourse,
 } from '../services/billing/contentAccess'
@@ -55,16 +56,27 @@ export function useContentAccess() {
     return false
   }, [state, openPaywall])
 
+  const tryGuidedVideo = useCallback(
+    (videoId: string): boolean => {
+      if (canAccessGuidedVideo(state, videoId)) return true
+      openPaywall()
+      return false
+    },
+    [state, openPaywall]
+  )
+
   return {
     canPlayMeditoTrack: (id: string) => canAccessMeditoTrack(state, id),
     canPlayEssentialsTrack: (id: string) => canAccessEssentialsTrack(state, id),
     canStartYogaCourse: (id: string) => canAccessYogaCourse(state, id),
     canStartBreathing: (id: string) => canAccessBreathingTechnique(state, id),
     canUseCustomYoga: () => canAccessCustomYogaSession(state),
+    canPlayGuidedVideo: (id: string) => canAccessGuidedVideo(state, id),
     tryMeditoTrack,
     tryEssentialsTrack,
     tryYogaCourse,
     tryBreathingTechnique,
     tryCustomYogaSession,
+    tryGuidedVideo,
   }
 }

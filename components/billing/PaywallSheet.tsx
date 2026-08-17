@@ -1,15 +1,14 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import AppTheme from '../../constants/AppTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
-import { Icon } from '../ui/Icon'
 import {
-  getAnnualStripePriceId,
-  getDefaultStripePriceId,
-  startSubscriptionCheckout,
-} from '../../services/billing/checkout'
-import { getSupabase } from '../../services/billing/supabase'
+  MEMBERSHIP_CORPORATE_RUPEES,
+  MEMBERSHIP_FULL_RUPEES,
+} from '../../constants/MembershipPricing'
+import { openMembershipScreen } from '../../services/billing/membershipNav'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   visible: boolean
@@ -18,38 +17,15 @@ type Props = {
 }
 
 const VALUE_PROPS = [
-  '100+ guided audio sessions',
-  'Guided breathing for stress, focus, and sleep',
-  'Binaural focus & sleep sound therapy',
-  'Morning yoga flows for home practice',
+  'Full yoga, breathe, and listen library',
+  'Complimentary Bluetooth headphones',
+  'Guided courses after the first lesson',
 ]
 
-export function PaywallSheet({ visible, onClose, onSubscribed }: Props) {
-  const [busy, setBusy] = useState(false)
-  const [annual, setAnnual] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const onCheckout = async () => {
-    const supabase = getSupabase()
-    if (!supabase) {
-      setError('Billing is not configured.')
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      const priceId = annual ? getAnnualStripePriceId() : getDefaultStripePriceId()
-      await startSubscriptionCheckout(supabase, {
-        priceId: priceId || undefined,
-        trialPeriodDays: 7,
-      })
-      onSubscribed?.()
-      onClose()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Checkout failed')
-    } finally {
-      setBusy(false)
-    }
+export function PaywallSheet({ visible, onClose }: Props) {
+  const onContinue = () => {
+    onClose()
+    openMembershipScreen()
   }
 
   return (
@@ -62,10 +38,10 @@ export function PaywallSheet({ visible, onClose, onSubscribed }: Props) {
               <Icon name="close" size={22} color="#fff" />
             </TouchableOpacity>
 
-            <Text style={styles.eyebrow}>HEY LINDA+</Text>
+            <Text style={styles.eyebrow}>MEMBERSHIP</Text>
             <Text style={styles.title}>Your private wellness studio</Text>
             <Text style={styles.sub}>
-              Performance recovery for high-stress professionals. Cancel anytime.
+              One year of the studio. Banking and corporate employees pay half.
             </Text>
 
             <View style={styles.tiles}>
@@ -74,7 +50,7 @@ export function PaywallSheet({ visible, onClose, onSubscribed }: Props) {
                   <View key={i} style={styles.tile}>
                     <Icon name={icon} size={22} color={AppTheme.dark.accentTeal} />
                     <Text style={styles.tileLabel}>
-                      {i === 0 ? 'Yoga' : i === 1 ? 'Breathe' : 'Sound'}
+                      {i === 0 ? 'Yoga' : i === 1 ? 'Breathe' : 'Listen'}
                     </Text>
                   </View>
                 )
@@ -89,36 +65,25 @@ export function PaywallSheet({ visible, onClose, onSubscribed }: Props) {
             ))}
 
             <View style={styles.planRow}>
-              <TouchableOpacity
-                style={[styles.planCard, !annual && styles.planCardActive]}
-                onPress={() => setAnnual(false)}
-              >
-                <Text style={styles.planPrice}>₹399</Text>
-                <Text style={styles.planPeriod}>/ month</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.planCard, annual && styles.planCardActive]}
-                onPress={() => setAnnual(true)}
-              >
+              <View style={styles.planCard}>
+                <Text style={styles.planPrice}>
+                  ₹{MEMBERSHIP_FULL_RUPEES.toLocaleString('en-IN')}
+                </Text>
+                <Text style={styles.planPeriod}>/ year</Text>
+              </View>
+              <View style={[styles.planCard, styles.planCardActive]}>
                 <View style={styles.bestBadge}>
-                  <Text style={styles.bestBadgeText}>Best value</Text>
+                  <Text style={styles.bestBadgeText}>Corporate</Text>
                 </View>
-                <Text style={styles.planPrice}>₹3,499</Text>
-                <Text style={styles.planPeriod}>/ year · save ₹1,289</Text>
-              </TouchableOpacity>
+                <Text style={styles.planPrice}>
+                  ₹{MEMBERSHIP_CORPORATE_RUPEES.toLocaleString('en-IN')}
+                </Text>
+                <Text style={styles.planPeriod}>/ year · 50% off</Text>
+              </View>
             </View>
 
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-
-            <TouchableOpacity
-              style={styles.cta}
-              onPress={() => void onCheckout()}
-              disabled={busy}
-              activeOpacity={0.9}
-            >
-              <Text style={styles.ctaText}>
-                {busy ? 'Opening checkout…' : 'Start 7-day free trial'}
-              </Text>
+            <TouchableOpacity style={styles.cta} onPress={onContinue} activeOpacity={0.9}>
+              <Text style={styles.ctaText}>Unlock membership</Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={onClose} style={styles.dismiss}>
@@ -245,11 +210,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: AppTheme.dark.textMuted,
     marginTop: 2,
-  },
-  error: {
-    color: '#f87171',
-    fontFamily: HomeFonts.medium,
-    marginBottom: 8,
   },
   cta: {
     backgroundColor: '#FFFFFF',

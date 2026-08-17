@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { ScreenScrollView } from '../components/ScreenScrollView'
@@ -34,14 +34,23 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
     error: searchError,
   } = useMeditoTrackSearch(query, isReady)
 
+  const [visibleCount, setVisibleCount] = useState(24)
+
   const filteredPacks = useMemo(() => {
     if (!packs) return []
     const q = query.trim().toLowerCase()
     if (q.length < 2) return packs
-    return packs.filter(
-      (p) => p.title.toLowerCase().includes(q) || (p.subtitle?.toLowerCase().includes(q) ?? false)
-    )
+    return packs.filter((p) => {
+      const title = typeof p.title === 'string' ? p.title.toLowerCase() : ''
+      const subtitle = typeof p.subtitle === 'string' ? p.subtitle.toLowerCase() : ''
+      return title.includes(q) || subtitle.includes(q)
+    })
   }, [packs, query])
+
+  const visiblePacks = useMemo(
+    () => filteredPacks.slice(0, visibleCount),
+    [filteredPacks, visibleCount]
+  )
 
   const showSearchTracks = query.trim().length >= 2
 
@@ -57,7 +66,10 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
         placeholder={ListenLibraryCopy.searchPlaceholder}
         placeholderTextColor={YogaTheme.textMuted}
         value={query}
-        onChangeText={setQuery}
+        onChangeText={(text) => {
+          setQuery(text)
+          setVisibleCount(24)
+        }}
         accessibilityLabel={ListenLibraryCopy.searchPlaceholder}
       />
 
@@ -109,11 +121,9 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
           ) : null}
 
           <Text style={styles.section}>{ListenLibraryCopy.collectionsSection}</Text>
-          {/* Plain wrapping grid (not FlatList) — avoids nesting a VirtualizedList
-              inside this ScrollView, which on touch devices can swallow the drag
-              gesture and block scrolling once a finger lands on a card. */}
+          {/* Cap initial cards; plain wrap grid (not FlatList) to keep ScrollView drag. */}
           <View style={styles.packGrid}>
-            {filteredPacks.map((item) => (
+            {visiblePacks.map((item) => (
               <MeditoPackCard
                 key={item.id}
                 pack={item}
@@ -122,6 +132,18 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
               />
             ))}
           </View>
+          {visibleCount < filteredPacks.length ? (
+            <Pressable
+              style={styles.loadMore}
+              onPress={() => setVisibleCount((n) => n + 24)}
+              accessibilityRole="button"
+              accessibilityLabel="Load more collections"
+            >
+              <Text style={styles.loadMoreText}>
+                Load more ({filteredPacks.length - visibleCount} left)
+              </Text>
+            </Pressable>
+          ) : null}
           {!isLoading && filteredPacks.length === 0 ? (
             <Text style={styles.muted}>{ListenLibraryCopy.noCollectionsMatch}</Text>
           ) : null}
@@ -172,6 +194,21 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   packCardThreeUp: { width: '31.5%' },
+  loadMore: {
+    marginHorizontal: YogaTheme.spacing.lg,
+    marginBottom: 20,
+    paddingVertical: 14,
+    borderRadius: YogaTheme.radius.md,
+    backgroundColor: YogaTheme.surface,
+    borderWidth: 1,
+    borderColor: YogaTheme.borderLight,
+    alignItems: 'center',
+  },
+  loadMoreText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 14,
+    color: YogaTheme.text,
+  },
   trackList: { paddingHorizontal: YogaTheme.spacing.lg, gap: 10, marginBottom: 24 },
   muted: { paddingHorizontal: YogaTheme.spacing.lg, color: YogaTheme.textMuted },
   error: {

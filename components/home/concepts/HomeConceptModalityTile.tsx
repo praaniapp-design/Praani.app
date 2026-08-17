@@ -13,6 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { HomeFonts } from '../../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import type { HomeModalityConfig } from './homeConceptData'
 import { Icon } from '../../ui/Icon'
 
@@ -187,7 +188,12 @@ export function HomeConceptModalityTile({
             <Text
               style={[
                 styles.duration,
-                { color: dark && modality.id === 'breathe' ? '#5CE1E6' : modality.accentColor },
+                {
+                  color:
+                    dark && modality.id === 'breathe'
+                      ? HomeStudioTheme.cream
+                      : modality.accentColor,
+                },
               ]}
             >
               {modality.duration}
@@ -266,9 +272,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(92,225,230,0.22)',
+    backgroundColor: 'rgba(30, 107, 87, 0.28)',
     borderWidth: 1,
-    borderColor: 'rgba(92,225,230,0.5)',
+    borderColor: 'rgba(251, 246, 236, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -276,7 +282,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#5CE1E6',
+    backgroundColor: HomeStudioTheme.forest,
   },
   accent: {
     position: 'absolute',
@@ -303,15 +309,15 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.bold,
     fontSize: 20,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.cream,
     letterSpacing: -0.2,
   },
-  titleDark: { color: '#FFFFFF' },
+  titleDark: { color: HomeStudioTheme.cream },
   cardLabel: {
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.3,
-    color: '#5CE1E6',
+    color: HomeStudioTheme.textMuted,
     marginBottom: 5,
   },
   titleEditorial: {
@@ -321,11 +327,11 @@ const styles = StyleSheet.create({
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: '#F3F4F6',
+    color: HomeStudioTheme.textSecondary,
     marginTop: 2,
     lineHeight: 18,
   },
-  subDark: { color: '#E5E7EB' },
+  subDark: { color: HomeStudioTheme.textMuted },
   duration: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,

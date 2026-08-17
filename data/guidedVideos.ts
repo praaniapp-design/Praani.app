@@ -7,6 +7,18 @@ import { DESK_YOGA_VIDEOS } from './deskYogaVideos'
 import { PSYCH_HUB_WORKPLACE_VIDEOS } from './psychHubWorkplaceVideos'
 import { YOGA_7_DAY_BEGINNER_VIDEOS } from './yoga7DayBeginnerVideos'
 import { YOGA_30_DAY_VIDEOS } from './yoga30DayVideos'
+import { YOGA_TOTAL_BODY_VIDEOS } from './yogaTotalBodyVideos'
+import { YOGA_OFFICE_BREAK_VIDEOS } from './yogaOfficeBreakVideos'
+import { YOGA_NECK_SHOULDER_VIDEOS } from './yogaNeckShoulderVideos'
+import { YOGA_STRESS_VIDEOS } from './yogaStressVideos'
+import { YOGA_FLEXIBILITY_VIDEOS } from './yogaFlexibilityVideos'
+import { YOGA_SEATED_CHAIR_VIDEOS } from './yogaSeatedChairVideos'
+import { YOGA_ANXIETY_VIDEOS } from './yogaAnxietyVideos'
+import { YOGA_BACK_PAIN_VIDEOS } from './yogaBackPainVideos'
+import { YOGA_BEDTIME_VIDEOS } from './yogaBedtimeVideos'
+import { YOGA_HIPS_CORE_VIDEOS } from './yogaHipsCoreVideos'
+import { YOGA_MORNING_WAKE_UP_VIDEOS } from './yogaMorningWakeUpVideos'
+import { YOGA_WEIGHT_LOSS_VIDEOS } from './yogaWeightLossVideos'
 
 export type GuidedPlaylistId =
   | 'calm_down_playlist'
@@ -16,6 +28,18 @@ export type GuidedPlaylistId =
   | 'yoga_video_playlist'
   | 'yoga_30_day_playlist'
   | 'yoga_7_day_beginner_playlist'
+  | 'yoga_total_body_playlist'
+  | 'yoga_office_break_playlist'
+  | 'yoga_neck_shoulder_playlist'
+  | 'yoga_stress_playlist'
+  | 'yoga_flexibility_playlist'
+  | 'yoga_seated_chair_playlist'
+  | 'yoga_anxiety_playlist'
+  | 'yoga_back_pain_playlist'
+  | 'yoga_bedtime_playlist'
+  | 'yoga_hips_core_playlist'
+  | 'yoga_morning_wake_up_playlist'
+  | 'yoga_weight_loss_playlist'
 
 export type GuidedLibraryId = 'guided' | 'yoga'
 
@@ -166,6 +190,176 @@ export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
     badges: ['7 Day Challenge', 'Beginner', 'No Face - Body Only'],
     youtubePlaylistId: 'PLP7Ou7uUiYzB1LMaRE2VWw0OX2cbt6O2p',
     channel: 'Sarah Beth Yoga',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_total_body_playlist',
+    title: 'Total Body Yoga',
+    displayTitle: 'Course: Total Body Yoga (28 Lessons)',
+    subtitle: 'Yoga With Adriene · core and total-body strength practices',
+    kind: 'course',
+    category: 'yoga_total_body_core',
+    badges: ['Total Body', 'Core Focus', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-UzzrFSsKAzMbmFMAChWKQm5x',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_office_break_playlist',
+    title: 'Office Break Yoga',
+    displayTitle: 'Course: Office Break Yoga (9 Lessons)',
+    subtitle: 'Yoga With Adriene · short desk, lunch, and stress-reset practices',
+    kind: 'course',
+    category: 'yoga_office_break',
+    badges: ['Office Break', 'Desk Friendly', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-UzziN5FGuxItfxlbHVrrk7jt',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_neck_shoulder_playlist',
+    title: 'Neck & Shoulder Relief',
+    displayTitle: 'Course: Yoga for Neck and Shoulder Relief (8 Lessons)',
+    subtitle: 'Yoga With Adriene · upper-back, neck, and shoulder practices',
+    kind: 'course',
+    category: 'yoga_neck_shoulder_relief',
+    badges: ['Neck & Shoulders', 'Desk Tension', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-UzyxPQu46qfDjT9068AUIHoA',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_stress_playlist',
+    title: 'Yoga for Stress',
+    displayTitle: 'Course: Yoga for Stress (23 Lessons)',
+    subtitle:
+      'Yoga With Adriene · stress-melt, pressure release, and nervous-system reset practices',
+    kind: 'course',
+    category: 'yoga_stress_relief',
+    badges: ['Stress Relief', 'Nervous System', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-Uzytt2xll_JwFbd3WYJyOtT4',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_flexibility_playlist',
+    title: 'Yoga for Flexibility',
+    displayTitle: 'Course: Yoga for Flexibility (13 Lessons)',
+    subtitle: 'Yoga With Adriene · deep stretch, hips, hamstrings, and mobility practices',
+    kind: 'course',
+    category: 'yoga_flexibility',
+    badges: ['Flexibility', 'Deep Stretch', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-UzwZs3GBQeOoAp31-_IBq4Ky',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_seated_chair_playlist',
+    title: 'Seated & Chair Yoga',
+    displayTitle: 'Course: Seated & Chair Yoga (10 Lessons)',
+    subtitle:
+      'Yoga With Adriene · chair, wheelchair, and stay-put practices for limited space or mobility',
+    kind: 'course',
+    category: 'yoga_seated_chair',
+    badges: ['Seated', 'Chair Friendly', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-Uzwadfy44g9nYlDcTt8IB-3T',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_anxiety_playlist',
+    title: 'Yoga for Anxiety',
+    displayTitle: 'Course: Yoga for Anxiety (16 Lessons)',
+    subtitle: 'Yoga With Adriene · calm the nerves, panic support, and anxiety-focused practices',
+    kind: 'course',
+    category: 'yoga_anxiety_relief',
+    badges: ['Anxiety Reset', 'Calm the Nerves', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-UzxO26jdbw2TPHcbRDKmFtZf',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_back_pain_playlist',
+    title: 'Yoga for Back Pain',
+    displayTitle: 'Course: Yoga for Back Pain (16 Lessons)',
+    subtitle: 'Yoga With Adriene · low back, upper back, spine, and posture-support practices',
+    kind: 'course',
+    category: 'yoga_back_pain',
+    badges: ['Back Pain', 'Spine Care', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-UzywNCo0zRu9dduvlNXzfDyk',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_bedtime_playlist',
+    title: 'Bedtime Yoga',
+    displayTitle: 'Course: Bedtime Yoga (18 Lessons)',
+    subtitle: 'Yoga With Adriene · wind-down, restorative, and sleep-ready evening practices',
+    kind: 'course',
+    category: 'yoga_bedtime',
+    badges: ['Bedtime', 'Wind Down', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-UzxlcWgUFYAcnNInS3SNe6Fs',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_hips_core_playlist',
+    title: 'Hips & Core Yoga',
+    displayTitle: 'Course: Hips & Core Yoga (47 Lessons)',
+    subtitle: 'Yoga With Adriene · hip mobility, core strength, and short supporting practices',
+    kind: 'course',
+    category: 'yoga_hips_core',
+    badges: ['Hips & Core', 'Core Strength', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-UzxL6NjFMYD5-vESNii8_aLi',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_morning_wake_up_playlist',
+    title: 'Morning Wake Up Yoga',
+    displayTitle: 'Course: Morning Wake Up Yoga (15 Lessons)',
+    subtitle: 'Yoga With Adriene · gentle wake-ups, energizing flows, and sunrise practices',
+    kind: 'course',
+    category: 'yoga_morning_wake_up',
+    badges: ['Morning', 'Wake Up', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-UzxMFVoPmxcPX1MOeLyV5uKQ',
+    channel: 'Yoga With Adriene',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'yoga',
+  },
+  {
+    id: 'yoga_weight_loss_playlist',
+    title: 'Yoga for Weight Loss',
+    displayTitle: 'Course: Yoga for Weight Loss (24 Lessons)',
+    subtitle: 'Yoga With Adriene · power flows, core strength, and fat-burning practices',
+    kind: 'course',
+    category: 'yoga_weight_loss',
+    badges: ['Weight Loss', 'Power Flow', 'Yoga With Adriene'],
+    youtubePlaylistId: 'PLui6Eyny-Uzx2jQYA8MS73ND2kUMHyII8',
+    channel: 'Yoga With Adriene',
     autoplayNext: false,
     showInStudioHub: false,
     library: 'yoga',
@@ -443,6 +637,18 @@ export const GUIDED_VIDEOS: GuidedVideo[] = [
   ...DESK_YOGA_VIDEOS,
   ...YOGA_30_DAY_VIDEOS,
   ...YOGA_7_DAY_BEGINNER_VIDEOS,
+  ...YOGA_TOTAL_BODY_VIDEOS,
+  ...YOGA_OFFICE_BREAK_VIDEOS,
+  ...YOGA_NECK_SHOULDER_VIDEOS,
+  ...YOGA_STRESS_VIDEOS,
+  ...YOGA_FLEXIBILITY_VIDEOS,
+  ...YOGA_SEATED_CHAIR_VIDEOS,
+  ...YOGA_ANXIETY_VIDEOS,
+  ...YOGA_BACK_PAIN_VIDEOS,
+  ...YOGA_BEDTIME_VIDEOS,
+  ...YOGA_HIPS_CORE_VIDEOS,
+  ...YOGA_MORNING_WAKE_UP_VIDEOS,
+  ...YOGA_WEIGHT_LOSS_VIDEOS,
 ]
 
 const BY_ID = new Map(GUIDED_VIDEOS.map((v) => [v.id, v]))
@@ -478,6 +684,13 @@ export function getGuidedPlaylist(id: GuidedPlaylistId): GuidedPlaylist | undefi
 
 export function videosForPlaylist(playlistId: GuidedPlaylistId): GuidedVideo[] {
   return GUIDED_VIDEOS.filter((v) => v.playlistId === playlistId).sort((a, b) => a.order - b.order)
+}
+
+/** First lesson in a playlist stays open as a preview. */
+export function isPlaylistPreviewVideo(videoId: string): boolean {
+  const video = getGuidedVideoById(videoId)
+  if (!video) return false
+  return videosForPlaylist(video.playlistId)[0]?.id === videoId
 }
 
 export function playlistSessionSummary(playlistId: GuidedPlaylistId): {

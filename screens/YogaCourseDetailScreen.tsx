@@ -6,7 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { getStudioCategoryLabel, getStudioSessionMeta, getYogaCourseById, POSE_MAP } from '../data/yoga-data'
+import {
+  getStudioCategoryLabel,
+  getStudioSessionMeta,
+  getYogaCourseById,
+  POSE_MAP,
+} from '../data/yoga-data'
 import { getYogaCourseCover } from '../data/yoga-data'
 import { getPoseIllustration } from '../data/yoga-pose-illustrations'
 import { resolveCourseSchedule } from '../data/yoga-courses'
@@ -23,7 +28,7 @@ type Props = {
 }
 
 export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) => {
-  const { tryYogaCourse } = useContentAccess()
+  const { tryYogaCourse, canStartYogaCourse } = useContentAccess()
   const { courseId } = route.params
   const course = getYogaCourseById(courseId)
   const [sequenceExpanded, setSequenceExpanded] = useState(false)
@@ -40,6 +45,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
   const sequence = resolveCourseSchedule(course)
   const cover = getYogaCourseCover(course.id) ?? getPoseIllustration(course.thumbnail_pose_slug)
   const meta = getStudioSessionMeta(course.id)
+  const locked = !canStartYogaCourse(course.id)
 
   const pills = [
     `${course.duration_minutes} min`,
@@ -133,7 +139,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
             }}
             activeOpacity={0.88}
           >
-            <Text style={styles.startText}>Start session</Text>
+            <Text style={styles.startText}>{locked ? 'Unlock membership' : 'Start session'}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>

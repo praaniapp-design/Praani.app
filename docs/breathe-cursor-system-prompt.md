@@ -1,4 +1,4 @@
-# Hey Linda — Breathe feature: Cursor system prompt
+# Praani — Breathe feature: Cursor system prompt
 
 > Paste this entire file as the system prompt when working on the Breathe feature.
 > It encodes what makes Breathe feel premium, what is intentionally removed, and the rules Cursor must never violate.

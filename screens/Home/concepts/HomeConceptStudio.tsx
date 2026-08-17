@@ -12,12 +12,14 @@ import { StudioMarketingHero } from '../../../components/home/studio/StudioMarke
 import { StudioModalityRow } from '../../../components/home/studio/StudioModalityRow'
 import { StudioMoodCheckIn } from '../../../components/home/studio/StudioMoodCheckIn'
 import { StudioVitalStrip } from '../../../components/home/studio/StudioVitalStrip'
+import { HomeInstallPromptCard } from '../../../components/home/HomeInstallPromptCard'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
 import { getDailyFlowForWeekday } from '../../../data/dailyFlowWeek'
 import { useAppDispatch } from '../../../hooks/useAppDispatch'
 import { useAppSelector } from '../../../hooks/useAppSelector'
 import { useEntitlements } from '../../../hooks/useEntitlements'
+import { usePwaInstall } from '../../../hooks/usePwaInstall'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
 import type { HomeParamList, MainStackParamList } from '../../../types'
@@ -36,6 +38,7 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   const dispatch = useAppDispatch()
   const navigation = useNavigation()
   const { displayName } = useEntitlements()
+  const { showHomeInstallCard } = usePwaInstall()
   const { navigateMain, openModality, openCheckIn } = useHomeConceptNav()
   const { dayPhase, currentStreak, minutesToday, goalMinutes, daysThisWeek, todayCheckin } =
     useHomeConceptState()
@@ -108,6 +111,8 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
         scrollY={scrollY}
       >
         <StudioHeader dayPhase={dayPhase} displayName={displayName} currentStreak={currentStreak} />
+
+        {showHomeInstallCard ? <HomeInstallPromptCard /> : null}
 
         <StudioMarketingHero
           dayPhase={dayPhase}

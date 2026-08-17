@@ -9,6 +9,7 @@ import useSetNavigationBarColor from '../hooks/useSetNavigationBarColor'
 import Navigation from '../navigation'
 import { BillingBootstrapRunner } from './billing/BillingBootstrapRunner'
 import { BillingPaywallProvider } from './billing/BillingPaywallProvider'
+import { HeadphoneClaimBanner } from './HeadphoneClaimBanner'
 import { IosAddToHomeSheet } from './IosAddToHomeSheet'
 import { OfflineBanner } from './OfflineBanner'
 import { PwaInstallBanner } from './PwaInstallBanner'
@@ -16,10 +17,14 @@ import { PwaUpdateBanner } from './PwaUpdateBanner'
 import { SplashHider } from './SplashHider'
 import { PwaInstallProvider } from '../hooks/usePwaInstall'
 
+function NotificationBootstrap() {
+  useNotificationBootstrap()
+  return null
+}
+
 export function AppShell() {
   const colorScheme = useColorScheme()
   useSetNavigationBarColor()
-  useNotificationBootstrap()
 
   return (
     <SplashHider>
@@ -27,11 +32,13 @@ export function AppShell() {
         <SafeAreaProvider>
           <PaperProvider>
             <PwaInstallProvider>
+              <NotificationBootstrap />
               <BillingBootstrapRunner />
               <PwaUpdateBanner />
               <OfflineBanner />
               <Navigation colorScheme={colorScheme} />
               <PwaInstallBanner />
+              <HeadphoneClaimBanner />
               <IosAddToHomeSheet />
             </PwaInstallProvider>
             <StatusBar style="light" />

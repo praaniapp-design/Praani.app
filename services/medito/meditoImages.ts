@@ -6,12 +6,12 @@ export function isDeadImageDomain(url: string): boolean {
   return DEAD_DOMAINS.some((domain) => url.includes(domain))
 }
 
-/** Resolve Medito cover paths to a CDN URL (defaults to 2x webp). */
+/** Resolve Listen cover paths to a CDN URL (defaults to 2x webp). */
 export function resolveMeditoImageUrl(
   url: string | null | undefined,
   pixelRatio = 2
 ): string | null {
-  if (!url) return null
+  if (typeof url !== 'string' || !url) return null
   if (isDeadImageDomain(url)) return null
   if (url.startsWith('http')) return url
 

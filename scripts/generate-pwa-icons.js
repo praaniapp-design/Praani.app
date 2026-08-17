@@ -37,7 +37,7 @@ async function main() {
     }
     const outPath = path.join(outDir, name)
     await sharp(source)
-      .resize(size, size, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
+      .resize(size, size, { fit: 'contain', background: { r: 30, g: 107, b: 87, alpha: 1 } })
       .png()
       .toFile(outPath)
     console.log(`Wrote ${outPath}`)

@@ -29,7 +29,7 @@ export function StudioVitalStrip({
   return (
     <View style={styles.wrap}>
       <LinearGradient
-        colors={['rgba(21, 27, 41, 0.88)', 'rgba(12, 16, 26, 0.95)']}
+        colors={['rgba(18, 42, 36, 0.92)', 'rgba(11, 20, 18, 0.96)']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.card}
@@ -72,7 +72,7 @@ export function StudioVitalStrip({
           <View style={styles.metaRow}>
             {currentStreak >= 1 ? (
               <View style={styles.metaItem}>
-                <Icon name="flame-outline" size={12} color="#FBBF24" />
+                <Icon name="flame-outline" size={12} color={HomeStudioTheme.cream} />
                 <Text style={styles.metaText}>
                   {currentStreak} day{currentStreak === 1 ? '' : 's'} streak
                 </Text>

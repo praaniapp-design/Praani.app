@@ -11,7 +11,7 @@ walk you through it live in the browser step by step — either works.
 1. Go to https://supabase.com → "Start your project" → sign in with GitHub
    or email.
 2. Click "New project".
-   - Name: `heylinda` (or anything)
+   - Name: `praani` (or anything)
    - Database password: generate one, save it somewhere safe (you won't need
      it day-to-day, only for direct DB access).
    - Region: pick one close to your users.
@@ -42,7 +42,7 @@ paste its ID/secret into Supabase.
    Linda").
 2. Go to **APIs & Services → OAuth consent screen**:
    - User type: External
-   - App name: Hey Linda, support email: your email, add your email as
+   - App name: Praani, support email: your email, add your email as
      developer contact.
    - Scopes: default (email, profile) — no special scopes needed.
    - Publish the app (or leave in "Testing" while you're the only tester —

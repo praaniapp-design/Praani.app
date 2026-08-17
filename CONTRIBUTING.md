@@ -1,11 +1,11 @@
-# Contributing to the Hey Linda App
+# Contributing to the Praani App
 
-You can contribute to Hey Linda by beta testing, recording meditations, or submitting code.
+You can contribute to Praani by beta testing, recording meditations, or submitting code.
 If you plan to make a contribution please do so through [our detailed contribution workflow.](#contribution-steps). You can also join us on Slack to discuss ideas.
 
-When submitting code, please make every effort to follow existing [conventions and style](https://github.com/heylinda/heylinda-app/blob/main/STYLEGUIDE.md) in order to keep the code as readable as possible.
+When submitting code, please make every effort to follow existing [conventions and style](https://github.com/praani/praani-app/blob/main/STYLEGUIDE.md) in order to keep the code as readable as possible.
 
-Please note we have a [code of conduct](https://github.com/heylinda/heylinda-app/blob/main/CODE_OF_CONDUCT.md), follow it in all your interactions with the project.
+Please note we have a [code of conduct](https://github.com/praani/praani-app/blob/main/CODE_OF_CONDUCT.md), follow it in all your interactions with the project.
 
 <br>
 
@@ -29,11 +29,11 @@ To run the project, run the following commands:
 
 ## Submitting a PR
 
-- For every PR there should be an accompanying [issue](https://github.com/heylinda/heylinda-app/issues) which the PR solves
+- For every PR there should be an accompanying [issue](https://github.com/praani/praani-app/issues) which the PR solves
 
 - The PR itself should only contain code which is the solution for the given issue
 
-- If you are a first time contributor check if there is a [good first issue](https://github.com/heylinda/heylinda-app/labels/good%20first%20issue) for you
+- If you are a first time contributor check if there is a [good first issue](https://github.com/praani/praani-app/labels/good%20first%20issue) for you
 
 ## Contribution steps
 
@@ -53,10 +53,10 @@ To run the project, run the following commands:
 
 ## Financial contributions
 
-We also welcome [financial contributions](https://opencollective.com/heylinda/donate). It helps us to grow better and faster.
+We also welcome [financial contributions](https://opencollective.com/praani/donate). It helps us to grow better and faster.
 
 ## License
 
-By contributing your code, you agree to license your contribution under the terms of the [AGPL-3.0 License](https://github.com/heylinda/heylinda-app/blob/main/LICENSE) license.
+By contributing your code, you agree to license your contribution under the terms of the [AGPL-3.0 License](https://github.com/praani/praani-app/blob/main/LICENSE) license.
 
 All files are released with the AGPL-3.0 License license.

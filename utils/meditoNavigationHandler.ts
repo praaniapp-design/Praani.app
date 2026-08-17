@@ -82,13 +82,13 @@ export function navigateMeditoContent(
       if (packId) openPack(navigation, packId)
       else Alert.alert('Unable to open', 'This link is not supported in the app yet.')
     } else {
-      if (__DEV__) console.warn('[Medito] Unrecognized link path:', path)
+      if (__DEV__) console.warn('[Listen] Unrecognized link path:', path)
       Alert.alert('Unable to open', 'This link is not supported in the app yet.')
     }
     return
   }
 
-  if (__DEV__) console.warn('[Medito] Unknown content type:', type, path)
+  if (__DEV__) console.warn('[Listen] Unknown content type:', type, path)
   Alert.alert('Unable to open', 'This content type is not supported yet.')
 }
 

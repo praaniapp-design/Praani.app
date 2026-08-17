@@ -191,7 +191,7 @@ export interface MeditoDownloadedTrack {
 }
 
 export type MeditoPlayerParams = {
-  /** essentials = Hey Linda owned library; medito = extended library (default). */
+  /** essentials = Praani owned library; extended = extra library (default). */
   source?: ListenPlayerSource
   trackId: string
   fileId: string

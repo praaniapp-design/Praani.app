@@ -83,6 +83,8 @@ export type MainStackParamList = {
   JourneyBuilder: { journeyId?: string } | undefined
   GuidedVideoHome: { playlistId?: string; library?: 'guided' | 'yoga' } | undefined
   GuidedVideoPlayer: { videoId: string }
+  KitJoin: undefined
+  HeadphoneClaim: undefined
 }
 
 export type RootTabScreenProps<T extends keyof MainStackParamList> = StackScreenProps<

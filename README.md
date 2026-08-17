@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="https://avatars.githubusercontent.com/u/88053790" alt="logo" height="150"/>
+  <img src="assets/images/icon.png" alt="Praani" height="150"/>
 </p>
 <h3 align="center">
-  Hey Linda
+  Praani
 </h3>
 <p align="center">
-  The open source and free meditation app alternative for everyone. <br />Built with React Native and Expo.
+  The Praani wellness app. Yoga, breath, and guided sessions.<br />Built with React Native and Expo.
 </p>
 
 <p align="center">
@@ -30,8 +30,8 @@
 
 ## Install
 
-- [Web](https://webheylinda.netlify.app/)
-- [Android (beta)](https://play.google.com/store/apps/details?id=com.meditation.heylinda)
+- [Web](https://praani.app/)
+- [Android (beta)](https://play.google.com/store/apps/details?id=com.praani.app)
 - Coming soon for iOS
 
 ## Install (dev)
@@ -50,17 +50,17 @@ To run the project, run the following commands:
 
 ## Contribute
 
-You can contribute to Hey Linda by beta testing, recording meditations, or submitting code.
+You can contribute to Praani by beta testing, recording meditations, or submitting code.
 
 See the [contribution guide](CONTRIBUTING.md) for more info.
 
 ## Join Us On
 
-<a href="https://join.slack.com/t/heylinda/shared_invite/zt-1262koff6-1D7BjNHbFgRhR5FKJoCF0g"><img src="docs/images/logos/slack.gif" height="50px"/></a>
-<a href="https://www.facebook.com/heylindabot"><img src="docs/images/logos/facebook.png" height="50px"/></a>
-<a href="https://twitter.com/heylinda_app"><img
+<a href="https://join.slack.com/t/praani/shared_invite/zt-1262koff6-1D7BjNHbFgRhR5FKJoCF0g"><img src="docs/images/logos/slack.gif" height="50px"/></a>
+<a href="https://www.facebook.com/praani"><img src="docs/images/logos/facebook.png" height="50px"/></a>
+<a href="https://twitter.com/praani_app"><img
 src="docs/images/logos/twitter.png" height="50px"/></a>
-<a href="https://www.instagram.com/heylinda.app/"><img src="docs/images/logos/instagram.jpg" height="50px"/></a>
+<a href="https://www.instagram.com/praani.app/"><img src="docs/images/logos/instagram.jpg" height="50px"/></a>
 
 ## Credits
 
@@ -81,10 +81,10 @@ Thanks to these awesome contributors and many more! 🧘
 
 Thank you to all our sponsors! 🥇
 
-<a href="https://opencollective.com/heylinda/sponsor/0/website" target="_blank"><img src="https://opencollective.com/heylinda/sponsor/0/avatar.svg"></a>
-<a href="https://opencollective.com/heylinda/sponsor/1/website" target="_blank"><img src="https://opencollective.com/heylinda/sponsor/1/avatar.svg"></a>
-<a href="https://opencollective.com/heylinda/sponsor/2/website" target="_blank"><img src="https://opencollective.com/heylinda/sponsor/2/avatar.svg"></a>
-<a href="https://opencollective.com/heylinda/sponsor/3/website" target="_blank"><img src="https://opencollective.com/heylinda/sponsor/3/avatar.svg"></a>
+<a href="https://opencollective.com/praani/sponsor/0/website" target="_blank"><img src="https://opencollective.com/praani/sponsor/0/avatar.svg"></a>
+<a href="https://opencollective.com/praani/sponsor/1/website" target="_blank"><img src="https://opencollective.com/praani/sponsor/1/avatar.svg"></a>
+<a href="https://opencollective.com/praani/sponsor/2/website" target="_blank"><img src="https://opencollective.com/praani/sponsor/2/avatar.svg"></a>
+<a href="https://opencollective.com/praani/sponsor/3/website" target="_blank"><img src="https://opencollective.com/praani/sponsor/3/avatar.svg"></a>
 
 <a href="https://www.netlify.com">
   <img src="https://www.netlify.com/img/global/badges/netlify-color-accent.svg" alt="Deploys by Netlify" />
@@ -94,13 +94,13 @@ Thank you to all our sponsors! 🥇
 
 Thank you to all our backers! 🙏
 
-<a href="https://opencollective.com/heylinda#backers" target="_blank"><img src="https://opencollective.com/heylinda/backers.svg?width=890"></a>
+<a href="https://opencollective.com/praani#backers" target="_blank"><img src="https://opencollective.com/praani/backers.svg?width=890"></a>
 
 ## License
 
-- [GGNU Affero General Public License v3.0](https://github.com/heylinda/heylinda-app/blob/main/LICENSE)
+- [GGNU Affero General Public License v3.0](https://github.com/praani/praani-app/blob/main/LICENSE)
 - [Meditation
-  Contributors](https://github.com/heylinda/heylinda-app/blob/main/MEDITATIONS)
+  Contributors](https://github.com/praani/praani-app/blob/main/MEDITATIONS)
 
 ---
 
@@ -116,4 +116,4 @@ _Built with ❤️ by [Adrian](https://x.com/icookandcode)_
 
 ---
 
-**Keywords:** react-native, react, meditation, typescript, heylinda-app
+**Keywords:** react-native, react, meditation, typescript, praani

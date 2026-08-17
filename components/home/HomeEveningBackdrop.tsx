@@ -19,8 +19,8 @@ type Props = {
 }
 
 /**
- * Signature ambient canvas for the Studio Home — a single cohesive teal-noir
- * identity that shifts warmth by time of day instead of changing hue entirely.
+ * Signature ambient canvas for Praani Home — forest night with a cream breath.
+ * Hue stays in the icon’s green; only warmth shifts by time of day.
  *
  * Design intent (why each layer exists):
  *  1. Base mesh      — near-black foundation, deep enough that glass cards pop.
@@ -70,102 +70,100 @@ type PhaseTheme = {
 }
 
 /**
- * One brand identity — teal/cyan is the signature hue in every phase.
- * Only the undertone (warm amber whisper at dawn, violet hush at night)
- * shifts, so the app always feels like the same premium "place".
+ * Forest identity in every phase. Dawn keeps a cream whisper; night goes deeper.
  */
 const PHASE_THEMES: Record<DayPhase, PhaseTheme> = {
   morning: {
-    base: ['#050506', '#08090D', '#0B0D14', '#0A0B10', '#050507'],
+    base: ['#08110F', '#0B1412', '#0E1A16', '#0C1613', '#08110E'],
     baseLocations: [0, 0.24, 0.5, 0.76, 1],
     meshA: {
-      colors: ['rgba(92, 225, 230, 0.15)', 'rgba(45, 212, 191, 0.05)', 'transparent'],
+      colors: ['rgba(30, 107, 87, 0.28)', 'rgba(61, 143, 117, 0.08)', 'transparent'],
       start: { x: 0.08, y: 0 },
       end: { x: 0.85, y: 0.5 },
     },
     meshB: {
-      colors: ['transparent', 'rgba(251, 191, 36, 0.08)', 'rgba(12, 10, 8, 0.5)'],
+      colors: ['transparent', 'rgba(251, 246, 236, 0.06)', 'rgba(12, 20, 18, 0.5)'],
       start: { x: 0.25, y: 0.1 },
       end: { x: 1, y: 1 },
     },
-    spotlight: { color: '#5CE1E6', opacity: 0.3 },
+    spotlight: { color: '#1E6B57', opacity: 0.38 },
     auroras: [
-      { color: '#F59E0B', opacity: 0.14, size: 300, top: -60, right: -110, blur: 85 },
-      { color: '#2DD4BF', opacity: 0.16, size: 420, bottom: -220, left: -60, blur: 100 },
+      { color: '#FBF6EC', opacity: 0.08, size: 280, top: -60, right: -110, blur: 85 },
+      { color: '#1E6B57', opacity: 0.22, size: 420, bottom: -220, left: -60, blur: 100 },
     ],
-    vignette: ['transparent', 'rgba(3, 3, 5, 0.5)', 'rgba(1, 1, 2, 0.96)'],
-    shimmer: 'rgba(92, 225, 230, 0.06)',
-    sheen: 'rgba(255, 214, 153, 0.05)',
-    starColor: '#FDE9C8',
+    vignette: ['transparent', 'rgba(8, 16, 14, 0.5)', 'rgba(6, 12, 11, 0.96)'],
+    shimmer: 'rgba(251, 246, 236, 0.05)',
+    sheen: 'rgba(251, 246, 236, 0.04)',
+    starColor: '#FBF6EC',
   },
   afternoon: {
-    base: ['#040507', '#06080D', '#080B12', '#07090F', '#040506'],
+    base: ['#07100E', '#0B1412', '#0F1C18', '#0C1613', '#07100E'],
     baseLocations: [0, 0.22, 0.5, 0.78, 1],
     meshA: {
-      colors: ['rgba(92, 225, 230, 0.19)', 'rgba(34, 211, 238, 0.06)', 'transparent'],
+      colors: ['rgba(30, 107, 87, 0.32)', 'rgba(61, 143, 117, 0.1)', 'transparent'],
       start: { x: 0.05, y: 0.02 },
       end: { x: 0.8, y: 0.6 },
     },
     meshB: {
-      colors: ['transparent', 'rgba(56, 189, 248, 0.08)', 'rgba(3, 5, 10, 0.55)'],
+      colors: ['transparent', 'rgba(61, 143, 117, 0.1)', 'rgba(8, 16, 14, 0.55)'],
       start: { x: 0.2, y: 0.3 },
       end: { x: 1, y: 1 },
     },
-    spotlight: { color: '#5CE1E6', opacity: 0.36 },
+    spotlight: { color: '#1E6B57', opacity: 0.42 },
     auroras: [
-      { color: '#38BDF8', opacity: 0.16, size: 320, top: -50, right: -120, blur: 88 },
-      { color: '#2DD4BF', opacity: 0.18, size: 440, bottom: -230, left: -80, blur: 105 },
+      { color: '#3D8F75', opacity: 0.18, size: 320, top: -50, right: -120, blur: 88 },
+      { color: '#1E6B57', opacity: 0.24, size: 440, bottom: -230, left: -80, blur: 105 },
     ],
-    vignette: ['transparent', 'rgba(2, 3, 6, 0.52)', 'rgba(1, 1, 3, 0.97)'],
-    shimmer: 'rgba(125, 211, 252, 0.06)',
-    sheen: 'rgba(186, 240, 245, 0.05)',
-    starColor: '#CFF7FA',
+    vignette: ['transparent', 'rgba(7, 14, 12, 0.52)', 'rgba(5, 10, 9, 0.97)'],
+    shimmer: 'rgba(251, 246, 236, 0.05)',
+    sheen: 'rgba(251, 246, 236, 0.045)',
+    starColor: '#FBF6EC',
   },
   evening: {
-    base: ['#030407', '#05060D', '#070911', '#06070C', '#030405'],
+    base: ['#060E0C', '#0A1311', '#0D1915', '#0B1412', '#060E0C'],
     baseLocations: [0, 0.24, 0.52, 0.78, 1],
     meshA: {
-      colors: ['rgba(92, 225, 230, 0.2)', 'rgba(45, 212, 191, 0.07)', 'transparent'],
+      colors: ['rgba(30, 107, 87, 0.26)', 'rgba(14, 42, 36, 0.12)', 'transparent'],
       start: { x: 0.05, y: 0 },
       end: { x: 0.9, y: 0.55 },
     },
     meshB: {
-      colors: ['transparent', 'rgba(124, 58, 237, 0.07)', 'rgba(2, 3, 8, 0.6)'],
+      colors: ['transparent', 'rgba(251, 246, 236, 0.04)', 'rgba(6, 14, 12, 0.6)'],
       start: { x: 0.15, y: 0.25 },
       end: { x: 0.95, y: 1 },
     },
-    spotlight: { color: '#5CE1E6', opacity: 0.4 },
+    spotlight: { color: '#1E6B57', opacity: 0.34 },
     auroras: [
-      { color: '#A78BFA', opacity: 0.13, size: 300, top: -50, right: -110, blur: 88 },
-      { color: '#2DD4BF', opacity: 0.2, size: 460, bottom: -230, left: -85, blur: 108 },
+      { color: '#0E2A24', opacity: 0.35, size: 300, top: -50, right: -110, blur: 88 },
+      { color: '#1E6B57', opacity: 0.2, size: 460, bottom: -230, left: -85, blur: 108 },
     ],
-    vignette: ['transparent', 'rgba(2, 2, 6, 0.55)', 'rgba(1, 1, 3, 0.97)'],
-    shimmer: 'rgba(92, 225, 230, 0.07)',
-    sheen: 'rgba(196, 246, 248, 0.055)',
-    starColor: '#D6EFFF',
+    vignette: ['transparent', 'rgba(6, 12, 11, 0.55)', 'rgba(4, 8, 7, 0.97)'],
+    shimmer: 'rgba(251, 246, 236, 0.04)',
+    sheen: 'rgba(251, 246, 236, 0.04)',
+    starColor: '#FBF6EC',
   },
   night: {
-    base: ['#020204', '#03040A', '#05060E', '#04050A', '#020203'],
+    base: ['#050C0B', '#08110F', '#0B1412', '#091210', '#050C0B'],
     baseLocations: [0, 0.26, 0.54, 0.8, 1],
     meshA: {
-      colors: ['rgba(45, 212, 191, 0.12)', 'rgba(92, 225, 230, 0.04)', 'transparent'],
+      colors: ['rgba(30, 107, 87, 0.18)', 'rgba(14, 42, 36, 0.08)', 'transparent'],
       start: { x: 0.05, y: 0 },
       end: { x: 0.85, y: 0.5 },
     },
     meshB: {
-      colors: ['transparent', 'rgba(79, 70, 229, 0.06)', 'rgba(1, 1, 5, 0.65)'],
+      colors: ['transparent', 'rgba(18, 42, 36, 0.2)', 'rgba(4, 8, 7, 0.65)'],
       start: { x: 0.2, y: 0.3 },
       end: { x: 1, y: 1 },
     },
-    spotlight: { color: '#2DD4BF', opacity: 0.3 },
+    spotlight: { color: '#1E6B57', opacity: 0.28 },
     auroras: [
-      { color: '#4F46E5', opacity: 0.11, size: 300, top: -45, right: -100, blur: 85 },
-      { color: '#2DD4BF', opacity: 0.15, size: 400, bottom: -200, left: -75, blur: 100 },
+      { color: '#0E2A24', opacity: 0.4, size: 300, top: -45, right: -100, blur: 85 },
+      { color: '#1E6B57', opacity: 0.16, size: 400, bottom: -200, left: -75, blur: 100 },
     ],
-    vignette: ['transparent', 'rgba(1, 1, 4, 0.6)', 'rgba(0, 0, 2, 0.98)'],
-    shimmer: 'rgba(165, 180, 252, 0.045)',
-    sheen: 'rgba(180, 200, 255, 0.04)',
-    starColor: '#C7D2FE',
+    vignette: ['transparent', 'rgba(4, 8, 7, 0.6)', 'rgba(2, 5, 4, 0.98)'],
+    shimmer: 'rgba(251, 246, 236, 0.035)',
+    sheen: 'rgba(251, 246, 236, 0.03)',
+    starColor: '#FBF6EC',
   },
 }
 

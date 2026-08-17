@@ -8,8 +8,8 @@ export const GUIDED_STUDIO_HERO_IMAGE: ImageSourcePropType = require('../assets/
 /** Guided video studio — player, library, and session complete tokens. */
 export const GuidedSessionTheme = {
   accent: HomeStudioTheme.accent,
-  accentSoft: 'rgba(92,225,230,0.12)',
-  accentBorder: 'rgba(92,225,230,0.35)',
+  accentSoft: 'rgba(30, 107, 87, 0.16)',
+  accentBorder: 'rgba(251, 246, 236, 0.28)',
   bg: HabitTheme.bg,
   surface: 'rgba(255,255,255,0.06)',
   surfaceBorder: 'rgba(255,255,255,0.1)',

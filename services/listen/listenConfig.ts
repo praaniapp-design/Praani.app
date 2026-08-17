@@ -1,6 +1,6 @@
 import Constants from 'expo-constants'
 
-const DEFAULT_CDN = 'https://cdn.heylinda.com'
+const DEFAULT_CDN = ''
 
 function readExtra(): Record<string, string | undefined> {
   return (Constants.expoConfig?.extra ??

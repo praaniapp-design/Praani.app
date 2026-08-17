@@ -1,4 +1,4 @@
--- Hey Linda: profile fields + cross-device sync state.
+-- Praani: profile fields + cross-device sync state.
 -- Extends the existing billing migration (profiles, stripe_subscriptions).
 -- Safe to run on a fresh OR existing project (idempotent guards throughout).
 
@@ -85,7 +85,7 @@ begin
 end;
 $$;
 
-drop trigger if exists heylinda_sync_profile_email on auth.users;
-create trigger heylinda_sync_profile_email
+drop trigger if exists praani_sync_profile_email on auth.users;
+create trigger praani_sync_profile_email
   after insert or update of email on auth.users
   for each row execute procedure public.sync_profile_email();

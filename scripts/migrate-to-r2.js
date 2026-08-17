@@ -6,8 +6,8 @@
  * - R2_BUCKET and R2_PUBLIC_URL in environment
  *
  * Usage:
- *   set R2_BUCKET=heylinda-cdn
- *   set R2_PUBLIC_URL=https://cdn.heylinda.com
+ *   set R2_BUCKET=praani-cdn
+ *   set R2_PUBLIC_URL=
  *   node scripts/migrate-to-r2.js
  */
 const fs = require('fs')
@@ -15,7 +15,7 @@ const path = require('path')
 const { execSync } = require('child_process')
 
 const bucket = process.env.R2_BUCKET
-const publicUrl = (process.env.R2_PUBLIC_URL || 'https://cdn.heylinda.com').replace(/\/$/, '')
+const publicUrl = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '')
 
 if (!bucket) {
   console.error('Set R2_BUCKET to your Cloudflare R2 bucket name.')
@@ -27,7 +27,7 @@ const uploads = [
   { local: 'assets/images', remote: 'images' },
 ]
 
-console.log('# Hey Linda R2 migration')
+console.log('# Praani R2 migration')
 console.log(`# Public base: ${publicUrl}`)
 console.log('')
 

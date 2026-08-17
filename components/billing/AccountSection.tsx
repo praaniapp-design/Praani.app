@@ -1,15 +1,7 @@
 import React from 'react'
-import { isPaywallEnabled } from '../../services/billing/billingConfig'
-import { ProfilePreviewCard } from './ProfilePreviewCard'
-import { ProfileSubscriptionCard } from './ProfileSubscriptionCard'
-import { SaveProgressCard } from './SaveProgressCard'
+import { ProfileIdentityCard } from './ProfileIdentityCard'
 
-/** Profile account block — subscription UI only when Stripe is live. */
+/** Top of Profile: name, mobile, membership status. */
 export function AccountSection(): React.ReactElement {
-  return (
-    <>
-      {isPaywallEnabled() ? <ProfileSubscriptionCard /> : <ProfilePreviewCard />}
-      <SaveProgressCard />
-    </>
-  )
+  return <ProfileIdentityCard />
 }

@@ -3,6 +3,7 @@ import {
   activeYogaPlaylists,
   getGuidedPlaylist,
   getGuidedVideoById,
+  isPlaylistPreviewVideo,
   nextGuidedVideo,
   playlistSessionSummary,
   videosForPlaylist,
@@ -129,5 +130,140 @@ describe('guided video catalogue', () => {
     expect(course[6]?.youtubeId).toBe('Q1e1ps9t5rQ')
     expect(course.every((v) => v.facelessBody && v.faceless)).toBe(true)
     expect(activeYogaPlaylists().some((p) => p.id === 'yoga_7_day_beginner_playlist')).toBe(true)
+  })
+
+  it('includes Total Body Yoga core course with twenty-eight sessions', () => {
+    const course = videosForPlaylist('yoga_total_body_playlist')
+    expect(course).toHaveLength(28)
+    expect(course[0]?.youtubeId).toBe('BPobdbmzY9o')
+    expect(course[27]?.youtubeId).toBe('h6D7MGLs4Po')
+    expect(getGuidedPlaylist('yoga_total_body_playlist')?.channel).toBe('Yoga With Adriene')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_total_body_playlist')).toBe(true)
+  })
+
+  it('includes Office Break Yoga with nine desk-friendly sessions', () => {
+    const course = videosForPlaylist('yoga_office_break_playlist')
+    expect(course).toHaveLength(9)
+    expect(course[0]?.youtubeId).toBe('M-8FvC3GD8c')
+    expect(course[8]?.youtubeId).toBe('QzhGqjlYU14')
+    expect(getGuidedPlaylist('yoga_office_break_playlist')?.channel).toBe('Yoga With Adriene')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_office_break_playlist')).toBe(true)
+  })
+
+  it('includes Neck and Shoulder Relief with eight sessions', () => {
+    const course = videosForPlaylist('yoga_neck_shoulder_playlist')
+    expect(course).toHaveLength(8)
+    expect(course[0]?.youtubeId).toBe('SedzswEwpPw')
+    expect(course[7]?.youtubeId).toBe('MPLYc7qsTI4')
+    expect(getGuidedPlaylist('yoga_neck_shoulder_playlist')?.channel).toBe('Yoga With Adriene')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_neck_shoulder_playlist')).toBe(true)
+  })
+
+  it('includes Yoga for Stress with twenty-three sessions', () => {
+    const course = videosForPlaylist('yoga_stress_playlist')
+    expect(course).toHaveLength(23)
+    expect(course[0]?.youtubeId).toBe('_zbtKeeAa-Y')
+    expect(course[22]?.youtubeId).toBe('Kvoq4luIYVc')
+    expect(course[9]?.playbackTrim?.startSec).toBe(5)
+    expect(course[17]?.sensitiveDisclaimer).toBe(true)
+    expect(getGuidedPlaylist('yoga_stress_playlist')?.channel).toBe('Yoga With Adriene')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_stress_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_stress_playlist')).toBe(false)
+  })
+
+  it('includes Yoga for Flexibility with thirteen sessions', () => {
+    const course = videosForPlaylist('yoga_flexibility_playlist')
+    expect(course).toHaveLength(13)
+    expect(course[0]?.youtubeId).toBe('Yzm3fA2HhkQ')
+    expect(course[12]?.youtubeId).toBe('V_ZLiTLCdXs')
+    expect(getGuidedPlaylist('yoga_flexibility_playlist')?.channel).toBe('Yoga With Adriene')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_flexibility_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_flexibility_playlist')).toBe(false)
+  })
+
+  it('includes Seated and Chair Yoga with ten sessions', () => {
+    const course = videosForPlaylist('yoga_seated_chair_playlist')
+    expect(course).toHaveLength(10)
+    expect(course[0]?.youtubeId).toBe('-Ts01MC2mIo')
+    expect(course[9]?.youtubeId).toBe('mnw2-SUbcCI')
+    expect(course[4]?.playbackTrim?.startSec).toBe(5)
+    expect(getGuidedPlaylist('yoga_seated_chair_playlist')?.title).toBe('Seated & Chair Yoga')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_seated_chair_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_seated_chair_playlist')).toBe(false)
+  })
+
+  it('includes Yoga for Anxiety with sixteen sessions', () => {
+    const course = videosForPlaylist('yoga_anxiety_playlist')
+    expect(course).toHaveLength(16)
+    expect(course[0]?.youtubeId).toBe('bJJWArRfKa0')
+    expect(course[15]?.youtubeId).toBe('8Lg4EzektCw')
+    expect(course[14]?.sensitiveDisclaimer).toBe(true)
+    expect(course[15]?.sensitiveDisclaimer).toBe(true)
+    expect(getGuidedPlaylist('yoga_anxiety_playlist')?.title).toBe('Yoga for Anxiety')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_anxiety_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_anxiety_playlist')).toBe(false)
+  })
+
+  it('includes Yoga for Back Pain with sixteen sessions', () => {
+    const course = videosForPlaylist('yoga_back_pain_playlist')
+    expect(course).toHaveLength(16)
+    expect(course[0]?.youtubeId).toBe('2xF_teT2_V0')
+    expect(course[15]?.youtubeId).toBe('d6zJkHcjbWc')
+    expect(course[6]?.playbackTrim?.startSec).toBe(5)
+    expect(getGuidedPlaylist('yoga_back_pain_playlist')?.title).toBe('Yoga for Back Pain')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_back_pain_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_back_pain_playlist')).toBe(false)
+  })
+
+  it('includes Bedtime Yoga with eighteen sessions', () => {
+    const course = videosForPlaylist('yoga_bedtime_playlist')
+    expect(course).toHaveLength(18)
+    expect(course[0]?.youtubeId).toBe('v7SN-d4qXx0')
+    expect(course[17]?.youtubeId).toBe('FXPGuNU-BYA')
+    expect(getGuidedPlaylist('yoga_bedtime_playlist')?.title).toBe('Bedtime Yoga')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_bedtime_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_bedtime_playlist')).toBe(false)
+  })
+
+  it('includes Hips and Core Yoga with forty-seven sessions', () => {
+    const course = videosForPlaylist('yoga_hips_core_playlist')
+    expect(course).toHaveLength(47)
+    expect(course[0]?.youtubeId).toBe('dcqW72d5JjI')
+    expect(course[46]?.youtubeId).toBe('HtSSMx-LbQ4')
+    expect(course[20]?.playbackTrim?.startSec).toBe(5)
+    expect(course[44]?.playbackTrim?.startSec).toBe(52)
+    expect(getGuidedPlaylist('yoga_hips_core_playlist')?.title).toBe('Hips & Core Yoga')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_hips_core_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_hips_core_playlist')).toBe(false)
+  })
+
+  it('includes Morning Wake Up Yoga with fifteen sessions', () => {
+    const course = videosForPlaylist('yoga_morning_wake_up_playlist')
+    expect(course).toHaveLength(15)
+    expect(course[0]?.youtubeId).toBe('g6DdOHaAmSQ')
+    expect(course[14]?.youtubeId).toBe('GnHTeHAZQhM')
+    expect(getGuidedPlaylist('yoga_morning_wake_up_playlist')?.title).toBe('Morning Wake Up Yoga')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_morning_wake_up_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_morning_wake_up_playlist')).toBe(
+      false
+    )
+  })
+
+  it('includes Yoga for Weight Loss with twenty-four sessions', () => {
+    const course = videosForPlaylist('yoga_weight_loss_playlist')
+    expect(course).toHaveLength(24)
+    expect(course[0]?.youtubeId).toBe('Ci3na6ThUJc')
+    expect(course[23]?.youtubeId).toBe('KyBmGfI5OWU')
+    expect(course[8]?.playbackTrim?.startSec).toBe(1)
+    expect(getGuidedPlaylist('yoga_weight_loss_playlist')?.title).toBe('Yoga for Weight Loss')
+    expect(activeYogaPlaylists().some((p) => p.id === 'yoga_weight_loss_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_weight_loss_playlist')).toBe(false)
+  })
+
+  it('treats the first lesson in a playlist as a free preview', () => {
+    const list = videosForPlaylist('yoga_stress_playlist')
+    expect(list.length).toBeGreaterThan(1)
+    expect(isPlaylistPreviewVideo(list[0].id)).toBe(true)
+    expect(isPlaylistPreviewVideo(list[1].id)).toBe(false)
   })
 })

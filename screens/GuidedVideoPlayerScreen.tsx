@@ -29,6 +29,8 @@ import {
   videosForPlaylist,
 } from '../data/guidedVideos'
 import type { MainStackParamList } from '../types'
+import { useContentAccess } from '../hooks/useContentAccess'
+import { usePaywall } from '../components/billing/BillingPaywallProvider'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoPlayer'>
@@ -93,6 +95,8 @@ async function unlockPortraitWeb(): Promise<void> {
 }
 
 export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.ReactElement {
+  const { tryGuidedVideo, canPlayGuidedVideo } = useContentAccess()
+  const { openPaywall } = usePaywall()
   const [videoId, setVideoId] = useState(route.params.videoId)
   const [ended, setEnded] = useState(false)
   const [replayNonce, setReplayNonce] = useState(0)
@@ -144,6 +148,13 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   }, [isLandscape])
 
   useEffect(() => {
+    if (!canPlayGuidedVideo(videoId)) {
+      openPaywall()
+      navigation.goBack()
+    }
+  }, [videoId, canPlayGuidedVideo, openPaywall, navigation])
+
+  useEffect(() => {
     return () => {
       void unlockPortraitWeb()
     }
@@ -153,11 +164,15 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     if (!next) {
       return
     }
+    if (!tryGuidedVideo(next.id)) {
+      clearAutoplay()
+      return
+    }
     clearAutoplay()
     setEnded(false)
     setReplayNonce((n) => n + 1)
     setVideoId(next.id)
-  }, [next, clearAutoplay])
+  }, [next, clearAutoplay, tryGuidedVideo])
 
   const onEnded = useCallback(() => {
     setEnded(true)

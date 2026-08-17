@@ -1,4 +1,5 @@
-import { getBreatheFreeTechniqueIds, getTechniqueById } from '../../data/breathingTechniques'
+import { getBreathePaywallFreeIds, getTechniqueById } from '../../data/breathingTechniques'
+import { isPlaylistPreviewVideo } from '../../data/guidedVideos'
 import { YOGA_COURSES } from '../../data/yoga-courses'
 import type { RootState } from '../../redux/store'
 import { getBundledEssentialsCatalog } from '../listen/listenEssentialsLoader'
@@ -30,7 +31,7 @@ function freeYogaIds(): string[] {
 function freeBreathingIds(): string[] {
   const raw = parseIdList(getBillingExtra().freeBreathingTechniqueIds)
   if (raw.length) return raw
-  return getBreatheFreeTechniqueIds()
+  return getBreathePaywallFreeIds()
 }
 
 export function selectIsPro(state: RootState): boolean {
@@ -40,7 +41,7 @@ export function selectIsPro(state: RootState): boolean {
   return planExpiresAt > Date.now()
 }
 
-/** Full access — no paywall (Stripe not ready, billing disabled, or dev build). */
+/** Full access — no paywall (billing disabled or Supabase not configured). */
 export function isAccessUnrestricted(): boolean {
   return !isPaywallEnabled()
 }
@@ -74,4 +75,10 @@ export function canAccessBreathingTechnique(state: RootState, techniqueId: strin
 export function canAccessCustomYogaSession(state: RootState): boolean {
   if (isAccessUnrestricted()) return true
   return selectIsPro(state)
+}
+
+export function canAccessGuidedVideo(state: RootState, videoId: string): boolean {
+  if (isAccessUnrestricted()) return true
+  if (selectIsPro(state)) return true
+  return isPlaylistPreviewVideo(videoId)
 }

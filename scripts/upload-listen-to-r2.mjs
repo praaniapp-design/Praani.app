@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Upload Hey Linda Listen catalog + media to Cloudflare R2.
+ * Upload Praani Listen catalog + media to Cloudflare R2.
  *
  * Prerequisites:
  *   npm install -g wrangler
  *   wrangler login
  *
  * Env:
- *   R2_BUCKET=heylinda-listen
- *   LISTEN_CDN_URL=https://cdn.heylinda.com
+ *   R2_BUCKET=praani-listen
+ *   LISTEN_CDN_URL=
  *
  * Usage:
  *   node scripts/upload-listen-to-r2.mjs --mirror-dir "D:/Clone_wellness/medito-mirror-sample"
@@ -26,8 +26,8 @@ import { readFileSync, readdirSync, statSync, copyFileSync, mkdirSync, writeFile
 import { join, basename } from 'path'
 import { execSync } from 'child_process'
 
-const BUCKET = process.env.R2_BUCKET || 'heylinda-listen'
-const CDN_URL = (process.env.LISTEN_CDN_URL || 'https://cdn.heylinda.com').replace(/\/$/, '')
+const BUCKET = process.env.R2_BUCKET || 'praani-listen'
+const CDN_URL = (process.env.LISTEN_CDN_URL || '').replace(/\/$/, '')
 
 function parseArgs() {
   const args = process.argv.slice(2)

@@ -21,7 +21,7 @@ isProject: false
 
 ## Deliverable
 
-A single markdown file at **[FABLE-REVIEW-PROMPT.md](FABLE-REVIEW-PROMPT.md)** that you paste (or attach) when opening a Claude Fable session with the full `heylinda-app` repo. The prompt assumes Fable can read the codebase directly and tells it exactly what to read, in what order, and how to report findings.
+A single markdown file at **[FABLE-REVIEW-PROMPT.md](FABLE-REVIEW-PROMPT.md)** that you paste (or attach) when opening a Claude Fable session with the full `praani` repo. The prompt assumes Fable can read the codebase directly and tells it exactly what to read, in what order, and how to report findings.
 
 ---
 
@@ -29,7 +29,7 @@ A single markdown file at **[FABLE-REVIEW-PROMPT.md](FABLE-REVIEW-PROMPT.md)** t
 
 ### 1. Mission and quality bar
 
-- **Product**: Hey Linda — desk wellness studio (Yoga, Breathe, Listen/Meditation, Sound) built on Expo 54 / React Native, targeting professionals who need 2–45 minute resets.
+- **Product**: Praani — desk wellness studio (Yoga, Breathe, Listen/Meditation, Sound) built on Expo 54 / React Native, targeting professionals who need 2–45 minute resets.
 - **Vision**: Elevate from open-source meditation app to **studio-grade enterprise wellness** — polish comparable to Anthropic/Calm/Headspace product quality: intentional copy, clinically responsible guidance, cohesive visual system, frictionless flows, trustworthy science claims.
 - **Review scope**: Entire app (~43 screens, 4 modalities, onboarding → session → completion → progress).
 - **Explicit non-goals**: Do not rewrite code; produce an actionable audit document the team can prioritize.
@@ -44,7 +44,7 @@ Each persona gets a **mandate**, **focus files**, and **pass/fail criteria**:
 | **UI/UX designer** | Information architecture, navigation depth, cognitive load, empty states, accessibility, paywall friction, PWA vs native parity | [`navigation/MainNavigator.tsx`](navigation/MainNavigator.tsx), [`navigation/BottomTabNavigator.tsx`](navigation/BottomTabNavigator.tsx), all hub + session screens under [`screens/`](screens/) |
 | **Certified yoga trainer (RYT-500 lens)** | Pose sequencing safety, hold times, transitions, contraindications, bilateral cues, desk-chair appropriateness | [`data/yoga/normalized_poses.json`](data/yoga/normalized_poses.json), [`data/yoga/flagship-courses.ts`](data/yoga/flagship-courses.ts), [`engine/posePathPlanner.ts`](engine/posePathPlanner.ts), [`screens/GuidedSessionScreen.tsx`](screens/GuidedSessionScreen.tsx), [`utils/yogaSessionCoaching.ts`](utils/yogaSessionCoaching.ts) |
 | **Breathwork / pranayama instructor** | Timing accuracy, safety notes, naming (e.g. "Balanced breath" vs alternate nostril), program order, dizziness guidance | [`data/breathingTechniques.ts`](data/breathingTechniques.ts), [`docs/breathe-cto-brief.md`](docs/breathe-cto-brief.md), [`components/breathing/BreathingExercise.tsx`](components/breathing/BreathingExercise.tsx) |
-| **Listen / meditation guide** | Session discovery, player UX, essentials vs Medito library coherence, background sounds | [`data/listen-essentials.json`](data/listen-essentials.json), [`constants/ListenLibraryCopy.ts`](constants/ListenLibraryCopy.ts), [`screens/MeditoPlayerScreen.tsx`](screens/MeditoPlayerScreen.tsx) |
+| **Listen / meditation guide** | Session discovery, player UX, essentials vs extended library coherence, background sounds | [`data/listen-essentials.json`](data/listen-essentials.json), [`constants/ListenLibraryCopy.ts`](constants/ListenLibraryCopy.ts), [`screens/MeditoPlayerScreen.tsx`](screens/MeditoPlayerScreen.tsx) |
 | **E2E UX tester** | Walk every critical path; flag dead ends, wrong recommendations, broken deep links, gesture-back on locked sessions | [`utils/wellnessRecommender.ts`](utils/wellnessRecommender.ts), [`utils/resetFlowNavigation.ts`](utils/resetFlowNavigation.ts), [`navigation/LinkingConfiguration.ts`](navigation/LinkingConfiguration.ts) |
 
 Include a mermaid flow diagram for the review paths:
@@ -176,7 +176,7 @@ Severity definitions:
 ## How to run the review (instructions block in prompt)
 
 ```text
-1. Open heylinda-app repo in Cursor with Claude Fable
+1. Open praani repo in Cursor with Claude Fable
 2. Paste: "Read FABLE-REVIEW-PROMPT.md and execute the full review"
 3. Optional: run `npm run web` and spot-check Home, Yoga session, Breathe session
 4. Request the output format from Section 7 as the final deliverable

@@ -1,0 +1,173 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { Platform } from 'react-native'
+import {
+  MEMBERSHIP_PRODUCT_NAME,
+  planFromMemberType,
+  rupeesForPlan,
+} from '../../constants/MembershipPricing'
+import type { MemberType, MembershipPlan } from '../../constants/MembershipPricing'
+import { getOrCreateInstallId } from './installId'
+
+type OrderResponse = {
+  orderId: string
+  amount: number
+  currency: string
+  keyId: string
+  plan?: MembershipPlan
+  error?: string
+}
+
+type VerifyResponse = {
+  ok?: boolean
+  paymentId?: string
+  error?: string
+}
+
+type RazorpaySuccess = {
+  razorpay_order_id: string
+  razorpay_payment_id: string
+  razorpay_signature: string
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void }
+  }
+}
+
+function loadRazorpayScript(): Promise<void> {
+  if (typeof window === 'undefined') {
+    return Promise.reject(new Error('Razorpay only works on web'))
+  }
+  if (window.Razorpay) return Promise.resolve()
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-razorpay]')
+    if (existing) {
+      existing.addEventListener('load', () => resolve())
+      existing.addEventListener('error', () => reject(new Error('Razorpay script failed')))
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.async = true
+    script.dataset.razorpay = '1'
+    script.onload = () => resolve()
+    script.onerror = () => reject(new Error('Razorpay script failed'))
+    document.body.appendChild(script)
+  })
+}
+
+export async function startMembershipCheckout(
+  supabase: SupabaseClient,
+  memberType?: MemberType
+): Promise<{ paymentRowId: string; plan: MembershipPlan }> {
+  if (Platform.OS !== 'web') {
+    throw new Error('Payment is available in the web / installed app')
+  }
+
+  const plan = planFromMemberType(memberType)
+  const installId = await getOrCreateInstallId()
+  const { data, error } = await supabase.functions.invoke<OrderResponse>('create-razorpay-order', {
+    body: { installId, memberType: memberType ?? '' },
+  })
+  if (error) throw new Error(error.message ?? 'Could not create order')
+  if (!data?.orderId || !data.keyId) {
+    throw new Error(data?.error ?? 'Invalid order response')
+  }
+
+  const chargedPlan = data.plan ?? plan
+  await loadRazorpayScript()
+  if (!window.Razorpay) throw new Error('Razorpay checkout unavailable')
+
+  const payment = await new Promise<RazorpaySuccess>((resolve, reject) => {
+    const rzp = new window.Razorpay!({
+      key: data.keyId,
+      amount: data.amount,
+      currency: data.currency,
+      name: MEMBERSHIP_PRODUCT_NAME,
+      description: `Membership · ₹${rupeesForPlan(chargedPlan)}`,
+      order_id: data.orderId,
+      theme: { color: '#2DD4D8' },
+      handler: (response: RazorpaySuccess) => resolve(response),
+      modal: {
+        ondismiss: () => reject(new Error('Payment cancelled')),
+      },
+    })
+    rzp.open()
+  })
+
+  const { data: verified, error: verifyErr } = await supabase.functions.invoke<VerifyResponse>(
+    'verify-razorpay-payment',
+    {
+      body: {
+        razorpay_order_id: payment.razorpay_order_id,
+        razorpay_payment_id: payment.razorpay_payment_id,
+        razorpay_signature: payment.razorpay_signature,
+      },
+    }
+  )
+  if (verifyErr) throw new Error(verifyErr.message ?? 'Payment verification failed')
+  if (!verified?.ok || !verified.paymentId) {
+    throw new Error(verified?.error ?? 'Payment not confirmed')
+  }
+
+  return { paymentRowId: verified.paymentId, plan: chargedPlan }
+}
+
+/** @deprecated Use startMembershipCheckout */
+export const startKitCheckout = startMembershipCheckout
+
+export async function fetchCapturedKitPaymentId(supabase: SupabaseClient): Promise<string | null> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return null
+  const nowIso = new Date().toISOString()
+  const { data } = await supabase
+    .from('kit_payments')
+    .select('id')
+    .eq('user_id', user.id)
+    .eq('status', 'captured')
+    .or(`period_end.is.null,period_end.gte.${nowIso}`)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  return data?.id ?? null
+}
+
+export async function fetchOwnHeadphoneClaim(
+  supabase: SupabaseClient
+): Promise<{ id: string; status: string } | null> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return null
+  const { data } = await supabase
+    .from('headphone_claims')
+    .select('id, status')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  return data ?? null
+}
+
+export async function submitHeadphoneClaim(
+  supabase: SupabaseClient,
+  fields: {
+    fullName: string
+    organizationName: string
+    ecNo: string
+    branchAddress: string
+    mobile: string
+  }
+): Promise<{ claimId: string }> {
+  const { data, error } = await supabase.functions.invoke<{
+    ok?: boolean
+    claimId?: string
+    error?: string
+  }>('submit-headphone-claim', { body: fields })
+  if (error) throw new Error(error.message ?? 'Claim failed')
+  if (!data?.ok || !data.claimId) throw new Error(data?.error ?? 'Claim failed')
+  return { claimId: data.claimId }
+}

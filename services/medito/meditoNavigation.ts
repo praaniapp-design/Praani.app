@@ -1,4 +1,4 @@
-/** Extract resource id from Medito path e.g. "tracks/abc" → "abc". */
+/** Extract resource id from a Listen path e.g. "tracks/abc" → "abc". */
 export function getIdFromMeditoPath(path: string | null | undefined): string | null {
   if (!path || path === 'undefined') return null
   const trimmed = path.trim()

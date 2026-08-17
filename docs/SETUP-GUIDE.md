@@ -1,4 +1,4 @@
-# Hey Linda — setup guide (non-technical)
+# Praani — setup guide (non-technical)
 
 You can use the app **without Stripe** right now. Everything stays unlocked.
 
@@ -14,7 +14,7 @@ When you are ready for paid memberships (₹399/month), follow the steps in orde
 
 **To run the app on your computer:**
 
-1. Open terminal in folder `heylinda-app`
+1. Open terminal in folder `praani`
 2. Run: `npm install` (first time only)
 3. Run: `npm run web`
 4. Browser opens — complete onboarding, then use the app
@@ -63,7 +63,7 @@ Ask a developer to run once: `node scripts/migrate-to-r2.js` (needs R2 credentia
 ## Step 3 — Cloudflare hosting check
 
 1. Log in to [Cloudflare Dashboard](https://dash.cloudflare.com)
-2. **Workers & Pages** → your Hey Linda project
+2. **Workers & Pages** → your Praani project
 3. **Settings** → **Environment variables**
 4. Add: `EXPO_PUBLIC_BILLING_DISABLED` = `true`
 5. **Redeploy** the latest build
@@ -85,21 +85,11 @@ Only needed when you want user accounts and subscriptions later.
 
 ---
 
-## Step 5 — Stripe (when you are ready to charge ₹399/month)
+## Step 5 — Yearly membership (Razorpay)
 
-1. Create account at [stripe.com](https://stripe.com) (India supported)
-2. **Products** → create subscription product **₹399/month**
-3. Copy the **Price ID** (starts with `price_`) → `EXPO_PUBLIC_STRIPE_PRICE_ID`
-4. Optional yearly plan ₹3,499 → `EXPO_PUBLIC_STRIPE_ANNUAL_PRICE_ID`
-5. **Developers** → **API keys** → copy **Publishable key** → `EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY`
-6. Put **Secret key** only in Supabase (never in the app folder)
-7. In Supabase, set secrets: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `BILLING_SITE_URL`
-8. Deploy Edge Functions: `create-checkout-session`, `create-portal-session`, `stripe-webhook`
-9. In Stripe → **Webhooks** → point to your Supabase webhook URL
-10. Change `.env` and Cloudflare: `EXPO_PUBLIC_BILLING_DISABLED=false`
-11. Redeploy app
+See `docs/employee-kit.md`. Price is ₹4000 / year, or ₹2000 with a work email. Username + PIN, not Stripe.
 
-Then Profile will show **Start 7-day free trial** instead of Preview mode.
+When ready: apply membership migrations, deploy `member-auth` + Razorpay functions, then set `EXPO_PUBLIC_BILLING_DISABLED=false`.
 
 ---
 
@@ -124,7 +114,7 @@ Skip until the app is live and stable.
 | PWA on phone | Add to home screen | After deploy |
 | Sound MP3s on CDN | R2 upload | Optional |
 | Supabase | User database | Before payments |
-| Stripe | ₹399 subscriptions | When business ready |
+| Razorpay membership | ₹4000 / ₹2000 corporate | When business ready |
 
 ---
 

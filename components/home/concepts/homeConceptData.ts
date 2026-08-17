@@ -78,7 +78,7 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'yoga_videos',
     title: 'Yoga videos',
-    subtitle: 'Desk yoga · 7 & 30 day challenges',
+    subtitle: 'Desk yoga · office break · neck & shoulders',
     duration: 'Watch',
     image: require('../../../assets/images/home/home-yoga-portrait.webp'),
     accentColor: '#1A6B4A',

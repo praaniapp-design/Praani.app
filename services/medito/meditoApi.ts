@@ -16,12 +16,17 @@ import { normalizePackListResponse } from './meditoNormalize'
 
 export { normalizePackListResponse } from './meditoNormalize'
 
+function optionalString(value: unknown): string | null {
+  if (value == null) return null
+  return String(value)
+}
+
 function parseTrack(json: Record<string, unknown>): MeditoTrack {
-  const audioRaw = (json.audio as unknown[]) ?? []
+  const audioRaw = Array.isArray(json.audio) ? json.audio : []
   return {
     id: String(json.id),
-    title: String(json.title),
-    subtitle: (json.subtitle as string) ?? null,
+    title: String(json.title ?? ''),
+    subtitle: optionalString(json.subtitle),
     description: String(json.description ?? ''),
     coverUrl: String(json.coverUrl ?? ''),
     isPublished: Boolean(json.isPublished ?? true),
@@ -35,16 +40,16 @@ function parseTrack(json: Record<string, unknown>): MeditoTrack {
       : null,
     audio: audioRaw.map((a) => {
       const audio = a as Record<string, unknown>
-      const files = ((audio.files as unknown[]) ?? []).map((f) => {
+      const files = (Array.isArray(audio.files) ? audio.files : []).map((f) => {
         const file = f as Record<string, unknown>
         return {
           id: String(file.id),
-          path: String(file.path),
+          path: String(file.path ?? ''),
           duration: Number(file.duration ?? 0),
         }
       })
       return {
-        guideName: (audio.guideName as string) ?? null,
+        guideName: optionalString(audio.guideName),
         files,
       }
     }),
@@ -52,23 +57,23 @@ function parseTrack(json: Record<string, unknown>): MeditoTrack {
 }
 
 function parsePack(json: Record<string, unknown>): MeditoPack {
-  const itemsRaw = (json.items as unknown[]) ?? []
+  const itemsRaw = Array.isArray(json.items) ? json.items : []
   return {
     id: String(json.id),
-    title: String(json.title),
-    subtitle: (json.subtitle as string) ?? null,
-    coverUrl: (json.coverUrl as string) ?? null,
-    path: (json.path as string) ?? null,
-    description: (json.description as string) ?? null,
+    title: String(json.title ?? ''),
+    subtitle: optionalString(json.subtitle),
+    coverUrl: optionalString(json.coverUrl),
+    path: optionalString(json.path),
+    description: optionalString(json.description),
     isPublished: Boolean(json.isPublished ?? true),
     items: itemsRaw.map((item) => {
       const i = item as Record<string, unknown>
       return {
-        type: String(i.type),
-        id: String(i.id),
-        title: String(i.title),
-        subtitle: (i.subtitle as string) ?? null,
-        coverUrl: (i.coverUrl as string) ?? null,
+        type: String(i.type ?? ''),
+        id: String(i.id ?? ''),
+        title: String(i.title ?? ''),
+        subtitle: optionalString(i.subtitle),
+        coverUrl: optionalString(i.coverUrl),
         path:
           typeof i.path === 'string' && i.path.length > 0 && i.path !== 'undefined' ? i.path : '',
         isCompleted: i.isCompleted as boolean | undefined,
@@ -141,7 +146,7 @@ async function meditoFetch(
   }
 
   if (!response.ok) {
-    throw new Error(`Medito API error (${response.status}): ${path}`)
+    throw new Error(`Listen library error (${response.status}): ${path}`)
   }
 
   const text = await response.text()

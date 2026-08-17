@@ -1,5 +1,5 @@
-const MEDITO_CACHE = 'heylinda-medito-audio-v1'
-const LEGACY_CACHE = 'heylinda-legacy-meditations-v1'
+const MEDITO_CACHE = 'praani-listen-audio-v1'
+const LEGACY_CACHE = 'praani-legacy-meditations-v1'
 
 export async function openMeditoAudioCache(): Promise<Cache> {
   return caches.open(MEDITO_CACHE)

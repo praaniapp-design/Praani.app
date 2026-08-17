@@ -54,3 +54,18 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
     dispatch(setBootstrapComplete(true))
   }
 }
+
+/** Ensure anonymous Supabase session for kit pay / claim (no Redux required). */
+export async function ensureKitAuthSession(): Promise<void> {
+  const supabase = getSupabase()
+  if (!supabase) {
+    throw new Error('Could not start an account session. Check your connection and try again.')
+  }
+  const {
+    data: { session },
+  } = await supabase.auth.getSession()
+  if (!session) {
+    const { error } = await supabase.auth.signInAnonymously()
+    if (error) throw new Error(error.message)
+  }
+}

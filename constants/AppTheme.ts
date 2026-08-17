@@ -1,11 +1,11 @@
 /**
- * Hey Linda — unified design system (studio upgrade).
+ * Praani — unified design system.
  * Hub/browse: AppTheme.hub · Sessions: AppTheme.dark
  */
 
 export const AppThemeColors = {
   brand: {
-    primary: '#1A6B4A',
+    primary: '#1E6B57',
     primaryDark: '#0F4C35',
     sound: '#7B5EA7',
     meditate: '#5B4FCF',

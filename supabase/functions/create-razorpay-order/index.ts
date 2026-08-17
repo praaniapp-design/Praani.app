@@ -1,0 +1,123 @@
+/**
+ * Create Razorpay order for yearly membership.
+ * ₹4000 full / ₹2000 banking & corporate.
+ * Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
+ */
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { corsHeaders, json } from '../_shared/cors.ts'
+import { planFromMemberType } from '../_shared/pricing.ts'
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
+  const supabaseAnon = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  const keyId = Deno.env.get('RAZORPAY_KEY_ID') ?? ''
+  const keySecret = Deno.env.get('RAZORPAY_KEY_SECRET') ?? ''
+
+  if (!keyId || !keySecret) {
+    return json({ error: 'Razorpay keys not configured' }, 500)
+  }
+
+  const authHeader = req.headers.get('Authorization')
+  if (!authHeader) return json({ error: 'Unauthorized' }, 401)
+
+  const supabase = createClient(supabaseUrl, supabaseAnon, {
+    global: { headers: { Authorization: authHeader } },
+  })
+  const {
+    data: { user },
+    error: userErr,
+  } = await supabase.auth.getUser()
+  if (userErr || !user) return json({ error: 'Unauthorized' }, 401)
+
+  const admin = createClient(supabaseUrl, serviceKey)
+  const { data: member } = await admin
+    .from('member_accounts')
+    .select('username, member_type, organization_name')
+    .eq('user_id', user.id)
+    .maybeSingle()
+  if (!member) {
+    return json({ error: 'Sign in with your mobile number before paying.' }, 403)
+  }
+
+  const { data: active } = await admin
+    .from('kit_payments')
+    .select('id, period_end')
+    .eq('user_id', user.id)
+    .eq('status', 'captured')
+    .gt('period_end', new Date().toISOString())
+    .limit(1)
+    .maybeSingle()
+  if (active) {
+    return json({ error: 'Membership is already active on this account.' }, 409)
+  }
+
+  let installId: string | undefined
+  let memberType: string | undefined
+  try {
+    const body = await req.json().catch(() => ({}))
+    if (typeof body?.installId === 'string') installId = body.installId
+    if (typeof body?.memberType === 'string') memberType = body.memberType
+  } catch {
+    /* ignore */
+  }
+
+  const priced = planFromMemberType(memberType || member.member_type)
+  const receipt = `mem_${user.id.slice(0, 8)}_${Date.now()}`
+  const auth = btoa(`${keyId}:${keySecret}`)
+  const rzRes = await fetch('https://api.razorpay.com/v1/orders', {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${auth}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      amount: priced.amountPaise,
+      currency: 'INR',
+      receipt,
+      notes: {
+        product: 'yearly_membership',
+        plan: priced.plan,
+        user_id: user.id,
+        username: member.username,
+        member_type: priced.memberType,
+      },
+    }),
+  })
+
+  const rzJson = await rzRes.json()
+  if (!rzRes.ok) {
+    return json({ error: rzJson?.error?.description ?? 'Order failed' }, 502)
+  }
+
+  await admin
+    .from('member_accounts')
+    .update({ member_type: priced.memberType, updated_at: new Date().toISOString() })
+    .eq('user_id', user.id)
+
+  const { error: insertErr } = await admin.from('kit_payments').insert({
+    user_id: user.id,
+    install_id: installId ?? null,
+    razorpay_order_id: rzJson.id,
+    amount_paise: priced.amountPaise,
+    base_amount_paise: priced.amountPaise,
+    gst_amount_paise: 0,
+    currency: 'INR',
+    status: 'created',
+    plan: priced.plan,
+  })
+
+  if (insertErr) return json({ error: insertErr.message }, 500)
+
+  return json({
+    orderId: rzJson.id,
+    amount: priced.amountPaise,
+    currency: 'INR',
+    keyId,
+    plan: priced.plan,
+  })
+})

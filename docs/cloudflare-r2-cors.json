@@ -1,8 +1,8 @@
 [
   {
     "AllowedOrigins": [
-      "https://heylinda.pages.dev",
-      "https://www.heylinda.com"
+      "https://praani.pages.dev",
+      "https://www.praani.app"
     ],
     "AllowedMethods": ["GET", "HEAD"],
     "AllowedHeaders": ["*"],

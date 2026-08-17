@@ -1,6 +1,6 @@
 # Cloudflare Pages deploy (web PWA)
 
-Replaces Netlify for the Hey Linda web app. Listen **audio** lives on **Cloudflare R2** (`EXPO_PUBLIC_LISTEN_CDN_URL`), not in the Pages build.
+Replaces Netlify for the Praani web app. Listen **audio** lives on **Cloudflare R2** (`EXPO_PUBLIC_LISTEN_CDN_URL`), not in the Pages build.
 
 ## Pages project
 
@@ -14,13 +14,13 @@ Replaces Netlify for the Hey Linda web app. Listen **audio** lives on **Cloudfla
 
 | Variable | Purpose |
 |----------|---------|
-| `EXPO_PUBLIC_LISTEN_CDN_URL` | R2 public CDN, e.g. `https://cdn.heylinda.com` |
-| `EXPO_PUBLIC_SITE_URL` | Pages URL for Stripe redirects |
+| `EXPO_PUBLIC_LISTEN_CDN_URL` | R2 public CDN URL |
+| `EXPO_PUBLIC_SITE_URL` | Pages URL for Checkout redirects |
 | `EXPO_PUBLIC_SUPABASE_URL` | Optional billing |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Optional billing |
 | `MEDITO_APP_KEY` | Extended library (Tier 2) |
-| `MEDITO_CONTENT_BASE_URL` | Medito API |
-| `MEDITO_AUTH_URL` | Medito auth |
+| `MEDITO_CONTENT_BASE_URL` | Extended Listen library API |
+| `MEDITO_AUTH_URL` | Extended Listen library auth |
 | `FREE_ESSENTIALS_TRACK_IDS` | Optional; defaults to catalog `isFree` |
 | `FREE_MEDITO_TRACK_IDS` | Optional extended-library free tracks |
 
@@ -38,17 +38,17 @@ covers/{trackId}.webp
 ```bash
 npm install -g wrangler
 wrangler login
-R2_BUCKET=heylinda-listen node scripts/upload-listen-to-r2.mjs \
+R2_BUCKET=praani-listen node scripts/upload-listen-to-r2.mjs \
   --mirror-dir "D:/Clone_wellness/medito-mirror-sample"
 ```
 
-Connect a custom domain (e.g. `cdn.heylinda.com`) to the R2 bucket in Cloudflare dashboard. Enable CORS for your Pages origin.
+Connect a custom domain (e.g. `cdn.praani.com`) to the R2 bucket in Cloudflare dashboard. Enable CORS for your Pages origin.
 
 Example CORS policy file is in [`docs/cloudflare-r2-cors.json`](./cloudflare-r2-cors.json). Apply it with:
 
 ```bash
-wrangler r2 bucket cors put heylinda-listen --file docs/cloudflare-r2-cors.json
-wrangler r2 bucket cors get heylinda-listen
+wrangler r2 bucket cors put praani-listen --file docs/cloudflare-r2-cors.json
+wrangler r2 bucket cors get praani-listen
 ```
 
 ## Local verify
@@ -68,4 +68,4 @@ Expo web export serves `index.html` for client routes. Cloudflare Pages **Single
 
 ## Workbox
 
-[`workbox-config.js`](../workbox-config.js) caches `cdn.heylinda.com` media and keeps Medito patterns for Tier 2 only.
+[`workbox-config.js`](../workbox-config.js) caches Listen CDN media from `EXPO_PUBLIC_LISTEN_CDN_URL` and keeps extended-library patterns for Tier 2 only.

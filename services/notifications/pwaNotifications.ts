@@ -1,7 +1,7 @@
 import { Platform } from 'react-native'
 
-const STREAK_KEY = 'heylinda_last_streak_reminder'
-const MORNING_KEY = 'heylinda_morning_reminder'
+const STREAK_KEY = 'praani_last_streak_reminder'
+const MORNING_KEY = 'praani_morning_reminder'
 
 export async function requestNotificationPermission(): Promise<boolean> {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return false
@@ -37,7 +37,7 @@ export function scheduleStreakSaveReminder(streak: number): void {
   if (typeof localStorage !== 'undefined') localStorage.setItem(STREAK_KEY, today)
 }
 
-const WIND_DOWN_KEY = 'heylinda_wind_down_reminder'
+const WIND_DOWN_KEY = 'praani_wind_down_reminder'
 
 /** Schedule a one-shot style evening nudge (web local notification when permitted). */
 export async function scheduleWindDownReminder(hour = 21): Promise<boolean> {

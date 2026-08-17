@@ -134,9 +134,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
           onPress={handleStart}
           activeOpacity={0.9}
         >
-          <Text style={styles.startBtnText}>
-            {locked ? 'Unlock with membership' : 'Start session'}
-          </Text>
+          <Text style={styles.startBtnText}>{locked ? 'Unlock membership' : 'Start session'}</Text>
           <Icon name={locked ? 'lock-closed' : 'play'} size={20} color="#fff" />
         </TouchableOpacity>
       </View>

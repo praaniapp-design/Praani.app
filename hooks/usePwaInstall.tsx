@@ -3,8 +3,11 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import type { ReactNode } from 'react'
 import { Platform } from 'react-native'
 
-const DISMISS_KEY = '@pwa/install-dismissed'
+const SNOOZE_UNTIL_KEY = '@pwa/install-snooze-until'
 const SESSION_COUNT_KEY = '@pwa/session-count'
+/** Legacy permanent-dismiss key — cleared so old users get re-prompted. */
+const LEGACY_DISMISS_KEY = '@pwa/install-dismissed'
+const SNOOZE_MS = 24 * 60 * 60 * 1000
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -45,7 +48,7 @@ function isIosSafari(): boolean {
 export function isInAppBrowser(): boolean {
   if (Platform.OS !== 'web' || typeof navigator === 'undefined') return false
   const ua = navigator.userAgent
-  return /Instagram|FBAN|FBAV|Line\/|Twitter|LinkedInApp/i.test(ua)
+  return /Instagram|FBAN|FBAV|Line\/|Twitter|LinkedInApp|WhatsApp/i.test(ua)
 }
 
 function resolveInstallGuideKind(): PwaInstallGuideKind {
@@ -56,7 +59,7 @@ function resolveInstallGuideKind(): PwaInstallGuideKind {
 
 type PwaInstallContextValue = {
   isInstalled: boolean
-  isDismissed: boolean
+  isSnoozed: boolean
   isInAppBrowser: boolean
   isIosSafari: boolean
   isIosDevice: boolean
@@ -64,6 +67,7 @@ type PwaInstallContextValue = {
   showAndroidBanner: boolean
   showIosCoachmark: boolean
   showInstallGuide: boolean
+  showHomeInstallCard: boolean
   installGuideKind: PwaInstallGuideKind
   dismiss: () => Promise<void>
   closeInstallSheet: () => void
@@ -78,7 +82,7 @@ const PwaInstallContext = createContext<PwaInstallContextValue | null>(null)
 export function PwaInstallProvider({ children }: { children: ReactNode }) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
-  const [isDismissed, setIsDismissed] = useState(true)
+  const [isSnoozed, setIsSnoozed] = useState(false)
   const [sessionCount, setSessionCount] = useState(0)
   const [installSheetOpen, setInstallSheetOpen] = useState(false)
   const [installGuideKind, setInstallGuideKind] = useState<PwaInstallGuideKind>('ios')
@@ -89,11 +93,13 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     setIsInstalled(isStandaloneDisplay())
 
     void (async () => {
-      const [dismissed, countRaw] = await Promise.all([
-        AsyncStorage.getItem(DISMISS_KEY),
+      await AsyncStorage.removeItem(LEGACY_DISMISS_KEY)
+      const [snoozeRaw, countRaw] = await Promise.all([
+        AsyncStorage.getItem(SNOOZE_UNTIL_KEY),
         AsyncStorage.getItem(SESSION_COUNT_KEY),
       ])
-      setIsDismissed(dismissed === '1')
+      const snoozeUntil = snoozeRaw ? parseInt(snoozeRaw, 10) : 0
+      setIsSnoozed(Number.isFinite(snoozeUntil) && snoozeUntil > Date.now())
       const count = countRaw ? parseInt(countRaw, 10) : 0
       const next = count + 1
       await AsyncStorage.setItem(SESSION_COUNT_KEY, String(next))
@@ -109,6 +115,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       setIsInstalled(true)
       setDeferredPrompt(null)
       setInstallSheetOpen(false)
+      void AsyncStorage.removeItem(SNOOZE_UNTIL_KEY)
     }
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
@@ -119,10 +126,12 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  /** Soft dismiss — reappear after 24 hours. */
   const dismiss = useCallback(async () => {
-    setIsDismissed(true)
+    const until = Date.now() + SNOOZE_MS
+    setIsSnoozed(true)
     setInstallSheetOpen(false)
-    await AsyncStorage.setItem(DISMISS_KEY, '1')
+    await AsyncStorage.setItem(SNOOZE_UNTIL_KEY, String(until))
   }, [])
 
   const closeInstallSheet = useCallback(() => {
@@ -156,23 +165,23 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     openInstallGuide()
   }, [deferredPrompt, isInstalled, openInstallGuide, promptInstall])
 
-  const showAndroidBanner =
-    Platform.OS === 'web' &&
-    !isInstalled &&
-    !isDismissed &&
-    Boolean(deferredPrompt) &&
-    sessionCount >= 2
+  const eligible = Platform.OS === 'web' && !isInstalled && !isSnoozed && sessionCount >= 1
 
-  const showIosCoachmark =
-    Platform.OS === 'web' && !isInstalled && !isDismissed && isIosSafari() && sessionCount >= 1
+  const showAndroidBanner =
+    eligible && (Boolean(deferredPrompt) || isAndroidDevice()) && !isIosSafari()
+
+  const showIosCoachmark = eligible && isIosSafari()
 
   const showInstallGuide =
     Platform.OS === 'web' && !isInstalled && (installSheetOpen || showIosCoachmark)
 
+  /** Always-visible Home card until installed (ignores snooze so Profile/Home still nudge). */
+  const showHomeInstallCard = Platform.OS === 'web' && !isInstalled
+
   const value = useMemo<PwaInstallContextValue>(
     () => ({
       isInstalled,
-      isDismissed,
+      isSnoozed,
       isInAppBrowser: isInAppBrowser(),
       isIosSafari: isIosSafari(),
       isIosDevice: isIosDevice(),
@@ -180,6 +189,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       showAndroidBanner,
       showIosCoachmark,
       showInstallGuide,
+      showHomeInstallCard,
       installGuideKind:
         showIosCoachmark && !installSheetOpen ? resolveInstallGuideKind() : installGuideKind,
       dismiss,
@@ -195,12 +205,13 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       dismiss,
       installGuideKind,
       installSheetOpen,
-      isDismissed,
       isInstalled,
+      isSnoozed,
       openInstallGuide,
       promptInstall,
       requestInstall,
       showAndroidBanner,
+      showHomeInstallCard,
       showInstallGuide,
       showIosCoachmark,
     ]

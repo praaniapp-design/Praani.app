@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { v4 as uuidv4 } from 'uuid'
 
-const KEY = '@heylinda/install_id'
+const KEY = '@praani/install_id'
 
 export async function getOrCreateInstallId(): Promise<string> {
   const existing = await AsyncStorage.getItem(KEY)

@@ -1,4 +1,4 @@
-/** User-facing copy for the guided audio / listen feature (no Medito branding). */
+/** User-facing copy for the guided audio / Listen feature. */
 export const ListenLibraryCopy = {
   wordmark: 'Listen',
   hubTitle: 'Guided meditation',

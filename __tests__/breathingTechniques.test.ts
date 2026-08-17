@@ -8,6 +8,7 @@ import {
   getBeginnerTechniques,
   getBreathProgramById,
   getBreatheFreeTechniqueIds,
+  getBreathePaywallFreeIds,
   getIntermediateTechniques,
   getPopularTechniques,
   getSuggestedNextTechnique,
@@ -57,6 +58,12 @@ describe('breathingTechniques', () => {
     expect(getBreatheFreeTechniqueIds()).toContain('physiological-sigh')
     expect(getBreatheFreeTechniqueIds()).not.toContain('kapalabhati')
     expect(getBreatheFreeTechniqueIds()).not.toContain('lions-breath')
+  })
+
+  it('limits paywall preview to accessTier free techniques', () => {
+    expect(getBreathePaywallFreeIds().length).toBeGreaterThan(0)
+    expect(getBreathePaywallFreeIds()).toContain('box')
+    expect(getBreathePaywallFreeIds()).not.toContain('deep-calm')
   })
 
   it('has exactly 5 popular visible techniques', () => {

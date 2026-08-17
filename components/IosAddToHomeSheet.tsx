@@ -70,8 +70,8 @@ export function IosAddToHomeSheet() {
             <Text style={styles.title}>{guideTitle(installGuideKind)}</Text>
             <Text style={styles.lead}>
               {installGuideKind === 'in-app'
-                ? 'In-app browsers cannot install PWAs. Switch to your system browser first.'
-                : 'A few taps — then launch from your home screen with offline access.'}
+                ? 'WhatsApp and Instagram browsers cannot install. Open in Chrome or Safari first.'
+                : 'Open it like an app — faster launch, full screen, no browser bar.'}
             </Text>
             {steps.map((step, i) => (
               <View key={step} style={styles.stepRow}>

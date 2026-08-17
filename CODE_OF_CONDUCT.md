@@ -1,4 +1,4 @@
-# Hey Linda App Code of Conduct
+# Praani App Code of Conduct
 
 ### Our Pledge
 

@@ -93,7 +93,8 @@ const styles = StyleSheet.create({
 
   imageWrap: { position: 'relative' },
 
-  image: { width: '100%', aspectRatio: 1 },
+  /** Fixed height avoids % + aspectRatio layout thrash on large web grids. */
+  image: { width: '100%', height: 128 },
 
   heart: { position: 'absolute', top: 8, right: 8 },
 

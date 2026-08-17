@@ -13,7 +13,7 @@ export function useMeditoAuth(autoStart = true) {
       await ensureAnonymousSession()
       setIsReady(true)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to connect to Medito')
+      setError(e instanceof Error ? e.message : 'Failed to connect to the library')
       setIsReady(false)
     } finally {
       setIsLoading(false)

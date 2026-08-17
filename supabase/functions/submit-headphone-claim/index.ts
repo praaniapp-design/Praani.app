@@ -1,0 +1,156 @@
+/**
+ * Submit headphone claim after captured payment.
+ * Body: { fullName, organizationName, ecNo, branchAddress, mobile }
+ * Anti-cheat: requires captured kit payment; EC unique; one claim per payment.
+ */
+import { createClient } from 'npm:@supabase/supabase-js@2'
+
+const corsHeaders: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+function clean(value: unknown, max = 200): string {
+  return String(value ?? '')
+    .trim()
+    .slice(0, max)
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
+  const supabaseAnon = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  const opsEmail = Deno.env.get('OPS_CLAIM_EMAIL') ?? ''
+
+  const authHeader = req.headers.get('Authorization')
+  if (!authHeader) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const supabase = createClient(supabaseUrl, supabaseAnon, {
+    global: { headers: { Authorization: authHeader } },
+  })
+  const {
+    data: { user },
+    error: userErr,
+  } = await supabase.auth.getUser()
+  if (userErr || !user) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const body = await req.json().catch(() => ({}))
+  const fullName = clean(body?.fullName, 120)
+  const organizationName = clean(body?.organizationName, 160)
+  const ecNo = clean(body?.ecNo, 64)
+  const branchAddress = clean(body?.branchAddress, 500)
+  const mobile = clean(body?.mobile, 20).replace(/\s+/g, '')
+
+  if (!organizationName || !ecNo || !branchAddress) {
+    return new Response(
+      JSON.stringify({ error: 'Add your address, organization, and employee number.' }),
+      {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    )
+  }
+
+  const admin = createClient(supabaseUrl, serviceKey)
+
+  const { data: member } = await admin
+    .from('member_accounts')
+    .select('username, full_name')
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  const claimName = fullName || member?.full_name || 'Member'
+  const claimMobile = mobile || member?.username || ''
+
+  const nowIso = new Date().toISOString()
+  const { data: payment, error: payErr } = await admin
+    .from('kit_payments')
+    .select('id, status, period_end')
+    .eq('user_id', user.id)
+    .eq('status', 'captured')
+    .or(`period_end.is.null,period_end.gt.${nowIso}`)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (payErr || !payment) {
+    return new Response(JSON.stringify({ error: 'Active membership required. Pay first.' }), {
+      status: 402,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const { data: existing } = await admin
+    .from('headphone_claims')
+    .select('id')
+    .eq('payment_id', payment.id)
+    .maybeSingle()
+  if (existing) {
+    return new Response(JSON.stringify({ error: 'Headphones already claimed for this payment' }), {
+      status: 409,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const { data: claim, error: claimErr } = await admin
+    .from('headphone_claims')
+    .insert({
+      user_id: user.id,
+      payment_id: payment.id,
+      full_name: claimName,
+      organization_name: organizationName,
+      ec_no: ecNo,
+      branch_address: branchAddress,
+      mobile: claimMobile,
+      status: 'pending',
+    })
+    .select('id, status')
+    .single()
+
+  if (claimErr) {
+    const msg = claimErr.message
+    return new Response(JSON.stringify({ error: msg }), {
+      status: 409,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  // Optional ops ping — configure RESEND_API_KEY + OPS_CLAIM_EMAIL later
+  if (opsEmail && Deno.env.get('RESEND_API_KEY')) {
+    try {
+      await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: 'claims@praani.app',
+          to: [opsEmail],
+          subject: `Headphone claim: ${fullName} (${ecNo})`,
+          text: `${fullName}\n${organizationName}\nEmployee code: ${ecNo}\nMobile: ${mobile}\n\n${branchAddress}\n\nClaim ${claim.id}`,
+        }),
+      })
+    } catch {
+      /* non-fatal */
+    }
+  }
+
+  return new Response(JSON.stringify({ ok: true, claimId: claim.id, status: claim.status }), {
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+})

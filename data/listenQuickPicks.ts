@@ -1,8 +1,8 @@
 import type { MeditoShortcut } from '../types/medito'
 
 /**
- * Fallback Quick Picks when Medito home API is slow or unavailable.
- * Paths match the live Medito CMS shortcuts used in production.
+ * Fallback Quick Picks when the Listen home API is slow or unavailable.
+ * Paths match the live Listen CMS shortcuts used in production.
  */
 export const DEFAULT_LISTEN_QUICK_PICKS: MeditoShortcut[] = [
   {
@@ -87,7 +87,7 @@ export const LISTEN_QUICK_PICK_ORDER = [
 const UTILITY_ORDER = ['sleep', 'timer', 'challenges', 'course', 'downloads', 'favorites'] as const
 
 /** Stable CMS pack/track ids so Challenges and Course never collide. */
-const UTILITY_CANONICAL_IDS: Record<(typeof UTILITY_ORDER)[number], string> = {
+const UTILITY_CANONICAL_IDS: Record<typeof UTILITY_ORDER[number], string> = {
   sleep: '2adEdsVRJwmU27G8',
   timer: 'Hdu7YtWSmHtU4bDh',
   challenges: 'AKpAVFlZMbzJngDI',
@@ -117,7 +117,7 @@ function findByKeys(list: MeditoShortcut[], keys: readonly string[]): MeditoShor
 
 function findUtilityShortcut(
   list: MeditoShortcut[],
-  key: (typeof UTILITY_ORDER)[number],
+  key: typeof UTILITY_ORDER[number],
   used: Set<string>
 ): MeditoShortcut | undefined {
   const canonicalId = UTILITY_CANONICAL_IDS[key]
@@ -142,7 +142,9 @@ function findUtilityShortcut(
 }
 
 /** Sort CMS shortcuts into the preferred hub order; fall back to defaults when empty. */
-export function resolveListenQuickPicks(apiShortcuts: MeditoShortcut[] | null | undefined): MeditoShortcut[] {
+export function resolveListenQuickPicks(
+  apiShortcuts: MeditoShortcut[] | null | undefined
+): MeditoShortcut[] {
   const source =
     !apiShortcuts || apiShortcuts.length === 0
       ? [...DEFAULT_LISTEN_QUICK_PICKS]
@@ -163,8 +165,7 @@ export function splitListenTools(shortcuts: MeditoShortcut[]): ListenToolsSplit 
     shortcuts.length > 0 ? shortcuts : resolveListenQuickPicks(DEFAULT_LISTEN_QUICK_PICKS)
 
   const emergency =
-    findByKeys(list, ['emergency']) ??
-    DEFAULT_LISTEN_QUICK_PICKS.find((s) => s.id === 'emergency')!
+    findByKeys(list, ['emergency']) ?? DEFAULT_LISTEN_QUICK_PICKS.find((s) => s.id === 'emergency')!
 
   const daily =
     findByKeys(list, ['your daily', 'daily']) ??

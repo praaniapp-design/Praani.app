@@ -33,6 +33,8 @@ import { WalkHomeScreen } from '../screens/WalkHomeScreen'
 import { WalkSessionScreen } from '../screens/WalkSessionScreen'
 import { GuidedVideoHomeScreen } from '../screens/GuidedVideoHomeScreen'
 import { GuidedVideoPlayerScreen } from '../screens/GuidedVideoPlayerScreen'
+import { KitJoinScreen } from '../screens/KitJoinScreen'
+import { HeadphoneClaimScreen } from '../screens/HeadphoneClaimScreen'
 import { MainStackParamList } from '../types'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 import { withSessionErrorBoundary } from './withSessionErrorBoundary'
@@ -42,6 +44,9 @@ const Stack = createStackNavigator<MainStackParamList>()
 const SafeBreathingSession = withSessionErrorBoundary(BreathingSessionScreen)
 const SafeGuidedSession = withSessionErrorBoundary(GuidedSessionScreen)
 const SafeMeditoPlayer = withSessionErrorBoundary(MeditoPlayerScreen)
+const SafeMeditoHome = withSessionErrorBoundary(MeditoHomeScreen)
+const SafeMeditoExplore = withSessionErrorBoundary(MeditoExploreScreen)
+const SafeMeditoPackDetail = withSessionErrorBoundary(MeditoPackDetailScreen)
 const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
 
 export default function MainNavigator() {
@@ -112,19 +117,15 @@ export default function MainNavigator() {
         component={PoseDetailScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name="MeditoHome"
-        component={MeditoHomeScreen}
-        options={{ headerShown: false }}
-      />
+      <Stack.Screen name="MeditoHome" component={SafeMeditoHome} options={{ headerShown: false }} />
       <Stack.Screen
         name="MeditoExplore"
-        component={MeditoExploreScreen}
+        component={SafeMeditoExplore}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="MeditoPackDetail"
-        component={MeditoPackDetailScreen}
+        component={SafeMeditoPackDetail}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -211,6 +212,12 @@ export default function MainNavigator() {
       <Stack.Screen
         name="GuidedVideoPlayer"
         component={GuidedVideoPlayerScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen name="KitJoin" component={KitJoinScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="HeadphoneClaim"
+        component={HeadphoneClaimScreen}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
     </Stack.Navigator>

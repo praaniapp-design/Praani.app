@@ -6,18 +6,18 @@ self.addEventListener('message', function (event) {
 
 /** Push notifications — requires VAPID keys configured in Workbox / hosting dashboard */
 self.addEventListener('push', function (event) {
-  let data = { title: 'Hey Linda', body: 'Your wellness studio is ready.' }
+  let data = { title: 'Praani', body: 'Your wellness studio is ready.' }
   try {
     if (event.data) data = event.data.json()
   } catch {
     /* use defaults */
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'Hey Linda', {
+    self.registration.showNotification(data.title || 'Praani', {
       body: data.body || '',
-      icon: '/favicon.ico',
-      badge: '/favicon.ico',
-      tag: data.tag || 'heylinda',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: data.tag || 'praani',
       data: data.url ? { url: data.url } : undefined,
     })
   )

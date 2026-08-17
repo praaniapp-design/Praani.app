@@ -1,18 +1,18 @@
 {
   "expo": {
-    "owner": "heylinda",
-    "name": "Hey Linda",
-    "slug": "hey-linda",
+    "owner": "praani",
+    "name": "Praani",
+    "slug": "praani",
     "sdkVersion": "54.0.0",
     "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "praani",
     "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/images/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#fff"
+      "backgroundColor": "#1E6B57"
     },
     "updates": {
       "fallbackToCacheTimeout": 0
@@ -24,26 +24,26 @@
       "supportsTablet": true,
       "buildNumber": "20",
       "infoPlist": {},
-      "bundleIdentifier": "com.meditation.heylinda"
+      "bundleIdentifier": "com.praani.app"
     },
     "android": {
       "userInterfaceStyle": "automatic",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#1E6B57"
       },
-      "package": "com.meditation.heylinda",
+      "package": "com.praani.app",
       "versionCode": 20
     },
     "web": {
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "name": "Hey Linda",
-      "shortName": "Hey Linda",
-      "description": "Free open-source meditation app",
-      "themeColor": "#121826",
-      "backgroundColor": "#121826",
+      "name": "Praani",
+      "shortName": "Praani",
+      "description": "Praani — yoga, breath, and guided sessions",
+      "themeColor": "#1E6B57",
+      "backgroundColor": "#1E6B57",
       "display": "standalone",
       "startUrl": "/",
       "lang": "en"

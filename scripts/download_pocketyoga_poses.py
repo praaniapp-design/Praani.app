@@ -59,7 +59,7 @@ def download(url: str, dest: Path, retries: int = 3) -> None:
     last_err: Exception | None = None
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "HeyLinda-PoseImport/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Praani-PoseImport/1.0"})
             with urllib.request.urlopen(req, timeout=60) as resp:
                 dest.write_bytes(resp.read())
             return

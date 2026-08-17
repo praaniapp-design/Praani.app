@@ -4,12 +4,12 @@ The app bundles [`data/listen-essentials.json`](../data/listen-essentials.json) 
 
 ## Upload
 
-1. Create R2 bucket `heylinda-listen`
-2. Enable public access + custom domain `cdn.heylinda.com`
+1. Create R2 bucket `praani-listen`
+2. Enable public access + custom domain `cdn.praani.com`
 3. Apply CORS policy for the Pages origin:
 
 ```bash
-wrangler r2 bucket cors put heylinda-listen --file docs/cloudflare-r2-cors.json
+wrangler r2 bucket cors put praani-listen --file docs/cloudflare-r2-cors.json
 ```
 4. Run:
 

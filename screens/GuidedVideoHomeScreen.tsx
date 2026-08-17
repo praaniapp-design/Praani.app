@@ -25,6 +25,7 @@ import {
   videosForPlaylist,
 } from '../data/guidedVideos'
 import type { GuidedLibraryId, GuidedPlaylistId, GuidedVideo } from '../data/guidedVideos'
+import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
 
 type Props = {
@@ -40,7 +41,19 @@ function resolvePlaylistId(raw?: string): GuidedPlaylistId | undefined {
     raw === 'psychhub_workplace_playlist' ||
     raw === 'yoga_video_playlist' ||
     raw === 'yoga_30_day_playlist' ||
-    raw === 'yoga_7_day_beginner_playlist'
+    raw === 'yoga_7_day_beginner_playlist' ||
+    raw === 'yoga_total_body_playlist' ||
+    raw === 'yoga_office_break_playlist' ||
+    raw === 'yoga_neck_shoulder_playlist' ||
+    raw === 'yoga_stress_playlist' ||
+    raw === 'yoga_flexibility_playlist' ||
+    raw === 'yoga_seated_chair_playlist' ||
+    raw === 'yoga_anxiety_playlist' ||
+    raw === 'yoga_back_pain_playlist' ||
+    raw === 'yoga_bedtime_playlist' ||
+    raw === 'yoga_hips_core_playlist' ||
+    raw === 'yoga_morning_wake_up_playlist' ||
+    raw === 'yoga_weight_loss_playlist'
   ) {
     return raw
   }
@@ -63,6 +76,7 @@ function PlaylistView({
   navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoHome'>
   tabPad: number
 }): React.ReactElement {
+  const { tryGuidedVideo } = useContentAccess()
   const playlist = getGuidedPlaylist(playlistId)
   const videos = videosForPlaylist(playlistId)
   const summary = playlistSessionSummary(playlistId)
@@ -77,6 +91,7 @@ function PlaylistView({
   }, [videos, pillarFilter])
 
   const openVideo = (video: GuidedVideo) => {
+    if (!tryGuidedVideo(video.id)) return
     navigation.navigate('GuidedVideoPlayer', { videoId: video.id })
   }
 

@@ -1,13 +1,15 @@
 import * as React from 'react'
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 
 import { AccountSection } from '../../components/billing/AccountSection'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { HomeEveningBackdrop } from '../../components/home/HomeEveningBackdrop'
 import { BreatheSettingsSection } from '../../components/profile/BreatheSettingsSection'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
 import type { IconName } from '../../components/ui/Icon'
 import { AppConfig } from '../../constants/AppConfig'
@@ -17,12 +19,16 @@ import { webMaxWidth } from '../../constants/responsive'
 import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
 import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
 import { useAppDispatch } from '../../hooks'
+import { useEntitlements } from '../../hooks/useEntitlements'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { resetHabits } from '../../redux/habitsSlice'
 import { resetJourneys } from '../../redux/journeySlice'
 import { reset } from '../../redux/meditationSlice'
 import { resetYoga } from '../../redux/yogaSlice'
-import { ProfileParamList } from '../../types'
+import { fetchOwnHeadphoneClaim } from '../../services/billing/kitCheckout'
+import { logoutToWelcome } from '../../services/billing/sessionLogout'
+import { getSupabase } from '../../services/billing/supabase'
+import { ProfileParamList, MainStackParamList } from '../../types'
 import { openURL } from '../../utils'
 
 type Props = {
@@ -37,6 +43,8 @@ type RowProps = {
   destructive?: boolean
   isLast?: boolean
 }
+
+type PendingAction = 'yoga' | 'all' | 'signout' | null
 
 function ProfileRow({ icon, title, subtitle, onPress, destructive, isLast }: RowProps) {
   return (
@@ -57,48 +65,106 @@ function ProfileRow({ icon, title, subtitle, onPress, destructive, isLast }: Row
   )
 }
 
+function membershipCopy(
+  isPro: boolean,
+  claimStatus: string | null
+): { title: string; subtitle: string } {
+  if (!isPro) {
+    return {
+      title: 'Unlock membership',
+      subtitle: 'Yearly plan · complimentary Bluetooth headphones',
+    }
+  }
+  if (claimStatus) {
+    return {
+      title: 'Headphones',
+      subtitle:
+        claimStatus === 'pending'
+          ? 'Request submitted — we will be in touch'
+          : `Request ${claimStatus}`,
+    }
+  }
+  return {
+    title: 'Complimentary headphones',
+    subtitle: 'Request your Bluetooth headset',
+  }
+}
+
 export default function ProfileScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets()
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const dispatch = useAppDispatch()
   const { isInstalled, requestInstall } = usePwaInstall()
+  const { isPro } = useEntitlements()
+  const rootNav = useNavigation()
+  const [claimStatus, setClaimStatus] = React.useState<string | null>(null)
+  const [pending, setPending] = React.useState<PendingAction>(null)
 
-  const clearAllData = () => {
-    Alert.alert(
-      'Clear all data',
-      'Delete practice history, habits, and journeys from this device? This cannot be undone.',
-      [
-        {
-          text: 'Clear all',
-          style: 'destructive',
-          onPress: () => {
-            dispatch(reset())
-            dispatch(resetYoga())
-            dispatch(resetJourneys())
-            dispatch(resetHabits())
-          },
-        },
-        { text: 'Cancel' },
-      ]
-    )
+  React.useEffect(() => {
+    if (!isPro) {
+      setClaimStatus(null)
+      return
+    }
+    void (async () => {
+      const supabase = getSupabase()
+      if (!supabase) return
+      const claim = await fetchOwnHeadphoneClaim(supabase)
+      setClaimStatus(claim?.status ?? null)
+    })()
+  }, [isPro])
+
+  const openMembership = () => {
+    const main =
+      (rootNav.getParent() as StackNavigationProp<MainStackParamList> | undefined) ??
+      (rootNav as unknown as StackNavigationProp<MainStackParamList>)
+    main.navigate('KitJoin')
   }
 
-  const clearYogaOnly = () => {
-    Alert.alert(
-      'Clear yoga progress',
-      'Reset streaks, badges, and session history on this device?',
-      [
-        { text: 'Clear yoga', style: 'destructive', onPress: () => dispatch(resetYoga()) },
-        { text: 'Cancel' },
-      ]
-    )
+  const runPending = () => {
+    const action = pending
+    setPending(null)
+    if (action === 'yoga') {
+      dispatch(resetYoga())
+      return
+    }
+    if (action === 'all') {
+      dispatch(reset())
+      dispatch(resetYoga())
+      dispatch(resetJourneys())
+      dispatch(resetHabits())
+      return
+    }
+    if (action === 'signout') {
+      void logoutToWelcome(dispatch)
+    }
   }
+
+  const confirmCopy =
+    pending === 'yoga'
+      ? {
+          title: 'Clear yoga progress',
+          message: 'Reset streaks, badges, and session history on this device?',
+          confirmLabel: 'Clear yoga',
+        }
+      : pending === 'all'
+      ? {
+          title: 'Clear all data',
+          message:
+            'Delete practice history, habits, and journeys from this device? This cannot be undone.',
+          confirmLabel: 'Clear all',
+        }
+      : {
+          title: 'Sign out',
+          message: 'You will return to the welcome screen.',
+          confirmLabel: 'Sign out',
+        }
 
   const handleInstall = () => {
     void requestInstall()
   }
 
   const showInstall = Platform.OS === 'web' && !isInstalled
+  const membership = membershipCopy(isPro, claimStatus)
 
   return (
     <View style={styles.root}>
@@ -115,11 +181,22 @@ export default function ProfileScreen({ navigation }: Props) {
           contentContainerStyle={[styles.scroll, webMaxWidth(), { paddingBottom: scrollBottom }]}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.kicker}>ACCOUNT</Text>
+          <Text style={styles.kicker}>YOU</Text>
           <Text style={styles.title}>Profile</Text>
-          <Text style={styles.subtitle}>Account, preferences, and data</Text>
+          <Text style={styles.subtitle}>Name, membership, and preferences</Text>
 
           <AccountSection />
+
+          <Text style={styles.sectionLabel}>Membership</Text>
+          <HabitGlassCard style={styles.listCard}>
+            <ProfileRow
+              icon="person-outline"
+              title={membership.title}
+              subtitle={membership.subtitle}
+              onPress={openMembership}
+              isLast
+            />
+          </HabitGlassCard>
 
           <BreatheSettingsSection />
 
@@ -128,8 +205,8 @@ export default function ProfileScreen({ navigation }: Props) {
             {showInstall ? (
               <ProfileRow
                 icon="download-outline"
-                title="Install app"
-                subtitle="Add to your home screen for offline access"
+                title="Add to Home Screen"
+                subtitle="Open it like an app. Faster launch, full screen."
                 onPress={handleInstall}
               />
             ) : null}
@@ -147,24 +224,40 @@ export default function ProfileScreen({ navigation }: Props) {
             />
           </HabitGlassCard>
 
-          <Text style={styles.sectionLabel}>Data</Text>
+          <Text style={styles.sectionLabel}>This device</Text>
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="leaf-outline"
               title="Clear yoga progress"
-              onPress={clearYogaOnly}
+              onPress={() => setPending('yoga')}
               destructive
             />
             <ProfileRow
               icon="trash-outline"
               title="Clear all data"
-              onPress={clearAllData}
+              onPress={() => setPending('all')}
+              destructive
+            />
+            <ProfileRow
+              icon="log-out-outline"
+              title="Sign out"
+              subtitle="Back to the start. You can browse again anytime."
+              onPress={() => setPending('signout')}
               destructive
               isLast
             />
           </HabitGlassCard>
         </ScrollView>
       </SafeAreaView>
+
+      <ConfirmDialog
+        visible={pending != null}
+        title={confirmCopy.title}
+        message={confirmCopy.message}
+        confirmLabel={confirmCopy.confirmLabel}
+        onCancel={() => setPending(null)}
+        onConfirm={runPending}
+      />
     </View>
   )
 }

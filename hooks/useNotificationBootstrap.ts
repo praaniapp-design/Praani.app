@@ -1,28 +1,43 @@
 import { useEffect } from 'react'
+import { Platform } from 'react-native'
 import { useEntitlements } from './useEntitlements'
 import { useAppSelector } from './useAppSelector'
+import { usePwaInstall } from './usePwaInstall'
 import {
-  requestNotificationPermission,
   scheduleMorningReminder,
   scheduleStreakSaveReminder,
 } from '../services/notifications/pwaNotifications'
+import { ensurePushAfterInstall } from '../services/notifications/webPush'
 
-/** Web PWA: gentle local notifications for streak + morning (after permission). */
+function permissionGranted(): boolean {
+  return (
+    Platform.OS === 'web' &&
+    typeof Notification !== 'undefined' &&
+    Notification.permission === 'granted'
+  )
+}
+
+/**
+ * Must run under PwaInstallProvider.
+ * Web push only after install — no silent permission ask after 3 yoga sessions.
+ */
 export function useNotificationBootstrap(): void {
   const { displayName } = useEntitlements()
   const streak = useAppSelector((s) => s.yoga?.currentStreak ?? 0)
-  const sessionCount = useAppSelector((s) => s.yoga?.completedSessions?.length ?? 0)
+  const { isInstalled } = usePwaInstall()
 
   useEffect(() => {
-    if (sessionCount < 3) return
-    void requestNotificationPermission()
-  }, [sessionCount])
+    if (!isInstalled) return
+    void ensurePushAfterInstall(true)
+  }, [isInstalled])
 
   useEffect(() => {
+    if (!permissionGranted()) return
     scheduleMorningReminder(displayName)
   }, [displayName])
 
   useEffect(() => {
+    if (!permissionGranted()) return
     scheduleStreakSaveReminder(streak)
   }, [streak])
 }

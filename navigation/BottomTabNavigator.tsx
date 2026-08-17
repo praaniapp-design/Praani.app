@@ -13,6 +13,7 @@ import ProfileScreen from '../screens/Profile'
 import StatsScreen from '../screens/Stats'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import AboutPage from '../screens/Settings/About'
+import { MembershipNavBinder } from '../components/billing/MembershipNavBinder'
 import {
   BottomTabParamList,
   HomeParamList,
@@ -37,18 +38,29 @@ function SoundTabScreen() {
 
 export default function BottomTabNavigator() {
   return (
-    <BottomTab.Navigator
-      initialRouteName="Home"
-      tabBar={(props) => <StudioBottomPanel {...props} />}
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
-      <BottomTab.Screen name="Home" component={TabOneNavigator} options={{ title: 'Home' }} />
-      <BottomTab.Screen name="Sound" component={SoundTabScreen} options={{ title: 'Sound' }} />
-      <BottomTab.Screen name="Progress" component={StatsNavigator} options={{ title: 'Progress' }} />
-      <BottomTab.Screen name="Profile" component={ProfileNavigator} options={{ title: 'Profile' }} />
-    </BottomTab.Navigator>
+    <>
+      <MembershipNavBinder />
+      <BottomTab.Navigator
+        initialRouteName="Home"
+        tabBar={(props) => <StudioBottomPanel {...props} />}
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
+        <BottomTab.Screen name="Home" component={TabOneNavigator} options={{ title: 'Home' }} />
+        <BottomTab.Screen name="Sound" component={SoundTabScreen} options={{ title: 'Sound' }} />
+        <BottomTab.Screen
+          name="Progress"
+          component={StatsNavigator}
+          options={{ title: 'Progress' }}
+        />
+        <BottomTab.Screen
+          name="Profile"
+          component={ProfileNavigator}
+          options={{ title: 'Profile' }}
+        />
+      </BottomTab.Navigator>
+    </>
   )
 }
 
