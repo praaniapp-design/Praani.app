@@ -69,7 +69,8 @@ export const TabTheme = {
 
 /** Studio edge panel — content row height (icon + label + indicator), excluding safe area. */
 export const STUDIO_TAB_PANEL_CONTENT_HEIGHT = 64
-export const STUDIO_TAB_ACCENT = '#5CE1E6'
+/** Bright leaf green — pops on the dark forest bar without cyan. */
+export const STUDIO_TAB_ACCENT = '#4ADE80'
 export const STUDIO_TAB_INACTIVE = '#8B93A7'
 
 /** @deprecated Prefer STUDIO_TAB_PANEL_CONTENT_HEIGHT */
@@ -81,7 +82,7 @@ export const EVENING_TAB_HORIZONTAL_MARGIN = 0
 export const eveningTabTheme = {
   activeTint: STUDIO_TAB_ACCENT,
   inactiveTint: STUDIO_TAB_INACTIVE,
-  background: 'rgba(12, 15, 28, 0.94)',
+  background: 'rgba(11, 20, 18, 0.94)',
   borderColor: 'rgba(255, 255, 255, 0.12)',
   labelStyle: {
     fontFamily: HomeFonts.medium,

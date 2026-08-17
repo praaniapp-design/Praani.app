@@ -55,9 +55,7 @@ export function WalkCenterButton({ onPress }: Props): React.ReactElement {
   }, [breath, ringA, ringB])
 
   const coreStyle = useAnimatedStyle(() => ({
-    transform: [
-      { scale: press.value * (1 + breath.value * 0.04) },
-    ],
+    transform: [{ scale: press.value * (1 + breath.value * 0.04) }],
     shadowOpacity: 0.35 + breath.value * 0.25,
   }))
 
@@ -100,14 +98,14 @@ export function WalkCenterButton({ onPress }: Props): React.ReactElement {
       >
         <Animated.View style={[styles.coreShadow, coreStyle]}>
           <LinearGradient
-            colors={['#7AF0F3', '#5CE1E6', '#2A9B8A']}
-            locations={[0, 0.45, 1]}
+            colors={['#86EFAC', '#4ADE80', '#1E6B57']}
+            locations={[0, 0.42, 1]}
             start={{ x: 0.15, y: 0 }}
             end={{ x: 0.85, y: 1 }}
             style={styles.core}
           >
             <View style={styles.innerSheen} pointerEvents="none" />
-            <Icon name="walk" size={30} color="#0A0B14" />
+            <Icon name="walk" size={30} color="#0B1412" />
           </LinearGradient>
         </Animated.View>
       </Pressable>
@@ -129,7 +127,7 @@ const styles = StyleSheet.create({
     height: RING,
     borderRadius: RING / 2,
     borderWidth: 1.5,
-    borderColor: 'rgba(92, 225, 230, 0.55)',
+    borderColor: 'rgba(74, 222, 128, 0.5)',
   },
   hit: {
     alignItems: 'center',
@@ -139,13 +137,13 @@ const styles = StyleSheet.create({
     borderRadius: SIZE / 2,
     ...Platform.select({
       ios: {
-        shadowColor: '#5CE1E6',
+        shadowColor: '#4ADE80',
         shadowOffset: { width: 0, height: 8 },
         shadowRadius: 16,
       },
       android: { elevation: 12 },
       web: {
-        boxShadow: '0 10px 28px rgba(92, 225, 230, 0.45), 0 4px 12px rgba(0,0,0,0.35)',
+        boxShadow: '0 10px 28px rgba(74, 222, 128, 0.42), 0 4px 12px rgba(0,0,0,0.35)',
       },
       default: {},
     }),

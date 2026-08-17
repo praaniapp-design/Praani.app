@@ -92,7 +92,7 @@ export function StudioTabBarView({ focused, onPressTab, onPressWalk }: Props): R
   return (
     <View style={styles.root} pointerEvents="box-none">
       <LinearGradient
-        colors={['rgba(10,11,20,0)', 'rgba(10,11,20,0.55)', 'rgba(10,11,20,0.92)']}
+        colors={['rgba(11,20,18,0)', 'rgba(11,20,18,0.55)', 'rgba(11,20,18,0.92)']}
         locations={[0, 0.55, 1]}
         style={[styles.fade, { bottom: panelHeight }]}
         pointerEvents="none"
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   surface: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: Platform.OS === 'web' ? 'transparent' : 'rgba(10, 12, 22, 0.72)',
+    backgroundColor: Platform.OS === 'web' ? 'transparent' : 'rgba(11, 20, 18, 0.78)',
     overflow: 'visible',
     ...Platform.select({
       ios: {
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     }),
   },
   webFill: {
-    backgroundColor: 'rgba(12, 15, 28, 0.94)',
+    backgroundColor: 'rgba(11, 20, 18, 0.94)',
   },
   topSheen: {
     position: 'absolute',
