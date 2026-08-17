@@ -10,6 +10,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 import { ListenSessionTheme } from '../../constants/ListenSessionTheme'
 import YogaTheme from '../../constants/YogaTheme'
@@ -475,10 +476,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: YogaTheme.textMuted,
-    letterSpacing: 0.6,
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    color: HomeStudioTheme.leaf,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
     paddingHorizontal: YogaTheme.spacing.lg,
     marginBottom: 4,
   },
@@ -526,9 +528,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   needLabel: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 16,
-    color: YogaTheme.text,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 17,
+    color: '#FFFFFF',
     letterSpacing: -0.2,
     marginBottom: 4,
   },

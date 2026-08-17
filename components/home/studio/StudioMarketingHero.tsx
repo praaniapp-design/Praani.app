@@ -28,6 +28,7 @@ import {
 import type { DayPhase } from '../../../utils/homeTheme'
 import { DAY_PHASE_LABEL } from '../../../utils/homeTheme'
 import { Icon } from '../../ui/Icon'
+import { HomeLeafButton } from './HomeLeafButton'
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const
 
@@ -84,7 +85,7 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
       <View style={styles.cardContainer}>
         <Image source={featured.image} style={styles.image} resizeMode="cover" />
         <LinearGradient
-          colors={['rgba(10, 11, 20, 0.08)', 'rgba(10, 11, 20, 0.55)', 'rgba(10, 11, 20, 0.94)']}
+          colors={['rgba(11, 20, 18, 0.08)', 'rgba(11, 20, 18, 0.48)', 'rgba(11, 20, 18, 0.92)']}
           locations={[0, 0.42, 1]}
           style={StyleSheet.absoluteFill}
         />
@@ -95,26 +96,42 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
               <Text style={styles.tagText}>DAILY FLOW</Text>
             </View>
             <View style={styles.phasePill}>
+              <Icon
+                name={
+                  dayPhase === 'morning' || dayPhase === 'afternoon'
+                    ? 'sunny-outline'
+                    : 'moon-outline'
+                }
+                size={12}
+                color="#FFFFFF"
+              />
               <Text style={styles.phaseText}>{phaseLabel}</Text>
             </View>
           </View>
 
           <View style={styles.bottomSection}>
             <Text style={styles.title}>{flow.title}</Text>
-            <Text style={styles.subtitle}>{flow.subtitle}</Text>
+            <View style={styles.subRow}>
+              {flow.subtitle
+                .split(/\s*[·•]\s*/)
+                .filter(Boolean)
+                .map((part, i, parts) => (
+                  <React.Fragment key={`${part}-${i}`}>
+                    {i > 0 ? <Text style={styles.subDot}>•</Text> : null}
+                    <Text style={[styles.subtitle, i === parts.length - 1 && styles.subtitleLast]}>
+                      {part}
+                    </Text>
+                  </React.Fragment>
+                ))}
+            </View>
 
             <View style={styles.ctaRow}>
               <Animated.View style={[styles.ctaGlow, glowStyle]}>
-                <TouchableOpacity
-                  style={styles.playBtn}
+                <HomeLeafButton
+                  label={HomeStudioTheme.copy.ctaLabel}
                   onPress={handleStart}
-                  activeOpacity={0.92}
-                  accessibilityRole="button"
                   accessibilityLabel={`Start daily flow, ${flow.title}`}
-                >
-                  <Icon name="play" size={16} color={HomeStudioTheme.ink} />
-                  <Text style={styles.playBtnText}>{HomeStudioTheme.copy.ctaLabel}</Text>
-                </TouchableOpacity>
+                />
               </Animated.View>
 
               {onCustomize ? (
@@ -124,7 +141,7 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
                   accessibilityRole="button"
                   accessibilityLabel="Customize daily flow"
                 >
-                  <Icon name="create-outline" size={16} color={HomeStudioTheme.accent} />
+                  <Icon name="create-outline" size={16} color="#FFFFFF" />
                   <Text style={styles.customizeBtnText}>Customize</Text>
                 </TouchableOpacity>
               ) : null}
@@ -225,7 +242,10 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.accent,
   },
   phasePill: {
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(0, 0, 0, 0.38)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 14,
@@ -233,31 +253,38 @@ const styles = StyleSheet.create({
   phaseText: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: 'rgba(255, 255, 255, 0.9)',
   },
   bottomSection: {
     marginTop: 'auto',
   },
-  tagline: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: HomeStudioTheme.accent,
-    letterSpacing: 0.2,
-    marginBottom: 4,
-  },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 28,
-    color: HomeStudioTheme.accent,
+    color: '#FFFFFF',
     letterSpacing: -0.5,
     lineHeight: 32,
+  },
+  subRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    marginTop: 6,
+    marginBottom: 12,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HomeStudioTheme.textSecondary,
-    marginTop: 4,
-    marginBottom: 10,
+    color: 'rgba(255,255,255,0.88)',
+  },
+  subtitleLast: {
+    color: HomeStudioTheme.leaf,
+  },
+  subDot: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 13,
+    color: HomeStudioTheme.leaf,
+    marginHorizontal: 5,
   },
   ctaRow: {
     flexDirection: 'row',
@@ -270,27 +297,12 @@ const styles = StyleSheet.create({
     borderRadius: HomeStudioTheme.pillRadius,
     ...Platform.select({
       ios: {
-        shadowColor: HomeStudioTheme.forest,
+        shadowColor: HomeStudioTheme.leaf,
         shadowOffset: { width: 0, height: 0 },
         shadowRadius: 14,
       },
       default: {},
     }),
-  },
-  playBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: HomeStudioTheme.accent,
-    borderRadius: HomeStudioTheme.pillRadius,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-  },
-  playBtnText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 14,
-    color: HomeStudioTheme.ink,
-    letterSpacing: 0.2,
   },
   customizeBtn: {
     flexDirection: 'row',
@@ -299,14 +311,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: HomeStudioTheme.pillRadius,
-    backgroundColor: 'rgba(251, 246, 236, 0.08)',
+    backgroundColor: 'rgba(11, 20, 18, 0.48)',
     borderWidth: 1,
-    borderColor: HomeStudioTheme.accentLine,
+    borderColor: 'rgba(255,255,255,0.18)',
   },
   customizeBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: HomeStudioTheme.accent,
+    color: '#FFFFFF',
   },
   catalogueLabel: {
     marginTop: 14,
@@ -314,8 +326,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     fontFamily: HomeFonts.bold,
     fontSize: 11,
-    letterSpacing: 1,
-    color: HomeStudioTheme.textMuted,
+    letterSpacing: 1.2,
+    color: HomeStudioTheme.leaf,
     textTransform: 'uppercase',
   },
   weekStrip: {
@@ -330,11 +342,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 2,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   weekDaySelected: {
-    backgroundColor: HomeStudioTheme.accentWash,
-    borderWidth: 1,
-    borderColor: HomeStudioTheme.accentLine,
+    backgroundColor: 'rgba(74, 222, 128, 0.1)',
+    borderColor: HomeStudioTheme.leaf,
   },
   weekDot: {
     width: 8,
@@ -345,18 +358,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   weekDotOn: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: HomeStudioTheme.accentWash,
-    borderWidth: 1,
-    borderColor: HomeStudioTheme.forest,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: HomeStudioTheme.leaf,
   },
   weekDotCore: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: HomeStudioTheme.accent,
+    width: 0,
+    height: 0,
   },
   weekLetter: {
     fontFamily: HomeFonts.semiBold,
@@ -364,7 +373,7 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textMuted,
   },
   weekLetterOn: {
-    color: HomeStudioTheme.accent,
+    color: HomeStudioTheme.leaf,
   },
   weekTitle: {
     fontFamily: HomeFonts.medium,
@@ -372,13 +381,13 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textMuted,
   },
   weekTitleOn: {
-    color: HomeStudioTheme.textSecondary,
+    color: HomeStudioTheme.leaf,
   },
   backToday: {
     marginTop: 10,
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: HomeStudioTheme.accent,
+    color: HomeStudioTheme.leaf,
     textAlign: 'center',
   },
 })

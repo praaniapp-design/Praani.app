@@ -1,5 +1,6 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { HomeFonts } from '../../constants/HomeTypography'
 import YogaTheme from '../../constants/YogaTheme'
 import { MeditoPlayButton } from './MeditoPlayButton'
 
@@ -43,6 +44,6 @@ const styles = StyleSheet.create({
   },
   index: { width: 24, fontSize: 16, fontWeight: '700', color: YogaTheme.accentMuted },
   info: { flex: 1, paddingHorizontal: 12 },
-  title: { fontSize: 16, fontWeight: '600', color: YogaTheme.text },
+  title: { fontFamily: HomeFonts.extraBold, fontSize: 16, color: '#FFFFFF' },
   meta: { fontSize: 13, color: YogaTheme.textSecondary, marginTop: 4 },
 })

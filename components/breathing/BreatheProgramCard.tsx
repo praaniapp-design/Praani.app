@@ -61,9 +61,9 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1, gap: 2 },
   title: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 16,
-    color: BreatheTheme.text,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 17,
+    color: '#FFFFFF',
   },
   subtitle: {
     fontFamily: HomeFonts.medium,

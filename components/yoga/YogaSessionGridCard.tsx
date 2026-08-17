@@ -4,6 +4,8 @@ import { getYogaCourseCover } from '../../data/yoga-data'
 import { getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import type { YogaCourse } from '../../data/yoga-types'
 import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeFonts } from '../../constants/HomeTypography'
 
 type Props = {
   course: YogaCourse
@@ -81,19 +83,24 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   tag: {
-    ...YogaTheme.typography.tag,
-    color: YogaTheme.textMuted,
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: HomeStudioTheme.leaf,
     marginBottom: 6,
   },
   title: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: YogaTheme.textPrimary,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 16,
+    color: '#FFFFFF',
     lineHeight: 20,
     marginBottom: 4,
   },
   benefit: {
-    ...YogaTheme.typography.caption,
-    color: YogaTheme.textSecondary,
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textSecondary,
+    lineHeight: 16,
   },
 })

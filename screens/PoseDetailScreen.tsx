@@ -8,6 +8,7 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { POSE_MAP, getNeighbors } from '../data/yoga-data'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
 import YogaTheme from '../constants/YogaTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import type { MainStackParamList } from '../types'
 
 type Props = {
@@ -142,10 +143,10 @@ const styles = StyleSheet.create({
   },
   heroImg: { width: 200, height: 200 },
   title: {
+    fontFamily: HomeFonts.extraBold,
     fontSize: 26,
-    fontWeight: '700',
-    color: YogaTheme.text,
-    letterSpacing: -0.3,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
     marginBottom: 12,
   },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
@@ -155,7 +156,7 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.pill,
     backgroundColor: YogaTheme.surfaceMuted,
   },
-  tagTransition: { backgroundColor: '#F3E8FF' },
+  tagTransition: { backgroundColor: 'rgba(30, 107, 87, 0.2)' },
   tagText: { fontSize: 12, fontWeight: '700', color: YogaTheme.textSecondary },
   section: {
     fontSize: 12,

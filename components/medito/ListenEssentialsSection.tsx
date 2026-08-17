@@ -14,10 +14,7 @@ import YogaTheme from '../../constants/YogaTheme'
 import { resolveEssentialsCover } from '../../data/listenEssentialsCovers'
 import type { MainStackParamList } from '../../types'
 import type { ListenEssentialCategory, ListenEssentialSession } from '../../types/listenEssentials'
-import {
-  LISTEN_CATEGORY_DISPLAY_ORDER,
-  LISTEN_CATEGORY_LABELS,
-} from '../../types/listenEssentials'
+import { LISTEN_CATEGORY_DISPLAY_ORDER, LISTEN_CATEGORY_LABELS } from '../../types/listenEssentials'
 import { playEssentialsSession } from '../../services/listen/playEssentialsSession'
 import { displaySessionTitle } from '../../utils/displaySessionText'
 import { Icon } from '../ui/Icon'
@@ -167,14 +164,15 @@ const styles = StyleSheet.create({
   cardPlaceholder: { backgroundColor: YogaTheme.accentSoft },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(21, 34, 56, 0.45)',
+    backgroundColor: 'rgba(11, 20, 18, 0.45)',
     justifyContent: 'flex-end',
     padding: 10,
   },
   cardTitle: {
     color: '#fff',
-    fontFamily: HomeFonts.bold,
-    fontSize: 14,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 15,
+    color: '#FFFFFF',
     lineHeight: 18,
   },
   cardMeta: {

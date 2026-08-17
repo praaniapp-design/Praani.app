@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 0.3,
   },
-  badgeTextPro: { color: '#F4B23E' },
+  badgeTextPro: { color: '#4ADE80' },
   badgeTextFree: { color: HabitTheme.textMuted },
   statusLine: {
     fontFamily: HomeFonts.medium,

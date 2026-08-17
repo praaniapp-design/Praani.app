@@ -5,14 +5,15 @@ export type HomeMoodPillId = 'calm' | 'tired' | 'anxious' | 'focused' | 'sleepy'
 export type HomeMoodPill = {
   id: HomeMoodPillId
   label: string
+  icon: 'leaf-outline' | 'lightning' | 'pulse-outline' | 'sparkle' | 'moon-outline'
 }
 
 export const HOME_MOOD_PILLS: HomeMoodPill[] = [
-  { id: 'calm', label: 'Calm' },
-  { id: 'tired', label: 'Low energy' },
-  { id: 'anxious', label: 'Stressed' },
-  { id: 'focused', label: 'Focused' },
-  { id: 'sleepy', label: 'Winding down' },
+  { id: 'calm', label: 'Calm', icon: 'leaf-outline' },
+  { id: 'tired', label: 'Low energy', icon: 'lightning' },
+  { id: 'anxious', label: 'Stressed', icon: 'pulse-outline' },
+  { id: 'focused', label: 'Focused', icon: 'sparkle' },
+  { id: 'sleepy', label: 'Winding down', icon: 'moon-outline' },
 ]
 
 export function moodPillToCheckin(id: HomeMoodPillId): Omit<DailyCheckin, 'date'> {

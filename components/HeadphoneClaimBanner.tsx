@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usePaywall } from './billing/BillingPaywallProvider'
 import { Icon } from './ui/Icon'
@@ -12,7 +12,7 @@ import { getSupabase } from '../services/billing/supabase'
 
 const APPEAR_AFTER_MS = 12_000
 
-/** Delayed promo for complimentary Bluetooth headphones. Image slot is blank until designed. */
+/** Delayed promo for complimentary Bluetooth headphones. Stays visible until Claim or Close. */
 export function HeadphoneClaimBanner() {
   const insets = useSafeAreaInsets()
   const onboardingComplete = useAppSelector((s) => s.mood?.onboardingComplete ?? false)
@@ -20,7 +20,6 @@ export function HeadphoneClaimBanner() {
   const [ready, setReady] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const [claimed, setClaimed] = useState(false)
-  const pulse = useRef(new Animated.Value(1)).current
 
   useEffect(() => {
     if (!onboardingComplete) {
@@ -41,26 +40,6 @@ export function HeadphoneClaimBanner() {
     })()
   }, [onboardingComplete])
 
-  useEffect(() => {
-    if (!ready || dismissed || claimed) return
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, {
-          toValue: 0.42,
-          duration: 650,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulse, {
-          toValue: 1,
-          duration: 650,
-          useNativeDriver: true,
-        }),
-      ])
-    )
-    loop.start()
-    return () => loop.stop()
-  }, [ready, dismissed, claimed, pulse])
-
   if (!onboardingComplete || !ready || dismissed || claimed) return null
 
   const onClaim = () => {
@@ -69,7 +48,7 @@ export function HeadphoneClaimBanner() {
   }
 
   return (
-    <Animated.View style={[styles.wrap, { top: insets.top + 8, opacity: pulse }]}>
+    <View style={[styles.wrap, { top: insets.top + 8 }]}>
       <View style={styles.card}>
         <View style={styles.photo} accessibilityLabel="Headphone photo">
           <Text style={styles.photoBlank}> </Text>
@@ -91,12 +70,12 @@ export function HeadphoneClaimBanner() {
           onPress={() => setDismissed(true)}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Dismiss"
+          accessibilityLabel="Close"
         >
           <Icon name="close" size={16} color={HabitTheme.textMuted} />
         </Pressable>
       </View>
-    </Animated.View>
+    </View>
   )
 }
 
@@ -121,10 +100,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(18, 24, 38, 0.96)',
+    backgroundColor: 'rgba(14, 42, 36, 0.96)',
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(244, 178, 62, 0.55)',
+    borderColor: 'rgba(74, 222, 128, 0.45)',
     padding: 12,
     paddingRight: 36,
   },
@@ -158,7 +137,7 @@ const styles = StyleSheet.create({
   claimBtn: {
     alignSelf: 'flex-start',
     marginTop: 4,
-    backgroundColor: '#F4B23E',
+    backgroundColor: '#1E6B57',
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,
@@ -166,7 +145,7 @@ const styles = StyleSheet.create({
   claimText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#1C1917',
+    color: '#FBF6EC',
   },
   pressed: { opacity: 0.9 },
   close: {

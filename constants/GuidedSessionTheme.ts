@@ -2,12 +2,13 @@ import { HabitTheme } from './HabitTheme'
 import { HomeStudioTheme } from './HomeStudioTheme'
 import type { ImageSourcePropType } from 'react-native'
 
-/** Shared hero art for every guided collection — titles change, background stays. */
-export const GUIDED_STUDIO_HERO_IMAGE: ImageSourcePropType = require('../assets/images/home/home-meditation-hero.webp')
+/** Fallback only — playlist heroes use `guidedPlaylistCover()`. */
+export const GUIDED_STUDIO_HERO_IMAGE: ImageSourcePropType = require('../assets/images/guided/praani-studio-bumper.webp')
 
 /** Guided video studio — player, library, and session complete tokens. */
 export const GuidedSessionTheme = {
   accent: HomeStudioTheme.accent,
+  leaf: '#4ADE80',
   accentSoft: 'rgba(30, 107, 87, 0.16)',
   accentBorder: 'rgba(251, 246, 236, 0.28)',
   bg: HabitTheme.bg,

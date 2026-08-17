@@ -5,6 +5,8 @@ import { getYogaCourseCover } from '../../data/yoga-data'
 import { getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import type { YogaCourse } from '../../data/yoga-types'
 import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeFonts } from '../../constants/HomeTypography'
 import { YogaSessionGridCard } from './YogaSessionGridCard'
 
 type Props = {
@@ -54,7 +56,7 @@ export const YogaSessionCard: React.FC<Props> = ({ course, onPress, variant = 'c
     >
       <ImageBackground source={imageSource} style={styles.image} resizeMode="cover">
         <LinearGradient
-          colors={['transparent', 'rgba(26, 107, 74, 0.35)', 'rgba(28, 25, 23, 0.88)']}
+          colors={['transparent', 'rgba(11, 20, 18, 0.35)', 'rgba(11, 20, 18, 0.88)']}
           locations={[0, 0.35, 1]}
           style={styles.overlay}
         >
@@ -100,20 +102,20 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   metaText: {
-    color: '#FFFFFF',
+    color: HomeStudioTheme.cream,
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: HomeFonts.bold,
   },
   title: {
-    color: '#FFFFFF',
+    color: HomeStudioTheme.cream,
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: HomeFonts.extraBold,
     marginBottom: 4,
   },
   benefit: {
-    color: 'rgba(255,255,255,0.92)',
+    color: HomeStudioTheme.textSecondary,
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: HomeFonts.medium,
   },
   premiumCard: {
     marginHorizontal: YogaTheme.spacing.lg,
@@ -129,19 +131,23 @@ const styles = StyleSheet.create({
     backgroundColor: YogaTheme.cardBackground,
   },
   premiumMeta: {
-    ...YogaTheme.typography.tag,
-    color: YogaTheme.textMuted,
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: HomeStudioTheme.leaf,
     marginBottom: 4,
   },
   premiumTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: YogaTheme.textPrimary,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 22,
+    color: '#FFFFFF',
     marginBottom: 4,
   },
   premiumBenefit: {
+    fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 20,
   },
 })

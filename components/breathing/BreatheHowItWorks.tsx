@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import AppTheme from '../../constants/AppTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
   },
   body: { paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
   bulletRow: { flexDirection: 'row', gap: 8 },
-  bullet: { fontFamily: HomeFonts.bold, fontSize: 14, color: '#0D9488' },
+  bullet: { fontFamily: HomeFonts.bold, fontSize: 14, color: HomeStudioTheme.leaf },
   bulletText: {
     flex: 1,
     fontFamily: HomeFonts.medium,

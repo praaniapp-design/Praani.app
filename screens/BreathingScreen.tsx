@@ -11,6 +11,7 @@ import { BreatheHubHero } from '../components/breathing/BreatheHubHero'
 import { BreatheProgramCard } from '../components/breathing/BreatheProgramCard'
 import { BreatheQuickStartRow } from '../components/breathing/BreatheQuickStartRow'
 import BreatheTheme from '../constants/BreatheTheme'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import {
   getAllBreathPrograms,
@@ -141,21 +142,26 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  topTitle: { fontFamily: HomeFonts.bold, fontSize: 17, color: BreatheTheme.text },
+  topTitle: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 26,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+  },
   scroll: { paddingTop: 4 },
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
-    letterSpacing: 0.8,
+    fontSize: 11,
+    letterSpacing: 1.5,
     textTransform: 'uppercase',
-    color: BreatheTheme.textMuted,
+    color: HomeStudioTheme.leaf,
     paddingHorizontal: 16,
     marginBottom: 4,
   },
   sectionHint: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: BreatheTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     paddingHorizontal: 16,
     marginBottom: 10,
   },

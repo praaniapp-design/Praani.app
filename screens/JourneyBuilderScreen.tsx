@@ -1,8 +1,8 @@
 /**
  * JourneyBuilderScreen
  *
- * Matches the visual style of DailyRoutineEditorScreen — AppTheme.hub colours,
- * same step-row cards, same inline picker sections.
+ * Matches the visual style of DailyRoutineEditorScreen — forest/cream studio
+ * colours, same step-row cards, same inline picker sections.
  */
 import React, { useMemo, useState } from 'react'
 import {
@@ -20,6 +20,7 @@ import type { RouteProp } from '@react-navigation/native'
 import { useRoute } from '@react-navigation/native'
 
 import AppTheme from '../constants/AppTheme'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
 import { webMaxWidth } from '../constants/responsive'
@@ -167,7 +168,7 @@ export default function JourneyBuilderScreen({ navigation }: Props) {
         <HeaderBackButton onPress={() => navigation.goBack()} />
         <Text style={[styles.headerTitle, { color: T.text }]}>Your Journey</Text>
         <TouchableOpacity onPress={save} hitSlop={12}>
-          <Text style={[styles.saveText, { color: AppTheme.colors.modality.breathe }]}>Save</Text>
+          <Text style={[styles.saveText, { color: HomeStudioTheme.leaf }]}>Save</Text>
         </TouchableOpacity>
       </View>
 
@@ -217,7 +218,7 @@ export default function JourneyBuilderScreen({ navigation }: Props) {
         )}
 
         {blocks.length > 0 && (
-          <Text style={[styles.summary, { color: AppTheme.colors.modality.breathe }]}>
+          <Text style={[styles.summary, { color: HomeStudioTheme.leaf }]}>
             {blocks.length} {blocks.length === 1 ? 'block' : 'blocks'} · {totalMin} min total
           </Text>
         )}
@@ -314,11 +315,11 @@ function BlockRow({
   const mins = Math.round(block.durationSec / 60)
   return (
     <View style={[styles.stepRow, { backgroundColor: T.surface, borderColor: T.borderLight }]}>
-      <View style={[styles.stepBadge, { backgroundColor: T.accentSoft }]}>
-        <Text style={[styles.stepBadgeText, { color: T.accent }]}>{index + 1}</Text>
+      <View style={[styles.stepBadge, { backgroundColor: HomeStudioTheme.cream }]}>
+        <Text style={[styles.stepBadgeText, { color: HomeStudioTheme.ink }]}>{index + 1}</Text>
       </View>
       <View style={styles.stepBody}>
-        <Text style={[styles.stepModality, { color: T.textMuted }]}>
+        <Text style={[styles.stepModality, { color: HomeStudioTheme.leaf }]}>
           {BLOCK_TYPE_LABEL[block.type]}
         </Text>
         <Text style={[styles.stepLabel, { color: T.text }]} numberOfLines={1}>
@@ -328,13 +329,21 @@ function BlockRow({
       </View>
       <View style={styles.stepActions}>
         <TouchableOpacity onPress={onMoveUp} disabled={index === 0} hitSlop={8}>
-          <Icon name="chevron-up" size={18} color={index === 0 ? T.textMuted : T.text} />
+          <Icon
+            name="chevron-up"
+            size={18}
+            color={index === 0 ? HomeStudioTheme.textMuted : HomeStudioTheme.cream}
+          />
         </TouchableOpacity>
         <TouchableOpacity onPress={onMoveDown} disabled={index === total - 1} hitSlop={8}>
-          <Icon name="chevron-down" size={18} color={index === total - 1 ? T.textMuted : T.text} />
+          <Icon
+            name="chevron-down"
+            size={18}
+            color={index === total - 1 ? HomeStudioTheme.textMuted : HomeStudioTheme.cream}
+          />
         </TouchableOpacity>
         <TouchableOpacity onPress={onRemove} hitSlop={8}>
-          <Icon name="trash-outline" size={18} color={T.warning} />
+          <Icon name="trash-outline" size={18} color={HomeStudioTheme.textSecondary} />
         </TouchableOpacity>
       </View>
     </View>
@@ -425,9 +434,7 @@ function PickerSection({
       <View style={styles.pickerHeader}>
         <Text style={[styles.pickerTitle, { color: T.text }]}>{title}</Text>
         <TouchableOpacity onPress={onClose}>
-          <Text style={[styles.pickerClose, { color: AppTheme.colors.modality.breathe }]}>
-            Done
-          </Text>
+          <Text style={[styles.pickerClose, { color: HomeStudioTheme.leaf }]}>Done</Text>
         </TouchableOpacity>
       </View>
       {children}

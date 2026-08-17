@@ -25,7 +25,7 @@ import AppTheme from '../constants/AppTheme'
 import YogaTheme from '../constants/YogaTheme'
 import YogaSessionTheme from '../constants/YogaSessionTheme'
 import { getSessionCoachingLine, truncatePoseBenefit } from '../utils/yogaSessionCoaching'
-import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
+import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { useSessionTimer } from '../hooks/useSessionTimer'
 import { PoseCard } from '../components/yoga/PoseCard'
@@ -135,7 +135,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
     ? params.customSession?.restBetweenPoses ?? 0
     : course?.rest_between_poses ?? 0
   // One studio accent for every session — course accents are for browse cards only.
-  const color = '#2DD4BF'
+  const color = YogaSessionTheme.accent
   const sessionTitle = isCustom
     ? params.customSession?.title ?? 'Session'
     : course?.name ?? 'Session'
@@ -499,7 +499,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
 
         {interludeOpen ? (
           <BreatheInterlude
-            backgroundColor="#0A0B14"
+            backgroundColor={YogaSessionTheme.background}
             sub={firstPose ? `First pose · ${firstPose.english_name}` : undefined}
             onComplete={() => {
               setInterludeOpen(false)
@@ -614,7 +614,7 @@ function PoseDetailModalContent({ pose }: { pose: YogaPose }) {
 const styles = StyleSheet.create({
   restOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(10,11,20,0.92)',
+    backgroundColor: 'rgba(11,20,18,0.92)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 20,
@@ -636,7 +636,7 @@ const styles = StyleSheet.create({
   restNext: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#2DD4BF',
+    color: YogaSessionTheme.labelAccent,
     marginTop: 14,
   },
 
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
   coachLine: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#5CE1E6',
+    color: '#4ADE80',
     textAlign: 'center',
     lineHeight: 21,
     marginTop: 14,
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
   instructionMore: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    color: '#5CE1E6',
+    color: '#4ADE80',
     textAlign: 'center',
     marginTop: 4,
     marginBottom: 6,
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   readyTitleSerif: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 32,
     color: AppTheme.dark.text,
     textAlign: 'center',

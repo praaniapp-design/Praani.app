@@ -2,6 +2,7 @@ import React from 'react'
 import { Image, Platform, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 
@@ -16,7 +17,7 @@ export const ListenHubHero: React.FC = () => (
       accessibilityIgnoresInvertColors
     />
     <LinearGradient
-      colors={['transparent', 'rgba(12, 18, 32, 0.12)', 'rgba(12, 18, 32, 0.82)']}
+      colors={['transparent', 'rgba(11, 20, 18, 0.12)', 'rgba(11, 20, 18, 0.82)']}
       locations={[0.3, 0.65, 1]}
       style={styles.gradient}
       pointerEvents="none"
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 26,
+    fontSize: 28,
     color: '#FFFFFF',
     letterSpacing: -0.5,
     marginBottom: 6,
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.92)',
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 20,
     textShadowColor: 'rgba(0,0,0,0.3)',
     textShadowOffset: { width: 0, height: 1 },

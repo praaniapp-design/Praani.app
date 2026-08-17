@@ -1,7 +1,7 @@
 import React from 'react'
 import { Image, StyleSheet, Text, View } from 'react-native'
 import { AppConfig } from '../../../constants/AppConfig'
-import { HomeFonts, NumericFonts } from '../../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts, NumericFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import type { DayPhase } from '../../../utils/homeTheme'
 import { DAY_PHASE_LABEL } from '../../../utils/homeTheme'
@@ -40,11 +40,11 @@ export function StudioHeader({ dayPhase, displayName, currentStreak }: Props): R
             style={styles.logo}
             accessibilityIgnoresInvertColors
           />
-          <PraaniWordmark />
+          <PraaniWordmark serif />
         </View>
         {currentStreak >= 1 ? (
           <View style={styles.streak}>
-            <Icon name="flame-outline" size={13} color={HomeStudioTheme.cream} />
+            <Icon name="flame" size={13} color={HomeStudioTheme.leaf} />
             <Text style={styles.streakText}>
               {currentStreak} day{currentStreak === 1 ? '' : 's'}
             </Text>
@@ -85,18 +85,18 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   greeting: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 17,
-    color: HomeStudioTheme.textSecondary,
-    letterSpacing: -0.1,
-    lineHeight: 24,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 28,
+    color: HomeStudioTheme.cream,
+    letterSpacing: -0.5,
+    lineHeight: 34,
   },
   greetingName: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 17,
-    color: HomeStudioTheme.cream,
-    letterSpacing: -0.2,
-    lineHeight: 24,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 28,
+    color: HomeStudioTheme.leaf,
+    letterSpacing: -0.5,
+    lineHeight: 34,
   },
   date: {
     fontFamily: HomeFonts.medium,
@@ -109,9 +109,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: HomeStudioTheme.accentWash,
+    backgroundColor: 'rgba(30, 107, 87, 0.28)',
     borderWidth: 1,
-    borderColor: HomeStudioTheme.accentLine,
+    borderColor: 'rgba(74, 222, 128, 0.28)',
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: HomeStudioTheme.pillRadius,
@@ -119,7 +119,6 @@ const styles = StyleSheet.create({
   streakText: {
     fontFamily: NumericFonts.semiBold,
     fontSize: 12,
-    color: HomeStudioTheme.cream,
-    letterSpacing: 0.2,
+    color: HomeStudioTheme.leaf,
   },
 })

@@ -15,7 +15,8 @@ import {
 } from '../components/navigation/StudioHubTabBar'
 import { ScreenScrollView } from '../components/ScreenScrollView'
 import { HabitTheme } from '../constants/HabitTheme'
-import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import {
   computeHabitStreak,
   habitDotWindow,
@@ -120,7 +121,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
         title: 'Breathe',
         hint: 'Calm',
         icon: 'ellipse-outline',
-        accent: '#0D9488',
+        accent: '#1E6B57',
         route: 'BreathingScreen',
         done: done.breathe,
       },
@@ -129,7 +130,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
         title: 'Meditate',
         hint: 'Listen',
         icon: 'play-circle-outline',
-        accent: '#6B8FEE',
+        accent: '#1E6B57',
         route: 'MeditoHome',
         done: done.meditate,
       },
@@ -148,7 +149,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#152034', '#0C101A', HabitTheme.bg]}
+        colors={['#0E2A24', '#0B1412', HabitTheme.bg]}
         locations={[0, 0.45, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -163,12 +164,12 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
             accessibilityLabel="Open habits insights dashboard"
           >
             <LinearGradient
-              colors={['#7AEDF0', HabitTheme.accent]}
+              colors={HomeStudioTheme.playGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.insightsBtn}
             >
-              <Icon name="stats-chart" size={15} color="#0A0B14" />
+              <Icon name="stats-chart" size={15} color="#12241F" />
               <Text style={styles.insightsBtnText}>Insights</Text>
             </LinearGradient>
           </Pressable>
@@ -300,7 +301,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
                 >
                   {tile.done ? (
                     <View style={[styles.doneBadge, { backgroundColor: tile.accent }]}>
-                      <Icon name="checkmark" size={11} color="#0A0B14" />
+                      <Icon name="checkmark" size={11} color="#12241F" />
                     </View>
                   ) : null}
                   <View style={[styles.practiceIcon, { backgroundColor: `${tile.accent}28` }]}>
@@ -341,7 +342,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
                 accessibilityRole="button"
               >
                 <LinearGradient
-                  colors={['#7AEDF0', HabitTheme.accent]}
+                  colors={HomeStudioTheme.playGradient}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.emptyBtnFill}
@@ -394,7 +395,7 @@ const styles = StyleSheet.create({
   insightsBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#0A0B14',
+    color: '#12241F',
     letterSpacing: -0.1,
   },
   pressed: { opacity: 0.88, transform: [{ scale: 0.98 }] },
@@ -414,10 +415,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   heroTitle: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 36,
-    color: HabitTheme.text,
-    letterSpacing: -1,
+    color: '#FFFFFF',
+    letterSpacing: -0.8,
     marginTop: 4,
   },
   progressCard: {
@@ -447,7 +448,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: HabitTheme.accentSoft,
     borderWidth: 1,
-    borderColor: 'rgba(92,225,230,0.35)',
+    borderColor: 'rgba(30,107,87,0.35)',
   },
   insightsLinkTitle: {
     fontFamily: HomeFonts.semiBold,
@@ -528,9 +529,9 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    letterSpacing: 0.5,
-    color: HabitTheme.textMuted,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    color: HomeStudioTheme.leaf,
     textTransform: 'uppercase',
   },
   sectionMeta: {
@@ -578,9 +579,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   practiceTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: HabitTheme.text,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 15,
+    color: '#FFFFFF',
     letterSpacing: -0.2,
   },
   practiceHint: {
@@ -637,6 +638,6 @@ const styles = StyleSheet.create({
   emptyBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#0A0B14',
+    color: '#12241F',
   },
 })

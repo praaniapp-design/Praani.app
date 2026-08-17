@@ -3,6 +3,7 @@ import {
   activeYogaPlaylists,
   getGuidedPlaylist,
   getGuidedVideoById,
+  guidedPlaylistProgress,
   isPlaylistPreviewVideo,
   nextGuidedVideo,
   playlistSessionSummary,
@@ -265,5 +266,29 @@ describe('guided video catalogue', () => {
     expect(list.length).toBeGreaterThan(1)
     expect(isPlaylistPreviewVideo(list[0].id)).toBe(true)
     expect(isPlaylistPreviewVideo(list[1].id)).toBe(false)
+  })
+
+  it('derives 30-day course progress from completed lesson ids', () => {
+    const list = videosForPlaylist('yoga_30_day_playlist')
+    const empty = guidedPlaylistProgress('yoga_30_day_playlist', [])
+    expect(empty.currentDay).toBe(1)
+    expect(empty.percentComplete).toBe(0)
+    expect(empty.nextVideo?.id).toBe(list[0].id)
+    expect(empty.allComplete).toBe(false)
+
+    const mid = guidedPlaylistProgress('yoga_30_day_playlist', [list[0].id, list[1].id])
+    expect(mid.completedCount).toBe(2)
+    expect(mid.currentDay).toBe(3)
+    expect(mid.percentComplete).toBe(7)
+    expect(mid.nextVideo?.id).toBe(list[2].id)
+
+    const done = guidedPlaylistProgress(
+      'yoga_30_day_playlist',
+      list.map((video) => video.id)
+    )
+    expect(done.allComplete).toBe(true)
+    expect(done.percentComplete).toBe(100)
+    expect(done.currentDay).toBe(30)
+    expect(done.nextVideo?.id).toBe(list[0].id)
   })
 })

@@ -45,10 +45,7 @@ export function HabitRow({
         <View style={styles.row}>
           <HabitIconWell name={habit.icon} color={color} size={48} muted={doneToday} />
           <View style={styles.meta}>
-            <Text
-              style={[styles.title, doneToday && styles.titleDone]}
-              numberOfLines={1}
-            >
+            <Text style={[styles.title, doneToday && styles.titleDone]} numberOfLines={1}>
               {displayTitle(habit.title)}
             </Text>
             <Text style={styles.streak}>
@@ -65,14 +62,17 @@ export function HabitRow({
                 {dots.map((d) => (
                   <View
                     key={d.day}
-                    style={[styles.weekDot, d.done && { backgroundColor: color, borderColor: color }]}
+                    style={[
+                      styles.weekDot,
+                      d.done && { backgroundColor: color, borderColor: color },
+                    ]}
                   />
                 ))}
               </View>
             ) : null}
           </View>
           <View style={[styles.check, doneToday && styles.checkOn]}>
-            {doneToday ? <Icon name="checkmark" size={16} color="#0A0B14" /> : null}
+            {doneToday ? <Icon name="checkmark" size={16} color="#12241F" /> : null}
           </View>
         </View>
       </HabitGlassCard>
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
   wrap: {},
   wrapDone: {
-    borderColor: 'rgba(92,225,230,0.28)',
+    borderColor: 'rgba(30,107,87,0.28)',
   },
   row: {
     flexDirection: 'row',
@@ -96,9 +96,9 @@ const styles = StyleSheet.create({
   },
   meta: { flex: 1 },
   title: {
-    fontFamily: HomeFonts.semiBold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 16,
-    color: HabitTheme.text,
+    color: '#FFFFFF',
     letterSpacing: -0.25,
   },
   titleDone: {

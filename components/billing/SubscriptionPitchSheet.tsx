@@ -64,7 +64,7 @@ export function SubscriptionPitchSheet({ visible, plan, busy, onPay, onClose }: 
 
           {PERKS.map((line) => (
             <View key={line} style={styles.perk}>
-              <Icon name="checkmark-circle" size={18} color="#2DD4D8" />
+              <Icon name="checkmark-circle" size={18} color="#4ADE80" />
               <Text style={styles.perkText}>{line}</Text>
             </View>
           ))}
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: '#2DD4D8',
+    color: '#4ADE80',
     marginBottom: 10,
   },
   title: {
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#F4B23E',
+    color: '#4ADE80',
   },
   perDay: {
     marginTop: 8,
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0A0B14',
+    color: '#12241F',
   },
   later: { alignItems: 'center', paddingVertical: 16 },
   laterText: {

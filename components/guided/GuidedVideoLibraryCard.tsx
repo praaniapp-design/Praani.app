@@ -3,27 +3,56 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import type { GuidedVideo } from '../../data/guidedVideos'
 import { youtubeThumbUrl } from '../../data/guidedVideos'
 import { Icon } from '../ui/Icon'
 
+export type LessonCardState = 'completed' | 'current' | 'upcoming' | 'locked'
+
 type Props = {
   video: GuidedVideo
   onPress: () => void
+  state?: LessonCardState
+  dayLabel?: string
 }
 
 function sessionBadge(order: number): string {
   return order.toString().padStart(2, '0')
 }
 
-/** Full-width horizontal session row — thumb left, copy right, tap anywhere to play. */
-export function GuidedVideoLibraryCard({ video, onPress }: Props): React.ReactElement {
+function dayFromVideo(video: GuidedVideo, fallback: string): string {
+  const fromContext = video.contextLabel?.match(/Day\s+(\d+)/i)
+  if (fromContext) return `Day ${fromContext[1]}`
+  const fromTitle = video.title.match(/Day\s+(\d+)/i)
+  if (fromTitle) return `Day ${fromTitle[1]}`
+  return fallback
+}
+
+export function GuidedVideoLibraryCard({
+  video,
+  onPress,
+  state = 'upcoming',
+  dayLabel,
+}: Props): React.ReactElement {
+  const day = dayFromVideo(video, dayLabel ?? `Lesson ${video.order}`)
+  const locked = state === 'locked'
+  const current = state === 'current'
+  const completed = state === 'completed'
+
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.wrap, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.wrap,
+        current && styles.wrapCurrent,
+        completed && styles.wrapDone,
+        pressed && styles.pressed,
+      ]}
       accessibilityRole="button"
-      accessibilityLabel={`${video.title}, ${video.durationLabel}`}
+      accessibilityLabel={`${day}, ${video.title}, ${video.durationLabel}${
+        locked ? ', locked' : completed ? ', completed' : ''
+      }`}
     >
       <View style={styles.thumbWrap}>
         <Image
@@ -33,36 +62,45 @@ export function GuidedVideoLibraryCard({ video, onPress }: Props): React.ReactEl
           accessibilityIgnoresInvertColors
         />
         <LinearGradient
-          colors={['transparent', 'rgba(8,10,18,0.5)']}
+          colors={['rgba(11,20,18,0.2)', 'rgba(11,20,18,0.55)']}
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />
         <View style={styles.indexBadge}>
           <Text style={styles.indexText}>{sessionBadge(video.order)}</Text>
         </View>
-        <View style={styles.playBadge}>
-          <Icon name="play" size={16} color="#0A0B14" />
+        <View style={styles.playCenter} pointerEvents="none">
+          <View
+            style={[
+              styles.playBadge,
+              locked && styles.playBadgeLocked,
+              completed && styles.playBadgeDone,
+            ]}
+          >
+            <Icon
+              name={locked ? 'lock-closed' : completed ? 'checkmark' : 'play'}
+              size={13}
+              color={locked || completed ? HomeStudioTheme.cream : HomeStudioTheme.ink}
+            />
+          </View>
         </View>
       </View>
 
       <View style={styles.body}>
         <View style={styles.titleRow}>
-          <Text style={styles.title} numberOfLines={2}>
-            {video.title}
+          <Text
+            style={[styles.day, completed && styles.dayDone, current && styles.dayCurrent]}
+            numberOfLines={1}
+          >
+            {completed ? `✓ ${day}` : current ? `▶ ${day}` : locked ? `🔒 ${day}` : day}
           </Text>
           <Text style={styles.duration}>{video.durationLabel}</Text>
         </View>
-        {video.pattern ? (
-          <Text style={styles.pattern} numberOfLines={1}>
-            {video.pattern}
-          </Text>
-        ) : video.pillar ? (
-          <Text style={styles.pattern} numberOfLines={1}>
-            {video.pillar}
-          </Text>
-        ) : null}
-        <Text style={styles.promise} numberOfLines={2}>
-          {video.promise}
+        <Text style={styles.title} numberOfLines={2}>
+          {video.title.replace(/^Day\s+\d+[:\s-]*/i, '') || video.title}
+        </Text>
+        <Text style={styles.meta} numberOfLines={1}>
+          {[video.pillar, video.durationLabel].filter(Boolean).join(' · ')}
         </Text>
       </View>
     </Pressable>
@@ -76,24 +114,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     alignSelf: 'stretch',
-    borderRadius: GuidedSessionTheme.cardRadius,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: GuidedSessionTheme.surfaceBorder,
-    backgroundColor: GuidedSessionTheme.surface,
-    marginBottom: 10,
-    minHeight: THUMB_W * (9 / 16) + 8,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    marginBottom: 12,
+    minHeight: THUMB_W * (9 / 16) + 16,
+    alignItems: 'center',
+  },
+  wrapCurrent: {
+    backgroundColor: 'rgba(30, 107, 87, 0.18)',
+  },
+  wrapDone: {
+    opacity: 0.78,
   },
   pressed: { opacity: 0.92 },
   thumbWrap: {
     width: THUMB_W,
     aspectRatio: 16 / 9,
     alignSelf: 'center',
-    marginVertical: 6,
-    marginLeft: 6,
+    marginVertical: 8,
+    marginLeft: 8,
     borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: '#0C101A',
+    backgroundColor: HomeStudioTheme.forestDeep,
   },
   thumb: {
     width: '100%',
@@ -106,25 +148,35 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(11, 20, 18, 0.72)',
   },
   indexText: {
     fontFamily: HomeFonts.bold,
     fontSize: 10,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.cream,
     letterSpacing: 0.4,
   },
+  playCenter: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   playBadge: {
-    position: 'absolute',
-    right: 6,
-    bottom: 6,
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: GuidedSessionTheme.accent,
+    backgroundColor: HomeStudioTheme.leaf,
     alignItems: 'center',
     justifyContent: 'center',
     paddingLeft: 2,
+  },
+  playBadgeLocked: {
+    backgroundColor: 'rgba(11, 20, 18, 0.78)',
+    paddingLeft: 0,
+  },
+  playBadgeDone: {
+    backgroundColor: 'rgba(30, 107, 87, 0.88)',
+    paddingLeft: 0,
   },
   body: {
     flex: 1,
@@ -137,33 +189,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
+    marginBottom: 4,
   },
-  title: {
+  day: {
     flex: 1,
-    fontFamily: HomeFonts.bold,
-    fontSize: 14,
-    lineHeight: 18,
-    color: GuidedSessionTheme.text,
-    letterSpacing: -0.2,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    color: HomeStudioTheme.textMuted,
+    letterSpacing: 0.2,
+  },
+  dayDone: {
+    color: '#4ADE80',
+  },
+  dayCurrent: {
+    color: HomeStudioTheme.cream,
   },
   duration: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    color: GuidedSessionTheme.textSecondary,
-    marginTop: 2,
+    color: HomeStudioTheme.textMuted,
+    marginTop: 1,
   },
-  pattern: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 10,
-    color: GuidedSessionTheme.accent,
-    marginTop: 4,
-    letterSpacing: 0.2,
+  title: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 14,
+    lineHeight: 19,
+    color: GuidedSessionTheme.text,
+    letterSpacing: -0.2,
+    flexShrink: 1,
   },
-  promise: {
+  meta: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    lineHeight: 16,
-    color: GuidedSessionTheme.textMuted,
+    color: HomeStudioTheme.textMuted,
     marginTop: 4,
   },
 })

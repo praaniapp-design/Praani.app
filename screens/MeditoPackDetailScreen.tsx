@@ -10,6 +10,7 @@ import { MeditoFavoriteButton } from '../components/medito/MeditoFavoriteButton'
 import { MeditoPackItemRow } from '../components/medito/MeditoPackItemRow'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import { displaySessionTitle } from '../utils/displaySessionText'
 import { useMeditoAuth, useMeditoPack } from '../hooks'
 import { useContentAccess } from '../hooks/useContentAccess'
@@ -157,9 +158,26 @@ const styles = StyleSheet.create({
   },
   closeText: { color: '#fff', fontWeight: '600', fontSize: 14 },
   content: { padding: YogaTheme.spacing.lg },
-  title: { fontSize: 28, fontWeight: '700', color: YogaTheme.text, marginBottom: 8 },
-  subtitle: { fontSize: 16, color: YogaTheme.accent, fontWeight: '600', marginBottom: 12 },
-  description: { fontSize: 15, color: YogaTheme.textSecondary, lineHeight: 22, marginBottom: 16 },
+  title: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 28,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: YogaTheme.accent,
+    marginBottom: 12,
+  },
+  description: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    color: YogaTheme.textSecondary,
+    lineHeight: 22,
+    marginBottom: 16,
+  },
   hint: { fontSize: 14, color: YogaTheme.textSecondary, marginBottom: 8, lineHeight: 20 },
   helper: {
     fontSize: 14,

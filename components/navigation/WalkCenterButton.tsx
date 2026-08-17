@@ -1,76 +1,25 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import * as Haptics from 'expo-haptics'
-import React, { useEffect } from 'react'
-import { Platform, Pressable, StyleSheet, View } from 'react-native'
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated'
-import { Icon } from '../ui/Icon'
+import React from 'react'
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 
 const SIZE = 64
-const RING = 78
+const WALK_BTN = require('../../assets/images/walk-tab-button.png')
 
 type Props = {
   onPress: () => void
 }
 
-/**
- * Raised center Walk action — liquid-glass FAB trend:
- * breathing glow rings, soft scale pulse, spring press.
- */
+/** Raised center Walk action — exact circular green button from the tab mockup. */
 export function WalkCenterButton({ onPress }: Props): React.ReactElement {
-  const breath = useSharedValue(0)
-  const ringA = useSharedValue(0)
-  const ringB = useSharedValue(0)
   const press = useSharedValue(1)
 
-  useEffect(() => {
-    breath.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0, { duration: 1600, easing: Easing.inOut(Easing.sin) })
-      ),
-      -1,
-      false
-    )
-    ringA.value = withRepeat(
-      withTiming(1, { duration: 2400, easing: Easing.out(Easing.cubic) }),
-      -1,
-      false
-    )
-    ringB.value = withRepeat(
-      withSequence(
-        withTiming(0, { duration: 600 }),
-        withTiming(1, { duration: 2400, easing: Easing.out(Easing.cubic) })
-      ),
-      -1,
-      false
-    )
-  }, [breath, ringA, ringB])
-
   const coreStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: press.value * (1 + breath.value * 0.04) }],
-    shadowOpacity: 0.35 + breath.value * 0.25,
-  }))
-
-  const ringStyleA = useAnimatedStyle(() => ({
-    opacity: 0.45 * (1 - ringA.value),
-    transform: [{ scale: 0.85 + ringA.value * 0.55 }],
-  }))
-
-  const ringStyleB = useAnimatedStyle(() => ({
-    opacity: 0.3 * (1 - ringB.value),
-    transform: [{ scale: 0.9 + ringB.value * 0.65 }],
+    transform: [{ scale: press.value }],
   }))
 
   const handlePressIn = () => {
-    press.value = withSpring(0.92, { damping: 14, stiffness: 280 })
+    press.value = withSpring(0.94, { damping: 14, stiffness: 280 })
   }
 
   const handlePressOut = () => {
@@ -86,8 +35,6 @@ export function WalkCenterButton({ onPress }: Props): React.ReactElement {
 
   return (
     <View style={styles.wrap} pointerEvents="box-none">
-      <Animated.View style={[styles.ring, ringStyleA]} pointerEvents="none" />
-      <Animated.View style={[styles.ring, ringStyleB]} pointerEvents="none" />
       <Pressable
         onPress={handlePress}
         onPressIn={handlePressIn}
@@ -96,17 +43,8 @@ export function WalkCenterButton({ onPress }: Props): React.ReactElement {
         accessibilityLabel="Start Walk session"
         style={styles.hit}
       >
-        <Animated.View style={[styles.coreShadow, coreStyle]}>
-          <LinearGradient
-            colors={['#86EFAC', '#4ADE80', '#1E6B57']}
-            locations={[0, 0.42, 1]}
-            start={{ x: 0.15, y: 0 }}
-            end={{ x: 0.85, y: 1 }}
-            style={styles.core}
-          >
-            <View style={styles.innerSheen} pointerEvents="none" />
-            <Icon name="walk" size={30} color="#0B1412" />
-          </LinearGradient>
+        <Animated.View style={[styles.core, coreStyle]}>
+          <Image source={WALK_BTN} style={styles.image} resizeMode="contain" />
         </Animated.View>
       </Pressable>
     </View>
@@ -115,57 +53,37 @@ export function WalkCenterButton({ onPress }: Props): React.ReactElement {
 
 const styles = StyleSheet.create({
   wrap: {
-    width: RING + 8,
-    height: RING + 8,
+    width: SIZE,
+    height: SIZE,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: -28,
-  },
-  ring: {
-    position: 'absolute',
-    width: RING,
-    height: RING,
-    borderRadius: RING / 2,
-    borderWidth: 1.5,
-    borderColor: 'rgba(74, 222, 128, 0.5)',
   },
   hit: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  coreShadow: {
-    borderRadius: SIZE / 2,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#4ADE80',
-        shadowOffset: { width: 0, height: 8 },
-        shadowRadius: 16,
-      },
-      android: { elevation: 12 },
-      web: {
-        boxShadow: '0 10px 28px rgba(74, 222, 128, 0.42), 0 4px 12px rgba(0,0,0,0.35)',
-      },
-      default: {},
-    }),
-  },
   core: {
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.35)',
     overflow: 'hidden',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#4ADE80',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.45,
+        shadowRadius: 10,
+      },
+      android: { elevation: 10 },
+      web: {
+        boxShadow: '0 8px 18px rgba(74, 222, 128, 0.35)',
+      },
+      default: {},
+    }),
   },
-  innerSheen: {
-    position: 'absolute',
-    top: 0,
-    left: 8,
-    right: 8,
-    height: 22,
-    borderBottomLeftRadius: 40,
-    borderBottomRightRadius: 40,
-    backgroundColor: 'rgba(255,255,255,0.28)',
+  image: {
+    width: SIZE,
+    height: SIZE,
   },
 })

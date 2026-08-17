@@ -13,10 +13,14 @@ import type { ImageSourcePropType } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 import { ListenSessionTheme } from '../../constants/ListenSessionTheme'
 import YogaTheme from '../../constants/YogaTheme'
-import { coversWithoutAdjacentDupes, resolveEssentialsCover } from '../../data/listenEssentialsCovers'
+import {
+  coversWithoutAdjacentDupes,
+  resolveEssentialsCover,
+} from '../../data/listenEssentialsCovers'
 import { getShortClipSessions } from '../../data/listenShortClips'
 import type { MainStackParamList } from '../../types'
 import type { ListenEssentialCategory, ListenEssentialSession } from '../../types/listenEssentials'
@@ -73,7 +77,7 @@ function SessionCard({
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
       <ImageBackground source={cover} style={styles.cover} imageStyle={styles.coverImage}>
         <LinearGradient
-          colors={['rgba(10,11,20,0.15)', 'transparent', 'rgba(10,11,20,0.88)']}
+          colors={['rgba(11,20,18,0.15)', 'transparent', 'rgba(11,20,18,0.88)']}
           locations={[0, 0.35, 1]}
           style={styles.gradient}
         >
@@ -87,7 +91,11 @@ function SessionCard({
               hitSlop={8}
               accessibilityLabel={favorited ? 'Remove from favorites' : 'Save to favorites'}
             >
-              <Icon name={favorited ? 'heart' : 'heart-outline'} size={16} color={favorited ? '#F472B6' : '#fff'} />
+              <Icon
+                name={favorited ? 'heart' : 'heart-outline'}
+                size={16}
+                color={favorited ? '#F472B6' : '#fff'}
+              />
             </TouchableOpacity>
           ) : null}
 
@@ -98,7 +106,9 @@ function SessionCard({
             {displaySessionTitle(session.title)}
           </Text>
           <View style={styles.playBtn}>
-            <Icon name="play" size={15} color="#fff" />
+            <View style={styles.playDot}>
+              <Icon name="play" size={11} color="#1E6B57" />
+            </View>
           </View>
         </LinearGradient>
       </ImageBackground>
@@ -190,10 +200,11 @@ export const ListenSessionBrowser: React.FC<Props> = ({
 const styles = StyleSheet.create({
   root: { marginBottom: 20 },
   sectionTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: YogaTheme.textMuted,
-    letterSpacing: 0.6,
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    color: HomeStudioTheme.leaf,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
     paddingHorizontal: YogaTheme.spacing.lg,
     marginBottom: 4,
   },
@@ -277,18 +288,27 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   title: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 15,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 16,
     color: '#FFFFFF',
     marginBottom: 10,
     lineHeight: 20,
   },
   playBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  playDot: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingLeft: 2,
   },
 })

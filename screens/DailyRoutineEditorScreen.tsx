@@ -14,9 +14,10 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import type { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { useDispatch, useSelector } from 'react-redux'
-import AppTheme from '../constants/AppTheme'
-import { HomeFonts } from '../constants/HomeTypography'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
+import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
 import { getBeginnerTechniques } from '../data/breathingTechniques'
 import { DEFAULT_CUSTOM_DAILY_FLOW } from '../data/dailyFlowWeek'
 import { YOGA_COURSES } from '../data/yoga-courses'
@@ -180,9 +181,7 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
             <Text style={styles.modeTitle}>
               Currently: {dailyFlowMode === 'custom' ? 'Custom routine' : 'Our suggestion'}
             </Text>
-            <TouchableOpacity style={styles.modeBtn} onPress={useSuggestion} activeOpacity={0.88}>
-              <Text style={styles.modeBtnText}>Use our suggestion</Text>
-            </TouchableOpacity>
+            <HomeLeafButton label="Use our suggestion" onPress={useSuggestion} showPlay={false} />
           </View>
         ) : null}
 
@@ -194,7 +193,7 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
               value={title}
               onChangeText={setTitle}
               placeholder="My daily routine"
-              placeholderTextColor={AppTheme.hub.textMuted}
+              placeholderTextColor={HomeStudioTheme.textMuted}
             />
           </>
         ) : null}
@@ -221,7 +220,7 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
                   <Icon
                     name="chevron-up"
                     size={18}
-                    color={index === 0 ? AppTheme.hub.textMuted : AppTheme.hub.text}
+                    color={index === 0 ? HomeStudioTheme.textMuted : HomeStudioTheme.cream}
                   />
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -232,11 +231,13 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
                   <Icon
                     name="chevron-down"
                     size={18}
-                    color={index === steps.length - 1 ? AppTheme.hub.textMuted : AppTheme.hub.text}
+                    color={
+                      index === steps.length - 1 ? HomeStudioTheme.textMuted : HomeStudioTheme.cream
+                    }
                   />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => removeStep(index)} hitSlop={8}>
-                  <Icon name="trash-outline" size={18} color={AppTheme.hub.warning} />
+                  <Icon name="trash-outline" size={18} color={HomeStudioTheme.textSecondary} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -364,7 +365,7 @@ function PickerRow({ label, sub, onPress }: { label: string; sub: string; onPres
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: AppTheme.hub.appBackground },
+  safe: { flex: 1, backgroundColor: HomeStudioTheme.canvas },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -374,14 +375,14 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontFamily: HomeFonts.bold,
-    fontSize: 17,
-    color: AppTheme.hub.text,
+    fontFamily: DisplayFonts.semiBold,
+    fontSize: 22,
+    color: HomeStudioTheme.cream,
   },
   saveText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: AppTheme.colors.modality.breathe,
+    color: HomeStudioTheme.leaf,
     minWidth: 44,
     textAlign: 'right',
   },
@@ -389,77 +390,65 @@ const styles = StyleSheet.create({
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: AppTheme.hub.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 20,
     marginBottom: 16,
   },
   modeCard: {
-    backgroundColor: AppTheme.hub.surface,
-    borderRadius: 14,
+    backgroundColor: HomeStudioTheme.glassSurface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
+    borderColor: HomeStudioTheme.glassBorder,
     padding: 14,
     marginBottom: 18,
   },
   modeTitle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: AppTheme.hub.text,
-    marginBottom: 10,
-  },
-  modeBtn: {
-    alignSelf: 'flex-start',
-    backgroundColor: AppTheme.hub.text,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  modeBtnText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 13,
-    color: AppTheme.hub.appBackground,
+    color: HomeStudioTheme.cream,
+    marginBottom: 12,
   },
   fieldLabel: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
     letterSpacing: 0.8,
-    color: AppTheme.hub.textMuted,
+    color: HomeStudioTheme.leaf,
     marginBottom: 8,
     textTransform: 'uppercase',
   },
   input: {
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: AppTheme.hub.text,
-    backgroundColor: AppTheme.hub.surface,
+    color: HomeStudioTheme.cream,
+    backgroundColor: HomeStudioTheme.glassSurface,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
+    borderColor: HomeStudioTheme.glassBorder,
     marginBottom: 20,
   },
   empty: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: AppTheme.hub.textMuted,
+    color: HomeStudioTheme.textMuted,
     marginBottom: 12,
   },
   stepRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: AppTheme.hub.surface,
+    backgroundColor: HomeStudioTheme.glassSurface,
     borderRadius: 14,
     padding: 12,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
+    borderColor: HomeStudioTheme.glassBorder,
   },
   stepBadge: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: AppTheme.hub.text,
+    backgroundColor: HomeStudioTheme.cream,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -467,27 +456,27 @@ const styles = StyleSheet.create({
   stepBadgeText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: AppTheme.hub.appBackground,
+    color: HomeStudioTheme.ink,
   },
   stepBody: { flex: 1 },
   stepModality: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 0.6,
-    color: AppTheme.colors.modality.breathe,
+    color: HomeStudioTheme.leaf,
     textTransform: 'uppercase',
   },
   stepLabel: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: AppTheme.hub.text,
+    color: HomeStudioTheme.cream,
     marginTop: 2,
   },
   stepActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   summary: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: AppTheme.hub.textMuted,
+    color: HomeStudioTheme.textMuted,
     marginTop: 4,
     marginBottom: 16,
     lineHeight: 18,
@@ -497,26 +486,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 999,
-    backgroundColor: AppTheme.hub.surface,
+    backgroundColor: HomeStudioTheme.glassSurface,
     borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
+    borderColor: HomeStudioTheme.accentLine,
   },
   addChipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: AppTheme.hub.text,
+    color: HomeStudioTheme.cream,
   },
   resetBtn: { alignSelf: 'flex-start', marginBottom: 20, paddingVertical: 8 },
   resetBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: AppTheme.hub.textMuted,
+    color: HomeStudioTheme.textMuted,
   },
   pickerBox: {
-    backgroundColor: AppTheme.hub.surface,
+    backgroundColor: HomeStudioTheme.glassSurface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
+    borderColor: HomeStudioTheme.glassBorder,
     padding: 14,
     marginBottom: 20,
   },
@@ -529,27 +518,27 @@ const styles = StyleSheet.create({
   pickerTitle: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: AppTheme.hub.text,
+    color: HomeStudioTheme.cream,
   },
   pickerClose: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: AppTheme.colors.modality.breathe,
+    color: HomeStudioTheme.leaf,
   },
   pickerRow: {
     paddingVertical: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: AppTheme.hub.borderLight,
+    borderTopColor: HomeStudioTheme.glassBorder,
   },
   pickerRowLabel: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: AppTheme.hub.text,
+    color: HomeStudioTheme.cream,
   },
   pickerRowSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: AppTheme.hub.textMuted,
+    color: HomeStudioTheme.textMuted,
     marginTop: 2,
   },
 })

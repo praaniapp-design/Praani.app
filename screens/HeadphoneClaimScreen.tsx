@@ -101,9 +101,9 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
           onPress={() => void onSubmit()}
           disabled={busy}
         >
-          <LinearGradient colors={['#7AF0F3', HabitTheme.accent]} style={styles.btnGrad}>
+          <LinearGradient colors={['#4ADE80', '#1E6B57']} style={styles.btnGrad}>
             {busy ? (
-              <ActivityIndicator color="#0A0B14" />
+              <ActivityIndicator color="#12241F" />
             ) : (
               <Text style={styles.btnText}>Submit request</Text>
             )}
@@ -173,5 +173,5 @@ const styles = StyleSheet.create({
   btn: { marginTop: 8, borderRadius: 999, overflow: 'hidden' },
   pressed: { opacity: 0.92 },
   btnGrad: { paddingVertical: 15, alignItems: 'center' },
-  btnText: { fontFamily: HomeFonts.bold, fontSize: 16, color: '#0A0B14' },
+  btnText: { fontFamily: HomeFonts.bold, fontSize: 16, color: '#12241F' },
 })

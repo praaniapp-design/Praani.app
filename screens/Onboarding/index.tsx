@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import AppTheme from '../../constants/AppTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { setDisplayName, setUsername } from '../../redux/billingSlice'
@@ -49,7 +50,10 @@ export default function OnboardingFlow() {
 
   return (
     <View style={styles.root}>
-      <LinearGradient colors={['#0F1020', '#0A0B14']} style={StyleSheet.absoluteFill} />
+      <LinearGradient
+        colors={[HomeStudioTheme.forestDeep, HomeStudioTheme.canvas]}
+        style={StyleSheet.absoluteFill}
+      />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <KeyboardAvoidingView
           style={styles.flex}
@@ -143,7 +147,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 2,
-    color: AppTheme.dark.accentTeal,
+    color: HomeStudioTheme.leaf,
     marginBottom: 12,
   },
   titleWrap: {
@@ -187,7 +191,7 @@ const styles = StyleSheet.create({
   },
   phoneInput: { flex: 1, marginBottom: 0 },
   cta: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: HomeStudioTheme.leaf,
     paddingVertical: 18,
     borderRadius: 999,
     alignItems: 'center',
@@ -196,7 +200,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0A0B14',
+    color: '#FFFFFF',
   },
   linkBtn: { alignItems: 'center', paddingVertical: 16 },
   linkText: {

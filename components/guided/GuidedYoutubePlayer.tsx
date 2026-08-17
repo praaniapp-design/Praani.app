@@ -221,7 +221,7 @@ export function GuidedYoutubePlayer({
   const [hasStarted, setHasStarted] = useState(false)
 
   const isPlaying = playerState === YT_PLAYING || playerState === YT_BUFFERING
-  const showBrandPoster = !hasStarted
+  const showBrandPoster = !isPlaying
   const startSec = Math.max(0, playbackStartSec)
   const endPad = Math.max(0, playbackEndPadSec)
   const endAt = Math.max(0, playbackEndAtSec)

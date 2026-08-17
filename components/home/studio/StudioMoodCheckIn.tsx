@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics'
 import React, { useCallback, useMemo } from 'react'
 import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { HomeFonts } from '../../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { flowStepsSummary } from '../../../data/resetProtocols'
 import { useAppDispatch } from '../../../hooks/useAppDispatch'
@@ -13,6 +13,7 @@ import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
 import { getMoodPrescription } from '../../../utils/moodFlowEngine'
 import type { MoodFlow } from '../../../data/moodFlows'
 import { Icon } from '../../ui/Icon'
+import { HomeLeafButton } from './HomeLeafButton'
 
 type Props = {
   todayCheckin: DailyCheckin | undefined
@@ -79,8 +80,14 @@ export function StudioMoodCheckIn({
           <Text style={styles.label}>MOOD</Text>
           <Text style={styles.title}>How are you feeling?</Text>
         </View>
-        <TouchableOpacity onPress={onFullCheckIn} hitSlop={8} accessibilityRole="button">
+        <TouchableOpacity
+          onPress={onFullCheckIn}
+          hitSlop={8}
+          style={styles.fullLinkBtn}
+          accessibilityRole="button"
+        >
           <Text style={styles.fullLink}>Full check-in</Text>
+          <Icon name="chevron-forward" size={14} color={HomeStudioTheme.leaf} />
         </TouchableOpacity>
       </View>
 
@@ -96,6 +103,11 @@ export function StudioMoodCheckIn({
               accessibilityLabel={pill.label}
               accessibilityState={{ selected: active }}
             >
+              <Icon
+                name={pill.icon}
+                size={13}
+                color={active ? HomeStudioTheme.leaf : HomeStudioTheme.textSecondary}
+              />
               <Text style={[styles.pillText, active && styles.pillTextActive]}>{pill.label}</Text>
             </Pressable>
           )
@@ -111,16 +123,13 @@ export function StudioMoodCheckIn({
             {prescription.flow.totalMinutesLabel} · {flowStepsSummary(prescription.flow.steps)}
           </Text>
 
-          <TouchableOpacity
-            style={styles.primaryRow}
-            onPress={startFlow}
-            activeOpacity={0.88}
-            accessibilityRole="button"
-            accessibilityLabel={`Start ${prescription.flow.title}`}
-          >
-            <Text style={styles.recCta}>Start mood flow</Text>
-            <Icon name="chevron-forward" size={16} color={HomeStudioTheme.accent} />
-          </TouchableOpacity>
+          <View style={styles.recCtaWrap}>
+            <HomeLeafButton
+              label="Start mood flow"
+              onPress={startFlow}
+              accessibilityLabel={`Start ${prescription.flow.title}`}
+            />
+          </View>
 
           <TouchableOpacity
             onPress={startQuick}
@@ -152,20 +161,25 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.5,
-    color: HomeStudioTheme.accent,
+    color: HomeStudioTheme.leaf,
     marginBottom: 4,
   },
   title: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 17,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 22,
     color: HomeStudioTheme.textPrimary,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
+  },
+  fullLinkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    marginTop: 18,
   },
   fullLink: {
-    fontFamily: HomeFonts.medium,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: HomeStudioTheme.textMuted,
-    marginTop: 16,
+    color: HomeStudioTheme.leaf,
   },
   pills: {
     flexDirection: 'row',
@@ -173,8 +187,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pill: {
-    height: 34,
-    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
+    paddingHorizontal: 12,
     borderRadius: HomeStudioTheme.pillRadius,
     justifyContent: 'center',
     backgroundColor: HomeStudioTheme.glassSurface,
@@ -182,8 +199,8 @@ const styles = StyleSheet.create({
     borderColor: HomeStudioTheme.glassBorder,
   },
   pillActive: {
-    backgroundColor: HomeStudioTheme.accentWash,
-    borderColor: HomeStudioTheme.accentLine,
+    backgroundColor: 'rgba(74, 222, 128, 0.12)',
+    borderColor: HomeStudioTheme.leaf,
   },
   pillText: {
     fontFamily: HomeFonts.semiBold,
@@ -191,7 +208,7 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
   },
   pillTextActive: {
-    color: HomeStudioTheme.textPrimary,
+    color: HomeStudioTheme.leaf,
   },
   hint: {
     fontFamily: HomeFonts.medium,
@@ -212,14 +229,14 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.4,
-    color: HomeStudioTheme.accent,
+    color: HomeStudioTheme.leaf,
     marginBottom: 6,
   },
   recTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 17,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 20,
     color: HomeStudioTheme.textPrimary,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
   },
   recSub: {
     fontFamily: HomeFonts.medium,
@@ -235,16 +252,8 @@ const styles = StyleSheet.create({
     marginTop: 8,
     lineHeight: 16,
   },
-  primaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
+  recCtaWrap: {
     marginTop: 14,
-  },
-  recCta: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: HomeStudioTheme.accent,
   },
   quickLink: {
     marginTop: 12,

@@ -2,62 +2,108 @@ import React from 'react'
 import { Image, Platform, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import type { GuidedPlaylist } from '../../data/guidedVideos'
+import { guidedPlaylistCover } from '../../data/guidedPlaylistCovers'
+import { HomeLeafButton } from '../home/studio/HomeLeafButton'
 
 type Props = {
   playlist: GuidedPlaylist
   sessionCount: number
   totalMinutesLabel: string
+  currentDay?: number
+  percentComplete?: number
+  ctaLabel?: string
+  onContinue?: () => void
+}
+
+function heroMetaChips(playlist: GuidedPlaylist): string[] {
+  const chips: string[] = []
+  const badges = playlist.badges ?? []
+  const hay = `${playlist.title} ${playlist.subtitle} ${badges.join(' ')}`
+  if (/beginner/i.test(hay)) chips.push('Beginner')
+  const duration = badges.find((b) => /min/i.test(b))
+  if (duration) {
+    const n = duration.replace(/[^0-9]/g, '')
+    chips.push(n ? `~${n} min/day` : duration)
+  }
+  if (/no face|body only|faceless/i.test(hay)) chips.push('No Face')
+  for (const badge of badges) {
+    if (chips.length >= 3) break
+    if (/corporate course|beginner|min|no face|body only|faceless/i.test(badge)) continue
+    chips.push(badge)
+  }
+  return chips.slice(0, 3)
 }
 
 export function GuidedVideoHero({
   playlist,
   sessionCount,
   totalMinutesLabel,
+  currentDay,
+  percentComplete,
+  ctaLabel,
+  onContinue,
 }: Props): React.ReactElement {
   const isCourse = playlist.kind === 'course'
-  const badges = playlist.badges ?? []
+  const chips = heroMetaChips(playlist)
+  const subtitleParts = [
+    playlist.channel,
+    `${sessionCount} lesson${sessionCount === 1 ? '' : 's'}`,
+  ].filter(Boolean)
+  const showJourney = isCourse && currentDay != null && sessionCount > 0
+  const pct = Math.max(0, Math.min(100, percentComplete ?? 0))
 
   return (
     <View style={styles.wrap}>
       <Image
-        source={GuidedSessionTheme.heroImage}
+        source={guidedPlaylistCover(playlist.id)}
         style={styles.photo}
         resizeMode="cover"
         accessibilityIgnoresInvertColors
       />
       <LinearGradient
-        colors={['rgba(8,10,18,0.08)', 'rgba(8,10,18,0.55)', 'rgba(8,10,18,0.94)']}
-        locations={[0, 0.45, 1]}
+        colors={['rgba(11,20,18,0.15)', 'rgba(11,20,18,0.62)', 'rgba(11,20,18,0.96)']}
+        locations={[0, 0.38, 1]}
         style={styles.gradient}
         pointerEvents="none"
       />
-      <View style={styles.textBlock} pointerEvents="none">
+      <View style={styles.textBlock}>
         <Text style={styles.kicker}>{isCourse ? 'CORPORATE COURSE' : 'GUIDED STUDIO'}</Text>
         <Text style={styles.title} numberOfLines={2}>
-          {playlist.displayTitle ?? playlist.title}
+          {playlist.title}
         </Text>
-        <Text style={styles.sub} numberOfLines={2}>
-          {playlist.subtitle}
+        <Text style={styles.sub} numberOfLines={1}>
+          {subtitleParts.join(' · ') || playlist.subtitle}
         </Text>
-        {badges.length > 0 ? (
-          <View style={styles.badgeRow}>
-            {badges.map((badge) => (
-              <View key={badge} style={styles.badge}>
-                <Text style={styles.badgeText}>{badge}</Text>
+        {chips.length > 0 ? (
+          <View style={styles.chipRow}>
+            {chips.map((chip) => (
+              <View key={chip} style={styles.chip}>
+                <Text style={styles.chipText}>{chip}</Text>
               </View>
             ))}
           </View>
         ) : null}
-        <View style={styles.pill}>
-          <Text style={styles.pillText}>
-            {isCourse
-              ? `${sessionCount} lessons`
-              : `${sessionCount} session${sessionCount === 1 ? '' : 's'}`}
-            {totalMinutesLabel ? ` · ${totalMinutesLabel}` : ''}
+
+        {showJourney ? (
+          <View style={styles.journey}>
+            <Text style={styles.dayLabel}>
+              DAY {currentDay} OF {sessionCount}
+            </Text>
+            <View style={styles.barTrack}>
+              <View style={[styles.barFill, { width: `${pct}%` }]} />
+            </View>
+            <Text style={styles.pct}>{pct}% complete</Text>
+          </View>
+        ) : totalMinutesLabel ? (
+          <Text style={styles.metaLine}>
+            {sessionCount} {isCourse ? 'lessons' : 'sessions'} · {totalMinutesLabel}
           </Text>
-        </View>
+        ) : null}
+
+        {onContinue && ctaLabel ? <HomeLeafButton label={ctaLabel} onPress={onContinue} /> : null}
       </View>
     </View>
   )
@@ -65,13 +111,11 @@ export function GuidedVideoHero({
 
 const styles = StyleSheet.create({
   wrap: {
-    marginBottom: 16,
-    height: GuidedSessionTheme.heroHeight,
+    marginBottom: 8,
+    minHeight: 200,
     borderRadius: GuidedSessionTheme.heroRadius,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: GuidedSessionTheme.surfaceBorder,
-    backgroundColor: '#0C101A',
+    backgroundColor: HomeStudioTheme.forestDeep,
   },
   photo: {
     ...StyleSheet.absoluteFillObject,
@@ -86,23 +130,19 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   textBlock: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
     paddingHorizontal: 18,
-    paddingBottom: 16,
+    paddingBottom: 18,
     paddingTop: 40,
   },
   kicker: {
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.8,
-    color: GuidedSessionTheme.accent,
-    marginBottom: 4,
+    color: '#4ADE80',
+    marginBottom: 6,
   },
   title: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 26,
     color: '#FFFFFF',
     letterSpacing: -0.5,
@@ -111,43 +151,62 @@ const styles = StyleSheet.create({
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    lineHeight: 17,
-    color: 'rgba(255,255,255,0.78)',
+    fontSize: 13,
+    lineHeight: 18,
+    color: HomeStudioTheme.textSecondary,
     marginBottom: 10,
   },
-  badgeRow: {
+  chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginBottom: 10,
+    marginBottom: 14,
   },
-  badge: {
+  chip: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(251, 246, 236, 0.16)',
+    backgroundColor: 'rgba(11, 20, 18, 0.35)',
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  badgeText: {
-    fontFamily: HomeFonts.semiBold,
+  chipText: {
+    fontFamily: HomeFonts.medium,
     fontSize: 10,
-    color: 'rgba(255,255,255,0.88)',
+    color: HomeStudioTheme.textSecondary,
     letterSpacing: 0.2,
   },
-  pill: {
-    alignSelf: 'flex-start',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: GuidedSessionTheme.accentBorder,
-    backgroundColor: GuidedSessionTheme.accentSoft,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+  journey: {
+    marginBottom: 14,
   },
-  pillText: {
-    fontFamily: HomeFonts.semiBold,
+  dayLabel: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 13,
+    letterSpacing: 1.2,
+    color: HomeStudioTheme.cream,
+    marginBottom: 8,
+  },
+  barTrack: {
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: 'rgba(251, 246, 236, 0.22)',
+    overflow: 'hidden',
+  },
+  barFill: {
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: '#4ADE80',
+  },
+  pct: {
+    fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: GuidedSessionTheme.accent,
+    color: HomeStudioTheme.textMuted,
+    marginTop: 6,
+  },
+  metaLine: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textMuted,
+    marginBottom: 12,
   },
 })

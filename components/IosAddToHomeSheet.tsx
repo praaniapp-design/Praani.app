@@ -58,7 +58,7 @@ export function IosAddToHomeSheet() {
       <Pressable style={styles.backdrop} onPress={onClose}>
         <View style={styles.sheetWrap} onStartShouldSetResponder={() => true}>
           <LinearGradient
-            colors={['#1A2236', '#0C101A']}
+            colors={['#12241F', '#0B1412']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.sheet}
@@ -87,7 +87,7 @@ export function IosAddToHomeSheet() {
               accessibilityRole="button"
             >
               <LinearGradient
-                colors={['#7AF0F3', HabitTheme.accent]}
+                colors={['#4ADE80', '#1E6B57']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.btnGradient}
@@ -200,6 +200,6 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0A0B14',
+    color: '#12241F',
   },
 })

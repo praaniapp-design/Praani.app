@@ -14,7 +14,7 @@ import {
 } from '../components/navigation/StudioHubTabBar'
 import { HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
-import YogaTheme from '../constants/YogaTheme'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
 import { resolveListenQuickPicks } from '../data/listenQuickPicks'
 import { useExtendedMeditoLibrary } from '../hooks/useExtendedMeditoLibrary'
 import { useListenEssentials } from '../hooks/useListenEssentials'
@@ -132,11 +132,11 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: YogaTheme.canvas },
+  safe: { flex: 1, backgroundColor: HomeStudioTheme.canvas },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: 20,
     paddingTop: 8,
     paddingBottom: 4,
   },
@@ -144,9 +144,9 @@ const styles = StyleSheet.create({
   wordmark: {
     flex: 1,
     fontFamily: HomeFonts.extraBold,
-    fontSize: 22,
-    color: YogaTheme.text,
-    letterSpacing: -0.3,
+    fontSize: 26,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
     textAlign: 'center',
   },
   headerSpacer: { width: 40 },

@@ -5,6 +5,8 @@ import { YOGA_IMAGES } from '../../data/yoga-images'
 import type { LocalProgramDefinition } from '../../data/yoga-data'
 import { nextUnlockedProgramDay } from '../../data/yoga-data'
 import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeFonts } from '../../constants/HomeTypography'
 
 /** Unique cover per journey (avoids duplicate thumbnails on home row). */
 const PROGRAM_COVER_ID: Record<string, string> = {
@@ -34,11 +36,7 @@ export const YogaJourneyCard: React.FC<Props> = ({
 
   return (
     <TouchableOpacity
-      style={[
-        styles.card,
-        layout === 'full' && styles.cardFull,
-        YogaTheme.shadows.card,
-      ]}
+      style={[styles.card, layout === 'full' && styles.cardFull, YogaTheme.shadows.card]}
       onPress={onPress}
       activeOpacity={0.9}
       accessibilityRole="button"
@@ -83,8 +81,19 @@ const styles = StyleSheet.create({
   },
   image: { width: '100%', height: 130 },
   body: { padding: 14 },
-  title: { fontSize: 16, fontWeight: '700', color: YogaTheme.textPrimary, marginBottom: 4 },
-  sub: { fontSize: 12, color: YogaTheme.textSecondary, lineHeight: 16, marginBottom: 10 },
+  title: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 20,
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  sub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textSecondary,
+    lineHeight: 16,
+    marginBottom: 10,
+  },
   progressTrack: {
     height: 4,
     flexDirection: 'row',
@@ -93,7 +102,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 8,
   },
-  progressFill: { backgroundColor: YogaTheme.journeyGold, borderRadius: 2 },
-  meta: { fontSize: 11, color: YogaTheme.textMuted, marginBottom: 4 },
-  action: { fontSize: 13, fontWeight: '700', color: YogaTheme.accent },
+  progressFill: { backgroundColor: HomeStudioTheme.leaf, borderRadius: 2 },
+  meta: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 11,
+    color: HomeStudioTheme.textMuted,
+    marginBottom: 4,
+  },
+  action: { fontFamily: HomeFonts.bold, fontSize: 13, color: HomeStudioTheme.leaf },
 })

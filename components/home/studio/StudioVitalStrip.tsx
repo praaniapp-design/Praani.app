@@ -72,7 +72,7 @@ export function StudioVitalStrip({
           <View style={styles.metaRow}>
             {currentStreak >= 1 ? (
               <View style={styles.metaItem}>
-                <Icon name="flame-outline" size={12} color={HomeStudioTheme.cream} />
+                <Icon name="flame" size={12} color={HomeStudioTheme.leaf} />
                 <Text style={styles.metaText}>
                   {currentStreak} day{currentStreak === 1 ? '' : 's'} streak
                 </Text>
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.3,
-    color: HomeStudioTheme.textMuted,
+    color: HomeStudioTheme.leaf,
     marginBottom: 4,
   },
   title: {

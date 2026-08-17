@@ -128,7 +128,7 @@ export function HomeConceptModalityTile({
           <LinearGradient
             colors={
               showBreathePulse
-                ? ['rgba(92,225,230,0.18)', 'rgba(12,18,30,0.2)', 'rgba(0,0,0,0.88)']
+                ? ['rgba(30,107,87,0.18)', 'rgba(11,20,18,0.2)', 'rgba(0,0,0,0.88)']
                 : ['transparent', 'rgba(0,0,0,0.85)']
             }
             locations={showBreathePulse ? [0, 0.35, 1] : [0.35, 1]}

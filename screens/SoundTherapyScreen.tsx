@@ -7,7 +7,8 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { Audio } from 'expo-av'
 import { HomeEveningBackdrop } from '../components/home/HomeEveningBackdrop'
 import { tabBarFloatingBottomInset } from '../constants/TabTheme'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
+import { HomeFonts } from '../constants/HomeTypography'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
 import { SOUND_COVER_IMAGES } from '../data/soundTherapy'
 import { useListenEssentials } from '../hooks/useListenEssentials'
 import type { MainStackParamList } from '../types'
@@ -167,11 +168,17 @@ export default function SoundTherapyScreen(_props: Props) {
                   ) : null}
                   <View style={[styles.cardScrim, isPlaying && styles.cardScrimOn]} />
                   <View style={styles.cardBody}>
-                    <View style={[styles.playBadge, isPlaying && styles.playBadgeOn]}>
+                    <View
+                      style={[
+                        styles.playBadge,
+                        isPlaying && styles.playBadgeOn,
+                        !isPlaying && !isLoading && styles.playBadgePlay,
+                      ]}
+                    >
                       <Icon
                         name={isLoading ? 'ellipsis-horizontal' : isPlaying ? 'pause' : 'play'}
                         size={14}
-                        color={isPlaying ? '#0A0B14' : '#FFFFFF'}
+                        color={HomeStudioTheme.ink}
                       />
                     </View>
                     <Text style={styles.cardTitle} numberOfLines={1}>
@@ -226,7 +233,7 @@ export default function SoundTherapyScreen(_props: Props) {
             accessibilityRole="button"
             accessibilityLabel="Stop sound"
           >
-            <Icon name="stop-circle" size={26} color="#5CE1E6" />
+            <Icon name="stop-circle" size={26} color="#4ADE80" />
           </TouchableOpacity>
         </View>
       ) : null}
@@ -235,18 +242,18 @@ export default function SoundTherapyScreen(_props: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0A0B14' },
+  root: { flex: 1, backgroundColor: '#0B1412' },
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
   eyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 2,
-    color: '#5CE1E6',
+    color: '#4ADE80',
     marginTop: 14,
   },
   title: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 34,
     color: '#FFFFFF',
     letterSpacing: -0.6,
@@ -255,7 +262,7 @@ const styles = StyleSheet.create({
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#8A8FA3',
+    color: 'rgba(251, 246, 236, 0.74)',
     lineHeight: 20,
     marginTop: 6,
     marginBottom: 20,
@@ -277,15 +284,15 @@ const styles = StyleSheet.create({
     width: '31.8%',
   },
   cardOn: {
-    borderColor: '#5CE1E6',
+    borderColor: '#4ADE80',
   },
   cardImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
   cardScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(10,11,20,0.55)',
+    backgroundColor: 'rgba(11,20,18,0.52)',
   },
   cardScrimOn: {
-    backgroundColor: 'rgba(10,11,20,0.35)',
+    backgroundColor: 'rgba(11,20,18,0.32)',
   },
   cardBody: {
     flex: 1,
@@ -296,19 +303,22 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: HomeStudioTheme.leaf,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
+    borderColor: HomeStudioTheme.leaf,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  playBadgePlay: {
+    paddingLeft: 2,
+  },
   playBadgeOn: {
-    backgroundColor: '#5CE1E6',
-    borderColor: '#5CE1E6',
+    backgroundColor: HomeStudioTheme.cream,
+    borderColor: HomeStudioTheme.cream,
   },
   cardTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 15,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 16,
     color: '#FFFFFF',
   },
   volumeRow: {
@@ -332,19 +342,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
   volChipOn: {
-    backgroundColor: 'rgba(92,225,230,0.14)',
-    borderColor: '#5CE1E6',
+    backgroundColor: 'rgba(30, 107, 87, 0.14)',
+    borderColor: '#4ADE80',
   },
   volChipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: '#A1A1B5',
+    color: 'rgba(251, 246, 236, 0.46)',
   },
-  volChipTextOn: { color: '#5CE1E6' },
+  volChipTextOn: { color: '#4ADE80' },
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: 'rgba(251, 246, 236, 0.74)',
     lineHeight: 18,
     marginTop: 14,
   },
@@ -357,7 +367,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: 'rgba(15,16,32,0.96)',
     borderWidth: 1,
-    borderColor: 'rgba(92,225,230,0.4)',
+    borderColor: 'rgba(30,107,87),0.4)',
     borderRadius: 18,
     paddingVertical: 10,
     paddingHorizontal: 16,
@@ -366,12 +376,12 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#5CE1E6',
+    backgroundColor: '#4ADE80',
   },
   nowText: {
     flex: 1,
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: '#FBF6EC',
   },
 })

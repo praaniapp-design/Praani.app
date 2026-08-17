@@ -1,14 +1,18 @@
 import React from 'react'
-import { Image, Platform, StyleSheet, Text, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import { Image, StyleSheet, Text, View } from 'react-native'
+import { PraaniWordmark } from '../brand/PraaniWordmark'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 
 type Props = {
   visible: boolean
 }
 
-/** Covers the YouTube iframe until the user presses play — hides native YouTube chrome. */
+/**
+ * Praani channel ident — covers the player on start and pause,
+ * the way a YouTube channel bumper holds the frame before the film.
+ */
 export function GuidedVideoBrandPoster({ visible }: Props): React.ReactElement | null {
   if (!visible) {
     return null
@@ -16,18 +20,15 @@ export function GuidedVideoBrandPoster({ visible }: Props): React.ReactElement |
 
   return (
     <View style={styles.wrap} pointerEvents="none">
-      <Image
-        source={GuidedSessionTheme.heroImage}
-        style={styles.image}
-        resizeMode="cover"
-        accessibilityIgnoresInvertColors
-      />
-      <LinearGradient
-        colors={['rgba(8,10,18,0.12)', 'rgba(8,10,18,0.78)']}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-      <Text style={styles.kicker}>GUIDED STUDIO</Text>
+      <View style={styles.ident}>
+        <Image
+          source={require('../../assets/images/icon.png')}
+          style={styles.mark}
+          accessibilityIgnoresInvertColors
+        />
+        <PraaniWordmark serif fontSize={34} color={HomeStudioTheme.cream} />
+        <Text style={styles.kicker}>GUIDED STUDIO</Text>
+      </View>
     </View>
   )
 }
@@ -36,24 +37,31 @@ const styles = StyleSheet.create({
   wrap: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 6,
-    backgroundColor: '#0C101A',
+    backgroundColor: '#000000',
     overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 22,
+    paddingBottom: 112,
   },
-  image: {
-    width: '100%',
-    height: '100%',
-    ...Platform.select({
-      web: { objectFit: 'cover' as const, objectPosition: 'center center' },
-      default: {},
-    }),
+  ident: {
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 24,
+    paddingTop: 6,
+    overflow: 'visible',
+  },
+  mark: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    marginBottom: 2,
   },
   kicker: {
-    position: 'absolute',
-    top: 14,
-    left: 14,
     fontFamily: HomeFonts.bold,
-    fontSize: 9,
-    letterSpacing: 1.6,
-    color: GuidedSessionTheme.accent,
+    fontSize: 10,
+    letterSpacing: 2.4,
+    color: GuidedSessionTheme.leaf,
+    marginTop: 2,
   },
 })

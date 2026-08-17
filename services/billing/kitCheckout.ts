@@ -87,7 +87,7 @@ export async function startMembershipCheckout(
       name: MEMBERSHIP_PRODUCT_NAME,
       description: `Membership · ₹${rupeesForPlan(chargedPlan)}`,
       order_id: data.orderId,
-      theme: { color: '#2DD4D8' },
+      theme: { color: '#1E6B57' },
       handler: (response: RazorpaySuccess) => resolve(response),
       modal: {
         ondismiss: () => reject(new Error('Payment cancelled')),

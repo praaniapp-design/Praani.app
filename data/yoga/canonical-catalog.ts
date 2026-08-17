@@ -32,14 +32,14 @@ export const YOGA_QUICK_START_PRESETS: YogaQuickStartPreset[] = [
     title: 'Standing flow',
     subtitle: 'Classic standing poses linked with your breath',
     courseId: 'lunch-standing-10',
-    accentColor: '#0D9488',
+    accentColor: '#1E6B57',
   },
   {
     id: 'flow-12',
     title: 'Gentle sun flow',
     subtitle: 'Partial sun salutation on the mat',
     courseId: 'energy-sun-12',
-    accentColor: '#5B4FCF',
+    accentColor: '#1E6B57',
   },
 ]
 

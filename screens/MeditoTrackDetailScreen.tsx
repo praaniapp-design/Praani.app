@@ -9,6 +9,7 @@ import { MeditoLoadingError } from '../components/medito/MeditoLoadingError'
 import { MeditoPlayButton } from '../components/medito/MeditoPlayButton'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import { displaySessionTitle } from '../utils/displaySessionText'
 import { useMeditoAuth, useMeditoTrack } from '../hooks'
 import { useContentAccess } from '../hooks/useContentAccess'
@@ -189,9 +190,26 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.lg,
     marginBottom: 20,
   },
-  title: { fontSize: 26, fontWeight: '700', color: YogaTheme.text, marginBottom: 6 },
-  subtitle: { fontSize: 16, color: YogaTheme.accent, fontWeight: '600', marginBottom: 12 },
-  description: { fontSize: 15, color: YogaTheme.textSecondary, lineHeight: 22, marginBottom: 24 },
+  title: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 26,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+    marginBottom: 6,
+  },
+  subtitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: YogaTheme.accent,
+    marginBottom: 12,
+  },
+  description: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    color: YogaTheme.textSecondary,
+    lineHeight: 22,
+    marginBottom: 24,
+  },
   section: {
     fontSize: 13,
     fontWeight: '700',

@@ -9,8 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon } from './ui/Icon'
 
 export function PwaInstallBanner() {
-  const { showAndroidBanner, isInAppBrowser, dismiss, promptInstall, openInstallGuide } =
-    usePwaInstall()
+  const { showAndroidBanner, dismiss, requestInstall } = usePwaInstall()
   const insets = useSafeAreaInsets()
   const bottom = tabBarFloatingBottomInset(insets, 12)
 
@@ -19,17 +18,13 @@ export function PwaInstallBanner() {
   }
 
   const onInstall = () => {
-    if (isInAppBrowser) {
-      openInstallGuide()
-      return
-    }
-    void promptInstall()
+    void requestInstall()
   }
 
   return (
     <View style={[styles.wrap, { bottom }]}>
       <LinearGradient
-        colors={['rgba(26, 34, 54, 0.98)', 'rgba(12, 16, 26, 0.99)']}
+        colors={['rgba(14, 42, 36, 0.98)', 'rgba(11, 20, 18, 0.99)']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.card}
@@ -47,7 +42,7 @@ export function PwaInstallBanner() {
             onPress={onInstall}
           >
             <LinearGradient
-              colors={['#7AF0F3', HabitTheme.accent]}
+              colors={['#4ADE80', '#1E6B57']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.primaryGradient}
@@ -131,7 +126,7 @@ const styles = StyleSheet.create({
   primaryText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0A0B14',
+    color: '#12241F',
   },
   secondaryBtn: {
     paddingHorizontal: 12,

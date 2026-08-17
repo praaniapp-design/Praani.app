@@ -708,6 +708,32 @@ export function playlistSessionSummary(playlistId: GuidedPlaylistId): {
   }
 }
 
+export type GuidedPlaylistProgress = {
+  completedCount: number
+  currentDay: number
+  percentComplete: number
+  nextVideo: GuidedVideo | undefined
+  completedIds: Set<string>
+  allComplete: boolean
+}
+
+/** Derive journey progress from completed-session ids (video.id stored as courseId). */
+export function guidedPlaylistProgress(
+  playlistId: GuidedPlaylistId,
+  completedCourseIds: readonly string[]
+): GuidedPlaylistProgress {
+  const list = videosForPlaylist(playlistId)
+  const inPlaylist = new Set(list.map((v) => v.id))
+  const completedIds = new Set(completedCourseIds.filter((id) => inPlaylist.has(id)))
+  const completedCount = list.filter((v) => completedIds.has(v.id)).length
+  const nextIncomplete = list.find((v) => !completedIds.has(v.id))
+  const allComplete = list.length > 0 && completedCount >= list.length
+  const nextVideo = allComplete ? list[0] : nextIncomplete
+  const currentDay = allComplete ? list.length : nextIncomplete?.order ?? 1
+  const percentComplete = list.length === 0 ? 0 : Math.round((completedCount / list.length) * 100)
+  return { completedCount, currentDay, percentComplete, nextVideo, completedIds, allComplete }
+}
+
 export function nextGuidedVideo(
   playlistId: GuidedPlaylistId,
   currentId: string,

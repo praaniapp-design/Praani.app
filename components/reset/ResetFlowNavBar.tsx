@@ -1,6 +1,7 @@
 import React from 'react'
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { stepSummaryLabel } from '../../data/resetProtocols'
 import type { DailyRoutineStep } from '../../data/resetProtocols'
 import { Icon } from '../ui/Icon'
@@ -44,7 +45,7 @@ export function ResetFlowNavBar({
   onExit,
   variant = 'dark',
 }: Props): React.ReactElement {
-  const cardBg = variant === 'light' ? 'rgba(8, 10, 20, 0.9)' : 'rgba(18, 24, 38, 0.9)'
+  const cardBg = variant === 'light' ? 'rgba(14, 42, 36, 0.92)' : 'rgba(14, 42, 36, 0.9)'
 
   return (
     <View style={[styles.wrap, { backgroundColor: cardBg }]}>
@@ -97,7 +98,7 @@ export function ResetFlowNavBar({
           <Icon
             name={canGoNext ? 'chevron-forward' : 'checkmark-circle'}
             size={18}
-            color="#0A0B14"
+            color={HomeStudioTheme.ink}
           />
         </TouchableOpacity>
       </View>
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: HomeStudioTheme.glassBorder,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -134,13 +135,13 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: 'rgba(255,255,255,0.15)',
   },
-  progressSegmentDone: { backgroundColor: 'rgba(255,255,255,0.85)' },
+  progressSegmentDone: { backgroundColor: HomeStudioTheme.leaf },
   stepLabel: {
     flex: 1,
     fontFamily: HomeFonts.semiBold,
     fontSize: 10,
     letterSpacing: 0.8,
-    color: 'rgba(255,255,255,0.5)',
+    color: HomeStudioTheme.textMuted,
   },
   exitBtn: {
     width: 24,
@@ -152,7 +153,7 @@ const styles = StyleSheet.create({
   stepName: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.cream,
     marginBottom: 12,
   },
   btnRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
   },
-  backBtnText: { fontFamily: HomeFonts.semiBold, fontSize: 14, color: '#FFFFFF' },
+  backBtnText: { fontFamily: HomeFonts.semiBold, fontSize: 14, color: HomeStudioTheme.cream },
   btnDisabled: { opacity: 0.4 },
   nextBtn: {
     flex: 1,
@@ -178,7 +179,7 @@ const styles = StyleSheet.create({
     gap: 8,
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: HomeStudioTheme.cream,
   },
-  nextBtnText: { fontFamily: HomeFonts.bold, fontSize: 15, color: '#0A0B14' },
+  nextBtnText: { fontFamily: HomeFonts.bold, fontSize: 15, color: HomeStudioTheme.ink },
 })

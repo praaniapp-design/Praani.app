@@ -12,9 +12,9 @@ type Props = {
 }
 
 const GRADIENTS: Record<string, [string, string]> = {
-  'coherent-60': ['#0D9488', '#1A4B7A'],
-  'box-120': ['#5B4FCF', '#312E81'],
-  'deep-calm-120': ['#1A4B7A', '#0D9488'],
+  'coherent-60': ['#1E6B57', '#0E2A24'],
+  'box-120': ['#3D8F75', '#1E6B57'],
+  'deep-calm-120': ['#0E2A24', '#1E6B57'],
 }
 
 function gradientFor(preset: QuickStartPreset): [string, string] {
@@ -43,8 +43,10 @@ export const BreatheQuickStartRow: React.FC<Props> = ({ presets, onPressPreset }
             {preset.subtitle}
           </Text>
           <View style={styles.cta}>
+            <View style={styles.playDot}>
+              <Icon name="play" size={9} color="#1E6B57" />
+            </View>
             <Text style={styles.ctaText}>Start</Text>
-            <Icon name="arrow-forward" size={14} color="#fff" />
           </View>
         </LinearGradient>
       </TouchableOpacity>
@@ -72,7 +74,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 20,
+    fontSize: 22,
     color: '#FFFFFF',
     marginBottom: 6,
   },
@@ -88,11 +90,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 4,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    gap: 6,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    paddingRight: 14,
     borderRadius: BreatheTheme.radius.pill,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: '#4ADE80',
   },
-  ctaText: { fontFamily: HomeFonts.bold, fontSize: 13, color: '#fff' },
+  playDot: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingLeft: 1,
+  },
+  ctaText: { fontFamily: HomeFonts.bold, fontSize: 13, color: '#FFFFFF' },
 })

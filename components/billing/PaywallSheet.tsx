@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   },
   planCardActive: {
     borderColor: AppTheme.dark.accentTeal,
-    backgroundColor: 'rgba(45, 212, 191, 0.12)',
+    backgroundColor: 'rgba(30, 107, 87, 0.12)',
   },
   bestBadge: {
     alignSelf: 'flex-start',
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0A0B14',
+    color: '#12241F',
   },
   dismiss: {
     alignItems: 'center',

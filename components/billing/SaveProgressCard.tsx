@@ -94,7 +94,7 @@ export function SaveProgressCard(): React.ReactElement | null {
         accessibilityLabel="Continue with Google"
       >
         {googleBusy ? (
-          <ActivityIndicator color="#0A0B14" />
+          <ActivityIndicator color="#12241F" />
         ) : (
           <Text style={styles.googleBtnText}>Continue with Google</Text>
         )}
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   googleBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: '#0A0B14',
+    color: '#12241F',
   },
   orLabel: {
     fontFamily: HomeFonts.medium,

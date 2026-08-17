@@ -183,7 +183,7 @@ export const YogaSessionBuilderScreen: React.FC<Props> = ({ navigation }) => {
                   <Icon
                     name={INTENT_ICONS[opt.id] ?? 'body-outline'}
                     size={20}
-                    color={selected ? '#0A0B14' : YogaTheme.accent}
+                    color={selected ? '#12241F' : YogaTheme.accent}
                   />
                 </View>
                 <View style={styles.intentBody}>
@@ -296,13 +296,13 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(92,225,230,0.12)',
+    backgroundColor: 'rgba(30,107,87,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 2,
   },
   intentIconWrapOn: {
-    backgroundColor: '#5CE1E6',
+    backgroundColor: '#4ADE80',
   },
   intentIconLegacy: { fontSize: 28, marginRight: 14, marginTop: 2 },
   intentBody: { flex: 1 },

@@ -8,6 +8,7 @@ import { MeditoCoverImage } from '../components/medito/MeditoCoverImage'
 import { MeditoPlayButton } from '../components/medito/MeditoPlayButton'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import { displaySessionTitle } from '../utils/displaySessionText'
 import type { MainStackParamList } from '../types'
 import type { MeditoDownloadedTrack } from '../types/medito'
@@ -123,11 +124,21 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: YogaTheme.canvas },
   header: { paddingHorizontal: YogaTheme.spacing.lg, paddingTop: 16, paddingBottom: 8 },
   back: { color: YogaTheme.accent, fontSize: 16, fontWeight: '600', marginBottom: 8 },
-  title: { fontSize: 28, fontWeight: '700', color: YogaTheme.text },
+  title: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 28,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+  },
   sub: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 6, lineHeight: 20 },
   scroll: { padding: YogaTheme.spacing.lg, paddingBottom: 48 },
   empty: { alignItems: 'center', paddingTop: 48, paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: YogaTheme.text, marginTop: 16 },
+  emptyTitle: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 18,
+    color: '#FFFFFF',
+    marginTop: 16,
+  },
   emptyText: {
     fontSize: 14,
     color: YogaTheme.textSecondary,
@@ -147,7 +158,7 @@ const styles = StyleSheet.create({
   },
   thumb: { width: 56, height: 56, borderRadius: 8 },
   info: { flex: 1, marginLeft: 12, marginRight: 8 },
-  rowTitle: { fontSize: 15, fontWeight: '600', color: YogaTheme.text },
+  rowTitle: { fontFamily: HomeFonts.extraBold, fontSize: 15, color: '#FFFFFF' },
   rowSub: { fontSize: 13, color: YogaTheme.textSecondary, marginTop: 2 },
   offline: { fontSize: 11, color: YogaTheme.accent, marginTop: 4, fontWeight: '600' },
   deleteBtn: { marginLeft: 4, padding: 4 },

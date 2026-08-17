@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 28,
-    color: YogaTheme.text,
+    color: '#FFFFFF',
     paddingHorizontal: YogaTheme.spacing.lg,
     marginTop: 8,
     letterSpacing: -0.5,

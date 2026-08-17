@@ -9,11 +9,8 @@ import { HabitIconWell } from '../components/habits/HabitIconWell'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { ScreenScrollView } from '../components/ScreenScrollView'
 import { HabitTheme, HABIT_COLOR_MAP } from '../constants/HabitTheme'
-import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
-import {
-  completionsInLastNDays,
-  computeHabitStreak,
-} from '../engine/habitEngine'
+import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
+import { completionsInLastNDays, computeHabitStreak } from '../engine/habitEngine'
 import { useAppSelector } from '../hooks/useAppSelector'
 import type { MainStackParamList } from '../types'
 
@@ -56,7 +53,7 @@ export function HabitsDashboardScreen({ navigation }: Props): React.ReactElement
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#121A2A', HabitTheme.bg, HabitTheme.bg]}
+        colors={['#0E2A24', HabitTheme.bg, HabitTheme.bg]}
         locations={[0, 0.32, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -133,9 +130,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   heroTitle: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 34,
-    color: HabitTheme.text,
+    color: '#FFFFFF',
     letterSpacing: -0.8,
     marginTop: 6,
   },

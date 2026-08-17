@@ -105,9 +105,9 @@ export const MeditoBackgroundSoundsScreen: React.FC<Props> = ({ navigation }) =>
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: YogaTheme.canvas },
   title: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 22,
-    color: YogaTheme.text,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 26,
+    color: '#FFFFFF',
     paddingHorizontal: YogaTheme.spacing.lg,
     marginTop: 8,
   },

@@ -15,13 +15,10 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { RouteProp } from '@react-navigation/native'
 import { YogaSessionGridCard } from '../components/yoga/YogaSessionGridCard'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import {
-  STUDIO_CATEGORIES,
-  STUDIO_SESSION_IDS,
-  getExploreCourses,
-} from '../data/yoga-data'
+import { STUDIO_CATEGORIES, STUDIO_SESSION_IDS, getExploreCourses } from '../data/yoga-data'
 import type { YogaCourse } from '../data/yoga-types'
 import YogaTheme from '../constants/YogaTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import { GRID_MAX_WIDTH, useResponsive } from '../constants/responsive'
 import type { MainStackParamList } from '../types'
 
@@ -210,8 +207,18 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   headerText: { flex: 1, marginLeft: 4 },
-  title: { fontSize: 24, fontWeight: '700', color: YogaTheme.textPrimary },
-  sub: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 2 },
+  title: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 26,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+  },
+  sub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    color: YogaTheme.textSecondary,
+    marginTop: 2,
+  },
   search: {
     marginHorizontal: YogaTheme.spacing.lg,
     marginBottom: 12,
@@ -241,7 +248,11 @@ const styles = StyleSheet.create({
     backgroundColor: YogaTheme.accentLight,
     borderColor: YogaTheme.accent,
   },
-  chipText: { fontSize: 13, fontWeight: '600', color: YogaTheme.textMuted },
+  chipText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: YogaTheme.textMuted,
+  },
   chipTextActive: { color: YogaTheme.accent },
   grid: {
     paddingHorizontal: YogaTheme.spacing.lg,

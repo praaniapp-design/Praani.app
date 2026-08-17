@@ -164,7 +164,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                     style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
                     onPress={() => navigation.navigate('HeadphoneClaim')}
                   >
-                    <LinearGradient colors={['#7AF0F3', HabitTheme.accent]} style={styles.btnGrad}>
+                    <LinearGradient colors={['#4ADE80', HabitTheme.accent]} style={styles.btnGrad}>
                       <Text style={styles.btnText}>Request headphones</Text>
                     </LinearGradient>
                   </Pressable>
@@ -235,9 +235,9 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                 onPress={() => void onPay()}
                 disabled={busy || !memberType}
               >
-                <LinearGradient colors={['#7AF0F3', HabitTheme.accent]} style={styles.btnGrad}>
+                <LinearGradient colors={['#4ADE80', HabitTheme.accent]} style={styles.btnGrad}>
                   {busy ? (
-                    <ActivityIndicator color="#0A0B14" />
+                    <ActivityIndicator color="#12241F" />
                   ) : (
                     <Text style={styles.btnText}>
                       {memberType
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   offerPill: {
-    backgroundColor: '#F4B23E',
+    backgroundColor: '#1E6B57',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -331,5 +331,5 @@ const styles = StyleSheet.create({
   btnOff: { opacity: 0.55 },
   pressed: { opacity: 0.92 },
   btnGrad: { paddingVertical: 14, alignItems: 'center' },
-  btnText: { fontFamily: HomeFonts.bold, fontSize: 15, color: '#0A0B14' },
+  btnText: { fontFamily: HomeFonts.bold, fontSize: 15, color: '#12241F' },
 })

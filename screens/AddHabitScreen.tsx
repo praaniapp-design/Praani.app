@@ -1,14 +1,7 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { useMemo, useState } from 'react'
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { HabitGlassCard } from '../components/habits/HabitGlassCard'
@@ -17,12 +10,9 @@ import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
 import { ScreenScrollView } from '../components/ScreenScrollView'
 import { HabitTheme, HABIT_COLOR_MAP } from '../constants/HabitTheme'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
-import {
-  HABIT_COLOR_OPTIONS,
-  HABIT_ICON_OPTIONS,
-  HABIT_PRESETS,
-} from '../data/habitPresets'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { HomeFonts } from '../constants/HomeTypography'
+import { HABIT_COLOR_OPTIONS, HABIT_ICON_OPTIONS, HABIT_PRESETS } from '../data/habitPresets'
 import { useAppDispatch } from '../hooks/useAppDispatch'
 import { useAppSelector } from '../hooks/useAppSelector'
 import { addHabit } from '../redux/habitsSlice'
@@ -59,7 +49,8 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
     const preset = HABIT_PRESETS.find((p) => p.id === presetId)
     if (!preset || addedPresetIds.has(presetId)) return
     tap()
-    if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    if (Platform.OS !== 'web')
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     dispatch(
       addHabit({
         title: preset.title,
@@ -75,7 +66,8 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
     const trimmed = title.trim()
     if (!trimmed) return
     tap()
-    if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    if (Platform.OS !== 'web')
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     dispatch(addHabit({ title: trimmed, icon, colorKey }))
     navigation.goBack()
   }
@@ -142,7 +134,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
                     <Icon
                       name={added ? 'checkmark' : 'chevron-forward'}
                       size={added ? 14 : 16}
-                      color={added ? '#0A0B14' : HabitTheme.textSecondary}
+                      color={added ? '#12241F' : HabitTheme.textSecondary}
                     />
                   </View>
                 </Pressable>
@@ -252,7 +244,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
             accessibilityState={{ disabled: !canCreate }}
           >
             <LinearGradient
-              colors={canCreate ? ['#7AEDF0', HabitTheme.accent] : ['#2A3142', '#2A3142']}
+              colors={canCreate ? HomeStudioTheme.playGradient : ['#1E2A27', '#1E2A27']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.createBtnFill}
@@ -300,9 +292,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   heroTitle: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 34,
-    color: HabitTheme.text,
+    color: '#FFFFFF',
     letterSpacing: -0.8,
     marginTop: 6,
   },
@@ -432,7 +424,7 @@ const styles = StyleSheet.create({
   },
   inputShellFocused: {
     borderColor: HabitTheme.accentGlow,
-    backgroundColor: 'rgba(92,225,230,0.06)',
+    backgroundColor: 'rgba(30,107,87,0.06)',
   },
   input: {
     paddingHorizontal: 16,
@@ -502,7 +494,7 @@ const styles = StyleSheet.create({
   createBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0A0B14',
+    color: '#12241F',
     letterSpacing: -0.2,
   },
   createBtnTextOff: {

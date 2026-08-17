@@ -1,6 +1,8 @@
 import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
+import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { getYogaCourseCover, getYogaCourseById } from '../../data/yoga-data'
 import { getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import type { LocalProgramDefinition } from '../../data/yoga-data'
@@ -100,19 +102,22 @@ const styles = StyleSheet.create({
   image: { width: '100%', height: 160 },
   body: { padding: YogaTheme.spacing.md },
   eyebrow: {
+    fontFamily: HomeFonts.bold,
     fontSize: 11,
-    fontWeight: '700',
-    color: YogaTheme.accent,
-    letterSpacing: 0.8,
+    color: HomeStudioTheme.leaf,
+    letterSpacing: 1.5,
     marginBottom: 6,
+    textTransform: 'uppercase',
   },
   title: {
+    fontFamily: HomeFonts.extraBold,
     fontSize: 22,
-    fontWeight: '700',
-    color: YogaTheme.textPrimary,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
     marginBottom: 4,
   },
   meta: {
+    fontFamily: HomeFonts.medium,
     fontSize: 14,
     color: YogaTheme.textSecondary,
     lineHeight: 20,
@@ -123,9 +128,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: YogaTheme.accent,
+    backgroundColor: HomeStudioTheme.leaf,
     paddingVertical: 14,
     borderRadius: YogaTheme.radius.pill,
   },
-  ctaText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  ctaText: {
+    fontFamily: HomeFonts.bold,
+    color: '#FFFFFF',
+    fontSize: 16,
+  },
 })

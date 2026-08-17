@@ -477,7 +477,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
               accessibilityLabel="Start walking session"
             >
               <LinearGradient
-                colors={['#5CE1E6', WALK_ACCENT]}
+                colors={['#4ADE80', WALK_ACCENT]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.startPlayInner}
@@ -592,7 +592,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
               accessibilityRole="button"
             >
               <LinearGradient
-                colors={['#5CE1E6', WALK_ACCENT]}
+                colors={['#4ADE80', WALK_ACCENT]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.doneBtnInner}
@@ -756,13 +756,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#5CE1E6',
+        shadowColor: '#4ADE80',
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.4,
         shadowRadius: 18,
       },
       android: { elevation: 10 },
-      web: { boxShadow: '0 12px 36px rgba(92, 225, 230, 0.35)' },
+      web: { boxShadow: '0 12px 36px rgba(30, 107, 87, 0.35)' },
       default: {},
     }),
   },
@@ -805,7 +805,7 @@ const styles = StyleSheet.create({
   primaryBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: '#0A0B14',
+    color: '#12241F',
   },
   doneBtn: {
     alignSelf: 'stretch',
@@ -820,7 +820,7 @@ const styles = StyleSheet.create({
   doneBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0A0B14',
+    color: '#12241F',
   },
   secondaryBtn: {
     borderWidth: 1,
@@ -872,10 +872,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   qualityBanner: {
-    backgroundColor: 'rgba(92, 225, 230, 0.12)',
+    backgroundColor: 'rgba(30, 107, 87, 0.12)',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(92, 225, 230, 0.35)',
+    borderColor: 'rgba(30, 107, 87, 0.35)',
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginBottom: 12,

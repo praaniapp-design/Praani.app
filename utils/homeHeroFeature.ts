@@ -17,7 +17,7 @@ export const HOME_HERO_SLIDES: HomeFeature[] = [
     subtitle: '14 techniques · 60 sec to 5 min',
     image: require('../assets/images/home/home-breathe.webp'),
     route: 'BreathingScreen',
-    accentColor: '#0D9488',
+    accentColor: '#1E6B57',
     ctaLabel: 'Open breathe studio',
   },
   {
@@ -26,7 +26,7 @@ export const HOME_HERO_SLIDES: HomeFeature[] = [
     subtitle: 'Binaural audio · focus, calm & sleep',
     image: require('../assets/images/home/home-meditation-hero.webp'),
     route: 'MeditoHome',
-    accentColor: '#5B4FCF',
+    accentColor: '#3D5A4C',
     ctaLabel: 'Browse sessions',
   },
 ]

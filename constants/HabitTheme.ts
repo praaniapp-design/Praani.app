@@ -3,21 +3,21 @@ import type { HabitColorKey } from '../redux/habitsSlice'
 
 export const HabitTheme = {
   bg: hubDark.appBackground,
-  bgElevated: '#0F1420',
-  card: 'rgba(255,255,255,0.045)',
-  cardElevated: 'rgba(255,255,255,0.07)',
-  cardBorder: 'rgba(255,255,255,0.08)',
-  cardBorderStrong: 'rgba(255,255,255,0.14)',
+  bgElevated: '#0E2A24',
+  card: 'rgba(251, 246, 236, 0.045)',
+  cardElevated: 'rgba(251, 246, 236, 0.07)',
+  cardBorder: 'rgba(251, 246, 236, 0.1)',
+  cardBorderStrong: 'rgba(251, 246, 236, 0.16)',
   text: hubDark.text,
   textSecondary: hubDark.textSecondary,
   textMuted: hubDark.textMuted,
   accent: hubDark.accent,
-  accentSoft: 'rgba(92,225,230,0.14)',
-  accentGlow: 'rgba(92,225,230,0.28)',
+  accentSoft: 'rgba(30, 107, 87, 0.22)',
+  accentGlow: 'rgba(74, 222, 128, 0.28)',
   success: hubDark.success,
-  hairline: 'rgba(255,255,255,0.06)',
-  gradientCard: ['rgba(24, 30, 46, 0.95)', 'rgba(12, 16, 26, 0.98)'] as const,
-  gradientAccent: ['rgba(92,225,230,0.22)', 'rgba(92,225,230,0.04)'] as const,
+  hairline: 'rgba(251, 246, 236, 0.08)',
+  gradientCard: ['rgba(18, 38, 34, 0.95)', 'rgba(11, 20, 18, 0.98)'] as const,
+  gradientAccent: ['rgba(30, 107, 87, 0.28)', 'rgba(30, 107, 87, 0.04)'] as const,
 } as const
 
 export const HABIT_COLOR_MAP: Record<HabitColorKey, string> = {

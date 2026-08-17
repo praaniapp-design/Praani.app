@@ -8,6 +8,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { getProgramById, nextUnlockedProgramDay, resolveProgramCourse } from '../data/yoga-data'
 import YogaTheme from '../constants/YogaTheme'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import type { MainStackParamList } from '../types'
 import type { RootState } from '../redux/store'
 import type { LocalProgramDay } from '../data/yoga/local-programs'
@@ -151,14 +153,16 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: YogaTheme.textPrimary,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 30,
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
     marginBottom: 8,
   },
   description: {
+    fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 22,
     marginBottom: 20,
   },
@@ -171,13 +175,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   progressPct: {
+    fontFamily: NumericFonts.bold,
     fontSize: 32,
-    fontWeight: '700',
-    color: YogaTheme.accent,
+    color: HomeStudioTheme.leaf,
   },
   progressLabel: {
+    fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     marginTop: 2,
   },
   enrollBtn: {
@@ -186,7 +191,7 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.pill,
     alignItems: 'center',
   },
-  enrollText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  enrollText: { color: '#FFFFFF', fontSize: 16, fontFamily: HomeFonts.bold },
   dayRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -203,23 +208,29 @@ const styles = StyleSheet.create({
     backgroundColor: YogaTheme.accentLight,
   },
   dayBadge: { width: 36, alignItems: 'center', marginRight: 12 },
-  dayNum: { fontSize: 18, fontWeight: '700', color: YogaTheme.textMuted },
-  dayNumToday: { color: YogaTheme.accent },
+  dayNum: { fontSize: 18, fontFamily: HomeFonts.bold, color: HomeStudioTheme.textMuted },
+  dayNumToday: { color: HomeStudioTheme.leaf },
   dayInfo: { flex: 1 },
-  dayTitle: { fontSize: 15, fontWeight: '600', color: YogaTheme.textPrimary },
+  dayTitle: { fontSize: 15, fontFamily: HomeFonts.bold, color: HomeStudioTheme.cream },
   dayBenefit: {
+    fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     marginTop: 3,
     lineHeight: 18,
   },
-  dayMeta: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 4 },
+  dayMeta: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textMuted,
+    marginTop: 4,
+  },
   startDayBtn: {
     backgroundColor: YogaTheme.accent,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: YogaTheme.radius.pill,
   },
-  startDayText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
-  previewLink: { fontSize: 13, fontWeight: '600', color: YogaTheme.accent },
+  startDayText: { color: '#FFFFFF', fontFamily: HomeFonts.bold, fontSize: 14 },
+  previewLink: { fontSize: 13, fontFamily: HomeFonts.semiBold, color: HomeStudioTheme.leaf },
 })

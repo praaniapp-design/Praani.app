@@ -19,7 +19,7 @@ export function PwaUpdateBanner() {
   return (
     <View style={[styles.wrap, { top: insets.top + 10 }]} pointerEvents="box-none">
       <LinearGradient
-        colors={['rgba(26, 34, 54, 0.96)', 'rgba(12, 16, 26, 0.98)']}
+        colors={['rgba(14, 42, 36, 0.96)', 'rgba(11, 20, 18, 0.98)']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.card}
@@ -40,12 +40,12 @@ export function PwaUpdateBanner() {
           accessibilityLabel="Refresh app"
         >
           <LinearGradient
-            colors={['#2A3658', '#1C2742']}
+            colors={['#1E6B57', '#0E2A24']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.btnGradient}
           >
-            <Icon name="shield-checkmark-outline" size={13} color="#D7E4FF" />
+            <Icon name="shield-checkmark-outline" size={13} color="#FBF6EC" />
             <Text style={styles.btnText}>Update</Text>
           </LinearGradient>
         </Pressable>
@@ -133,6 +133,6 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#D7E4FF',
+    color: '#FBF6EC',
   },
 })

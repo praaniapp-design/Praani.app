@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
@@ -17,7 +18,7 @@ export const YogaStreakBar: React.FC<Props> = ({ streak, totalMinutes, doneToday
         <Icon
           name="flame"
           size={18}
-          color={streak > 0 ? YogaTheme.journeyGold : YogaTheme.textMuted}
+          color={streak > 0 ? HomeStudioTheme.leaf : HomeStudioTheme.textMuted}
         />
         <Text style={[styles.num, streak > 0 && styles.numStreak]}>{streak}</Text>
       </View>
@@ -26,7 +27,7 @@ export const YogaStreakBar: React.FC<Props> = ({ streak, totalMinutes, doneToday
     <View style={styles.divider} />
     <View style={styles.stat}>
       <View style={styles.statRow}>
-        <Icon name="time-outline" size={18} color={YogaTheme.textMuted} />
+        <Icon name="time-outline" size={18} color={HomeStudioTheme.textMuted} />
         <Text style={styles.num}>{totalMinutes}</Text>
       </View>
       <Text style={styles.label}>minutes</Text>
@@ -35,9 +36,9 @@ export const YogaStreakBar: React.FC<Props> = ({ streak, totalMinutes, doneToday
     <View style={styles.stat}>
       <View style={styles.statRow}>
         {doneToday ? (
-          <Icon name="checkmark-circle" size={20} color={YogaTheme.accent} />
+          <Icon name="checkmark-circle" size={20} color={HomeStudioTheme.leaf} />
         ) : (
-          <Icon name="ellipse-outline" size={20} color={YogaTheme.textMuted} />
+          <Icon name="ellipse-outline" size={20} color={HomeStudioTheme.textMuted} />
         )}
         <Text style={[styles.num, doneToday && styles.numDone]}>{doneToday ? 'Done' : '—'}</Text>
       </View>
@@ -69,14 +70,14 @@ const styles = StyleSheet.create({
   num: {
     fontFamily: NumericFonts.bold,
     fontSize: 20,
-    color: YogaTheme.textPrimary,
+    color: HomeStudioTheme.cream,
   },
-  numStreak: { color: YogaTheme.journeyGold },
-  numDone: { color: YogaTheme.accent, fontSize: 14, fontFamily: HomeFonts.bold },
+  numStreak: { color: HomeStudioTheme.leaf },
+  numDone: { color: HomeStudioTheme.leaf, fontSize: 14, fontFamily: HomeFonts.bold },
   label: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    color: YogaTheme.textMuted,
+    color: HomeStudioTheme.textMuted,
   },
   divider: {
     width: 1,

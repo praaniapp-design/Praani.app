@@ -1,7 +1,7 @@
 import React from 'react'
-import { TouchableOpacity, StyleSheet, Platform } from 'react-native'
+import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
-import AppTheme from '../../constants/AppTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -27,11 +27,12 @@ const shadow = Platform.select({
 export const MeditoPlayButton: React.FC<Props> = ({
   onPress,
   size = 48,
-  accentColor = AppTheme.colors.brand.meditate,
+  accentColor = HomeStudioTheme.leaf,
   accessibilityLabel = 'Play session',
   showPause = false,
 }) => {
-  const iconSize = Math.round(size * 0.55)
+  const inner = Math.round(size * 0.58)
+  const iconSize = Math.round(inner * 0.5)
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -47,12 +48,14 @@ export const MeditoPlayButton: React.FC<Props> = ({
       accessibilityLabel={accessibilityLabel}
       activeOpacity={0.85}
     >
-      <Icon
-        name={showPause ? 'pause' : 'play-arrow'}
-        size={iconSize}
-        color="#fff"
-        style={!showPause ? styles.playOffset : undefined}
-      />
+      <View style={[styles.playDot, { width: inner, height: inner, borderRadius: inner / 2 }]}>
+        <Icon
+          name={showPause ? 'pause' : 'play'}
+          size={iconSize}
+          color={HomeStudioTheme.forest}
+          style={!showPause ? styles.playOffset : undefined}
+        />
+      </View>
     </TouchableOpacity>
   )
 }
@@ -62,6 +65,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow,
+  },
+  playDot: {
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   playOffset: {
     marginLeft: 2,

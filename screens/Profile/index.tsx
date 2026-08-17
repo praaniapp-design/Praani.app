@@ -54,7 +54,11 @@ function ProfileRow({ icon, title, subtitle, onPress, destructive, isLast }: Row
       accessibilityRole="button"
     >
       <View style={[styles.rowIcon, destructive && styles.rowIconDestructive]}>
-        <Icon name={icon} size={18} color={destructive ? '#F4B23E' : HabitTheme.accent} />
+        <Icon
+          name={icon}
+          size={18}
+          color={destructive ? HabitTheme.textSecondary : HabitTheme.accent}
+        />
       </View>
       <View style={styles.rowText}>
         <Text style={[styles.rowTitle, destructive && styles.rowTitleDestructive]}>{title}</Text>
@@ -320,7 +324,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rowIconDestructive: {
-    backgroundColor: 'rgba(244,178,62,0.12)',
+    backgroundColor: 'rgba(196, 137, 106, 0.16)',
   },
   rowText: { flex: 1, gap: 2 },
   rowTitle: {
@@ -328,7 +332,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: HabitTheme.text,
   },
-  rowTitleDestructive: { color: '#F4B23E' },
+  rowTitleDestructive: { color: HabitTheme.textSecondary },
   rowSubtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,

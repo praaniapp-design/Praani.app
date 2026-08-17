@@ -2,7 +2,7 @@ import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -58,7 +58,7 @@ export function GuidedVideoEndOverlay({
           accessibilityRole="button"
           accessibilityLabel="Replay video"
         >
-          <Icon name="refresh" size={16} color="#0A0B14" />
+          <Icon name="refresh" size={16} color="#12241F" />
           <Text style={styles.pillText}>Replay</Text>
         </Pressable>
         {onNext && nextTitle ? (
@@ -68,7 +68,7 @@ export function GuidedVideoEndOverlay({
             accessibilityRole="button"
             accessibilityLabel={`Next video: ${nextTitle}`}
           >
-            <Icon name="play" size={14} color={GuidedSessionTheme.accent} />
+            <Icon name="play" size={14} color={GuidedSessionTheme.leaf} />
             <Text style={styles.pillGhostText} numberOfLines={1}>
               Next · {nextTitle}
             </Text>
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   videoTitle: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 22,
     color: '#FFFFFF',
     textAlign: 'center',
@@ -134,14 +134,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: GuidedSessionTheme.accent,
+    backgroundColor: GuidedSessionTheme.leaf,
     borderRadius: 999,
     paddingVertical: 14,
   },
   pillText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: '#0A0B14',
+    color: '#FFFFFF',
   },
   pillGhost: {
     flexDirection: 'row',
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   pillGhostText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: GuidedSessionTheme.accent,
+    color: GuidedSessionTheme.leaf,
     maxWidth: '86%',
   },
   pressed: {

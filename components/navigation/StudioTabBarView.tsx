@@ -87,12 +87,10 @@ export function StudioTabBarView({ focused, onPressTab, onPressWalk }: Props): R
     )
   }
 
-  const walkFocused = focused === 'Walk'
-
   return (
     <View style={styles.root} pointerEvents="box-none">
       <LinearGradient
-        colors={['rgba(11,20,18,0)', 'rgba(11,20,18,0.55)', 'rgba(11,20,18,0.92)']}
+        colors={['rgba(11,20,18,0)', 'rgba(11,20,18,0.28)', 'rgba(11,20,18,0.72)']}
         locations={[0, 0.55, 1]}
         style={[styles.fade, { bottom: panelHeight }]}
         pointerEvents="none"
@@ -103,7 +101,7 @@ export function StudioTabBarView({ focused, onPressTab, onPressWalk }: Props): R
           {renderTab('Sound')}
           <View style={styles.centerSlot}>
             <WalkCenterButton onPress={onPressWalk} />
-            <Text style={[styles.centerLabel, !walkFocused && styles.centerLabelMuted]}>Walk</Text>
+            <Text style={styles.centerLabel}>Walk</Text>
           </View>
           {renderTab('Progress')}
           {renderTab('Profile')}
@@ -130,25 +128,25 @@ const styles = StyleSheet.create({
   },
   surface: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: Platform.OS === 'web' ? 'transparent' : 'rgba(11, 20, 18, 0.78)',
+    borderTopColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: Platform.OS === 'web' ? 'transparent' : 'rgba(11, 20, 18, 0.62)',
     overflow: 'visible',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
         shadowOffset: { width: 0, height: -8 },
-        shadowOpacity: 0.35,
-        shadowRadius: 16,
+        shadowOpacity: 0.18,
+        shadowRadius: 10,
       },
       android: { elevation: 16 },
       web: {
-        boxShadow: '0 -12px 32px rgba(0,0,0,0.45)',
+        boxShadow: '0 -6px 18px rgba(0,0,0,0.22)',
       },
       default: {},
     }),
   },
   webFill: {
-    backgroundColor: 'rgba(11, 20, 18, 0.94)',
+    backgroundColor: 'rgba(11, 20, 18, 0.82)',
   },
   topSheen: {
     position: 'absolute',
@@ -168,6 +166,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'flex-start',
+    zIndex: 2,
   },
   tabInner: {
     alignItems: 'center',
@@ -177,22 +176,18 @@ const styles = StyleSheet.create({
     paddingTop: 0,
   },
   centerSlot: {
-    width: 76,
+    width: 72,
     alignItems: 'center',
     justifyContent: 'flex-start',
     overflow: 'visible',
     zIndex: 50,
   },
   centerLabel: {
-    marginTop: 2,
-    fontFamily: HomeFonts.bold,
+    marginTop: 4,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 11,
     letterSpacing: 0.2,
-    color: STUDIO_TAB_ACCENT,
-  },
-  centerLabelMuted: {
-    color: STUDIO_TAB_INACTIVE,
-    fontFamily: HomeFonts.medium,
+    color: '#FFFFFF',
   },
   indicator: {
     width: 16,

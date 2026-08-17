@@ -20,6 +20,11 @@ export const SessionProgressBar: React.FC<Props> = ({
 )
 
 const styles = StyleSheet.create({
-  track: { height: 3, flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.08)', borderRadius: 2 },
+  track: {
+    height: 3,
+    flexDirection: 'row',
+    backgroundColor: 'rgba(251, 246, 236, 0.12)',
+    borderRadius: 2,
+  },
   fill: { borderRadius: 2 },
 })

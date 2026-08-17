@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { BreatheDurationPicker } from '../components/breathing/BreatheDurationPicker'
 import { BreathePhasePreview } from '../components/breathing/BreathePhasePreview'
 import BreatheTheme from '../constants/BreatheTheme'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import {
   formatBreatheDuration,
@@ -18,6 +19,7 @@ import {
 import { useBreatheFavorites } from '../hooks/useBreatheFavorites'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
+import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
 import { Icon } from '../components/ui/Icon'
 
 type Props = {
@@ -111,7 +113,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
 
         {technique.proTip ? (
           <View style={[styles.noteCard, styles.proTipCard]}>
-            <Icon name="bulb-outline" size={18} color={BreatheTheme.accentPurple} />
+            <Icon name="bulb-outline" size={18} color={HomeStudioTheme.leaf} />
             <Text style={[styles.noteText, styles.proTipText]}>{technique.proTip}</Text>
           </View>
         ) : null}
@@ -129,14 +131,12 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity
-          style={[styles.startBtn, locked && styles.startBtnLocked]}
+        <HomeLeafButton
+          label={locked ? 'Unlock membership' : 'Start session'}
           onPress={handleStart}
-          activeOpacity={0.9}
-        >
-          <Text style={styles.startBtnText}>{locked ? 'Unlock membership' : 'Start session'}</Text>
-          <Icon name={locked ? 'lock-closed' : 'play'} size={20} color="#fff" />
-        </TouchableOpacity>
+          showPlay={!locked}
+          fullWidth
+        />
       </View>
     </SafeAreaView>
   )
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   levelText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: BreatheTheme.accentPurple,
+    color: HomeStudioTheme.leaf,
   },
   timing: {
     fontFamily: HomeFonts.medium,
@@ -197,14 +197,14 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 28,
-    color: BreatheTheme.text,
+    color: '#FFFFFF',
     letterSpacing: -0.6,
     marginBottom: 6,
   },
   benefit: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 16,
-    color: BreatheTheme.accentTeal,
+    color: HomeStudioTheme.leaf,
     marginBottom: 4,
   },
   useWhen: {
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     alignItems: 'flex-start',
   },
-  proTipCard: { backgroundColor: '#F0EEFF' },
+  proTipCard: { backgroundColor: 'rgba(30, 107, 87, 0.16)' },
   noteText: {
     flex: 1,
     fontFamily: HomeFonts.medium,
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     color: '#92400E',
     lineHeight: 19,
   },
-  proTipText: { color: '#4338CA' },
+  proTipText: { color: HomeStudioTheme.cream },
   durationLabel: {
     ...BreatheTheme.typography.sectionLabel,
     fontFamily: HomeFonts.bold,
@@ -260,17 +260,6 @@ const styles = StyleSheet.create({
     borderTopColor: BreatheTheme.borderLight,
     backgroundColor: BreatheTheme.appBackground,
   },
-  startBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: BreatheTheme.accent,
-    paddingVertical: 16,
-    borderRadius: BreatheTheme.radius.pill,
-  },
-  startBtnLocked: { backgroundColor: BreatheTheme.textMuted },
-  startBtnText: { fontFamily: HomeFonts.bold, fontSize: 16, color: '#fff' },
   error: {
     padding: BreatheTheme.spacing.lg,
     fontFamily: HomeFonts.medium,

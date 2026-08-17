@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import YogaTheme from '../../constants/YogaTheme'
 import { getYogaCourseById, STUDIO_CATEGORIES } from '../../data/yoga-data'
 import type { YogaCourse } from '../../data/yoga-types'
@@ -23,10 +24,7 @@ function defaultCategoryId(): string {
 export const YogaStudioBrowse: React.FC<Props> = ({ onPressCourse }) => {
   const [categoryId, setCategoryId] = useState(defaultCategoryId)
 
-  const chips = useMemo(
-    () => STUDIO_CATEGORIES.map((c) => ({ id: c.id, label: c.label })),
-    []
-  )
+  const chips = useMemo(() => STUDIO_CATEGORIES.map((c) => ({ id: c.id, label: c.label })), [])
 
   const courses = useMemo(() => {
     const cat = STUDIO_CATEGORIES.find((c) => c.id === categoryId) ?? STUDIO_CATEGORIES[0]
@@ -35,8 +33,7 @@ export const YogaStudioBrowse: React.FC<Props> = ({ onPressCourse }) => {
       .filter((c): c is YogaCourse => c != null)
   }, [categoryId])
 
-  const activeLabel =
-    STUDIO_CATEGORIES.find((c) => c.id === categoryId)?.label ?? 'Classes'
+  const activeLabel = STUDIO_CATEGORIES.find((c) => c.id === categoryId)?.label ?? 'Classes'
 
   return (
     <View style={styles.root}>
@@ -50,11 +47,7 @@ export const YogaStudioBrowse: React.FC<Props> = ({ onPressCourse }) => {
         {courses.length > 0 ? ` · ${courses.length}` : ''}
       </Text>
 
-      <YogaSessionCarousel
-        key={categoryId}
-        courses={courses}
-        onPressCourse={onPressCourse}
-      />
+      <YogaSessionCarousel key={categoryId} courses={courses} onPressCourse={onPressCourse} />
     </View>
   )
 }
@@ -66,8 +59,11 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     paddingHorizontal: YogaTheme.spacing.lg,
-    ...YogaTheme.typography.sectionLabel,
-    color: YogaTheme.textMuted,
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    color: HomeStudioTheme.leaf,
     marginBottom: 4,
     marginTop: 16,
   },
@@ -75,15 +71,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: YogaTheme.spacing.lg,
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     marginBottom: 12,
     lineHeight: 18,
   },
   railLabel: {
     paddingHorizontal: YogaTheme.spacing.lg,
-    fontFamily: HomeFonts.semiBold,
+    fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: YogaTheme.textMuted,
+    color: HomeStudioTheme.leaf,
     letterSpacing: 0.4,
     marginBottom: 10,
   },

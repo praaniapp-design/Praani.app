@@ -2,6 +2,7 @@ import React, { useMemo } from 'react'
 import { FlatList, ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import type { ImageSourcePropType } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
+import { HomeFonts } from '../../constants/HomeTypography'
 import YogaTheme from '../../constants/YogaTheme'
 import type { MainStackParamList } from '../../types'
 import type { MeditoFavoriteItem } from '../../types/medito'
@@ -124,10 +125,20 @@ const styles = StyleSheet.create({
   image: { width: '100%', height: '100%' },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(21, 34, 56, 0.4)',
+    backgroundColor: 'rgba(11, 20, 18, 0.4)',
     justifyContent: 'flex-end',
     padding: 12,
   },
-  title: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  subtitle: { color: 'rgba(255,255,255,0.85)', fontSize: 12, marginTop: 4 },
+  title: {
+    fontFamily: HomeFonts.extraBold,
+    color: '#FFFFFF',
+    fontSize: 17,
+    letterSpacing: -0.3,
+  },
+  subtitle: {
+    fontFamily: HomeFonts.medium,
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 12,
+    marginTop: 4,
+  },
 })

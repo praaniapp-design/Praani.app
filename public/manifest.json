@@ -3,6 +3,7 @@
   "short_name": "Praani",
   "description": "Praani — yoga, breath, and guided sessions",
   "start_url": "/?source=pwa",
+  "id": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
   chipSelectedDark: {
     backgroundColor: '#F0EEFF',
-    borderColor: '#5B4FCF',
+    borderColor: '#4ADE80',
   },
   chipDisabled: { opacity: 0.45 },
   chipText: {
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   chipTextLight: { color: 'rgba(255,255,255,0.85)' },
   chipTextDark: { color: YogaTheme.text },
   chipTextSelected: { color: '#fff' },
-  chipTextSelectedDark: { color: '#5B4FCF' },
+  chipTextSelectedDark: { color: '#4ADE80' },
   defaultHint: {
     fontSize: 9,
     color: YogaTheme.textMuted,

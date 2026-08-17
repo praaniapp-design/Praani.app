@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { useDispatch, useSelector } from 'react-redux'
 import AppTheme from '../constants/AppTheme'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import {
@@ -183,7 +184,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.4,
-    color: AppTheme.hub.textMuted,
+    color: HomeStudioTheme.leaf,
     marginBottom: 8,
   },
   title: {
@@ -217,22 +218,22 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   bucketChipActive: {
-    backgroundColor: AppTheme.hub.accentSoft,
-    borderColor: AppTheme.hub.accent,
+    backgroundColor: HomeStudioTheme.accentWash,
+    borderColor: HomeStudioTheme.leaf,
   },
   bucketLabel: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
     color: AppTheme.hub.text,
   },
-  bucketLabelActive: { color: '#FFFFFF' },
+  bucketLabelActive: { color: HomeStudioTheme.cream },
   bucketHint: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
     color: AppTheme.hub.textMuted,
     marginTop: 2,
   },
-  bucketHintActive: { color: 'rgba(255,255,255,0.72)' },
+  bucketHintActive: { color: HomeStudioTheme.textSecondary },
   card: {
     backgroundColor: AppTheme.hub.surface,
     borderRadius: 18,
@@ -243,7 +244,7 @@ const styles = StyleSheet.create({
     ...AppTheme.shadows.card,
   },
   cardHighlighted: {
-    borderColor: AppTheme.colors.modality.breathe,
+    borderColor: HomeStudioTheme.leaf,
     borderWidth: 2,
   },
   cardTop: {
@@ -262,7 +263,7 @@ const styles = StyleSheet.create({
   cardDuration: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: AppTheme.colors.modality.breathe,
+    color: HomeStudioTheme.leaf,
   },
   cardSub: {
     fontFamily: HomeFonts.medium,
@@ -279,7 +280,7 @@ const styles = StyleSheet.create({
   cardCta: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: AppTheme.hub.text,
+    color: HomeStudioTheme.leaf,
   },
   editBtn: {
     marginTop: 16,

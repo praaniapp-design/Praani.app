@@ -1,7 +1,6 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native'
 import YogaTheme from '../../constants/YogaTheme'
-import AppTheme from '../../constants/AppTheme'
 import { NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
@@ -34,7 +33,7 @@ export const MeditoTransportControls: React.FC<Props> = ({
   onForward,
   positionTime,
   durationTime,
-  accentColor = AppTheme.colors.brand.meditate,
+  accentColor = '#4ADE80',
   lightTheme = false,
 }) => {
   const sideIconColor = lightTheme ? '#fff' : YogaTheme.text
@@ -64,12 +63,7 @@ export const MeditoTransportControls: React.FC<Props> = ({
           accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
           activeOpacity={0.85}
         >
-          <Icon
-            name={isPlaying ? 'pause' : 'play-arrow'}
-            size={36}
-            color="#fff"
-            style={!isPlaying ? styles.playIconOffset : undefined}
-          />
+          <Icon name={isPlaying ? 'pause' : 'play-arrow'} size={36} color="#12241F" />
         </TouchableOpacity>
 
         <TouchableOpacity

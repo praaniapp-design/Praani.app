@@ -29,10 +29,7 @@ export function ResetFlowNextButton({
     <TouchableOpacity
       style={[
         styles.btn,
-        floating && [
-          styles.floating,
-          { bottom: Math.max(insets.bottom, 12) + 8, right: 16 },
-        ],
+        floating && [styles.floating, { bottom: Math.max(insets.bottom, 12) + 8, right: 16 }],
         style,
       ]}
       onPress={onPress}
@@ -41,7 +38,7 @@ export function ResetFlowNextButton({
       accessibilityLabel={label}
     >
       <LinearGradient
-        colors={['#2DD4BF', '#5CE1E6']}
+        colors={['#3D8F75', '#4ADE80']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradient}
@@ -59,13 +56,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#2DD4BF',
+        shadowColor: '#1E6B57',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.45,
         shadowRadius: 12,
       },
       android: { elevation: 6 },
-      web: { boxShadow: '0 6px 22px rgba(45, 212, 191, 0.45)' },
+      web: { boxShadow: '0 6px 22px rgba(30, 107, 87, 0.45)' },
       default: {},
     }),
   },

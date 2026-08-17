@@ -49,8 +49,8 @@ export function getTabTheme(colorScheme: ColorSchemeName) {
 
 /** Static tints shared across schemes */
 const TabThemeBase = {
-  activeTint: '#5B4FCF',
-  inactiveTint: '#8A97A8',
+  activeTint: '#4ADE80',
+  inactiveTint: 'rgba(251, 246, 236, 0.46)',
   labelStyle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
@@ -71,7 +71,7 @@ export const TabTheme = {
 export const STUDIO_TAB_PANEL_CONTENT_HEIGHT = 64
 /** Bright leaf green — pops on the dark forest bar without cyan. */
 export const STUDIO_TAB_ACCENT = '#4ADE80'
-export const STUDIO_TAB_INACTIVE = '#8B93A7'
+export const STUDIO_TAB_INACTIVE = 'rgba(251, 246, 236, 0.46)'
 
 /** @deprecated Prefer STUDIO_TAB_PANEL_CONTENT_HEIGHT */
 export const EVENING_TAB_BAR_HEIGHT = STUDIO_TAB_PANEL_CONTENT_HEIGHT

@@ -4,7 +4,7 @@ import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-nat
 import { HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
-const PLAY_GRADIENT = ['#5CE1E6', '#3D8B7A'] as const
+const PLAY_GRADIENT = ['#4ADE80', '#1E6B57'] as const
 
 type Props = {
   paused: boolean
@@ -15,11 +15,7 @@ type Props = {
 /**
  * Breathe-style transport for Walk — 64px gradient play/pause + glass stop.
  */
-export function WalkSessionControls({
-  paused,
-  onTogglePlay,
-  onEnd,
-}: Props): React.ReactElement {
+export function WalkSessionControls({ paused, onTogglePlay, onEnd }: Props): React.ReactElement {
   const playScale = useRef(new Animated.Value(1)).current
 
   const pressIn = () => {
@@ -124,13 +120,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#5CE1E6',
+        shadowColor: '#4ADE80',
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.45,
         shadowRadius: 16,
       },
       android: { elevation: 10 },
-      web: { boxShadow: '0 10px 32px rgba(92, 225, 230, 0.38)' },
+      web: { boxShadow: '0 10px 32px rgba(30, 107, 87, 0.38)' },
       default: {},
     }),
   },

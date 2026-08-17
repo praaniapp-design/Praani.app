@@ -2,6 +2,7 @@ import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { MeditoCarousel } from './MeditoCarousel'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 import { ListenSessionTheme } from '../../constants/ListenSessionTheme'
 import YogaTheme from '../../constants/YogaTheme'
@@ -92,10 +93,11 @@ const styles = StyleSheet.create({
     color: YogaTheme.textMuted,
   },
   sectionTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: YogaTheme.textMuted,
-    letterSpacing: 0.6,
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    color: HomeStudioTheme.leaf,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
     paddingHorizontal: YogaTheme.spacing.lg,
     marginBottom: 10,
   },
@@ -149,9 +151,9 @@ const styles = StyleSheet.create({
   },
   exploreBody: { flex: 1, paddingLeft: 8 },
   exploreTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 16,
-    color: YogaTheme.text,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 17,
+    color: '#FFFFFF',
     marginBottom: 4,
   },
   exploreSub: {

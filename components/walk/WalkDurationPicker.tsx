@@ -59,8 +59,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.28)',
   },
   chipSelected: {
-    backgroundColor: 'rgba(92, 225, 230, 0.28)',
-    borderColor: '#5CE1E6',
+    backgroundColor: 'rgba(30, 107, 87, 0.28)',
+    borderColor: '#4ADE80',
   },
   chipDisabled: { opacity: 0.45 },
   chipText: {

@@ -2,6 +2,7 @@ import React from 'react'
 
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
+import { HomeFonts } from '../../constants/HomeTypography'
 import YogaTheme from '../../constants/YogaTheme'
 
 import type { MeditoCarouselItem } from '../../types/medito'
@@ -93,7 +94,7 @@ const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
 
-    backgroundColor: 'rgba(21, 34, 56, 0.45)',
+    backgroundColor: 'rgba(11, 20, 18, 0.45)',
 
     justifyContent: 'flex-end',
 
@@ -108,7 +109,16 @@ const styles = StyleSheet.create({
     right: 10,
   },
 
-  title: { color: '#fff', fontSize: 18, fontWeight: '700' },
-
-  subtitle: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 4 },
+  title: {
+    fontFamily: HomeFonts.extraBold,
+    color: '#FFFFFF',
+    fontSize: 20,
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    fontFamily: HomeFonts.medium,
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 13,
+    marginTop: 4,
+  },
 })

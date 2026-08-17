@@ -88,11 +88,11 @@ const PATHS: Record<string, string> = {
     // Speaker + sound waves (filled) — Sound tab
     'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
   'stats-chart-outline':
-    // Rising bars + growth arrow — Progress tab (matches accent color)
-    'M3.5 19h1.8v-5H3.5v5zm4.6 0h1.8V11H8.1v8zm4.6 0h1.8V8.2h-1.8V19zm4.6 0h1.8V5.8h-1.8V19zM16 5.2l2.1 2.1-4.5 4.5-3.2-3.2-5.2 5.2-1.3-1.3 6.5-6.5 3.2 3.2 3.2-3.2L16 5.2zm.2-.7H21v4.8h-1.6V6.9l-.9.9-1.3-1.3z',
+    // Three rounded bars, short → tall — Progress tab
+    'M4.8 20V14.2A1.6 1.6 0 0 0 8 14.2V20H4.8zm5.6 0V9.2A1.6 1.6 0 0 0 13.6 9.2V20h-3.2zM16 20V5.2A1.6 1.6 0 0 0 19.2 5.2V20H16z',
   'stats-chart':
-    // Rising bars + growth arrow — Progress tab active
-    'M3 19.5h2.2v-5.5H3v5.5zm4.7 0h2.2V11H7.7v8.5zm4.7 0h2.2V8h-2.2v11.5zm4.7 0h2.2V5.5h-2.2v14zM16 6l2.29 2.29-4.88 4.88-4-4L2.5 16.59 3.91 18l6-6 4 4 6.3-6.29L22 12V6h-6z',
+    // Three rounded bars, short → tall — Progress tab active
+    'M4.2 20V13.6A2 2 0 0 0 8.2 13.6V20H4.2zm5.8 0V8.4A2 2 0 0 0 14 8.4V20h-4zm5.8 0V4.6A2 2 0 0 0 19.8 4.6V20h-4z',
   'person-outline':
     'M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.31 0-6 2.02-6 4.5V20h12v-1.5c0-2.48-2.69-4.5-6-4.5z',
   'log-out-outline':

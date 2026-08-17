@@ -1,34 +1,38 @@
-import React from 'react'
+import React, { createElement } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { Icon } from '../ui/Icon'
 
-/** Compact white install popup. Unmounts after install so Home does not leave a gap. */
+const WEB_BUTTON_RESET = {
+  display: 'block',
+  width: '100%',
+  border: 'none',
+  background: 'transparent',
+  padding: 0,
+  margin: 0,
+  cursor: 'pointer',
+  textAlign: 'left' as const,
+  font: 'inherit',
+}
+
+/** Compact install prompt — forest/cream, matches Praani home. */
 export function HomeInstallPromptCard() {
-  const { isInAppBrowser, requestInstall, openInstallGuide, showHomeInstallCard } = usePwaInstall()
+  const { requestInstall, showHomeInstallCard } = usePwaInstall()
 
   if (!showHomeInstallCard) {
     return null
   }
 
   const onPress = () => {
-    if (isInAppBrowser) {
-      openInstallGuide()
-      return
-    }
     void requestInstall()
   }
 
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel="Add to Home Screen"
-    >
+  const inner = (
+    <>
       <View style={styles.iconWell}>
-        <Icon name="download-outline" size={18} color="#0F766E" />
+        <Icon name="download-outline" size={18} color={HomeStudioTheme.cream} />
       </View>
       <View style={styles.copy}>
         <Text style={styles.title}>Add to Home Screen</Text>
@@ -39,6 +43,30 @@ export function HomeInstallPromptCard() {
       <View style={styles.cta}>
         <Text style={styles.ctaText}>Add</Text>
       </View>
+    </>
+  )
+
+  if (Platform.OS === 'web') {
+    return createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: onPress,
+        'aria-label': 'Add to Home Screen',
+        style: WEB_BUTTON_RESET,
+      },
+      <View style={styles.card}>{inner}</View>
+    )
+  }
+
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel="Add to Home Screen"
+    >
+      {inner}
     </Pressable>
   )
 }
@@ -48,14 +76,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(30, 107, 87, 0.18)',
     borderRadius: 16,
     paddingVertical: 12,
     paddingLeft: 12,
     paddingRight: 10,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: 'rgba(15, 23, 42, 0.08)',
+    borderColor: 'rgba(251, 246, 236, 0.12)',
     ...Platform.select({
       web: {
         boxShadow: '0 10px 28px rgba(0, 0, 0, 0.28)',
@@ -74,7 +102,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(45, 212, 191, 0.18)',
+    backgroundColor: 'rgba(30, 107, 87, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -82,24 +110,24 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0A0B14',
+    color: HomeStudioTheme.cream,
     letterSpacing: -0.2,
   },
   body: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
     lineHeight: 16,
-    color: '#5B6475',
+    color: HomeStudioTheme.textMuted,
   },
   cta: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: '#2DD4D8',
+    backgroundColor: HomeStudioTheme.leaf,
   },
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#0A0B14',
+    color: HomeStudioTheme.ink,
   },
 })

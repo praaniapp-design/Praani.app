@@ -18,7 +18,7 @@ import { GuidedVideoStage } from '../components/guided/GuidedVideoStage'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
+import { HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
 import {
   getGuidedPlaylist,
@@ -31,6 +31,8 @@ import {
 import type { MainStackParamList } from '../types'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
+import { useAppDispatch } from '../hooks/useAppDispatch'
+import { completeSession } from '../redux/yogaSlice'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoPlayer'>
@@ -97,6 +99,8 @@ async function unlockPortraitWeb(): Promise<void> {
 export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.ReactElement {
   const { tryGuidedVideo, canPlayGuidedVideo } = useContentAccess()
   const { openPaywall } = usePaywall()
+  const dispatch = useAppDispatch()
+  const markedCompleteRef = useRef<string | null>(null)
   const [videoId, setVideoId] = useState(route.params.videoId)
   const [ended, setEnded] = useState(false)
   const [replayNonce, setReplayNonce] = useState(0)
@@ -176,7 +180,21 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 
   const onEnded = useCallback(() => {
     setEnded(true)
-  }, [])
+    if (!video || markedCompleteRef.current === video.id) return
+    markedCompleteRef.current = video.id
+    const minutes = video.durationSec
+      ? Math.max(1, Math.round(video.durationSec / 60))
+      : Math.max(1, parseInt(video.durationLabel, 10) || 1)
+    dispatch(
+      completeSession({
+        courseId: video.id,
+        completedAt: new Date().toISOString(),
+        durationMinutes: minutes,
+        uniquePoseSlugs: 0,
+        modality: 'yoga',
+      })
+    )
+  }, [video, dispatch])
 
   useEffect(() => {
     clearAutoplay()
@@ -327,7 +345,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   topTitle: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 18,
     lineHeight: 22,
     color: HabitTheme.text,

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
@@ -7,24 +7,29 @@ import type { RouteProp } from '@react-navigation/native'
 import { GuidedVideoCollectionCard } from '../components/guided/GuidedVideoCollectionCard'
 import { GuidedVideoSectionHeader } from '../components/guided/GuidedVideoSectionHeader'
 import { GuidedVideoHero } from '../components/guided/GuidedVideoHero'
+import { GuidedVideoJourneyProgress } from '../components/guided/GuidedVideoJourneyProgress'
 import { GuidedVideoLibraryCard } from '../components/guided/GuidedVideoLibraryCard'
+import type { LessonCardState } from '../components/guided/GuidedVideoLibraryCard'
+import { GuidedVideoTodayPractice } from '../components/guided/GuidedVideoTodayPractice'
 import {
   StudioHubTabBar,
   useStudioHubTabBarPadding,
 } from '../components/navigation/StudioHubTabBar'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
+import { HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
 import {
   activeGuidedPlaylists,
   activeYogaPlaylists,
   getGuidedPlaylist,
+  guidedPlaylistProgress,
   playlistPillars,
   playlistSessionSummary,
   videosForPlaylist,
 } from '../data/guidedVideos'
 import type { GuidedLibraryId, GuidedPlaylistId, GuidedVideo } from '../data/guidedVideos'
+import { useAppSelector } from '../hooks/useAppSelector'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
 
@@ -76,12 +81,22 @@ function PlaylistView({
   navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoHome'>
   tabPad: number
 }): React.ReactElement {
-  const { tryGuidedVideo } = useContentAccess()
+  const { tryGuidedVideo, canPlayGuidedVideo } = useContentAccess()
+  const completedSessions = useAppSelector((s) => s.yoga.completedSessions)
   const playlist = getGuidedPlaylist(playlistId)
   const videos = videosForPlaylist(playlistId)
   const summary = playlistSessionSummary(playlistId)
   const pillars = useMemo(() => playlistPillars(playlistId), [playlistId])
   const [pillarFilter, setPillarFilter] = useState<string | null>(null)
+  const isCourse = playlist?.kind === 'course'
+  const progress = useMemo(
+    () =>
+      guidedPlaylistProgress(
+        playlistId,
+        completedSessions.map((session) => session.courseId)
+      ),
+    [playlistId, completedSessions]
+  )
 
   const visibleVideos = useMemo(() => {
     if (!pillarFilter) {
@@ -95,6 +110,13 @@ function PlaylistView({
     navigation.navigate('GuidedVideoPlayer', { videoId: video.id })
   }
 
+  const lessonState = (video: GuidedVideo): LessonCardState => {
+    if (!canPlayGuidedVideo(video.id)) return 'locked'
+    if (progress.completedIds.has(video.id)) return 'completed'
+    if (isCourse && !progress.allComplete && progress.nextVideo?.id === video.id) return 'current'
+    return 'upcoming'
+  }
+
   if (!playlist) {
     return (
       <SafeAreaView style={styles.safe}>
@@ -104,9 +126,15 @@ function PlaylistView({
     )
   }
 
-  const courseHint = playlist.autoplayNext
-    ? `${summary.count} lessons · plays in order · autoplay next`
-    : `${summary.count} lessons · plays in order · tap next when ready`
+  const continueVideo = progress.nextVideo
+  const ctaLabel =
+    isCourse && continueVideo
+      ? progress.allComplete
+        ? 'Replay Day 1'
+        : progress.percentComplete === 0
+        ? `Start Day ${progress.currentDay}`
+        : `Continue Day ${progress.currentDay}`
+      : undefined
 
   return (
     <>
@@ -122,14 +150,36 @@ function PlaylistView({
           playlist={playlist}
           sessionCount={summary.count}
           totalMinutesLabel={summary.totalMinutesLabel}
+          currentDay={isCourse ? progress.currentDay : undefined}
+          percentComplete={isCourse ? progress.percentComplete : undefined}
+          ctaLabel={ctaLabel}
+          onContinue={continueVideo && ctaLabel ? () => openVideo(continueVideo) : undefined}
         />
+
+        {isCourse && videos.length > 0 ? (
+          <GuidedVideoJourneyProgress
+            currentDay={progress.currentDay}
+            totalDays={summary.count}
+            percentComplete={progress.percentComplete}
+          />
+        ) : null}
+
+        {isCourse && continueVideo && !progress.allComplete ? (
+          <GuidedVideoTodayPractice
+            video={continueVideo}
+            dayLabel={`Day ${progress.currentDay}`}
+            onStart={() => openVideo(continueVideo)}
+          />
+        ) : null}
 
         {videos.length > 0 ? (
           <>
             <GuidedVideoSectionHeader
-              label={playlist.kind === 'course' ? 'Course lessons' : 'All sessions'}
+              label={isCourse ? 'Course lessons' : 'All sessions'}
               hint={
-                playlist.kind === 'course' ? courseHint : `${summary.count} videos · tap to play`
+                isCourse
+                  ? `${summary.count} lessons · ${progress.completedCount} completed`
+                  : `${summary.count} videos · tap to play`
               }
             />
 
@@ -142,6 +192,9 @@ function PlaylistView({
                 <Pressable
                   onPress={() => setPillarFilter(null)}
                   style={[styles.pillarChip, !pillarFilter && styles.pillarChipOn]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: !pillarFilter }}
+                  accessibilityLabel="All lessons"
                 >
                   <Text style={[styles.pillarChipText, !pillarFilter && styles.pillarChipTextOn]}>
                     All
@@ -154,6 +207,9 @@ function PlaylistView({
                       key={pillar}
                       onPress={() => setPillarFilter(on ? null : pillar)}
                       style={[styles.pillarChip, on && styles.pillarChipOn]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={pillar}
                     >
                       <Text style={[styles.pillarChipText, on && styles.pillarChipTextOn]}>
                         {pillar}
@@ -168,6 +224,8 @@ function PlaylistView({
               <GuidedVideoLibraryCard
                 key={video.id}
                 video={video}
+                state={lessonState(video)}
+                dayLabel={isCourse ? `Day ${video.order}` : `Lesson ${video.order}`}
                 onPress={() => openVideo(video)}
               />
             ))}
@@ -189,6 +247,9 @@ function PlaylistView({
   )
 }
 
+const GUIDED_HUB_HERO = require('../assets/images/home/guided-videos-bright.webp')
+const YOGA_HUB_HERO = require('../assets/images/home/yoga-practice-bright.webp')
+
 function HubView({
   navigation,
   tabPad,
@@ -200,65 +261,89 @@ function HubView({
 }): React.ReactElement {
   const isYogaLibrary = library === 'yoga'
   const playlists = isYogaLibrary ? activeYogaPlaylists() : activeGuidedPlaylists()
+  const collections = playlists.filter((p) => p.kind !== 'course')
+  const courses = playlists.filter((p) => p.kind === 'course')
+
+  const openPlaylist = (playlistId: typeof playlists[number]['id']) => {
+    navigation.navigate('GuidedVideoHome', {
+      playlistId,
+      library: isYogaLibrary ? 'yoga' : undefined,
+    })
+  }
 
   return (
-    <>
-      <View style={styles.header}>
-        <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+    <ScrollView
+      contentContainerStyle={[styles.hubScroll, { paddingBottom: tabPad }]}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.hubHero}>
+        <Image
+          source={isYogaLibrary ? YOGA_HUB_HERO : GUIDED_HUB_HERO}
+          style={styles.hubHeroImage}
+          resizeMode="cover"
+        />
+        <LinearGradient
+          colors={['rgba(11,20,18,0.12)', 'rgba(11,20,18,0.52)', GuidedSessionTheme.bg]}
+          locations={[0, 0.48, 1]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+        <View style={styles.hubHeroBar}>
+          <View style={styles.backWell}>
+            <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+          </View>
+        </View>
+        <View style={styles.hubHeroCopy}>
+          <Text style={styles.hubKicker}>{isYogaLibrary ? 'YOGA LIBRARY' : 'GUIDED STUDIO'}</Text>
+          <Text style={styles.hubTitle}>{isYogaLibrary ? 'Yoga sessions' : 'Video sessions'}</Text>
+          <Text style={styles.hubIntro}>
+            {isYogaLibrary
+              ? 'Desk yoga, challenges, and follow-along films — watched in the app.'
+              : 'Breath work, calm films, and workplace wellness — all watched inside the app.'}
+          </Text>
+        </View>
       </View>
 
-      <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={styles.hubKicker}>{isYogaLibrary ? 'YOGA LIBRARY' : 'GUIDED STUDIO'}</Text>
-        <Text style={styles.hubTitle}>
-          {isYogaLibrary ? 'Yoga video courses' : 'Video sessions'}
-        </Text>
-        <Text style={styles.hubIntro}>
-          {isYogaLibrary
-            ? 'Desk yoga, challenges, and more follow-along yoga films — body-only demos watched in the app.'
-            : 'Breath work, calm films, Health at Work, and Psych Hub workplace wellness — all watched inside the app.'}
-        </Text>
+      <View style={styles.hubBody}>
+        {collections.length > 0 ? (
+          <>
+            <GuidedVideoSectionHeader label="Collections" />
+            {collections.map((playlist) => (
+              <GuidedVideoCollectionCard
+                key={playlist.id}
+                playlist={playlist}
+                onPress={() => openPlaylist(playlist.id)}
+              />
+            ))}
+          </>
+        ) : null}
 
-        <Text style={styles.sectionLabel}>{isYogaLibrary ? 'Courses' : 'Collections'}</Text>
-        {playlists.map((playlist) => (
-          <GuidedVideoCollectionCard
-            key={playlist.id}
-            playlist={playlist}
-            accent={
-              playlist.library === 'yoga'
-                ? '#1A6B4A'
-                : playlist.id === 'breathe_calm_playlist'
-                ? '#0D9488'
-                : playlist.id === 'health_at_work_playlist'
-                ? '#D4A017'
-                : playlist.id === 'psychhub_workplace_playlist'
-                ? '#7C9CFF'
-                : GuidedSessionTheme.accent
-            }
-            onPress={() =>
-              navigation.navigate('GuidedVideoHome', {
-                playlistId: playlist.id,
-                library: isYogaLibrary ? 'yoga' : undefined,
-              })
-            }
-          />
-        ))}
-      </ScrollView>
-    </>
+        {courses.length > 0 ? (
+          <>
+            <GuidedVideoSectionHeader label="Courses" />
+            {courses.map((playlist) => (
+              <GuidedVideoCollectionCard
+                key={playlist.id}
+                playlist={playlist}
+                onPress={() => openPlaylist(playlist.id)}
+              />
+            ))}
+          </>
+        ) : null}
+      </View>
+    </ScrollView>
   )
 }
 
 export function GuidedVideoHomeScreen({ navigation, route }: Props): React.ReactElement {
-  const tabPad = useStudioHubTabBarPadding()
+  const tabPad = useStudioHubTabBarPadding(40)
   const playlistId = resolvePlaylistId(route.params?.playlistId)
   const library = resolveLibrary(route.params?.library)
 
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#152034', '#0C101A', GuidedSessionTheme.bg]}
+        colors={['#12241F', '#0B1412', GuidedSessionTheme.bg]}
         locations={[0, 0.42, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -288,60 +373,84 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 4,
   },
+  hubScroll: {
+    paddingBottom: 8,
+  },
+  hubHero: {
+    height: 248,
+    marginBottom: 4,
+    justifyContent: 'space-between',
+  },
+  hubHeroImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+  },
+  hubHeroBar: {
+    paddingHorizontal: 12,
+    paddingTop: 4,
+  },
+  backWell: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(11, 20, 18, 0.42)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hubHeroCopy: {
+    paddingHorizontal: 20,
+    paddingBottom: 18,
+  },
+  hubBody: {
+    paddingHorizontal: 20,
+  },
   hubKicker: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: GuidedSessionTheme.accent,
+    color: GuidedSessionTheme.leaf,
     marginTop: 4,
   },
   hubTitle: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 32,
-    color: GuidedSessionTheme.text,
-    letterSpacing: -0.5,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 34,
+    color: '#FFFFFF',
+    letterSpacing: -0.6,
     marginTop: 6,
   },
   hubIntro: {
     fontFamily: HomeFonts.medium,
-    fontSize: 15,
-    lineHeight: 22,
-    color: GuidedSessionTheme.textMuted,
+    fontSize: 14,
+    lineHeight: 20,
+    color: 'rgba(251, 246, 236, 0.78)',
     marginTop: 8,
-    marginBottom: 20,
-  },
-  sectionLabel: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.2,
-    color: GuidedSessionTheme.textSecondary,
-    marginBottom: 12,
-    textTransform: 'uppercase',
   },
   pillarRow: {
     gap: 8,
-    paddingBottom: 12,
+    paddingBottom: 16,
     paddingRight: 8,
   },
   pillarChip: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: GuidedSessionTheme.surfaceBorder,
-    backgroundColor: GuidedSessionTheme.surface,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    paddingHorizontal: 11,
+    paddingVertical: 5,
   },
   pillarChipOn: {
-    borderColor: GuidedSessionTheme.accentBorder,
-    backgroundColor: GuidedSessionTheme.accentSoft,
+    borderColor: 'rgba(74, 222, 128, 0.32)',
+    backgroundColor: 'rgba(30, 107, 87, 0.2)',
   },
   pillarChipText: {
-    fontFamily: HomeFonts.semiBold,
+    fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: GuidedSessionTheme.textMuted,
+    color: 'rgba(251, 246, 236, 0.42)',
   },
   pillarChipTextOn: {
-    color: GuidedSessionTheme.accent,
+    fontFamily: HomeFonts.semiBold,
+    color: '#D8F3E2',
   },
   emptyBlock: {
     marginTop: 8,

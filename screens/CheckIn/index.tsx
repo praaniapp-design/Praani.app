@@ -2,8 +2,9 @@ import React, { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
-import AppTheme from '../../constants/AppTheme'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { HomeLeafButton } from '../../components/home/studio/HomeLeafButton'
 import { flowStepsSummary } from '../../data/resetProtocols'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { logDailyCheckin } from '../../redux/moodSlice'
@@ -126,7 +127,7 @@ export default function CheckInScreen({ navigation }: Props) {
           <View style={styles.navBtn} />
         )}
         <Text style={styles.progress}>
-          {step + 1}/{STEPS.length}
+          {step + 1} / {STEPS.length}
         </Text>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -136,6 +137,10 @@ export default function CheckInScreen({ navigation }: Props) {
         >
           <Text style={styles.navText}>Close</Text>
         </TouchableOpacity>
+      </View>
+
+      <View style={styles.progressTrack}>
+        <View style={[styles.progressFill, { width: `${((step + 1) / STEPS.length) * 100}%` }]} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
@@ -159,9 +164,7 @@ export default function CheckInScreen({ navigation }: Props) {
                 </TouchableOpacity>
               ))}
             </View>
-            <TouchableOpacity style={styles.cta} onPress={goNext}>
-              <Text style={styles.ctaText}>Next</Text>
-            </TouchableOpacity>
+            <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
           </View>
         )}
 
@@ -185,9 +188,7 @@ export default function CheckInScreen({ navigation }: Props) {
                 </TouchableOpacity>
               ))}
             </View>
-            <TouchableOpacity style={styles.cta} onPress={goNext}>
-              <Text style={styles.ctaText}>Next</Text>
-            </TouchableOpacity>
+            <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
           </View>
         )}
 
@@ -206,9 +207,7 @@ export default function CheckInScreen({ navigation }: Props) {
                 <Text style={styles.optionText}>{n.label}</Text>
               </TouchableOpacity>
             ))}
-            <TouchableOpacity style={styles.cta} onPress={goNext}>
-              <Text style={styles.ctaText}>Next</Text>
-            </TouchableOpacity>
+            <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
           </View>
         )}
 
@@ -227,9 +226,7 @@ export default function CheckInScreen({ navigation }: Props) {
                 />
               ))}
             </View>
-            <TouchableOpacity style={styles.cta} onPress={goNext}>
-              <Text style={styles.ctaText}>Next</Text>
-            </TouchableOpacity>
+            <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
           </View>
         )}
 
@@ -254,9 +251,7 @@ export default function CheckInScreen({ navigation }: Props) {
                 )
               })}
             </View>
-            <TouchableOpacity style={styles.cta} onPress={goNext}>
-              <Text style={styles.ctaText}>See my flow</Text>
-            </TouchableOpacity>
+            <HomeLeafButton label="See my flow" onPress={goNext} showPlay={false} fullWidth />
           </View>
         )}
 
@@ -277,9 +272,12 @@ export default function CheckInScreen({ navigation }: Props) {
               ))}
             </View>
 
-            <TouchableOpacity style={styles.cta} onPress={startFlow} accessibilityRole="button">
-              <Text style={styles.ctaText}>Start mood flow</Text>
-            </TouchableOpacity>
+            <HomeLeafButton
+              label="Start mood flow"
+              onPress={startFlow}
+              accessibilityLabel="Start mood flow"
+              fullWidth
+            />
 
             <TouchableOpacity
               style={styles.secondaryCta}
@@ -296,12 +294,10 @@ export default function CheckInScreen({ navigation }: Props) {
   )
 }
 
-const TEAL = '#5CE1E6'
-
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: AppTheme.hub.appBackground,
+    backgroundColor: HomeStudioTheme.canvas,
     paddingHorizontal: 24,
   },
   topBar: {
@@ -314,12 +310,24 @@ const styles = StyleSheet.create({
   navText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: AppTheme.hub.textMuted,
+    color: HomeStudioTheme.textSecondary,
   },
   progress: {
-    fontFamily: HomeFonts.medium,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.45)',
+    color: HomeStudioTheme.leaf,
+  },
+  progressTrack: {
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: 'rgba(251, 246, 236, 0.1)',
+    overflow: 'hidden',
+    marginBottom: 8,
+  },
+  progressFill: {
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: HomeStudioTheme.leaf,
   },
   scroll: {
     flexGrow: 1,
@@ -332,15 +340,16 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   title: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 24,
-    color: '#FFFFFF',
+    fontFamily: DisplayFonts.bold,
+    fontSize: 28,
+    color: HomeStudioTheme.cream,
+    letterSpacing: -0.4,
     marginBottom: 8,
   },
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.55)',
+    color: HomeStudioTheme.textMuted,
     marginBottom: 20,
     lineHeight: 20,
   },
@@ -348,27 +357,27 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.4,
-    color: TEAL,
+    color: HomeStudioTheme.leaf,
     marginBottom: 8,
   },
   intent: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: 'rgba(255,255,255,0.72)',
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 22,
     marginBottom: 10,
   },
   meta: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.5)',
+    color: HomeStudioTheme.leaf,
     marginBottom: 16,
   },
   whyCard: {
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderColor: HomeStudioTheme.glassBorder,
+    backgroundColor: HomeStudioTheme.glassSurface,
     padding: 14,
     gap: 10,
     marginBottom: 24,
@@ -376,7 +385,7 @@ const styles = StyleSheet.create({
   whyLine: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.78)',
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 18,
   },
   chipRow: {
@@ -390,37 +399,37 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderColor: HomeStudioTheme.glassBorder,
+    backgroundColor: HomeStudioTheme.glassSurface,
   },
   chipOn: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    borderColor: 'rgba(255,255,255,0.55)',
+    backgroundColor: 'rgba(74, 222, 128, 0.14)',
+    borderColor: HomeStudioTheme.leaf,
   },
   chipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.50)',
+    color: HomeStudioTheme.textMuted,
   },
   chipTextOn: {
-    color: '#FFFFFF',
+    color: HomeStudioTheme.leaf,
   },
   option: {
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: HomeStudioTheme.glassBorder,
+    backgroundColor: HomeStudioTheme.glassSurface,
     marginBottom: 8,
   },
   optionOn: {
-    borderColor: TEAL,
-    backgroundColor: 'rgba(92,225,230,0.08)',
+    borderColor: HomeStudioTheme.leaf,
+    backgroundColor: 'rgba(74, 222, 128, 0.12)',
   },
   optionText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.cream,
   },
   stressRow: {
     flexDirection: 'row',
@@ -432,25 +441,13 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: HomeStudioTheme.glassSurface,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: HomeStudioTheme.glassBorder,
   },
   stressDotOn: {
-    backgroundColor: TEAL,
-    borderColor: TEAL,
-  },
-  cta: {
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 17,
-    borderRadius: 999,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  ctaText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 16,
-    color: '#0A0B14',
+    backgroundColor: HomeStudioTheme.leaf,
+    borderColor: HomeStudioTheme.leaf,
   },
   secondaryCta: {
     paddingVertical: 14,
@@ -460,6 +457,6 @@ const styles = StyleSheet.create({
   secondaryCtaText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: TEAL,
+    color: HomeStudioTheme.leaf,
   },
 })

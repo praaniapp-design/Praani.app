@@ -18,6 +18,8 @@ import { resolveCourseSchedule } from '../data/yoga-courses'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import type { MainStackParamList } from '../types'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
@@ -58,7 +60,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
       <View style={styles.heroWrap}>
         <Image source={cover} style={styles.heroImage} resizeMode="cover" />
         <LinearGradient
-          colors={['transparent', 'rgba(28, 25, 23, 0.65)']}
+          colors={['transparent', 'rgba(11, 20, 18, 0.72)']}
           style={styles.heroGradient}
         >
           <View style={styles.heroBadges}>
@@ -162,9 +164,9 @@ const styles = StyleSheet.create({
   },
   heroBadges: {},
   heroBadgeText: {
-    color: '#FFFFFF',
+    color: HomeStudioTheme.cream,
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: HomeFonts.semiBold,
   },
   heroBack: {
     position: 'absolute',
@@ -177,14 +179,16 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: YogaTheme.textPrimary,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 30,
+    color: '#FFFFFF',
+    letterSpacing: -0.5,
     marginBottom: 8,
   },
   subtitle: {
+    fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 24,
     marginBottom: 16,
   },
@@ -195,7 +199,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: YogaTheme.radius.pill,
   },
-  pillText: { fontSize: 12, fontWeight: '600', color: YogaTheme.accent },
+  pillText: { fontSize: 12, fontFamily: HomeFonts.semiBold, color: HomeStudioTheme.leaf },
   sequenceToggle: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -207,8 +211,8 @@ const styles = StyleSheet.create({
   },
   sequenceToggleText: {
     fontSize: 15,
-    fontWeight: '600',
-    color: YogaTheme.accent,
+    fontFamily: HomeFonts.bold,
+    color: HomeStudioTheme.leaf,
   },
   poseRow: {
     flexDirection: 'row',
@@ -222,8 +226,13 @@ const styles = StyleSheet.create({
   },
   poseImg: { width: 56, height: 56, marginRight: 14 },
   poseInfo: { flex: 1 },
-  poseName: { fontSize: 16, fontWeight: '600', color: YogaTheme.textPrimary },
-  poseTime: { fontSize: 13, color: YogaTheme.textSecondary, marginTop: 2 },
+  poseName: { fontSize: 16, fontFamily: HomeFonts.bold, color: HomeStudioTheme.cream },
+  poseTime: {
+    fontSize: 13,
+    fontFamily: HomeFonts.medium,
+    color: HomeStudioTheme.textSecondary,
+    marginTop: 2,
+  },
   footerSafe: {
     position: 'absolute',
     bottom: 0,
@@ -235,10 +244,10 @@ const styles = StyleSheet.create({
   },
   footer: { padding: YogaTheme.spacing.lg },
   startBtn: {
-    backgroundColor: YogaTheme.accent,
+    backgroundColor: HomeStudioTheme.leaf,
     paddingVertical: 16,
     borderRadius: YogaTheme.radius.pill,
     alignItems: 'center',
   },
-  startText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
+  startText: { color: '#FFFFFF', fontSize: 17, fontFamily: HomeFonts.bold },
 })

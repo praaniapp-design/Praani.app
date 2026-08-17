@@ -1,14 +1,15 @@
 import React from 'react'
 import { Platform, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
+import YogaSessionTheme from '../../constants/YogaSessionTheme'
 
 /** Default matches GuidedSession studio accent / play button. */
-const INFO_FILL = '#2DD4BF'
-const INFO_LETTER = '#FFFFFF'
+const INFO_FILL = YogaSessionTheme.accent
+const INFO_LETTER = '#FBF6EC'
 
 type Props = {
   onPress: () => void
-  /** Circle fill color. Defaults to session teal. */
+  /** Circle fill color. Defaults to session leaf green. */
   color?: string
   size?: number
   style?: ViewStyle
@@ -16,8 +17,8 @@ type Props = {
 }
 
 /**
- * Filled circle with a white stylized “i”.
- * Drawn in SVG so it never collapses to a plain teal/blue dot.
+ * Filled circle with a cream stylized “i”.
+ * Drawn in SVG so it never collapses to a plain dot.
  */
 export function InfoIconButton({
   onPress,
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...Platform.select({
       ios: {
-        shadowColor: '#2DD4BF',
+        shadowColor: '#1E6B57',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.35,
         shadowRadius: 2,

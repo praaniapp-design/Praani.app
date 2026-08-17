@@ -87,12 +87,12 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
             accessibilityLabel="Start walk session"
           >
             <LinearGradient
-              colors={['#5CE1E6', WALK_ACCENT]}
+              colors={['#4ADE80', WALK_ACCENT]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.cta}
             >
-              <Icon name="walk-outline" size={22} color="#0A0B14" />
+              <Icon name="walk-outline" size={22} color="#12241F" />
               <Text style={styles.ctaText}>Start walk</Text>
             </LinearGradient>
           </Pressable>
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 17,
-    color: '#0A0B14',
+    color: '#12241F',
     letterSpacing: -0.2,
   },
   guideCard: { padding: 18, marginBottom: 16 },

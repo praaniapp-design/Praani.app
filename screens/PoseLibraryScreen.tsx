@@ -22,6 +22,7 @@ import {
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import type { MainStackParamList } from '../types'
 import type { YogaPose } from '../data/yoga-types'
 
@@ -149,8 +150,19 @@ const styles = StyleSheet.create({
   },
   listFlex: { flex: 1 },
   header: { padding: YogaTheme.spacing.lg, paddingBottom: 8 },
-  title: { fontSize: 24, fontWeight: '700', color: YogaTheme.textPrimary, marginTop: 8 },
-  count: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 4 },
+  title: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 26,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+    marginTop: 8,
+  },
+  count: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    color: YogaTheme.textSecondary,
+    marginTop: 4,
+  },
   search: {
     marginHorizontal: YogaTheme.spacing.lg,
     marginBottom: 8,
@@ -176,8 +188,17 @@ const styles = StyleSheet.create({
   },
   thumb: { width: 52, height: 52, marginRight: 12 },
   rowText: { flex: 1 },
-  rowTitle: { fontSize: 16, fontWeight: '600', color: YogaTheme.textPrimary },
-  rowMeta: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 2 },
+  rowTitle: {
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 16,
+    color: '#FFFFFF',
+  },
+  rowMeta: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: YogaTheme.textMuted,
+    marginTop: 2,
+  },
   chevron: { fontSize: 22, color: YogaTheme.textMuted },
   empty: {
     padding: 24,

@@ -142,7 +142,7 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     subtitle: '1 min · even mood',
     techniqueId: 'coherent',
     durationSec: 60,
-    accentColor: '#0D9488',
+    accentColor: '#1E6B57',
   },
   {
     id: 'box-120',
@@ -150,7 +150,7 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     subtitle: '2 min · steady focus',
     techniqueId: 'box',
     durationSec: 120,
-    accentColor: '#5B4FCF',
+    accentColor: '#3D8F75',
   },
   {
     id: 'deep-calm-120',
@@ -158,7 +158,7 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     subtitle: '2 min · sleep wind-down',
     techniqueId: 'deep-calm',
     durationSec: 120,
-    accentColor: '#1A4B7A',
+    accentColor: '#0E2A24',
   },
 ]
 
@@ -475,7 +475,7 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
     title: 'Morning clarity',
     subtitle: 'Wake up, steady the mind, then find an even rhythm',
     durationLabel: '5 min · 3 techniques',
-    accentColor: '#0D9488',
+    accentColor: '#1E6B57',
     image: BREATHE_IMAGES.programMorning,
     steps: [
       {
@@ -500,7 +500,7 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
     title: 'Deep calm',
     subtitle: 'Layered wind-down for evening or high stress',
     durationLabel: '6 min · 3 techniques',
-    accentColor: '#1A4B7A',
+    accentColor: '#0E2A24',
     image: BREATHE_IMAGES.deepCalm,
     steps: [
       {
@@ -525,7 +525,7 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
     title: 'Focus sprint',
     subtitle: 'Clear the spike, then hold calm focus with ocean breath',
     durationLabel: '5 min · 3 techniques',
-    accentColor: '#5B4FCF',
+    accentColor: '#3D8F75',
     image: BREATHE_IMAGES.ujjayi,
     steps: [
       {

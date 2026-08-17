@@ -65,7 +65,7 @@ export function GuidedVideoTransport({
           <Icon
             name={isPlaying ? 'pause' : 'play'}
             size={28}
-            color="#0A0B14"
+            color="#12241F"
             style={!isPlaying ? styles.playIconOffset : undefined}
           />
         </Pressable>
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   barFill: {
     height: 3,
     borderRadius: 2,
-    backgroundColor: GuidedSessionTheme.accent,
+    backgroundColor: GuidedSessionTheme.leaf,
   },
   row: {
     flexDirection: 'row',
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: GuidedSessionTheme.accent,
+    backgroundColor: GuidedSessionTheme.leaf,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow,

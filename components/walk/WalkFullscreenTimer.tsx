@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: 'rgba(92, 225, 230, 0.28)',
+    borderColor: 'rgba(30, 107, 87, 0.28)',
     top: '50%',
     left: '50%',
   },
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     height: 280,
     marginLeft: -140,
     marginTop: -140 - 84,
-    backgroundColor: 'rgba(92, 225, 230, 0.03)',
+    backgroundColor: 'rgba(30, 107, 87, 0.03)',
   },
   ringInner: {
     width: 200,
@@ -175,12 +175,12 @@ const styles = StyleSheet.create({
     height: 240,
     marginLeft: -120,
     marginTop: -120 - 84,
-    borderColor: 'rgba(92, 225, 230, 0.12)',
+    borderColor: 'rgba(30, 107, 87, 0.12)',
     overflow: 'hidden',
   },
   ringProgressFill: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(92, 225, 230, 0.18)',
+    backgroundColor: 'rgba(30, 107, 87, 0.18)',
   },
   center: {
     alignItems: 'center',

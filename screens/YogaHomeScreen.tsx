@@ -26,7 +26,8 @@ import {
 } from '../components/navigation/StudioHubTabBar'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
+import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import type { RootState } from '../redux/store'
 import type { MainStackParamList } from '../types'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -141,7 +142,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
               resizeMode="cover"
             />
             <LinearGradient
-              colors={['rgba(10,11,20,0.05)', 'rgba(10,11,20,0.5)', 'rgba(10,11,20,0.94)']}
+              colors={['rgba(11,20,18,0.05)', 'rgba(11,20,18,0.48)', 'rgba(11,20,18,0.92)']}
               locations={[0, 0.55, 1]}
               style={StyleSheet.absoluteFill}
             />
@@ -150,7 +151,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={styles.heroEyebrow}>{hero.eyebrow}</Text>
                 {doneToday ? (
                   <View style={styles.doneChip}>
-                    <Icon name="checkmark" size={11} color="#0A0B14" />
+                    <Icon name="checkmark" size={11} color="#12241F" />
                     <Text style={styles.doneChipText}>Done today</Text>
                   </View>
                 ) : null}
@@ -163,16 +164,25 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
                 <View style={styles.heroBottomRow}>
                   <View style={styles.heroMeta}>
                     <View style={styles.metaChip}>
-                      <Icon name="time-outline" size={12} color="#E5E7EB" />
+                      <Icon name="time-outline" size={12} color={HomeStudioTheme.cream} />
                       <Text style={styles.metaChipText}>{hero.course.duration_minutes} min</Text>
                     </View>
                     <View style={styles.metaChip}>
                       <Text style={styles.metaChipText}>{hero.course.level}</Text>
                     </View>
                   </View>
-                  <View style={styles.heroStart}>
-                    <Icon name="play" size={14} color="#0A0B14" />
-                    <Text style={styles.heroStartText}>Start</Text>
+                  <View style={styles.heroStartWrap}>
+                    <LinearGradient
+                      colors={HomeStudioTheme.playGradient}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={styles.heroStart}
+                    >
+                      <View style={styles.heroPlayDot}>
+                        <Icon name="play" size={11} color={HomeStudioTheme.forest} />
+                      </View>
+                      <Text style={styles.heroStartText}>Start</Text>
+                    </LinearGradient>
                   </View>
                 </View>
               </View>
@@ -208,7 +218,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
                 </Text>
               </View>
               <View style={styles.playBtn}>
-                <Icon name="play" size={16} color="#0A0B14" />
+                <Icon name="play" size={16} color="#12241F" />
               </View>
             </TouchableOpacity>
           ))}
@@ -257,10 +267,10 @@ const styles = StyleSheet.create({
   wordmark: {
     flex: 1,
     textAlign: 'center',
-    fontFamily: HomeFonts.bold,
-    fontSize: 17,
-    color: YogaTheme.textPrimary,
-    letterSpacing: 0.2,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 26,
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
   },
   headerSpacer: { width: 44 },
   intro: {
@@ -269,7 +279,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
   },
   hero: {
     marginHorizontal: YogaTheme.spacing.lg,
@@ -295,13 +305,13 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: '#5CE1E6',
+    color: '#4ADE80',
   },
   doneChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#5CE1E6',
+    backgroundColor: '#4ADE80',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -309,19 +319,19 @@ const styles = StyleSheet.create({
   doneChipText: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
-    color: '#0A0B14',
+    color: '#12241F',
   },
   heroTitle: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: HomeFonts.extraBold,
     fontSize: 30,
     color: '#FFFFFF',
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
     lineHeight: 34,
   },
   heroSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#D1D5DB',
+    color: HomeStudioTheme.textSecondary,
     marginTop: 6,
     lineHeight: 20,
   },
@@ -344,26 +354,42 @@ const styles = StyleSheet.create({
   metaChipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#E5E7EB',
+    color: HomeStudioTheme.cream,
+  },
+  heroStartWrap: {
+    alignSelf: 'flex-start',
+    borderRadius: 22,
+    overflow: 'hidden',
   },
   heroStart: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    paddingRight: 16,
+  },
+  heroPlayDot: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    paddingHorizontal: 20,
-    paddingVertical: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingLeft: 2,
   },
   heroStartText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0A0B14',
+    color: '#FFFFFF',
   },
   sectionLabel: {
     paddingHorizontal: YogaTheme.spacing.lg,
-    ...YogaTheme.typography.sectionLabel,
-    color: YogaTheme.textMuted,
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    color: HomeStudioTheme.leaf,
     marginBottom: 4,
     marginTop: 20,
   },
@@ -371,7 +397,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: YogaTheme.spacing.lg,
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     marginBottom: 12,
     lineHeight: 18,
   },
@@ -396,28 +422,28 @@ const styles = StyleSheet.create({
   classRowLast: { borderBottomWidth: 0 },
   classText: { flex: 1 },
   classTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
-    color: YogaTheme.textPrimary,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 17,
+    color: '#FFFFFF',
   },
   classLine: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     marginTop: 3,
     lineHeight: 18,
   },
   classMeta: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: YogaTheme.textMuted,
+    color: HomeStudioTheme.leaf,
     marginTop: 6,
   },
   playBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: HomeStudioTheme.leaf,
     alignItems: 'center',
     justifyContent: 'center',
   },

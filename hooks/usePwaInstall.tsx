@@ -1,5 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import type { ReactNode } from 'react'
 import { Platform } from 'react-native'
 
@@ -12,6 +20,20 @@ const SNOOZE_MS = 24 * 60 * 60 * 1000
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
+type PwaWindow = Window & {
+  __pwaDeferredPrompt?: BeforeInstallPromptEvent | null
+}
+
+function readStashedPrompt(): BeforeInstallPromptEvent | null {
+  if (typeof window === 'undefined') return null
+  return (window as PwaWindow).__pwaDeferredPrompt ?? null
+}
+
+function writeStashedPrompt(event: BeforeInstallPromptEvent | null) {
+  if (typeof window === 'undefined') return
+  ;(window as PwaWindow).__pwaDeferredPrompt = event
 }
 
 export type PwaInstallGuideKind = 'ios' | 'android' | 'in-app'
@@ -81,16 +103,28 @@ const PwaInstallContext = createContext<PwaInstallContextValue | null>(null)
 
 export function PwaInstallProvider({ children }: { children: ReactNode }) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
+  const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
   const [isSnoozed, setIsSnoozed] = useState(false)
   const [sessionCount, setSessionCount] = useState(0)
   const [installSheetOpen, setInstallSheetOpen] = useState(false)
   const [installGuideKind, setInstallGuideKind] = useState<PwaInstallGuideKind>('ios')
 
+  const stashPrompt = useCallback((event: BeforeInstallPromptEvent | null) => {
+    deferredPromptRef.current = event
+    writeStashedPrompt(event)
+    setDeferredPrompt(event)
+  }, [])
+
   useEffect(() => {
     if (Platform.OS !== 'web') return
 
     setIsInstalled(isStandaloneDisplay())
+    const already = readStashedPrompt()
+    if (already) {
+      deferredPromptRef.current = already
+      setDeferredPrompt(already)
+    }
 
     void (async () => {
       await AsyncStorage.removeItem(LEGACY_DISMISS_KEY)
@@ -108,12 +142,12 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault()
-      setDeferredPrompt(e as BeforeInstallPromptEvent)
+      stashPrompt(e as BeforeInstallPromptEvent)
     }
 
     const onInstalled = () => {
       setIsInstalled(true)
-      setDeferredPrompt(null)
+      stashPrompt(null)
       setInstallSheetOpen(false)
       void AsyncStorage.removeItem(SNOOZE_UNTIL_KEY)
     }
@@ -124,7 +158,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
       window.removeEventListener('appinstalled', onInstalled)
     }
-  }, [])
+  }, [stashPrompt])
 
   /** Soft dismiss — reappear after 24 hours. */
   const dismiss = useCallback(async () => {
@@ -144,26 +178,32 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const promptInstall = useCallback(async () => {
-    if (!deferredPrompt) return false
-    await deferredPrompt.prompt()
-    const choice = await deferredPrompt.userChoice
-    setDeferredPrompt(null)
-    if (choice.outcome === 'accepted') {
-      setIsInstalled(true)
-      setInstallSheetOpen(false)
-      return true
+    const event = deferredPromptRef.current ?? readStashedPrompt()
+    if (!event?.prompt) return false
+    try {
+      await event.prompt()
+      const choice = await event.userChoice
+      stashPrompt(null)
+      if (choice.outcome === 'accepted') {
+        setIsInstalled(true)
+        setInstallSheetOpen(false)
+        return true
+      }
+      return false
+    } catch {
+      return false
     }
-    return false
-  }, [deferredPrompt])
+  }, [stashPrompt])
 
   const requestInstall = useCallback(async () => {
     if (isInstalled) return
-    if (deferredPrompt) {
+    const event = deferredPromptRef.current ?? readStashedPrompt()
+    if (event?.prompt) {
       await promptInstall()
       return
     }
     openInstallGuide()
-  }, [deferredPrompt, isInstalled, openInstallGuide, promptInstall])
+  }, [isInstalled, openInstallGuide, promptInstall])
 
   const eligible = Platform.OS === 'web' && !isInstalled && !isSnoozed && sessionCount >= 1
 
@@ -197,7 +237,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       openInstallGuide,
       requestInstall,
       promptInstall,
-      canPromptInstall: Boolean(deferredPrompt),
+      canPromptInstall: Boolean(deferredPrompt) || Boolean(readStashedPrompt()),
     }),
     [
       closeInstallSheet,

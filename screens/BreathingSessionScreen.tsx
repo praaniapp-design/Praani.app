@@ -349,11 +349,11 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
                 {
                   backgroundColor: toggleAnim.interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['rgba(255,255,255,0.10)', 'rgba(92,225,230,0.25)'],
+                    outputRange: ['rgba(255,255,255,0.10)', 'rgba(30,107,87,0.25)'],
                   }),
                   borderColor: toggleAnim.interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['rgba(255,255,255,0.10)', 'rgba(92,225,230,0.5)'],
+                    outputRange: ['rgba(255,255,255,0.10)', 'rgba(30,107,87,0.5)'],
                   }),
                 },
               ]}
@@ -426,7 +426,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           onStartSuggested={handleStartSuggested}
           continueLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
           onNextSession={resetCtx ? resetNext : undefined}
-          nextSessionLabel={resetCtx?.canGoNext ? 'Next session' : resetCtx ? 'Finish flow' : undefined}
+          nextSessionLabel={
+            resetCtx?.canGoNext ? 'Next session' : resetCtx ? 'Finish flow' : undefined
+          }
         />
       </View>
     </SafeAreaView>
@@ -509,7 +511,7 @@ const styles = StyleSheet.create({
   toggleStateTextOn: {
     left: 7,
     right: undefined,
-    color: 'rgba(92,225,230,0.9)',
+    color: 'rgba(74,222,128,0.9)',
   },
   toggleThumb: {
     width: 22,
@@ -548,15 +550,15 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.12)',
   },
   scapeChipOn: {
-    backgroundColor: 'rgba(92,225,230,0.15)',
-    borderColor: '#5CE1E6',
+    backgroundColor: 'rgba(30,107,87,0.15)',
+    borderColor: '#4ADE80',
   },
   scapeChipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
     color: 'rgba(255,255,255,0.6)',
   },
-  scapeChipTextOn: { color: '#5CE1E6' },
+  scapeChipTextOn: { color: '#4ADE80' },
   error: {
     padding: 24,
     color: '#fff',

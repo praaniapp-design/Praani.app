@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   primaryText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0A0B14',
+    color: '#12241F',
   },
   exitBtn: {
     paddingVertical: 16,

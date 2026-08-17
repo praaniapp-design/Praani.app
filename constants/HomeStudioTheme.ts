@@ -8,12 +8,14 @@ export const HomeStudioTheme = {
   forestDeep: '#0E2A24',
   cream: '#FBF6EC',
   ink: '#12241F',
+  leaf: '#4ADE80',
 
-  /** Highlights and selected states on dark — cream, not neon. */
+  /** Cream for titles on dark. Leaf for labels, links, and primary buttons. */
   accent: '#FBF6EC',
-  accentGlow: 'rgba(30, 107, 87, 0.42)',
+  accentGlow: 'rgba(74, 222, 128, 0.42)',
   accentWash: 'rgba(30, 107, 87, 0.32)',
   accentLine: 'rgba(251, 246, 236, 0.28)',
+  playGradient: ['#4ADE80', '#1E6B57'] as const,
 
   glassBorder: 'rgba(251, 246, 236, 0.12)',
   glassSurface: 'rgba(251, 246, 236, 0.06)',
@@ -33,7 +35,7 @@ export const HomeStudioTheme = {
 
   ring: {
     track: 'rgba(251, 246, 236, 0.12)',
-    fill: '#3D8F75',
+    fill: '#4ADE80',
     size: 56,
     stroke: 5,
   },

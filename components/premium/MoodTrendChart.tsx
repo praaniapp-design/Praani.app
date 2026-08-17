@@ -2,6 +2,7 @@ import React, { useMemo } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import Svg, { Circle, Line, Polyline } from 'react-native-svg'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import type { DailyCheckin } from '../../redux/moodSlice'
 
 type Props = {
@@ -60,11 +61,11 @@ export function MoodTrendChart({ checkins, width = 320, height = 120 }: Props) {
           stroke="rgba(255,255,255,0.12)"
           strokeWidth={1}
         />
-        <Polyline points={moodPoints.join(' ')} fill="none" stroke="#5CE1E6" strokeWidth={2} />
+        <Polyline points={moodPoints.join(' ')} fill="none" stroke="#4ADE80" strokeWidth={2} />
         <Polyline
           points={stressPoints.join(' ')}
           fill="none"
-          stroke="#A78BFA"
+          stroke={HomeStudioTheme.cream}
           strokeWidth={2}
           strokeDasharray="4 4"
         />
@@ -74,7 +75,7 @@ export function MoodTrendChart({ checkins, width = 320, height = 120 }: Props) {
           }
           const x = pad + (i / 6) * chartW
           const y = pad + chartH - ((c.mood - 1) / 4) * chartH
-          return <Circle key={days[i]} cx={x} cy={y} r={4} fill="#5CE1E6" />
+          return <Circle key={days[i]} cx={x} cy={y} r={4} fill="#4ADE80" />
         })}
       </Svg>
       <View style={styles.legend}>
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
-    color: '#8A8FA3',
+    color: HomeStudioTheme.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1.4,
     marginBottom: 8,
@@ -106,6 +107,6 @@ const styles = StyleSheet.create({
   legendItem: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#8A8FA3',
+    color: HomeStudioTheme.textMuted,
   },
 })
