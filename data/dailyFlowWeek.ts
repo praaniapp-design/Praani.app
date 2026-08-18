@@ -8,149 +8,179 @@ export type DailyFlowDay = {
   steps: DailyRoutineStep[]
 }
 
+/** One Daily Workout video per weekday (0=Mon … 6=Sun). */
+export const DAILY_FLOW_WORKOUT_VIDEO_IDS = [
+  'daily_workout_monday',
+  'daily_workout_tuesday',
+  'daily_workout_wednesday',
+  'daily_workout_thursday',
+  'daily_workout_friday',
+  'daily_workout_saturday',
+  'daily_workout_sunday',
+] as const
+
+// 3-breath rotation across the 7-day daily flow.
+const DAILY_FLOW_BREATHE_TECHNIQUES: Array<'box' | 'physiological-sigh' | 'coherent'> = [
+  'box',
+  'physiological-sigh',
+  'coherent',
+]
+
+function breatheTechniqueForWeekday(weekdayIndex: number): string {
+  const idx = ((weekdayIndex % 3) + 3) % 3
+  return DAILY_FLOW_BREATHE_TECHNIQUES[idx]!
+}
+
+const DAILY_FLOW_WALK_MINUTES = 10
+
+export function dailyWorkoutVideoIdForWeekday(weekdayIndex: number): string {
+  const idx = ((weekdayIndex % 7) + 7) % 7
+  return DAILY_FLOW_WORKOUT_VIDEO_IDS[idx]
+}
+
 /**
- * Curated Mon–Sun morning flow: Breathe → Yoga → Walk → Meditate.
- * Content is non-repeating across the week; weekends are fuller.
+ * Curated Mon–Sun daily flow (7 days).
+ * Sequence (per day): Breathe -> weekday workout video -> Walk.
  */
 export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 0,
     title: 'Monday Reset',
-    subtitle: 'Breathe · Yoga · Walk · Meditate · ~27 min',
+    subtitle: 'Breathe · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
-        techniqueId: 'box',
+        techniqueId: breatheTechniqueForWeekday(0),
         durationSec: 120,
-        label: 'Box breathing',
+        label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Morning wake-up' },
-      { modality: 'walk', targetMinutes: 10, label: 'Walk · 10 min' },
       {
-        modality: 'listen',
-        soundTrackId: 'essential-body-scan-3',
-        label: 'Body scan · 3 min',
+        modality: 'guided_video',
+        videoId: dailyWorkoutVideoIdForWeekday(0),
+        durationMin: 30,
+        label: 'Workout video',
       },
+      { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 1,
     title: 'Tuesday Lift',
-    subtitle: 'Breathe · Yoga · Walk · Meditate · ~26 min',
+    subtitle: 'Breathe · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
-        techniqueId: 'physiological-sigh',
-        durationSec: 60,
-        label: 'Physiological sigh',
+        techniqueId: breatheTechniqueForWeekday(1),
+        durationSec: 120,
+        label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'energy-quick-8', label: 'Quick energy' },
-      { modality: 'walk', targetMinutes: 15, label: 'Walk · 15 min' },
       {
-        modality: 'listen',
-        soundTrackId: 'legacy-power-of-love',
-        label: 'Power of Love · 2 min',
+        modality: 'guided_video',
+        videoId: dailyWorkoutVideoIdForWeekday(1),
+        durationMin: 30,
+        label: 'Workout video',
       },
+      { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 2,
     title: 'Wednesday Open',
-    subtitle: 'Breathe · Yoga · Walk · Meditate · ~29 min',
+    subtitle: 'Breathe · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
-        techniqueId: 'coherent',
+        techniqueId: breatheTechniqueForWeekday(2),
         durationSec: 120,
-        label: 'Coherent breath',
+        label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'hip-lunch-12', label: 'Open the hips' },
-      { modality: 'walk', targetMinutes: 10, label: 'Walk · 10 min' },
       {
-        modality: 'listen',
-        soundTrackId: 'legacy-deep-breathing',
-        label: 'Deep Breathing · 5 min',
+        modality: 'guided_video',
+        videoId: dailyWorkoutVideoIdForWeekday(2),
+        durationMin: 30,
+        label: 'Workout video',
       },
+      { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 3,
     title: 'Thursday Focus',
-    subtitle: 'Breathe · Yoga · Walk · Meditate · ~28 min',
+    subtitle: 'Breathe · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
-        techniqueId: 'diaphragmatic',
+        techniqueId: breatheTechniqueForWeekday(3),
         durationSec: 120,
-        label: 'Diaphragmatic',
+        label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'focus-balance-10', label: 'Balance & focus' },
-      { modality: 'walk', targetMinutes: 10, label: 'Walk · 10 min' },
       {
-        modality: 'listen',
-        soundTrackId: 'essential-breathing-6',
-        label: 'Breathing meditation · 6 min',
+        modality: 'guided_video',
+        videoId: dailyWorkoutVideoIdForWeekday(3),
+        durationMin: 30,
+        label: 'Workout video',
       },
+      { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 4,
     title: 'Friday Strength',
-    subtitle: 'Breathe · Yoga · Walk · Meditate · ~32 min',
+    subtitle: 'Breathe · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
-        techniqueId: 'ujjayi',
+        techniqueId: breatheTechniqueForWeekday(4),
         durationSec: 120,
-        label: 'Ujjayi',
+        label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'strength-core-15', label: 'Core & strength' },
-      { modality: 'walk', targetMinutes: 10, label: 'Walk · 10 min' },
       {
-        modality: 'listen',
-        soundTrackId: 'legacy-yawn-stretch',
-        label: 'Yawn and Stretch · 5 min',
+        modality: 'guided_video',
+        videoId: dailyWorkoutVideoIdForWeekday(4),
+        durationMin: 30,
+        label: 'Workout video',
       },
+      { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 5,
     title: 'Saturday Full',
-    subtitle: 'Breathe · Yoga · Walk · Meditate · ~48 min',
+    subtitle: 'Breathe · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
-        techniqueId: 'bhramari',
+        techniqueId: breatheTechniqueForWeekday(5),
         durationSec: 120,
-        label: 'Bhramari',
+        label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'lunch-flow-15', label: 'Balanced flow' },
-      { modality: 'walk', targetMinutes: 20, label: 'Walk · 20 min' },
       {
-        modality: 'listen',
-        soundTrackId: 'legacy-calming',
-        label: 'Calming Meditation · 11 min',
+        modality: 'guided_video',
+        videoId: dailyWorkoutVideoIdForWeekday(5),
+        durationMin: 30,
+        label: 'Workout video',
       },
+      { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 6,
     title: 'Sunday Ease',
-    subtitle: 'Breathe · Yoga · Walk · Meditate · ~35 min',
+    subtitle: 'Breathe · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
-        techniqueId: 'long-exhale',
+        techniqueId: breatheTechniqueForWeekday(6),
         durationSec: 120,
-        label: 'Long exhale',
+        label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'energy-sun-12', label: 'Gentle sun flow' },
-      { modality: 'walk', targetMinutes: 10, label: 'Walk · 10 min' },
       {
-        modality: 'listen',
-        soundTrackId: 'legacy-candle-relax',
-        label: 'Candle Relaxation · 11 min',
+        modality: 'guided_video',
+        videoId: dailyWorkoutVideoIdForWeekday(6),
+        durationMin: 25,
+        label: 'Workout video',
       },
+      { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
 ]

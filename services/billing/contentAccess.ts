@@ -1,4 +1,5 @@
 import { getBreathePaywallFreeIds, getTechniqueById } from '../../data/breathingTechniques'
+import { DAILY_FLOW_WORKOUT_VIDEO_IDS } from '../../data/dailyFlowWeek'
 import { isPlaylistPreviewVideo } from '../../data/guidedVideos'
 import { YOGA_COURSES } from '../../data/yoga-courses'
 import type { RootState } from '../../redux/store'
@@ -80,5 +81,7 @@ export function canAccessCustomYogaSession(state: RootState): boolean {
 export function canAccessGuidedVideo(state: RootState, videoId: string): boolean {
   if (isAccessUnrestricted()) return true
   if (selectIsPro(state)) return true
-  return isPlaylistPreviewVideo(videoId)
+  if (isPlaylistPreviewVideo(videoId)) return true
+  // Daily flow weekday videos stay open so the home ritual can be tested without membership.
+  return (DAILY_FLOW_WORKOUT_VIDEO_IDS as readonly string[]).includes(videoId)
 }

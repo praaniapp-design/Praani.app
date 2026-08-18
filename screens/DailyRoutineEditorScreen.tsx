@@ -60,6 +60,8 @@ function modalityTitle(step: DailyRoutineStep): string {
       return 'Walk'
     case 'listen':
       return 'Listen'
+    case 'guided_video':
+      return 'Workout'
     default:
       return 'Step'
   }

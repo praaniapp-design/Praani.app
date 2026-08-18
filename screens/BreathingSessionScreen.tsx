@@ -20,6 +20,7 @@ import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
+import { ResetFlowNextButton } from '../components/reset/ResetFlowNextButton'
 import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { store } from '../redux/store'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
@@ -224,7 +225,12 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           resetStepIndex: route.params.resetStepIndex,
         }
       : undefined
-  const { ctx: resetCtx, onNext: resetNext } = useResetFlowNav(resetFlowParams)
+  const {
+    ctx: resetCtx,
+    onBack: resetBack,
+    onNext: resetNext,
+    onExit: resetExit,
+  } = useResetFlowNav(resetFlowParams)
 
   const resetFlowActive = resetCtx != null
   const resetHasMoreSteps = resetCtx?.canGoNext ?? false
@@ -232,6 +238,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const resetEyebrow = resetCtx
     ? `Daily routine · Step ${resetCtx.stepIndex + 1} of ${resetCtx.totalSteps}`
     : null
+  const onClosePress = resetCtx ? resetExit : () => navigation.goBack()
 
   const handleTimerComplete = useCallback(
     (stats: { elapsedSec: number; completedBreaths: number }) => {
@@ -379,7 +386,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
             </Animated.View>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
+            onPress={onClosePress}
             style={styles.closeBtn}
             accessibilityLabel="Close session"
             hitSlop={12}

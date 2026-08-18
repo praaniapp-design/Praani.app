@@ -37,6 +37,11 @@ type YtPlayer = {
   getCurrentTime: () => number
   getDuration: () => number
   getPlayerState: () => number
+  mute: () => void
+  unMute: () => void
+  isMuted: () => boolean
+  setVolume: (volume: number) => void
+  getVolume: () => number
   destroy: () => void
   unloadModule?: (moduleName: string) => void
   setOption?: (module: string, option: string, value: unknown) => void
@@ -172,6 +177,19 @@ function suppressAutoSubtitles(player: YtPlayer): void {
   }
 }
 
+function applyPlayerVolume(player: YtPlayer, volume: number, muted: boolean): void {
+  try {
+    player.setVolume(Math.min(100, Math.max(0, volume)))
+    if (muted || volume <= 0) {
+      player.mute()
+    } else {
+      player.unMute()
+    }
+  } catch {
+    // Player not ready
+  }
+}
+
 function fitPlayerHost(target: YtMountEl): void {
   target.style.position = 'absolute'
   target.style.inset = '0'
@@ -207,6 +225,8 @@ export function GuidedYoutubePlayer({
   const shieldFadeRef = useRef<Animated.CompositeAnimation | null>(null)
   const shieldOpacity = useRef(new Animated.Value(0)).current
   const firstPlayShieldRef = useRef(false)
+  const pendingIntroCoverRef = useRef(false)
+  const introUntilRef = useRef(0)
   const startSecRef = useRef(Math.max(0, playbackStartSec))
   const endPadRef = useRef(Math.max(0, playbackEndPadSec))
   const endAtRef = useRef(Math.max(0, playbackEndAtSec))
@@ -219,9 +239,15 @@ export function GuidedYoutubePlayer({
   const [duration, setDuration] = useState(0)
   const [controlsVisible, setControlsVisible] = useState(true)
   const [hasStarted, setHasStarted] = useState(false)
+  const [volume, setVolume] = useState(80)
+  const [muted, setMuted] = useState(false)
+  const volumeRef = useRef(80)
+  const mutedRef = useRef(false)
+  volumeRef.current = volume
+  mutedRef.current = muted
 
   const isPlaying = playerState === YT_PLAYING || playerState === YT_BUFFERING
-  const showBrandPoster = !isPlaying
+  const showBrandPoster = !hasStarted
   const startSec = Math.max(0, playbackStartSec)
   const endPad = Math.max(0, playbackEndPadSec)
   const endAt = Math.max(0, playbackEndAtSec)
@@ -270,6 +296,11 @@ export function GuidedYoutubePlayer({
   }, [])
 
   const showChromeShields = useCallback(() => {
+    // Never cancel the first-play YouTube-title cover if it is still running.
+    if (Date.now() < introUntilRef.current) {
+      shieldOpacity.setValue(1)
+      return
+    }
     cancelShieldRelease()
     shieldOpacity.setValue(1)
   }, [cancelShieldRelease, shieldOpacity])
@@ -290,6 +321,15 @@ export function GuidedYoutubePlayer({
     },
     [cancelShieldRelease, shieldOpacity]
   )
+
+  const startIntroCover = useCallback(() => {
+    introUntilRef.current = Date.now() + SHIELD_FIRST_PLAY_HOLD_MS
+    cancelShieldRelease()
+    shieldOpacity.setValue(1)
+    releaseChromeShields(SHIELD_FIRST_PLAY_HOLD_MS)
+  }, [cancelShieldRelease, releaseChromeShields, shieldOpacity])
+  const startIntroCoverRef = useRef(startIntroCover)
+  startIntroCoverRef.current = startIntroCover
 
   const scheduleHideControls = useCallback(() => {
     clearHideTimer()
@@ -319,6 +359,8 @@ export function GuidedYoutubePlayer({
     setControlsVisible(true)
     setHasStarted(false)
     firstPlayShieldRef.current = false
+    pendingIntroCoverRef.current = false
+    introUntilRef.current = 0
     endedFiredRef.current = false
     clearHideTimer()
     cancelShieldRelease()
@@ -336,16 +378,24 @@ export function GuidedYoutubePlayer({
     if (!hasStarted || showBrandPoster) {
       return
     }
+    if (Date.now() < introUntilRef.current) {
+      shieldOpacity.setValue(1)
+      return
+    }
     if (!isPlaying) {
       showChromeShields()
       return
     }
-    // Cover YouTube chrome while it settles, then slow-release.
     showChromeShields()
-    const holdMs = firstPlayShieldRef.current ? SHIELD_FIRST_PLAY_HOLD_MS : SHIELD_HOLD_MS
-    firstPlayShieldRef.current = false
-    releaseChromeShields(holdMs)
-  }, [hasStarted, showBrandPoster, isPlaying, showChromeShields, releaseChromeShields])
+    releaseChromeShields(SHIELD_HOLD_MS)
+  }, [
+    hasStarted,
+    showBrandPoster,
+    isPlaying,
+    showChromeShields,
+    releaseChromeShields,
+    shieldOpacity,
+  ])
 
   const syncTime = useCallback(() => {
     const player = playerRef.current
@@ -437,6 +487,7 @@ export function GuidedYoutubePlayer({
               lockIframe(player)
               suppressAutoSubtitles(player)
               playerRef.current = player
+              applyPlayerVolume(player, volumeRef.current, mutedRef.current)
               const { width, height } = frameSizeRef.current
               if (width > 0 && height > 0) {
                 try {
@@ -462,6 +513,13 @@ export function GuidedYoutubePlayer({
               // Auto-subs often reappear when playback starts — suppress again.
               if (event.data === YT_PLAYING || event.data === YT_BUFFERING || event.data === 2) {
                 suppressAutoSubtitles(player!)
+              }
+              if (
+                pendingIntroCoverRef.current &&
+                (event.data === YT_PLAYING || event.data === YT_BUFFERING)
+              ) {
+                pendingIntroCoverRef.current = false
+                startIntroCoverRef.current()
               }
               if (event.data === YT_ENDED) {
                 try {
@@ -521,8 +579,10 @@ export function GuidedYoutubePlayer({
     } else {
       const isFirstPlay = !hasStarted
       if (isFirstPlay) {
+        pendingIntroCoverRef.current = true
         firstPlayShieldRef.current = true
         endedFiredRef.current = false
+        startIntroCover()
         if (startSec > 0) {
           try {
             player.seekTo(startSec, true)
@@ -532,7 +592,6 @@ export function GuidedYoutubePlayer({
           }
         }
       }
-      // Opaque before poster lifts / YouTube chrome flashes.
       showChromeShields()
       setHasStarted(true)
       player.playVideo()
@@ -569,12 +628,60 @@ export function GuidedYoutubePlayer({
   }
 
   const skip = (delta: number) => {
-    if (hasStarted) {
+    if (Date.now() < introUntilRef.current) {
+      shieldOpacity.setValue(1)
+    } else if (hasStarted) {
       showChromeShields()
     }
     seekTo(currentTime + delta)
     revealControls()
-    if (hasStarted && isPlaying) {
+    if (hasStarted && isPlaying && Date.now() >= introUntilRef.current) {
+      releaseChromeShields(SEEK_SHIELD_HOLD_MS)
+    }
+  }
+
+  const toggleMute = () => {
+    const nextMuted = !muted
+    const nextVolume = nextMuted ? volume : Math.max(volume, 10)
+    setMuted(nextMuted)
+    if (!nextMuted && volume <= 0) {
+      setVolume(nextVolume)
+    }
+    const player = playerRef.current
+    if (player) {
+      applyPlayerVolume(player, nextMuted ? volume : nextVolume, nextMuted)
+    }
+    revealControls()
+  }
+
+  const setPlayerVolume = (next: number) => {
+    const clamped = Math.min(100, Math.max(0, next))
+    const nextMuted = clamped <= 0
+    setVolume(clamped)
+    setMuted(nextMuted)
+    const player = playerRef.current
+    if (player) {
+      applyPlayerVolume(player, clamped, nextMuted)
+    }
+    revealControls()
+  }
+
+  const seekByRatio = (ratio: number) => {
+    const span = hasTrim ? effectiveDuration : duration
+    if (span <= 0) {
+      return
+    }
+    const target = (hasTrim ? startSec : 0) + span * Math.min(1, Math.max(0, ratio))
+    if (hasStarted) {
+      if (Date.now() < introUntilRef.current) {
+        shieldOpacity.setValue(1)
+      } else {
+        showChromeShields()
+      }
+    }
+    seekTo(target)
+    revealControls()
+    if (hasStarted && isPlaying && Date.now() >= introUntilRef.current) {
       releaseChromeShields(SEEK_SHIELD_HOLD_MS)
     }
   }
@@ -619,7 +726,7 @@ export function GuidedYoutubePlayer({
 
       <GuidedVideoBrandPoster visible={showBrandPoster} />
 
-      {hasStarted ? <GuidedVideoChromeShields opacity={shieldOpacity} /> : null}
+      <GuidedVideoChromeShields opacity={shieldOpacity} />
 
       {showControls ? (
         <>
@@ -642,6 +749,11 @@ export function GuidedYoutubePlayer({
                 onPlayPause={togglePlay}
                 onBack10={() => skip(-10)}
                 onForward10={() => skip(10)}
+                onSeekRatio={seekByRatio}
+                muted={muted}
+                volume={volume}
+                onToggleMute={toggleMute}
+                onSetVolume={setPlayerVolume}
               />
             </View>
           ) : null}

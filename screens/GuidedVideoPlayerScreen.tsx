@@ -15,8 +15,11 @@ import type { RouteProp } from '@react-navigation/native'
 import { GuidedVideoCrisisDisclaimer } from '../components/guided/GuidedVideoCrisisDisclaimer'
 import { GuidedVideoEndOverlay } from '../components/guided/GuidedVideoEndOverlay'
 import { GuidedVideoStage } from '../components/guided/GuidedVideoStage'
+import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
+import { useResetFlowNav } from '../hooks/useResetFlowNav'
+import { store } from '../redux/store'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
@@ -33,6 +36,7 @@ import { useContentAccess } from '../hooks/useContentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { useAppDispatch } from '../hooks/useAppDispatch'
 import { completeSession } from '../redux/yogaSlice'
+import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoPlayer'>
@@ -110,10 +114,25 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   const { width, height } = useWindowDimensions()
   const isLandscape = width > height
 
+  const resetParams =
+    route.params.resetFlowId != null && route.params.resetStepIndex != null
+      ? {
+          resetFlowId: route.params.resetFlowId,
+          resetStepIndex: route.params.resetStepIndex,
+        }
+      : undefined
+  const {
+    ctx: resetCtx,
+    onBack: resetBack,
+    onNext: resetNext,
+    onExit: resetExit,
+  } = useResetFlowNav(resetParams)
+  const inDailyFlow = resetCtx != null
+
   const video = getGuidedVideoById(videoId)
   const playlist = video ? getGuidedPlaylist(video.playlistId) : undefined
   const isCourse = video ? isGuidedCoursePlaylist(video.playlistId) : false
-  const autoplayNext = playlist?.autoplayNext === true
+  const autoplayNext = !inDailyFlow && playlist?.autoplayNext === true
   const trim = video ? resolveGuidedPlaybackWindow(video) : undefined
   const courseCount = video ? videosForPlaylist(video.playlistId).length : 0
   const next = useMemo(
@@ -141,7 +160,11 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   }, [])
 
   // Device rotated to landscape → fill the screen on mobile/PWA.
+  // On desktop web, width > height is almost always true, so do not auto-hide chrome.
   useEffect(() => {
+    if (Platform.OS === 'web') {
+      return
+    }
     if (isLandscape) {
       setLandscapeFullscreen(true)
       return
@@ -152,11 +175,13 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   }, [isLandscape])
 
   useEffect(() => {
+    // Daily flow always continues into the weekday video — do not interrupt with membership.
+    if (route.params.resetFlowId != null) return
     if (!canPlayGuidedVideo(videoId)) {
       openPaywall()
       navigation.goBack()
     }
-  }, [videoId, canPlayGuidedVideo, openPaywall, navigation])
+  }, [videoId, canPlayGuidedVideo, openPaywall, navigation, route.params.resetFlowId])
 
   useEffect(() => {
     return () => {
@@ -194,7 +219,20 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
         modality: 'yoga',
       })
     )
-  }, [video, dispatch])
+    const resetParams =
+      route.params.resetFlowId != null && route.params.resetStepIndex != null
+        ? {
+            resetFlowId: route.params.resetFlowId,
+            resetStepIndex: route.params.resetStepIndex,
+          }
+        : undefined
+    if (
+      shouldAdvanceResetFlow(resetParams, store.getState()) &&
+      resetParams?.resetStepIndex != null
+    ) {
+      advanceResetFlow(dispatch, navigation, store.getState(), resetParams.resetStepIndex)
+    }
+  }, [video, dispatch, route.params.resetFlowId, route.params.resetStepIndex, navigation])
 
   useEffect(() => {
     clearAutoplay()
@@ -224,8 +262,22 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     )
   }
 
-  const nextTitle = next && next.id !== video.id ? next.title : undefined
+  const nextTitle = !inDailyFlow && next && next.id !== video.id ? next.title : undefined
   const showChrome = !landscapeFullscreen
+  const onBackPress = inDailyFlow
+    ? resetCtx?.canGoBack
+      ? resetBack
+      : resetExit
+    : () => navigation.goBack()
+  const onClosePress = inDailyFlow ? resetExit : () => navigation.goBack()
+  const onDonePress = () => {
+    clearAutoplay()
+    if (inDailyFlow) {
+      resetNext()
+      return
+    }
+    navigation.goBack()
+  }
 
   return (
     <View style={[styles.root, landscapeFullscreen && styles.rootLandscape]}>
@@ -241,11 +293,15 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
       >
         {showChrome ? (
           <View style={styles.topBar}>
-            <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+            <HeaderBackButton onPress={onBackPress} color={HabitTheme.text} />
             <View style={styles.topCopy}>
               <Text style={styles.kicker} numberOfLines={1}>
-                {playlist?.title?.toUpperCase() ?? 'GUIDED'}
-                {isCourse && courseCount > 0 ? ` · ${video.order}/${courseCount}` : ''}
+                {inDailyFlow
+                  ? `DAILY FLOW · STEP ${resetCtx.stepIndex + 1}/${resetCtx.totalSteps}`
+                  : playlist?.title?.toUpperCase() ?? 'GUIDED'}
+                {!inDailyFlow && isCourse && courseCount > 0
+                  ? ` · ${video.order}/${courseCount}`
+                  : ''}
               </Text>
               <Text style={styles.topTitle} numberOfLines={2}>
                 {video.title}
@@ -266,7 +322,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
               <View style={styles.durationPill}>
                 <Text style={styles.durationText}>{video.durationLabel}</Text>
               </View>
-              <Pressable onPress={() => navigation.goBack()} hitSlop={8} accessibilityRole="button">
+              <Pressable onPress={onClosePress} hitSlop={8} accessibilityRole="button">
                 <Text style={styles.close}>Close</Text>
               </Pressable>
             </View>
@@ -307,14 +363,28 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
                 autoplayNext={autoplayNext}
                 onReplay={onReplay}
                 onNext={nextTitle ? onNext : undefined}
-                onDone={() => {
-                  clearAutoplay()
-                  navigation.goBack()
-                }}
+                onDone={onDonePress}
               />
             </View>
           ) : null}
         </View>
+        {resetCtx ? (
+          <View
+            style={[styles.resetFlowDock, landscapeFullscreen && styles.resetFlowDockLandscape]}
+            pointerEvents="box-none"
+          >
+            <ResetFlowNavBar
+              stepIndex={resetCtx.stepIndex}
+              totalSteps={resetCtx.totalSteps}
+              currentStep={resetCtx.currentStep}
+              canGoBack={resetCtx.canGoBack}
+              canGoNext={resetCtx.canGoNext}
+              onBack={resetBack}
+              onNext={resetNext}
+              onExit={resetExit}
+            />
+          </View>
+        ) : null}
       </SafeAreaView>
     </View>
   )
@@ -417,6 +487,16 @@ const styles = StyleSheet.create({
   endOverlay: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 30,
+  },
+  resetFlowDock: {
+    zIndex: 40,
+  },
+  resetFlowDockLandscape: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 50,
   },
   missing: {
     fontFamily: HomeFonts.medium,

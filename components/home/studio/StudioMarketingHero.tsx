@@ -21,6 +21,7 @@ import Animated, {
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { getDailyFlowForWeekday, getTodayDailyFlow } from '../../../data/dailyFlowWeek'
+import { getGuidedVideoById } from '../../../data/guidedVideos'
 import {
   mondayBasedWeekdayIndex,
   resolveFeaturedPractice,
@@ -48,6 +49,11 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
 
   const flow = useMemo(() => getDailyFlowForWeekday(selectedDay), [selectedDay])
   const isToday = selectedDay === todayIdx
+  const workoutStep = flow.steps.find((step) => step.modality === 'guided_video')
+  const workoutVideo = workoutStep ? getGuidedVideoById(workoutStep.videoId) : undefined
+  const workoutLine =
+    workoutVideo?.title ??
+    (workoutStep?.modality === 'guided_video' ? workoutStep.label : undefined)
 
   useEffect(() => {
     let cancelled = false
@@ -111,6 +117,11 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
 
           <View style={styles.bottomSection}>
             <Text style={styles.title}>{flow.title}</Text>
+            {workoutLine ? (
+              <Text style={styles.workoutLine} numberOfLines={1}>
+                {workoutLine}
+              </Text>
+            ) : null}
             <View style={styles.subRow}>
               {flow.subtitle
                 .split(/\s*[·•]\s*/)
@@ -264,6 +275,12 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     letterSpacing: -0.5,
     lineHeight: 32,
+  },
+  workoutLine: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    color: HomeStudioTheme.leaf,
+    marginTop: 4,
   },
   subRow: {
     flexDirection: 'row',

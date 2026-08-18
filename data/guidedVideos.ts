@@ -19,6 +19,9 @@ import { YOGA_BEDTIME_VIDEOS } from './yogaBedtimeVideos'
 import { YOGA_HIPS_CORE_VIDEOS } from './yogaHipsCoreVideos'
 import { YOGA_MORNING_WAKE_UP_VIDEOS } from './yogaMorningWakeUpVideos'
 import { YOGA_WEIGHT_LOSS_VIDEOS } from './yogaWeightLossVideos'
+import { STRETCH_MOBILITY_VIDEOS } from './stretchMobilityVideos'
+import { DAILY_WORKOUT_VIDEOS } from './dailyWorkoutVideos'
+import { BK_MEDITATION_VIDEOS } from './bkMeditationVideos'
 
 export type GuidedPlaylistId =
   | 'calm_down_playlist'
@@ -40,8 +43,11 @@ export type GuidedPlaylistId =
   | 'yoga_hips_core_playlist'
   | 'yoga_morning_wake_up_playlist'
   | 'yoga_weight_loss_playlist'
+  | 'stretch_mobility_playlist'
+  | 'daily_workout_week_playlist'
+  | 'bk_meditation_playlist'
 
-export type GuidedLibraryId = 'guided' | 'yoga'
+export type GuidedLibraryId = 'guided' | 'yoga' | 'stretch' | 'workout' | 'meditation'
 
 export type GuidedPlaylistKind = 'collection' | 'course'
 
@@ -364,6 +370,45 @@ export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
     showInStudioHub: false,
     library: 'yoga',
   },
+  {
+    id: 'stretch_mobility_playlist',
+    title: 'Stretch & Mobility',
+    displayTitle: 'Course: Stretch & Mobility (19 Lessons)',
+    subtitle: 'Daily stretch, flexibility, and mobility follow-alongs',
+    kind: 'course',
+    category: 'stretch_mobility',
+    badges: ['Stretch', 'Mobility', 'Follow along'],
+    channel: 'Praani Stretch',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'stretch',
+  },
+  {
+    id: 'daily_workout_week_playlist',
+    title: 'Daily Workout',
+    displayTitle: 'Course: Daily Workout (7 Days)',
+    subtitle: 'Monday to Sunday follow-along workouts',
+    kind: 'course',
+    category: 'daily_workout_week',
+    badges: ['Mon-Sun', '30 Min', 'Follow along'],
+    channel: 'growingannanas',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'workout',
+  },
+  {
+    id: 'bk_meditation_playlist',
+    title: 'Meditation videos',
+    displayTitle: 'Meditation videos',
+    subtitle: 'Raja Yoga and sleep meditations',
+    kind: 'course',
+    category: 'bk_meditation',
+    badges: ['Meditation', 'Raja Yoga', 'Brahma Kumaris'],
+    channel: 'Brahma Kumaris',
+    autoplayNext: false,
+    showInStudioHub: false,
+    library: 'meditation',
+  },
 ]
 
 export const GUIDED_VIDEOS: GuidedVideo[] = [
@@ -649,6 +694,9 @@ export const GUIDED_VIDEOS: GuidedVideo[] = [
   ...YOGA_HIPS_CORE_VIDEOS,
   ...YOGA_MORNING_WAKE_UP_VIDEOS,
   ...YOGA_WEIGHT_LOSS_VIDEOS,
+  ...STRETCH_MOBILITY_VIDEOS,
+  ...DAILY_WORKOUT_VIDEOS,
+  ...BK_MEDITATION_VIDEOS,
 ]
 
 const BY_ID = new Map(GUIDED_VIDEOS.map((v) => [v.id, v]))
@@ -664,6 +712,27 @@ export function activeGuidedPlaylists(): GuidedPlaylist[] {
 /** Yoga Wellness-library courses that have at least one video. */
 export function activeYogaPlaylists(): GuidedPlaylist[] {
   return GUIDED_PLAYLISTS.filter((p) => p.library === 'yoga' && videosForPlaylist(p.id).length > 0)
+}
+
+/** Stretch & Mobility library courses that have at least one video. */
+export function activeStretchPlaylists(): GuidedPlaylist[] {
+  return GUIDED_PLAYLISTS.filter(
+    (p) => p.library === 'stretch' && videosForPlaylist(p.id).length > 0
+  )
+}
+
+/** Workout library courses that have at least one video. */
+export function activeWorkoutPlaylists(): GuidedPlaylist[] {
+  return GUIDED_PLAYLISTS.filter(
+    (p) => p.library === 'workout' && videosForPlaylist(p.id).length > 0
+  )
+}
+
+/** Brahma Kumaris meditation library courses that have at least one video. */
+export function activeMeditationPlaylists(): GuidedPlaylist[] {
+  return GUIDED_PLAYLISTS.filter(
+    (p) => p.library === 'meditation' && videosForPlaylist(p.id).length > 0
+  )
 }
 
 export function youtubeThumbUrl(youtubeId: string): string {

@@ -29,6 +29,8 @@ function modalityLabel(step: DailyRoutineStep): string {
       return 'Listen'
     case 'walk':
       return 'Walk'
+    case 'guided_video':
+      return 'Workout'
     default:
       return 'Step'
   }
@@ -80,21 +82,23 @@ export function ResetFlowNavBar({
           style={[styles.backBtn, !canGoBack && styles.btnDisabled]}
           onPress={onBack}
           disabled={!canGoBack}
-          accessibilityLabel="Previous step"
+          accessibilityLabel="Previous session"
         >
           <Icon
             name="chevron-back"
             size={18}
             color={canGoBack ? '#FFFFFF' : 'rgba(255,255,255,0.4)'}
           />
-          <Text style={[styles.backBtnText, !canGoBack && styles.btnDisabled]}>Back</Text>
+          <Text style={[styles.backBtnText, !canGoBack && styles.btnDisabled]}>
+            Previous session
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.nextBtn}
           onPress={onNext}
-          accessibilityLabel={canGoNext ? 'Next step in routine' : 'Finish routine'}
+          accessibilityLabel={canGoNext ? 'Next session' : 'Finish flow'}
         >
-          <Text style={styles.nextBtnText}>{canGoNext ? 'Next step' : 'Finish'}</Text>
+          <Text style={styles.nextBtnText}>{canGoNext ? 'Next session' : 'Finish flow'}</Text>
           <Icon
             name={canGoNext ? 'chevron-forward' : 'checkmark-circle'}
             size={18}
@@ -158,28 +162,29 @@ const styles = StyleSheet.create({
   },
   btnRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   backBtn: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingHorizontal: 18,
+    paddingHorizontal: 10,
     height: 48,
     borderRadius: 14,
     backgroundColor: 'rgba(255,255,255,0.06)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
   },
-  backBtnText: { fontFamily: HomeFonts.semiBold, fontSize: 14, color: HomeStudioTheme.cream },
+  backBtnText: { fontFamily: HomeFonts.semiBold, fontSize: 13, color: HomeStudioTheme.cream },
   btnDisabled: { opacity: 0.4 },
   nextBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 6,
     height: 48,
     borderRadius: 14,
     backgroundColor: HomeStudioTheme.cream,
   },
-  nextBtnText: { fontFamily: HomeFonts.bold, fontSize: 15, color: HomeStudioTheme.ink },
+  nextBtnText: { fontFamily: HomeFonts.bold, fontSize: 13, color: HomeStudioTheme.ink },
 })

@@ -30,11 +30,19 @@ export type DailyRoutineWalkStep = {
   label?: string
 }
 
+export type DailyRoutineGuidedVideoStep = {
+  modality: 'guided_video'
+  videoId: string
+  durationMin?: number
+  label?: string
+}
+
 export type DailyRoutineStep =
   | DailyRoutineBreatheStep
   | DailyRoutineYogaStep
   | DailyRoutineListenStep
   | DailyRoutineWalkStep
+  | DailyRoutineGuidedVideoStep
 
 export type ResetProtocol = {
   id: string
@@ -281,6 +289,8 @@ export function stepSummaryLabel(step: DailyRoutineStep): string {
       return 'Listen'
     case 'walk':
       return `Walk · ${step.targetMinutes} min`
+    case 'guided_video':
+      return step.durationMin ? `Workout video · ${step.durationMin} min` : 'Workout video'
     default:
       return 'Step'
   }

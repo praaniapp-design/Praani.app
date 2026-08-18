@@ -56,7 +56,7 @@ export const HomeStudioTheme = {
     modalitySection: 'Choose your practice',
     modalitySub: 'Yoga · breath · meditation · habits',
     moreSection: 'Wellness library',
-    moreSub: 'Guided videos · yoga courses',
+    moreSub: 'Guided · yoga · stretch · workout · meditation',
     vitalEyebrow: 'TODAY',
   },
 } as const

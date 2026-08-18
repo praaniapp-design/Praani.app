@@ -70,7 +70,17 @@ export function GuidedVideoHero({
         pointerEvents="none"
       />
       <View style={styles.textBlock}>
-        <Text style={styles.kicker}>{isCourse ? 'CORPORATE COURSE' : 'GUIDED STUDIO'}</Text>
+        <Text style={styles.kicker}>
+          {playlist.library === 'stretch'
+            ? 'STRETCH LIBRARY'
+            : playlist.library === 'workout'
+            ? 'WORKOUT LIBRARY'
+            : playlist.library === 'meditation'
+            ? 'MEDITATION LIBRARY'
+            : isCourse
+            ? 'CORPORATE COURSE'
+            : 'GUIDED STUDIO'}
+        </Text>
         <Text style={styles.title} numberOfLines={2}>
           {playlist.title}
         </Text>

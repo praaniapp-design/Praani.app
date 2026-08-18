@@ -98,6 +98,12 @@ export function navigateToResetStep(
         ...flowParams,
       })
       return
+    case 'guided_video':
+      replace('GuidedVideoPlayer', {
+        videoId: step.videoId,
+        ...flowParams,
+      })
+      return
     case 'listen': {
       const session = getBundledEssentialsCatalog().sessions.find((t) => t.id === step.soundTrackId)
       const audioUrl = session ? resolveListenMediaUrl(session.audioUrl) : null

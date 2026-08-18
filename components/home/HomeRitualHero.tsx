@@ -31,6 +31,7 @@ const MODALITY_ICON: Record<DailyRoutineStep['modality'], IconName> = {
   yoga: 'body-outline',
   walk: 'walk-outline',
   listen: 'headset-outline',
+  guided_video: 'videocam-outline',
 }
 
 const MODALITY_LABEL: Record<DailyRoutineStep['modality'], string> = {
@@ -38,6 +39,7 @@ const MODALITY_LABEL: Record<DailyRoutineStep['modality'], string> = {
   yoga: 'Yoga',
   walk: 'Walk',
   listen: 'Meditate',
+  guided_video: 'Workout',
 }
 
 function stepMinutes(step: DailyRoutineStep): number {
@@ -50,6 +52,9 @@ function stepMinutes(step: DailyRoutineStep): number {
   }
   if (step.modality === 'walk') {
     return step.targetMinutes
+  }
+  if (step.modality === 'guided_video') {
+    return step.durationMin ?? 20
   }
   const ms = getBundledEssentialsCatalog().sessions.find(
     (t) => t.id === step.soundTrackId

@@ -43,7 +43,6 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   const { dayPhase, currentStreak, minutesToday, goalMinutes, daysThisWeek, todayCheckin } =
     useHomeConceptState()
   const dailyFlowMode = useAppSelector((s) => s.dailyRoutine.dailyFlowMode)
-  const customDailyFlowSteps = useAppSelector((s) => s.dailyRoutine.customDailyFlowSteps)
 
   const scrollY = useSharedValue(0)
 
@@ -58,14 +57,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
         (navigation.getParent() as StackNavigationProp<MainStackParamList> | undefined) ??
         (navigation as unknown as StackNavigationProp<MainStackParamList>)
 
-      const steps =
-        dailyFlowMode === 'custom' && customDailyFlowSteps.length > 0
-          ? customDailyFlowSteps
-          : flow.steps
-
-      startResetFlow(dispatch, mainNav, `daily-${flow.weekdayIndex}`, steps)
+      startResetFlow(dispatch, mainNav, `daily-${flow.weekdayIndex}`, flow.steps)
     },
-    [navigation, dailyFlowMode, customDailyFlowSteps, dispatch]
+    [navigation, dispatch]
   )
 
   const openCustomize = useCallback(() => {

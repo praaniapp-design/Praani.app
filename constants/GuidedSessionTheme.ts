@@ -32,9 +32,9 @@ export const GuidedSessionTheme = {
    * Hold shields after play/seek before fade-out.
    * YouTube title / “More videos” often linger a few seconds after play starts.
    */
-  chromeShieldHoldMs: 4600,
-  /** First play: poster lifts + YouTube chrome — hold longer. */
-  chromeShieldFirstPlayHoldMs: 5200,
+  chromeShieldHoldMs: 6100,
+  /** First play: poster lifts + YouTube chrome — hold longer on every library video. */
+  chromeShieldFirstPlayHoldMs: 9200,
   /** Slow release after hold. */
   chromeShieldFadeMs: 1400,
   heroImage: GUIDED_STUDIO_HERO_IMAGE,

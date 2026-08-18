@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import type { ImageSourcePropType } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
@@ -21,6 +22,9 @@ import { HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
 import {
   activeGuidedPlaylists,
+  activeStretchPlaylists,
+  activeWorkoutPlaylists,
+  activeMeditationPlaylists,
   activeYogaPlaylists,
   getGuidedPlaylist,
   guidedPlaylistProgress,
@@ -58,7 +62,10 @@ function resolvePlaylistId(raw?: string): GuidedPlaylistId | undefined {
     raw === 'yoga_bedtime_playlist' ||
     raw === 'yoga_hips_core_playlist' ||
     raw === 'yoga_morning_wake_up_playlist' ||
-    raw === 'yoga_weight_loss_playlist'
+    raw === 'yoga_weight_loss_playlist' ||
+    raw === 'stretch_mobility_playlist' ||
+    raw === 'daily_workout_week_playlist' ||
+    raw === 'bk_meditation_playlist'
   ) {
     return raw
   }
@@ -66,7 +73,13 @@ function resolvePlaylistId(raw?: string): GuidedPlaylistId | undefined {
 }
 
 function resolveLibrary(raw?: string): GuidedLibraryId | undefined {
-  if (raw === 'yoga' || raw === 'guided') {
+  if (
+    raw === 'yoga' ||
+    raw === 'guided' ||
+    raw === 'stretch' ||
+    raw === 'workout' ||
+    raw === 'meditation'
+  ) {
     return raw
   }
   return undefined
@@ -249,6 +262,67 @@ function PlaylistView({
 
 const GUIDED_HUB_HERO = require('../assets/images/home/guided-videos-bright.webp')
 const YOGA_HUB_HERO = require('../assets/images/home/yoga-practice-bright.webp')
+const STRETCH_HUB_HERO = require('../assets/images/home/stretch-videos-bright.png')
+const WORKOUT_HUB_HERO = require('../assets/images/home/workout-videos-bright.png')
+const MEDITATION_HUB_HERO = require('../assets/images/home/bk-meditation-bright.png')
+
+function hubPresentation(library?: GuidedLibraryId): {
+  kicker: string
+  title: string
+  intro: string
+  hero: ImageSourcePropType
+  playlists: ReturnType<typeof activeGuidedPlaylists>
+  libraryParam: GuidedLibraryId | undefined
+} {
+  if (library === 'yoga') {
+    return {
+      kicker: 'YOGA LIBRARY',
+      title: 'Yoga sessions',
+      intro: 'Desk yoga, challenges, and follow-along films — watched in the app.',
+      hero: YOGA_HUB_HERO,
+      playlists: activeYogaPlaylists(),
+      libraryParam: 'yoga',
+    }
+  }
+  if (library === 'stretch') {
+    return {
+      kicker: 'STRETCH LIBRARY',
+      title: 'Stretch & Mobility',
+      intro: 'Daily stretch, flexibility, and mobility films — watched in the app.',
+      hero: STRETCH_HUB_HERO,
+      playlists: activeStretchPlaylists(),
+      libraryParam: 'stretch',
+    }
+  }
+  if (library === 'workout') {
+    return {
+      kicker: 'WORKOUT LIBRARY',
+      title: 'Daily workout',
+      intro: 'Monday to Sunday follow-along sessions — watched in the app.',
+      hero: WORKOUT_HUB_HERO,
+      playlists: activeWorkoutPlaylists(),
+      libraryParam: 'workout',
+    }
+  }
+  if (library === 'meditation') {
+    return {
+      kicker: 'MEDITATION LIBRARY',
+      title: 'Meditation videos',
+      intro: 'Raja Yoga meditation films — watched in the app, starting after the opening bumper.',
+      hero: MEDITATION_HUB_HERO,
+      playlists: activeMeditationPlaylists(),
+      libraryParam: 'meditation',
+    }
+  }
+  return {
+    kicker: 'GUIDED STUDIO',
+    title: 'Video sessions',
+    intro: 'Breath work, calm films, and workplace wellness — all watched inside the app.',
+    hero: GUIDED_HUB_HERO,
+    playlists: activeGuidedPlaylists(),
+    libraryParam: undefined,
+  }
+}
 
 function HubView({
   navigation,
@@ -259,15 +333,14 @@ function HubView({
   tabPad: number
   library?: GuidedLibraryId
 }): React.ReactElement {
-  const isYogaLibrary = library === 'yoga'
-  const playlists = isYogaLibrary ? activeYogaPlaylists() : activeGuidedPlaylists()
+  const { kicker, title, intro, hero, playlists, libraryParam } = hubPresentation(library)
   const collections = playlists.filter((p) => p.kind !== 'course')
   const courses = playlists.filter((p) => p.kind === 'course')
 
   const openPlaylist = (playlistId: typeof playlists[number]['id']) => {
     navigation.navigate('GuidedVideoHome', {
       playlistId,
-      library: isYogaLibrary ? 'yoga' : undefined,
+      library: libraryParam,
     })
   }
 
@@ -277,11 +350,7 @@ function HubView({
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.hubHero}>
-        <Image
-          source={isYogaLibrary ? YOGA_HUB_HERO : GUIDED_HUB_HERO}
-          style={styles.hubHeroImage}
-          resizeMode="cover"
-        />
+        <Image source={hero} style={styles.hubHeroImage} resizeMode="cover" />
         <LinearGradient
           colors={['rgba(11,20,18,0.12)', 'rgba(11,20,18,0.52)', GuidedSessionTheme.bg]}
           locations={[0, 0.48, 1]}
@@ -294,13 +363,9 @@ function HubView({
           </View>
         </View>
         <View style={styles.hubHeroCopy}>
-          <Text style={styles.hubKicker}>{isYogaLibrary ? 'YOGA LIBRARY' : 'GUIDED STUDIO'}</Text>
-          <Text style={styles.hubTitle}>{isYogaLibrary ? 'Yoga sessions' : 'Video sessions'}</Text>
-          <Text style={styles.hubIntro}>
-            {isYogaLibrary
-              ? 'Desk yoga, challenges, and follow-along films — watched in the app.'
-              : 'Breath work, calm films, and workplace wellness — all watched inside the app.'}
-          </Text>
+          <Text style={styles.hubKicker}>{kicker}</Text>
+          <Text style={styles.hubTitle}>{title}</Text>
+          <Text style={styles.hubIntro}>{intro}</Text>
         </View>
       </View>
 

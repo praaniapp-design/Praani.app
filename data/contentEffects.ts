@@ -11,7 +11,7 @@ export type EffectIntensity = 'gentle' | 'moderate' | 'activating'
 
 export type AvoidWhen = 'high_stress' | 'low_energy' | 'pre_sleep'
 
-export type ContentModality = 'breathe' | 'yoga' | 'listen' | 'walk'
+export type ContentModality = 'breathe' | 'yoga' | 'listen' | 'walk' | 'guided_video'
 
 export type ContentEffectProfile = {
   /** techniqueId | courseId | soundTrackId | walk-{minutes} */
@@ -314,6 +314,8 @@ export function effectIdForStep(step: {
       return step.soundTrackId ?? null
     case 'walk':
       return step.targetMinutes != null ? walkEffectId(step.targetMinutes) : null
+    case 'guided_video':
+      return step.videoId ?? null
     default:
       return null
   }

@@ -1,7 +1,16 @@
 import type { ImageSourcePropType } from 'react-native'
 import type { MainStackParamList } from '../../../types'
 
-export type HomeModalityId = 'yoga' | 'breathe' | 'meditate' | 'habits' | 'guided' | 'yoga_videos'
+export type HomeModalityId =
+  | 'yoga'
+  | 'breathe'
+  | 'meditate'
+  | 'habits'
+  | 'guided'
+  | 'yoga_videos'
+  | 'stretch_videos'
+  | 'workout_videos'
+  | 'bk_meditation_videos'
 
 export type HomeModalityConfig = {
   id: HomeModalityId
@@ -87,6 +96,39 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
     routeParams: { library: 'yoga' },
     icon: 'body-outline',
   },
+  {
+    id: 'stretch_videos',
+    title: 'Stretch & mobility',
+    subtitle: 'Mobility · Recover',
+    duration: 'Watch',
+    image: require('../../../assets/images/home/stretch-videos-bright.png'),
+    accentColor: '#1E6B57',
+    route: 'GuidedVideoHome',
+    routeParams: { library: 'stretch' },
+    icon: 'body-outline',
+  },
+  {
+    id: 'workout_videos',
+    title: 'Daily workout',
+    subtitle: 'Mon-Sun · Follow along',
+    duration: 'Watch',
+    image: require('../../../assets/images/home/workout-videos-bright.png'),
+    accentColor: '#1A6B4A',
+    route: 'GuidedVideoHome',
+    routeParams: { library: 'workout' },
+    icon: 'body-outline',
+  },
+  {
+    id: 'bk_meditation_videos',
+    title: 'Meditation videos',
+    subtitle: 'Raja Yoga · Sleep · Calm',
+    duration: 'Watch',
+    image: require('../../../assets/images/home/bk-meditation-bright.png'),
+    accentColor: '#3D5A4C',
+    route: 'GuidedVideoHome',
+    routeParams: { library: 'meditation' },
+    icon: 'leaf-outline',
+  },
 ]
 
 export const HOME_PRIMARY_MODALITIES = HOME_MODALITIES.filter(
@@ -94,5 +136,10 @@ export const HOME_PRIMARY_MODALITIES = HOME_MODALITIES.filter(
 )
 
 export const HOME_MORE_MODALITIES = HOME_MODALITIES.filter(
-  (m) => m.id === 'guided' || m.id === 'yoga_videos'
+  (m) =>
+    m.id === 'guided' ||
+    m.id === 'yoga_videos' ||
+    m.id === 'stretch_videos' ||
+    m.id === 'workout_videos' ||
+    m.id === 'bk_meditation_videos'
 )

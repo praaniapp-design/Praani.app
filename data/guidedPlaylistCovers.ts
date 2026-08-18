@@ -22,6 +22,9 @@ const FAMILY = {
   evening: require('../assets/images/guided/cover-bedtime-yoga.webp'),
   hips: require('../assets/images/guided/cover-hips-core.webp'),
   morning: require('../assets/images/guided/cover-morning-yoga.webp'),
+  stretch: require('../assets/images/guided/cover-stretch-mobility.png'),
+  workout: require('../assets/images/guided/cover-daily-workout.png'),
+  meditation: require('../assets/images/guided/cover-bk-meditation.png'),
 } as const
 
 const PLAYLIST_FAMILY: Record<GuidedPlaylistId, keyof typeof FAMILY> = {
@@ -44,6 +47,9 @@ const PLAYLIST_FAMILY: Record<GuidedPlaylistId, keyof typeof FAMILY> = {
   yoga_hips_core_playlist: 'hips',
   yoga_morning_wake_up_playlist: 'morning',
   yoga_weight_loss_playlist: 'power',
+  stretch_mobility_playlist: 'stretch',
+  daily_workout_week_playlist: 'workout',
+  bk_meditation_playlist: 'meditation',
 }
 
 export const PRAANI_STUDIO_BUMPER: ImageSourcePropType = require('../assets/images/guided/praani-studio-bumper.webp')

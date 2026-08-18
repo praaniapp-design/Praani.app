@@ -1,5 +1,8 @@
 import {
   activeGuidedPlaylists,
+  activeStretchPlaylists,
+  activeWorkoutPlaylists,
+  activeMeditationPlaylists,
   activeYogaPlaylists,
   getGuidedPlaylist,
   getGuidedVideoById,
@@ -7,6 +10,7 @@ import {
   isPlaylistPreviewVideo,
   nextGuidedVideo,
   playlistSessionSummary,
+  resolveGuidedPlaybackWindow,
   videosForPlaylist,
 } from '../data/guidedVideos'
 
@@ -259,6 +263,56 @@ describe('guided video catalogue', () => {
     expect(getGuidedPlaylist('yoga_weight_loss_playlist')?.title).toBe('Yoga for Weight Loss')
     expect(activeYogaPlaylists().some((p) => p.id === 'yoga_weight_loss_playlist')).toBe(true)
     expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_weight_loss_playlist')).toBe(false)
+  })
+
+  it('keeps Stretch & Mobility out of Guided and Yoga hubs', () => {
+    const course = videosForPlaylist('stretch_mobility_playlist')
+    expect(course).toHaveLength(19)
+    expect(course[0]?.youtubeId).toBe('AqJbHRhYlgo')
+    expect(course[10]?.youtubeId).toBe('ex0jEXAHFc4')
+    expect(course[10]?.id).toBe('stretch_011')
+    expect(course.some((v) => v.youtubeId === 'fYUsm-z6Gb0')).toBe(false)
+    expect(getGuidedPlaylist('stretch_mobility_playlist')?.library).toBe('stretch')
+    expect(getGuidedPlaylist('stretch_mobility_playlist')?.showInStudioHub).toBe(false)
+    expect(activeStretchPlaylists().some((p) => p.id === 'stretch_mobility_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'stretch_mobility_playlist')).toBe(false)
+    expect(activeYogaPlaylists().some((p) => p.id === 'stretch_mobility_playlist')).toBe(false)
+    expect(videosForPlaylist('yoga_7_day_beginner_playlist')[1]?.youtubeId).toBe('ex0jEXAHFc4')
+  })
+
+  it('includes Daily Workout week in workout library only', () => {
+    const week = videosForPlaylist('daily_workout_week_playlist')
+    expect(week).toHaveLength(7)
+    expect(week[0]?.id).toBe('daily_workout_monday')
+    expect(week[6]?.id).toBe('daily_workout_sunday')
+    expect(week[0]?.youtubeId).toBe('LJwupStv_jE')
+    expect(week[4]?.youtubeId).toBe('2IXflyBBuzE')
+    expect(getGuidedPlaylist('daily_workout_week_playlist')?.library).toBe('workout')
+    expect(activeWorkoutPlaylists().some((p) => p.id === 'daily_workout_week_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'daily_workout_week_playlist')).toBe(false)
+    expect(activeYogaPlaylists().some((p) => p.id === 'daily_workout_week_playlist')).toBe(false)
+    expect(activeStretchPlaylists().some((p) => p.id === 'daily_workout_week_playlist')).toBe(false)
+  })
+
+  it('includes Brahma Kumaris meditation in meditation library only and starts at 35s', () => {
+    const list = videosForPlaylist('bk_meditation_playlist')
+    expect(list).toHaveLength(3)
+    expect(list[0]?.id).toBe('bk_meditation_experience_vr')
+    expect(list[0]?.youtubeId).toBe('bMHCXFMOoJw')
+    expect(list[0]?.playbackTrim?.startSec).toBe(35)
+    expect(resolveGuidedPlaybackWindow(list[0]!).startSec).toBe(35)
+    expect(list[1]?.id).toBe('meditation_sleep_better_tonight')
+    expect(list[1]?.youtubeId).toBe('ztLkLKMN5L8')
+    expect(list[1]?.title).toBe('Sleep Better Tonight')
+    expect(list[2]?.id).toBe('meditation_calm_your_mind')
+    expect(list[2]?.youtubeId).toBe('wUI35RYw5AA')
+    expect(list[2]?.title).toBe('Calm Your Mind')
+    expect(getGuidedPlaylist('bk_meditation_playlist')?.library).toBe('meditation')
+    expect(activeMeditationPlaylists().some((p) => p.id === 'bk_meditation_playlist')).toBe(true)
+    expect(activeGuidedPlaylists().some((p) => p.id === 'bk_meditation_playlist')).toBe(false)
+    expect(activeYogaPlaylists().some((p) => p.id === 'bk_meditation_playlist')).toBe(false)
+    expect(activeStretchPlaylists().some((p) => p.id === 'bk_meditation_playlist')).toBe(false)
+    expect(activeWorkoutPlaylists().some((p) => p.id === 'bk_meditation_playlist')).toBe(false)
   })
 
   it('treats the first lesson in a playlist as a free preview', () => {
