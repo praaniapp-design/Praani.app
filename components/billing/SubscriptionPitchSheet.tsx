@@ -1,6 +1,7 @@
 import React from 'react'
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import {
   MEMBERSHIP_CORPORATE_RUPEES,
   MEMBERSHIP_FULL_RUPEES,
@@ -64,7 +65,7 @@ export function SubscriptionPitchSheet({ visible, plan, busy, onPay, onClose }: 
 
           {PERKS.map((line) => (
             <View key={line} style={styles.perk}>
-              <Icon name="checkmark-circle" size={18} color="#4ADE80" />
+              <Icon name="checkmark-circle" size={18} color={PraaniTheme.primary} />
               <Text style={styles.perkText}>{line}</Text>
             </View>
           ))}
@@ -96,29 +97,29 @@ export function SubscriptionPitchSheet({ visible, plan, busy, onPay, onClose }: 
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(5, 8, 14, 0.72)',
+    backgroundColor: 'rgba(26, 43, 37, 0.35)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#0E1422',
+    backgroundColor: PraaniTheme.card,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 24,
     paddingBottom: 36,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: PraaniTheme.border,
   },
   eyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: '#4ADE80',
+    color: PraaniTheme.primary,
     marginBottom: 10,
   },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 28,
-    color: '#fff',
+    color: PraaniTheme.ink,
     letterSpacing: -0.5,
     marginBottom: 10,
   },
@@ -126,13 +127,13 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 15,
     lineHeight: 22,
-    color: 'rgba(255,255,255,0.7)',
+    color: PraaniTheme.sub,
     marginBottom: 20,
   },
   priceCard: {
-    backgroundColor: 'rgba(45, 212, 216, 0.1)',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: 'rgba(45, 212, 216, 0.35)',
+    borderColor: PraaniTheme.primary,
     borderRadius: 18,
     padding: 18,
     marginBottom: 18,
@@ -140,32 +141,32 @@ const styles = StyleSheet.create({
   was: {
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: 'rgba(255,255,255,0.4)',
+    color: PraaniTheme.muted,
     textDecorationLine: 'line-through',
   },
   now: {
     fontFamily: DisplayFonts.bold,
     fontSize: 40,
-    color: '#fff',
+    color: PraaniTheme.ink,
     letterSpacing: -1,
   },
   period: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.55)',
+    color: PraaniTheme.sub,
     marginTop: 2,
   },
   badge: {
     marginTop: 6,
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#4ADE80',
+    color: PraaniTheme.primary,
   },
   perDay: {
     marginTop: 8,
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.6)',
+    color: PraaniTheme.sub,
   },
   perk: {
     flexDirection: 'row',
@@ -177,12 +178,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#fff',
+    color: PraaniTheme.ink,
     lineHeight: 20,
   },
   cta: {
     marginTop: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.primary,
     paddingVertical: 18,
     borderRadius: 999,
     alignItems: 'center',
@@ -192,12 +193,12 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#12241F',
+    color: '#FFFFFF',
   },
   later: { alignItems: 'center', paddingVertical: 16 },
   laterText: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.5)',
+    color: PraaniTheme.sub,
   },
 })

@@ -1,43 +1,59 @@
 /**
- * Praani home — forest + cream.
- * Icon field #1E6B57 · monogram cream #FBF6EC. No cyan, no gold.
+ * Praani Studio Home — premium light tokens.
+ *
+ * Design system (locked):
+ * - Canvas: #FFFBF6
+ * - Card: #FFFFFF
+ * - Primary: #2E5E4E
+ * - Muted: #E8EDE9
+ * - Text: #1A2B25
+ * - Sub: #6B7D75
+ * - Radius: 24 (cards), 12 (pills/buttons)
+ * - Shadow: 0 8 24 rgba(26,43,37,0.06)
  */
 export const HomeStudioTheme = {
-  canvas: '#0B1412',
-  forest: '#1E6B57',
-  forestDeep: '#0E2A24',
-  cream: '#FBF6EC',
-  ink: '#12241F',
-  leaf: '#4ADE80',
+  // Surfaces
+  canvas: '#FFFBF6',
+  cream: '#FFFFFF',
+  muted: '#E8EDE9',
 
-  /** Cream for titles on dark. Leaf for labels, links, and primary buttons. */
-  accent: '#FBF6EC',
-  accentGlow: 'rgba(74, 222, 128, 0.42)',
-  accentWash: 'rgba(30, 107, 87, 0.32)',
-  accentLine: 'rgba(251, 246, 236, 0.28)',
-  playGradient: ['#4ADE80', '#1E6B57'] as const,
+  // Brand color mapping (existing code expects "leaf" to be the accent)
+  forest: '#2E5E4E',
+  forestDeep: '#1F4C3F',
+  leaf: '#2E5E4E',
 
-  glassBorder: 'rgba(251, 246, 236, 0.12)',
-  glassSurface: 'rgba(251, 246, 236, 0.06)',
-  textPrimary: '#FBF6EC',
-  textSecondary: 'rgba(251, 246, 236, 0.74)',
-  textMuted: 'rgba(251, 246, 236, 0.46)',
+  // Text
+  ink: '#1A2B25',
+  accent: '#2E5E4E',
+  textPrimary: '#1A2B25',
+  textSecondary: '#6B7D75',
+  textMuted: 'rgba(26, 43, 37, 0.55)',
+
+  // Glass / borders for subtle depth
+  glassBorder: 'rgba(26, 43, 37, 0.10)',
+  glassSurface: 'rgba(255, 255, 255, 0.72)',
+
+  // Accent lines / glows
+  accentGlow: 'rgba(46, 94, 78, 0.28)',
+  accentWash: 'rgba(46, 94, 78, 0.12)',
+  accentLine: 'rgba(46, 94, 78, 0.14)',
+  playGradient: ['#2E5E4E', '#1F4C3F'] as const,
 
   heroHeight: 288,
   cardRadius: 24,
-  pillRadius: 20,
+  pillRadius: 12,
 
   modality: {
-    yoga: '#1A6B4A',
-    breathe: '#1E6B57',
-    meditate: '#3D5A4C',
+    yoga: '#2E5E4E',
+    breathe: '#2E5E4E',
+    meditate: '#2E5E4E',
   },
 
   ring: {
-    track: 'rgba(251, 246, 236, 0.12)',
-    fill: '#4ADE80',
-    size: 56,
-    stroke: 5,
+    track: '#E8EDE9',
+    fill: '#2E5E4E',
+    size: 92,
+    stroke: 6,
   },
 
   motion: {
@@ -58,5 +74,49 @@ export const HomeStudioTheme = {
     moreSection: 'Wellness library',
     moreSub: 'Guided · yoga · stretch · workout · meditation',
     vitalEyebrow: 'TODAY',
+  },
+} as const
+
+export const PraaniTheme = {
+  canvas: '#FFFBF6',
+  card: '#FFFFFF',
+  primary: '#2E5E4E',
+  primaryLight: '#E8EDE9',
+  ink: '#1A2B25',
+  sub: '#6B7D75',
+  muted: '#8A9A94',
+  border: '#EAECE7',
+  shadow: 'rgba(26, 43, 37, 0.06)',
+  radius: {
+    card: 24,
+    pill: 18,
+    button: 14,
+    nav: 24,
+  },
+  shadowHero: {
+    shadowColor: '#1A2B25',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.1,
+    shadowRadius: 32,
+    elevation: 6,
+  },
+  shadowCard: {
+    shadowColor: '#1A2B25',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    elevation: 3,
+  },
+  font: {
+    heading: 'Fraunces',
+    body: 'Inter',
+  },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 20,
+    xxl: 28,
   },
 } as const

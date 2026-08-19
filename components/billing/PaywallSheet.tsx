@@ -1,8 +1,7 @@
 import React from 'react'
 import { Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import AppTheme from '../../constants/AppTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import {
   MEMBERSHIP_CORPORATE_RUPEES,
   MEMBERSHIP_FULL_RUPEES,
@@ -32,10 +31,9 @@ export function PaywallSheet({ visible, onClose }: Props) {
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
-          <LinearGradient colors={['#121826', '#0A0E1A']} style={StyleSheet.absoluteFill} />
           <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
             <TouchableOpacity onPress={onClose} style={styles.close} accessibilityLabel="Close">
-              <Icon name="close" size={22} color="#fff" />
+              <Icon name="close" size={22} color={PraaniTheme.ink} />
             </TouchableOpacity>
 
             <Text style={styles.eyebrow}>MEMBERSHIP</Text>
@@ -48,7 +46,7 @@ export function PaywallSheet({ visible, onClose }: Props) {
               {(['body-outline', 'water-outline', 'musical-notes-outline'] as const).map(
                 (icon, i) => (
                   <View key={i} style={styles.tile}>
-                    <Icon name={icon} size={22} color={AppTheme.dark.accentTeal} />
+                    <Icon name={icon} size={22} color={PraaniTheme.primary} />
                     <Text style={styles.tileLabel}>
                       {i === 0 ? 'Yoga' : i === 1 ? 'Breathe' : 'Listen'}
                     </Text>
@@ -59,7 +57,7 @@ export function PaywallSheet({ visible, onClose }: Props) {
 
             {VALUE_PROPS.map((line) => (
               <View key={line} style={styles.bulletRow}>
-                <Icon name="checkmark-circle" size={18} color={AppTheme.dark.accentTeal} />
+                <Icon name="checkmark-circle" size={18} color={PraaniTheme.primary} />
                 <Text style={styles.bullet}>{line}</Text>
               </View>
             ))}
@@ -99,11 +97,12 @@ export function PaywallSheet({ visible, onClose }: Props) {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(26, 43, 37, 0.35)',
     justifyContent: 'flex-end',
   },
   sheet: {
     maxHeight: '92%',
+    backgroundColor: PraaniTheme.card,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     overflow: 'hidden',
@@ -121,20 +120,20 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 2,
-    color: AppTheme.dark.accentTeal,
+    color: PraaniTheme.primary,
     marginBottom: 8,
   },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 34,
-    color: '#fff',
+    color: PraaniTheme.ink,
     letterSpacing: -0.5,
     marginBottom: 8,
   },
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: AppTheme.dark.textSecondary,
+    color: PraaniTheme.sub,
     lineHeight: 22,
     marginBottom: 20,
   },
@@ -145,18 +144,18 @@ const styles = StyleSheet.create({
   },
   tile: {
     flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 14,
     padding: 14,
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: PraaniTheme.border,
   },
   tileLabel: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#fff',
+    color: PraaniTheme.ink,
   },
   bulletRow: {
     flexDirection: 'row',
@@ -167,7 +166,7 @@ const styles = StyleSheet.create({
   bullet: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: '#fff',
+    color: PraaniTheme.ink,
     flex: 1,
   },
   planRow: {
@@ -180,16 +179,16 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
   },
   planCardActive: {
-    borderColor: AppTheme.dark.accentTeal,
-    backgroundColor: 'rgba(30, 107, 87, 0.12)',
+    borderColor: PraaniTheme.primary,
+    backgroundColor: PraaniTheme.primaryLight,
   },
   bestBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: AppTheme.hub.journeyGold,
+    backgroundColor: PraaniTheme.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
@@ -198,21 +197,21 @@ const styles = StyleSheet.create({
   bestBadgeText: {
     fontFamily: HomeFonts.bold,
     fontSize: 10,
-    color: '#1C1917',
+    color: PraaniTheme.primary,
   },
   planPrice: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 22,
-    color: '#fff',
+    color: PraaniTheme.ink,
   },
   planPeriod: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: AppTheme.dark.textMuted,
+    color: PraaniTheme.sub,
     marginTop: 2,
   },
   cta: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.primary,
     paddingVertical: 18,
     borderRadius: 999,
     alignItems: 'center',
@@ -221,7 +220,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#12241F',
+    color: '#FFFFFF',
   },
   dismiss: {
     alignItems: 'center',
@@ -230,6 +229,6 @@ const styles = StyleSheet.create({
   dismissText: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: AppTheme.dark.textMuted,
+    color: PraaniTheme.sub,
   },
 })

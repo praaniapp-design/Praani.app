@@ -1,30 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { useEffect, useMemo } from 'react'
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import * as Haptics from 'expo-haptics'
 import { HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { useAppDispatch } from '../../../hooks/useAppDispatch'
 import { Icon } from '../../ui/Icon'
 import { logDailyCheckin } from '../../../redux/moodSlice'
 import type { DailyCheckin } from '../../../redux/moodSlice'
-import {
-  checkinToMoodPill,
-  HOME_MOOD_PILLS,
-  moodPillToCheckin,
-} from '../../../utils/homeMoodPills'
+import { checkinToMoodPill, HOME_MOOD_PILLS, moodPillToCheckin } from '../../../utils/homeMoodPills'
 import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
 import { distinctPracticeDaysInLast7 } from '../../../engine/dailySessionPicker'
 
@@ -57,10 +43,7 @@ export function GoogleBioMatrixCard({
     [todayCheckin]
   )
 
-  const days7 = useMemo(
-    () => distinctPracticeDaysInLast7(completedSessions),
-    [completedSessions]
-  )
+  const days7 = useMemo(() => distinctPracticeDaysInLast7(completedSessions), [completedSessions])
 
   const progressRatio = Math.min(1, minutesToday / goalMinutes)
   const animatedProgress = useSharedValue(0)
@@ -84,7 +67,7 @@ export function GoogleBioMatrixCard({
   return (
     <View style={styles.cardContainer}>
       <LinearGradient
-        colors={['rgba(26, 34, 53, 0.85)', 'rgba(18, 24, 38, 0.95)']}
+        colors={[PraaniTheme.card, '#F8F4EE']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.cardGradient}
@@ -95,12 +78,8 @@ export function GoogleBioMatrixCard({
             <Text style={styles.eyebrow}>GOOGLE VITAL MATRIX</Text>
             <Text style={styles.cardTitle}>Mind & Body Harmony</Text>
           </View>
-          <TouchableOpacity
-            style={styles.scoreBadge}
-            onPress={onOpenCheckIn}
-            activeOpacity={0.8}
-          >
-            <Icon name="sparkle" size={10} color="#34A853" />
+          <TouchableOpacity style={styles.scoreBadge} onPress={onOpenCheckIn} activeOpacity={0.8}>
+            <Icon name="sparkle" size={10} color={PraaniTheme.primary} />
             <Text style={styles.scoreText}>{bioScore}% Balance</Text>
           </TouchableOpacity>
         </View>
@@ -114,7 +93,7 @@ export function GoogleBioMatrixCard({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={RADIUS}
-                stroke="rgba(255, 255, 255, 0.08)"
+                stroke={PraaniTheme.primaryLight}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
               />
@@ -122,7 +101,7 @@ export function GoogleBioMatrixCard({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={RADIUS}
-                stroke="#5CE1E6"
+                stroke={PraaniTheme.primary}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
                 strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
@@ -153,10 +132,7 @@ export function GoogleBioMatrixCard({
                 {[1, 2, 3, 4, 5, 6, 7].map((dayNum) => (
                   <View
                     key={dayNum}
-                    style={[
-                      styles.dayDot,
-                      dayNum <= days7 && styles.dayDotActive,
-                    ]}
+                    style={[styles.dayDot, dayNum <= days7 && styles.dayDotActive]}
                   />
                 ))}
                 <Text style={styles.dotsText}>{days7}/7 Days</Text>
@@ -185,12 +161,7 @@ export function GoogleBioMatrixCard({
                   onPress={() => handleMoodSelect(pill.id)}
                   style={[styles.moodPill, active && styles.moodPillActive]}
                 >
-                  <Text
-                    style={[
-                      styles.moodPillText,
-                      active && styles.moodPillTextActive,
-                    ]}
-                  >
+                  <Text style={[styles.moodPillText, active && styles.moodPillTextActive]}>
                     {pill.label}
                   </Text>
                 </Pressable>
@@ -209,7 +180,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: PraaniTheme.border,
   },
   cardGradient: {
     padding: 18,
@@ -225,21 +196,21 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.5,
-    color: '#8AB4F8',
+    color: PraaniTheme.sub,
   },
   cardTitle: {
     fontFamily: HomeFonts.bold,
     fontSize: 20,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     marginTop: 2,
   },
   scoreBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(52, 168, 83, 0.15)',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: 'rgba(52, 168, 83, 0.3)',
+    borderColor: PraaniTheme.primary,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 16,
@@ -247,7 +218,7 @@ const styles = StyleSheet.create({
   scoreText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: '#81C995',
+    color: PraaniTheme.primary,
   },
   metricsRow: {
     flexDirection: 'row',
@@ -255,7 +226,7 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.07)',
+    borderBottomColor: PraaniTheme.border,
   },
   ringWrapper: {
     position: 'relative',
@@ -272,12 +243,12 @@ const styles = StyleSheet.create({
   ringMinNum: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 20,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
   },
   ringMinUnit: {
     fontFamily: HomeFonts.medium,
     fontSize: 10,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
     marginTop: -2,
   },
   statsContainer: {
@@ -289,12 +260,12 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 9,
     letterSpacing: 1.2,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
   },
   statVal: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#F3F4F6',
+    color: PraaniTheme.ink,
     marginTop: 2,
   },
   dotsRow: {
@@ -307,15 +278,15 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: PraaniTheme.primaryLight,
   },
   dayDotActive: {
-    backgroundColor: '#5CE1E6',
+    backgroundColor: PraaniTheme.primary,
   },
   dotsText: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
     marginLeft: 6,
   },
   moodSection: {
@@ -331,12 +302,12 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 9,
     letterSpacing: 1.3,
-    color: 'rgba(255, 255, 255, 0.6)',
+    color: PraaniTheme.sub,
   },
   fullCheckinLink: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#8AB4F8',
+    color: PraaniTheme.primary,
   },
   pillsWrap: {
     flexDirection: 'row',
@@ -347,20 +318,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
+    borderColor: PraaniTheme.border,
   },
   moodPillActive: {
-    backgroundColor: 'rgba(167, 139, 250, 0.22)',
-    borderColor: 'rgba(167, 139, 250, 0.55)',
+    backgroundColor: PraaniTheme.primaryLight,
+    borderColor: PraaniTheme.primary,
   },
   moodPillText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#D1D5DB',
+    color: PraaniTheme.sub,
   },
   moodPillTextActive: {
-    color: '#FFFFFF',
+    color: PraaniTheme.primary,
   },
 })

@@ -1,10 +1,10 @@
 import { ColorSchemeName, Platform } from 'react-native'
 import Colors from './Colors'
 import { HomeFonts } from './HomeTypography'
-import YogaTheme from './YogaTheme'
+import { PraaniTheme } from './HomeStudioTheme'
 
 function barShadow(scheme: ColorSchemeName) {
-  const shadowColor = scheme === 'dark' ? '#000000' : YogaTheme.text
+  const shadowColor = PraaniTheme.ink
   return Platform.select({
     ios: {
       shadowColor,
@@ -13,10 +13,7 @@ function barShadow(scheme: ColorSchemeName) {
       shadowRadius: 12,
     },
     web: {
-      boxShadow:
-        scheme === 'dark'
-          ? '0 -4px 20px rgba(0, 0, 0, 0.35)'
-          : '0 -4px 20px rgba(21, 34, 56, 0.08)',
+      boxShadow: `0 -4px 20px ${PraaniTheme.shadow}`,
     },
     default: {},
   })
@@ -26,7 +23,7 @@ export function getTabTheme(colorScheme: ColorSchemeName) {
   const scheme = colorScheme === 'dark' ? 'dark' : 'light'
   const palette = Colors[scheme]
   const bg = palette.navBarBackground
-  const borderTop = scheme === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(21, 34, 56, 0.08)'
+  const borderTop = PraaniTheme.border
 
   return {
     activeTint: TabThemeBase.activeTint,
@@ -49,8 +46,8 @@ export function getTabTheme(colorScheme: ColorSchemeName) {
 
 /** Static tints shared across schemes */
 const TabThemeBase = {
-  activeTint: '#4ADE80',
-  inactiveTint: 'rgba(251, 246, 236, 0.46)',
+  activeTint: PraaniTheme.primary,
+  inactiveTint: PraaniTheme.muted,
   labelStyle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
@@ -62,16 +59,16 @@ const TabThemeBase = {
 /** @deprecated Use getTabTheme(colorScheme) for bar colors */
 export const TabTheme = {
   ...TabThemeBase,
-  background: '#FFFFFF',
-  borderTop: 'rgba(21, 34, 56, 0.08)',
+  background: PraaniTheme.card,
+  borderTop: PraaniTheme.border,
   barStyle: getTabTheme('light').barStyle,
 }
 
 /** Studio edge panel — content row height (icon + label + indicator), excluding safe area. */
-export const STUDIO_TAB_PANEL_CONTENT_HEIGHT = 64
-/** Bright leaf green — pops on the dark forest bar without cyan. */
-export const STUDIO_TAB_ACCENT = '#4ADE80'
-export const STUDIO_TAB_INACTIVE = 'rgba(251, 246, 236, 0.46)'
+export const STUDIO_TAB_PANEL_CONTENT_HEIGHT = 84
+/** Primary accent for the light studio tab bar. */
+export const STUDIO_TAB_ACCENT = PraaniTheme.primary
+export const STUDIO_TAB_INACTIVE = PraaniTheme.muted
 
 /** @deprecated Prefer STUDIO_TAB_PANEL_CONTENT_HEIGHT */
 export const EVENING_TAB_BAR_HEIGHT = STUDIO_TAB_PANEL_CONTENT_HEIGHT
@@ -82,8 +79,8 @@ export const EVENING_TAB_HORIZONTAL_MARGIN = 0
 export const eveningTabTheme = {
   activeTint: STUDIO_TAB_ACCENT,
   inactiveTint: STUDIO_TAB_INACTIVE,
-  background: 'rgba(11, 20, 18, 0.94)',
-  borderColor: 'rgba(255, 255, 255, 0.12)',
+  background: PraaniTheme.card,
+  borderColor: PraaniTheme.border,
   labelStyle: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,

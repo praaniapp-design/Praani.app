@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import type { SharedValue } from 'react-native-reanimated'
 import type { DayPhase } from '../../utils/homeTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 
 type Props = {
   phase?: DayPhase
@@ -423,6 +424,7 @@ function StarField({ color, reduceMotion }: { color: string; reduceMotion: boole
 }
 
 export function HomeEveningBackdrop({ phase = 'evening' }: Props): React.ReactElement {
+  void phase
   const theme = PHASE_THEMES[phase]
   const [reduceMotion, setReduceMotion] = useState(false)
 
@@ -487,68 +489,49 @@ export function HomeEveningBackdrop({ phase = 'evening' }: Props): React.ReactEl
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      {/* Layer 1 — deep base mesh, near-black foundation */}
       <LinearGradient
-        colors={theme.base}
-        locations={theme.baseLocations}
-        style={StyleSheet.absoluteFill}
-      />
-
-      {/* Layer 2 — diagonal colour mesh A / B */}
-      <LinearGradient
-        colors={theme.meshA.colors}
-        start={theme.meshA.start}
-        end={theme.meshA.end}
+        colors={[PraaniTheme.canvas, '#F7F2EB', '#F2EEE7']}
+        locations={[0, 0.58, 1]}
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
-        colors={theme.meshB.colors}
-        start={theme.meshB.start}
-        end={theme.meshB.end}
+        colors={['rgba(46, 94, 78, 0.08)', 'transparent']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0.7 }}
         style={StyleSheet.absoluteFill}
       />
-
-      {/* Layer 3 — focal spotlight behind the hero, breathing slowly */}
-      <HeroSpotlight
-        color={theme.spotlight.color}
-        opacity={theme.spotlight.opacity}
-        reduceMotion={reduceMotion}
+      <LinearGradient
+        colors={['transparent', 'rgba(46, 94, 78, 0.05)']}
+        start={{ x: 0.3, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
       />
-
-      {/* Layer 4 — secondary drifting glows */}
+      <HeroSpotlight color={PraaniTheme.primary} opacity={0.16} reduceMotion={reduceMotion} />
       {theme.auroras.map((spec, i) => (
         <AuroraBlob
           key={`${phase}-aurora-${i}`}
-          spec={spec}
+          spec={{ ...spec, color: PraaniTheme.primary, opacity: Math.min(spec.opacity, 0.1) }}
           drift={drifts[i] ?? drifts[0]}
           reduceMotion={reduceMotion}
         />
       ))}
-
-      {/* Layer 5 — drifting stardust, the premium micro-detail */}
-      <StarField color={theme.starColor} reduceMotion={reduceMotion} />
-
-      {/* Layer 6 — top light leak */}
+      <StarField color={PraaniTheme.primary} reduceMotion={reduceMotion} />
       <LinearGradient
-        colors={[theme.shimmer, 'transparent']}
+        colors={['rgba(255,255,255,0.22)', 'transparent']}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 0.35 }}
         style={styles.topShimmer}
       />
-
-      {/* Layer 7 — diagonal glass sheen, the signature "polished" touch */}
       <Animated.View style={[styles.sheenWrap, sheenStyle]} pointerEvents="none">
         <LinearGradient
-          colors={['transparent', theme.sheen, 'transparent']}
+          colors={['transparent', 'rgba(255,255,255,0.22)', 'transparent']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
-
-      {/* Layer 8 — cinematic edge vignette for depth */}
       <LinearGradient
-        colors={theme.vignette}
+        colors={['transparent', 'rgba(255, 255, 255, 0.15)', 'rgba(26, 43, 37, 0.05)']}
         locations={[0, 0.55, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -570,9 +553,8 @@ export function HomeEveningBackdrop({ phase = 'evening' }: Props): React.ReactEl
         />
       ) : null}
 
-      {/* Layer 10 — soft bottom ink pool for tab bar depth */}
       <LinearGradient
-        colors={['transparent', 'rgba(0, 0, 0, 0.6)']}
+        colors={['transparent', 'rgba(255, 255, 255, 0.92)']}
         locations={[0.32, 1]}
         style={styles.bottomInk}
       />

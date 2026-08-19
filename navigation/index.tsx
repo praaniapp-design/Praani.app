@@ -1,9 +1,4 @@
-import {
-  NavigationContainer,
-  DefaultTheme,
-  DarkTheme,
-  NavigationContainerRef,
-} from '@react-navigation/native'
+import { NavigationContainer, DefaultTheme, NavigationContainerRef } from '@react-navigation/native'
 import { createStackNavigator } from '@react-navigation/stack'
 import * as React from 'react'
 import { ColorSchemeName } from 'react-native'
@@ -14,8 +9,22 @@ import { OnboardingGate } from '../components/OnboardingGate'
 import LinkingConfiguration from './LinkingConfiguration'
 import { stackScreenOptions } from './stackScreenOptions'
 import { initializeAnalytics, logEvent } from '../utils/analytics'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
+
+const PRAANI_NAV_THEME = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: PraaniTheme.canvas,
+    card: PraaniTheme.card,
+    text: PraaniTheme.ink,
+    border: PraaniTheme.border,
+    primary: PraaniTheme.primary,
+  },
+}
 
 export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeName }) {
+  void colorScheme
   const navigationContainerRef = React.useRef<NavigationContainerRef<any>>(null)
 
   React.useEffect(() => {
@@ -30,7 +39,7 @@ export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeNa
   return (
     <NavigationContainer
       linking={LinkingConfiguration}
-      theme={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+      theme={PRAANI_NAV_THEME}
       onStateChange={handleNavigationStateChange}
       ref={navigationContainerRef}
     >

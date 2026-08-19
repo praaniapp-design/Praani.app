@@ -8,7 +8,7 @@ import { Audio } from 'expo-av'
 import { HomeEveningBackdrop } from '../components/home/HomeEveningBackdrop'
 import { tabBarFloatingBottomInset } from '../constants/TabTheme'
 import { HomeFonts } from '../constants/HomeTypography'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { SOUND_COVER_IMAGES } from '../data/soundTherapy'
 import { useListenEssentials } from '../hooks/useListenEssentials'
 import type { MainStackParamList } from '../types'
@@ -178,7 +178,7 @@ export default function SoundTherapyScreen(_props: Props) {
                       <Icon
                         name={isLoading ? 'ellipsis-horizontal' : isPlaying ? 'pause' : 'play'}
                         size={14}
-                        color={HomeStudioTheme.ink}
+                        color={PraaniTheme.ink}
                       />
                     </View>
                     <Text style={styles.cardTitle} numberOfLines={1}>
@@ -233,7 +233,7 @@ export default function SoundTherapyScreen(_props: Props) {
             accessibilityRole="button"
             accessibilityLabel="Stop sound"
           >
-            <Icon name="stop-circle" size={26} color="#4ADE80" />
+            <Icon name="stop-circle" size={26} color={PraaniTheme.primary} />
           </TouchableOpacity>
         </View>
       ) : null}
@@ -242,14 +242,14 @@ export default function SoundTherapyScreen(_props: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0B1412' },
+  root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
   eyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 2,
-    color: '#4ADE80',
+    color: PraaniTheme.primary,
     marginTop: 14,
   },
   title: {
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     width: '31.8%',
   },
   cardOn: {
-    borderColor: '#4ADE80',
+    borderColor: PraaniTheme.primary,
   },
   cardImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
   cardScrim: {
@@ -303,9 +303,9 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: HomeStudioTheme.leaf,
+    backgroundColor: PraaniTheme.primary,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.leaf,
+    borderColor: PraaniTheme.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -313,8 +313,8 @@ const styles = StyleSheet.create({
     paddingLeft: 2,
   },
   playBadgeOn: {
-    backgroundColor: HomeStudioTheme.cream,
-    borderColor: HomeStudioTheme.cream,
+    backgroundColor: PraaniTheme.card,
+    borderColor: PraaniTheme.card,
   },
   cardTitle: {
     fontFamily: HomeFonts.extraBold,
@@ -343,14 +343,14 @@ const styles = StyleSheet.create({
   },
   volChipOn: {
     backgroundColor: 'rgba(30, 107, 87, 0.14)',
-    borderColor: '#4ADE80',
+    borderColor: PraaniTheme.primary,
   },
   volChipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
     color: 'rgba(251, 246, 236, 0.46)',
   },
-  volChipTextOn: { color: '#4ADE80' },
+  volChipTextOn: { color: PraaniTheme.primary },
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
@@ -365,9 +365,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(15,16,32,0.96)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(30,107,87),0.4)',
+    borderColor: PraaniTheme.primary,
     borderRadius: 18,
     paddingVertical: 10,
     paddingHorizontal: 16,
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#4ADE80',
+    backgroundColor: PraaniTheme.primary,
   },
   nowText: {
     flex: 1,

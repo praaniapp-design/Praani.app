@@ -1,30 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { useEffect, useMemo } from 'react'
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import * as Haptics from 'expo-haptics'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { useAppDispatch } from '../../../hooks/useAppDispatch'
 import { Icon } from '../../ui/Icon'
 import { logDailyCheckin } from '../../../redux/moodSlice'
 import type { DailyCheckin } from '../../../redux/moodSlice'
-import {
-  checkinToMoodPill,
-  HOME_MOOD_PILLS,
-  moodPillToCheckin,
-} from '../../../utils/homeMoodPills'
+import { checkinToMoodPill, HOME_MOOD_PILLS, moodPillToCheckin } from '../../../utils/homeMoodPills'
 import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
 import { distinctPracticeDaysInLast7 } from '../../../engine/dailySessionPicker'
 
@@ -57,10 +43,7 @@ export function SanctumVitalDashboard({
     [todayCheckin]
   )
 
-  const days7 = useMemo(
-    () => distinctPracticeDaysInLast7(completedSessions),
-    [completedSessions]
-  )
+  const days7 = useMemo(() => distinctPracticeDaysInLast7(completedSessions), [completedSessions])
 
   const progressRatio = Math.min(1, minutesToday / goalMinutes)
   const strokeDashoffset = CIRCUMFERENCE * (1 - progressRatio)
@@ -75,7 +58,7 @@ export function SanctumVitalDashboard({
   return (
     <View style={styles.cardContainer}>
       <LinearGradient
-        colors={['rgba(21, 27, 41, 0.92)', 'rgba(12, 16, 26, 0.97)']}
+        colors={[PraaniTheme.card, '#F8F4EE']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.cardGradient}
@@ -87,9 +70,11 @@ export function SanctumVitalDashboard({
             <Text style={styles.cardTitle}>Vitality Meter</Text>
           </View>
           <View style={styles.streakPill}>
-            <Icon name="sparkle" size={11} color="#10B981" />
+            <Icon name="sparkle" size={11} color={PraaniTheme.primary} />
             <Text style={styles.streakPillText}>
-              {minutesToday >= goalMinutes ? 'Goal Achieved' : `${goalMinutes - minutesToday}m Remaining`}
+              {minutesToday >= goalMinutes
+                ? 'Goal Achieved'
+                : `${goalMinutes - minutesToday}m Remaining`}
             </Text>
           </View>
         </View>
@@ -102,7 +87,7 @@ export function SanctumVitalDashboard({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={RADIUS}
-                stroke="rgba(255, 255, 255, 0.08)"
+                stroke={PraaniTheme.primaryLight}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
               />
@@ -110,7 +95,7 @@ export function SanctumVitalDashboard({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={RADIUS}
-                stroke="#2DD4BF"
+                stroke={PraaniTheme.primary}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
                 strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
@@ -130,7 +115,9 @@ export function SanctumVitalDashboard({
             <View style={styles.metricItem}>
               <Text style={styles.metricLabel}>MINDFUL PRACTICE TODAY</Text>
               <Text style={styles.metricVal}>
-                {minutesToday > 0 ? `${minutesToday} minutes completed` : 'No sessions completed yet'}
+                {minutesToday > 0
+                  ? `${minutesToday} minutes completed`
+                  : 'No sessions completed yet'}
               </Text>
             </View>
 
@@ -138,10 +125,7 @@ export function SanctumVitalDashboard({
               <Text style={styles.metricLabel}>7-DAY CONSISTENCY</Text>
               <View style={styles.dotsRow}>
                 {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                  <View
-                    key={d}
-                    style={[styles.dot, d <= days7 && styles.dotActive]}
-                  />
+                  <View key={d} style={[styles.dot, d <= days7 && styles.dotActive]} />
                 ))}
                 <Text style={styles.dotsText}>{days7}/7 Days</Text>
               </View>
@@ -188,7 +172,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: PraaniTheme.border,
   },
   cardGradient: {
     padding: 20,
@@ -203,21 +187,21 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.5,
-    color: '#2DD4BF',
+    color: PraaniTheme.sub,
   },
   cardTitle: {
     fontFamily: DisplayFonts.bold,
     fontSize: 22,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     marginTop: 2,
   },
   streakPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(45, 212, 191, 0.12)',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: 'rgba(45, 212, 191, 0.25)',
+    borderColor: PraaniTheme.primary,
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: 16,
@@ -225,7 +209,7 @@ const styles = StyleSheet.create({
   streakPillText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#5CE1E6',
+    color: PraaniTheme.primary,
   },
   meterRow: {
     flexDirection: 'row',
@@ -233,7 +217,7 @@ const styles = StyleSheet.create({
     gap: 18,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomColor: PraaniTheme.border,
   },
   ringWrap: {
     position: 'relative',
@@ -250,12 +234,12 @@ const styles = StyleSheet.create({
   ringVal: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 22,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
   },
   ringSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 10,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
     marginTop: -3,
   },
   metricsCol: {
@@ -267,12 +251,12 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 9,
     letterSpacing: 1.2,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
   },
   metricVal: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: '#E5E7EB',
+    color: PraaniTheme.ink,
     marginTop: 2,
   },
   dotsRow: {
@@ -285,15 +269,15 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: PraaniTheme.primaryLight,
   },
   dotActive: {
-    backgroundColor: '#2DD4BF',
+    backgroundColor: PraaniTheme.primary,
   },
   dotsText: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
     marginLeft: 6,
   },
   moodSection: {
@@ -309,12 +293,12 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 9,
     letterSpacing: 1.3,
-    color: 'rgba(255, 255, 255, 0.55)',
+    color: PraaniTheme.sub,
   },
   checkinLink: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#2DD4BF',
+    color: PraaniTheme.primary,
   },
   pillsWrap: {
     flexDirection: 'row',
@@ -325,20 +309,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: PraaniTheme.border,
   },
   pillActive: {
-    backgroundColor: 'rgba(45, 212, 191, 0.2)',
-    borderColor: 'rgba(45, 212, 191, 0.5)',
+    backgroundColor: PraaniTheme.primaryLight,
+    borderColor: PraaniTheme.primary,
   },
   pillText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#D1D5DB',
+    color: PraaniTheme.sub,
   },
   pillTextActive: {
-    color: '#FFFFFF',
+    color: PraaniTheme.primary,
   },
 })

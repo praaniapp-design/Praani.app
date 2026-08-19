@@ -2,6 +2,7 @@ import React from 'react'
 import { Pressable, Text } from 'react-native'
 import type { GestureResponderEvent, StyleProp, TextStyle, ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 
 const PATHS: Record<string, string> = {
   'arrow-forward': 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
@@ -164,7 +165,7 @@ const OUTLINE_ICONS = new Set([
 export function Icon({
   name,
   size = 24,
-  color = '#000',
+  color = PraaniTheme.sub,
   style,
   onPress,
   accessibilityLabel,

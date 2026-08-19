@@ -16,6 +16,7 @@ import { WalkSessionControls } from '../components/walk/WalkSessionControls'
 import { HabitTheme } from '../constants/HabitTheme'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { cadenceFromDetector, createStepDetector } from '../engine/walk/stepDetector'
 import type { StepDetectorState } from '../engine/walk/stepDetector'
 import { createFusionState, fuseMotionSample, fusePedometerSteps } from '../engine/walk/stepFusion'
@@ -54,7 +55,7 @@ type Props = {
 
 type ConfirmKind = 'leave' | 'discard-short' | null
 
-const WALK_ACCENT = '#3D8B7A'
+const WALK_ACCENT = PraaniTheme.primary
 const DEFAULT_TARGET_MIN = 10
 
 export function WalkSessionScreen({ navigation, route }: Props): React.ReactElement {
@@ -380,7 +381,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[BreatheSessionTheme.bg, '#0C101A', HabitTheme.bg]}
+        colors={[PraaniTheme.canvas, '#F7F2EB', PraaniTheme.canvas]}
         locations={[0, 0.45, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -477,12 +478,12 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
               accessibilityLabel="Start walking session"
             >
               <LinearGradient
-                colors={['#4ADE80', WALK_ACCENT]}
+                colors={[PraaniTheme.primary, WALK_ACCENT]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.startPlayInner}
               >
-                <Icon name="play" size={32} color="#fff" style={styles.startPlayNudge} />
+                <Icon name="play" size={32} color="#FFFFFF" style={styles.startPlayNudge} />
               </LinearGradient>
             </Pressable>
             <Text style={styles.startHint}>Tap to start · {targetMinutes} min goal</Text>
@@ -506,7 +507,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
             />
 
             <LinearGradient
-              colors={['transparent', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.62)']}
+              colors={['transparent', 'rgba(26,43,37,0.08)', 'rgba(26,43,37,0.2)']}
               locations={[0, 0.45, 1]}
               style={styles.controlsFade}
               pointerEvents="none"
@@ -592,7 +593,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
               accessibilityRole="button"
             >
               <LinearGradient
-                colors={['#4ADE80', WALK_ACCENT]}
+                colors={[PraaniTheme.primary, WALK_ACCENT]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.doneBtnInner}
@@ -651,7 +652,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: HabitTheme.bg },
+  root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   header: {
     flexDirection: 'row',
@@ -805,7 +806,7 @@ const styles = StyleSheet.create({
   primaryBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: '#12241F',
+    color: '#FFFFFF',
   },
   doneBtn: {
     alignSelf: 'stretch',
@@ -820,7 +821,7 @@ const styles = StyleSheet.create({
   doneBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#12241F',
+    color: '#FFFFFF',
   },
   secondaryBtn: {
     borderWidth: 1,

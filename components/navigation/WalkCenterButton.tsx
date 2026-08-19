@@ -1,17 +1,20 @@
 import * as Haptics from 'expo-haptics'
 import React from 'react'
-import { Image, Platform, Pressable, StyleSheet, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
+import { STUDIO_TAB_ACCENT, STUDIO_TAB_INACTIVE, eveningTabTheme } from '../../constants/TabTheme'
+import { Icon } from '../ui/Icon'
 
-const SIZE = 64
-const WALK_BTN = require('../../assets/images/walk-tab-button.png')
+const SIZE = 56
 
 type Props = {
   onPress: () => void
+  active?: boolean
 }
 
 /** Raised center Walk action — exact circular green button from the tab mockup. */
-export function WalkCenterButton({ onPress }: Props): React.ReactElement {
+export function WalkCenterButton({ onPress, active = false }: Props): React.ReactElement {
   const press = useSharedValue(1)
 
   const coreStyle = useAnimatedStyle(() => ({
@@ -43,8 +46,12 @@ export function WalkCenterButton({ onPress }: Props): React.ReactElement {
         accessibilityLabel="Start Walk session"
         style={styles.hit}
       >
-        <Animated.View style={[styles.core, coreStyle]}>
-          <Image source={WALK_BTN} style={styles.image} resizeMode="contain" />
+        <Animated.View style={[styles.core, active && styles.coreActive, coreStyle]}>
+          <Icon
+            name={active ? 'walk' : 'walk-outline'}
+            size={24}
+            color={active ? STUDIO_TAB_ACCENT : STUDIO_TAB_INACTIVE}
+          />
         </Animated.View>
       </Pressable>
     </View>
@@ -57,7 +64,7 @@ const styles = StyleSheet.create({
     height: SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -28,
+    marginTop: -16,
   },
   hit: {
     alignItems: 'center',
@@ -67,23 +74,28 @@ const styles = StyleSheet.create({
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    overflow: 'hidden',
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: eveningTabTheme.borderColor,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
     ...Platform.select({
       ios: {
-        shadowColor: '#4ADE80',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.45,
-        shadowRadius: 10,
+        shadowColor: PraaniTheme.ink,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.06,
+        shadowRadius: 12,
       },
-      android: { elevation: 10 },
+      android: { elevation: 3 },
       web: {
-        boxShadow: '0 8px 18px rgba(74, 222, 128, 0.35)',
+        boxShadow: `0 4px 12px ${PraaniTheme.shadow}`,
       },
       default: {},
     }),
   },
-  image: {
-    width: SIZE,
-    height: SIZE,
+  coreActive: {
+    borderColor: PraaniTheme.primary,
+    backgroundColor: PraaniTheme.primaryLight,
   },
 })

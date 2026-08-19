@@ -9,6 +9,7 @@ import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
 import { webMaxWidth } from '../../constants/responsive'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { HabitTheme, HABIT_COLOR_MAP } from '../../constants/HabitTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { HabitIconWell } from '../../components/habits/HabitIconWell'
@@ -190,7 +191,7 @@ export default function StatsScreen() {
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#152034', '#0C101A', HabitTheme.bg]}
+        colors={[PraaniTheme.canvas, '#F7F2EB', PraaniTheme.canvas]}
         locations={[0, 0.4, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -211,7 +212,7 @@ export default function StatsScreen() {
               <Text style={styles.streakNumber}>{streak}</Text>
               <View style={styles.streakMeta}>
                 <View style={styles.streakFlameRow}>
-                  <Icon name="flame" size={16} color="#4ADE80" />
+                  <Icon name="flame" size={16} color={PraaniTheme.primary} />
                   <Text style={styles.streakLabel}>day streak</Text>
                 </View>
                 <Text style={styles.streakHint}>{streakLine}</Text>
@@ -228,7 +229,7 @@ export default function StatsScreen() {
                       d.isToday && !d.done && styles.weekDotToday,
                     ]}
                   >
-                    {d.done ? <Icon name="checkmark" size={12} color="#12241F" /> : null}
+                    {d.done ? <Icon name="checkmark" size={12} color="#FFFFFF" /> : null}
                   </View>
                   <Text style={[styles.weekLetter, d.isToday && styles.weekLetterToday]}>
                     {d.letter}
@@ -399,7 +400,7 @@ export default function StatsScreen() {
                         </Text>
                       </View>
                       <View style={[styles.habitCheck, done && styles.habitCheckOn]}>
-                        {done ? <Icon name="checkmark" size={14} color="#12241F" /> : null}
+                        {done ? <Icon name="checkmark" size={14} color="#FFFFFF" /> : null}
                       </View>
                     </Pressable>
                   )
@@ -423,7 +424,7 @@ export default function StatsScreen() {
                 <View style={styles.badgeRow}>
                   {badges.map((id) => (
                     <View key={id} style={styles.badgeChip}>
-                      <Icon name="medal-outline" size={13} color="#4ADE80" />
+                      <Icon name="medal-outline" size={13} color={PraaniTheme.primary} />
                       <Text style={styles.badgeChipText}>
                         {BADGE_LABELS[id as keyof typeof BADGE_LABELS] ?? id}
                       </Text>
@@ -478,7 +479,7 @@ function ModalityTile({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: HabitTheme.bg },
+  root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
   kicker: {
