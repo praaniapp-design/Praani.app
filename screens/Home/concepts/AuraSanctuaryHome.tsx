@@ -13,13 +13,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { Icon } from '../../../components/ui/Icon'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
@@ -36,17 +33,11 @@ const YOGA_IMG = require('../../../assets/images/yoga/courses/morning-flow.webp'
 const BREATHE_IMG = require('../../../assets/images/yoga/courses/calm-breath-10.webp')
 const MEDITATE_IMG = require('../../../assets/images/yoga/courses/evening-unwind.webp')
 
-export function AuraSanctuaryHome({
-  navigation: _navigation,
-}: Props): React.ReactElement {
+export function AuraSanctuaryHome({ navigation: _navigation }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const { displayName } = useEntitlements()
   const { openModality, startPrescription, openCheckIn, navigateMain } = useHomeConceptNav()
-  const {
-    dayPhase,
-    currentStreak,
-    prescription,
-  } = useHomeConceptState()
+  const { dayPhase, currentStreak, prescription } = useHomeConceptState()
 
   const greeting = DAY_PHASE_LABEL[dayPhase]
   const name = displayName?.trim() || 'Alex'
@@ -71,7 +62,7 @@ export function AuraSanctuaryHome({
       title: 'Yoga & Movement',
       sub: 'Postural reset, desk stretches & spinal flows',
       badge: '18 FLOWS',
-      color: '#1B4332',
+      color: PraaniTheme.primary,
       image: YOGA_IMG,
       cta: 'Explore Yoga →',
     },
@@ -80,7 +71,7 @@ export function AuraSanctuaryHome({
       title: 'Breathwork Studio',
       sub: 'Nervous system calm, box & 4-7-8 rhythms',
       badge: '6 PATTERNS',
-      color: '#0284C7',
+      color: PraaniTheme.primary,
       image: BREATHE_IMG,
       cta: 'Start Breathing →',
     },
@@ -89,7 +80,7 @@ export function AuraSanctuaryHome({
       title: 'Meditation & Sound',
       sub: 'Deep sleep, binaural beats & nature audio',
       badge: '24 SOUNDTRACKS',
-      color: '#6B21A8',
+      color: PraaniTheme.primary,
       image: MEDITATE_IMG,
       cta: 'Listen Now →',
     },
@@ -152,12 +143,12 @@ export function AuraSanctuaryHome({
             <Text style={styles.dateText}>{formatHomeDate().toUpperCase()}</Text>
             {currentStreak >= 1 ? (
               <TouchableOpacity style={styles.streakPill} onPress={openCheckIn} activeOpacity={0.8}>
-                <Icon name="flame" size={13} color="#D97706" />
+                <Icon name="flame" size={13} color={PraaniTheme.primary} />
                 <Text style={styles.streakText}>{currentStreak}d Streak</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity style={styles.streakPill} onPress={openCheckIn} activeOpacity={0.8}>
-                <Icon name="sparkle" size={13} color="#0284C7" />
+                <Icon name="sparkle" size={13} color={PraaniTheme.primary} />
                 <Text style={styles.streakText}>Check-in</Text>
               </TouchableOpacity>
             )}
@@ -172,7 +163,7 @@ export function AuraSanctuaryHome({
         <View style={styles.routineCard}>
           <View style={styles.routineTagRow}>
             <View style={styles.routineTag}>
-              <Icon name="sparkle" size={12} color="#1B4332" />
+              <Icon name="sparkle" size={12} color={PraaniTheme.primary} />
               <Text style={styles.routineTagText}>DAILY RECOMMENDED PRACTICE</Text>
             </View>
             <Text style={styles.routineTime}>{prescription.durationMinutes} MINS</Text>
@@ -181,8 +172,12 @@ export function AuraSanctuaryHome({
           <Text style={styles.routineTitle}>{prescription.title}</Text>
           <Text style={styles.routineSub}>{prescription.subtitle}</Text>
 
-          <TouchableOpacity style={styles.routineBtn} onPress={handleStartPrescription} activeOpacity={0.9}>
-            <Icon name="play" size={15} color="#FFFFFF" />
+          <TouchableOpacity
+            style={styles.routineBtn}
+            onPress={handleStartPrescription}
+            activeOpacity={0.9}
+          >
+            <Icon name="play" size={15} color={PraaniTheme.card} />
             <Text style={styles.routineBtnText}>Begin Daily Routine</Text>
           </TouchableOpacity>
         </View>
@@ -205,7 +200,11 @@ export function AuraSanctuaryHome({
             >
               <Image source={studio.image} style={styles.studioImg} resizeMode="cover" />
               <LinearGradient
-                colors={['rgba(15, 23, 42, 0.1)', 'rgba(15, 23, 42, 0.65)', 'rgba(15, 23, 42, 0.94)']}
+                colors={[
+                  'rgba(15, 23, 42, 0.1)',
+                  'rgba(15, 23, 42, 0.65)',
+                  'rgba(15, 23, 42, 0.94)',
+                ]}
                 locations={[0, 0.45, 1]}
                 style={StyleSheet.absoluteFill}
               />
@@ -219,7 +218,7 @@ export function AuraSanctuaryHome({
               <View style={styles.studioBottom}>
                 <Text style={styles.studioTitle}>{studio.title}</Text>
                 <Text style={styles.studioSub}>{studio.sub}</Text>
-                <Text style={[styles.studioCta, { color: '#5CE1E6' }]}>{studio.cta}</Text>
+                <Text style={[styles.studioCta, { color: PraaniTheme.card }]}>{studio.cta}</Text>
               </View>
             </TouchableOpacity>
           ))}
@@ -239,7 +238,7 @@ export function AuraSanctuaryHome({
               activeOpacity={0.88}
             >
               <View style={styles.gridTileTop}>
-                <Icon name={reset.icon} size={18} color="#0284C7" />
+                <Icon name={reset.icon} size={18} color={PraaniTheme.primary} />
                 <Text style={styles.gridTileTime}>{reset.time}</Text>
               </View>
               <Text style={styles.gridTileTitle}>{reset.title}</Text>
@@ -257,7 +256,7 @@ export function AuraSanctuaryHome({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#FAF8F5',
+    backgroundColor: PraaniTheme.canvas,
   },
   scroll: {
     flex: 1,
@@ -275,15 +274,15 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.5,
-    color: '#9CA3AF',
+    color: PraaniTheme.muted,
   },
   streakPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 20,
@@ -291,34 +290,34 @@ const styles = StyleSheet.create({
   streakText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#B45309',
+    color: PraaniTheme.primary,
   },
   greetingTitle: {
     fontFamily: DisplayFonts.regular,
     fontSize: 34,
-    color: '#374151',
+    color: PraaniTheme.sub,
     letterSpacing: -0.4,
   },
   nameText: {
     fontFamily: DisplayFonts.bold,
-    color: '#111827',
+    color: PraaniTheme.ink,
   },
   routineCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 24,
     padding: 20,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#EFE8DE',
+    borderColor: PraaniTheme.border,
     ...Platform.select({
       ios: {
-        shadowColor: '#786450',
+        shadowColor: PraaniTheme.shadow,
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.08,
         shadowRadius: 16,
       },
       android: { elevation: 3 },
-      web: { boxShadow: '0 6px 20px rgba(120, 100, 80, 0.08)' },
+      web: { boxShadow: '0 6px 20px rgba(26, 43, 37, 0.06)' },
       default: {},
     }),
   },
@@ -332,9 +331,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 14,
@@ -343,24 +342,24 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.1,
-    color: '#065F46',
+    color: PraaniTheme.primary,
   },
   routineTime: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
-    color: '#6B7280',
+    color: PraaniTheme.sub,
   },
   routineTitle: {
     fontFamily: DisplayFonts.bold,
     fontSize: 26,
-    color: '#111827',
+    color: PraaniTheme.ink,
     letterSpacing: -0.3,
     marginBottom: 4,
   },
   routineSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: '#6B7280',
+    color: PraaniTheme.sub,
     lineHeight: 18,
     marginBottom: 16,
   },
@@ -369,7 +368,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 8,
-    backgroundColor: '#111827',
+    backgroundColor: PraaniTheme.primary,
     borderRadius: 20,
     paddingHorizontal: 22,
     paddingVertical: 12,
@@ -377,7 +376,7 @@ const styles = StyleSheet.create({
   routineBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: PraaniTheme.card,
   },
   sectionHeader: {
     marginBottom: 12,
@@ -386,7 +385,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.5,
-    color: '#9CA3AF',
+    color: PraaniTheme.muted,
   },
   studiosStack: {
     gap: 16,
@@ -396,20 +395,20 @@ const styles = StyleSheet.create({
     height: 170,
     borderRadius: 24,
     overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.card,
     padding: 18,
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#EFE8DE',
+    borderColor: PraaniTheme.border,
     ...Platform.select({
       ios: {
-        shadowColor: '#786450',
+        shadowColor: PraaniTheme.shadow,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.08,
         shadowRadius: 14,
       },
       android: { elevation: 3 },
-      web: { boxShadow: '0 4px 16px rgba(120, 100, 80, 0.08)' },
+      web: { boxShadow: '0 4px 16px rgba(26, 43, 37, 0.06)' },
       default: {},
     }),
   },
@@ -462,20 +461,20 @@ const styles = StyleSheet.create({
   },
   gridTile: {
     width: '48%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#EFE8DE',
+    borderColor: PraaniTheme.border,
     ...Platform.select({
       ios: {
-        shadowColor: '#786450',
+        shadowColor: PraaniTheme.shadow,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
         shadowRadius: 8,
       },
       android: { elevation: 2 },
-      web: { boxShadow: '0 2px 10px rgba(120, 100, 80, 0.05)' },
+      web: { boxShadow: '0 2px 10px rgba(26, 43, 37, 0.06)' },
       default: {},
     }),
   },
@@ -488,11 +487,11 @@ const styles = StyleSheet.create({
   gridTileTime: {
     fontFamily: HomeFonts.bold,
     fontSize: 10,
-    color: '#6B7280',
+    color: PraaniTheme.sub,
   },
   gridTileTitle: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#111827',
+    color: PraaniTheme.ink,
   },
 })

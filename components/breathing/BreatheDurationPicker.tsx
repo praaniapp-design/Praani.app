@@ -5,8 +5,9 @@ import {
   BREATHE_DURATION_OPTIONS_SEC,
   formatBreatheDuration,
 } from '../../data/breathingTechniques'
-import YogaTheme from '../../constants/YogaTheme'
 import { NumericFonts } from '../../constants/HomeTypography'
+import BreatheTheme from '../../constants/BreatheTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 
 type Props = {
   valueSec: number
@@ -66,47 +67,47 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexWrap: 'wrap',
     gap: 8,
-    paddingHorizontal: YogaTheme.spacing.md,
+    paddingHorizontal: PraaniTheme.spacing.md,
   },
   chip: {
     minWidth: 64,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: YogaTheme.radius.pill,
+    borderRadius: BreatheTheme.radius.pill,
     borderWidth: 1,
     alignItems: 'center',
   },
   chipLight: {
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderColor: 'rgba(255,255,255,0.28)',
+    backgroundColor: BreatheTheme.surface,
+    borderColor: BreatheTheme.borderLight,
   },
   chipDark: {
-    backgroundColor: YogaTheme.surface,
-    borderColor: YogaTheme.border,
+    backgroundColor: BreatheTheme.surface,
+    borderColor: BreatheTheme.borderLight,
   },
   chipSelectedLight: {
-    backgroundColor: 'rgba(255,255,255,0.28)',
-    borderColor: '#fff',
+    backgroundColor: BreatheTheme.accentSoft,
+    borderColor: HomeStudioTheme.accentLine,
   },
   chipSelectedDark: {
-    backgroundColor: '#F0EEFF',
-    borderColor: '#4ADE80',
+    backgroundColor: BreatheTheme.accentSoft,
+    borderColor: HomeStudioTheme.accentLine,
   },
   chipDisabled: { opacity: 0.45 },
   chipText: {
     fontFamily: NumericFonts.bold,
     fontSize: 14,
   },
-  chipTextLight: { color: 'rgba(255,255,255,0.85)' },
-  chipTextDark: { color: YogaTheme.text },
-  chipTextSelected: { color: '#fff' },
-  chipTextSelectedDark: { color: '#4ADE80' },
+  chipTextLight: { color: BreatheTheme.text },
+  chipTextDark: { color: BreatheTheme.text },
+  chipTextSelected: { color: BreatheTheme.accent },
+  chipTextSelectedDark: { color: BreatheTheme.accent },
   defaultHint: {
     fontSize: 9,
-    color: YogaTheme.textMuted,
+    color: BreatheTheme.textMuted,
     marginTop: 2,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
-  defaultHintLight: { color: 'rgba(255,255,255,0.55)' },
+  defaultHintLight: { color: BreatheTheme.textMuted },
 })

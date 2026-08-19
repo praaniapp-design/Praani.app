@@ -1,6 +1,5 @@
 import React from 'react'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
@@ -61,11 +60,6 @@ export function GuidedVideoLibraryCard({
           resizeMode="cover"
           accessibilityIgnoresInvertColors
         />
-        <LinearGradient
-          colors={['rgba(11,20,18,0.2)', 'rgba(11,20,18,0.55)']}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
         <View style={styles.indexBadge}>
           <Text style={styles.indexText}>{sessionBadge(video.order)}</Text>
         </View>
@@ -80,7 +74,7 @@ export function GuidedVideoLibraryCard({
             <Icon
               name={locked ? 'lock-closed' : completed ? 'checkmark' : 'play'}
               size={13}
-              color={locked || completed ? HomeStudioTheme.cream : HomeStudioTheme.ink}
+              color="#FFFFFF"
             />
           </View>
         </View>
@@ -114,14 +108,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     alignSelf: 'stretch',
-    borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 20,
+    backgroundColor: GuidedSessionTheme.surface,
+    borderWidth: 1,
+    borderColor: GuidedSessionTheme.surfaceBorder,
     marginBottom: 12,
     minHeight: THUMB_W * (9 / 16) + 16,
     alignItems: 'center',
   },
   wrapCurrent: {
-    backgroundColor: 'rgba(30, 107, 87, 0.18)',
+    backgroundColor: GuidedSessionTheme.accentSoft,
   },
   wrapDone: {
     opacity: 0.78,
@@ -133,9 +129,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginVertical: 8,
     marginLeft: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: HomeStudioTheme.forestDeep,
+    backgroundColor: '#EDE7DD',
   },
   thumb: {
     width: '100%',
@@ -148,12 +144,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    backgroundColor: 'rgba(11, 20, 18, 0.72)',
+    backgroundColor: 'rgba(26, 43, 37, 0.7)',
   },
   indexText: {
     fontFamily: HomeFonts.bold,
     fontSize: 10,
-    color: HomeStudioTheme.cream,
+    color: '#FFFFFF',
     letterSpacing: 0.4,
   },
   playCenter: {
@@ -165,7 +161,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: HomeStudioTheme.leaf,
+    backgroundColor: '#4D8273',
     alignItems: 'center',
     justifyContent: 'center',
     paddingLeft: 2,
@@ -199,10 +195,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   dayDone: {
-    color: '#4ADE80',
+    color: HomeStudioTheme.leaf,
   },
   dayCurrent: {
-    color: HomeStudioTheme.cream,
+    color: GuidedSessionTheme.accent,
   },
   duration: {
     fontFamily: HomeFonts.semiBold,

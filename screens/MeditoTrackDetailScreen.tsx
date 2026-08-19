@@ -9,6 +9,7 @@ import { MeditoLoadingError } from '../components/medito/MeditoLoadingError'
 import { MeditoPlayButton } from '../components/medito/MeditoPlayButton'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import YogaTheme from '../constants/YogaTheme'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { displaySessionTitle } from '../utils/displaySessionText'
 import { useMeditoAuth, useMeditoTrack } from '../hooks'
@@ -193,7 +194,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 26,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     letterSpacing: -0.4,
     marginBottom: 6,
   },

@@ -6,6 +6,7 @@ import { HomeConceptShell } from '../../../components/home/concepts/HomeConceptS
 import { HomeEveningBackdrop } from '../../../components/home/HomeEveningBackdrop'
 import { HomeEveningHeader } from '../../../components/home/HomeEveningHeader'
 import { HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
@@ -65,14 +66,14 @@ export default function HomeConceptBasic({ navigation: _navigation }: Props): Re
           accessibilityLabel="Start morning yoga"
         >
           <View style={styles.primaryIcon}>
-            <Icon name="body-outline" size={22} color="#0A0B14" />
+            <Icon name="body-outline" size={22} color={PraaniTheme.ink} />
           </View>
           <View style={styles.primaryCopy}>
             <Text style={styles.primaryEyebrow}>AT HOME</Text>
             <Text style={styles.primaryTitle}>Morning yoga</Text>
             <Text style={styles.primarySub}>~12 min · beginner-friendly flow</Text>
           </View>
-          <Icon name="chevron-forward" size={20} color="rgba(10,11,20,0.55)" />
+          <Icon name="chevron-forward" size={20} color={PraaniTheme.sub} />
         </TouchableOpacity>
 
         <View style={styles.row}>
@@ -83,7 +84,7 @@ export default function HomeConceptBasic({ navigation: _navigation }: Props): Re
             accessibilityRole="button"
             accessibilityLabel="Start box breathing"
           >
-            <Icon name="apps-outline" size={20} color="#5CE1E6" />
+            <Icon name="apps-outline" size={20} color={PraaniTheme.primary} />
             <Text style={styles.secondaryTitle}>Breathe</Text>
             <Text style={styles.secondarySub}>2 min · box breath</Text>
           </TouchableOpacity>
@@ -95,7 +96,7 @@ export default function HomeConceptBasic({ navigation: _navigation }: Props): Re
             accessibilityRole="button"
             accessibilityLabel="Open meditate"
           >
-            <Icon name="leaf-outline" size={20} color="#A78BFA" />
+            <Icon name="leaf-outline" size={20} color={PraaniTheme.primary} />
             <Text style={styles.secondaryTitle}>Meditate</Text>
             <Text style={styles.secondarySub}>Calm · focus · sleep</Text>
           </TouchableOpacity>
@@ -109,14 +110,16 @@ export default function HomeConceptBasic({ navigation: _navigation }: Props): Re
           accessibilityLabel="Browse more yoga"
         >
           <Text style={styles.browseLinkText}>More yoga sessions</Text>
-          <Icon name="chevron-forward" size={16} color="rgba(255,255,255,0.45)" />
+          <Icon name="chevron-forward" size={16} color={PraaniTheme.sub} />
         </TouchableOpacity>
 
         <View style={styles.progress}>
           <Text style={styles.progressLabel}>Today</Text>
           <Text style={styles.progressValue}>
             {minutesToday} min
-            {daysThisWeek > 0 ? ` · ${daysThisWeek} day${daysThisWeek === 1 ? '' : 's'} this week` : ''}
+            {daysThisWeek > 0
+              ? ` · ${daysThisWeek} day${daysThisWeek === 1 ? '' : 's'} this week`
+              : ''}
           </Text>
         </View>
       </HomeConceptShell>
@@ -125,11 +128,11 @@ export default function HomeConceptBasic({ navigation: _navigation }: Props): Re
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0A0B14' },
+  root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   lead: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: 'rgba(255,255,255,0.72)',
+    color: PraaniTheme.sub,
     marginTop: 20,
     marginBottom: 22,
     lineHeight: 22,
@@ -138,7 +141,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: '#F4F7F5',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 20,
     paddingVertical: 18,
     paddingHorizontal: 16,
@@ -148,7 +151,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(10,11,20,0.08)',
+    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -157,19 +160,19 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: 'rgba(10,11,20,0.5)',
+    color: PraaniTheme.sub,
     marginBottom: 4,
   },
   primaryTitle: {
     fontFamily: HomeFonts.bold,
     fontSize: 20,
-    color: '#0A0B14',
+    color: PraaniTheme.ink,
     letterSpacing: -0.3,
   },
   primarySub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: 'rgba(10,11,20,0.55)',
+    color: PraaniTheme.sub,
     marginTop: 2,
   },
   row: {
@@ -178,9 +181,9 @@ const styles = StyleSheet.create({
   },
   secondary: {
     flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
+    borderColor: PraaniTheme.border,
     borderRadius: 18,
     paddingVertical: 18,
     paddingHorizontal: 14,
@@ -189,12 +192,12 @@ const styles = StyleSheet.create({
   secondaryTitle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 17,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
   },
   secondarySub: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.55)',
+    color: PraaniTheme.sub,
     lineHeight: 16,
   },
   browseLink: {
@@ -208,24 +211,24 @@ const styles = StyleSheet.create({
   browseLinkText: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.55)',
+    color: PraaniTheme.sub,
   },
   progress: {
     marginTop: 28,
     paddingTop: 18,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.12)',
+    borderTopColor: PraaniTheme.border,
   },
   progressLabel: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.2,
-    color: 'rgba(255,255,255,0.4)',
+    color: PraaniTheme.muted,
     marginBottom: 6,
   },
   progressValue: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: 'rgba(255,255,255,0.78)',
+    color: PraaniTheme.ink,
   },
 })

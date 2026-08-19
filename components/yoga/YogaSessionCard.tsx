@@ -1,6 +1,5 @@
 import React from 'react'
 import { Image, ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { getYogaCourseCover } from '../../data/yoga-data'
 import { getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import type { YogaCourse } from '../../data/yoga-types'
@@ -55,67 +54,71 @@ export const YogaSessionCard: React.FC<Props> = ({ course, onPress, variant = 'c
       activeOpacity={0.9}
     >
       <ImageBackground source={imageSource} style={styles.image} resizeMode="cover">
-        <LinearGradient
-          colors={['transparent', 'rgba(11, 20, 18, 0.35)', 'rgba(11, 20, 18, 0.88)']}
-          locations={[0, 0.35, 1]}
-          style={styles.overlay}
-        >
-          <View style={styles.metaBadge}>
-            <Text style={styles.metaText}>
-              {course.level} · {course.duration_minutes} min
-            </Text>
-          </View>
-          <Text style={styles.title} numberOfLines={2}>
-            {course.name}
+        <View style={styles.metaBadge}>
+          <Text style={styles.metaText}>
+            {course.level} · {course.duration_minutes} min
           </Text>
-          <Text style={styles.benefit} numberOfLines={1}>
-            {course.benefit_headline}
-          </Text>
-        </LinearGradient>
+        </View>
       </ImageBackground>
+      <View style={styles.body}>
+        <Text style={styles.title} numberOfLines={2}>
+          {course.name}
+        </Text>
+        <Text style={styles.benefit} numberOfLines={2}>
+          {course.benefit_headline}
+        </Text>
+      </View>
     </TouchableOpacity>
   )
 }
 
 const styles = StyleSheet.create({
   card: {
-    width: 200,
-    height: 148,
+    width: 208,
     borderRadius: YogaTheme.radius.lg,
     overflow: 'hidden',
     marginRight: 12,
     borderWidth: 1,
     borderColor: YogaTheme.borderLight,
+    backgroundColor: YogaTheme.cardBackground,
   },
-  image: { width: '100%', height: '100%' },
-  overlay: {
-    flex: 1,
+  image: {
+    width: '100%',
+    height: 128,
     justifyContent: 'flex-end',
-    padding: 12,
   },
   metaBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: 'rgba(11, 20, 18, 0.58)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: YogaTheme.radius.pill,
-    marginBottom: 8,
+    marginBottom: 10,
+    marginLeft: 10,
   },
   metaText: {
-    color: HomeStudioTheme.cream,
+    color: '#FFFFFF',
     fontSize: 11,
     fontFamily: HomeFonts.bold,
   },
+  body: {
+    paddingHorizontal: 12,
+    paddingTop: 12,
+    paddingBottom: 14,
+    backgroundColor: YogaTheme.cardBackground,
+  },
   title: {
-    color: HomeStudioTheme.cream,
+    color: YogaTheme.textPrimary,
     fontSize: 16,
     fontFamily: HomeFonts.extraBold,
     marginBottom: 4,
+    lineHeight: 20,
   },
   benefit: {
-    color: HomeStudioTheme.textSecondary,
+    color: YogaTheme.textSecondary,
     fontSize: 12,
     fontFamily: HomeFonts.medium,
+    lineHeight: 17,
   },
   premiumCard: {
     marginHorizontal: YogaTheme.spacing.lg,
@@ -141,7 +144,7 @@ const styles = StyleSheet.create({
   premiumTitle: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 22,
-    color: '#FFFFFF',
+    color: YogaTheme.textPrimary,
     marginBottom: 4,
   },
   premiumBenefit: {

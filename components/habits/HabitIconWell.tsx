@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { habitColorSoft } from '../../constants/HabitTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -24,7 +25,10 @@ export function HabitIconWell({
   return (
     <View style={[styles.wrap, { width: size, height: size, borderRadius: radius }]}>
       <LinearGradient
-        colors={[habitColorSoft(color, muted ? '18' : '38'), habitColorSoft(color, muted ? '08' : '12')]}
+        colors={[
+          habitColorSoft(color, muted ? '16' : '24'),
+          habitColorSoft(color, muted ? '08' : '10'),
+        ]}
         start={{ x: 0.2, y: 0 }}
         end={{ x: 0.9, y: 1 }}
         style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
@@ -34,11 +38,11 @@ export function HabitIconWell({
           styles.ring,
           {
             borderRadius: radius,
-            borderColor: muted ? 'rgba(255,255,255,0.06)' : habitColorSoft(color, '55'),
+            borderColor: muted ? PraaniTheme.border : habitColorSoft(color, '55'),
           },
         ]}
       />
-      <Icon name={name} size={iconSize} color={muted ? 'rgba(255,255,255,0.35)' : color} />
+      <Icon name={name} size={iconSize} color={muted ? PraaniTheme.sub : color} />
     </View>
   )
 }

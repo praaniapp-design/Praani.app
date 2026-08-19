@@ -16,7 +16,7 @@ import { WalkSessionControls } from '../components/walk/WalkSessionControls'
 import { HabitTheme } from '../constants/HabitTheme'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
-import { PraaniTheme } from '../constants/HomeStudioTheme'
+import { PraaniTheme, HomeStudioTheme } from '../constants/HomeStudioTheme'
 import { cadenceFromDetector, createStepDetector } from '../engine/walk/stepDetector'
 import type { StepDetectorState } from '../engine/walk/stepDetector'
 import { createFusionState, fuseMotionSample, fusePedometerSteps } from '../engine/walk/stepFusion'
@@ -55,8 +55,11 @@ type Props = {
 
 type ConfirmKind = 'leave' | 'discard-short' | null
 
-const WALK_ACCENT = PraaniTheme.primary
+const WALK_ACCENT = '#3E7564'
 const DEFAULT_TARGET_MIN = 10
+const WALK_WARNING_BG = 'rgba(244, 178, 62, 0.14)'
+const WALK_WARNING_BORDER = 'rgba(180, 120, 20, 0.28)'
+const WALK_WARNING_TEXT = '#92400E'
 
 export function WalkSessionScreen({ navigation, route }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
@@ -381,8 +384,8 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#F7F2EB', PraaniTheme.canvas]}
-        locations={[0, 0.45, 1]}
+        colors={[PraaniTheme.canvas, '#F6F1EA', PraaniTheme.canvas]}
+        locations={[0, 0.42, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
@@ -477,14 +480,9 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
               accessibilityRole="button"
               accessibilityLabel="Start walking session"
             >
-              <LinearGradient
-                colors={[PraaniTheme.primary, WALK_ACCENT]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.startPlayInner}
-              >
+              <View style={styles.startPlayInner}>
                 <Icon name="play" size={32} color="#FFFFFF" style={styles.startPlayNudge} />
-              </LinearGradient>
+              </View>
             </Pressable>
             <Text style={styles.startHint}>Tap to start · {targetMinutes} min goal</Text>
             {resetCtx ? (
@@ -507,7 +505,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
             />
 
             <LinearGradient
-              colors={['transparent', 'rgba(26,43,37,0.08)', 'rgba(26,43,37,0.2)']}
+              colors={['transparent', 'rgba(255, 251, 246, 0.72)', PraaniTheme.canvas]}
               locations={[0, 0.45, 1]}
               style={styles.controlsFade}
               pointerEvents="none"
@@ -592,16 +590,9 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
               style={({ pressed }) => [styles.doneBtn, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <LinearGradient
-                colors={[PraaniTheme.primary, WALK_ACCENT]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.doneBtnInner}
-              >
-                <Text style={styles.doneBtnText}>
-                  {resetCtx?.canGoNext ? 'Next step' : resetCtx ? 'Finish' : 'Done'}
-                </Text>
-              </LinearGradient>
+              <Text style={styles.doneBtnText}>
+                {resetCtx?.canGoNext ? 'Next step' : resetCtx ? 'Finish' : 'Done'}
+              </Text>
             </Pressable>
           </View>
         ) : null}
@@ -679,9 +670,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
   },
   metaPillText: {
     fontFamily: HomeFonts.medium,
@@ -695,9 +687,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
   },
   closePressed: { opacity: 0.75 },
   headerTitle: {
@@ -752,18 +745,19 @@ const styles = StyleSheet.create({
     height: 88,
     borderRadius: 44,
     marginTop: 36,
+    backgroundColor: WALK_ACCENT,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
+    borderColor: HomeStudioTheme.accentLine,
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#4ADE80',
+        shadowColor: PraaniTheme.primary,
         shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.4,
+        shadowOpacity: 0.22,
         shadowRadius: 18,
       },
-      android: { elevation: 10 },
-      web: { boxShadow: '0 12px 36px rgba(30, 107, 87, 0.35)' },
+      android: { elevation: 6 },
+      web: { boxShadow: '0 10px 28px rgba(46, 94, 78, 0.22)' },
       default: {},
     }),
   },
@@ -797,7 +791,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   primaryBtn: {
-    backgroundColor: HabitTheme.accent,
+    backgroundColor: WALK_ACCENT,
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: 'center',
@@ -813,6 +807,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
     marginTop: 4,
+    backgroundColor: WALK_ACCENT,
+    paddingVertical: 16,
+    alignItems: 'center',
   },
   doneBtnInner: {
     paddingVertical: 16,
@@ -843,7 +840,7 @@ const styles = StyleSheet.create({
   dangerBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#F4D9A0',
+    color: WALK_WARNING_TEXT,
   },
   live: {
     ...StyleSheet.absoluteFillObject,
@@ -858,10 +855,10 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   banner: {
-    backgroundColor: 'rgba(244,178,62,0.14)',
+    backgroundColor: WALK_WARNING_BG,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(244,178,62,0.35)',
+    borderColor: WALK_WARNING_BORDER,
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginBottom: 12,
@@ -869,14 +866,14 @@ const styles = StyleSheet.create({
   bannerText: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: '#F4D9A0',
+    color: WALK_WARNING_TEXT,
     textAlign: 'center',
   },
   qualityBanner: {
-    backgroundColor: 'rgba(30, 107, 87, 0.12)',
+    backgroundColor: HomeStudioTheme.accentWash,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(30, 107, 87, 0.35)',
+    borderColor: HomeStudioTheme.accentLine,
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginBottom: 12,
@@ -884,7 +881,7 @@ const styles = StyleSheet.create({
   qualityText: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: '#A8F0F2',
+    color: PraaniTheme.primary,
     textAlign: 'center',
   },
   dock: {
@@ -904,9 +901,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 8,
     borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
   },
   dockMetric: {
     flex: 1,
@@ -915,7 +913,7 @@ const styles = StyleSheet.create({
   metricDivider: {
     width: StyleSheet.hairlineWidth,
     height: 28,
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: PraaniTheme.border,
   },
   dockValue: {
     fontFamily: NumericFonts.bold,

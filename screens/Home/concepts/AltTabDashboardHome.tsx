@@ -2,17 +2,11 @@ import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import * as Haptics from 'expo-haptics'
 import React, { useState } from 'react'
-import {
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { Icon } from '../../../components/ui/Icon'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import type { HomeParamList } from '../../../types'
@@ -55,9 +49,7 @@ interface TeamMember {
   status: 'done' | 'pending' | 'broken'
 }
 
-export function AltTabDashboardHome({
-  navigation: _navigation,
-}: Props): React.ReactElement {
+export function AltTabDashboardHome({ navigation: _navigation }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const nav = useNavigation()
   const { openModality, openCheckIn, navigateMain } = useHomeConceptNav()
@@ -84,7 +76,13 @@ export function AltTabDashboardHome({
     { id: 3, type: 'daily', label: '10-Min Desk Stretch', xp: '+25 XP', completed: false },
     { id: 4, type: 'daily', label: '3-Min Box Breathwork', xp: '+20 XP', completed: true },
     { id: 5, type: 'daily', label: 'Log Daily Energy State', xp: '+15 XP', completed: true },
-    { id: 6, type: 'todo', label: 'Complete Weekly Team Challenge', xp: '+50 XP', completed: false },
+    {
+      id: 6,
+      type: 'todo',
+      label: 'Complete Weekly Team Challenge',
+      xp: '+50 XP',
+      completed: false,
+    },
   ])
 
   // Team State
@@ -105,9 +103,7 @@ export function AltTabDashboardHome({
 
   const toggleTask = (id: number) => {
     haptic('light')
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
-    )
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)))
   }
 
   // Module Index Data
@@ -152,7 +148,7 @@ export function AltTabDashboardHome({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={R1}
-                stroke="#E2E8F0"
+                stroke={PraaniTheme.border}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
               />
@@ -160,7 +156,7 @@ export function AltTabDashboardHome({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={R1}
-                stroke="#059669"
+                stroke={PraaniTheme.primary}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
                 strokeDasharray={`${C1} ${C1}`}
@@ -175,7 +171,7 @@ export function AltTabDashboardHome({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={R2}
-                stroke="#E2E8F0"
+                stroke={PraaniTheme.border}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
               />
@@ -183,7 +179,7 @@ export function AltTabDashboardHome({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={R2}
-                stroke="#2563EB"
+                stroke={PraaniTheme.primary}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
                 strokeDasharray={`${C2} ${C2}`}
@@ -198,7 +194,7 @@ export function AltTabDashboardHome({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={R3}
-                stroke="#E2E8F0"
+                stroke={PraaniTheme.border}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
               />
@@ -206,7 +202,7 @@ export function AltTabDashboardHome({
                 cx={RING_SIZE / 2}
                 cy={RING_SIZE / 2}
                 r={R3}
-                stroke="#D97706"
+                stroke={PraaniTheme.primary}
                 strokeWidth={STROKE_WIDTH}
                 fill="none"
                 strokeDasharray={`${C3} ${C3}`}
@@ -226,19 +222,23 @@ export function AltTabDashboardHome({
           {/* 3 Stat Labels Row Below Rings */}
           <View style={styles.ringStatsRow}>
             <View style={styles.statCol}>
-              <Text style={[styles.statNum, { color: '#D97706' }]}>{currentStreakDays}d</Text>
+              <Text style={[styles.statNum, { color: PraaniTheme.primary }]}>
+                {currentStreakDays}d
+              </Text>
               <Text style={styles.statSub}>Streak</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCol}>
-              <Text style={[styles.statNum, { color: '#059669' }]}>
+              <Text style={[styles.statNum, { color: PraaniTheme.primary }]}>
                 {completedDailiesCount}/{totalTasksCount}
               </Text>
               <Text style={styles.statSub}>Dailies</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCol}>
-              <Text style={[styles.statNum, { color: '#2563EB' }]}>{weeklyWorkoutMinutes}m</Text>
+              <Text style={[styles.statNum, { color: PraaniTheme.primary }]}>
+                {weeklyWorkoutMinutes}m
+              </Text>
               <Text style={styles.statSub}>This Week</Text>
             </View>
           </View>
@@ -299,7 +299,9 @@ export function AltTabDashboardHome({
                 activeOpacity={0.8}
               >
                 <View style={[styles.checkbox, task.completed && styles.checkboxDone]}>
-                  {task.completed && <Icon name="checkmark-done-outline" size={14} color="#FFFFFF" />}
+                  {task.completed && (
+                    <Icon name="checkmark-done-outline" size={14} color={PraaniTheme.card} />
+                  )}
                 </View>
                 <Text style={[styles.taskLabel, task.completed && styles.taskLabelDone]}>
                   {task.label}
@@ -320,7 +322,9 @@ export function AltTabDashboardHome({
                 activeOpacity={0.8}
               >
                 <View style={[styles.checkbox, task.completed && styles.checkboxDone]}>
-                  {task.completed && <Icon name="checkmark-done-outline" size={14} color="#FFFFFF" />}
+                  {task.completed && (
+                    <Icon name="checkmark-done-outline" size={14} color={PraaniTheme.card} />
+                  )}
                 </View>
                 <Text style={[styles.taskLabel, task.completed && styles.taskLabelDone]}>
                   {task.label}
@@ -341,7 +345,9 @@ export function AltTabDashboardHome({
                 activeOpacity={0.8}
               >
                 <View style={[styles.checkbox, task.completed && styles.checkboxDone]}>
-                  {task.completed && <Icon name="checkmark-done-outline" size={14} color="#FFFFFF" />}
+                  {task.completed && (
+                    <Icon name="checkmark-done-outline" size={14} color={PraaniTheme.card} />
+                  )}
                 </View>
                 <Text style={[styles.taskLabel, task.completed && styles.taskLabelDone]}>
                   {task.label}
@@ -369,7 +375,7 @@ export function AltTabDashboardHome({
                 }}
                 activeOpacity={0.8}
               >
-                <Icon name={m.icon} size={15} color="#0F172A" />
+                <Icon name={m.icon} size={15} color={PraaniTheme.ink} />
                 <Text style={styles.moduleText}>{m.name}</Text>
               </TouchableOpacity>
             ))}
@@ -386,7 +392,7 @@ export function AltTabDashboardHome({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#F7F6F4',
+    backgroundColor: PraaniTheme.canvas,
   },
   scroll: { flex: 1 },
   headerBar: {
@@ -400,21 +406,21 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.4,
-    color: '#64748B',
+    color: PraaniTheme.sub,
   },
   greetingTitle: {
     fontFamily: DisplayFonts.regular,
     fontSize: 30,
-    color: '#334155',
+    color: PraaniTheme.sub,
     letterSpacing: -0.4,
     marginTop: 2,
   },
   nameBold: {
     fontFamily: DisplayFonts.bold,
-    color: '#0F172A',
+    color: PraaniTheme.ink,
   },
   levelBadge: {
-    backgroundColor: '#0F172A',
+    backgroundColor: PraaniTheme.primary,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
@@ -422,25 +428,25 @@ const styles = StyleSheet.create({
   levelText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: '#FFFFFF',
+    color: PraaniTheme.card,
   },
   ringCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 20,
     padding: 20,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: PraaniTheme.border,
     alignItems: 'center',
     ...Platform.select({
       ios: {
-        shadowColor: '#0F172A',
+        shadowColor: PraaniTheme.shadow,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.04,
         shadowRadius: 8,
       },
       android: { elevation: 1 },
-      web: { boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)' },
+      web: { boxShadow: '0 2px 10px rgba(26, 43, 37, 0.06)' },
       default: {},
     }),
   },
@@ -460,12 +466,12 @@ const styles = StyleSheet.create({
   centerNum: {
     fontFamily: DisplayFonts.bold,
     fontSize: 32,
-    color: '#0F172A',
+    color: PraaniTheme.ink,
   },
   centerLabel: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#64748B',
+    color: PraaniTheme.sub,
     marginTop: -4,
   },
   ringStatsRow: {
@@ -475,7 +481,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: PraaniTheme.border,
   },
   statCol: {
     alignItems: 'center',
@@ -487,13 +493,13 @@ const styles = StyleSheet.create({
   statSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#64748B',
+    color: PraaniTheme.sub,
     marginTop: 1,
   },
   statDivider: {
     width: 1,
     height: 24,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: PraaniTheme.border,
   },
   teamSection: {
     marginBottom: 20,
@@ -502,7 +508,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.4,
-    color: '#64748B',
+    color: PraaniTheme.sub,
     marginBottom: 10,
   },
   teamScrollContent: {
@@ -521,16 +527,16 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: PraaniTheme.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: '#334155',
+    color: PraaniTheme.sub,
   },
   statusDot: {
     position: 'absolute',
@@ -540,37 +546,37 @@ const styles = StyleSheet.create({
     height: 11,
     borderRadius: 5.5,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: PraaniTheme.card,
   },
-  dotGreen: { backgroundColor: '#059669' },
-  dotGray: { backgroundColor: '#94A3B8' },
-  dotRed: { backgroundColor: '#DC2626' },
+  dotGreen: { backgroundColor: PraaniTheme.primary },
+  dotGray: { backgroundColor: PraaniTheme.muted },
+  dotRed: { backgroundColor: PraaniTheme.sub },
   memberName: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#334155',
+    color: PraaniTheme.sub,
     textAlign: 'center',
   },
   tasksSection: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 20,
     padding: 16,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: PraaniTheme.border,
   },
   sectionHeaderTitle: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.4,
-    color: '#0F172A',
+    color: PraaniTheme.ink,
     marginBottom: 12,
   },
   taskCategoryHeader: {
     fontFamily: HomeFonts.bold,
     fontSize: 9,
     letterSpacing: 1.3,
-    color: '#94A3B8',
+    color: PraaniTheme.muted,
     marginTop: 10,
     marginBottom: 6,
   },
@@ -580,15 +586,15 @@ const styles = StyleSheet.create({
     gap: 12,
     height: 48,
     paddingHorizontal: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 12,
     marginBottom: 6,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: PraaniTheme.border,
   },
   taskRowCompleted: {
-    backgroundColor: '#F1F5F9',
-    borderColor: '#E2E8F0',
+    backgroundColor: PraaniTheme.primaryLight,
+    borderColor: PraaniTheme.border,
     opacity: 0.65,
   },
   checkbox: {
@@ -596,28 +602,28 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: '#94A3B8',
+    borderColor: PraaniTheme.muted,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxDone: {
-    backgroundColor: '#059669',
-    borderColor: '#059669',
+    backgroundColor: PraaniTheme.primary,
+    borderColor: PraaniTheme.primary,
   },
   taskLabel: {
     flex: 1,
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: '#1E293B',
+    color: PraaniTheme.ink,
   },
   taskLabelDone: {
     textDecorationLine: 'line-through',
-    color: '#64748B',
+    color: PraaniTheme.sub,
   },
   taskXp: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
-    color: '#059669',
+    color: PraaniTheme.primary,
   },
   exploreSection: {
     marginBottom: 10,
@@ -626,7 +632,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.4,
-    color: '#94A3B8',
+    color: PraaniTheme.muted,
     marginBottom: 10,
   },
   modulesScrollContent: {
@@ -636,9 +642,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
@@ -646,6 +652,6 @@ const styles = StyleSheet.create({
   moduleText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: '#0F172A',
+    color: PraaniTheme.ink,
   },
 })

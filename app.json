@@ -12,7 +12,7 @@
     "splash": {
       "image": "./assets/images/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#1E6B57"
+      "backgroundColor": "#2E5E4E"
     },
     "updates": {
       "fallbackToCacheTimeout": 0
@@ -30,7 +30,7 @@
       "userInterfaceStyle": "automatic",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#1E6B57"
+        "backgroundColor": "#2E5E4E"
       },
       "package": "com.praani.app",
       "versionCode": 20
@@ -42,8 +42,8 @@
       "name": "Praani",
       "shortName": "Praani",
       "description": "Praani — yoga, breath, and guided sessions",
-      "themeColor": "#1E6B57",
-      "backgroundColor": "#1E6B57",
+      "themeColor": "#2E5E4E",
+      "backgroundColor": "#2E5E4E",
       "display": "standalone",
       "startUrl": "/",
       "lang": "en"

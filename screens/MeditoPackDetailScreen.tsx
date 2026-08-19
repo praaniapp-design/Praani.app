@@ -9,6 +9,7 @@ import { MeditoLoadingError } from '../components/medito/MeditoLoadingError'
 import { MeditoFavoriteButton } from '../components/medito/MeditoFavoriteButton'
 import { MeditoPackItemRow } from '../components/medito/MeditoPackItemRow'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import YogaTheme from '../constants/YogaTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { displaySessionTitle } from '../utils/displaySessionText'
@@ -73,64 +74,73 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
       />
 
       {pack && !authLoading && !isLoading && (
-        <ScreenScrollView>
-          <View style={styles.hero}>
-            <MeditoCoverImage url={pack.coverUrl} style={styles.heroImage} />
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn}>
+        <>
+          <View style={styles.topBar}>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              style={styles.closeBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+            >
               <Text style={styles.closeText}>Close</Text>
             </TouchableOpacity>
             <MeditoFavoriteButton
               isFavorite={isFavorite(pack.id)}
               onPress={() => toggle(favoriteFromPack(pack))}
-              style={styles.heroHeart}
             />
           </View>
 
-          <View style={styles.content}>
-            <Text style={styles.title}>{displaySessionTitle(pack.title)}</Text>
-            {pack.subtitle ? (
-              <Text style={styles.subtitle}>{displaySessionTitle(pack.subtitle)}</Text>
-            ) : null}
-            {pack.description ? <Text style={styles.description}>{pack.description}</Text> : null}
-
-            <Text style={styles.hint}>
-              Collection · tap a session to open, or use play to start immediately
-            </Text>
-            {hasOnlyPacks && !hasTracks ? (
-              <Text style={styles.helper}>
-                This collection contains sub-collections. Open one to find sessions.
-              </Text>
-            ) : null}
-            <Text style={styles.sectionLabel}>
-              {hasOnlyPacks
-                ? ListenLibraryCopy.collectionsSection
-                : hasTracks
-                ? ListenLibraryCopy.sessionsSection
-                : 'Contents'}
-            </Text>
-            <View style={styles.itemList}>
-              {items.map((item, index) => (
-                <MeditoPackItemRow
-                  key={meditoListKey('pack-item', index, item.id, item.path)}
-                  item={item}
-                  index={index + 1}
-                  onPress={() => openItem(item)}
-                  onPlay={() => playItem(item)}
-                />
-              ))}
+          <ScreenScrollView>
+            <View style={styles.heroCard}>
+              <MeditoCoverImage url={pack.coverUrl} style={styles.heroImage} />
             </View>
-            {items.length === 0 ? (
-              <Text style={styles.empty}>Nothing in this collection yet</Text>
-            ) : null}
-          </View>
-        </ScreenScrollView>
+
+            <View style={styles.content}>
+              <Text style={styles.title}>{displaySessionTitle(pack.title)}</Text>
+              {pack.subtitle ? (
+                <Text style={styles.subtitle}>{displaySessionTitle(pack.subtitle)}</Text>
+              ) : null}
+              {pack.description ? <Text style={styles.description}>{pack.description}</Text> : null}
+
+              <Text style={styles.hint}>
+                Collection · tap a session to open, or use play to start immediately
+              </Text>
+              {hasOnlyPacks && !hasTracks ? (
+                <Text style={styles.helper}>
+                  This collection contains sub-collections. Open one to find sessions.
+                </Text>
+              ) : null}
+              <Text style={styles.sectionLabel}>
+                {hasOnlyPacks
+                  ? ListenLibraryCopy.collectionsSection
+                  : hasTracks
+                  ? ListenLibraryCopy.sessionsSection
+                  : 'Contents'}
+              </Text>
+              <View style={styles.itemList}>
+                {items.map((item, index) => (
+                  <MeditoPackItemRow
+                    key={meditoListKey('pack-item', index, item.id, item.path)}
+                    item={item}
+                    index={index + 1}
+                    onPress={() => openItem(item)}
+                    onPlay={() => playItem(item)}
+                  />
+                ))}
+              </View>
+              {items.length === 0 ? (
+                <Text style={styles.empty}>Nothing in this collection yet</Text>
+              ) : null}
+            </View>
+          </ScreenScrollView>
+        </>
       )}
 
       {!pack && !isLoading && !authLoading && !error && !authError && (
         <View style={styles.fallback}>
           <Text style={styles.empty}>Collection not found</Text>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtnInline}>
-            <Text style={styles.closeText}>Go back</Text>
+            <Text style={styles.closeTextInline}>Go back</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -140,35 +150,48 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: YogaTheme.canvas },
-  hero: { height: 250, position: 'relative' },
-  heroImage: { width: '100%', height: '100%' },
-  heroHeart: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingBottom: 8,
   },
   closeBtn: {
-    position: 'absolute',
-    top: 16,
-    left: 16,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    paddingHorizontal: 16,
+    paddingHorizontal: 4,
     paddingVertical: 8,
-    borderRadius: 20,
   },
-  closeText: { color: '#fff', fontWeight: '600', fontSize: 14 },
-  content: { padding: YogaTheme.spacing.lg },
+  closeText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: HomeStudioTheme.accent,
+  },
+  heroCard: {
+    marginHorizontal: YogaTheme.spacing.lg,
+    borderRadius: PraaniTheme.radius.card,
+    overflow: 'hidden',
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
+  },
+  heroImage: {
+    width: '100%',
+    aspectRatio: 1.35,
+    maxHeight: 240,
+  },
+  content: { padding: YogaTheme.spacing.lg, paddingTop: 16 },
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 28,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     letterSpacing: -0.4,
     marginBottom: 8,
   },
   subtitle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 16,
-    color: YogaTheme.accent,
+    color: HomeStudioTheme.accent,
     marginBottom: 12,
   },
   description: {
@@ -181,7 +204,7 @@ const styles = StyleSheet.create({
   hint: { fontSize: 14, color: YogaTheme.textSecondary, marginBottom: 8, lineHeight: 20 },
   helper: {
     fontSize: 14,
-    color: YogaTheme.accent,
+    color: HomeStudioTheme.accent,
     marginBottom: 12,
     lineHeight: 20,
     fontWeight: '500',
@@ -198,9 +221,10 @@ const styles = StyleSheet.create({
   empty: { color: YogaTheme.textMuted, fontSize: 15 },
   fallback: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 },
   closeBtnInline: {
-    backgroundColor: YogaTheme.accent,
+    backgroundColor: HomeStudioTheme.accent,
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
   },
+  closeTextInline: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
 })

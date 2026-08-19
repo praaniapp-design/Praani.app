@@ -1,5 +1,6 @@
 import React from 'react'
 import { TouchableOpacity, StyleSheet, ViewStyle } from 'react-native'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -24,18 +25,21 @@ export const MeditoFavoriteButton: React.FC<Props> = ({
     <Icon
       name={isFavorite ? 'heart' : 'heart-outline'}
       size={size}
-      color={isFavorite ? '#E11D48' : '#fff'}
+      color={isFavorite ? '#E11D48' : HomeStudioTheme.textSecondary}
     />
   </TouchableOpacity>
 )
 
 const styles = StyleSheet.create({
   btn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
     alignItems: 'center',
     justifyContent: 'center',
+    ...PraaniTheme.shadowCard,
   },
 })

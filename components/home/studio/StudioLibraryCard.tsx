@@ -1,13 +1,10 @@
 import * as Haptics from 'expo-haptics'
-import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View, Image } from 'react-native'
 import { HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import type { HomeModalityConfig } from '../concepts/homeConceptData'
 import { Icon } from '../../ui/Icon'
-
-const LEAF = '#4ADE80'
 
 type Layout = 'stack' | 'carousel'
 
@@ -72,52 +69,29 @@ export function StudioLibraryCard({
       accessibilityRole="button"
       accessibilityLabel={`${modality.title}. ${modality.subtitle}. ${cta}`}
     >
-      <Image source={modality.image} style={styles.photo} resizeMode="cover" />
-      <LinearGradient
-        colors={['rgba(11,20,18,0)', 'rgba(11,20,18,0.16)', 'rgba(11,20,18,0.78)']}
-        locations={[0.4, 0.6, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-
-      <View style={[styles.iconBadge, compact && styles.iconBadgeCompact]}>
-        <Icon name={modality.icon} size={compact ? 14 : 16} color={HomeStudioTheme.forest} />
+      <View style={styles.photoFrame}>
+        <Image source={modality.image} style={styles.photo} resizeMode="cover" />
       </View>
 
-      {onChevronPress ? (
-        <Pressable
-          onPress={(event) => {
-            event.stopPropagation?.()
-            onChevronPress()
-          }}
-          style={[styles.chevron, compact && styles.chevronCompact]}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Show next card"
-        >
-          <Icon name="chevron-forward" size={compact ? 16 : 18} color={HomeStudioTheme.forest} />
-        </Pressable>
-      ) : (
-        <View style={[styles.chevron, compact && styles.chevronCompact]} pointerEvents="none">
-          <Icon name="chevron-forward" size={compact ? 16 : 18} color={HomeStudioTheme.forest} />
-        </View>
-      )}
-
-      <View style={[styles.bottom, compact && styles.bottomCompact]}>
-        <Text style={[styles.title, compact && styles.titleCompact]}>{modality.title}</Text>
-        <TagLine text={modality.subtitle} compact={compact} />
-        <View style={styles.watchWrap}>
-          <LinearGradient
-            colors={['#4ADE80', '#1E6B57']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.watch, compact && styles.watchCompact]}
-          >
-            <View style={[styles.playDot, compact && styles.playDotCompact]}>
-              <Icon name="play" size={compact ? 9 : 11} color={HomeStudioTheme.forest} />
+      <View style={[styles.body, compact && styles.bodyCompact]}>
+        <View style={styles.titleRow}>
+          {modality.duration === 'Watch' ? null : (
+            <View style={[styles.iconBadge, compact && styles.iconBadgeCompact]}>
+              <Icon name={modality.icon} size={compact ? 18 : 20} color={HomeStudioTheme.leaf} />
             </View>
-            <Text style={[styles.watchText, compact && styles.watchTextCompact]}>{cta}</Text>
-          </LinearGradient>
+          )}
+
+          <View style={styles.textBlock}>
+            <Text style={[styles.title, compact && styles.titleCompact]}>{modality.title}</Text>
+            <TagLine text={modality.subtitle} compact={compact} />
+          </View>
+        </View>
+
+        <View style={styles.ctaRow}>
+          <View style={styles.ctaPill}>
+            <Icon name="play" size={16} color="#FFFFFF" />
+            <Text style={styles.ctaText}>{cta}</Text>
+          </View>
         </View>
       </View>
     </Pressable>
@@ -126,147 +100,123 @@ export function StudioLibraryCard({
 
 const styles = StyleSheet.create({
   card: {
-    height: 268,
-    borderRadius: 22,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#EAECE7',
     overflow: 'hidden',
-    backgroundColor: HomeStudioTheme.forestDeep,
     marginBottom: 14,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#1A2B25',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.06,
+        shadowRadius: 24,
+      },
+      android: { elevation: 3 },
+      web: { boxShadow: '0 4px 16px rgba(26,43,37,0.06)' },
+      default: {},
+    }),
   },
   cardCarousel: {
-    height: 280,
     marginBottom: 0,
-    borderRadius: 22,
+    borderRadius: HomeStudioTheme.cardRadius,
   },
-  pressed: { opacity: 0.94 },
+  pressed: { opacity: 0.96 },
+  photoFrame: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    overflow: 'hidden',
+    aspectRatio: 16 / 10,
+    backgroundColor: '#F5F5F5',
+  },
   photo: {
-    ...StyleSheet.absoluteFillObject,
     width: '100%',
     height: '100%',
   },
+  body: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 16,
+    marginTop: 8,
+  },
+  bodyCompact: {
+    paddingTop: 10,
+    paddingBottom: 14,
+    marginTop: 4,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'flex-start',
+  },
   iconBadge: {
-    position: 'absolute',
-    top: 14,
-    left: 14,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(46, 94, 78, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 2,
   },
   iconBadgeCompact: {
-    top: 12,
-    left: 12,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
   },
-  chevron: {
-    position: 'absolute',
-    right: 14,
-    top: '42%',
-    marginTop: -22,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.94)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chevronCompact: {
-    right: 10,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    marginTop: -18,
-  },
-  bottom: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  bottomCompact: {
-    paddingHorizontal: 12,
-    paddingBottom: 12,
+  textBlock: {
+    flex: 1,
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 26,
-    color: '#FFFFFF',
-    letterSpacing: -0.4,
+    fontSize: 16,
+    color: HomeStudioTheme.ink,
+    letterSpacing: -0.2,
+    lineHeight: 20,
   },
   titleCompact: {
-    fontSize: 22,
+    fontSize: 15,
+    lineHeight: 19,
   },
   tags: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    marginTop: 5,
-    marginBottom: 14,
-    paddingRight: 56,
+    marginTop: 6,
   },
   tagsCompact: {
-    marginBottom: 10,
-    paddingRight: 40,
+    marginTop: 4,
   },
   tag: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.92)',
+    fontSize: 12,
+    color: HomeStudioTheme.textSecondary,
   },
   tagCompact: {
     fontSize: 12,
   },
   tagDot: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
-    color: LEAF,
+    fontSize: 12,
+    color: HomeStudioTheme.leaf,
     marginHorizontal: 6,
   },
-  watchWrap: {
+  ctaRow: {
+    marginTop: 14,
+  },
+  ctaPill: {
     alignSelf: 'flex-start',
-    borderRadius: 22,
-    overflow: 'hidden',
-  },
-  watch: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    paddingRight: 22,
-  },
-  watchCompact: {
     gap: 6,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    paddingRight: 16,
-  },
-  playDot: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: '#FFFFFF',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingLeft: 2,
+    borderRadius: 14,
+    height: 40,
+    paddingHorizontal: 16,
+    backgroundColor: '#2E5E4E',
   },
-  playDotCompact: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-  },
-  watchText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 15,
+  ctaText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
     color: '#FFFFFF',
-  },
-  watchTextCompact: {
-    fontSize: 13,
   },
 })

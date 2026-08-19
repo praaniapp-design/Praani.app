@@ -1,9 +1,8 @@
 import React from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
-import { PraaniWordmark } from '../brand/PraaniWordmark'
+import { StyleSheet, Text, View } from 'react-native'
+import { PraaniLogo } from '../brand/PraaniLogo'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 
 type Props = {
   visible: boolean
@@ -21,12 +20,7 @@ export function GuidedVideoBrandPoster({ visible }: Props): React.ReactElement |
   return (
     <View style={styles.wrap} pointerEvents="none">
       <View style={styles.ident}>
-        <Image
-          source={require('../../assets/images/icon.png')}
-          style={styles.mark}
-          accessibilityIgnoresInvertColors
-        />
-        <PraaniWordmark serif fontSize={34} color={HomeStudioTheme.cream} />
+        <PraaniLogo size={72} />
         <Text style={styles.kicker}>GUIDED STUDIO</Text>
       </View>
     </View>
@@ -37,7 +31,7 @@ const styles = StyleSheet.create({
   wrap: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 6,
-    backgroundColor: '#000000',
+    backgroundColor: GuidedSessionTheme.scrimStrong,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'flex-start',
@@ -46,16 +40,10 @@ const styles = StyleSheet.create({
   },
   ident: {
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     paddingHorizontal: 24,
     paddingTop: 6,
     overflow: 'visible',
-  },
-  mark: {
-    width: 56,
-    height: 56,
-    borderRadius: 14,
-    marginBottom: 2,
   },
   kicker: {
     fontFamily: HomeFonts.bold,

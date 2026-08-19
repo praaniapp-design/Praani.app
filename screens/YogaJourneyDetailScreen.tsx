@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 30,
-    color: '#FFFFFF',
+    color: YogaTheme.textPrimary,
     letterSpacing: -0.5,
     marginBottom: 8,
   },
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   dayNum: { fontSize: 18, fontFamily: HomeFonts.bold, color: HomeStudioTheme.textMuted },
   dayNumToday: { color: HomeStudioTheme.leaf },
   dayInfo: { flex: 1 },
-  dayTitle: { fontSize: 15, fontFamily: HomeFonts.bold, color: HomeStudioTheme.cream },
+  dayTitle: { fontSize: 15, fontFamily: HomeFonts.bold, color: YogaTheme.textPrimary },
   dayBenefit: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,

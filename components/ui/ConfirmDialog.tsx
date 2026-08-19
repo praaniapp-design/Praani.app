@@ -94,6 +94,6 @@ const styles = StyleSheet.create({
   confirmText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#4ADE80',
+    color: HabitTheme.accent,
   },
 })

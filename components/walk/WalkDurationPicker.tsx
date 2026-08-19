@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 
 export const WALK_DURATION_OPTIONS_MIN = [5, 10, 15, 20, 30] as const
 
@@ -55,24 +56,26 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderColor: 'rgba(255,255,255,0.28)',
+    backgroundColor: PraaniTheme.card,
+    borderColor: PraaniTheme.border,
   },
   chipSelected: {
-    backgroundColor: 'rgba(30, 107, 87, 0.28)',
-    borderColor: '#4ADE80',
+    backgroundColor: HomeStudioTheme.accentWash,
+    borderColor: HomeStudioTheme.accent,
   },
   chipDisabled: { opacity: 0.45 },
   chipText: {
     fontFamily: NumericFonts.bold,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.85)',
+    color: PraaniTheme.sub,
   },
-  chipTextSelected: { color: '#FFFFFF' },
+  chipTextSelected: {
+    color: PraaniTheme.primary,
+  },
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 9,
-    color: 'rgba(255,255,255,0.55)',
+    color: PraaniTheme.muted,
     marginTop: 2,
     textTransform: 'uppercase',
     letterSpacing: 0.4,

@@ -1,18 +1,18 @@
-/** Plus Jakarta Sans — UI copy, labels, buttons (loaded in useCachedResources) */
+/** Inter — UI copy, labels, buttons (loaded in useCachedResources) */
 export const HomeFonts = {
-  regular: 'PlusJakartaSans_400Regular',
-  medium: 'PlusJakartaSans_500Medium',
-  semiBold: 'PlusJakartaSans_600SemiBold',
-  bold: 'PlusJakartaSans_700Bold',
-  extraBold: 'PlusJakartaSans_800ExtraBold',
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semiBold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+  extraBold: 'Inter_800ExtraBold',
 } as const
 
-/** Cormorant Garamond — display headings / titles only (not numerals) */
+/** Fraunces — display headings / titles only (not numerals) */
 export const DisplayFonts = {
-  regular: 'CormorantGaramond_400Regular',
-  medium: 'CormorantGaramond_500Medium',
-  semiBold: 'CormorantGaramond_600SemiBold',
-  bold: 'CormorantGaramond_700Bold',
+  regular: 'Fraunces_400Regular',
+  medium: 'Fraunces_500Medium',
+  semiBold: 'Fraunces_600SemiBold',
+  bold: 'Fraunces_700Bold',
 } as const
 
 /**

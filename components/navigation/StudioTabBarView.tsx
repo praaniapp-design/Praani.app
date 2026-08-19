@@ -4,14 +4,14 @@
  */
 import * as Haptics from 'expo-haptics'
 import * as React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import {
   STUDIO_TAB_ACCENT,
   STUDIO_TAB_INACTIVE,
   STUDIO_TAB_PANEL_CONTENT_HEIGHT,
-  eveningTabTheme,
 } from '../../constants/TabTheme'
 import { Icon } from '../ui/Icon'
 import type { IconName } from '../ui/Icon'
@@ -58,10 +58,13 @@ export function StudioTabBarView({ focused, onPressTab, onPressWalk }: Props): R
         style={styles.tab}
       >
         <View style={styles.tabInner}>
-          <Icon name={icon} size={24} color={color} />
+          <View style={[styles.iconWell, isFocused && styles.iconWellOn]}>
+            <Icon name={icon} size={22} color={color} />
+          </View>
           <Text style={[styles.label, { color }, isFocused && styles.labelOn]} numberOfLines={1}>
             {meta.label}
           </Text>
+          <View style={[styles.activeDot, !isFocused && styles.activeDotHidden]} />
         </View>
       </Pressable>
     )
@@ -94,18 +97,33 @@ const styles = StyleSheet.create({
     elevation: 40,
   },
   surface: {
-    borderTopWidth: 1,
-    borderTopColor: eveningTabTheme.borderColor,
-    backgroundColor: eveningTabTheme.background,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
     maxWidth: 440,
     width: '100%',
     alignSelf: 'center',
+    borderTopLeftRadius: PraaniTheme.radius.nav,
+    borderTopRightRadius: PraaniTheme.radius.nav,
+    ...Platform.select({
+      ios: {
+        shadowColor: PraaniTheme.ink,
+        shadowOffset: { width: 0, height: -6 },
+        shadowOpacity: 0.08,
+        shadowRadius: 18,
+      },
+      android: { elevation: 12 },
+      web: {
+        boxShadow: `0 -6px 24px ${PraaniTheme.shadow}`,
+      },
+      default: {},
+    }),
   },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    paddingTop: 8,
-    paddingHorizontal: 4,
+    paddingTop: 6,
+    paddingHorizontal: 6,
   },
   tab: {
     flex: 1,
@@ -116,9 +134,19 @@ const styles = StyleSheet.create({
   tabInner: {
     alignItems: 'center',
     justifyContent: 'flex-start',
-    gap: 4,
+    gap: 2,
     minWidth: 56,
-    paddingTop: 2,
+    paddingTop: 4,
+  },
+  iconWell: {
+    width: 40,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWellOn: {
+    backgroundColor: HomeStudioTheme.accentWash,
   },
   centerSlot: {
     flex: 1,
@@ -132,5 +160,15 @@ const styles = StyleSheet.create({
   },
   labelOn: {
     fontFamily: HomeFonts.bold,
+  },
+  activeDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: STUDIO_TAB_ACCENT,
+    marginTop: 1,
+  },
+  activeDotHidden: {
+    opacity: 0,
   },
 })

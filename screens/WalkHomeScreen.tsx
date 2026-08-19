@@ -13,6 +13,7 @@ import {
 } from '../components/navigation/StudioHubTabBar'
 import { ScreenScrollView } from '../components/ScreenScrollView'
 import { HabitTheme } from '../constants/HabitTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { useAppSelector } from '../hooks/useAppSelector'
 import type { MainStackParamList } from '../types'
@@ -23,7 +24,7 @@ type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'WalkHome'>
 }
 
-const WALK_ACCENT = '#3D8B7A'
+const WALK_CTA = '#3E7564'
 
 function formatWalkWhen(iso: string): string {
   const d = new Date(iso)
@@ -63,7 +64,7 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#152034', '#0C101A', HabitTheme.bg]}
+        colors={[HabitTheme.bgElevated, HabitTheme.bg, HabitTheme.bg]}
         locations={[0, 0.45, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -82,19 +83,12 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
 
           <Pressable
             onPress={onStart}
-            style={({ pressed }) => [styles.ctaWrap, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
             accessibilityRole="button"
             accessibilityLabel="Start walk session"
           >
-            <LinearGradient
-              colors={['#4ADE80', WALK_ACCENT]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.cta}
-            >
-              <Icon name="walk-outline" size={22} color="#12241F" />
-              <Text style={styles.ctaText}>Start walk</Text>
-            </LinearGradient>
+            <Icon name="walk-outline" size={22} color="#FFFFFF" />
+            <Text style={styles.ctaText}>Start walk</Text>
           </Pressable>
 
           <HabitGlassCard style={styles.guideCard}>
@@ -132,7 +126,7 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
               {recent.map((w, i) => (
                 <View key={`${w.completedAt}-${i}`} style={[styles.row, i > 0 && styles.rowBorder]}>
                   <View style={styles.rowIcon}>
-                    <Icon name="walk-outline" size={18} color={WALK_ACCENT} />
+                    <Icon name="walk-outline" size={18} color={HabitTheme.accent} />
                   </View>
                   <View style={styles.rowMeta}>
                     <Text style={styles.rowTitle}>{formatWalkWhen(w.completedAt)}</Text>
@@ -168,9 +162,10 @@ const styles = StyleSheet.create({
   },
   scroll: { paddingHorizontal: 20 },
   dateLine: {
-    fontFamily: HomeFonts.medium,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: HabitTheme.textMuted,
+    color: HabitTheme.accent,
+    letterSpacing: 0.2,
     marginTop: 4,
   },
   heroTitle: {
@@ -183,33 +178,35 @@ const styles = StyleSheet.create({
   heroSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: HabitTheme.textMuted,
+    color: HabitTheme.textSecondary,
     lineHeight: 22,
     marginTop: 8,
     marginBottom: 24,
   },
-  ctaWrap: { marginBottom: 16 },
   pressed: { opacity: 0.88 },
   cta: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    borderRadius: 18,
+    borderRadius: PraaniTheme.radius.button,
     paddingVertical: 18,
+    marginBottom: 16,
+    backgroundColor: WALK_CTA,
+    ...PraaniTheme.shadowCard,
   },
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 17,
-    color: '#12241F',
+    color: '#FFFFFF',
     letterSpacing: -0.2,
   },
   guideCard: { padding: 18, marginBottom: 16 },
   guideTitle: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    letterSpacing: 0.8,
-    color: HabitTheme.textMuted,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    color: HabitTheme.accent,
     textTransform: 'uppercase',
     marginBottom: 10,
   },
@@ -235,9 +232,9 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    letterSpacing: 0.5,
-    color: HabitTheme.textMuted,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    color: HabitTheme.accent,
     textTransform: 'uppercase',
     marginBottom: 12,
   },
@@ -269,7 +266,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: 'rgba(61,139,122,0.18)',
+    backgroundColor: HabitTheme.accentSoft,
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.accentLine,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,16 +1,18 @@
-import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Platform, StyleSheet, Text, View } from 'react-native'
+import Animated, { useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated'
 import Svg, { Circle } from 'react-native-svg'
-import { HomeFonts, NumericFonts } from '../../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
-import { Icon } from '../../ui/Icon'
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle)
 
 type Props = {
   minutesToday: number
   goalMinutes?: number
   currentStreak: number
   daysThisWeek: number
+  compact?: boolean
 }
 
 const { size: RING_SIZE, stroke: STROKE_WIDTH } = HomeStudioTheme.ring
@@ -22,18 +24,32 @@ export function StudioVitalStrip({
   goalMinutes = 10,
   currentStreak,
   daysThisWeek,
+  compact = false,
 }: Props): React.ReactElement {
   const progressRatio = Math.min(1, minutesToday / goalMinutes)
-  const strokeDashoffset = CIRCUMFERENCE * (1 - progressRatio)
+  const targetOffset = CIRCUMFERENCE * (1 - progressRatio)
+  const pctLabel = `${Math.round(progressRatio * 100)}%`
+  const statusLabel = progressRatio >= 1 ? 'Complete' : progressRatio > 0 ? 'In progress' : 'Begin'
+
+  const animOffset = useSharedValue(CIRCUMFERENCE)
+  useEffect(() => {
+    animOffset.value = withTiming(targetOffset, { duration: 800 })
+  }, [targetOffset])
+
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: animOffset.value,
+  }))
 
   return (
-    <View style={styles.wrap}>
-      <LinearGradient
-        colors={['rgba(18, 42, 36, 0.92)', 'rgba(11, 20, 18, 0.96)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.card}
-      >
+    <View style={[styles.wrap, compact && styles.wrapCompact]}>
+      <View style={styles.card}>
+        <View style={styles.headerRow}>
+          <Text style={styles.eyebrow}>TODAY PROGRESS</Text>
+          <Text style={styles.headerRight}>
+            {minutesToday} of {goalMinutes} minutes
+          </Text>
+        </View>
+
         <View style={styles.ringWrap}>
           <Svg width={RING_SIZE} height={RING_SIZE}>
             <Circle
@@ -44,7 +60,7 @@ export function StudioVitalStrip({
               strokeWidth={STROKE_WIDTH}
               fill="none"
             />
-            <Circle
+            <AnimatedCircle
               cx={RING_SIZE / 2}
               cy={RING_SIZE / 2}
               r={RADIUS}
@@ -52,46 +68,18 @@ export function StudioVitalStrip({
               strokeWidth={STROKE_WIDTH}
               fill="none"
               strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-              strokeDashoffset={strokeDashoffset}
+              animatedProps={animatedProps}
               strokeLinecap="round"
               rotation={-90}
               origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
             />
           </Svg>
           <View style={styles.ringCenter}>
-            <Text style={styles.ringMinutes}>{minutesToday}</Text>
-            <Text style={styles.ringUnit}>min</Text>
+            <Text style={styles.ringPct}>{pctLabel}</Text>
+            <Text style={styles.ringStatus}>{statusLabel}</Text>
           </View>
         </View>
-
-        <View style={styles.copy}>
-          <Text style={styles.eyebrow}>{HomeStudioTheme.copy.vitalEyebrow}</Text>
-          <Text style={styles.title}>
-            {minutesToday} of {goalMinutes} minutes
-          </Text>
-          <View style={styles.metaRow}>
-            {currentStreak >= 1 ? (
-              <View style={styles.metaItem}>
-                <Icon name="flame" size={12} color={HomeStudioTheme.leaf} />
-                <Text style={styles.metaText}>
-                  {currentStreak} day{currentStreak === 1 ? '' : 's'} streak
-                </Text>
-              </View>
-            ) : null}
-            {daysThisWeek > 0 ? (
-              <View style={styles.metaItem}>
-                <Icon name="calendar-outline" size={12} color={HomeStudioTheme.textMuted} />
-                <Text style={styles.metaText}>
-                  {daysThisWeek} day{daysThisWeek === 1 ? '' : 's'} this week
-                </Text>
-              </View>
-            ) : null}
-            {currentStreak < 1 && daysThisWeek < 1 ? (
-              <Text style={styles.metaHint}>Start with one short session today</Text>
-            ) : null}
-          </View>
-        </View>
-      </LinearGradient>
+      </View>
     </View>
   )
 }
@@ -100,82 +88,74 @@ const styles = StyleSheet.create({
   wrap: {
     marginTop: 28,
   },
+  wrapCompact: {
+    marginTop: 16,
+  },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    padding: 18,
-    borderRadius: HomeStudioTheme.cardRadius,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
+    borderColor: '#EAECE7',
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    alignItems: 'center',
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 12,
+        shadowColor: '#1A2B25',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.06,
+        shadowRadius: 24,
       },
       android: { elevation: 3 },
-      web: { boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)' },
+      web: { boxShadow: '0 4px 16px rgba(26,43,37,0.06)' },
       default: {},
     }),
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignSelf: 'stretch',
+    marginBottom: 16,
+  },
+  eyebrow: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    color: '#2E5E4E',
+    textTransform: 'uppercase',
+  },
+  headerRight: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textSecondary,
   },
   ringWrap: {
     width: RING_SIZE,
     height: RING_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'relative',
   },
   ringCenter: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
   },
-  ringMinutes: {
-    fontFamily: NumericFonts.bold,
-    fontSize: 18,
-    color: HomeStudioTheme.textPrimary,
-    lineHeight: 20,
+  ringPct: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: 24,
+    color: HomeStudioTheme.ink,
+    lineHeight: 24,
+    textAlign: 'center',
   },
-  ringUnit: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 10,
-    color: HomeStudioTheme.textMuted,
-    marginTop: -2,
-  },
-  copy: {
-    flex: 1,
-  },
-  eyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    letterSpacing: 1.3,
-    color: HomeStudioTheme.leaf,
-    marginBottom: 4,
-  },
-  title: {
+  ringStatus: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
-    color: HomeStudioTheme.textPrimary,
-    marginBottom: 8,
-  },
-  metaRow: {
-    gap: 6,
-  },
-  metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  metaText: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 11,
     color: HomeStudioTheme.textSecondary,
-  },
-  metaHint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: HomeStudioTheme.textMuted,
-    lineHeight: 16,
+    lineHeight: 12,
+    marginTop: 0,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+    letterSpacing: 1.2,
   },
 })

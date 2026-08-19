@@ -1,6 +1,15 @@
 import * as Haptics from 'expo-haptics'
-import React, { useCallback, useMemo } from 'react'
-import { Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useCallback, useMemo, useState } from 'react'
+import { LinearGradient } from 'expo-linear-gradient'
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { flowStepsSummary } from '../../../data/resetProtocols'
@@ -12,7 +21,6 @@ import { checkinToMoodPill, HOME_MOOD_PILLS, moodPillToCheckin } from '../../../
 import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
 import { getMoodPrescription } from '../../../utils/moodFlowEngine'
 import type { MoodFlow } from '../../../data/moodFlows'
-import { Icon } from '../../ui/Icon'
 import { HomeLeafButton } from './HomeLeafButton'
 
 type Props = {
@@ -20,6 +28,7 @@ type Props = {
   onFullCheckIn: () => void
   onStartMoodFlow: (flow: MoodFlow) => void
   onStartRecommendation: (route: keyof MainStackParamList, params?: object) => void
+  compact?: boolean
 }
 
 export function StudioMoodCheckIn({
@@ -27,8 +36,12 @@ export function StudioMoodCheckIn({
   onFullCheckIn,
   onStartMoodFlow,
   onStartRecommendation,
+  compact = false,
 }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
+  const [showRightFade, setShowRightFade] = useState(false)
+  const [contentWidth, setContentWidth] = useState(0)
+  const [viewportWidth, setViewportWidth] = useState(0)
 
   const activeId = useMemo(
     () => (todayCheckin ? checkinToMoodPill(todayCheckin) : null),
@@ -74,44 +87,65 @@ export function StudioMoodCheckIn({
   }, [onStartRecommendation, prescription])
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <View style={styles.titleRow}>
         <View>
           <Text style={styles.label}>MOOD</Text>
           <Text style={styles.title}>How are you feeling?</Text>
         </View>
-        <TouchableOpacity
-          onPress={onFullCheckIn}
-          hitSlop={8}
-          style={styles.fullLinkBtn}
-          accessibilityRole="button"
-        >
-          <Text style={styles.fullLink}>Full check-in</Text>
-          <Icon name="chevron-forward" size={14} color={HomeStudioTheme.leaf} />
-        </TouchableOpacity>
       </View>
 
-      <View style={styles.pills}>
-        {HOME_MOOD_PILLS.map((pill) => {
-          const active = activeId === pill.id
-          return (
-            <Pressable
-              key={pill.id}
-              onPress={() => onPick(pill.id)}
-              style={[styles.pill, active && styles.pillActive]}
-              accessibilityRole="button"
-              accessibilityLabel={pill.label}
-              accessibilityState={{ selected: active }}
-            >
-              <Icon
-                name={pill.icon}
-                size={13}
-                color={active ? HomeStudioTheme.leaf : HomeStudioTheme.textSecondary}
-              />
-              <Text style={[styles.pillText, active && styles.pillTextActive]}>{pill.label}</Text>
-            </Pressable>
-          )
-        })}
+      <View style={styles.pillsWrap}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.pillsScroll}
+          onContentSizeChange={(w) => {
+            setContentWidth(w)
+            setShowRightFade(w > viewportWidth + 1)
+          }}
+          onLayout={(e) => {
+            const viewport = e.nativeEvent.layout.width
+            setViewportWidth(viewport)
+            setShowRightFade(contentWidth > viewport + 1)
+          }}
+          onScroll={(e) => {
+            const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent
+            const hasOverflow = contentSize.width > layoutMeasurement.width + 1
+            const canScrollRight = contentOffset.x < contentSize.width - layoutMeasurement.width - 2
+            setShowRightFade(hasOverflow && canScrollRight)
+          }}
+          scrollEventThrottle={16}
+        >
+          {HOME_MOOD_PILLS.map((pill) => {
+            const active = activeId === pill.id
+            return (
+              <Pressable
+                key={pill.id}
+                onPress={() => onPick(pill.id)}
+                style={({ pressed }) => [
+                  styles.pill,
+                  active && styles.pillActive,
+                  pressed && { transform: [{ scale: 0.96 }] },
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={pill.label}
+                accessibilityState={{ selected: active }}
+              >
+                <Text style={[styles.pillText, active && styles.pillTextActive]}>{pill.label}</Text>
+              </Pressable>
+            )
+          })}
+        </ScrollView>
+        {showRightFade ? (
+          <LinearGradient
+            pointerEvents="none"
+            colors={['rgba(255,251,246,0)', '#FFFBF6']}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={styles.rightFade}
+          />
+        ) : null}
       </View>
 
       {prescription ? (
@@ -140,9 +174,7 @@ export function StudioMoodCheckIn({
             <Text style={styles.quickLink}>Quick only · {prescription.quick.title}</Text>
           </TouchableOpacity>
         </View>
-      ) : (
-        <Text style={styles.hint}>Pick a mood to get a flow matched to how you feel.</Text>
-      )}
+      ) : null}
     </View>
   )
 }
@@ -151,55 +183,49 @@ const styles = StyleSheet.create({
   wrap: {
     marginTop: 28,
   },
+  wrapCompact: {
+    marginTop: 16,
+  },
   titleRow: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     alignItems: 'flex-start',
-    justifyContent: 'space-between',
     marginBottom: 14,
   },
   label: {
-    fontFamily: HomeFonts.bold,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    letterSpacing: 1.5,
-    color: HomeStudioTheme.leaf,
+    letterSpacing: 1.4,
+    color: '#2E5E4E',
     marginBottom: 4,
   },
   title: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 22,
-    color: HomeStudioTheme.textPrimary,
+    fontSize: 20,
+    color: HomeStudioTheme.ink,
     letterSpacing: -0.3,
+    lineHeight: 26,
   },
-  fullLinkBtn: {
+  pillsWrap: {
+    position: 'relative',
+  },
+  pillsScroll: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    marginTop: 18,
-  },
-  fullLink: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: HomeStudioTheme.leaf,
-  },
-  pills: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
+    gap: 12,
+    paddingRight: 24,
+    paddingLeft: 20,
   },
   pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
     height: 36,
-    paddingHorizontal: 12,
-    borderRadius: HomeStudioTheme.pillRadius,
+    paddingHorizontal: 14,
+    borderRadius: 18,
     justifyContent: 'center',
-    backgroundColor: HomeStudioTheme.glassSurface,
+    backgroundColor: HomeStudioTheme.muted,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
+    borderColor: '#E0E5E1',
   },
   pillActive: {
-    backgroundColor: 'rgba(74, 222, 128, 0.12)',
+    backgroundColor: HomeStudioTheme.leaf,
     borderColor: HomeStudioTheme.leaf,
   },
   pillText: {
@@ -208,34 +234,45 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
   },
   pillTextActive: {
-    color: HomeStudioTheme.leaf,
+    color: HomeStudioTheme.cream,
   },
-  hint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: HomeStudioTheme.textMuted,
-    marginTop: 14,
-    lineHeight: 18,
+  rightFade: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 24,
   },
   recCard: {
     marginTop: 14,
-    borderRadius: 18,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: HomeStudioTheme.glassSurface,
+    borderColor: '#EAECE7',
+    backgroundColor: '#FFFFFF',
     padding: 16,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#1A2B25',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.06,
+        shadowRadius: 24,
+      },
+      android: { elevation: 3 },
+      web: { boxShadow: '0 4px 16px rgba(26,43,37,0.06)' },
+      default: {},
+    }),
   },
   recEyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 10,
-    letterSpacing: 1.4,
+    letterSpacing: 2,
     color: HomeStudioTheme.leaf,
     marginBottom: 6,
   },
   recTitle: {
     fontFamily: DisplayFonts.bold,
     fontSize: 20,
-    color: HomeStudioTheme.textPrimary,
+    color: HomeStudioTheme.ink,
     letterSpacing: -0.3,
   },
   recSub: {

@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     zIndex: 1001,
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
+        shadowColor: HabitTheme.text,
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.35,
         shadowRadius: 16,

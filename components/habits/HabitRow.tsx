@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
   wrap: {},
   wrapDone: {
-    borderColor: 'rgba(30,107,87,0.28)',
+    borderColor: HabitTheme.accentGlow,
   },
   row: {
     flexDirection: 'row',
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
     letterSpacing: -0.25,
   },
   titleDone: {
@@ -119,17 +119,17 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: HabitTheme.bgElevated,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: HabitTheme.cardBorder,
   },
   check: {
     width: 34,
     height: 34,
     borderRadius: 17,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.22)',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: HabitTheme.cardBorderStrong,
+    backgroundColor: HabitTheme.bgElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },

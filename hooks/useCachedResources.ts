@@ -1,16 +1,16 @@
 import {
-  CormorantGaramond_400Regular,
-  CormorantGaramond_500Medium,
-  CormorantGaramond_600SemiBold,
-  CormorantGaramond_700Bold,
-} from '@expo-google-fonts/cormorant-garamond'
+  Fraunces_400Regular,
+  Fraunces_500Medium,
+  Fraunces_600SemiBold,
+  Fraunces_700Bold,
+} from '@expo-google-fonts/fraunces'
 import {
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
-  PlusJakartaSans_800ExtraBold,
-} from '@expo-google-fonts/plus-jakarta-sans'
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+} from '@expo-google-fonts/inter'
 import * as Font from 'expo-font'
 import * as SplashScreen from 'expo-splash-screen'
 import * as React from 'react'
@@ -26,15 +26,15 @@ export default function useCachedResources() {
 
         // Load fonts
         await Font.loadAsync({
-          PlusJakartaSans_400Regular,
-          PlusJakartaSans_500Medium,
-          PlusJakartaSans_600SemiBold,
-          PlusJakartaSans_700Bold,
-          PlusJakartaSans_800ExtraBold,
-          CormorantGaramond_400Regular,
-          CormorantGaramond_500Medium,
-          CormorantGaramond_600SemiBold,
-          CormorantGaramond_700Bold,
+          Inter_400Regular,
+          Inter_500Medium,
+          Inter_600SemiBold,
+          Inter_700Bold,
+          Inter_800ExtraBold,
+          Fraunces_400Regular,
+          Fraunces_500Medium,
+          Fraunces_600SemiBold,
+          Fraunces_700Bold,
         })
       } catch (e) {
         if (__DEV__) {

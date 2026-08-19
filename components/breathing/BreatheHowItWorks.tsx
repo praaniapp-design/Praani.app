@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import AppTheme from '../../constants/AppTheme'
+import BreatheTheme from '../../constants/BreatheTheme'
 import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
@@ -25,7 +25,7 @@ export const BreatheHowItWorks: React.FC = () => {
         <Icon
           name={open ? 'chevron-up' : 'chevron-down'}
           size={20}
-          color={AppTheme.breatheHub.textMuted}
+          color={BreatheTheme.textMuted}
         />
       </TouchableOpacity>
       {open ? (
@@ -46,11 +46,12 @@ const styles = StyleSheet.create({
   wrap: {
     marginHorizontal: 16,
     marginBottom: 16,
-    backgroundColor: AppTheme.breatheHub.surface,
-    borderRadius: 16,
+    backgroundColor: BreatheTheme.surface,
+    borderRadius: BreatheTheme.radius.lg,
     borderWidth: 1,
-    borderColor: AppTheme.breatheHub.borderLight,
+    borderColor: BreatheTheme.borderLight,
     overflow: 'hidden',
+    ...BreatheTheme.shadows.card,
   },
   header: {
     flexDirection: 'row',
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
   headerText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: AppTheme.breatheHub.text,
+    color: BreatheTheme.text,
   },
   body: { paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
   bulletRow: { flexDirection: 'row', gap: 8 },
@@ -71,7 +72,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: AppTheme.breatheHub.textSecondary,
+    color: BreatheTheme.textSecondary,
     lineHeight: 20,
   },
 })

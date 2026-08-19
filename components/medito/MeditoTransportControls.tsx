@@ -1,5 +1,6 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import YogaTheme from '../../constants/YogaTheme'
 import { NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
@@ -17,7 +18,7 @@ type Props = {
 
 const shadow = Platform.select({
   ios: {
-    shadowColor: '#000',
+    shadowColor: HomeStudioTheme.ink,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
@@ -33,7 +34,7 @@ export const MeditoTransportControls: React.FC<Props> = ({
   onForward,
   positionTime,
   durationTime,
-  accentColor = '#4ADE80',
+  accentColor = HomeStudioTheme.leaf,
   lightTheme = false,
 }) => {
   const sideIconColor = lightTheme ? '#fff' : YogaTheme.text

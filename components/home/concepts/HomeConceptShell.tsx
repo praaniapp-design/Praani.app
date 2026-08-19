@@ -44,7 +44,7 @@ export function HomeConceptShell({
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
-          webMaxWidth(),
+          webMaxWidth(440),
           {
             paddingBottom: footer
               ? tabBarFloatingBottomInset(insets, 80)

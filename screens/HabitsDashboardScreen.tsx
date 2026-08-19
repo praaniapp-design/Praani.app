@@ -53,7 +53,7 @@ export function HabitsDashboardScreen({ navigation }: Props): React.ReactElement
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#0E2A24', HabitTheme.bg, HabitTheme.bg]}
+        colors={[HabitTheme.bgElevated, HabitTheme.bg, HabitTheme.bg]}
         locations={[0, 0.32, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 34,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
     letterSpacing: -0.8,
     marginTop: 6,
   },

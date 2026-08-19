@@ -10,13 +10,11 @@ import {
   View,
 } from 'react-native'
 import type { ImageSourcePropType } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 import { ListenSessionTheme } from '../../constants/ListenSessionTheme'
-import YogaTheme from '../../constants/YogaTheme'
 import {
   coversWithoutAdjacentDupes,
   resolveEssentialsCover,
@@ -76,42 +74,35 @@ function SessionCard({
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
       <ImageBackground source={cover} style={styles.cover} imageStyle={styles.coverImage}>
-        <LinearGradient
-          colors={['rgba(11,20,18,0.15)', 'transparent', 'rgba(11,20,18,0.88)']}
-          locations={[0, 0.35, 1]}
-          style={styles.gradient}
-        >
-          {onToggleFavorite ? (
-            <TouchableOpacity
-              style={styles.heart}
-              onPress={(e) => {
-                e.stopPropagation?.()
-                onToggleFavorite()
-              }}
-              hitSlop={8}
-              accessibilityLabel={favorited ? 'Remove from favorites' : 'Save to favorites'}
-            >
-              <Icon
-                name={favorited ? 'heart' : 'heart-outline'}
-                size={16}
-                color={favorited ? '#F472B6' : '#fff'}
-              />
-            </TouchableOpacity>
-          ) : null}
-
-          <View style={styles.pill}>
-            <Text style={styles.pillText}>{session.durationLabel}</Text>
-          </View>
-          <Text style={styles.title} numberOfLines={2}>
-            {displaySessionTitle(session.title)}
-          </Text>
-          <View style={styles.playBtn}>
-            <View style={styles.playDot}>
-              <Icon name="play" size={11} color="#1E6B57" />
-            </View>
-          </View>
-        </LinearGradient>
+        {onToggleFavorite ? (
+          <TouchableOpacity
+            style={styles.heart}
+            onPress={(e) => {
+              e.stopPropagation?.()
+              onToggleFavorite()
+            }}
+            hitSlop={8}
+            accessibilityLabel={favorited ? 'Remove from favorites' : 'Save to favorites'}
+          >
+            <Icon
+              name={favorited ? 'heart' : 'heart-outline'}
+              size={16}
+              color={favorited ? HomeStudioTheme.accent : PraaniTheme.card}
+            />
+          </TouchableOpacity>
+        ) : null}
+        <View style={styles.pill}>
+          <Text style={styles.pillText}>{session.durationLabel}</Text>
+        </View>
       </ImageBackground>
+      <View style={styles.cardBody}>
+        <Text style={styles.title} numberOfLines={2}>
+          {displaySessionTitle(session.title)}
+        </Text>
+        <Text style={styles.subtitle} numberOfLines={1}>
+          {session.category}
+        </Text>
+      </View>
     </TouchableOpacity>
   )
 }
@@ -205,29 +196,29 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.leaf,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 4,
   },
   sectionHint: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
-    paddingHorizontal: YogaTheme.spacing.lg,
+    color: HomeStudioTheme.textSecondary,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 12,
   },
   chipRow: {
     flexDirection: 'row',
     gap: 8,
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 14,
   },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
   },
   chipOn: {
     backgroundColor: ACCENT,
@@ -236,79 +227,70 @@ const styles = StyleSheet.create({
   chipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
   },
-  chipTextOn: { color: '#fff' },
+  chipTextOn: { color: PraaniTheme.card },
   empty: {
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textMuted,
+    color: HomeStudioTheme.textMuted,
   },
-  list: { paddingHorizontal: YogaTheme.spacing.lg },
+  list: { paddingHorizontal: PraaniTheme.spacing.lg },
   card: {
     width: CARD_W,
     height: CARD_H,
     borderRadius: 20,
     overflow: 'hidden',
     marginRight: 12,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
   },
-  cover: { flex: 1 },
-  coverImage: { borderRadius: 20 },
-  gradient: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    padding: 12,
-  },
+  cover: { height: 132, justifyContent: 'flex-end' },
+  coverImage: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   heart: {
     position: 'absolute',
-    top: 10,
-    right: 10,
+    top: 8,
+    right: 8,
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: HomeStudioTheme.glassSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pill: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: HomeStudioTheme.glassSurface,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
-    marginBottom: 8,
+    margin: 10,
   },
   pillText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    color: '#fff',
+    color: HomeStudioTheme.textPrimary,
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 16,
-    color: '#FFFFFF',
-    marginBottom: 10,
+    fontSize: 15,
+    color: HomeStudioTheme.ink,
+    marginBottom: 4,
     lineHeight: 20,
   },
-  playBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: ACCENT,
-    alignItems: 'center',
-    justifyContent: 'center',
+  cardBody: {
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 12,
+    justifyContent: 'space-between',
   },
-  playDot: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingLeft: 2,
+  subtitle: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textSecondary,
   },
 })

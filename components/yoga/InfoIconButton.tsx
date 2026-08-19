@@ -1,11 +1,12 @@
 import React from 'react'
 import { Platform, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import YogaSessionTheme from '../../constants/YogaSessionTheme'
 
 /** Default matches GuidedSession studio accent / play button. */
 const INFO_FILL = YogaSessionTheme.accent
-const INFO_LETTER = '#FBF6EC'
+const INFO_LETTER = PraaniTheme.card
 
 type Props = {
   onPress: () => void
@@ -54,10 +55,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...Platform.select({
       ios: {
-        shadowColor: '#1E6B57',
+        shadowColor: PraaniTheme.primary,
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.35,
-        shadowRadius: 2,
+        shadowOpacity: 0.24,
+        shadowRadius: 6,
       },
       android: { elevation: 3 },
       default: {},

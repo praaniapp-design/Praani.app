@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import BreatheTheme from '../../constants/BreatheTheme'
 import type { QuickStartPreset } from '../../data/breathingTechniques'
 import { Icon } from '../ui/Icon'
@@ -9,16 +9,6 @@ import { Icon } from '../ui/Icon'
 type Props = {
   presets: QuickStartPreset[]
   onPressPreset: (preset: QuickStartPreset) => void
-}
-
-const GRADIENTS: Record<string, [string, string]> = {
-  'coherent-60': ['#1E6B57', '#0E2A24'],
-  'box-120': ['#3D8F75', '#1E6B57'],
-  'deep-calm-120': ['#0E2A24', '#1E6B57'],
-}
-
-function gradientFor(preset: QuickStartPreset): [string, string] {
-  return GRADIENTS[preset.id] ?? [preset.accentColor, BreatheTheme.accent]
 }
 
 export const BreatheQuickStartRow: React.FC<Props> = ({ presets, onPressPreset }) => (
@@ -32,23 +22,21 @@ export const BreatheQuickStartRow: React.FC<Props> = ({ presets, onPressPreset }
         accessibilityRole="button"
         accessibilityLabel={`${preset.title}. ${preset.subtitle}`}
       >
-        <LinearGradient
-          colors={gradientFor(preset)}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.gradient}
-        >
+        <View style={styles.surface}>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>
+              {preset.id === 'coherent-60' ? '1 min' : preset.id === 'box-120' ? '2 min' : '2 min'}
+            </Text>
+          </View>
           <Text style={styles.title}>{preset.title}</Text>
           <Text style={styles.subtitle} numberOfLines={2}>
             {preset.subtitle}
           </Text>
           <View style={styles.cta}>
-            <View style={styles.playDot}>
-              <Icon name="play" size={9} color="#1E6B57" />
-            </View>
+            <Icon name="play" size={12} color="#FFFFFF" style={styles.playIcon} />
             <Text style={styles.ctaText}>Start</Text>
           </View>
-        </LinearGradient>
+        </View>
       </TouchableOpacity>
     ))}
   </View>
@@ -64,24 +52,43 @@ const styles = StyleSheet.create({
   chip: {
     flex: 1,
     borderRadius: BreatheTheme.radius.lg,
-    overflow: 'hidden',
+    overflow: 'visible',
     ...BreatheTheme.shadows.card,
   },
-  gradient: {
+  surface: {
     padding: 16,
-    minHeight: 132,
+    minHeight: 148,
     justifyContent: 'space-between',
+    backgroundColor: BreatheTheme.cardBackground,
+    borderWidth: 1,
+    borderColor: BreatheTheme.border,
+    borderRadius: BreatheTheme.radius.lg,
+  },
+  badge: {
+    alignSelf: 'flex-start',
+    backgroundColor: HomeStudioTheme.accentWash,
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.accentLine,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    marginBottom: 8,
+  },
+  badgeText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 11,
+    color: HomeStudioTheme.forest,
   },
   title: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 22,
-    color: '#FFFFFF',
+    fontFamily: DisplayFonts.bold,
+    fontSize: 18,
+    color: BreatheTheme.text,
     marginBottom: 6,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.88)',
+    color: BreatheTheme.textSecondary,
     lineHeight: 18,
     flex: 1,
     marginBottom: 14,
@@ -91,20 +98,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    paddingVertical: 7,
-    paddingHorizontal: 10,
-    paddingRight: 14,
-    borderRadius: BreatheTheme.radius.pill,
-    backgroundColor: '#4ADE80',
+    height: 42,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    backgroundColor: BreatheTheme.accent,
   },
-  playDot: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingLeft: 1,
-  },
-  ctaText: { fontFamily: HomeFonts.bold, fontSize: 13, color: '#FFFFFF' },
+  playIcon: { marginLeft: 1 },
+  ctaText: { fontFamily: HomeFonts.bold, fontSize: 16, color: '#FFFFFF' },
 })

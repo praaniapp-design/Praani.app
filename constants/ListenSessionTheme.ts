@@ -1,13 +1,14 @@
 import { BreatheSessionTheme } from './BreatheSessionTheme'
+import { PraaniTheme } from './HomeStudioTheme'
 
 /** Passive listen player + hub accent — forest/cream, same as Praani home. */
 export const ListenSessionTheme = {
-  accent: '#4ADE80',
+  accent: PraaniTheme.primary,
   bg: BreatheSessionTheme.bg,
   /** Lighter overlay when session cover art is visible behind the orb. */
-  scrimWithCover: 'rgba(11, 20, 18, 0.38)',
-  scrim: 'rgba(11, 20, 18, 0.55)',
-  scrimStrong: 'rgba(11, 20, 18, 0.72)',
+  scrimWithCover: 'rgba(26, 43, 37, 0.12)',
+  scrim: 'rgba(26, 43, 37, 0.2)',
+  scrimStrong: 'rgba(26, 43, 37, 0.28)',
   coverBlurIntensity: 22,
   fallbackBlurIntensity: 50,
   fallbackBg: BreatheSessionTheme.bg,

@@ -2,6 +2,7 @@ import React from 'react'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import type { GuidedPlaylist } from '../../data/guidedVideos'
 import { guidedPlaylistCover } from '../../data/guidedPlaylistCovers'
 import { playlistSessionSummary } from '../../data/guidedVideos'
@@ -39,7 +40,7 @@ export function GuidedVideoCollectionCard({ playlist, onPress }: Props): React.R
         <Image source={thumb} style={styles.thumbImg} resizeMode="cover" />
         <View style={styles.playWell} pointerEvents="none">
           <View style={styles.playDot}>
-            <Icon name="play" size={11} color="#12241F" />
+            <Icon name="play" size={11} color="#FFFFFF" />
           </View>
         </View>
       </View>
@@ -75,14 +76,19 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(251, 246, 236, 0.08)',
-    backgroundColor: 'rgba(18, 26, 24, 0.92)',
+    borderColor: GuidedSessionTheme.surfaceBorder,
+    backgroundColor: GuidedSessionTheme.surface,
     padding: 12,
     paddingRight: 10,
     marginBottom: 12,
     gap: 12,
+    shadowColor: PraaniTheme.shadowCard.shadowColor,
+    shadowOffset: PraaniTheme.shadowCard.shadowOffset,
+    shadowOpacity: PraaniTheme.shadowCard.shadowOpacity,
+    shadowRadius: PraaniTheme.shadowCard.shadowRadius,
+    elevation: PraaniTheme.shadowCard.elevation,
   },
   pressed: { opacity: 0.92 },
   thumb: {
@@ -90,7 +96,7 @@ const styles = StyleSheet.create({
     height: 78,
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: '#12241F',
+    backgroundColor: '#EDE7DD',
   },
   thumbImg: {
     width: '100%',
@@ -100,13 +106,12 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(11, 20, 18, 0.18)',
   },
   playDot: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: GuidedSessionTheme.leaf,
+    backgroundColor: '#4D8273',
     alignItems: 'center',
     justifyContent: 'center',
     paddingLeft: 2,
@@ -122,7 +127,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 20,
-    color: '#FFFFFF',
+    color: GuidedSessionTheme.text,
     letterSpacing: -0.3,
     marginBottom: 3,
   },
@@ -141,14 +146,14 @@ const styles = StyleSheet.create({
   },
   badge: {
     borderRadius: 999,
-    backgroundColor: 'rgba(251, 246, 236, 0.06)',
+    backgroundColor: '#F3F0EA',
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
   badgeText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 10,
-    color: 'rgba(251, 246, 236, 0.62)',
+    color: GuidedSessionTheme.textSecondary,
   },
   meta: {
     fontFamily: HomeFonts.semiBold,
@@ -159,9 +164,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(251, 246, 236, 0.06)',
+    backgroundColor: '#F5F2EC',
     borderWidth: 1,
-    borderColor: 'rgba(251, 246, 236, 0.1)',
+    borderColor: GuidedSessionTheme.surfaceBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -11,6 +11,7 @@ import { HOME_MODALITIES } from '../../../components/home/concepts/homeConceptDa
 import { HomeEveningBackdrop } from '../../../components/home/HomeEveningBackdrop'
 import { HomeEveningHeader } from '../../../components/home/HomeEveningHeader'
 import { HomeFonts } from '../../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { useAppDispatch } from '../../../hooks/useAppDispatch'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
@@ -42,7 +43,7 @@ const sh = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.5,
-    color: '#5CE1E6',
+    color: HomeStudioTheme.leaf,
   },
   sub: {
     fontFamily: HomeFonts.medium,
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
   moodBadgeText: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: '#5CE1E6',
+    color: HomeStudioTheme.leaf,
     letterSpacing: 0.2,
   },
 

@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
 import { GRID_MAX_WIDTH, useResponsive, webMaxWidth } from '../constants/responsive'
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useFocusEffect } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { Audio } from 'expo-av'
-import { HomeEveningBackdrop } from '../components/home/HomeEveningBackdrop'
 import { tabBarFloatingBottomInset } from '../constants/TabTheme'
 import { HomeFonts } from '../constants/HomeTypography'
-import { PraaniTheme } from '../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { SOUND_COVER_IMAGES } from '../data/soundTherapy'
 import { useListenEssentials } from '../hooks/useListenEssentials'
 import type { MainStackParamList } from '../types'
@@ -41,6 +42,8 @@ const VOLUMES = [
   { id: 'full', label: 'Full', value: 1 },
 ]
 
+const PLAY_FILL = '#3E7564'
+
 export default function SoundTherapyScreen(_props: Props) {
   const insets = useSafeAreaInsets()
   const scrollBottom = tabBarFloatingBottomInset(insets)
@@ -67,6 +70,7 @@ export default function SoundTherapyScreen(_props: Props) {
     const s = soundRef.current
     soundRef.current = null
     setPlayingId(null)
+    setLoadingId(null)
     if (s) {
       try {
         await s.stopAsync()
@@ -76,6 +80,14 @@ export default function SoundTherapyScreen(_props: Props) {
       }
     }
   }, [])
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        void stop()
+      }
+    }, [stop])
+  )
 
   useEffect(() => {
     void Audio.setAudioModeAsync({ playsInSilentModeIOS: true, staysActiveInBackground: false })
@@ -99,7 +111,6 @@ export default function SoundTherapyScreen(_props: Props) {
         )
         soundRef.current = sound
         setPlayingId(id)
-        // Save as the breathing background so breathing sessions use this track
         const title = scapes.find((s) => s.id === id)?.title ?? id
         void saveBreatheSettings({
           selectedSoundscapeId: id,
@@ -112,7 +123,7 @@ export default function SoundTherapyScreen(_props: Props) {
         setLoadingId(null)
       }
     },
-    [playingId, stop, volume]
+    [playingId, stop, volume, scapes]
   )
 
   const changeVolume = useCallback(async (v: number) => {
@@ -128,7 +139,12 @@ export default function SoundTherapyScreen(_props: Props) {
 
   return (
     <View style={styles.root}>
-      <HomeEveningBackdrop />
+      <LinearGradient
+        colors={[PraaniTheme.canvas, '#F6F1EA', PraaniTheme.canvas]}
+        locations={[0, 0.42, 1]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
       <SafeAreaView style={styles.safe} edges={['top']}>
         <ScrollView
           style={SCREEN_SCROLL_STYLE}
@@ -158,32 +174,32 @@ export default function SoundTherapyScreen(_props: Props) {
                     isPlaying && styles.cardOn,
                   ]}
                   onPress={() => void toggle(s.id, s.url)}
-                  activeOpacity={0.85}
+                  activeOpacity={0.88}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isPlaying }}
                   accessibilityLabel={isPlaying ? `Stop ${s.title}` : `Play ${s.title} soundscape`}
                 >
-                  {s.cover ? (
-                    <Image source={s.cover} style={styles.cardImage} resizeMode="cover" />
-                  ) : null}
-                  <View style={[styles.cardScrim, isPlaying && styles.cardScrimOn]} />
-                  <View style={styles.cardBody}>
-                    <View
-                      style={[
-                        styles.playBadge,
-                        isPlaying && styles.playBadgeOn,
-                        !isPlaying && !isLoading && styles.playBadgePlay,
-                      ]}
-                    >
-                      <Icon
-                        name={isLoading ? 'ellipsis-horizontal' : isPlaying ? 'pause' : 'play'}
-                        size={14}
-                        color={PraaniTheme.ink}
-                      />
-                    </View>
-                    <Text style={styles.cardTitle} numberOfLines={1}>
+                  <View style={styles.photoFrame}>
+                    {s.cover ? (
+                      <Image source={s.cover} style={styles.cardImage} resizeMode="cover" />
+                    ) : null}
+                  </View>
+
+                  <View style={[styles.cardBody, isPlaying && styles.cardBodyOn]}>
+                    <Text style={styles.cardTitle} numberOfLines={2}>
                       {s.title}
                     </Text>
+                    <View style={[styles.ctaPill, isPlaying && styles.ctaPillOn]}>
+                      <Icon
+                        name={isLoading ? 'ellipsis-horizontal' : isPlaying ? 'pause' : 'play'}
+                        size={13}
+                        color="#FFFFFF"
+                        style={!isPlaying && !isLoading ? styles.playNudge : undefined}
+                      />
+                      <Text style={styles.ctaText}>
+                        {isLoading ? 'Loading' : isPlaying ? 'Pause' : 'Play'}
+                      </Text>
+                    </View>
                   </View>
                 </TouchableOpacity>
               )
@@ -248,21 +264,21 @@ const styles = StyleSheet.create({
   eyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
-    letterSpacing: 2,
+    letterSpacing: 1.6,
     color: PraaniTheme.primary,
     marginTop: 14,
   },
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 34,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     letterSpacing: -0.6,
     marginTop: 6,
   },
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: 'rgba(251, 246, 236, 0.74)',
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 20,
     marginTop: 6,
     marginBottom: 20,
@@ -274,51 +290,64 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '47.8%',
-    height: 110,
-    borderRadius: 20,
+    borderRadius: PraaniTheme.radius.card,
     overflow: 'hidden',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
   },
   cardThreeUp: {
     width: '31.8%',
   },
   cardOn: {
-    borderColor: PraaniTheme.primary,
+    borderColor: HomeStudioTheme.accentLine,
+    backgroundColor: HomeStudioTheme.accentWash,
   },
-  cardImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
-  cardScrim: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(11,20,18,0.52)',
+  photoFrame: {
+    width: '100%',
+    aspectRatio: 16 / 10,
+    backgroundColor: '#EDE7DD',
+    overflow: 'hidden',
   },
-  cardScrimOn: {
-    backgroundColor: 'rgba(11,20,18,0.32)',
+  cardImage: {
+    width: '100%',
+    height: '100%',
   },
   cardBody: {
-    flex: 1,
-    padding: 12,
-    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 12,
+    gap: 10,
   },
-  playBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: PraaniTheme.primary,
-    borderWidth: 1,
-    borderColor: PraaniTheme.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  playBadgePlay: {
-    paddingLeft: 2,
-  },
-  playBadgeOn: {
-    backgroundColor: PraaniTheme.card,
-    borderColor: PraaniTheme.card,
+  cardBodyOn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
   },
   cardTitle: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 16,
+    fontSize: 15,
+    lineHeight: 19,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.2,
+    minHeight: 38,
+  },
+  ctaPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: PLAY_FILL,
+  },
+  ctaPillOn: {
+    backgroundColor: PraaniTheme.primary,
+  },
+  playNudge: { marginLeft: 1 },
+  ctaText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
     color: '#FFFFFF',
   },
   volumeRow: {
@@ -330,7 +359,7 @@ const styles = StyleSheet.create({
   volumeLabel: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#C9CCDA',
+    color: PraaniTheme.ink,
   },
   volumeChips: { flexDirection: 'row', gap: 8 },
   volChip: {
@@ -338,23 +367,23 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
   },
   volChipOn: {
-    backgroundColor: 'rgba(30, 107, 87, 0.14)',
+    backgroundColor: HomeStudioTheme.accentWash,
     borderColor: PraaniTheme.primary,
   },
   volChipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: 'rgba(251, 246, 236, 0.46)',
+    color: PraaniTheme.sub,
   },
   volChipTextOn: { color: PraaniTheme.primary },
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: 'rgba(251, 246, 236, 0.74)',
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 18,
     marginTop: 14,
   },
@@ -367,10 +396,20 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: PraaniTheme.primary,
+    borderColor: HomeStudioTheme.accentLine,
     borderRadius: 18,
     paddingVertical: 10,
     paddingHorizontal: 16,
+    ...Platform.select({
+      ios: {
+        shadowColor: PraaniTheme.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.12,
+        shadowRadius: 12,
+      },
+      android: { elevation: 4 },
+      default: {},
+    }),
   },
   nowDot: {
     width: 8,
@@ -382,6 +421,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#FBF6EC',
+    color: PraaniTheme.ink,
   },
 })

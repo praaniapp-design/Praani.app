@@ -1,7 +1,6 @@
 import React from 'react'
-import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native'
-import YogaTheme from '../../constants/YogaTheme'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { Platform, StyleSheet, TouchableOpacity } from 'react-native'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -13,26 +12,27 @@ type Props = {
   showPause?: boolean
 }
 
+const PLAY_FILL = '#4D8273'
+
 const shadow = Platform.select({
   ios: {
-    shadowColor: YogaTheme.shadow,
+    shadowColor: PraaniTheme.shadow,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 1,
+    shadowOpacity: 0.12,
     shadowRadius: 6,
   },
-  android: { elevation: 3 },
+  android: { elevation: 2 },
   default: {},
 })
 
 export const MeditoPlayButton: React.FC<Props> = ({
   onPress,
   size = 48,
-  accentColor = HomeStudioTheme.leaf,
+  accentColor = PLAY_FILL,
   accessibilityLabel = 'Play session',
   showPause = false,
 }) => {
-  const inner = Math.round(size * 0.58)
-  const iconSize = Math.round(inner * 0.5)
+  const iconSize = Math.round(size * 0.38)
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -46,16 +46,14 @@ export const MeditoPlayButton: React.FC<Props> = ({
         },
       ]}
       accessibilityLabel={accessibilityLabel}
-      activeOpacity={0.85}
+      activeOpacity={0.88}
     >
-      <View style={[styles.playDot, { width: inner, height: inner, borderRadius: inner / 2 }]}>
-        <Icon
-          name={showPause ? 'pause' : 'play'}
-          size={iconSize}
-          color={HomeStudioTheme.forest}
-          style={!showPause ? styles.playOffset : undefined}
-        />
-      </View>
+      <Icon
+        name={showPause ? 'pause' : 'play'}
+        size={iconSize}
+        color="#FFFFFF"
+        style={!showPause ? styles.playOffset : undefined}
+      />
     </TouchableOpacity>
   )
 }
@@ -65,11 +63,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow,
-  },
-  playDot: {
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   playOffset: {
     marginLeft: 2,

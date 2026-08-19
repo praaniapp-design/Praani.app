@@ -10,10 +10,9 @@ import {
 import { LinearGradient } from 'expo-linear-gradient'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 import { ListenSessionTheme } from '../../constants/ListenSessionTheme'
-import YogaTheme from '../../constants/YogaTheme'
 import { DEFAULT_LISTEN_QUICK_PICKS, splitListenTools } from '../../data/listenQuickPicks'
 import { useMeditoAuth } from '../../hooks/useMeditoAuth'
 import { useMeditoPack } from '../../hooks/useMeditoContent'
@@ -160,7 +159,7 @@ function NeedActionCard({
           <View style={styles.needIconRing}>
             <Icon name={icon} size={20} color={iconColor} />
           </View>
-          <Icon name="chevron-forward" size={16} color="rgba(255,255,255,0.35)" />
+          <Icon name="chevron-forward" size={16} color={HomeStudioTheme.textMuted} />
         </View>
         <Text style={styles.needLabel}>{title}</Text>
         <Text style={styles.needSub}>{subtitle}</Text>
@@ -407,8 +406,8 @@ export const ListenToolsSection: React.FC<Props> = ({
           title="Emergency"
           subtitle="Calm a spike fast"
           icon="pulse-outline"
-          colors={['#1C1520', '#12141F']}
-          iconColor="#D4A0B0"
+          colors={[PraaniTheme.card, HomeStudioTheme.muted]}
+          iconColor={HomeStudioTheme.forest}
           accessibilityLabel="Emergency"
           onPress={() => onNavigate(emergency.type, emergency.path)}
         />
@@ -416,8 +415,8 @@ export const ListenToolsSection: React.FC<Props> = ({
           title="Timer"
           subtitle="Silent sit, your length"
           icon="timer-outline"
-          colors={['#14182A', '#10131C']}
-          iconColor="#9AA6E8"
+          colors={[PraaniTheme.card, HomeStudioTheme.accentWash]}
+          iconColor={HomeStudioTheme.forest}
           accessibilityLabel="Timer"
           onPress={openTimer}
         />
@@ -481,28 +480,28 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.leaf,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 4,
   },
   sectionHint: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
-    paddingHorizontal: YogaTheme.spacing.lg,
+    color: HomeStudioTheme.textSecondary,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 14,
   },
   needRow: {
     flexDirection: 'row',
     gap: 12,
     marginBottom: 16,
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
   },
   needCard: {
     flex: 1,
     borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: PraaniTheme.border,
   },
   needGrad: {
     minHeight: 118,
@@ -522,37 +521,37 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderColor: HomeStudioTheme.glassBorder,
+    backgroundColor: HomeStudioTheme.glassSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   needLabel: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 17,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.textPrimary,
     letterSpacing: -0.2,
     marginBottom: 4,
   },
   needSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.48)',
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 16,
   },
   chipRow: {
     flexDirection: 'row',
     gap: 8,
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 12,
   },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
   },
   chipOn: {
     backgroundColor: ACCENT,
@@ -561,16 +560,16 @@ const styles = StyleSheet.create({
   chipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
   },
-  chipTextOn: { color: '#fff' },
+  chipTextOn: { color: PraaniTheme.card },
   listWrap: {
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
   },
   listLabel: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: YogaTheme.textMuted,
+    color: HomeStudioTheme.textMuted,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginBottom: 10,
@@ -583,23 +582,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyBox: {
-    marginHorizontal: YogaTheme.spacing.lg,
+    marginHorizontal: PraaniTheme.spacing.lg,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
   },
   emptyTitle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: YogaTheme.text,
+    color: HomeStudioTheme.textPrimary,
     marginBottom: 6,
   },
   emptyBody: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textMuted,
+    color: HomeStudioTheme.textMuted,
     lineHeight: 18,
   },
   retryBtn: {

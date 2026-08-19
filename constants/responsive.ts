@@ -13,7 +13,7 @@ export const BREAKPOINTS = {
   wide: 1400,
 }
 
-export const CONTENT_MAX_WIDTH = 720
+export const CONTENT_MAX_WIDTH = 480
 export const GRID_MAX_WIDTH = 1100
 
 export type ResponsiveInfo = {

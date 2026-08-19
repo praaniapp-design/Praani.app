@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
-import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { MeditoPlayButton } from './MeditoPlayButton'
 
 type Props = {
@@ -37,13 +37,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: YogaTheme.surface,
-    borderRadius: YogaTheme.radius.md,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.button,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
   },
-  index: { width: 24, fontSize: 16, fontWeight: '700', color: YogaTheme.accentMuted },
+  index: { width: 24, fontSize: 16, fontWeight: '700', color: HomeStudioTheme.textMuted },
   info: { flex: 1, paddingHorizontal: 12 },
-  title: { fontFamily: HomeFonts.extraBold, fontSize: 16, color: '#FFFFFF' },
-  meta: { fontSize: 13, color: YogaTheme.textSecondary, marginTop: 4 },
+  title: { fontFamily: HomeFonts.extraBold, fontSize: 16, color: HomeStudioTheme.textPrimary },
+  meta: { fontSize: 13, color: HomeStudioTheme.textSecondary, marginTop: 4 },
 })

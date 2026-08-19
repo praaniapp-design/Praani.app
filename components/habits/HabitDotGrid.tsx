@@ -19,11 +19,7 @@ export function HabitDotGrid({ days, length = 28 }: Props): React.ReactElement {
         return (
           <View
             key={d.day}
-            style={[
-              styles.dot,
-              d.done && styles.dotOn,
-              isToday && !d.done && styles.dotToday,
-            ]}
+            style={[styles.dot, d.done && styles.dotOn, isToday && !d.done && styles.dotToday]}
           />
         )
       })}
@@ -42,9 +38,9 @@ const styles = StyleSheet.create({
     width: 11,
     height: 11,
     borderRadius: 5.5,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: HabitTheme.bgElevated,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: HabitTheme.cardBorder,
   },
   dotOn: {
     backgroundColor: HabitTheme.accent,

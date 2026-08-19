@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import type { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { useDispatch, useSelector } from 'react-redux'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
@@ -222,7 +222,7 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
                   <Icon
                     name="chevron-up"
                     size={18}
-                    color={index === 0 ? HomeStudioTheme.textMuted : HomeStudioTheme.cream}
+                    color={index === 0 ? PraaniTheme.muted : PraaniTheme.sub}
                   />
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -233,9 +233,7 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
                   <Icon
                     name="chevron-down"
                     size={18}
-                    color={
-                      index === steps.length - 1 ? HomeStudioTheme.textMuted : HomeStudioTheme.cream
-                    }
+                    color={index === steps.length - 1 ? PraaniTheme.muted : PraaniTheme.sub}
                   />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => removeStep(index)} hitSlop={8}>
@@ -367,7 +365,7 @@ function PickerRow({ label, sub, onPress }: { label: string; sub: string; onPres
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: HomeStudioTheme.canvas },
+  safe: { flex: 1, backgroundColor: PraaniTheme.canvas },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -378,8 +376,8 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontFamily: DisplayFonts.semiBold,
-    fontSize: 22,
-    color: HomeStudioTheme.cream,
+    fontSize: 28,
+    color: PraaniTheme.ink,
   },
   saveText: {
     fontFamily: HomeFonts.bold,
@@ -392,22 +390,27 @@ const styles = StyleSheet.create({
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: HomeStudioTheme.textSecondary,
+    color: PraaniTheme.sub,
     lineHeight: 20,
     marginBottom: 16,
   },
   modeCard: {
-    backgroundColor: HomeStudioTheme.glassSurface,
-    borderRadius: 16,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.card,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
-    padding: 14,
-    marginBottom: 18,
+    borderColor: PraaniTheme.border,
+    padding: 18,
+    marginBottom: 22,
+    shadowColor: PraaniTheme.shadowCard.shadowColor,
+    shadowOffset: PraaniTheme.shadowCard.shadowOffset,
+    shadowOpacity: PraaniTheme.shadowCard.shadowOpacity,
+    shadowRadius: PraaniTheme.shadowCard.shadowRadius,
+    elevation: PraaniTheme.shadowCard.elevation,
   },
   modeTitle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: HomeStudioTheme.cream,
+    color: PraaniTheme.sub,
     marginBottom: 12,
   },
   fieldLabel: {
@@ -421,13 +424,13 @@ const styles = StyleSheet.create({
   input: {
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: HomeStudioTheme.cream,
-    backgroundColor: HomeStudioTheme.glassSurface,
+    color: PraaniTheme.ink,
+    backgroundColor: PraaniTheme.card,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
+    borderColor: PraaniTheme.border,
     marginBottom: 20,
   },
   empty: {
@@ -439,12 +442,12 @@ const styles = StyleSheet.create({
   stepRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: HomeStudioTheme.glassSurface,
-    borderRadius: 14,
-    padding: 12,
-    marginBottom: 8,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
+    borderColor: PraaniTheme.border,
   },
   stepBadge: {
     width: 28,
@@ -471,14 +474,14 @@ const styles = StyleSheet.create({
   stepLabel: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: HomeStudioTheme.cream,
+    color: PraaniTheme.ink,
     marginTop: 2,
   },
   stepActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   summary: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HomeStudioTheme.textMuted,
+    color: PraaniTheme.sub,
     marginTop: 4,
     marginBottom: 16,
     lineHeight: 18,
@@ -488,26 +491,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 999,
-    backgroundColor: HomeStudioTheme.glassSurface,
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.accentLine,
+    borderColor: PraaniTheme.border,
   },
   addChipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: HomeStudioTheme.cream,
+    color: PraaniTheme.primary,
   },
   resetBtn: { alignSelf: 'flex-start', marginBottom: 20, paddingVertical: 8 },
   resetBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: HomeStudioTheme.textMuted,
+    color: PraaniTheme.sub,
   },
   pickerBox: {
-    backgroundColor: HomeStudioTheme.glassSurface,
-    borderRadius: 16,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.card,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
+    borderColor: PraaniTheme.border,
     padding: 14,
     marginBottom: 20,
   },
@@ -520,7 +523,7 @@ const styles = StyleSheet.create({
   pickerTitle: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: HomeStudioTheme.cream,
+    color: PraaniTheme.ink,
   },
   pickerClose: {
     fontFamily: HomeFonts.semiBold,
@@ -530,17 +533,17 @@ const styles = StyleSheet.create({
   pickerRow: {
     paddingVertical: 12,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: HomeStudioTheme.glassBorder,
+    borderTopColor: PraaniTheme.border,
   },
   pickerRowLabel: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: HomeStudioTheme.cream,
+    color: PraaniTheme.ink,
   },
   pickerRowSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: HomeStudioTheme.textMuted,
+    color: PraaniTheme.sub,
     marginTop: 2,
   },
 })

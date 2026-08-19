@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   num: {
     fontFamily: NumericFonts.bold,
     fontSize: 20,
-    color: HomeStudioTheme.cream,
+    color: YogaTheme.textPrimary,
   },
   numStreak: { color: HomeStudioTheme.leaf },
   numDone: { color: HomeStudioTheme.leaf, fontSize: 14, fontFamily: HomeFonts.bold },

@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics'
 import React from 'react'
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import type { DailyCheckin } from '../../redux/moodSlice'
 import type { QuickFeeling } from '../../utils/homePrescription'
 import { Icon } from '../ui/Icon'
@@ -132,6 +133,6 @@ const styles = StyleSheet.create({
   tunedChange: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: '#5CE1E6',
+    color: HomeStudioTheme.leaf,
   },
 })

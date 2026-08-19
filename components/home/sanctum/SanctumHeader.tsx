@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { DAY_PHASE_LABEL, DayPhase } from '../../../utils/homeTheme'
 import { formatHomeDate } from '../../../utils/homeMoodPills'
 import { Icon } from '../../ui/Icon'
@@ -19,11 +20,7 @@ type Props = {
   currentStreak: number
 }
 
-export function SanctumHeader({
-  dayPhase,
-  displayName,
-  currentStreak,
-}: Props): React.ReactElement {
+export function SanctumHeader({ dayPhase, displayName, currentStreak }: Props): React.ReactElement {
   const greeting = DAY_PHASE_LABEL[dayPhase]
   const name = displayName?.trim() || 'Friend'
 
@@ -32,18 +29,12 @@ export function SanctumHeader({
 
   useEffect(() => {
     glowScale.value = withRepeat(
-      withSequence(
-        withTiming(1.12, { duration: 4500 }),
-        withTiming(0.95, { duration: 4500 })
-      ),
+      withSequence(withTiming(1.12, { duration: 4500 }), withTiming(0.95, { duration: 4500 })),
       -1,
       true
     )
     glowOpacity.value = withRepeat(
-      withSequence(
-        withTiming(0.55, { duration: 4000 }),
-        withTiming(0.25, { duration: 4000 })
-      ),
+      withSequence(withTiming(0.55, { duration: 4000 }), withTiming(0.25, { duration: 4000 })),
       -1,
       true
     )
@@ -71,12 +62,12 @@ export function SanctumHeader({
         {currentStreak >= 1 ? (
           <View style={styles.streakBadge}>
             <LinearGradient
-              colors={['#F59E0B', '#EF4444']}
+              colors={[PraaniTheme.primary, '#1F4C3F']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.streakIconWrap}
             >
-              <Icon name="flame" size={12} color="#FFFFFF" />
+              <Icon name="flame" size={12} color={PraaniTheme.card} />
             </LinearGradient>
             <Text style={styles.streakText}>{currentStreak} Day Streak</Text>
           </View>
@@ -117,7 +108,7 @@ const styles = StyleSheet.create({
     width: 160,
     height: 160,
     borderRadius: 80,
-    backgroundColor: '#0D9488',
+    backgroundColor: PraaniTheme.primary,
     opacity: 0.22,
     top: 0,
     right: 10,
@@ -127,7 +118,7 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#3D8F75',
     opacity: 0.18,
     top: 30,
     right: 50,
@@ -139,9 +130,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   dateTag: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.09)',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 20,
@@ -149,16 +140,16 @@ const styles = StyleSheet.create({
   dateText: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.65)',
+    color: PraaniTheme.sub,
     letterSpacing: 0.2,
   },
   streakBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: 20,
@@ -174,12 +165,12 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#10B981',
+    backgroundColor: PraaniTheme.primary,
   },
   streakText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#F3F4F6',
+    color: PraaniTheme.ink,
   },
   greetingContainer: {
     marginTop: 2,
@@ -187,13 +178,13 @@ const styles = StyleSheet.create({
   greetingSub: {
     fontFamily: DisplayFonts.regular,
     fontSize: 26,
-    color: 'rgba(255, 255, 255, 0.6)',
+    color: PraaniTheme.sub,
     letterSpacing: -0.2,
   },
   nameText: {
     fontFamily: DisplayFonts.bold,
     fontSize: 42,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     letterSpacing: -0.8,
     lineHeight: 46,
     marginTop: 2,

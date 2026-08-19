@@ -26,6 +26,7 @@
     "prettier": "prettier --write",
     "debug": "open 'rndebugger://set-debugger-loc?host=localhost&port=8081'",
     "lint": "eslint --ext .js,.jsx,.ts,.tsx ./",
+    "theme:guard": "node scripts/check-theme-colors.js",
     "postinstall": "patch-package"
   },
   "jest": {
@@ -39,6 +40,8 @@
   },
   "dependencies": {
     "@expo-google-fonts/cormorant-garamond": "^0.4.1",
+    "@expo-google-fonts/fraunces": "^0.4.1",
+    "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/vector-icons": "^15.0.3",
     "@react-native-async-storage/async-storage": "2.2.0",

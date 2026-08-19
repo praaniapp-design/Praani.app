@@ -4,6 +4,7 @@ import { YogaPose } from '../../data/yoga-data'
 import { PoseIllustration } from './PoseIllustration'
 import YogaTheme from '../../constants/YogaTheme'
 import YogaSessionTheme from '../../constants/YogaSessionTheme'
+import { InfoIconButton } from './InfoIconButton'
 
 interface Props {
   pose: YogaPose
@@ -13,6 +14,7 @@ interface Props {
   imageTopInset?: number
   /** Dark immersive session player (GuidedSession). */
   variant?: 'hub' | 'session'
+  onPressInfo?: () => void
 }
 
 const BREATH_LABEL: Record<NonNullable<YogaPose['breath_cue']>, string> = {
@@ -32,6 +34,7 @@ export const PoseCard: React.FC<Props> = ({
   imageSize,
   imageTopInset = 0,
   variant = 'hub',
+  onPressInfo,
 }) => {
   const isSession = variant === 'session'
   const size = imageSize ?? defaultImageSize()
@@ -69,20 +72,29 @@ export const PoseCard: React.FC<Props> = ({
         englishName={pose.english_name}
         style={{ width: size, height: size, marginTop: imageTopInset }}
       />
-      <View style={styles.nameBlock}>
-        <Text
-          style={[styles.englishName, isSession && styles.englishNameSession]}
-          numberOfLines={2}
-        >
-          {pose.english_name}
-        </Text>
-        {pose.category_label ? (
-          <Text style={[styles.categoryLabel, isSession && styles.categoryLabelSession]}>
-            {pose.category_label}
+      {isSession ? (
+        <View style={styles.sessionNameRow}>
+          <Text style={[styles.englishName, styles.englishNameSession]} numberOfLines={2}>
+            {pose.english_name}
           </Text>
-        ) : null}
-      </View>
-      {breathLabel && (
+          <InfoIconButton
+            onPress={onPressInfo ?? (() => undefined)}
+            color={YogaSessionTheme.accent}
+            size={24}
+            accessibilityLabel="Open full pose information"
+          />
+        </View>
+      ) : (
+        <View style={styles.nameBlock}>
+          <Text style={styles.englishName} numberOfLines={2}>
+            {pose.english_name}
+          </Text>
+          {pose.category_label ? (
+            <Text style={styles.categoryLabel}>{pose.category_label}</Text>
+          ) : null}
+        </View>
+      )}
+      {!isSession && breathLabel && (
         <View style={styles.breathRow}>
           <Animated.View
             style={[
@@ -145,11 +157,21 @@ const styles = StyleSheet.create({
   },
   englishNameSession: {
     color: YogaSessionTheme.poseName,
+    marginBottom: 10,
   },
   categoryLabelSession: {
     color: YogaSessionTheme.poseCategory,
   },
   breathLabelSession: {
     color: YogaSessionTheme.labelAccent,
+  },
+  sessionNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    marginTop: 18,
+    marginBottom: 14,
+    paddingHorizontal: 10,
   },
 })

@@ -2,6 +2,7 @@ import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
@@ -58,7 +59,7 @@ export function GuidedVideoEndOverlay({
           accessibilityRole="button"
           accessibilityLabel="Replay video"
         >
-          <Icon name="refresh" size={16} color="#12241F" />
+          <Icon name="refresh" size={16} color={HomeStudioTheme.ink} />
           <Text style={styles.pillText}>Replay</Text>
         </Pressable>
         {onNext && nextTitle ? (
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
   videoTitle: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 22,
-    color: '#FFFFFF',
+    color: GuidedSessionTheme.text,
     textAlign: 'center',
     letterSpacing: -0.3,
     marginBottom: 6,
@@ -141,7 +142,7 @@ const styles = StyleSheet.create({
   pillText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: GuidedSessionTheme.text,
   },
   pillGhost: {
     flexDirection: 'row',

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
@@ -94,7 +95,7 @@ export function GuidedVideoTransport({
   return (
     <View style={styles.wrap} pointerEvents="box-none">
       <LinearGradient
-        colors={['rgba(6, 10, 12, 0)', 'rgba(6, 10, 12, 0.55)', 'rgba(6, 10, 12, 0.92)']}
+        colors={['rgba(26, 43, 37, 0)', 'rgba(26, 43, 37, 0.44)', 'rgba(26, 43, 37, 0.82)']}
         locations={[0, 0.42, 1]}
         style={styles.fade}
         pointerEvents="none"
@@ -126,41 +127,43 @@ export function GuidedVideoTransport({
       </View>
 
       <View style={styles.transportRow}>
-        <Pressable
-          onPress={onBack10}
-          hitSlop={12}
-          style={({ pressed }) => [styles.iconHit, pressed && styles.pressed]}
-          accessibilityRole="button"
-          accessibilityLabel="Back 10 seconds"
-        >
-          <Icon name="replay-10" size={26} color="#FFFFFF" />
-        </Pressable>
+        <View style={styles.centerControls}>
+          <Pressable
+            onPress={onBack10}
+            hitSlop={12}
+            style={({ pressed }) => [styles.iconHit, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Back 10 seconds"
+          >
+            <Icon name="replay-10" size={26} color="#FFFFFF" />
+          </Pressable>
 
-        <Pressable
-          onPress={onPlayPause}
-          style={({ pressed }) => [styles.playRing, pressed && styles.pressed]}
-          accessibilityRole="button"
-          accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
-        >
-          <View style={styles.playCore}>
-            <Icon
-              name={isPlaying ? 'pause' : 'play'}
-              size={22}
-              color="#FFFFFF"
-              style={!isPlaying ? styles.playIconOffset : undefined}
-            />
-          </View>
-        </Pressable>
+          <Pressable
+            onPress={onPlayPause}
+            style={({ pressed }) => [styles.playRing, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
+          >
+            <View style={styles.playCore}>
+              <Icon
+                name={isPlaying ? 'pause' : 'play'}
+                size={22}
+                color="#FFFFFF"
+                style={!isPlaying ? styles.playIconOffset : undefined}
+              />
+            </View>
+          </Pressable>
 
-        <Pressable
-          onPress={onForward10}
-          hitSlop={12}
-          style={({ pressed }) => [styles.iconHit, pressed && styles.pressed]}
-          accessibilityRole="button"
-          accessibilityLabel="Forward 10 seconds"
-        >
-          <Icon name="forward-10" size={26} color="#FFFFFF" />
-        </Pressable>
+          <Pressable
+            onPress={onForward10}
+            hitSlop={12}
+            style={({ pressed }) => [styles.iconHit, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Forward 10 seconds"
+          >
+            <Icon name="forward-10" size={26} color="#FFFFFF" />
+          </Pressable>
+        </View>
 
         <View
           style={styles.soundCluster}
@@ -271,10 +274,16 @@ const styles = StyleSheet.create({
     borderColor: MINT,
   },
   transportRow: {
+    height: 72,
+    position: 'relative',
+    justifyContent: 'center',
+  },
+  centerControls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 28,
+    width: '100%',
   },
   iconHit: {
     width: 40,
@@ -298,7 +307,7 @@ const styles = StyleSheet.create({
         shadowRadius: 14,
       },
       android: { elevation: 8 },
-      web: { boxShadow: `0 0 0 1px ${MINT}, 0 0 18px 4px rgba(74, 222, 128, 0.55)` },
+      web: { boxShadow: `0 0 0 1px ${MINT}, 0 0 14px 3px rgba(46, 94, 78, 0.36)` },
       default: {},
     }),
   },
@@ -306,7 +315,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: 'rgba(8, 12, 14, 0.92)',
+    backgroundColor: 'rgba(26, 43, 37, 0.9)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -314,7 +323,10 @@ const styles = StyleSheet.create({
     marginLeft: 3,
   },
   soundCluster: {
-    position: 'relative',
+    position: 'absolute',
+    right: 0,
+    top: '50%',
+    marginTop: -20,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'visible',
@@ -328,9 +340,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingBottom: 20,
     borderRadius: 18,
-    backgroundColor: 'rgba(10, 14, 16, 0.92)',
+    backgroundColor: 'rgba(26, 43, 37, 0.93)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
+    borderColor: PraaniTheme.border,
     zIndex: 8,
   },
   volumeBridge: {
@@ -379,7 +391,7 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.7,
         shadowRadius: 6,
       },
-      web: { boxShadow: '0 0 8px rgba(74, 222, 128, 0.7)' },
+      web: { boxShadow: '0 0 8px rgba(46, 94, 78, 0.45)' },
       default: {},
     }),
   },

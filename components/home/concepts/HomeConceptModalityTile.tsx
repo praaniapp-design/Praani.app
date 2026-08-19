@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     minHeight: 140,
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
+        shadowColor: HomeStudioTheme.ink,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.12,
         shadowRadius: 12,

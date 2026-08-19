@@ -1,7 +1,7 @@
 import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import BreatheTheme from '../../constants/BreatheTheme'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import type { BreathProgram } from '../../data/breathingTechniques'
 import { Icon } from '../ui/Icon'
 
@@ -61,9 +61,9 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1, gap: 2 },
   title: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: DisplayFonts.semiBold,
     fontSize: 17,
-    color: '#FFFFFF',
+    color: BreatheTheme.textPrimary,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,

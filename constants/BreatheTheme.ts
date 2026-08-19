@@ -1,4 +1,41 @@
-/** @deprecated Import AppTheme — re-export for backward compatibility */
-import AppTheme from './AppTheme'
+import { PraaniTheme } from './HomeStudioTheme'
 
-export default AppTheme.breatheHub
+const BreatheTheme = {
+  appBackground: PraaniTheme.canvas,
+  canvas: PraaniTheme.canvas,
+  surface: PraaniTheme.card,
+  cardBackground: PraaniTheme.card,
+  borderLight: PraaniTheme.border,
+  border: PraaniTheme.border,
+  separator: PraaniTheme.border,
+  text: PraaniTheme.ink,
+  textPrimary: PraaniTheme.ink,
+  textSecondary: PraaniTheme.sub,
+  textMuted: PraaniTheme.muted,
+  accent: PraaniTheme.primary,
+  accentSoft: 'rgba(46, 94, 78, 0.12)',
+  success: PraaniTheme.primary,
+  warning: PraaniTheme.sub,
+  radius: {
+    sm: 12,
+    md: 16,
+    lg: PraaniTheme.radius.card,
+    pill: 999,
+  },
+  spacing: {
+    sm: PraaniTheme.spacing.sm,
+    md: PraaniTheme.spacing.md,
+    lg: PraaniTheme.spacing.xl,
+  },
+  shadows: {
+    card: {
+      shadowColor: PraaniTheme.shadowCard.shadowColor,
+      shadowOffset: PraaniTheme.shadowCard.shadowOffset,
+      shadowOpacity: PraaniTheme.shadowCard.shadowOpacity,
+      shadowRadius: PraaniTheme.shadowCard.shadowRadius,
+      elevation: PraaniTheme.shadowCard.elevation,
+    },
+  },
+} as const
+
+export default BreatheTheme

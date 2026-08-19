@@ -5,8 +5,8 @@ import { StyleSheet } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 
-import AppTheme from '../constants/AppTheme'
 import { HomeFonts } from '../constants/HomeTypography'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { StudioBottomPanel } from '../components/navigation/StudioBottomPanel'
 import HomeScreen from '../screens/Home'
 import ProfileScreen from '../screens/Profile'
@@ -100,7 +100,7 @@ function ProfileNavigator() {
         component={AboutPage}
         options={{
           headerBackTitle: 'Back',
-          headerTintColor: '#fff',
+          headerTintColor: PraaniTheme.primary,
           headerTitle: 'About',
           headerStyle: styles.header,
           headerTitleStyle: styles.headerTitle,
@@ -114,10 +114,10 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: HomeFonts.semiBold,
     fontWeight: '600',
-    color: '#fff',
+    color: PraaniTheme.ink,
     fontSize: 16,
   },
   header: {
-    backgroundColor: AppTheme.hub.text,
+    backgroundColor: PraaniTheme.card,
   },
 })

@@ -1,11 +1,11 @@
 import React from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import type { GuidedVideo } from '../../data/guidedVideos'
 import { youtubeThumbUrl } from '../../data/guidedVideos'
-import { HomeLeafButton } from '../home/studio/HomeLeafButton'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   video: GuidedVideo
@@ -27,11 +27,6 @@ export function GuidedVideoTodayPractice({ video, dayLabel, onStart }: Props): R
             resizeMode="cover"
             accessibilityIgnoresInvertColors
           />
-          <LinearGradient
-            colors={['rgba(11,20,18,0.22)', 'rgba(11,20,18,0.58)']}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
         </View>
         <View style={styles.body}>
           <Text style={styles.headline} numberOfLines={2}>
@@ -40,7 +35,16 @@ export function GuidedVideoTodayPractice({ video, dayLabel, onStart }: Props): R
           <Text style={styles.meta} numberOfLines={1}>
             {[video.durationLabel, video.pillar].filter(Boolean).join(' · ')}
           </Text>
-          <HomeLeafButton label="Start practice" onPress={onStart} />
+          <TouchableOpacity
+            style={styles.cta}
+            onPress={onStart}
+            activeOpacity={0.88}
+            accessibilityRole="button"
+            accessibilityLabel="Start practice"
+          >
+            <Icon name="play" size={12} color="#FFFFFF" style={styles.ctaPlay} />
+            <Text style={styles.ctaText}>Start practice</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </View>
@@ -56,23 +60,30 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.5,
-    color: HomeStudioTheme.leaf,
+    color: GuidedSessionTheme.leaf,
     marginBottom: 12,
   },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
-    backgroundColor: 'rgba(30, 107, 87, 0.14)',
+    borderRadius: 20,
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
     padding: 10,
     gap: 12,
+    shadowColor: PraaniTheme.shadowCard.shadowColor,
+    shadowOffset: PraaniTheme.shadowCard.shadowOffset,
+    shadowOpacity: PraaniTheme.shadowCard.shadowOpacity,
+    shadowRadius: PraaniTheme.shadowCard.shadowRadius,
+    elevation: PraaniTheme.shadowCard.elevation,
   },
   thumbWrap: {
     width: 108,
     aspectRatio: 16 / 9,
-    borderRadius: 10,
+    borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: HomeStudioTheme.forestDeep,
+    backgroundColor: '#EDE7DD',
   },
   thumb: {
     width: '100%',
@@ -86,14 +97,30 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.extraBold,
     fontSize: 16,
     lineHeight: 20,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     letterSpacing: -0.2,
   },
   meta: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: HomeStudioTheme.textMuted,
+    color: HomeStudioTheme.textSecondary,
     marginTop: 4,
     marginBottom: 10,
+  },
+  cta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 8,
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: '#3E7564',
+  },
+  ctaPlay: { marginLeft: 1 },
+  ctaText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 14,
+    color: '#FFFFFF',
   },
 })

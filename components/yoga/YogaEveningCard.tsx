@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: YogaTheme.borderLight,
-    backgroundColor: '#E8EDF3',
+    backgroundColor: YogaTheme.cardBackground,
   },
   photo: {
     ...StyleSheet.absoluteFillObject,

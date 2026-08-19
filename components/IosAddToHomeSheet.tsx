@@ -87,7 +87,7 @@ export function IosAddToHomeSheet() {
               accessibilityRole="button"
             >
               <LinearGradient
-                colors={['#4ADE80', '#1E6B57']}
+                colors={[HabitTheme.accent, 'rgba(30, 107, 87, 1)']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.btnGradient}

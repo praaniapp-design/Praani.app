@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native'
 import type { Animated } from 'react-native'
 import { Canvas, Circle, RadialGradient, vec, Blur } from '@shopify/react-native-skia'
 import { BreathHybridOrb } from '../medito/BreathHybridOrb'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 
 type Props = {
   size?: number
@@ -23,7 +24,7 @@ const DEFAULT = 280
  */
 export const SkiaBreathOrbNative: React.FC<Props> = ({
   size = DEFAULT,
-  glowColor = '#6B8FEE',
+  glowColor = HomeStudioTheme.primary,
   children,
   ...orbProps
 }) => {

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native'
 import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
-import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { formatElapsed } from '../../engine/walk/walkMetrics'
 
 type Props = {
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: 'rgba(30, 107, 87, 0.28)',
+    borderColor: HomeStudioTheme.accentLine,
     top: '50%',
     left: '50%',
   },
@@ -160,27 +160,27 @@ const styles = StyleSheet.create({
     height: 280,
     marginLeft: -140,
     marginTop: -140 - 84,
-    backgroundColor: 'rgba(30, 107, 87, 0.03)',
+    backgroundColor: HomeStudioTheme.accentWash,
   },
   ringInner: {
     width: 200,
     height: 200,
     marginLeft: -100,
     marginTop: -100 - 84,
-    borderColor: 'rgba(61, 139, 122, 0.35)',
-    backgroundColor: 'rgba(61, 139, 122, 0.04)',
+    borderColor: 'rgba(46, 94, 78, 0.28)',
+    backgroundColor: 'rgba(46, 94, 78, 0.06)',
   },
   ringProgressTrack: {
     width: 240,
     height: 240,
     marginLeft: -120,
     marginTop: -120 - 84,
-    borderColor: 'rgba(30, 107, 87, 0.12)',
+    borderColor: PraaniTheme.primaryLight,
     overflow: 'hidden',
   },
   ringProgressFill: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(30, 107, 87, 0.18)',
+    backgroundColor: 'rgba(46, 94, 78, 0.14)',
   },
   center: {
     alignItems: 'center',
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: BreatheSessionTheme.textMuted,
+    color: PraaniTheme.muted,
     letterSpacing: 2.4,
     textTransform: 'uppercase',
     marginBottom: 10,
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   digits: {
     fontFamily: NumericFonts.extraBold,
     fontSize: 72,
-    color: BreatheSessionTheme.text,
+    color: PraaniTheme.ink,
     letterSpacing: -2,
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: BreatheSessionTheme.textMuted,
+    color: PraaniTheme.muted,
     letterSpacing: 0.3,
   },
 })

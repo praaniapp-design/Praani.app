@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { BREATHE_DURATION_OPTIONS_SEC, formatBreatheDuration } from '../../data/breathingTechniques'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 
 type Props = {
   valueSec: number
@@ -78,15 +79,16 @@ const styles = StyleSheet.create({
   segmentCompact: {
     paddingVertical: 4,
     paddingHorizontal: 10,
-    borderWidth: 0,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1,
+    borderColor: BreatheSessionTheme.dockBorder,
+    backgroundColor: BreatheSessionTheme.dockBg,
   },
   segmentSelected: {
     backgroundColor: BreatheSessionTheme.chipSelectedBg,
     borderColor: BreatheSessionTheme.glass,
   },
   segmentSelectedCompact: {
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: BreatheSessionTheme.chipSelectedBg,
   },
   segmentText: {
     fontFamily: HomeFonts.semiBold,
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: BreatheSessionTheme.textSoft,
+    color: PraaniTheme.sub,
     width: '100%',
     textAlign: 'center',
     marginTop: 6,

@@ -1,12 +1,11 @@
 import React from 'react'
-import { Image, Platform, StyleSheet, Text, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import type { GuidedPlaylist } from '../../data/guidedVideos'
 import { guidedPlaylistCover } from '../../data/guidedPlaylistCovers'
-import { HomeLeafButton } from '../home/studio/HomeLeafButton'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   playlist: GuidedPlaylist
@@ -63,13 +62,7 @@ export function GuidedVideoHero({
         resizeMode="cover"
         accessibilityIgnoresInvertColors
       />
-      <LinearGradient
-        colors={['rgba(11,20,18,0.15)', 'rgba(11,20,18,0.62)', 'rgba(11,20,18,0.96)']}
-        locations={[0, 0.38, 1]}
-        style={styles.gradient}
-        pointerEvents="none"
-      />
-      <View style={styles.textBlock}>
+      <View style={styles.body}>
         <Text style={styles.kicker}>
           {playlist.library === 'stretch'
             ? 'STRETCH LIBRARY'
@@ -84,7 +77,7 @@ export function GuidedVideoHero({
         <Text style={styles.title} numberOfLines={2}>
           {playlist.title}
         </Text>
-        <Text style={styles.sub} numberOfLines={1}>
+        <Text style={styles.sub} numberOfLines={2}>
           {subtitleParts.join(' · ') || playlist.subtitle}
         </Text>
         {chips.length > 0 ? (
@@ -113,7 +106,18 @@ export function GuidedVideoHero({
           </Text>
         ) : null}
 
-        {onContinue && ctaLabel ? <HomeLeafButton label={ctaLabel} onPress={onContinue} /> : null}
+        {onContinue && ctaLabel ? (
+          <TouchableOpacity
+            style={styles.cta}
+            onPress={onContinue}
+            activeOpacity={0.88}
+            accessibilityRole="button"
+            accessibilityLabel={ctaLabel}
+          >
+            <Icon name="play" size={12} color="#FFFFFF" style={styles.ctaPlay} />
+            <Text style={styles.ctaText}>{ctaLabel}</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
     </View>
   )
@@ -122,61 +126,63 @@ export function GuidedVideoHero({
 const styles = StyleSheet.create({
   wrap: {
     marginBottom: 8,
-    minHeight: 200,
     borderRadius: GuidedSessionTheme.heroRadius,
     overflow: 'hidden',
-    backgroundColor: HomeStudioTheme.forestDeep,
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    shadowColor: PraaniTheme.shadowCard.shadowColor,
+    shadowOffset: PraaniTheme.shadowCard.shadowOffset,
+    shadowOpacity: PraaniTheme.shadowCard.shadowOpacity,
+    shadowRadius: PraaniTheme.shadowCard.shadowRadius,
+    elevation: PraaniTheme.shadowCard.elevation,
   },
   photo: {
-    ...StyleSheet.absoluteFillObject,
     width: '100%',
-    height: '100%',
+    height: 176,
     ...Platform.select({
       web: { objectFit: 'cover' as const, objectPosition: 'center 40%' },
       default: {},
     }),
   },
-  gradient: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  textBlock: {
+  body: {
     paddingHorizontal: 18,
-    paddingBottom: 18,
-    paddingTop: 40,
+    paddingVertical: 14,
+    gap: 4,
   },
   kicker: {
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.8,
-    color: '#4ADE80',
-    marginBottom: 6,
+    color: GuidedSessionTheme.leaf,
+    marginBottom: 4,
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 26,
-    color: '#FFFFFF',
+    fontSize: 24,
+    color: PraaniTheme.ink,
     letterSpacing: -0.5,
-    lineHeight: 30,
-    marginBottom: 4,
+    lineHeight: 28,
+    marginBottom: 2,
   },
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
     lineHeight: 18,
     color: HomeStudioTheme.textSecondary,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 6,
-    marginBottom: 14,
+    marginBottom: 10,
   },
   chip: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(251, 246, 236, 0.16)',
-    backgroundColor: 'rgba(11, 20, 18, 0.35)',
+    borderColor: HomeStudioTheme.accentLine,
+    backgroundColor: HomeStudioTheme.accentWash,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
@@ -187,25 +193,25 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   journey: {
-    marginBottom: 14,
+    marginBottom: 12,
   },
   dayLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 12,
     letterSpacing: 1.2,
-    color: HomeStudioTheme.cream,
+    color: PraaniTheme.ink,
     marginBottom: 8,
   },
   barTrack: {
     height: 5,
     borderRadius: 3,
-    backgroundColor: 'rgba(251, 246, 236, 0.22)',
+    backgroundColor: PraaniTheme.primaryLight,
     overflow: 'hidden',
   },
   barFill: {
     height: '100%',
     borderRadius: 2,
-    backgroundColor: '#4ADE80',
+    backgroundColor: GuidedSessionTheme.leaf,
   },
   pct: {
     fontFamily: HomeFonts.medium,
@@ -218,5 +224,22 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: HomeStudioTheme.textMuted,
     marginBottom: 12,
+  },
+  cta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 8,
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    backgroundColor: '#3E7564',
+    marginTop: 4,
+  },
+  ctaPlay: { marginLeft: 1 },
+  ctaText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 15,
+    color: '#FFFFFF',
   },
 })

@@ -112,7 +112,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
         title: 'Yoga',
         hint: 'Move',
         icon: 'body-outline',
-        accent: '#1A6B4A',
+        accent: HomeStudioTheme.leaf,
         route: 'YogaHome',
         done: done.yoga,
       },
@@ -121,7 +121,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
         title: 'Breathe',
         hint: 'Calm',
         icon: 'ellipse-outline',
-        accent: '#1E6B57',
+        accent: HabitTheme.accent,
         route: 'BreathingScreen',
         done: done.breathe,
       },
@@ -130,7 +130,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
         title: 'Meditate',
         hint: 'Listen',
         icon: 'play-circle-outline',
-        accent: '#1E6B57',
+        accent: HabitTheme.accent,
         route: 'MeditoHome',
         done: done.meditate,
       },
@@ -149,7 +149,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#0E2A24', '#0B1412', HabitTheme.bg]}
+        colors={[HabitTheme.bgElevated, HabitTheme.bg, HabitTheme.bg]}
         locations={[0, 0.45, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -169,7 +169,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
               end={{ x: 1, y: 1 }}
               style={styles.insightsBtn}
             >
-              <Icon name="stats-chart" size={15} color="#12241F" />
+              <Icon name="stats-chart" size={15} color={HomeStudioTheme.ink} />
               <Text style={styles.insightsBtnText}>Insights</Text>
             </LinearGradient>
           </Pressable>
@@ -191,7 +191,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
                     cx={RING / 2}
                     cy={RING / 2}
                     r={RADIUS}
-                    stroke="rgba(255,255,255,0.08)"
+                    stroke={HomeStudioTheme.ring.track}
                     strokeWidth={STROKE}
                     fill="none"
                   />
@@ -292,8 +292,8 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
                 <LinearGradient
                   colors={
                     tile.done
-                      ? [`${tile.accent}33`, 'rgba(12,16,26,0.95)']
-                      : ['rgba(28,34,50,0.95)', 'rgba(12,16,26,0.98)']
+                      ? [HabitTheme.accentSoft, HabitTheme.card]
+                      : [HabitTheme.card, HabitTheme.bgElevated]
                   }
                   start={{ x: 0, y: 0 }}
                   end={{ x: 0.8, y: 1 }}
@@ -301,7 +301,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
                 >
                   {tile.done ? (
                     <View style={[styles.doneBadge, { backgroundColor: tile.accent }]}>
-                      <Icon name="checkmark" size={11} color="#12241F" />
+                      <Icon name="checkmark" size={11} color={HomeStudioTheme.ink} />
                     </View>
                   ) : null}
                   <View style={[styles.practiceIcon, { backgroundColor: `${tile.accent}28` }]}>
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   insightsBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#12241F',
+    color: HomeStudioTheme.ink,
     letterSpacing: -0.1,
   },
   pressed: { opacity: 0.88, transform: [{ scale: 0.98 }] },
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 36,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
     letterSpacing: -0.8,
     marginTop: 4,
   },
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
   barTrack: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: HomeStudioTheme.ring.track,
     marginTop: 16,
     overflow: 'hidden',
   },
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   practiceTileDone: {
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: HabitTheme.accentGlow,
   },
   doneBadge: {
     position: 'absolute',
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
   practiceTitle: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
     letterSpacing: -0.2,
   },
   practiceHint: {
@@ -638,6 +638,6 @@ const styles = StyleSheet.create({
   emptyBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#12241F',
+    color: HomeStudioTheme.ink,
   },
 })

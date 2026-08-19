@@ -9,7 +9,7 @@ import { BreatheDurationPicker } from '../components/breathing/BreatheDurationPi
 import { BreathePhasePreview } from '../components/breathing/BreathePhasePreview'
 import BreatheTheme from '../constants/BreatheTheme'
 import { HomeStudioTheme } from '../constants/HomeStudioTheme'
-import { HomeFonts } from '../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import {
   formatBreatheDuration,
   getTechniqueById,
@@ -70,7 +70,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
           <Icon
             name={isFavorite(technique.id) ? 'heart' : 'heart-outline'}
             size={24}
-            color={isFavorite(technique.id) ? '#E11D48' : BreatheTheme.text}
+            color={isFavorite(technique.id) ? '#BE123C' : BreatheTheme.text}
           />
         </TouchableOpacity>
       </View>
@@ -106,7 +106,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
 
         {technique.safetyNote ? (
           <View style={styles.noteCard}>
-            <Icon name="information-circle-outline" size={18} color="#B45309" />
+            <Icon name="information-circle-outline" size={18} color={BreatheTheme.accent} />
             <Text style={styles.noteText}>{technique.safetyNote}</Text>
           </View>
         ) : null}
@@ -122,7 +122,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
         <BreatheDurationPicker
           valueSec={durationSec}
           onChange={setDurationSec}
-          lightTheme={false}
+          lightTheme
           usualDurationSec={technique.defaultDurationSec}
         />
         <Text style={styles.durationHint}>
@@ -162,6 +162,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: BreatheTheme.surface,
     marginBottom: 16,
+    ...BreatheTheme.shadows.card,
   },
   heroImage: { width: '100%', height: '100%' },
   lockBadge: {
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(17, 24, 39, 0.75)',
+    backgroundColor: 'rgba(26, 43, 37, 0.74)',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: BreatheTheme.radius.pill,
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
   lockText: { color: '#fff', fontFamily: HomeFonts.bold, fontSize: 12 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   levelPill: {
-    backgroundColor: BreatheTheme.accentLight,
+    backgroundColor: BreatheTheme.accentSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: BreatheTheme.radius.pill,
@@ -195,9 +196,9 @@ const styles = StyleSheet.create({
     color: BreatheTheme.textSecondary,
   },
   title: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: DisplayFonts.bold,
     fontSize: 28,
-    color: '#FFFFFF',
+    color: BreatheTheme.textPrimary,
     letterSpacing: -0.6,
     marginBottom: 6,
   },
@@ -223,24 +224,28 @@ const styles = StyleSheet.create({
   noteCard: {
     flexDirection: 'row',
     gap: 10,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: BreatheTheme.surface,
     padding: 12,
     borderRadius: BreatheTheme.radius.sm,
     marginBottom: 10,
     alignItems: 'flex-start',
+    borderWidth: 1,
+    borderColor: BreatheTheme.borderLight,
   },
-  proTipCard: { backgroundColor: 'rgba(30, 107, 87, 0.16)' },
+  proTipCard: { backgroundColor: HomeStudioTheme.accentWash },
   noteText: {
     flex: 1,
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: '#92400E',
+    color: BreatheTheme.textSecondary,
     lineHeight: 19,
   },
-  proTipText: { color: HomeStudioTheme.cream },
+  proTipText: { color: BreatheTheme.text },
   durationLabel: {
-    ...BreatheTheme.typography.sectionLabel,
     fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
     color: BreatheTheme.textMuted,
     marginTop: 8,
     marginBottom: 12,

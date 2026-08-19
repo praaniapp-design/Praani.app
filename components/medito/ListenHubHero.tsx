@@ -1,12 +1,8 @@
 import React from 'react'
 import { Image, Platform, StyleSheet, Text, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import YogaTheme from '../../constants/YogaTheme'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
-
-const HERO_HEIGHT = 260
 
 export const ListenHubHero: React.FC = () => (
   <View style={styles.wrap}>
@@ -16,13 +12,7 @@ export const ListenHubHero: React.FC = () => (
       resizeMode="cover"
       accessibilityIgnoresInvertColors
     />
-    <LinearGradient
-      colors={['transparent', 'rgba(11, 20, 18, 0.12)', 'rgba(11, 20, 18, 0.82)']}
-      locations={[0.3, 0.65, 1]}
-      style={styles.gradient}
-      pointerEvents="none"
-    />
-    <View style={styles.textBlock} pointerEvents="none">
+    <View style={styles.body}>
       <Text style={styles.title}>{ListenLibraryCopy.hubTitle}</Text>
       <Text style={styles.sub}>{ListenLibraryCopy.hubSubtitle}</Text>
     </View>
@@ -33,51 +23,37 @@ const styles = StyleSheet.create({
   wrap: {
     marginHorizontal: 16,
     marginBottom: 16,
-    height: HERO_HEIGHT,
-    borderRadius: 20,
+    borderRadius: PraaniTheme.radius.card,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
-    backgroundColor: YogaTheme.surface,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+    ...PraaniTheme.shadowCard,
   },
   photo: {
-    ...StyleSheet.absoluteFillObject,
     width: '100%',
-    height: '100%',
+    height: 176,
     ...Platform.select({
       web: { objectFit: 'cover' as const, objectPosition: 'center 35%' },
       default: {},
     }),
   },
-  gradient: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  textBlock: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    paddingTop: 56,
+  body: {
+    paddingHorizontal: 18,
+    paddingVertical: 14,
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 28,
-    color: '#FFFFFF',
+    fontSize: 26,
+    color: PraaniTheme.ink,
     letterSpacing: -0.5,
-    marginBottom: 6,
-    textShadowColor: 'rgba(0,0,0,0.35)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
+    lineHeight: 30,
+    marginBottom: 4,
   },
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     lineHeight: 20,
-    textShadowColor: 'rgba(0,0,0,0.3)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
   },
 })

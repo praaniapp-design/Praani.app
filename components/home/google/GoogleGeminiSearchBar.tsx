@@ -1,15 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { useState } from 'react'
-import {
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { Icon } from '../../ui/Icon'
 
 type Props = {
@@ -17,15 +11,13 @@ type Props = {
 }
 
 const QUICK_INTENTS = [
-  { id: 'focus', label: '🧠 Deep Focus', color: '#8AB4F8' },
-  { id: 'breath', label: '🫁 3-Min Calm', color: '#5CE1E6' },
-  { id: 'stretch', label: '🧘 Desk Stretch', color: '#818CF8' },
-  { id: 'sleep', label: '💤 Night Wind-down', color: '#C084FC' },
+  { id: 'focus', label: '🧠 Deep Focus', color: '#2E5E4E' },
+  { id: 'breath', label: '🫁 3-Min Calm', color: '#2E5E4E' },
+  { id: 'stretch', label: '🧘 Desk Stretch', color: '#2E5E4E' },
+  { id: 'sleep', label: '💤 Night Wind-down', color: '#2E5E4E' },
 ]
 
-export function GoogleGeminiSearchBar({
-  onSelectIntent,
-}: Props): React.ReactElement {
+export function GoogleGeminiSearchBar({ onSelectIntent }: Props): React.ReactElement {
   const [selectedIntent, setSelectedIntent] = useState<string | null>(null)
 
   const handleChipPress = (id: string) => {
@@ -45,10 +37,10 @@ export function GoogleGeminiSearchBar({
       <View style={styles.searchBorder}>
         <LinearGradient
           colors={[
-            'rgba(66, 133, 244, 0.4)',
-            'rgba(234, 67, 53, 0.3)',
-            'rgba(251, 188, 5, 0.3)',
-            'rgba(52, 168, 83, 0.4)',
+            'rgba(46, 94, 78, 0.2)',
+            'rgba(46, 94, 78, 0.12)',
+            'rgba(46, 94, 78, 0.12)',
+            'rgba(46, 94, 78, 0.2)',
           ]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
@@ -56,7 +48,7 @@ export function GoogleGeminiSearchBar({
         >
           <View style={styles.innerField}>
             <View style={styles.geminiStarWrap}>
-              <Icon name="sparkles" size={16} color="#4285F4" />
+              <Icon name="sparkles" size={16} color={PraaniTheme.primary} />
             </View>
 
             <Text style={styles.placeholderText}>
@@ -64,7 +56,7 @@ export function GoogleGeminiSearchBar({
             </Text>
 
             <View style={styles.voiceMicBtn}>
-              <Icon name="pulse-outline" size={14} color="#8AB4F8" />
+              <Icon name="pulse-outline" size={14} color={PraaniTheme.primary} />
             </View>
           </View>
         </LinearGradient>
@@ -85,9 +77,7 @@ export function GoogleGeminiSearchBar({
               onPress={() => handleChipPress(chip.id)}
               activeOpacity={0.8}
             >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {chip.label}
-              </Text>
+              <Text style={[styles.chipText, active && styles.chipTextActive]}>{chip.label}</Text>
             </TouchableOpacity>
           )
         })}
@@ -112,7 +102,7 @@ const styles = StyleSheet.create({
   innerField: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#121826',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 22,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -122,7 +112,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(66, 133, 244, 0.15)',
+    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -130,13 +120,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: 'rgba(255, 255, 255, 0.55)',
+    color: PraaniTheme.sub,
   },
   voiceMicBtn: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -148,20 +138,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: PraaniTheme.border,
   },
   chipActive: {
-    backgroundColor: 'rgba(66, 133, 244, 0.2)',
-    borderColor: 'rgba(66, 133, 244, 0.5)',
+    backgroundColor: PraaniTheme.primaryLight,
+    borderColor: PraaniTheme.primary,
   },
   chipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#9CA3AF',
+    color: PraaniTheme.sub,
   },
   chipTextActive: {
-    color: '#8AB4F8',
+    color: PraaniTheme.primary,
   },
 })

@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { GuidedYoutubePlayer } from './GuidedYoutubePlayer'
 
 type Props = {
@@ -71,7 +72,7 @@ const styles = StyleSheet.create({
   playerHost: {
     borderRadius: GuidedSessionTheme.stageRadius,
     overflow: 'hidden',
-    backgroundColor: '#000',
+    backgroundColor: PraaniTheme.canvas,
   },
   playerHostFill: {
     borderRadius: 0,

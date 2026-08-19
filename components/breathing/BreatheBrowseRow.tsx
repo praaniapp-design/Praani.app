@@ -2,7 +2,7 @@ import React from 'react'
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import BreatheTheme from '../../constants/BreatheTheme'
 import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { LEVEL_LABELS } from '../../data/breathingTechniques'
 import type { BreathingTechnique } from '../../data/breathingTechniques'
 import { Icon } from '../ui/Icon'
@@ -56,12 +56,12 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: {
     flex: 1,
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: DisplayFonts.semiBold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: BreatheTheme.textPrimary,
   },
   pill: {
-    backgroundColor: BreatheTheme.accentLight,
+    backgroundColor: BreatheTheme.accentSoft,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: BreatheTheme.radius.pill,

@@ -1,10 +1,10 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import React, { useRef } from 'react'
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
-const PLAY_GRADIENT = ['#4ADE80', '#1E6B57'] as const
+const PLAY_FILL = '#3E7564'
 
 type Props = {
   paused: boolean
@@ -12,9 +12,7 @@ type Props = {
   onEnd: () => void
 }
 
-/**
- * Breathe-style transport for Walk — 64px gradient play/pause + glass stop.
- */
+/** Walk session transport — pause/play center, end on the left. */
 export function WalkSessionControls({ paused, onTogglePlay, onEnd }: Props): React.ReactElement {
   const playScale = useRef(new Animated.Value(1)).current
 
@@ -45,7 +43,7 @@ export function WalkSessionControls({ paused, onTogglePlay, onEnd }: Props): Rea
           accessibilityRole="button"
           accessibilityLabel="End walk"
         >
-          <Icon name="stop" size={18} color="rgba(255,255,255,0.88)" />
+          <Icon name="stop" size={18} color={PraaniTheme.primary} />
         </Pressable>
         <Text style={styles.sideCaption}>End</Text>
       </View>
@@ -59,19 +57,14 @@ export function WalkSessionControls({ paused, onTogglePlay, onEnd }: Props): Rea
         style={styles.playOuter}
       >
         <Animated.View style={[styles.playScaleWrap, { transform: [{ scale: playScale }] }]}>
-          <LinearGradient
-            colors={[...PLAY_GRADIENT]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.playInner}
-          >
+          <View style={styles.playInner}>
             <Icon
               name={paused ? 'play' : 'pause'}
               size={28}
-              color="#fff"
+              color="#FFFFFF"
               style={paused ? styles.playNudge : undefined}
             />
-          </LinearGradient>
+          </View>
         </Animated.View>
       </Pressable>
 
@@ -99,15 +92,16 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
   },
-  sidePressed: { opacity: 0.75, transform: [{ scale: 0.96 }] },
+  sidePressed: { opacity: 0.82, transform: [{ scale: 0.96 }] },
   sideCaption: {
-    fontFamily: HomeFonts.medium,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    color: 'rgba(255,255,255,0.45)',
+    color: PraaniTheme.sub,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
@@ -116,17 +110,18 @@ const styles = StyleSheet.create({
     height: 72,
     borderRadius: 36,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.22)',
+    borderColor: HomeStudioTheme.accentLine,
     overflow: 'hidden',
+    backgroundColor: PLAY_FILL,
     ...Platform.select({
       ios: {
-        shadowColor: '#4ADE80',
+        shadowColor: HomeStudioTheme.leaf,
         shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.45,
-        shadowRadius: 16,
+        shadowOpacity: 0.22,
+        shadowRadius: 14,
       },
-      android: { elevation: 10 },
-      web: { boxShadow: '0 10px 32px rgba(30, 107, 87, 0.38)' },
+      android: { elevation: 6 },
+      web: { boxShadow: '0 8px 24px rgba(46, 94, 78, 0.22)' },
       default: {},
     }),
   },

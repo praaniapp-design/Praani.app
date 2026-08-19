@@ -12,9 +12,9 @@ import {
   StudioHubTabBar,
   useStudioHubTabBarPadding,
 } from '../components/navigation/StudioHubTabBar'
-import { HomeFonts } from '../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { resolveListenQuickPicks } from '../data/listenQuickPicks'
 import { useExtendedMeditoLibrary } from '../hooks/useExtendedMeditoLibrary'
 import { useListenEssentials } from '../hooks/useListenEssentials'
@@ -143,9 +143,9 @@ const styles = StyleSheet.create({
   backBtn: { marginRight: 8 },
   wordmark: {
     flex: 1,
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: DisplayFonts.bold,
     fontSize: 26,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     letterSpacing: -0.4,
     textAlign: 'center',
   },

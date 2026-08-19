@@ -18,7 +18,7 @@ import { resolveCourseSchedule } from '../data/yoga-courses'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import type { MainStackParamList } from '../types'
 import { useContentAccess } from '../hooks/useContentAccess'
@@ -60,7 +60,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
       <View style={styles.heroWrap}>
         <Image source={cover} style={styles.heroImage} resizeMode="cover" />
         <LinearGradient
-          colors={['transparent', 'rgba(11, 20, 18, 0.72)']}
+          colors={['transparent', 'rgba(26, 43, 37, 0.42)']}
           style={styles.heroGradient}
         >
           <View style={styles.heroBadges}>
@@ -70,7 +70,10 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
           </View>
         </LinearGradient>
         <View style={styles.heroBack}>
-          <HeaderBackButton onPress={() => navigation.navigate('YogaHome')} color="#FFFFFF" />
+          <HeaderBackButton
+            onPress={() => navigation.navigate('YogaHome')}
+            color={PraaniTheme.card}
+          />
         </View>
       </View>
 
@@ -164,7 +167,7 @@ const styles = StyleSheet.create({
   },
   heroBadges: {},
   heroBadgeText: {
-    color: HomeStudioTheme.cream,
+    color: '#FFFFFF',
     fontSize: 13,
     fontFamily: HomeFonts.semiBold,
   },
@@ -181,7 +184,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 30,
-    color: '#FFFFFF',
+    color: YogaTheme.textPrimary,
     letterSpacing: -0.5,
     marginBottom: 8,
   },
@@ -226,7 +229,7 @@ const styles = StyleSheet.create({
   },
   poseImg: { width: 56, height: 56, marginRight: 14 },
   poseInfo: { flex: 1 },
-  poseName: { fontSize: 16, fontFamily: HomeFonts.bold, color: HomeStudioTheme.cream },
+  poseName: { fontSize: 16, fontFamily: HomeFonts.bold, color: YogaTheme.textPrimary },
   poseTime: {
     fontSize: 13,
     fontFamily: HomeFonts.medium,

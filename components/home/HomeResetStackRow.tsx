@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -20,7 +21,7 @@ export function HomeResetStackRow({ title, stepsLine, onPress }: Props): React.R
       accessibilityLabel={`Daily reset: ${title}. ${stepsLine}`}
     >
       <View style={styles.iconWrap}>
-        <Icon name="layers-outline" size={20} color="#5CE1E6" />
+        <Icon name="layers-outline" size={20} color={HomeStudioTheme.leaf} />
       </View>
       <View style={styles.textWrap}>
         <Text style={styles.eyebrow}>DAILY RESET</Text>

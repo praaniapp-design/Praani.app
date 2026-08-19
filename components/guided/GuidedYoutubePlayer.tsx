@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { GuidedVideoBrandPoster } from './GuidedVideoBrandPoster'
 import { GuidedVideoChromeShields } from './GuidedVideoChromeShields'
 import { GuidedVideoTransport } from './GuidedVideoTransport'
@@ -768,7 +769,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '100%',
     aspectRatio: 16 / 9,
-    backgroundColor: '#000',
+    backgroundColor: PraaniTheme.canvas,
     overflow: 'hidden',
   },
   frameFill: {
@@ -797,13 +798,13 @@ const styles = StyleSheet.create({
   fallback: {
     width: '100%',
     aspectRatio: 16 / 9,
-    backgroundColor: '#0C101A',
+    backgroundColor: PraaniTheme.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
   },
   fallbackText: {
-    color: 'rgba(255,255,255,0.7)',
+    color: PraaniTheme.sub,
     textAlign: 'center',
   },
 })

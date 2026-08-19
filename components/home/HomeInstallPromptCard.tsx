@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
         boxShadow: '0 10px 28px rgba(0, 0, 0, 0.28)',
       },
       default: {
-        shadowColor: '#000',
+        shadowColor: HomeStudioTheme.ink,
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.22,
         shadowRadius: 16,

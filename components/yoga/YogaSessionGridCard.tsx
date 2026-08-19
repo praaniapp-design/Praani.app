@@ -4,7 +4,6 @@ import { getYogaCourseCover } from '../../data/yoga-data'
 import { getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import type { YogaCourse } from '../../data/yoga-types'
 import YogaTheme from '../../constants/YogaTheme'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 
 type Props = {
@@ -31,11 +30,13 @@ export const YogaSessionGridCard: React.FC<Props> = ({ course, onPress }) => {
       <View style={[styles.card, YogaTheme.shadows.card]}>
         <View style={styles.imageWrap}>
           <Image source={imageSource} style={styles.image} resizeMode="cover" />
+          <View style={styles.tagBadge}>
+            <Text style={styles.tagBadgeText}>
+              {course.level} · {course.duration_minutes} min
+            </Text>
+          </View>
         </View>
         <View style={styles.body}>
-          <Text style={styles.tag}>
-            {course.level} · {course.duration_minutes} min
-          </Text>
           <Text style={styles.title} numberOfLines={2}>
             {course.name}
           </Text>
@@ -69,6 +70,7 @@ const styles = StyleSheet.create({
     height: IMAGE_HEIGHT,
     overflow: 'hidden',
     backgroundColor: YogaTheme.surfaceMuted,
+    justifyContent: 'flex-end',
     ...(Platform.OS === 'web' ? ({ flexShrink: 0, display: 'flex' } as const) : null),
   },
   image: {
@@ -76,31 +78,37 @@ const styles = StyleSheet.create({
     height: IMAGE_HEIGHT,
     ...(Platform.OS === 'web' ? ({ objectFit: 'cover' as const } as const) : null),
   },
+  tagBadge: {
+    position: 'absolute',
+    left: 10,
+    bottom: 10,
+    borderRadius: YogaTheme.radius.pill,
+    backgroundColor: 'rgba(11, 20, 18, 0.58)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  tagBadgeText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    color: '#FFFFFF',
+  },
   body: {
     width: '100%',
     padding: 14,
     backgroundColor: YogaTheme.cardBackground,
     flexShrink: 0,
   },
-  tag: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    color: HomeStudioTheme.leaf,
-    marginBottom: 6,
-  },
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: YogaTheme.textPrimary,
     lineHeight: 20,
     marginBottom: 4,
   },
   benefit: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: HomeStudioTheme.textSecondary,
+    color: YogaTheme.textSecondary,
     lineHeight: 16,
   },
 })

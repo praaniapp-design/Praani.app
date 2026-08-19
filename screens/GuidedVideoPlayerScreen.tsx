@@ -23,6 +23,7 @@ import { store } from '../redux/store'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import {
   getGuidedPlaylist,
   getGuidedVideoById,
@@ -283,7 +284,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     <View style={[styles.root, landscapeFullscreen && styles.rootLandscape]}>
       <StatusBar hidden={landscapeFullscreen} />
       <LinearGradient
-        colors={['#0C101A', GuidedSessionTheme.bg]}
+        colors={[PraaniTheme.canvas, '#F7F2EB']}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
@@ -336,7 +337,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
             accessibilityRole="button"
             accessibilityLabel="Exit landscape fullscreen"
           >
-            <Icon name="contract-outline" size={18} color="#FFFFFF" />
+            <Icon name="contract-outline" size={18} color={PraaniTheme.ink} />
             <Text style={styles.exitLandscapeText}>Exit</Text>
           </Pressable>
         )}
@@ -374,14 +375,10 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
             pointerEvents="box-none"
           >
             <ResetFlowNavBar
-              stepIndex={resetCtx.stepIndex}
-              totalSteps={resetCtx.totalSteps}
-              currentStep={resetCtx.currentStep}
               canGoBack={resetCtx.canGoBack}
               canGoNext={resetCtx.canGoNext}
               onBack={resetBack}
               onNext={resetNext}
-              onExit={resetExit}
             />
           </View>
         ) : null}
@@ -391,8 +388,8 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: GuidedSessionTheme.bg },
-  rootLandscape: { backgroundColor: '#000' },
+  root: { flex: 1, backgroundColor: PraaniTheme.canvas },
+  rootLandscape: { backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   topBar: {
     flexDirection: 'row',
@@ -468,14 +465,14 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: 'rgba(255,255,255,0.92)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: PraaniTheme.border,
   },
   exitLandscapeText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
   },
   stageWrap: {
     flex: 1,

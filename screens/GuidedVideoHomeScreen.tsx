@@ -20,6 +20,7 @@ import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import {
   activeGuidedPlaylists,
   activeStretchPlaylists,
@@ -349,19 +350,12 @@ function HubView({
       contentContainerStyle={[styles.hubScroll, { paddingBottom: tabPad }]}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.hubHero}>
+      <View style={styles.header}>
+        <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+      </View>
+
+      <View style={styles.hubHeroCard}>
         <Image source={hero} style={styles.hubHeroImage} resizeMode="cover" />
-        <LinearGradient
-          colors={['rgba(11,20,18,0.12)', 'rgba(11,20,18,0.52)', GuidedSessionTheme.bg]}
-          locations={[0, 0.48, 1]}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
-        <View style={styles.hubHeroBar}>
-          <View style={styles.backWell}>
-            <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
-          </View>
-        </View>
         <View style={styles.hubHeroCopy}>
           <Text style={styles.hubKicker}>{kicker}</Text>
           <Text style={styles.hubTitle}>{title}</Text>
@@ -408,7 +402,7 @@ export function GuidedVideoHomeScreen({ navigation, route }: Props): React.React
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#12241F', '#0B1412', GuidedSessionTheme.bg]}
+        colors={[PraaniTheme.canvas, '#F6F1EA', GuidedSessionTheme.bg]}
         locations={[0, 0.42, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -441,31 +435,27 @@ const styles = StyleSheet.create({
   hubScroll: {
     paddingBottom: 8,
   },
-  hubHero: {
-    height: 248,
-    marginBottom: 4,
-    justifyContent: 'space-between',
+  hubHeroCard: {
+    marginHorizontal: 20,
+    marginBottom: 8,
+    borderRadius: GuidedSessionTheme.heroRadius,
+    overflow: 'hidden',
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    shadowColor: PraaniTheme.shadowCard.shadowColor,
+    shadowOffset: PraaniTheme.shadowCard.shadowOffset,
+    shadowOpacity: PraaniTheme.shadowCard.shadowOpacity,
+    shadowRadius: PraaniTheme.shadowCard.shadowRadius,
+    elevation: PraaniTheme.shadowCard.elevation,
   },
   hubHeroImage: {
-    ...StyleSheet.absoluteFillObject,
     width: '100%',
-    height: '100%',
-  },
-  hubHeroBar: {
-    paddingHorizontal: 12,
-    paddingTop: 4,
-  },
-  backWell: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(11, 20, 18, 0.42)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    height: 176,
   },
   hubHeroCopy: {
-    paddingHorizontal: 20,
-    paddingBottom: 18,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
   },
   hubBody: {
     paddingHorizontal: 20,
@@ -475,20 +465,21 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 1.6,
     color: GuidedSessionTheme.leaf,
-    marginTop: 4,
+    marginBottom: 4,
   },
   hubTitle: {
     fontFamily: HomeFonts.extraBold,
-    fontSize: 34,
-    color: '#FFFFFF',
-    letterSpacing: -0.6,
-    marginTop: 6,
+    fontSize: 28,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.5,
+    lineHeight: 32,
+    marginBottom: 4,
   },
   hubIntro: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: 'rgba(251, 246, 236, 0.78)',
+    color: GuidedSessionTheme.textSecondary,
     marginTop: 8,
   },
   pillarRow: {
@@ -499,23 +490,23 @@ const styles = StyleSheet.create({
   pillarChip: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderColor: GuidedSessionTheme.surfaceBorder,
+    backgroundColor: GuidedSessionTheme.surface,
     paddingHorizontal: 11,
     paddingVertical: 5,
   },
   pillarChipOn: {
-    borderColor: 'rgba(74, 222, 128, 0.32)',
-    backgroundColor: 'rgba(30, 107, 87, 0.2)',
+    borderColor: GuidedSessionTheme.accentBorder,
+    backgroundColor: GuidedSessionTheme.accentSoft,
   },
   pillarChipText: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: 'rgba(251, 246, 236, 0.42)',
+    color: GuidedSessionTheme.textMuted,
   },
   pillarChipTextOn: {
     fontFamily: HomeFonts.semiBold,
-    color: '#D8F3E2',
+    color: GuidedSessionTheme.accent,
   },
   emptyBlock: {
     marginTop: 8,

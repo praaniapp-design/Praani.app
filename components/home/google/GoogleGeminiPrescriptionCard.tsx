@@ -1,12 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { useEffect } from 'react'
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -16,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import * as Haptics from 'expo-haptics'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { Icon } from '../../ui/Icon'
 import type { WellnessPrescription } from '../../../utils/homePrescription'
 
@@ -24,18 +19,12 @@ type Props = {
   onStart: () => void
 }
 
-export function GoogleGeminiPrescriptionCard({
-  prescription,
-  onStart,
-}: Props): React.ReactElement {
+export function GoogleGeminiPrescriptionCard({ prescription, onStart }: Props): React.ReactElement {
   const pulseOpacity = useSharedValue(0.4)
 
   useEffect(() => {
     pulseOpacity.value = withRepeat(
-      withSequence(
-        withTiming(0.85, { duration: 2500 }),
-        withTiming(0.4, { duration: 2500 })
-      ),
+      withSequence(withTiming(0.85, { duration: 2500 }), withTiming(0.4, { duration: 2500 })),
       -1,
       true
     )
@@ -56,7 +45,12 @@ export function GoogleGeminiPrescriptionCard({
     <View style={styles.outerContainer}>
       {/* ── Google 4-Color AI Glowing Gradient Border ───────────────── */}
       <LinearGradient
-        colors={['#4285F4', '#EA4335', '#FBBC05', '#34A853']}
+        colors={[
+          PraaniTheme.primaryLight,
+          PraaniTheme.border,
+          PraaniTheme.primaryLight,
+          PraaniTheme.border,
+        ]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.borderGradient}
@@ -68,12 +62,12 @@ export function GoogleGeminiPrescriptionCard({
           {/* Top Tag Row */}
           <View style={styles.tagRow}>
             <View style={styles.geminiBadge}>
-              <Icon name="sparkles" size={13} color="#4285F4" />
+              <Icon name="sparkles" size={13} color={PraaniTheme.primary} />
               <Text style={styles.geminiBadgeText}>GEMINI AI RECOMMENDED</Text>
             </View>
 
             <View style={styles.durationChip}>
-              <Icon name="timer-outline" size={12} color="#5CE1E6" />
+              <Icon name="timer-outline" size={12} color={PraaniTheme.primary} />
               <Text style={styles.durationText}>{prescription.durationMinutes} min</Text>
             </View>
           </View>
@@ -85,24 +79,20 @@ export function GoogleGeminiPrescriptionCard({
 
           {/* Action Row */}
           <View style={styles.actionRow}>
-            <TouchableOpacity
-              style={styles.startBtn}
-              onPress={handleStart}
-              activeOpacity={0.88}
-            >
+            <TouchableOpacity style={styles.startBtn} onPress={handleStart} activeOpacity={0.88}>
               <LinearGradient
-                colors={['#4285F4', '#34A853']}
+                colors={[PraaniTheme.primary, '#1F4C3F']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.btnGradient}
               >
-                <Icon name="play" size={16} color="#FFFFFF" />
+                <Icon name="play" size={16} color={PraaniTheme.card} />
                 <Text style={styles.btnText}>Start Reset · {prescription.durationMinutes}m</Text>
               </LinearGradient>
             </TouchableOpacity>
 
             <View style={styles.scienceBadge}>
-              <Icon name="shield-checkmark-outline" size={14} color="#8A8FA3" />
+              <Icon name="shield-checkmark-outline" size={14} color={PraaniTheme.sub} />
               <Text style={styles.scienceText}>Neuro-backed</Text>
             </View>
           </View>
@@ -124,7 +114,7 @@ const styles = StyleSheet.create({
   },
   cardInner: {
     position: 'relative',
-    backgroundColor: '#0F1523',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 26,
     padding: 20,
     overflow: 'hidden',
@@ -136,7 +126,7 @@ const styles = StyleSheet.create({
     width: 180,
     height: 180,
     borderRadius: 90,
-    backgroundColor: 'rgba(66, 133, 244, 0.25)',
+    backgroundColor: 'rgba(46, 94, 78, 0.12)',
   },
   tagRow: {
     flexDirection: 'row',
@@ -148,9 +138,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(66, 133, 244, 0.15)',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: 'rgba(66, 133, 244, 0.3)',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
@@ -159,13 +149,13 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: '#8AB4F8',
+    color: PraaniTheme.primary,
   },
   durationChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: PraaniTheme.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 14,
@@ -173,12 +163,12 @@ const styles = StyleSheet.create({
   durationText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#5CE1E6',
+    color: PraaniTheme.primary,
   },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 26,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     letterSpacing: -0.4,
     lineHeight: 30,
     marginBottom: 6,
@@ -186,14 +176,14 @@ const styles = StyleSheet.create({
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#D1D5DB',
+    color: PraaniTheme.sub,
     lineHeight: 20,
     marginBottom: 8,
   },
   benefitText: {
     fontFamily: HomeFonts.regular,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: PraaniTheme.muted,
     lineHeight: 16,
     marginBottom: 18,
   },
@@ -216,7 +206,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: PraaniTheme.card,
   },
   scienceBadge: {
     flexDirection: 'row',
@@ -226,6 +216,6 @@ const styles = StyleSheet.create({
   scienceText: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
   },
 })

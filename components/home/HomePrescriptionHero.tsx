@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import type { Prescription } from '../../utils/homePrescription'
 import type { DayPhase } from '../../utils/homeTheme'
 import type { WellnessRecommendation } from '../../utils/wellnessRecommender'
@@ -133,13 +134,13 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: '#5CE1E6',
+    color: HomeStudioTheme.leaf,
   },
   doneChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#5CE1E6',
+    backgroundColor: HomeStudioTheme.leaf,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,

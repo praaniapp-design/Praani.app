@@ -33,9 +33,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
+        shadowColor: '#1A2B25',
         shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.28,
+        shadowOpacity: 0.08,
         shadowRadius: 20,
       },
       android: { elevation: 6 },

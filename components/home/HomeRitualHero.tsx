@@ -8,6 +8,7 @@ import type { DailyRoutineStep } from '../../data/resetProtocols'
 import { getYogaCourseById } from '../../data/yoga-data'
 import { getTechniqueByIdRaw } from '../../data/breathingTechniques'
 import { getBundledEssentialsCatalog } from '../../services/listen/listenEssentialsLoader'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import type { DayPhase } from '../../utils/homeTheme'
 import { Icon } from '../ui/Icon'
 import type { IconName } from '../ui/Icon'
@@ -128,7 +129,11 @@ export function HomeRitualHero({
                 ) : null}
                 <View style={styles.chainStep}>
                   <View style={styles.chainIcon}>
-                    <Icon name={MODALITY_ICON[step.modality]} size={14} color="#5CE1E6" />
+                    <Icon
+                      name={MODALITY_ICON[step.modality]}
+                      size={14}
+                      color={HomeStudioTheme.leaf}
+                    />
                   </View>
                   <Text style={styles.chainLabel}>{MODALITY_LABEL[step.modality]}</Text>
                   <Text style={styles.chainMin}>{stepMinutes(step)}m</Text>
@@ -188,13 +193,13 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: '#5CE1E6',
+    color: HomeStudioTheme.leaf,
   },
   doneChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#5CE1E6',
+    backgroundColor: HomeStudioTheme.leaf,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -232,7 +237,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: 'rgba(92,225,230,0.16)',
+    backgroundColor: HomeStudioTheme.accentWash,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import YogaTheme from '../../constants/YogaTheme'
 import { resolveEssentialsCover } from '../../data/listenEssentialsCovers'
 import type { MainStackParamList } from '../../types'
@@ -28,7 +29,7 @@ type Props = {
 }
 
 const CARD_WIDTH = 168
-const CARD_HEIGHT = 128
+const CARD_HEIGHT = 186
 
 function EssentialsCard({
   session,
@@ -43,13 +44,12 @@ function EssentialsCard({
 }) {
   const localCover = resolveEssentialsCover(session.id)
   const content = (
-    <View style={styles.overlay}>
-      <Text style={styles.cardTitle} numberOfLines={2}>
-        {displaySessionTitle(session.title)}
-      </Text>
-      <Text style={styles.cardMeta} numberOfLines={1}>
-        {session.durationLabel}
-      </Text>
+    <View style={styles.imageOverlay}>
+      <View style={styles.durationPill}>
+        <Text style={styles.durationText} numberOfLines={1}>
+          {session.durationLabel}
+        </Text>
+      </View>
       {onToggleFavorite ? (
         <TouchableOpacity
           style={styles.heartBtn}
@@ -63,7 +63,7 @@ function EssentialsCard({
           <Icon
             name={isFavorite ? 'heart' : 'heart-outline'}
             size={18}
-            color={isFavorite ? '#F472B6' : '#fff'}
+            color={isFavorite ? HomeStudioTheme.accent : YogaTheme.surface}
           />
         </TouchableOpacity>
       ) : null}
@@ -72,9 +72,22 @@ function EssentialsCard({
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
-      <ImageBackground source={localCover} style={styles.cardImage} resizeMode="cover">
+      <ImageBackground
+        source={localCover}
+        style={styles.cardImage}
+        imageStyle={styles.cardImageStyle}
+        resizeMode="cover"
+      >
         {content}
       </ImageBackground>
+      <View style={styles.cardBody}>
+        <Text style={styles.cardTitle} numberOfLines={2}>
+          {displaySessionTitle(session.title)}
+        </Text>
+        <Text style={styles.cardMeta} numberOfLines={1}>
+          {LISTEN_CATEGORY_LABELS[session.category]}
+        </Text>
+      </View>
     </TouchableOpacity>
   )
 }
@@ -159,27 +172,29 @@ const styles = StyleSheet.create({
     marginRight: 12,
     borderWidth: 1,
     borderColor: YogaTheme.borderLight,
+    backgroundColor: YogaTheme.surface,
+    ...YogaTheme.shadows.card,
   },
-  cardImage: { width: '100%', height: '100%' },
-  cardPlaceholder: { backgroundColor: YogaTheme.accentSoft },
-  overlay: {
+  cardImage: { width: '100%', height: 108, justifyContent: 'space-between' },
+  cardImageStyle: {
+    borderTopLeftRadius: YogaTheme.radius.lg,
+    borderTopRightRadius: YogaTheme.radius.lg,
+  },
+  imageOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(11, 20, 18, 0.45)',
-    justifyContent: 'flex-end',
-    padding: 10,
+    justifyContent: 'space-between',
   },
   cardTitle: {
-    color: '#fff',
     fontFamily: HomeFonts.extraBold,
-    fontSize: 15,
-    color: '#FFFFFF',
+    fontSize: 14,
+    color: YogaTheme.textPrimary,
     lineHeight: 18,
   },
   cardMeta: {
-    color: 'rgba(255,255,255,0.85)',
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    marginTop: 2,
+    marginTop: 4,
+    color: YogaTheme.textSecondary,
   },
   heartBtn: {
     position: 'absolute',
@@ -188,8 +203,29 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    backgroundColor: HomeStudioTheme.glassSurface,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  durationPill: {
+    alignSelf: 'flex-start',
+    margin: 8,
+    marginTop: 'auto',
+    backgroundColor: HomeStudioTheme.glassSurface,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  durationText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 11,
+    color: HomeStudioTheme.textPrimary,
+  },
+  cardBody: {
+    flex: 1,
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    paddingBottom: 10,
+    justifyContent: 'space-between',
   },
 })

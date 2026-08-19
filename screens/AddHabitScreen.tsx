@@ -75,7 +75,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#121A2A', HabitTheme.bg, HabitTheme.bg]}
+        colors={[HabitTheme.bgElevated, HabitTheme.bg, HabitTheme.bg]}
         locations={[0, 0.35, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -134,7 +134,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
                     <Icon
                       name={added ? 'checkmark' : 'chevron-forward'}
                       size={added ? 14 : 16}
-                      color={added ? '#12241F' : HabitTheme.textSecondary}
+                      color={added ? HomeStudioTheme.ink : HabitTheme.textSecondary}
                     />
                   </View>
                 </Pressable>
@@ -228,7 +228,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
 
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
           <LinearGradient
-            colors={['rgba(10,11,20,0)', 'rgba(10,11,20,0.92)', HabitTheme.bg]}
+            colors={['rgba(255, 251, 246, 0)', 'rgba(255, 251, 246, 0.92)', HabitTheme.bg]}
             style={styles.footerFade}
             pointerEvents="none"
           />
@@ -244,7 +244,11 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
             accessibilityState={{ disabled: !canCreate }}
           >
             <LinearGradient
-              colors={canCreate ? HomeStudioTheme.playGradient : ['#1E2A27', '#1E2A27']}
+              colors={
+                canCreate
+                  ? HomeStudioTheme.playGradient
+                  : [HomeStudioTheme.forestDeep, HomeStudioTheme.forestDeep]
+              }
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.createBtnFill}
@@ -274,7 +278,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: HabitTheme.card,
     borderWidth: 1,
     borderColor: HabitTheme.cardBorder,
   },
@@ -294,7 +298,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 34,
-    color: '#FFFFFF',
+    color: HabitTheme.text,
     letterSpacing: -0.8,
     marginTop: 6,
   },
@@ -330,7 +334,7 @@ const styles = StyleSheet.create({
     borderBottomColor: HabitTheme.hairline,
   },
   suggestRowAdded: { opacity: 0.72 },
-  rowPressed: { backgroundColor: 'rgba(255,255,255,0.03)' },
+  rowPressed: { backgroundColor: HabitTheme.bgElevated },
   suggestMeta: { flex: 1 },
   suggestTitle: {
     fontFamily: HomeFonts.semiBold,
@@ -352,7 +356,7 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: HabitTheme.bgElevated,
     borderWidth: 1,
     borderColor: HabitTheme.cardBorder,
   },
@@ -420,11 +424,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: HabitTheme.cardBorder,
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    backgroundColor: HabitTheme.bgElevated,
   },
   inputShellFocused: {
     borderColor: HabitTheme.accentGlow,
-    backgroundColor: 'rgba(30,107,87,0.06)',
+    backgroundColor: HabitTheme.accentSoft,
   },
   input: {
     paddingHorizontal: 16,
@@ -444,7 +448,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     borderWidth: 1,
     borderColor: HabitTheme.cardBorder,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: HabitTheme.bgElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -462,7 +466,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   colorRingOn: {
-    borderColor: 'rgba(255,255,255,0.85)',
+    borderColor: HabitTheme.accent,
   },
   colorDot: {
     width: 26,
@@ -494,7 +498,7 @@ const styles = StyleSheet.create({
   createBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#12241F',
+    color: HomeStudioTheme.ink,
     letterSpacing: -0.2,
   },
   createBtnTextOff: {

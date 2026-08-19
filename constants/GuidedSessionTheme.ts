@@ -1,5 +1,4 @@
-import { HabitTheme } from './HabitTheme'
-import { HomeStudioTheme } from './HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from './HomeStudioTheme'
 import type { ImageSourcePropType } from 'react-native'
 
 /** Fallback only — playlist heroes use `guidedPlaylistCover()`. */
@@ -7,18 +6,18 @@ export const GUIDED_STUDIO_HERO_IMAGE: ImageSourcePropType = require('../assets/
 
 /** Guided video studio — player, library, and session complete tokens. */
 export const GuidedSessionTheme = {
-  accent: HomeStudioTheme.accent,
-  leaf: '#4ADE80',
-  accentSoft: 'rgba(30, 107, 87, 0.16)',
-  accentBorder: 'rgba(251, 246, 236, 0.28)',
-  bg: HabitTheme.bg,
-  surface: 'rgba(255,255,255,0.06)',
-  surfaceBorder: 'rgba(255,255,255,0.1)',
-  scrim: 'rgba(8, 10, 18, 0.55)',
-  scrimStrong: 'rgba(8, 10, 18, 0.88)',
-  text: HabitTheme.text,
-  textMuted: HabitTheme.textMuted,
-  textSecondary: HabitTheme.textSecondary,
+  accent: PraaniTheme.primary,
+  leaf: PraaniTheme.primary,
+  accentSoft: HomeStudioTheme.accentWash,
+  accentBorder: HomeStudioTheme.accentLine,
+  bg: PraaniTheme.canvas,
+  surface: PraaniTheme.card,
+  surfaceBorder: PraaniTheme.border,
+  scrim: 'rgba(26, 43, 37, 0.2)',
+  scrimStrong: 'rgba(26, 43, 37, 0.34)',
+  text: PraaniTheme.ink,
+  textMuted: PraaniTheme.muted,
+  textSecondary: PraaniTheme.sub,
   playerMaxWidth: 480,
   cardRadius: 18,
   heroRadius: 20,

@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: HomeStudioTheme.cream,
+    color: YogaTheme.textSecondary,
   },
   labelActive: { color: HomeStudioTheme.ink },
 })

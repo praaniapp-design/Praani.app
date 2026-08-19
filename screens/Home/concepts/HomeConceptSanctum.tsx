@@ -13,6 +13,7 @@ import { HomeConceptQuickStrip } from '../../../components/home/concepts/HomeCon
 import { HomeConceptShell } from '../../../components/home/concepts/HomeConceptShell'
 import { HomeEveningBackdrop } from '../../../components/home/HomeEveningBackdrop'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { useAppDispatch } from '../../../hooks/useAppDispatch'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
@@ -38,7 +39,7 @@ const sh = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.5,
-    color: '#2DD4BF',
+    color: HomeStudioTheme.leaf,
     textTransform: 'uppercase',
   },
   sub: {
@@ -50,9 +51,7 @@ const sh = StyleSheet.create({
   },
 })
 
-export function HomeConceptSanctum({
-  navigation: _navigation,
-}: Props): React.ReactElement {
+export function HomeConceptSanctum({ navigation: _navigation }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const dispatch = useAppDispatch()
   const { displayName } = useEntitlements()

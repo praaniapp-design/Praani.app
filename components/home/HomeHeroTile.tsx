@@ -3,6 +3,7 @@ import { ImageBackground, Platform, StyleSheet, Text, TouchableOpacity, View } f
 import { LinearGradient } from 'expo-linear-gradient'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 import type { DayPhase } from '../../utils/homeTheme'
 import { DAY_PHASE_TINT } from '../../utils/homeTheme'
@@ -214,7 +215,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
+        shadowColor: HomeStudioTheme.ink,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.28,
         shadowRadius: 10,

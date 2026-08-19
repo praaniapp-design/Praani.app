@@ -1,18 +1,16 @@
 import React from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
-import { AppConfig } from '../../../constants/AppConfig'
-import { DisplayFonts, HomeFonts, NumericFonts } from '../../../constants/HomeTypography'
+import { StyleSheet, Text, View } from 'react-native'
+import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
+import { PraaniWordmark } from '../../../components/brand/PraaniWordmark'
 import type { DayPhase } from '../../../utils/homeTheme'
 import { DAY_PHASE_LABEL } from '../../../utils/homeTheme'
-import { formatHomeDate } from '../../../utils/homeMoodPills'
-import { PraaniWordmark } from '../../brand/PraaniWordmark'
-import { Icon } from '../../ui/Icon'
 
 type Props = {
   dayPhase: DayPhase
   displayName: string | null | undefined
   currentStreak: number
+  compact?: boolean
 }
 
 function titleCaseName(raw: string): string {
@@ -23,102 +21,76 @@ function titleCaseName(raw: string): string {
     .join(' ')
 }
 
-export function StudioHeader({ dayPhase, displayName, currentStreak }: Props): React.ReactElement {
+const SUBTITLE_MAP: Record<DayPhase, string> = {
+  morning: 'Start your day with intention.',
+  afternoon: 'A mindful pause to reset your day.',
+  evening: 'Wind down from your day.',
+  night: 'Let go and prepare for restful sleep.',
+}
+
+export function StudioHeader({
+  dayPhase,
+  displayName,
+  compact = false,
+}: Props): React.ReactElement {
   const greeting = DAY_PHASE_LABEL[dayPhase]
   const name = titleCaseName(displayName?.trim() || 'there')
+  const subtitle = `${SUBTITLE_MAP[dayPhase]}`
+  const brandSize = compact ? 28 : 36
 
   return (
     <View style={styles.wrap}>
       <View style={styles.brandRow}>
-        <View
-          style={styles.brandMark}
-          accessibilityRole="header"
-          accessibilityLabel={AppConfig.appName}
-        >
-          <Image
-            source={require('../../../assets/images/icon.png')}
-            style={styles.logo}
-            accessibilityIgnoresInvertColors
-          />
-          <PraaniWordmark serif />
-        </View>
-        {currentStreak >= 1 ? (
-          <View style={styles.streak}>
-            <Icon name="flame" size={13} color={HomeStudioTheme.leaf} />
-            <Text style={styles.streakText}>
-              {currentStreak} day{currentStreak === 1 ? '' : 's'}
-            </Text>
-          </View>
-        ) : null}
+        <PraaniWordmark fontSize={brandSize} />
       </View>
-
-      <Text style={styles.greetingLine}>
-        <Text style={styles.greeting}>{greeting}, </Text>
-        <Text style={styles.greetingName}>{name}</Text>
+      <Text style={[styles.greetingLine, styles.greetingLineBelowBrand]}>
+        <Text style={[styles.greeting, !compact && styles.greetingRegular]}>{greeting}, </Text>
+        <Text style={[styles.greetingName, !compact && styles.greetingRegular]}>{name}</Text>
       </Text>
-      <Text style={styles.date}>{formatHomeDate()}</Text>
+      <Text style={styles.subtitle}>{subtitle}</Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   wrap: {
-    marginBottom: 8,
+    marginBottom: 6,
   },
   brandRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
-  },
-  brandMark: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  logo: {
-    width: 40,
-    height: 40,
-    borderRadius: 11,
+    marginBottom: 4,
   },
   greetingLine: {
-    marginTop: 2,
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  greetingLineBelowBrand: {
+    marginTop: 10,
   },
   greeting: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 28,
-    color: HomeStudioTheme.cream,
-    letterSpacing: -0.5,
-    lineHeight: 34,
+    fontSize: 30,
+    color: HomeStudioTheme.textPrimary,
+    letterSpacing: -0.4,
+    lineHeight: 36,
   },
   greetingName: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 28,
-    color: HomeStudioTheme.leaf,
-    letterSpacing: -0.5,
-    lineHeight: 34,
+    fontSize: 30,
+    color: '#2E5E4E',
+    letterSpacing: -0.4,
+    lineHeight: 36,
   },
-  date: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: HomeStudioTheme.textMuted,
-    marginTop: 6,
-    letterSpacing: 0.2,
+  greetingRegular: {
+    fontSize: 32,
+    lineHeight: 38,
   },
-  streak: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(30, 107, 87, 0.28)',
-    borderWidth: 1,
-    borderColor: 'rgba(74, 222, 128, 0.28)',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: HomeStudioTheme.pillRadius,
-  },
-  streakText: {
-    fontFamily: NumericFonts.semiBold,
-    fontSize: 12,
-    color: HomeStudioTheme.leaf,
+  subtitle: {
+    marginTop: 4,
+    fontFamily: HomeFonts.regular,
+    fontSize: 14,
+    color: 'rgba(107, 125, 117, 0.7)',
+    lineHeight: 20,
   },
 })

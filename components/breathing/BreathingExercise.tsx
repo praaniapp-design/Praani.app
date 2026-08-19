@@ -535,7 +535,7 @@ export const BreathingExercise: React.FC<Props> = ({
               end={{ x: 1, y: 1 }}
               style={styles.playBtnInner}
             >
-              <Icon name="refresh" size={26} color="#fff" />
+              <Icon name="refresh" size={26} color="#FFFFFF" />
             </LinearGradient>
           </Pressable>
           {onSessionComplete ? (
@@ -577,7 +577,7 @@ export const BreathingExercise: React.FC<Props> = ({
               <Icon
                 name={isPaused ? 'play' : 'pause'}
                 size={28}
-                color="#fff"
+                color="#FFFFFF"
                 style={isPaused ? styles.playNudge : undefined}
               />
             </LinearGradient>
@@ -617,30 +617,10 @@ export const BreathingExercise: React.FC<Props> = ({
         />
       )}
 
-      <View style={styles.progressLineWrap} pointerEvents="none">
-        <View style={styles.progressTrack}>
-          <View
-            style={[
-              styles.progressFill,
-              { width: `${progress * 100}%` },
-              progress > 0 && styles.progressFillGlow,
-            ]}
-          />
-        </View>
-      </View>
-
-      {!isComplete ? (
-        <View style={styles.metaPill} pointerEvents="none">
-          <Text style={styles.metaPillText}>
-            {formatTimer(elapsedTime)} · {breathLabel}
-          </Text>
-        </View>
-      ) : null}
-
       <View style={styles.stage}>{renderStage()}</View>
 
       <LinearGradient
-        colors={['transparent', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.55)']}
+        colors={['transparent', 'rgba(26,43,37,0.06)', 'rgba(26,43,37,0.12)']}
         locations={[0, 0.5, 1]}
         style={styles.controlsFade}
         pointerEvents="none"
@@ -666,30 +646,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: BreatheSessionTheme.bg,
-  },
-  progressLineWrap: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 2,
-  },
-  metaPill: {
-    position: 'absolute',
-    top: 8,
-    right: 16,
-    zIndex: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  metaPillText: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
-    color: BreatheSessionTheme.textMuted,
-    fontVariant: ['tabular-nums'],
-    letterSpacing: 0.2,
   },
   stage: {
     flex: 1,
@@ -728,7 +684,7 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 32,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: '#EAECE7',
     overflow: 'hidden',
     ...Platform.select({
       ios: {
@@ -738,7 +694,7 @@ const styles = StyleSheet.create({
         shadowRadius: 14,
       },
       android: { elevation: 8 },
-      web: { boxShadow: '0 8px 28px rgba(0, 194, 160, 0.35)' },
+      web: { boxShadow: '0 8px 28px rgba(46, 94, 78, 0.2)' },
       default: {},
     }),
   },
@@ -774,23 +730,8 @@ const styles = StyleSheet.create({
     lineHeight: 68,
     ...Platform.select({
       web: {
-        textShadow: '0 2px 16px rgba(0,0,0,0.45)',
+        textShadow: '0 2px 12px rgba(26,43,37,0.18)',
       },
-      default: {},
-    }),
-  },
-  progressTrack: {
-    height: 2,
-    backgroundColor: BreatheSessionTheme.progressTrack,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: BreatheSessionTheme.progressFill,
-  },
-  progressFillGlow: {
-    ...Platform.select({
-      web: { boxShadow: `0 0 10px ${BreatheSessionTheme.progressGlow}` },
       default: {},
     }),
   },

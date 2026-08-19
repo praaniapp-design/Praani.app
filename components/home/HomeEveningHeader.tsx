@@ -1,6 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import type { DayPhase } from '../../utils/homeTheme'
 import { DAY_PHASE_LABEL } from '../../utils/homeTheme'
 import { formatHomeDate } from '../../utils/homeMoodPills'
@@ -66,7 +67,7 @@ const styles = StyleSheet.create({
   date: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#5CE1E6',
+    color: HomeStudioTheme.leaf,
     marginTop: 12,
   },
   streak: {

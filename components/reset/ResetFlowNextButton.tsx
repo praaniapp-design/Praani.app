@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-n
 import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {
@@ -38,7 +39,7 @@ export function ResetFlowNextButton({
       accessibilityLabel={label}
     >
       <LinearGradient
-        colors={['#3D8F75', '#4ADE80']}
+        colors={[HomeStudioTheme.forest, HomeStudioTheme.leaf]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradient}

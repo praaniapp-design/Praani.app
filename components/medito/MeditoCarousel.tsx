@@ -3,7 +3,7 @@ import React from 'react'
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
 import { HomeFonts } from '../../constants/HomeTypography'
-import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 
 import type { MeditoCarouselItem } from '../../types/medito'
 import { displaySessionTitle } from '../../utils/displaySessionText'
@@ -75,14 +75,14 @@ export const MeditoCarousel: React.FC<Props> = ({
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: YogaTheme.spacing.lg, gap: 12 },
+  list: { paddingHorizontal: PraaniTheme.spacing.lg, gap: 12 },
 
   card: {
     width: 280,
 
     height: 160,
 
-    borderRadius: YogaTheme.radius.lg,
+    borderRadius: PraaniTheme.radius.card,
 
     overflow: 'hidden',
 
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
 
-    backgroundColor: 'rgba(11, 20, 18, 0.45)',
+    backgroundColor: HomeStudioTheme.accentLine,
 
     justifyContent: 'flex-end',
 
@@ -111,13 +111,13 @@ const styles = StyleSheet.create({
 
   title: {
     fontFamily: HomeFonts.extraBold,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.textPrimary,
     fontSize: 20,
     letterSpacing: -0.4,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    color: 'rgba(255,255,255,0.85)',
+    color: HomeStudioTheme.textSecondary,
     fontSize: 13,
     marginTop: 4,
   },

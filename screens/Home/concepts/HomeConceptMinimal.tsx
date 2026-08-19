@@ -13,11 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HomeConceptQuickStrip } from '../../../components/home/concepts/HomeConceptQuickStrip'
 import { HomeConceptShell } from '../../../components/home/concepts/HomeConceptShell'
@@ -26,6 +22,7 @@ import type { HomeModalityConfig } from '../../../components/home/concepts/homeC
 import { HomeEveningBackdrop } from '../../../components/home/HomeEveningBackdrop'
 import { Icon } from '../../../components/ui/Icon'
 import { HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
@@ -39,13 +36,7 @@ type Props = {
 
 const HERO_IMAGE = require('../../../assets/images/yoga/courses/morning-flow.webp')
 
-function ModalityCard({
-  item,
-  onPress,
-}: {
-  item: HomeModalityConfig
-  onPress: () => void
-}) {
+function ModalityCard({ item, onPress }: { item: HomeModalityConfig; onPress: () => void }) {
   const scale = useSharedValue(1)
 
   const onPressIn = () => {
@@ -104,20 +95,12 @@ function ModalityCard({
   )
 }
 
-export function HomeConceptMinimal({
-  navigation: _navigation,
-}: Props): React.ReactElement {
+export function HomeConceptMinimal({ navigation: _navigation }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const { displayName } = useEntitlements()
   const { openModality, startPrescription, openCheckIn } = useHomeConceptNav()
-  const {
-    dayPhase,
-    currentStreak,
-    minutesToday,
-    goalMinutes,
-    daysThisWeek,
-    prescription,
-  } = useHomeConceptState()
+  const { dayPhase, currentStreak, minutesToday, goalMinutes, daysThisWeek, prescription } =
+    useHomeConceptState()
 
   const scrollY = useSharedValue(0)
   const greeting = DAY_PHASE_LABEL[dayPhase]
@@ -164,12 +147,12 @@ export function HomeConceptMinimal({
 
           {currentStreak >= 1 ? (
             <TouchableOpacity style={styles.streakPill} onPress={openCheckIn} activeOpacity={0.8}>
-              <Icon name="flame" size={13} color="#F59E0B" />
+              <Icon name="flame" size={13} color={PraaniTheme.primary} />
               <Text style={styles.streakText}>{currentStreak}d Streak</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity style={styles.streakPill} onPress={openCheckIn} activeOpacity={0.8}>
-              <Icon name="sparkle" size={13} color="#2DD4BF" />
+              <Icon name="sparkle" size={13} color={PraaniTheme.primary} />
               <Text style={styles.streakText}>Check-in</Text>
             </TouchableOpacity>
           )}
@@ -190,7 +173,7 @@ export function HomeConceptMinimal({
                 <Text style={styles.heroBadgeText}>TODAY'S PRACTICE</Text>
               </View>
               <View style={styles.heroDurationPill}>
-                <Icon name="timer-outline" size={12} color="#FFFFFF" />
+                <Icon name="timer-outline" size={12} color={PraaniTheme.card} />
                 <Text style={styles.heroDurationText}>{prescription.durationMinutes} min</Text>
               </View>
             </View>
@@ -199,8 +182,12 @@ export function HomeConceptMinimal({
             <Text style={styles.heroSub}>{prescription.subtitle}</Text>
 
             <View style={styles.heroActionRow}>
-              <TouchableOpacity style={styles.playBtn} onPress={handlePlayHero} activeOpacity={0.88}>
-                <Icon name="play" size={15} color="#0A0B10" />
+              <TouchableOpacity
+                style={styles.playBtn}
+                onPress={handlePlayHero}
+                activeOpacity={0.88}
+              >
+                <Icon name="play" size={15} color={PraaniTheme.ink} />
                 <Text style={styles.playBtnText}>Begin Session</Text>
               </TouchableOpacity>
             </View>
@@ -224,10 +211,7 @@ export function HomeConceptMinimal({
             <Text style={styles.consistencyLabel}>THIS WEEK</Text>
             <View style={styles.dotsRow}>
               {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                <View
-                  key={d}
-                  style={[styles.dot, d <= daysThisWeek && styles.dotActive]}
-                />
+                <View key={d} style={[styles.dot, d <= daysThisWeek && styles.dotActive]} />
               ))}
               <Text style={styles.dotsText}>{daysThisWeek}/7 days</Text>
             </View>
@@ -254,7 +238,7 @@ export function HomeConceptMinimal({
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>QUICK RESETS</Text>
         </View>
-        <HomeConceptQuickStrip phase={dayPhase} theme="dark" />
+        <HomeConceptQuickStrip phase={dayPhase} theme="light" />
       </HomeConceptShell>
     </View>
   )
@@ -263,7 +247,7 @@ export function HomeConceptMinimal({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#0A0B10',
+    backgroundColor: PraaniTheme.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -274,26 +258,26 @@ const styles = StyleSheet.create({
   dateText: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
     letterSpacing: 0.2,
   },
   greetingText: {
     fontFamily: HomeFonts.regular,
     fontSize: 24,
-    color: 'rgba(255, 255, 255, 0.7)',
+    color: PraaniTheme.sub,
     marginTop: 2,
   },
   nameText: {
     fontFamily: HomeFonts.bold,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
   },
   streakPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
@@ -301,7 +285,7 @@ const styles = StyleSheet.create({
   streakText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#F3F4F6',
+    color: PraaniTheme.ink,
   },
   heroCard: {
     height: 230,
@@ -309,7 +293,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: PraaniTheme.border,
   },
   heroImage: {
     ...StyleSheet.absoluteFillObject,
@@ -327,7 +311,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   heroBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.75)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
@@ -336,13 +320,13 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: '#2DD4BF',
+    color: PraaniTheme.primary,
   },
   heroDurationPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: 'rgba(26, 43, 37, 0.32)',
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 12,
@@ -350,19 +334,19 @@ const styles = StyleSheet.create({
   heroDurationText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    color: '#FFFFFF',
+    color: PraaniTheme.card,
   },
   heroTitle: {
     fontFamily: HomeFonts.bold,
     fontSize: 24,
-    color: '#FFFFFF',
+    color: PraaniTheme.card,
     letterSpacing: -0.3,
     marginTop: 'auto',
   },
   heroSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: 'rgba(255, 255, 255, 0.75)',
+    color: 'rgba(255, 255, 255, 0.88)',
     marginTop: 2,
     marginBottom: 14,
   },
@@ -374,7 +358,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 20,
     paddingHorizontal: 18,
     paddingVertical: 10,
@@ -382,12 +366,12 @@ const styles = StyleSheet.create({
   playBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#0A0B10',
+    color: PraaniTheme.ink,
   },
   progressCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
+    borderColor: PraaniTheme.border,
     borderRadius: 20,
     padding: 16,
     marginBottom: 24,
@@ -402,23 +386,23 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.3,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
   },
   progressStat: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#2DD4BF',
+    color: PraaniTheme.primary,
   },
   progressTrack: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: PraaniTheme.primaryLight,
     overflow: 'hidden',
     marginBottom: 14,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#2DD4BF',
+    backgroundColor: PraaniTheme.primary,
     borderRadius: 3,
   },
   consistencyRow: {
@@ -430,7 +414,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 9,
     letterSpacing: 1.2,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
   },
   dotsRow: {
     flexDirection: 'row',
@@ -441,15 +425,15 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: PraaniTheme.border,
   },
   dotActive: {
-    backgroundColor: '#2DD4BF',
+    backgroundColor: PraaniTheme.primary,
   },
   dotsText: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
     marginLeft: 6,
   },
   sectionHeader: {
@@ -459,7 +443,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.5,
-    color: '#8A8FA3',
+    color: PraaniTheme.muted,
   },
   modalityScroll: {
     marginHorizontal: -20,
@@ -478,7 +462,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: PraaniTheme.border,
     justifyContent: 'space-between',
     padding: 14,
   },
@@ -503,8 +487,8 @@ const styles = StyleSheet.create({
   modalityDuration: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.85)',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    color: PraaniTheme.card,
+    backgroundColor: 'rgba(26, 43, 37, 0.4)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 10,

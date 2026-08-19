@@ -164,7 +164,10 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                     style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
                     onPress={() => navigation.navigate('HeadphoneClaim')}
                   >
-                    <LinearGradient colors={['#4ADE80', HabitTheme.accent]} style={styles.btnGrad}>
+                    <LinearGradient
+                      colors={[HabitTheme.accent, HabitTheme.accent]}
+                      style={styles.btnGrad}
+                    >
                       <Text style={styles.btnText}>Request headphones</Text>
                     </LinearGradient>
                   </Pressable>
@@ -235,7 +238,10 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                 onPress={() => void onPay()}
                 disabled={busy || !memberType}
               >
-                <LinearGradient colors={['#4ADE80', HabitTheme.accent]} style={styles.btnGrad}>
+                <LinearGradient
+                  colors={[HabitTheme.accent, HabitTheme.accent]}
+                  style={styles.btnGrad}
+                >
                   {busy ? (
                     <ActivityIndicator color="#12241F" />
                   ) : (

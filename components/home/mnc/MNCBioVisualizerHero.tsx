@@ -1,12 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { useEffect } from 'react'
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -16,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import * as Haptics from 'expo-haptics'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { DAY_PHASE_LABEL, DayPhase } from '../../../utils/homeTheme'
 import { Icon } from '../../ui/Icon'
 
@@ -47,18 +42,12 @@ export function MNCBioVisualizerHero({
 
   useEffect(() => {
     pulseScale.value = withRepeat(
-      withSequence(
-        withTiming(1.22, { duration: 3200 }),
-        withTiming(0.92, { duration: 3200 })
-      ),
+      withSequence(withTiming(1.22, { duration: 3200 }), withTiming(0.92, { duration: 3200 })),
       -1,
       true
     )
     pulseGlow.value = withRepeat(
-      withSequence(
-        withTiming(0.85, { duration: 2800 }),
-        withTiming(0.35, { duration: 2800 })
-      ),
+      withSequence(withTiming(0.85, { duration: 2800 }), withTiming(0.35, { duration: 2800 })),
       -1,
       true
     )
@@ -89,7 +78,7 @@ export function MNCBioVisualizerHero({
         </View>
 
         <TouchableOpacity style={styles.streakCapsule} onPress={onOpenCheckIn} activeOpacity={0.8}>
-          <Icon name="flame" size={13} color="#F59E0B" />
+          <Icon name="flame" size={13} color={PraaniTheme.primary} />
           <Text style={styles.streakNum}>{currentStreak}d Streak</Text>
         </TouchableOpacity>
       </View>
@@ -100,20 +89,16 @@ export function MNCBioVisualizerHero({
         <Animated.View style={[styles.ambientAura, glowAnimStyle]} pointerEvents="none" />
 
         {/* Interactive Pulsing Core */}
-        <TouchableOpacity
-          onPress={handleOrbPress}
-          activeOpacity={0.9}
-          style={styles.orbTouchable}
-        >
+        <TouchableOpacity onPress={handleOrbPress} activeOpacity={0.9} style={styles.orbTouchable}>
           <Animated.View style={[styles.orbCoreWrap, coreAnimStyle]}>
             <LinearGradient
-              colors={['#06B6D4', '#3B82F6', '#8B5CF6', '#EC4899']}
+              colors={[PraaniTheme.primary, '#3D8F75', '#2E5E4E', '#1F4C3F']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.orbGradient}
             >
               <View style={styles.innerGlassRing}>
-                <Icon name="play" size={26} color="#FFFFFF" />
+                <Icon name="play" size={26} color={PraaniTheme.card} />
               </View>
             </LinearGradient>
           </Animated.View>
@@ -160,9 +145,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
@@ -171,20 +156,20 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#10B981',
+    backgroundColor: PraaniTheme.primary,
   },
   profileText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
   },
   streakCapsule: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.3)',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 20,
@@ -192,7 +177,7 @@ const styles = StyleSheet.create({
   streakNum: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: '#FBBF24',
+    color: PraaniTheme.primary,
   },
   orbCenterStage: {
     position: 'relative',
@@ -207,7 +192,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 110,
-    backgroundColor: '#3B82F6',
+    backgroundColor: PraaniTheme.primary,
     filter: 'blur(30px)',
   },
   orbTouchable: {
@@ -233,9 +218,9 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    backgroundColor: 'rgba(26, 43, 37, 0.32)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+    borderColor: 'rgba(255, 255, 255, 0.65)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingLeft: 4,
@@ -248,12 +233,12 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 2,
-    color: '#06B6D4',
+    color: PraaniTheme.primary,
   },
   mainTitle: {
     fontFamily: DisplayFonts.bold,
     fontSize: 26,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     letterSpacing: -0.4,
     marginTop: 4,
     textAlign: 'center',
@@ -266,19 +251,19 @@ const styles = StyleSheet.create({
   progressText: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
     marginBottom: 6,
   },
   progressBarTrack: {
     width: '100%',
     height: 5,
     borderRadius: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: PraaniTheme.primaryLight,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#06B6D4',
+    backgroundColor: PraaniTheme.primary,
     borderRadius: 3,
   },
 })

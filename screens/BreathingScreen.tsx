@@ -12,7 +12,7 @@ import { BreatheProgramCard } from '../components/breathing/BreatheProgramCard'
 import { BreatheQuickStartRow } from '../components/breathing/BreatheQuickStartRow'
 import BreatheTheme from '../constants/BreatheTheme'
 import { HomeStudioTheme } from '../constants/HomeStudioTheme'
-import { HomeFonts } from '../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import {
   getAllBreathPrograms,
   getAllTechniques,
@@ -138,14 +138,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: BreatheTheme.spacing.md,
+    paddingVertical: 6,
   },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   topTitle: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: DisplayFonts.bold,
     fontSize: 26,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.ink,
     letterSpacing: -0.4,
   },
   scroll: { paddingTop: 4 },
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 10,
   },
-  sectionSpaced: { marginTop: 24 },
+  sectionSpaced: { marginTop: 28 },
   carouselPad: { paddingHorizontal: 16, paddingBottom: 8 },
   browseCard: {
     marginHorizontal: 16,

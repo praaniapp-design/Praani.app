@@ -3,7 +3,6 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,10 +13,10 @@ import type { HomeModalityConfig, HomeModalityId } from '../concepts/homeConcept
 import { HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { StudioLibraryCard } from './StudioLibraryCard'
-import { Icon } from '../../ui/Icon'
 
 type Props = {
   onSelectModality: (id: HomeModalityId) => void
+  compact?: boolean
 }
 
 const SCROLL_CLASS = 'studio-modality-scroll'
@@ -155,7 +154,10 @@ function ModalityStrip({
   )
 }
 
-export function StudioModalityRow({ onSelectModality }: Props): React.ReactElement {
+export function StudioModalityRow({
+  onSelectModality,
+  compact = false,
+}: Props): React.ReactElement {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') {
       return
@@ -181,7 +183,7 @@ export function StudioModalityRow({ onSelectModality }: Props): React.ReactEleme
   }, [])
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <View style={styles.header}>
         <View style={styles.headerCopy}>
           <Text style={styles.label}>{HomeStudioTheme.copy.modalitySection}</Text>
@@ -199,15 +201,6 @@ export function StudioModalityRow({ onSelectModality }: Props): React.ReactEleme
           <Text style={styles.label}>{HomeStudioTheme.copy.moreSection}</Text>
           <Text style={styles.sub}>{HomeStudioTheme.copy.moreSub}</Text>
         </View>
-        <Pressable
-          onPress={() => onSelectModality('guided')}
-          style={styles.explore}
-          accessibilityRole="button"
-          accessibilityLabel="Explore library"
-        >
-          <Text style={styles.exploreText}>Explore library</Text>
-          <Icon name="chevron-forward" size={14} color={HomeStudioTheme.leaf} />
-        </Pressable>
       </View>
       <ModalityStrip
         items={HOME_MORE_MODALITIES}
@@ -221,6 +214,9 @@ export function StudioModalityRow({ onSelectModality }: Props): React.ReactEleme
 const styles = StyleSheet.create({
   wrap: {
     marginTop: 28,
+  },
+  wrapCompact: {
+    marginTop: 16,
   },
   header: {
     marginBottom: 14,
@@ -248,17 +244,6 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textMuted,
     marginTop: 4,
     lineHeight: 18,
-  },
-  explore: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingBottom: 2,
-  },
-  exploreText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: HomeStudioTheme.leaf,
   },
   scroll: {
     marginHorizontal: -20,

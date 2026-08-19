@@ -1,14 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { Icon } from '../../ui/Icon'
 import type { WellnessPrescription } from '../../../utils/homePrescription'
 
@@ -17,10 +12,7 @@ type Props = {
   onStart: () => void
 }
 
-export function SanctumDailyAnchorCard({
-  prescription,
-  onStart,
-}: Props): React.ReactElement {
+export function SanctumDailyAnchorCard({ prescription, onStart }: Props): React.ReactElement {
   const handleStart = () => {
     if (Platform.OS !== 'web') {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
@@ -31,7 +23,7 @@ export function SanctumDailyAnchorCard({
   return (
     <View style={styles.cardContainer}>
       <LinearGradient
-        colors={['rgba(26, 34, 53, 0.95)', 'rgba(15, 20, 32, 0.98)']}
+        colors={['rgba(255, 255, 255, 0.92)', 'rgba(248, 245, 240, 0.98)']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.cardInner}
@@ -42,12 +34,12 @@ export function SanctumDailyAnchorCard({
         {/* Top Badges */}
         <View style={styles.tagRow}>
           <View style={styles.anchorBadge}>
-            <Icon name="sparkle" size={11} color="#5CE1E6" />
+            <Icon name="sparkle" size={11} color={PraaniTheme.primary} />
             <Text style={styles.anchorBadgeText}>DAILY ANCHOR PRACTICE</Text>
           </View>
 
           <View style={styles.durationPill}>
-            <Icon name="timer-outline" size={12} color="#5CE1E6" />
+            <Icon name="timer-outline" size={12} color={PraaniTheme.primary} />
             <Text style={styles.durationText}>{prescription.durationMinutes} Min</Text>
           </View>
         </View>
@@ -59,19 +51,13 @@ export function SanctumDailyAnchorCard({
 
         {/* Action Row */}
         <View style={styles.actionRow}>
-          <TouchableOpacity
-            style={styles.startBtn}
-            onPress={handleStart}
-            activeOpacity={0.88}
-          >
-            <Icon name="play" size={16} color="#0B132B" />
-            <Text style={styles.btnText}>
-              Begin Practice · {prescription.durationMinutes}m
-            </Text>
+          <TouchableOpacity style={styles.startBtn} onPress={handleStart} activeOpacity={0.88}>
+            <Icon name="play" size={16} color={PraaniTheme.ink} />
+            <Text style={styles.btnText}>Begin Practice · {prescription.durationMinutes}m</Text>
           </TouchableOpacity>
 
           <View style={styles.metaBadge}>
-            <Icon name="shield-checkmark-outline" size={13} color="#8A8FA3" />
+            <Icon name="shield-checkmark-outline" size={13} color={PraaniTheme.sub} />
             <Text style={styles.metaText}>Evidence-Based</Text>
           </View>
         </View>
@@ -86,7 +72,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: PraaniTheme.border,
   },
   cardInner: {
     position: 'relative',
@@ -100,7 +86,7 @@ const styles = StyleSheet.create({
     width: 170,
     height: 170,
     borderRadius: 85,
-    backgroundColor: 'rgba(13, 148, 136, 0.18)',
+    backgroundColor: 'rgba(46, 94, 78, 0.1)',
     pointerEvents: 'none',
   },
   tagRow: {
@@ -113,9 +99,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(92, 225, 230, 0.12)',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: 'rgba(92, 225, 230, 0.25)',
+    borderColor: PraaniTheme.border,
     paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: 20,
@@ -124,13 +110,13 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.3,
-    color: '#5CE1E6',
+    color: PraaniTheme.primary,
   },
   durationPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: PraaniTheme.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 14,
@@ -138,12 +124,12 @@ const styles = StyleSheet.create({
   durationText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#5CE1E6',
+    color: PraaniTheme.primary,
   },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 28,
-    color: '#FFFFFF',
+    color: PraaniTheme.ink,
     letterSpacing: -0.4,
     lineHeight: 32,
     marginBottom: 6,
@@ -151,14 +137,14 @@ const styles = StyleSheet.create({
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#D1D5DB',
+    color: PraaniTheme.sub,
     lineHeight: 20,
     marginBottom: 8,
   },
   benefitText: {
     fontFamily: HomeFonts.regular,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: PraaniTheme.muted,
     lineHeight: 16,
     marginBottom: 20,
   },
@@ -171,7 +157,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 24,
     paddingHorizontal: 22,
     paddingVertical: 12,
@@ -179,7 +165,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0B132B',
+    color: PraaniTheme.ink,
   },
   metaBadge: {
     flexDirection: 'row',
@@ -189,6 +175,6 @@ const styles = StyleSheet.create({
   metaText: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: '#8A8FA3',
+    color: PraaniTheme.sub,
   },
 })

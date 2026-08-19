@@ -1,21 +1,10 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import {
-  Image,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated'
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { HOME_MODALITIES } from '../concepts/homeConceptData'
 import type { HomeModalityConfig } from '../concepts/homeConceptData'
 import { Icon } from '../../ui/Icon'
@@ -24,13 +13,7 @@ type Props = {
   onSelectModality: (id: string) => void
 }
 
-function StudioCard({
-  item,
-  onPress,
-}: {
-  item: HomeModalityConfig
-  onPress: () => void
-}) {
+function StudioCard({ item, onPress }: { item: HomeModalityConfig; onPress: () => void }) {
   const scale = useSharedValue(1)
 
   const onPressIn = () => {
@@ -91,9 +74,7 @@ function StudioCard({
           </Text>
 
           <View style={styles.exploreRow}>
-            <Text style={[styles.exploreText, { color: item.accentColor }]}>
-              Open Studio →
-            </Text>
+            <Text style={[styles.exploreText, { color: item.accentColor }]}>Open Studio →</Text>
           </View>
         </View>
       </Pressable>
@@ -125,11 +106,7 @@ export function SanctumModalityHub({ onSelectModality }: Props): React.ReactElem
         contentContainerStyle={styles.scrollContent}
       >
         {modalities.map((item) => (
-          <StudioCard
-            key={item.id}
-            item={item}
-            onPress={() => onSelectModality(item.id)}
-          />
+          <StudioCard key={item.id} item={item} onPress={() => onSelectModality(item.id)} />
         ))}
       </ScrollView>
     </View>
@@ -150,7 +127,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.5,
-    color: '#2DD4BF',
+    color: HomeStudioTheme.leaf,
   },
   sectionTitle: {
     fontFamily: DisplayFonts.bold,

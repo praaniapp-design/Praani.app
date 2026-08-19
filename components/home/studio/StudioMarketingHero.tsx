@@ -1,9 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import * as Haptics from 'expo-haptics'
 import React, { useEffect, useMemo, useState } from 'react'
 import {
   AccessibilityInfo,
-  Image,
   Platform,
   Pressable,
   StyleSheet,
@@ -18,7 +16,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated'
-import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { HomeFonts, DisplayFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { getDailyFlowForWeekday, getTodayDailyFlow } from '../../../data/dailyFlowWeek'
 import { getGuidedVideoById } from '../../../data/guidedVideos'
@@ -27,9 +25,7 @@ import {
   resolveFeaturedPractice,
 } from '../../../data/weeklyFeaturedPractice'
 import type { DayPhase } from '../../../utils/homeTheme'
-import { DAY_PHASE_LABEL } from '../../../utils/homeTheme'
 import { Icon } from '../../ui/Icon'
-import { HomeLeafButton } from './HomeLeafButton'
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const
 
@@ -39,10 +35,17 @@ type Props = {
   onStart: (weekdayIndex: number) => void
   onCustomize?: () => void
   flowModeLabel?: 'Suggested' | 'Custom'
+  compact?: boolean
 }
 
-export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): React.ReactElement {
+export function StudioMarketingHero({
+  dayPhase,
+  onStart,
+  onCustomize,
+  compact = false,
+}: Props): React.ReactElement {
   const glow = useSharedValue(0.35)
+  const heroScale = useSharedValue(1)
   const featured = useMemo(() => resolveFeaturedPractice(new Date(), dayPhase), [dayPhase])
   const todayIdx = useMemo(() => mondayBasedWeekdayIndex(), [])
   const [selectedDay, setSelectedDay] = useState(todayIdx)
@@ -67,14 +70,23 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
         -1,
         true
       )
+      heroScale.value = withRepeat(
+        withSequence(withTiming(1.05, { duration: 6000 }), withTiming(1, { duration: 6000 })),
+        -1,
+        true
+      )
     })
     return () => {
       cancelled = true
     }
-  }, [glow])
+  }, [glow, heroScale])
 
   const glowStyle = useAnimatedStyle(() => ({
     shadowOpacity: glow.value,
+  }))
+
+  const heroImageStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: heroScale.value }],
   }))
 
   const handleStart = () => {
@@ -84,89 +96,75 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
     onStart(selectedDay)
   }
 
-  const phaseLabel = DAY_PHASE_LABEL[dayPhase]
-
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <View style={styles.cardContainer}>
-        <Image source={featured.image} style={styles.image} resizeMode="cover" />
-        <LinearGradient
-          colors={['rgba(11, 20, 18, 0.08)', 'rgba(11, 20, 18, 0.48)', 'rgba(11, 20, 18, 0.92)']}
-          locations={[0, 0.42, 1]}
-          style={StyleSheet.absoluteFill}
-        />
+        <View style={[styles.imageFrame, compact && styles.imageFrameCompact]}>
+          <Animated.Image
+            source={featured.image}
+            style={[styles.image, heroImageStyle]}
+            resizeMode="cover"
+          />
+        </View>
 
         <View style={styles.content}>
-          <View style={styles.topRow}>
-            <View style={styles.tagPill}>
-              <Text style={styles.tagText}>DAILY FLOW</Text>
-            </View>
-            <View style={styles.phasePill}>
-              <Icon
-                name={
-                  dayPhase === 'morning' || dayPhase === 'afternoon'
-                    ? 'sunny-outline'
-                    : 'moon-outline'
-                }
-                size={12}
-                color="#FFFFFF"
-              />
-              <Text style={styles.phaseText}>{phaseLabel}</Text>
-            </View>
+          <Text style={styles.title}>{flow.title}</Text>
+
+          {workoutLine ? (
+            <Text style={styles.workoutLine} numberOfLines={1}>
+              {workoutLine}
+            </Text>
+          ) : null}
+
+          <View style={styles.pillRow} accessibilityRole="summary">
+            {[
+              { label: 'Calm mind', icon: 'leaf-outline' as const },
+              { label: 'Build strength', icon: 'pulse-outline' as const },
+              { label: 'Move freely', icon: 'walk-outline' as const },
+            ].map((item) => (
+              <View key={item.label} style={styles.stepPill}>
+                <Icon name={item.icon} size={14} color="#2E5E4E" />
+                <Text style={styles.stepPillText}>{item.label}</Text>
+              </View>
+            ))}
           </View>
 
-          <View style={styles.bottomSection}>
-            <Text style={styles.title}>{flow.title}</Text>
-            {workoutLine ? (
-              <Text style={styles.workoutLine} numberOfLines={1}>
-                {workoutLine}
-              </Text>
+          <View style={styles.buttonRow}>
+            <Animated.View style={[styles.ctaGlow, glowStyle]}>
+              <TouchableOpacity
+                onPress={handleStart}
+                style={styles.primaryBtn}
+                accessibilityRole="button"
+                accessibilityLabel={`Start daily flow, ${flow.title}`}
+              >
+                <Text style={styles.primaryBtnText}>{HomeStudioTheme.copy.ctaLabel}</Text>
+              </TouchableOpacity>
+            </Animated.View>
+
+            {onCustomize ? (
+              <TouchableOpacity
+                onPress={onCustomize}
+                style={styles.outlineBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Customize daily flow"
+              >
+                <Text style={styles.outlineBtnText}>Customize</Text>
+              </TouchableOpacity>
             ) : null}
-            <View style={styles.subRow}>
-              {flow.subtitle
-                .split(/\s*[·•]\s*/)
-                .filter(Boolean)
-                .map((part, i, parts) => (
-                  <React.Fragment key={`${part}-${i}`}>
-                    {i > 0 ? <Text style={styles.subDot}>•</Text> : null}
-                    <Text style={[styles.subtitle, i === parts.length - 1 && styles.subtitleLast]}>
-                      {part}
-                    </Text>
-                  </React.Fragment>
-                ))}
-            </View>
-
-            <View style={styles.ctaRow}>
-              <Animated.View style={[styles.ctaGlow, glowStyle]}>
-                <HomeLeafButton
-                  label={HomeStudioTheme.copy.ctaLabel}
-                  onPress={handleStart}
-                  accessibilityLabel={`Start daily flow, ${flow.title}`}
-                />
-              </Animated.View>
-
-              {onCustomize ? (
-                <TouchableOpacity
-                  onPress={onCustomize}
-                  style={styles.customizeBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Customize daily flow"
-                >
-                  <Icon name="create-outline" size={16} color="#FFFFFF" />
-                  <Text style={styles.customizeBtnText}>Customize</Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
           </View>
+
+          <Text style={styles.socialProof}>• 12.4k practiced tonight</Text>
         </View>
       </View>
 
-      <Text style={styles.catalogueLabel}>Week catalogue</Text>
+      <Text style={[styles.catalogueLabel, compact && styles.catalogueLabelCompact]}>
+        WEEK CATALOGUE
+      </Text>
       <View style={styles.weekStrip} accessibilityRole="summary">
         {DAY_LETTERS.map((letter, idx) => {
           const dayFlow = getDailyFlowForWeekday(idx)
-          const selected = idx === selectedDay
-          const today = idx === todayIdx
+          const isSelected = idx === selectedDay
+          const isToday = idx === todayIdx
           return (
             <Pressable
               key={`${letter}-${idx}`}
@@ -176,18 +174,26 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
                 }
                 setSelectedDay(idx)
               }}
-              style={[styles.weekDay, selected && styles.weekDaySelected]}
+              style={[styles.weekTouch]}
+              hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={`${dayFlow.title}${today ? ', today' : ''}`}
-              accessibilityState={{ selected }}
+              accessibilityLabel={`${dayFlow.title}${idx === todayIdx ? ', today' : ''}`}
+              accessibilityState={{ selected: idx === selectedDay }}
             >
-              <View style={[styles.weekDot, (selected || today) && styles.weekDotOn]}>
-                {today ? <View style={styles.weekDotCore} /> : null}
+              <View
+                style={[
+                  styles.weekDay,
+                  isToday && styles.weekDayToday,
+                  isSelected && !isToday && styles.weekDaySelected,
+                ]}
+              >
+                <Text
+                  style={[styles.weekDayLetter, isSelected && !isToday && styles.weekDayLetterOn]}
+                >
+                  {letter}
+                </Text>
               </View>
-              <Text style={[styles.weekLetter, selected && styles.weekLetterOn]}>{letter}</Text>
-              <Text style={[styles.weekTitle, selected && styles.weekTitleOn]} numberOfLines={1}>
-                {dayFlow.title.split(' ')[0]}
-              </Text>
+              {isToday ? <View style={styles.weekTodayDot} /> : null}
             </Pressable>
           )
         })}
@@ -203,78 +209,55 @@ export function StudioMarketingHero({ dayPhase, onStart, onCustomize }: Props): 
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 20,
-    marginBottom: 8,
+    marginTop: 16,
+    marginBottom: 0,
+  },
+  wrapCompact: {
+    marginTop: 8,
   },
   cardContainer: {
-    height: HomeStudioTheme.heroHeight,
-    borderRadius: HomeStudioTheme.cardRadius,
+    borderRadius: 24,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: HomeStudioTheme.forestDeep,
+    borderColor: '#EAECE7',
+    backgroundColor: '#FFFFFF',
     ...Platform.select({
       ios: {
-        shadowColor: HomeStudioTheme.forest,
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.28,
-        shadowRadius: 20,
+        shadowColor: '#1A2B25',
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: 0.1,
+        shadowRadius: 32,
       },
       android: { elevation: 6 },
-      web: { boxShadow: '0 12px 40px rgba(30, 107, 87, 0.22)' },
+      web: { boxShadow: '0 12px 32px rgba(26,43,37,0.10)' },
       default: {},
     }),
   },
-  image: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  imageFrame: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    overflow: 'hidden',
+    aspectRatio: 16 / 10,
+    backgroundColor: '#F5F5F5',
+  },
+  imageFrameCompact: {
+    aspectRatio: 4 / 3,
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
   content: {
-    flex: 1,
-    paddingHorizontal: 18,
-    paddingTop: 14,
+    paddingHorizontal: 16,
+    paddingTop: 16,
     paddingBottom: 16,
-    justifyContent: 'space-between',
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  tagPill: {
-    backgroundColor: 'rgba(251, 246, 236, 0.14)',
-    borderWidth: 1,
-    borderColor: HomeStudioTheme.accentLine,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
-  },
-  tagText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 9,
-    letterSpacing: 1.4,
-    color: HomeStudioTheme.accent,
-  },
-  phasePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(0, 0, 0, 0.38)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
-  },
-  phaseText: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.9)',
-  },
-  bottomSection: {
-    marginTop: 'auto',
   },
   title: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 28,
-    color: '#FFFFFF',
-    letterSpacing: -0.5,
-    lineHeight: 32,
+    fontSize: 24,
+    color: '#1A2B25',
+    letterSpacing: -0.4,
+    lineHeight: 30,
   },
   workoutLine: {
     fontFamily: HomeFonts.semiBold,
@@ -282,123 +265,130 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.leaf,
     marginTop: 4,
   },
-  subRow: {
+  pillRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    marginTop: 6,
-    marginBottom: 12,
-  },
-  subtitle: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.88)',
-  },
-  subtitleLast: {
-    color: HomeStudioTheme.leaf,
-  },
-  subDot: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 13,
-    color: HomeStudioTheme.leaf,
-    marginHorizontal: 5,
-  },
-  ctaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 10,
-    flexWrap: 'wrap',
+    marginTop: 10,
   },
-  ctaGlow: {
-    alignSelf: 'flex-start',
-    borderRadius: HomeStudioTheme.pillRadius,
-    ...Platform.select({
-      ios: {
-        shadowColor: HomeStudioTheme.leaf,
-        shadowOffset: { width: 0, height: 0 },
-        shadowRadius: 14,
-      },
-      default: {},
-    }),
-  },
-  customizeBtn: {
-    flexDirection: 'row',
+  stepPill: {
+    backgroundColor: HomeStudioTheme.muted,
+    borderRadius: 18,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: HomeStudioTheme.pillRadius,
-    backgroundColor: 'rgba(11, 20, 18, 0.48)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    borderColor: '#E0E5E1',
   },
-  customizeBtnText: {
+  stepPillText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 12,
+    color: HomeStudioTheme.textSecondary,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 12,
+  },
+  primaryBtn: {
+    flex: 1,
+    height: 48,
+    backgroundColor: '#2E5E4E',
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryBtnText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
     color: '#FFFFFF',
   },
-  catalogueLabel: {
-    marginTop: 14,
-    marginBottom: 8,
-    paddingHorizontal: 4,
-    fontFamily: HomeFonts.bold,
+  outlineBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#2E5E4E',
+    backgroundColor: '#FFFFFF',
+  },
+  outlineBtnText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: '#2E5E4E',
+  },
+  ctaGlow: {
+    flex: 1,
+    borderRadius: 14,
+  },
+  socialProof: {
+    fontFamily: HomeFonts.medium,
     fontSize: 11,
-    letterSpacing: 1.2,
-    color: HomeStudioTheme.leaf,
+    color: '#8A9A94',
+    marginTop: 10,
+    textAlign: 'left',
+  },
+  catalogueLabel: {
+    marginTop: 16,
+    marginBottom: 12,
+    paddingHorizontal: 20,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    color: 'rgba(46, 94, 78, 0.6)',
     textTransform: 'uppercase',
+  },
+  catalogueLabelCompact: {
+    marginTop: 12,
   },
   weekStrip: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 4,
+    paddingHorizontal: 20,
+    columnGap: 8,
+    marginBottom: 12,
+  },
+  weekTouch: {
+    width: 44,
+    alignItems: 'center',
   },
   weekDay: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 4,
-    paddingVertical: 8,
-    paddingHorizontal: 2,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  weekDaySelected: {
-    backgroundColor: 'rgba(74, 222, 128, 0.1)',
-    borderColor: HomeStudioTheme.leaf,
-  },
-  weekDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(26, 43, 37, 0.18)',
+    backgroundColor: '#FFFFFF',
   },
-  weekDotOn: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+  weekDayToday: {
+    borderWidth: 2,
+    borderColor: '#2E5E4E',
+  },
+  weekDaySelected: {
     backgroundColor: HomeStudioTheme.leaf,
+    borderColor: HomeStudioTheme.leaf,
   },
-  weekDotCore: {
-    width: 0,
-    height: 0,
-  },
-  weekLetter: {
+  weekDayLetter: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 11,
-    color: HomeStudioTheme.textMuted,
+    fontSize: 14,
+    color: HomeStudioTheme.textSecondary,
   },
-  weekLetterOn: {
-    color: HomeStudioTheme.leaf,
+  weekDayLetterOn: {
+    color: HomeStudioTheme.cream,
   },
-  weekTitle: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 9,
-    color: HomeStudioTheme.textMuted,
-  },
-  weekTitleOn: {
-    color: HomeStudioTheme.leaf,
+  weekTodayDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#2E5E4E',
+    marginTop: 4,
   },
   backToday: {
     marginTop: 10,

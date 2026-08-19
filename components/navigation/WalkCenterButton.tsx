@@ -2,11 +2,12 @@ import * as Haptics from 'expo-haptics'
 import React from 'react'
 import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
-import { STUDIO_TAB_ACCENT, STUDIO_TAB_INACTIVE, eveningTabTheme } from '../../constants/TabTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
+import { STUDIO_TAB_ACCENT } from '../../constants/TabTheme'
 import { Icon } from '../ui/Icon'
 
-const SIZE = 56
+const WALK_CTA = '#3E7564'
+const SIZE = 58
 
 type Props = {
   onPress: () => void
@@ -46,11 +47,12 @@ export function WalkCenterButton({ onPress, active = false }: Props): React.Reac
         accessibilityLabel="Start Walk session"
         style={styles.hit}
       >
+        {!active ? <View style={styles.halo} pointerEvents="none" /> : null}
         <Animated.View style={[styles.core, active && styles.coreActive, coreStyle]}>
           <Icon
             name={active ? 'walk' : 'walk-outline'}
-            size={24}
-            color={active ? STUDIO_TAB_ACCENT : STUDIO_TAB_INACTIVE}
+            size={26}
+            color={active ? PraaniTheme.card : STUDIO_TAB_ACCENT}
           />
         </Animated.View>
       </Pressable>
@@ -64,38 +66,61 @@ const styles = StyleSheet.create({
     height: SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -16,
+    marginTop: -20,
   },
   hit: {
+    width: SIZE,
+    height: SIZE,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  halo: {
+    position: 'absolute',
+    width: SIZE + 8,
+    height: SIZE + 8,
+    borderRadius: (SIZE + 8) / 2,
+    backgroundColor: HomeStudioTheme.accentWash,
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.accentLine,
   },
   core: {
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
     backgroundColor: PraaniTheme.card,
-    borderWidth: 1,
-    borderColor: eveningTabTheme.borderColor,
+    borderWidth: 1.5,
+    borderColor: HomeStudioTheme.accentLine,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
     ...Platform.select({
       ios: {
-        shadowColor: PraaniTheme.ink,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.06,
-        shadowRadius: 12,
+        shadowColor: PraaniTheme.primary,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.18,
+        shadowRadius: 14,
       },
-      android: { elevation: 3 },
+      android: { elevation: 6 },
       web: {
-        boxShadow: `0 4px 12px ${PraaniTheme.shadow}`,
+        boxShadow: `0 6px 18px ${HomeStudioTheme.accentGlow}`,
       },
       default: {},
     }),
   },
   coreActive: {
-    borderColor: PraaniTheme.primary,
-    backgroundColor: PraaniTheme.primaryLight,
+    borderColor: WALK_CTA,
+    backgroundColor: WALK_CTA,
+    ...Platform.select({
+      ios: {
+        shadowColor: WALK_CTA,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.28,
+        shadowRadius: 16,
+      },
+      android: { elevation: 8 },
+      web: {
+        boxShadow: '0 8px 22px rgba(62, 117, 100, 0.32)',
+      },
+      default: {},
+    }),
   },
 })

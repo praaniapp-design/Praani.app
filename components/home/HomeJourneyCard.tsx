@@ -14,6 +14,7 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 import type { IconName } from '../ui/Icon'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
 import { journeyTotalMinutes } from '../../redux/journeySlice'
@@ -158,7 +159,7 @@ export function HomeJourneyCard(): React.ReactElement {
                 ) : null}
                 <View style={styles.chainStep}>
                   <View style={styles.chainIcon}>
-                    <Icon name={TYPE_ICON[group.type]} size={14} color="#5CE1E6" />
+                    <Icon name={TYPE_ICON[group.type]} size={14} color={HomeStudioTheme.leaf} />
                   </View>
                   <Text style={styles.chainLabel}>{TYPE_LABEL[group.type]}</Text>
                   <Text style={styles.chainMin}>{Math.round(group.totalSec / 60)}m</Text>
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.6,
-    color: '#5CE1E6',
+    color: HomeStudioTheme.leaf,
   },
   title: {
     fontFamily: DisplayFonts.bold,

@@ -101,7 +101,10 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
           onPress={() => void onSubmit()}
           disabled={busy}
         >
-          <LinearGradient colors={['#4ADE80', '#1E6B57']} style={styles.btnGrad}>
+          <LinearGradient
+            colors={[HabitTheme.accent, 'rgba(30, 107, 87, 1)']}
+            style={styles.btnGrad}
+          >
             {busy ? (
               <ActivityIndicator color="#12241F" />
             ) : (

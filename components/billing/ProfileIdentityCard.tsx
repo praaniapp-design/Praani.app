@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { HabitGlassCard } from '../habits/HabitGlassCard'
 import { HabitTheme } from '../../constants/HabitTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { formatIndianMobile } from '../../services/billing/indianPhone'
 
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   cardPro: {
-    borderColor: 'rgba(244,178,62,0.45)',
+    borderColor: PraaniTheme.primary,
   },
   headerRow: {
     flexDirection: 'row',
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarPro: {
-    backgroundColor: 'rgba(244,178,62,0.18)',
+    backgroundColor: PraaniTheme.primaryLight,
   },
   avatarText: {
     fontFamily: HomeFonts.bold,
@@ -127,8 +128,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   badgePro: {
-    backgroundColor: 'rgba(244,178,62,0.16)',
-    borderColor: 'rgba(244,178,62,0.45)',
+    backgroundColor: PraaniTheme.primaryLight,
+    borderColor: PraaniTheme.primary,
   },
   badgeFree: {
     backgroundColor: 'rgba(255,255,255,0.06)',
@@ -139,7 +140,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 0.3,
   },
-  badgeTextPro: { color: '#4ADE80' },
+  badgeTextPro: { color: PraaniTheme.primary },
   badgeTextFree: { color: HabitTheme.textMuted },
   statusLine: {
     fontFamily: HomeFonts.medium,
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
     color: HabitTheme.textMuted,
   },
   warn: {
-    color: '#F87171',
+    color: PraaniTheme.sub,
     fontSize: 13,
     marginTop: 10,
   },

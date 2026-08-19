@@ -2,10 +2,9 @@ import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { MeditoCarousel } from './MeditoCarousel'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { ListenLibraryCopy } from '../../constants/ListenLibraryCopy'
 import { ListenSessionTheme } from '../../constants/ListenSessionTheme'
-import YogaTheme from '../../constants/YogaTheme'
 import type { MeditoCarouselItem } from '../../types/medito'
 import { Icon } from '../ui/Icon'
 import { SkeletonRow } from '../ui/Skeleton'
@@ -82,15 +81,15 @@ const styles = StyleSheet.create({
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 16,
     gap: 12,
   },
-  dividerLine: { flex: 1, height: 1, backgroundColor: YogaTheme.borderLight },
+  dividerLine: { flex: 1, height: 1, backgroundColor: PraaniTheme.border },
   dividerText: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: YogaTheme.textMuted,
+    color: HomeStudioTheme.textMuted,
   },
   sectionTitle: {
     fontFamily: HomeFonts.bold,
@@ -98,47 +97,47 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.leaf,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 10,
   },
   errorBox: {
-    marginHorizontal: YogaTheme.spacing.lg,
+    marginHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 16,
     padding: 16,
     borderRadius: 12,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
     alignItems: 'center',
   },
   errorText: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     textAlign: 'center',
     marginBottom: 12,
   },
   retryBtn: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: YogaTheme.radius.pill,
+    borderRadius: PraaniTheme.radius.pill,
     backgroundColor: ListenSessionTheme.accent,
   },
   retryText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#fff',
+    color: PraaniTheme.card,
   },
   exploreCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: YogaTheme.spacing.lg,
+    marginHorizontal: PraaniTheme.spacing.lg,
     marginTop: 8,
     padding: 16,
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: PraaniTheme.card,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
     overflow: 'hidden',
   },
   exploreAccent: {
@@ -153,13 +152,13 @@ const styles = StyleSheet.create({
   exploreTitle: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 17,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.textPrimary,
     marginBottom: 4,
   },
   exploreSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: YogaTheme.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 18,
   },
 })

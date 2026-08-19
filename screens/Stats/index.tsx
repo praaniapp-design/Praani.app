@@ -24,6 +24,15 @@ import { getMoodFlowById } from '../../data/moodFlows'
 import { checkinToMoodPill, HOME_MOOD_PILLS } from '../../utils/homeMoodPills'
 
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+const MODALITY_ACCENTS = {
+  yoga: HabitTheme.accent,
+  breathe: PraaniTheme.primary,
+  meditate: PraaniTheme.primary,
+  walk: PraaniTheme.primary,
+} as const
+const BADGE_TINT_BORDER = 'rgba(244,178,62,0.35)'
+const BADGE_TINT_BG = 'rgba(244,178,62,0.1)'
+const BADGE_TINT_TEXT = '#F4D9A0'
 
 function dateKey(d: Date): string {
   return d.toISOString().slice(0, 10)
@@ -191,7 +200,7 @@ export default function StatsScreen() {
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#F7F2EB', PraaniTheme.canvas]}
+        colors={[PraaniTheme.canvas, PraaniTheme.card, PraaniTheme.canvas]}
         locations={[0, 0.4, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -229,7 +238,7 @@ export default function StatsScreen() {
                       d.isToday && !d.done && styles.weekDotToday,
                     ]}
                   >
-                    {d.done ? <Icon name="checkmark" size={12} color="#FFFFFF" /> : null}
+                    {d.done ? <Icon name="checkmark" size={12} color={PraaniTheme.card} /> : null}
                   </View>
                   <Text style={[styles.weekLetter, d.isToday && styles.weekLetterToday]}>
                     {d.letter}
@@ -250,25 +259,25 @@ export default function StatsScreen() {
             <ModalityTile
               label="Yoga"
               count={modalityCounts.yoga}
-              accent="#1A6B4A"
+              accent={MODALITY_ACCENTS.yoga}
               icon="body-outline"
             />
             <ModalityTile
               label="Breathe"
               count={modalityCounts.breathe}
-              accent="#0D9488"
+              accent={MODALITY_ACCENTS.breathe}
               icon="ellipse-outline"
             />
             <ModalityTile
               label="Meditate"
               count={modalityCounts.meditate}
-              accent="#6B8FEE"
+              accent={MODALITY_ACCENTS.meditate}
               icon="play-circle-outline"
             />
             <ModalityTile
               label="Walk"
               count={modalityCounts.walk}
-              accent="#3D8B7A"
+              accent={MODALITY_ACCENTS.walk}
               icon="walk-outline"
             />
           </View>
@@ -400,7 +409,7 @@ export default function StatsScreen() {
                         </Text>
                       </View>
                       <View style={[styles.habitCheck, done && styles.habitCheckOn]}>
-                        {done ? <Icon name="checkmark" size={14} color="#FFFFFF" /> : null}
+                        {done ? <Icon name="checkmark" size={14} color={PraaniTheme.card} /> : null}
                       </View>
                     </Pressable>
                   )
@@ -768,15 +777,15 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(244,178,62,0.35)',
-    backgroundColor: 'rgba(244,178,62,0.1)',
+    borderColor: BADGE_TINT_BORDER,
+    backgroundColor: BADGE_TINT_BG,
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
   badgeChipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#F4D9A0',
+    color: BADGE_TINT_TEXT,
   },
   emptyHint: {
     fontFamily: HomeFonts.medium,

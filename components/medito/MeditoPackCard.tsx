@@ -3,7 +3,7 @@ import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
 
-import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 
 import type { MeditoPack } from '../../types/medito'
 import { displaySessionTitle } from '../../utils/displaySessionText'
@@ -74,15 +74,15 @@ const styles = StyleSheet.create({
   card: {
     width: '47%',
 
-    backgroundColor: YogaTheme.surface,
+    backgroundColor: PraaniTheme.card,
 
-    borderRadius: YogaTheme.radius.md,
+    borderRadius: PraaniTheme.radius.button,
 
     overflow: 'hidden',
 
     borderWidth: 1,
 
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
   },
 
   cardCarousel: {
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
 
   info: { padding: 12 },
 
-  title: { fontSize: 14, fontWeight: '700', color: YogaTheme.text },
+  title: { fontSize: 14, fontWeight: '700', color: HomeStudioTheme.textPrimary },
 
-  subtitle: { fontSize: 12, color: YogaTheme.textSecondary, marginTop: 4 },
+  subtitle: { fontSize: 12, color: HomeStudioTheme.textSecondary, marginTop: 4 },
 })

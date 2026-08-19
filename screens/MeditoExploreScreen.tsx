@@ -9,7 +9,7 @@ import { MeditoPackCard } from '../components/medito/MeditoPackCard'
 import { MeditoTrackRow } from '../components/medito/MeditoTrackRow'
 import { HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
-import YogaTheme from '../constants/YogaTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { GRID_MAX_WIDTH, useResponsive } from '../constants/responsive'
 import { useMeditoAuth, useMeditoPacks, useMeditoTrackSearch } from '../hooks'
 import { useContentAccess } from '../hooks/useContentAccess'
@@ -64,7 +64,7 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
       <TextInput
         style={styles.search}
         placeholder={ListenLibraryCopy.searchPlaceholder}
-        placeholderTextColor={YogaTheme.textMuted}
+        placeholderTextColor={HomeStudioTheme.textMuted}
         value={query}
         onChangeText={(text) => {
           setQuery(text)
@@ -154,32 +154,32 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: YogaTheme.canvas },
-  header: { paddingHorizontal: YogaTheme.spacing.lg, paddingTop: 16, paddingBottom: 8 },
+  safe: { flex: 1, backgroundColor: HomeStudioTheme.canvas },
+  header: { paddingHorizontal: PraaniTheme.spacing.lg, paddingTop: 16, paddingBottom: 8 },
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 28,
-    color: YogaTheme.text,
+    color: HomeStudioTheme.textPrimary,
     letterSpacing: -0.5,
     marginTop: 8,
   },
   search: {
-    marginHorizontal: YogaTheme.spacing.lg,
+    marginHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 16,
     padding: 14,
-    backgroundColor: YogaTheme.surface,
-    borderRadius: YogaTheme.radius.md,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.button,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: YogaTheme.text,
+    color: HomeStudioTheme.textPrimary,
   },
   section: {
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: YogaTheme.textMuted,
+    color: HomeStudioTheme.textMuted,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginBottom: 12,
@@ -189,31 +189,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    paddingHorizontal: YogaTheme.spacing.lg,
+    paddingHorizontal: PraaniTheme.spacing.lg,
     rowGap: 12,
     marginBottom: 12,
   },
   packCardThreeUp: { width: '31.5%' },
   loadMore: {
-    marginHorizontal: YogaTheme.spacing.lg,
+    marginHorizontal: PraaniTheme.spacing.lg,
     marginBottom: 20,
     paddingVertical: 14,
-    borderRadius: YogaTheme.radius.md,
-    backgroundColor: YogaTheme.surface,
+    borderRadius: PraaniTheme.radius.button,
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
     alignItems: 'center',
   },
   loadMoreText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: YogaTheme.text,
+    color: HomeStudioTheme.textPrimary,
   },
-  trackList: { paddingHorizontal: YogaTheme.spacing.lg, gap: 10, marginBottom: 24 },
-  muted: { paddingHorizontal: YogaTheme.spacing.lg, color: YogaTheme.textMuted },
+  trackList: { paddingHorizontal: PraaniTheme.spacing.lg, gap: 10, marginBottom: 24 },
+  muted: { paddingHorizontal: PraaniTheme.spacing.lg, color: HomeStudioTheme.textMuted },
   error: {
-    paddingHorizontal: YogaTheme.spacing.lg,
-    color: YogaTheme.warning,
+    paddingHorizontal: PraaniTheme.spacing.lg,
+    color: HomeStudioTheme.accent,
     marginBottom: 8,
   },
 })

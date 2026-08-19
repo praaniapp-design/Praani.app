@@ -2,6 +2,7 @@ import React from 'react'
 import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import type { HomeFeature } from '../../data/homeFeatures'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 
 const CARD_WIDTH = 200
 const CARD_HEIGHT = 250
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#e8e8e8',
     elevation: 2,
-    shadowColor: '#000',
+    shadowColor: HomeStudioTheme.ink,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 4,

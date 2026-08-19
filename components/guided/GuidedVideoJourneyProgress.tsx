@@ -1,7 +1,8 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 
 type Props = {
   currentDay: number
@@ -39,13 +40,13 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.5,
-    color: HomeStudioTheme.textMuted,
+    color: GuidedSessionTheme.leaf,
     marginBottom: 10,
   },
   day: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: HomeStudioTheme.cream,
+    color: PraaniTheme.ink,
     letterSpacing: -0.3,
   },
   pct: {
@@ -58,12 +59,12 @@ const styles = StyleSheet.create({
   track: {
     height: 5,
     borderRadius: 3,
-    backgroundColor: 'rgba(251, 246, 236, 0.16)',
+    backgroundColor: PraaniTheme.primaryLight,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
     borderRadius: 2,
-    backgroundColor: '#3D8F75',
+    backgroundColor: GuidedSessionTheme.leaf,
   },
 })

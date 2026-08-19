@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
-import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import type { MeditoPackItem } from '../../types/medito'
 import { displaySessionTitle } from '../../utils/displaySessionText'
 import { isMeditoPackItemType } from '../../utils/meditoNavigationHandler'
@@ -44,7 +44,7 @@ export const MeditoPackItemRow: React.FC<Props> = ({ item, index, onPress, onPla
           activeOpacity={0.75}
           accessibilityLabel={`Open ${title}`}
         >
-          <Icon name="chevron-right" size={24} color={YogaTheme.accent} />
+          <Icon name="chevron-right" size={24} color={HomeStudioTheme.accent} />
         </TouchableOpacity>
       ) : (
         <MeditoPlayButton
@@ -62,20 +62,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: YogaTheme.surface,
-    borderRadius: YogaTheme.radius.md,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.button,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
   },
-  index: { width: 24, fontSize: 16, fontWeight: '700', color: YogaTheme.accentMuted },
+  index: { width: 24, fontSize: 16, fontWeight: '700', color: HomeStudioTheme.textMuted },
   info: { flex: 1, paddingHorizontal: 12 },
-  title: { fontFamily: HomeFonts.extraBold, fontSize: 16, color: '#FFFFFF' },
-  meta: { fontSize: 13, color: YogaTheme.textSecondary, marginTop: 4 },
+  title: { fontFamily: HomeFonts.extraBold, fontSize: 16, color: HomeStudioTheme.textPrimary },
+  meta: { fontSize: 13, color: HomeStudioTheme.textSecondary, marginTop: 4 },
   packAffordance: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: YogaTheme.accentSoft,
+    backgroundColor: HomeStudioTheme.accentWash,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,21 +1,13 @@
 import * as React from 'react'
-import { ActivityIndicator, Image, StyleSheet, View } from 'react-native'
-import { AppConfig } from '../constants/AppConfig'
-import { PraaniWordmark } from './brand/PraaniWordmark'
+import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { PraaniLogo } from './brand/PraaniLogo'
 import YogaTheme from '../constants/YogaTheme'
 
 /** Shown while fonts load or Redux rehydrates — avoids blank white flash. */
 export function AppBootstrapScreen() {
   return (
     <View style={styles.root} accessibilityRole="progressbar" accessibilityLabel="Loading app">
-      <Image
-        source={require('../assets/images/icon.png')}
-        style={styles.logo}
-        accessibilityLabel={AppConfig.appName}
-      />
-      <View style={styles.brand}>
-        <PraaniWordmark fontSize={28} color={YogaTheme.text} />
-      </View>
+      <PraaniLogo size={88} />
       <ActivityIndicator size="large" color={YogaTheme.accent} style={styles.spinner} />
     </View>
   )
@@ -28,16 +20,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: YogaTheme.canvas,
   },
-  logo: {
-    width: 72,
-    height: 72,
-    borderRadius: 18,
-    marginBottom: 16,
-  },
-  brand: {
-    marginBottom: 24,
-  },
   spinner: {
-    marginTop: 8,
+    marginTop: 28,
   },
 })

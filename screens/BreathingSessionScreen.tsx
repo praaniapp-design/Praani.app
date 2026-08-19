@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useDispatch, useSelector } from 'react-redux'
 import { BreathingExercise } from '../components/breathing/BreathingExercise'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
-import { HomeFonts } from '../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import {
   getBreathProgramById,
   getTechniqueById,
@@ -82,6 +83,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
   const [soundOn, setSoundOn] = useState(false)
   const [selectedScape, setSelectedScape] = useState<Scape>(CURATED_SCAPES[0])
+  const [scapeMenuOpen, setScapeMenuOpen] = useState(false)
 
   // Animated toggle thumb position (0 = off/left, 1 = on/right)
   const toggleAnim = useRef(new Animated.Value(0)).current
@@ -105,6 +107,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const toggleSound = useCallback(() => {
     const next = !soundOn
     setSoundOn(next)
+    if (!next) setScapeMenuOpen(false)
     Animated.timing(toggleAnim, {
       toValue: next ? 1 : 0,
       duration: 180,
@@ -115,6 +118,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
   const pickScape = (scape: Scape) => {
     setSelectedScape(scape)
+    setScapeMenuOpen(false)
     void saveBreatheSettings({
       selectedSoundscapeId: scape.id,
       selectedSoundscapeUrl: scape.url ?? undefined,
@@ -296,7 +300,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={styles.safe}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn}>
-          <Icon name="close" size={22} color="#fff" />
+          <Icon name="close" size={22} color={PraaniTheme.ink} />
         </TouchableOpacity>
       </SafeAreaView>
     )
@@ -306,7 +310,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={styles.safe}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn}>
-          <Icon name="close" size={22} color="#fff" />
+          <Icon name="close" size={22} color={PraaniTheme.ink} />
         </TouchableOpacity>
         <Text style={styles.error}>Technique not found</Text>
       </SafeAreaView>
@@ -341,6 +345,22 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           <Text style={styles.pattern}>{technique.timingLabel}</Text>
         </View>
         <View style={styles.topBarActions}>
+          {soundOn ? (
+            <TouchableOpacity
+              style={styles.soundSelectBtn}
+              onPress={() => setScapeMenuOpen((p) => !p)}
+              activeOpacity={0.85}
+              accessibilityLabel="Choose soundscape"
+            >
+              <Text style={styles.soundSelectText}>{selectedScape.title}</Text>
+              <Icon
+                name={scapeMenuOpen ? 'chevron-up' : 'chevron-down'}
+                size={16}
+                color={PraaniTheme.sub}
+              />
+            </TouchableOpacity>
+          ) : null}
+
           {/* Animated sound toggle — label outside, ON/OFF inside track */}
           <TouchableOpacity
             onPress={toggleSound}
@@ -356,11 +376,11 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
                 {
                   backgroundColor: toggleAnim.interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['rgba(255,255,255,0.10)', 'rgba(30,107,87,0.25)'],
+                    outputRange: [PraaniTheme.card, HomeStudioTheme.accentWash],
                   }),
                   borderColor: toggleAnim.interpolate({
                     inputRange: [0, 1],
-                    outputRange: ['rgba(255,255,255,0.10)', 'rgba(30,107,87,0.5)'],
+                    outputRange: [PraaniTheme.border, HomeStudioTheme.accentLine],
                   }),
                 },
               ]}
@@ -391,36 +411,30 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
             accessibilityLabel="Close session"
             hitSlop={12}
           >
-            <Icon name="close" size={22} color="rgba(255,255,255,0.9)" />
+            <Icon name="close" size={22} color={PraaniTheme.ink} />
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Soundscape picker strip — always visible when sound is ON */}
-      {soundOn && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.pickerScroll}
-          contentContainerStyle={styles.pickerContent}
-        >
+      {soundOn && scapeMenuOpen ? (
+        <View style={styles.scapeMenu}>
           {CURATED_SCAPES.map((s) => {
             const active = s.id === selectedScape.id
             return (
               <TouchableOpacity
                 key={s.id}
-                style={[styles.scapeChip, active && styles.scapeChipOn]}
+                style={[styles.scapeMenuItem, active && styles.scapeMenuItemOn]}
                 onPress={() => pickScape(s)}
-                activeOpacity={0.8}
+                activeOpacity={0.85}
               >
-                <Text style={[styles.scapeChipText, active && styles.scapeChipTextOn]}>
+                <Text style={[styles.scapeMenuItemText, active && styles.scapeMenuItemTextOn]}>
                   {s.title}
                 </Text>
               </TouchableOpacity>
             )
           })}
-        </ScrollView>
-      )}
+        </View>
+      ) : null}
 
       <View style={styles.exerciseFlex}>
         <BreathingExercise
@@ -445,7 +459,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: BreatheSessionTheme.bg,
+    backgroundColor: PraaniTheme.canvas,
   },
   exerciseFlex: {
     flex: 1,
@@ -471,7 +485,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   title: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: DisplayFonts.semiBold,
     fontSize: 22,
     color: BreatheSessionTheme.text,
     letterSpacing: -0.5,
@@ -495,7 +509,7 @@ const styles = StyleSheet.create({
   toggleLabel: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: 'rgba(255,255,255,0.55)',
+    color: PraaniTheme.sub,
     letterSpacing: 0.2,
   },
   toggleTrack: {
@@ -506,26 +520,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     overflow: 'hidden',
+    paddingHorizontal: 2,
   },
   toggleStateText: {
     position: 'absolute',
     right: 7,
     fontFamily: HomeFonts.bold,
     fontSize: 9,
-    color: 'rgba(255,255,255,0.35)',
+    color: PraaniTheme.muted,
     letterSpacing: 0.5,
   },
   toggleStateTextOn: {
     left: 7,
     right: undefined,
-    color: 'rgba(74,222,128,0.9)',
+    color: PraaniTheme.primary,
   },
   toggleThumb: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: 'rgba(255,255,255,0.95)',
-    shadowColor: '#000',
+    backgroundColor: PraaniTheme.card,
+    shadowColor: PraaniTheme.ink,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.22,
     shadowRadius: 2,
@@ -537,38 +552,57 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.1)',
-  },
-  pickerScroll: {
-    maxHeight: 48,
-    marginBottom: 4,
-  },
-  pickerContent: {
-    paddingHorizontal: 20,
-    gap: 8,
-    alignItems: 'center',
-  },
-  scapeChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: PraaniTheme.border,
   },
-  scapeChipOn: {
-    backgroundColor: 'rgba(30,107,87,0.15)',
-    borderColor: '#4ADE80',
+  soundSelectBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
   },
-  scapeChipText: {
+  soundSelectText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.6)',
+    fontSize: 13,
+    color: PraaniTheme.ink,
   },
-  scapeChipTextOn: { color: '#4ADE80' },
+  scapeMenu: {
+    marginHorizontal: 20,
+    marginBottom: 4,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: 16,
+    paddingVertical: 6,
+    ...PraaniTheme.shadowCard,
+  },
+  scapeMenuItem: {
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 10,
+    marginHorizontal: 6,
+  },
+  scapeMenuItemOn: {
+    backgroundColor: PraaniTheme.primaryLight,
+  },
+  scapeMenuItemText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: PraaniTheme.sub,
+  },
+  scapeMenuItemTextOn: {
+    color: PraaniTheme.primary,
+    fontFamily: HomeFonts.semiBold,
+  },
   error: {
     padding: 24,
-    color: '#fff',
+    color: PraaniTheme.ink,
     fontFamily: HomeFonts.medium,
   },
 })

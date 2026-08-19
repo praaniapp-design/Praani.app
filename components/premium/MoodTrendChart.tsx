@@ -61,7 +61,12 @@ export function MoodTrendChart({ checkins, width = 320, height = 120 }: Props) {
           stroke="rgba(255,255,255,0.12)"
           strokeWidth={1}
         />
-        <Polyline points={moodPoints.join(' ')} fill="none" stroke="#4ADE80" strokeWidth={2} />
+        <Polyline
+          points={moodPoints.join(' ')}
+          fill="none"
+          stroke={HomeStudioTheme.leaf}
+          strokeWidth={2}
+        />
         <Polyline
           points={stressPoints.join(' ')}
           fill="none"
@@ -75,7 +80,7 @@ export function MoodTrendChart({ checkins, width = 320, height = 120 }: Props) {
           }
           const x = pad + (i / 6) * chartW
           const y = pad + chartH - ((c.mood - 1) / 4) * chartH
-          return <Circle key={days[i]} cx={x} cy={y} r={4} fill="#4ADE80" />
+          return <Circle key={days[i]} cx={x} cy={y} r={4} fill={HomeStudioTheme.leaf} />
         })}
       </Svg>
       <View style={styles.legend}>

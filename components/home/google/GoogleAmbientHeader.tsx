@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { HomeFonts } from '../../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { DAY_PHASE_LABEL, DayPhase } from '../../../utils/homeTheme'
 import { formatHomeDate } from '../../../utils/homeMoodPills'
 import { Icon } from '../../ui/Icon'
@@ -33,18 +34,12 @@ export function GoogleAmbientHeader({
 
   useEffect(() => {
     orbScale.value = withRepeat(
-      withSequence(
-        withTiming(1.15, { duration: 4000 }),
-        withTiming(0.95, { duration: 4000 })
-      ),
+      withSequence(withTiming(1.15, { duration: 4000 }), withTiming(0.95, { duration: 4000 })),
       -1,
       true
     )
     orbOpacity.value = withRepeat(
-      withSequence(
-        withTiming(0.65, { duration: 3500 }),
-        withTiming(0.35, { duration: 3500 })
-      ),
+      withSequence(withTiming(0.65, { duration: 3500 }), withTiming(0.35, { duration: 3500 })),
       -1,
       true
     )
@@ -142,7 +137,7 @@ const styles = StyleSheet.create({
     height: 120,
     top: 20,
     right: 0,
-    backgroundColor: '#5CE1E6',
+    backgroundColor: HomeStudioTheme.leaf,
     opacity: 0.18,
   },
   topRow: {
@@ -172,7 +167,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: '#8AB4F8',
+    color: HomeStudioTheme.leaf,
   },
   streakBadge: {
     flexDirection: 'row',

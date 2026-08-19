@@ -5,6 +5,7 @@ import { usePaywall } from './billing/BillingPaywallProvider'
 import { Icon } from './ui/Icon'
 import { HabitTheme } from '../constants/HabitTheme'
 import { HomeFonts } from '../constants/HomeTypography'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { useAppSelector } from '../hooks/useAppSelector'
 import { fetchOwnHeadphoneClaim } from '../services/billing/kitCheckout'
 import { openMembershipScreen } from '../services/billing/membershipNav'
@@ -88,7 +89,7 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: { boxShadow: '0 12px 32px rgba(0,0,0,0.45)' },
       default: {
-        shadowColor: '#000',
+        shadowColor: HabitTheme.text,
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.28,
         shadowRadius: 16,
@@ -100,10 +101,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(14, 42, 36, 0.96)',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(74, 222, 128, 0.45)',
+    borderColor: PraaniTheme.border,
     padding: 12,
     paddingRight: 36,
   },
@@ -111,7 +112,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
     borderColor: HabitTheme.cardBorder,
     alignItems: 'center',
@@ -125,19 +126,19 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: HabitTheme.text,
+    color: PraaniTheme.ink,
     letterSpacing: -0.2,
   },
   body: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
     lineHeight: 16,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
   },
   claimBtn: {
     alignSelf: 'flex-start',
     marginTop: 4,
-    backgroundColor: '#1E6B57',
+    backgroundColor: PraaniTheme.primary,
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
   claimText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#FBF6EC',
+    color: '#FFFFFF',
   },
   pressed: { opacity: 0.9 },
   close: {

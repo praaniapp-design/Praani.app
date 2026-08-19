@@ -22,6 +22,7 @@ import { HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import { pickListenBackdrop } from '../constants/ListenSessionBackdrops'
 import { ListenSessionTheme } from '../constants/ListenSessionTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import type { MainStackParamList } from '../types'
 import { useMsToTime } from '../hooks'
 import {
@@ -332,7 +333,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ImageBackground
         source={backdropSource}
         style={StyleSheet.absoluteFillObject}
@@ -346,7 +347,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
               ? ListenSessionTheme.coverBlurIntensity
               : ListenSessionTheme.fallbackBlurIntensity
           }
-          tint="dark"
+          tint="light"
           style={StyleSheet.absoluteFillObject}
         />
       ) : null}
@@ -367,7 +368,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
             accessibilityRole="button"
             accessibilityLabel="Close session"
           >
-            <Icon name="close" size={22} color="#FFFFFF" />
+            <Icon name="close" size={22} color={PraaniTheme.ink} />
           </TouchableOpacity>
           <View style={styles.topActions}>
             <TouchableOpacity
@@ -381,12 +382,12 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
               }
             >
               {isDownloading ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={PraaniTheme.primary} />
               ) : (
                 <Icon
                   name={isDownloaded ? 'checkmark-done-outline' : 'download-outline'}
                   size={22}
-                  color="#fff"
+                  color={PraaniTheme.ink}
                 />
               )}
             </TouchableOpacity>
@@ -449,7 +450,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: ListenSessionTheme.bg,
+    backgroundColor: PraaniTheme.canvas,
   },
   scrimWithCover: {
     backgroundColor: ListenSessionTheme.scrimWithCover,
@@ -478,9 +479,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: HomeStudioTheme.glassSurface,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.3)',
+    borderColor: PraaniTheme.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -490,7 +491,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: ListenSessionTheme.accent,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: PraaniTheme.border,
     alignItems: 'center',
     justifyContent: 'center',
     ...Platform.select({
@@ -507,13 +508,13 @@ const styles = StyleSheet.create({
   bgBtn: {
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: HomeStudioTheme.glassSurface,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.3)',
+    borderColor: PraaniTheme.border,
   },
   bgBtnText: {
-    color: '#fff',
+    color: PraaniTheme.ink,
     fontSize: 13,
     fontFamily: HomeFonts.semiBold,
   },
@@ -533,7 +534,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 20,
     lineHeight: 26,
-    textShadowColor: 'rgba(0,0,0,0.4)',
+    textShadowColor: HomeStudioTheme.accentWash,
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
@@ -550,13 +551,13 @@ const styles = StyleSheet.create({
   retryBtn: {
     paddingHorizontal: 24,
     paddingVertical: 12,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: PraaniTheme.card,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.4)',
+    borderColor: PraaniTheme.border,
   },
   retryText: {
-    color: '#fff',
+    color: PraaniTheme.primary,
     fontFamily: HomeFonts.bold,
     fontSize: 15,
   },
