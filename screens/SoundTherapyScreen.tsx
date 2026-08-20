@@ -1,14 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
-import { GRID_MAX_WIDTH, useResponsive, webMaxWidth } from '../constants/responsive'
-import { Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { GRID_MAX_WIDTH, webMaxWidth } from '../constants/responsive'
+import {
+  ActivityIndicator,
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { Audio } from 'expo-av'
 import { tabBarFloatingBottomInset } from '../constants/TabTheme'
-import { HomeFonts } from '../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { SOUND_COVER_IMAGES } from '../data/soundTherapy'
 import { useListenEssentials } from '../hooks/useListenEssentials'
@@ -42,12 +51,16 @@ const VOLUMES = [
   { id: 'full', label: 'Full', value: 1 },
 ]
 
-const PLAY_FILL = '#3E7564'
+type Soundscape = {
+  id: string
+  title: string
+  url: string
+  cover: typeof SOUND_COVER_IMAGES[keyof typeof SOUND_COVER_IMAGES] | undefined
+}
 
 export default function SoundTherapyScreen(_props: Props) {
   const insets = useSafeAreaInsets()
-  const scrollBottom = tabBarFloatingBottomInset(insets)
-  const { gridColumns } = useResponsive()
+  const scrollBottom = tabBarFloatingBottomInset(insets, 12)
   const { catalog } = useListenEssentials()
 
   const [playingId, setPlayingId] = useState<string | null>(null)
@@ -55,7 +68,7 @@ export default function SoundTherapyScreen(_props: Props) {
   const [volume, setVolume] = useState(0.7)
   const soundRef = useRef<Audio.Sound | null>(null)
 
-  const scapes = useMemo(
+  const scapes = useMemo<Soundscape[]>(
     () =>
       catalog.ambient.map((a, i) => ({
         id: a.id,
@@ -64,6 +77,11 @@ export default function SoundTherapyScreen(_props: Props) {
         cover: SOUND_COVER_IMAGES[COVER_KEYS[i % COVER_KEYS.length]],
       })),
     [catalog.ambient]
+  )
+
+  const activeScape = useMemo(
+    () => scapes.find((s) => s.id === playingId) ?? null,
+    [playingId, scapes]
   )
 
   const stop = useCallback(async () => {
@@ -135,8 +153,6 @@ export default function SoundTherapyScreen(_props: Props) {
     }
   }, [])
 
-  const playingTitle = scapes.find((s) => s.id === playingId)?.title
-
   return (
     <View style={styles.root}>
       <LinearGradient
@@ -155,220 +171,227 @@ export default function SoundTherapyScreen(_props: Props) {
           ]}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.eyebrow}>SOUNDSCAPES</Text>
-          <Text style={styles.title}>Sound studio</Text>
-          <Text style={styles.sub}>
-            Real recorded atmospheres — rain, waves, fireside. Press one and keep working.
-          </Text>
+          <View style={styles.header}>
+            <Text style={styles.title}>Sounds</Text>
+            <Text style={styles.sub}>Background loops for focus, calm, and sleep</Text>
+          </View>
 
-          <View style={styles.grid}>
+          {activeScape ? (
+            <View style={styles.playerCard}>
+              <View style={styles.playerTop}>
+                {activeScape.cover ? (
+                  <Image source={activeScape.cover} style={styles.playerArt} resizeMode="cover" />
+                ) : (
+                  <View style={[styles.playerArt, styles.playerArtFallback]} />
+                )}
+                <View style={styles.playerMeta}>
+                  <Text style={styles.playerEyebrow}>NOW PLAYING</Text>
+                  <Text style={styles.playerTitle} numberOfLines={2}>
+                    {activeScape.title}
+                  </Text>
+                  <Text style={styles.playerHint}>Loops until you pause</Text>
+                </View>
+                <Pressable
+                  onPress={() => void stop()}
+                  style={({ pressed }) => [styles.playerStop, pressed && styles.pressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Pause sound"
+                >
+                  <Icon name="pause" size={22} color="#FFFFFF" />
+                </Pressable>
+              </View>
+
+              <View style={styles.volumeBlock}>
+                <Text style={styles.volumeLabel}>Volume</Text>
+                <View style={styles.volumeChips}>
+                  {VOLUMES.map((v) => {
+                    const on = Math.abs(volume - v.value) < 0.01
+                    return (
+                      <Pressable
+                        key={v.id}
+                        style={[styles.volChip, on && styles.volChipOn]}
+                        onPress={() => void changeVolume(v.value)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: on }}
+                      >
+                        <Text style={[styles.volChipText, on && styles.volChipTextOn]}>
+                          {v.label}
+                        </Text>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              </View>
+            </View>
+          ) : null}
+
+          <Text style={styles.sectionLabel}>All sounds</Text>
+
+          <View style={styles.list}>
             {scapes.map((s) => {
               const isPlaying = playingId === s.id
               const isLoading = loadingId === s.id
               return (
-                <TouchableOpacity
+                <Pressable
                   key={s.id}
-                  style={[
-                    styles.card,
-                    gridColumns === 3 && styles.cardThreeUp,
-                    isPlaying && styles.cardOn,
+                  style={({ pressed }) => [
+                    styles.row,
+                    isPlaying && styles.rowOn,
+                    pressed && styles.pressed,
                   ]}
                   onPress={() => void toggle(s.id, s.url)}
-                  activeOpacity={0.88}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isPlaying }}
-                  accessibilityLabel={isPlaying ? `Stop ${s.title}` : `Play ${s.title} soundscape`}
+                  accessibilityLabel={isPlaying ? `Pause ${s.title}` : `Play ${s.title}`}
                 >
-                  <View style={styles.photoFrame}>
-                    {s.cover ? (
-                      <Image source={s.cover} style={styles.cardImage} resizeMode="cover" />
-                    ) : null}
-                  </View>
+                  {s.cover ? (
+                    <Image source={s.cover} style={styles.rowArt} resizeMode="cover" />
+                  ) : (
+                    <View style={[styles.rowArt, styles.rowArtFallback]} />
+                  )}
 
-                  <View style={[styles.cardBody, isPlaying && styles.cardBodyOn]}>
-                    <Text style={styles.cardTitle} numberOfLines={2}>
+                  <View style={styles.rowCopy}>
+                    <Text
+                      style={[styles.rowTitle, isPlaying && styles.rowTitleOn]}
+                      numberOfLines={1}
+                    >
                       {s.title}
                     </Text>
-                    <View style={[styles.ctaPill, isPlaying && styles.ctaPillOn]}>
-                      <Icon
-                        name={isLoading ? 'ellipsis-horizontal' : isPlaying ? 'pause' : 'play'}
-                        size={13}
-                        color="#FFFFFF"
-                        style={!isPlaying && !isLoading ? styles.playNudge : undefined}
-                      />
-                      <Text style={styles.ctaText}>
-                        {isLoading ? 'Loading' : isPlaying ? 'Pause' : 'Play'}
-                      </Text>
-                    </View>
+                    <Text style={styles.rowSub}>
+                      {isLoading ? 'Loading…' : isPlaying ? 'Playing now' : 'Tap to play'}
+                    </Text>
                   </View>
-                </TouchableOpacity>
+
+                  <View style={[styles.rowAction, isPlaying && styles.rowActionOn]}>
+                    {isLoading ? (
+                      <ActivityIndicator
+                        size="small"
+                        color={isPlaying ? '#FFFFFF' : PraaniTheme.primary}
+                      />
+                    ) : (
+                      <Icon
+                        name={isPlaying ? 'pause' : 'play'}
+                        size={18}
+                        color={isPlaying ? '#FFFFFF' : PraaniTheme.primary}
+                        style={!isPlaying ? styles.playNudge : undefined}
+                      />
+                    )}
+                  </View>
+                </Pressable>
               )
             })}
           </View>
-
-          <View style={styles.volumeRow}>
-            <Text style={styles.volumeLabel}>Volume</Text>
-            <View style={styles.volumeChips}>
-              {VOLUMES.map((v) => (
-                <TouchableOpacity
-                  key={v.id}
-                  style={[styles.volChip, Math.abs(volume - v.value) < 0.01 && styles.volChipOn]}
-                  onPress={() => void changeVolume(v.value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: Math.abs(volume - v.value) < 0.01 }}
-                >
-                  <Text
-                    style={[
-                      styles.volChipText,
-                      Math.abs(volume - v.value) < 0.01 && styles.volChipTextOn,
-                    ]}
-                  >
-                    {v.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          <Text style={styles.hint}>
-            Loops until you stop it. The track you play here also plays during breathing sessions
-            when Background music is on.
-          </Text>
         </ScrollView>
       </SafeAreaView>
-
-      {playingId ? (
-        <View style={[styles.nowPlaying, { bottom: scrollBottom - 8 }]}>
-          <View style={styles.nowDot} />
-          <Text style={styles.nowText} numberOfLines={1}>
-            {playingTitle}
-          </Text>
-          <TouchableOpacity
-            onPress={() => void stop()}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityRole="button"
-            accessibilityLabel="Stop sound"
-          >
-            <Icon name="stop-circle" size={26} color={PraaniTheme.primary} />
-          </TouchableOpacity>
-        </View>
-      ) : null}
     </View>
   )
 }
 
+const PLAY_FILL = '#3E7564'
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: 20 },
-  eyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    color: PraaniTheme.primary,
-    marginTop: 14,
+  scroll: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+  },
+  header: {
+    marginBottom: 20,
   },
   title: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 34,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 32,
     color: PraaniTheme.ink,
     letterSpacing: -0.6,
-    marginTop: 6,
+    lineHeight: 38,
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 14,
+    fontSize: 15,
     color: HomeStudioTheme.textSecondary,
-    lineHeight: 20,
-    marginTop: 6,
-    marginBottom: 20,
+    lineHeight: 21,
+    marginTop: 4,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  card: {
-    width: '47.8%',
-    borderRadius: PraaniTheme.radius.card,
-    overflow: 'hidden',
+  playerCard: {
+    borderRadius: HomeStudioTheme.cardRadius,
     backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    borderColor: HomeStudioTheme.accentLine,
+    padding: 14,
+    marginBottom: 24,
     ...PraaniTheme.shadowCard,
   },
-  cardThreeUp: {
-    width: '31.8%',
+  playerTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
-  cardOn: {
-    borderColor: HomeStudioTheme.accentLine,
-    backgroundColor: HomeStudioTheme.accentWash,
-  },
-  photoFrame: {
-    width: '100%',
-    aspectRatio: 16 / 10,
+  playerArt: {
+    width: 64,
+    height: 64,
+    borderRadius: 14,
     backgroundColor: '#EDE7DD',
-    overflow: 'hidden',
   },
-  cardImage: {
-    width: '100%',
-    height: '100%',
+  playerArtFallback: {
+    backgroundColor: HomeStudioTheme.muted,
   },
-  cardBody: {
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 12,
-    gap: 10,
+  playerMeta: {
+    flex: 1,
+    minWidth: 0,
   },
-  cardBodyOn: {
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+  playerEyebrow: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 10,
+    letterSpacing: 1.4,
+    color: PraaniTheme.primary,
+    marginBottom: 4,
   },
-  cardTitle: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 15,
-    lineHeight: 19,
+  playerTitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 17,
     color: PraaniTheme.ink,
     letterSpacing: -0.2,
-    minHeight: 38,
+    lineHeight: 22,
   },
-  ctaPill: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
+  playerHint: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textMuted,
+    marginTop: 2,
+  },
+  playerStop: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
-    gap: 6,
-    height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 12,
+    justifyContent: 'center',
     backgroundColor: PLAY_FILL,
   },
-  ctaPillOn: {
-    backgroundColor: PraaniTheme.primary,
-  },
-  playNudge: { marginLeft: 1 },
-  ctaText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: '#FFFFFF',
-  },
-  volumeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 24,
+  volumeBlock: {
+    marginTop: 14,
+    paddingTop: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: PraaniTheme.border,
   },
   volumeLabel: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: PraaniTheme.ink,
+    fontSize: 13,
+    color: PraaniTheme.sub,
+    marginBottom: 10,
   },
-  volumeChips: { flexDirection: 'row', gap: 8 },
+  volumeChips: {
+    flexDirection: 'row',
+    gap: 8,
+  },
   volChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
+    backgroundColor: PraaniTheme.canvas,
   },
   volChipOn: {
     backgroundColor: HomeStudioTheme.accentWash,
@@ -379,48 +402,77 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: PraaniTheme.sub,
   },
-  volChipTextOn: { color: PraaniTheme.primary },
-  hint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: HomeStudioTheme.textSecondary,
-    lineHeight: 18,
-    marginTop: 14,
+  volChipTextOn: {
+    color: PraaniTheme.primary,
   },
-  nowPlaying: {
-    position: 'absolute',
-    left: 20,
-    right: 20,
+  sectionLabel: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    color: HomeStudioTheme.textMuted,
+    marginBottom: 10,
+  },
+  list: {
+    gap: 8,
+  },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 16,
     backgroundColor: PraaniTheme.card,
     borderWidth: 1,
+    borderColor: PraaniTheme.border,
+  },
+  rowOn: {
     borderColor: HomeStudioTheme.accentLine,
-    borderRadius: 18,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    ...Platform.select({
-      ios: {
-        shadowColor: PraaniTheme.shadow,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.12,
-        shadowRadius: 12,
-      },
-      android: { elevation: 4 },
-      default: {},
-    }),
+    backgroundColor: HomeStudioTheme.accentWash,
   },
-  nowDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: PraaniTheme.primary,
+  rowArt: {
+    width: 52,
+    height: 52,
+    borderRadius: 12,
+    backgroundColor: '#EDE7DD',
   },
-  nowText: {
+  rowArtFallback: {
+    backgroundColor: HomeStudioTheme.muted,
+  },
+  rowCopy: {
     flex: 1,
+    minWidth: 0,
+  },
+  rowTitle: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
+    fontSize: 16,
     color: PraaniTheme.ink,
+    letterSpacing: -0.2,
+  },
+  rowTitleOn: {
+    color: PraaniTheme.primary,
+  },
+  rowSub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textMuted,
+    marginTop: 2,
+  },
+  rowAction: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: HomeStudioTheme.accentWash,
+  },
+  rowActionOn: {
+    backgroundColor: PLAY_FILL,
+  },
+  playNudge: {
+    marginLeft: 2,
+  },
+  pressed: {
+    opacity: Platform.OS === 'web' ? 0.92 : 0.88,
   },
 })

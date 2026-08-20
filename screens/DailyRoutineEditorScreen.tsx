@@ -24,11 +24,7 @@ import { YOGA_COURSES } from '../data/yoga-courses'
 import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
 import { DEFAULT_CUSTOM_ROUTINE, flowStepsSummary, stepSummaryLabel } from '../data/resetProtocols'
 import type { DailyRoutineStep } from '../data/resetProtocols'
-import {
-  setCustomDailyFlowSteps,
-  setCustomRoutine,
-  setDailyFlowMode,
-} from '../redux/dailyRoutineSlice'
+import { setCustomRoutine } from '../redux/dailyRoutineSlice'
 import type { RootState } from '../redux/store'
 import type { AppDispatch } from '../redux/store'
 import type { MainStackParamList } from '../types'
@@ -73,7 +69,6 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
 
   const savedTitle = useSelector((s: RootState) => s.dailyRoutine.customTitle)
   const savedSteps = useSelector((s: RootState) => s.dailyRoutine.customSteps)
-  const dailyFlowMode = useSelector((s: RootState) => s.dailyRoutine.dailyFlowMode)
   const customDailyFlowSteps = useSelector((s: RootState) => s.dailyRoutine.customDailyFlowSteps)
 
   const [title, setTitle] = useState(isDailyFlow ? 'My daily flow' : savedTitle)
@@ -88,6 +83,17 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
 
   const summary = useMemo(() => flowStepsSummary(steps), [steps])
 
+  // Home Daily Flow now uses the production composer
+  React.useEffect(() => {
+    if (isDailyFlow) {
+      navigation.replace('DailyFlowComposer')
+    }
+  }, [isDailyFlow, navigation])
+
+  if (isDailyFlow) {
+    return <View style={{ flex: 1, backgroundColor: PraaniTheme.canvas }} />
+  }
+
   const save = () => {
     if (steps.length === 0) {
       Alert.alert(
@@ -96,22 +102,11 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
       )
       return
     }
-    if (isDailyFlow) {
-      dispatch(setCustomDailyFlowSteps(steps))
-      dispatch(setDailyFlowMode('custom'))
-    } else {
-      dispatch(setCustomRoutine({ title: title.trim() || 'My daily routine', steps }))
-    }
+    dispatch(setCustomRoutine({ title: title.trim() || 'My daily routine', steps }))
     navigation.goBack()
   }
 
   const useSuggestion = () => {
-    if (isDailyFlow) {
-      dispatch(setDailyFlowMode('suggested'))
-      setSteps(DEFAULT_CUSTOM_DAILY_FLOW)
-      navigation.goBack()
-      return
-    }
     setSteps(DEFAULT_CUSTOM_ROUTINE)
     setTitle('My daily routine')
   }
@@ -161,7 +156,7 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.header}>
         <HeaderBackButton onPress={() => navigation.goBack()} />
-        <Text style={styles.headerTitle}>{isDailyFlow ? 'Daily flow' : 'Daily routine'}</Text>
+        <Text style={styles.headerTitle}>Daily routine</Text>
         <TouchableOpacity onPress={save} hitSlop={12}>
           <Text style={styles.saveText}>Save</Text>
         </TouchableOpacity>
@@ -173,32 +168,17 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.hint}>
-          {isDailyFlow
-            ? 'Build your morning stack. Suggested order: breathe → yoga → walk → meditate.'
-            : 'Order matters: most people start with breath, then yoga, then listen.'}
+          Order matters: most people start with breath, then yoga, then listen.
         </Text>
 
-        {isDailyFlow ? (
-          <View style={styles.modeCard}>
-            <Text style={styles.modeTitle}>
-              Currently: {dailyFlowMode === 'custom' ? 'Custom routine' : 'Our suggestion'}
-            </Text>
-            <HomeLeafButton label="Use our suggestion" onPress={useSuggestion} showPlay={false} />
-          </View>
-        ) : null}
-
-        {!isDailyFlow ? (
-          <>
-            <Text style={styles.fieldLabel}>Routine name</Text>
-            <TextInput
-              style={styles.input}
-              value={title}
-              onChangeText={setTitle}
-              placeholder="My daily routine"
-              placeholderTextColor={HomeStudioTheme.textMuted}
-            />
-          </>
-        ) : null}
+        <Text style={styles.fieldLabel}>Routine name</Text>
+        <TextInput
+          style={styles.input}
+          value={title}
+          onChangeText={setTitle}
+          placeholder="My daily routine"
+          placeholderTextColor={HomeStudioTheme.textMuted}
+        />
 
         <Text style={styles.fieldLabel}>Your steps</Text>
         {steps.length === 0 ? (
@@ -256,17 +236,11 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
         <TouchableOpacity
           style={styles.resetBtn}
           onPress={() => {
-            if (isDailyFlow) {
-              setSteps(DEFAULT_CUSTOM_DAILY_FLOW)
-            } else {
-              setSteps(DEFAULT_CUSTOM_ROUTINE)
-              setTitle('My daily routine')
-            }
+            setSteps(DEFAULT_CUSTOM_ROUTINE)
+            setTitle('My daily routine')
           }}
         >
-          <Text style={styles.resetBtnText}>
-            {isDailyFlow ? 'Reset to starter flow' : 'Reset to suggested routine'}
-          </Text>
+          <Text style={styles.resetBtnText}>Reset to suggested routine</Text>
         </TouchableOpacity>
 
         {picker === 'breathe' ? (

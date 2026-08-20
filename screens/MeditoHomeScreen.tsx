@@ -122,6 +122,7 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
           featured={home?.carousel ?? []}
           onNavigate={onNavigate}
           onExplore={() => navigation.navigate('MeditoExplore')}
+          onOpenSounds={() => navigation.navigate('Main', { screen: 'Sound' })}
           isFavorite={isFavorite}
           onToggleFavoriteCarousel={(item) => toggle(favoriteFromCarouselItem(item))}
         />

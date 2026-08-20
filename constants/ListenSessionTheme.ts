@@ -1,16 +1,17 @@
 import { BreatheSessionTheme } from './BreatheSessionTheme'
-import { PraaniTheme } from './HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from './HomeStudioTheme'
+
+const PLAY_FILL = '#3E7564'
 
 /** Passive listen player + hub accent — forest/cream, same as Praani home. */
 export const ListenSessionTheme = {
   accent: PraaniTheme.primary,
   bg: BreatheSessionTheme.bg,
-  /** Lighter overlay when session cover art is visible behind the orb. */
-  scrimWithCover: 'rgba(26, 43, 37, 0.12)',
-  scrim: 'rgba(26, 43, 37, 0.2)',
-  scrimStrong: 'rgba(26, 43, 37, 0.28)',
-  coverBlurIntensity: 22,
-  fallbackBlurIntensity: 50,
+  scrimWithCover: 'rgba(26, 43, 37, 0.08)',
+  scrim: 'rgba(26, 43, 37, 0.08)',
+  scrimStrong: 'rgba(26, 43, 37, 0.12)',
+  coverBlurIntensity: 0,
+  fallbackBlurIntensity: 0,
   fallbackBg: BreatheSessionTheme.bg,
 
   orbColor: BreatheSessionTheme.orbColor[1],
@@ -18,7 +19,7 @@ export const ListenSessionTheme = {
   rippleColor: BreatheSessionTheme.rippleColor[1],
   petalColor: BreatheSessionTheme.phasePetal[1],
 
-  text: BreatheSessionTheme.text,
-  textMuted: BreatheSessionTheme.textMuted,
-  playAccent: BreatheSessionTheme.accentTeal,
+  text: HomeStudioTheme.textPrimary,
+  textMuted: HomeStudioTheme.textSecondary,
+  playAccent: PLAY_FILL,
 } as const

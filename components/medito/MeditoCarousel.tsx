@@ -50,9 +50,9 @@ export const MeditoCarousel: React.FC<Props> = ({
             onPress={() => onPressItem(item)}
             activeOpacity={0.9}
           >
-            <MeditoCoverImage url={item.coverUrl} style={styles.image} />
+            <View style={styles.imageWrap}>
+              <MeditoCoverImage url={item.coverUrl} style={styles.image} />
 
-            <View style={styles.overlay}>
               {onToggleFavorite ? (
                 <MeditoFavoriteButton
                   isFavorite={favorited}
@@ -60,11 +60,17 @@ export const MeditoCarousel: React.FC<Props> = ({
                   style={styles.heart}
                 />
               ) : null}
+            </View>
 
-              <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
+            <View style={styles.info}>
+              <Text style={styles.title} numberOfLines={2}>
+                {displaySessionTitle(item.title)}
+              </Text>
 
               {item.subtitle ? (
-                <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
+                <Text style={styles.subtitle} numberOfLines={2}>
+                  {displaySessionTitle(item.subtitle)}
+                </Text>
               ) : null}
             </View>
           </TouchableOpacity>
@@ -74,51 +80,51 @@ export const MeditoCarousel: React.FC<Props> = ({
   )
 }
 
+const IMAGE_HEIGHT = 156
+
 const styles = StyleSheet.create({
   list: { paddingHorizontal: PraaniTheme.spacing.lg, gap: 12 },
 
   card: {
-    width: 280,
-
-    height: 160,
-
+    width: 260,
     borderRadius: PraaniTheme.radius.card,
-
     overflow: 'hidden',
-
     marginRight: 12,
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
   },
 
-  image: { width: '100%', height: '100%' },
-
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-
-    backgroundColor: HomeStudioTheme.accentLine,
-
-    justifyContent: 'flex-end',
-
-    padding: 16,
+  imageWrap: {
+    position: 'relative',
   },
+
+  image: { width: '100%', height: IMAGE_HEIGHT },
 
   heart: {
     position: 'absolute',
-
     top: 10,
-
     right: 10,
+  },
+
+  info: {
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 12,
   },
 
   title: {
     fontFamily: HomeFonts.extraBold,
     color: HomeStudioTheme.textPrimary,
-    fontSize: 20,
-    letterSpacing: -0.4,
+    fontSize: 16,
+    letterSpacing: -0.3,
+    lineHeight: 20,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
     color: HomeStudioTheme.textSecondary,
     fontSize: 13,
+    lineHeight: 18,
     marginTop: 4,
   },
 })

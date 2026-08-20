@@ -16,6 +16,7 @@ type Props = {
   featured: MeditoCarouselItem[]
   onNavigate: (type: string | null, path: string | null) => void
   onExplore: () => void
+  onOpenSounds?: () => void
   isFavorite: (id: string) => boolean
   onToggleFavoriteCarousel: (item: MeditoCarouselItem) => void
 }
@@ -28,6 +29,7 @@ export const ListenLibraryDoor: React.FC<Props> = ({
   featured,
   onNavigate,
   onExplore,
+  onOpenSounds,
   isFavorite,
   onToggleFavoriteCarousel,
 }) => {
@@ -72,6 +74,16 @@ export const ListenLibraryDoor: React.FC<Props> = ({
         </View>
         <Icon name="arrow-forward" size={20} color={ListenSessionTheme.accent} />
       </TouchableOpacity>
+
+      {onOpenSounds ? (
+        <TouchableOpacity style={styles.soundsLink} onPress={onOpenSounds} activeOpacity={0.94}>
+          <View style={styles.exploreBody}>
+            <Text style={styles.exploreTitle}>{ListenLibraryCopy.soundsTabLink}</Text>
+            <Text style={styles.exploreSub}>{ListenLibraryCopy.soundsTabHint}</Text>
+          </View>
+          <Icon name="musical-notes-outline" size={20} color={ListenSessionTheme.accent} />
+        </TouchableOpacity>
+      ) : null}
     </View>
   )
 }
@@ -160,5 +172,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: HomeStudioTheme.textSecondary,
     lineHeight: 18,
+  },
+  soundsLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: PraaniTheme.spacing.lg,
+    marginTop: 10,
+    padding: 16,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
   },
 })

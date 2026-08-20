@@ -1,15 +1,15 @@
 import React, { useMemo } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import { distinctPracticeDaysInLast7 } from '../../engine/dailySessionPicker'
-import AppTheme from '../../constants/AppTheme'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 
 type Props = {
   completedSessions: { completedAt: string }[]
   currentStreak: number
 }
 
-const SIZE = 44
+const SIZE = 36
 const STROKE = 3
 const R = (SIZE - STROKE) / 2
 const C = 2 * Math.PI * R
@@ -32,7 +32,7 @@ export function HomeStreakArc({ completedSessions, currentStreak }: Props): Reac
           cx={SIZE / 2}
           cy={SIZE / 2}
           r={R}
-          stroke="rgba(13, 148, 136, 0.18)"
+          stroke={HomeStudioTheme.accentWash}
           strokeWidth={STROKE}
           fill="none"
         />
@@ -40,7 +40,7 @@ export function HomeStreakArc({ completedSessions, currentStreak }: Props): Reac
           cx={SIZE / 2}
           cy={SIZE / 2}
           r={R}
-          stroke={AppTheme.colors.modality.breathe}
+          stroke={HomeStudioTheme.leaf}
           strokeWidth={STROKE}
           fill="none"
           strokeDasharray={`${C} ${C}`}
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   placeholder: {
-    width: SIZE,
+    width: 0,
     height: SIZE,
   },
 })

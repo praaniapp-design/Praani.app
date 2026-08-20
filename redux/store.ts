@@ -23,7 +23,7 @@ import { DEFAULT_CUSTOM_DAILY_FLOW } from '../data/dailyFlowWeek'
 
 const persistConfig = {
   key: 'root',
-  version: 12,
+  version: 13,
   storage: AsyncStorage,
   migrate: async (state: unknown) => {
     if (!state || typeof state !== 'object') return state as never
@@ -38,6 +38,12 @@ const persistConfig = {
       if (dr.dailyFlowMode == null) dr.dailyFlowMode = 'suggested'
       if (!Array.isArray(dr.customDailyFlowSteps)) {
         dr.customDailyFlowSteps = DEFAULT_CUSTOM_DAILY_FLOW
+      }
+      if (typeof dr.dailyFlowPathName !== 'string' || !dr.dailyFlowPathName) {
+        dr.dailyFlowPathName = 'My daily flow'
+      }
+      if (dr.dailyFlowTemplateId === undefined) {
+        dr.dailyFlowTemplateId = null
       }
     }
     return next as never

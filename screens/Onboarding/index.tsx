@@ -19,10 +19,29 @@ import { setDisplayName, setUsername } from '../../redux/billingSlice'
 import { completeOnboarding } from '../../redux/moodSlice'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
+import { Icon } from '../../components/ui/Icon'
 
-type Step = 'welcome' | 'details'
+type Step = 'welcome' | 'guide' | 'details'
 
 const CTA_FILL = '#3E7564'
+
+const GUIDE_POINTS = [
+  {
+    icon: 'play-circle-outline' as const,
+    title: 'Start with Daily Flow',
+    body: 'One guided routine on Home — movement, breath, and calm in order.',
+  },
+  {
+    icon: 'musical-notes-outline' as const,
+    title: 'Meditate and Sounds',
+    body: 'Guided audio lives under Meditate. Background loops are in the Sounds tab.',
+  },
+  {
+    icon: 'walk-outline' as const,
+    title: 'Walk anytime',
+    body: 'Tap Walk in the bottom bar for a mindful walking timer.',
+  },
+]
 
 export default function OnboardingFlow() {
   const dispatch = useAppDispatch()
@@ -72,14 +91,41 @@ export default function OnboardingFlow() {
                 <PraaniLogo size={96} style={styles.logo} />
                 <Text style={styles.eyebrow}>WELCOME</Text>
                 <Text style={styles.sub}>
-                  Yoga, breath, and sound. Browse freely. Unlock membership when a session is for
-                  you.
+                  Yoga, breath, meditation, and calm sounds — start with Daily Flow on Home, then
+                  explore when you are ready.
                 </Text>
+                <Pressable
+                  style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
+                  onPress={() => setStep('guide')}
+                >
+                  <Text style={styles.ctaText}>See how it works</Text>
+                </Pressable>
+              </View>
+            ) : step === 'guide' ? (
+              <View style={styles.step}>
+                <Text style={styles.eyebrow}>HOW PRAANI WORKS</Text>
+                <Text style={styles.title}>Three ways to begin</Text>
+                <View style={styles.guideList}>
+                  {GUIDE_POINTS.map((point) => (
+                    <View key={point.title} style={styles.guideRow}>
+                      <View style={styles.guideIcon}>
+                        <Icon name={point.icon} size={20} color={PraaniTheme.primary} />
+                      </View>
+                      <View style={styles.guideCopy}>
+                        <Text style={styles.guideTitle}>{point.title}</Text>
+                        <Text style={styles.guideBody}>{point.body}</Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
                 <Pressable
                   style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
                   onPress={() => setStep('details')}
                 >
                   <Text style={styles.ctaText}>Continue</Text>
+                </Pressable>
+                <Pressable onPress={enterStudio} style={styles.linkBtn}>
+                  <Text style={styles.linkText}>Skip to Home</Text>
                 </Pressable>
               </View>
             ) : (
@@ -186,6 +232,44 @@ const styles = StyleSheet.create({
     marginBottom: 28,
     textAlign: 'center',
     maxWidth: 340,
+  },
+  guideList: {
+    width: '100%',
+    gap: 14,
+    marginBottom: 28,
+  },
+  guideRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+  },
+  guideIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: HomeStudioTheme.accentWash,
+  },
+  guideCopy: {
+    flex: 1,
+  },
+  guideTitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+    marginBottom: 4,
+  },
+  guideBody: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: HomeStudioTheme.textSecondary,
+    lineHeight: 18,
   },
   form: {
     width: '100%',

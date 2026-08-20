@@ -48,7 +48,7 @@ export default function BottomTabNavigator() {
         }}
       >
         <BottomTab.Screen name="Home" component={TabOneNavigator} options={{ title: 'Home' }} />
-        <BottomTab.Screen name="Sound" component={SoundTabScreen} options={{ title: 'Sound' }} />
+        <BottomTab.Screen name="Sound" component={SoundTabScreen} options={{ title: 'Sounds' }} />
         <BottomTab.Screen
           name="Progress"
           component={StatsNavigator}

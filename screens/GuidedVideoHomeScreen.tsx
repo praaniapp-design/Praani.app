@@ -5,6 +5,8 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
+import { HOME_MORE_MODALITIES } from '../components/home/concepts/homeConceptData'
+import type { HomeModalityConfig } from '../components/home/concepts/homeConceptData'
 import { GuidedVideoCollectionCard } from '../components/guided/GuidedVideoCollectionCard'
 import { GuidedVideoSectionHeader } from '../components/guided/GuidedVideoSectionHeader'
 import { GuidedVideoHero } from '../components/guided/GuidedVideoHero'
@@ -17,6 +19,7 @@ import {
   useStudioHubTabBarPadding,
 } from '../components/navigation/StudioHubTabBar'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
+import { Icon } from '../components/ui/Icon'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
@@ -267,6 +270,75 @@ const STRETCH_HUB_HERO = require('../assets/images/home/stretch-videos-bright.pn
 const WORKOUT_HUB_HERO = require('../assets/images/home/workout-videos-bright.png')
 const MEDITATION_HUB_HERO = require('../assets/images/home/bk-meditation-bright.png')
 
+function libraryHeadMeta(library: GuidedLibraryId): string {
+  if (library === 'yoga') {
+    const playlists = activeYogaPlaylists()
+    const videos = playlists.reduce((n, p) => n + videosForPlaylist(p.id).length, 0)
+    return `${playlists.length} courses · ${videos} videos`
+  }
+  if (library === 'stretch') {
+    const playlists = activeStretchPlaylists()
+    const videos = playlists.reduce((n, p) => n + videosForPlaylist(p.id).length, 0)
+    return `${videos} videos`
+  }
+  if (library === 'workout') {
+    const playlists = activeWorkoutPlaylists()
+    const videos = playlists.reduce((n, p) => n + videosForPlaylist(p.id).length, 0)
+    return `${videos} weekday sessions`
+  }
+  if (library === 'meditation') {
+    const playlists = activeMeditationPlaylists()
+    const videos = playlists.reduce((n, p) => n + videosForPlaylist(p.id).length, 0)
+    return `${videos} videos`
+  }
+  const playlists = activeGuidedPlaylists()
+  const videos = playlists.reduce((n, p) => n + videosForPlaylist(p.id).length, 0)
+  return `${playlists.length} collections · ${videos} videos`
+}
+
+function resolveLibraryFromModality(mod: HomeModalityConfig): GuidedLibraryId {
+  if (mod.routeParams?.library) {
+    return mod.routeParams.library
+  }
+  return 'guided'
+}
+
+function LibraryHeadCard({
+  modality,
+  onPress,
+}: {
+  modality: HomeModalityConfig
+  onPress: () => void
+}): React.ReactElement {
+  const library = resolveLibraryFromModality(modality)
+  const meta = libraryHeadMeta(library)
+
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.libHead, pressed && styles.libHeadPressed]}
+      accessibilityRole="button"
+      accessibilityLabel={`Open ${modality.title}, ${meta}`}
+    >
+      <View style={styles.libHeadThumb}>
+        <Image source={modality.image} style={styles.libHeadImg} resizeMode="cover" />
+      </View>
+      <View style={styles.libHeadCopy}>
+        <Text style={styles.libHeadTitle} numberOfLines={1}>
+          {modality.title}
+        </Text>
+        <Text style={styles.libHeadSub} numberOfLines={2}>
+          {modality.subtitle}
+        </Text>
+        <Text style={styles.libHeadMeta}>{meta}</Text>
+      </View>
+      <View style={styles.libHeadChevron}>
+        <Icon name="chevron-forward" size={16} color={GuidedSessionTheme.leaf} />
+      </View>
+    </Pressable>
+  )
+}
+
 function hubPresentation(library?: GuidedLibraryId): {
   kicker: string
   title: string
@@ -274,6 +346,7 @@ function hubPresentation(library?: GuidedLibraryId): {
   hero: ImageSourcePropType
   playlists: ReturnType<typeof activeGuidedPlaylists>
   libraryParam: GuidedLibraryId | undefined
+  showLibraryHeads: boolean
 } {
   if (library === 'yoga') {
     return {
@@ -283,6 +356,7 @@ function hubPresentation(library?: GuidedLibraryId): {
       hero: YOGA_HUB_HERO,
       playlists: activeYogaPlaylists(),
       libraryParam: 'yoga',
+      showLibraryHeads: false,
     }
   }
   if (library === 'stretch') {
@@ -293,6 +367,7 @@ function hubPresentation(library?: GuidedLibraryId): {
       hero: STRETCH_HUB_HERO,
       playlists: activeStretchPlaylists(),
       libraryParam: 'stretch',
+      showLibraryHeads: false,
     }
   }
   if (library === 'workout') {
@@ -303,6 +378,7 @@ function hubPresentation(library?: GuidedLibraryId): {
       hero: WORKOUT_HUB_HERO,
       playlists: activeWorkoutPlaylists(),
       libraryParam: 'workout',
+      showLibraryHeads: false,
     }
   }
   if (library === 'meditation') {
@@ -313,15 +389,28 @@ function hubPresentation(library?: GuidedLibraryId): {
       hero: MEDITATION_HUB_HERO,
       playlists: activeMeditationPlaylists(),
       libraryParam: 'meditation',
+      showLibraryHeads: false,
+    }
+  }
+  if (library === 'guided') {
+    return {
+      kicker: 'GUIDED STUDIO',
+      title: 'Guided videos',
+      intro: 'Breath work, calm films, and workplace wellness — watched inside the app.',
+      hero: GUIDED_HUB_HERO,
+      playlists: activeGuidedPlaylists(),
+      libraryParam: 'guided',
+      showLibraryHeads: false,
     }
   }
   return {
-    kicker: 'GUIDED STUDIO',
-    title: 'Video sessions',
-    intro: 'Breath work, calm films, and workplace wellness — all watched inside the app.',
+    kicker: 'VIDEO LIBRARY',
+    title: 'Video library',
+    intro: 'Yoga, stretch, daily workout, meditation, and guided sessions — pick a library below.',
     hero: GUIDED_HUB_HERO,
-    playlists: activeGuidedPlaylists(),
+    playlists: [],
     libraryParam: undefined,
+    showLibraryHeads: true,
   }
 }
 
@@ -334,7 +423,8 @@ function HubView({
   tabPad: number
   library?: GuidedLibraryId
 }): React.ReactElement {
-  const { kicker, title, intro, hero, playlists, libraryParam } = hubPresentation(library)
+  const { kicker, title, intro, hero, playlists, libraryParam, showLibraryHeads } =
+    hubPresentation(library)
   const collections = playlists.filter((p) => p.kind !== 'course')
   const courses = playlists.filter((p) => p.kind === 'course')
 
@@ -342,6 +432,12 @@ function HubView({
     navigation.navigate('GuidedVideoHome', {
       playlistId,
       library: libraryParam,
+    })
+  }
+
+  const openLibrary = (mod: HomeModalityConfig) => {
+    navigation.navigate('GuidedVideoHome', {
+      library: resolveLibraryFromModality(mod),
     })
   }
 
@@ -364,6 +460,15 @@ function HubView({
       </View>
 
       <View style={styles.hubBody}>
+        {showLibraryHeads ? (
+          <>
+            <GuidedVideoSectionHeader label="Libraries" />
+            {HOME_MORE_MODALITIES.map((mod) => (
+              <LibraryHeadCard key={mod.id} modality={mod} onPress={() => openLibrary(mod)} />
+            ))}
+          </>
+        ) : null}
+
         {collections.length > 0 ? (
           <>
             <GuidedVideoSectionHeader label="Collections" />
@@ -534,5 +639,60 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: HabitTheme.textMuted,
     padding: 24,
+  },
+  libHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+    padding: 12,
+    marginBottom: 12,
+    gap: 12,
+  },
+  libHeadPressed: {
+    opacity: 0.92,
+  },
+  libHeadThumb: {
+    width: 72,
+    height: 72,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: GuidedSessionTheme.surface,
+  },
+  libHeadImg: {
+    width: '100%',
+    height: '100%',
+  },
+  libHeadCopy: {
+    flex: 1,
+  },
+  libHeadTitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.2,
+    marginBottom: 2,
+  },
+  libHeadSub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: GuidedSessionTheme.textSecondary,
+  },
+  libHeadMeta: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: GuidedSessionTheme.leaf,
+    marginTop: 6,
+  },
+  libHeadChevron: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: GuidedSessionTheme.accentSoft,
   },
 })

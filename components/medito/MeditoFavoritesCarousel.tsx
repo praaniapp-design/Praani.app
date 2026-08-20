@@ -1,17 +1,19 @@
 import React, { useMemo } from 'react'
-import { FlatList, ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import type { ImageSourcePropType } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { HomeFonts } from '../../constants/HomeTypography'
-import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import type { MainStackParamList } from '../../types'
 import type { MeditoFavoriteItem } from '../../types/medito'
 import { MeditoCoverImage } from './MeditoCoverImage'
 import { resolveEssentialsCover } from '../../data/listenEssentialsCovers'
 import { displaySessionTitle } from '../../utils/displaySessionText'
 import { navigateMeditoContent } from '../../utils/meditoNavigationHandler'
+import { Image } from 'react-native'
 
 const BREATHE_IMAGE = require('../../assets/images/meditate5.jpg')
+const IMAGE_HEIGHT = 128
 
 type Props = {
   items: MeditoFavoriteItem[]
@@ -23,6 +25,36 @@ function localCoverForFavorite(item: MeditoFavoriteItem): ImageSourcePropType | 
   if (item.localImageKey === 'breathe' || item.type === 'breathe') return BREATHE_IMAGE
   if (item.type === 'essentials-track') return resolveEssentialsCover(item.id)
   return null
+}
+
+function FavoriteCover({
+  item,
+  local,
+}: {
+  item: MeditoFavoriteItem
+  local: ImageSourcePropType | null
+}): React.ReactElement {
+  if (local) {
+    return (
+      <Image
+        source={local}
+        style={styles.image}
+        resizeMode="cover"
+        accessibilityIgnoresInvertColors
+      />
+    )
+  }
+  if (item.coverUrl) {
+    return <MeditoCoverImage url={item.coverUrl} style={styles.image} />
+  }
+  return (
+    <Image
+      source={resolveEssentialsCover(item.id)}
+      style={styles.image}
+      resizeMode="cover"
+      accessibilityIgnoresInvertColors
+    />
+  )
 }
 
 export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation, onPressItem }) => {
@@ -37,7 +69,6 @@ export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation, on
     for (const item of items) {
       let cover = localCoverForFavorite(item)
       let key = keyOf(cover)
-      // Avoid identical local images sitting next to each other
       if (cover && key && key === prevKey && item.type === 'essentials-track') {
         cover = resolveEssentialsCover(`${item.id}-alt`)
         key = keyOf(cover)
@@ -70,75 +101,54 @@ export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation, on
       data={items}
       keyExtractor={(item) => `${item.type}-${item.id}`}
       contentContainerStyle={styles.list}
-      renderItem={({ item, index }) => {
-        const local = covers[index]
-        return (
-          <TouchableOpacity style={styles.card} onPress={() => onPress(item)} activeOpacity={0.9}>
-            {local ? (
-              <ImageBackground source={local} style={styles.image} resizeMode="cover">
-                <View style={styles.overlay}>
-                  <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
-                  {item.subtitle ? (
-                    <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
-                  ) : null}
-                </View>
-              </ImageBackground>
-            ) : item.coverUrl ? (
-              <>
-                <MeditoCoverImage url={item.coverUrl} style={styles.image} />
-                <View style={styles.overlay}>
-                  <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
-                  {item.subtitle ? (
-                    <Text style={styles.subtitle}>{displaySessionTitle(item.subtitle)}</Text>
-                  ) : null}
-                </View>
-              </>
-            ) : (
-              <ImageBackground
-                source={resolveEssentialsCover(item.id)}
-                style={styles.image}
-                resizeMode="cover"
-              >
-                <View style={styles.overlay}>
-                  <Text style={styles.title}>{displaySessionTitle(item.title)}</Text>
-                </View>
-              </ImageBackground>
-            )}
-          </TouchableOpacity>
-        )
-      }}
+      renderItem={({ item, index }) => (
+        <TouchableOpacity style={styles.card} onPress={() => onPress(item)} activeOpacity={0.9}>
+          <FavoriteCover item={item} local={covers[index]} />
+          <View style={styles.info}>
+            <Text style={styles.title} numberOfLines={2}>
+              {displaySessionTitle(item.title)}
+            </Text>
+            {item.subtitle ? (
+              <Text style={styles.subtitle} numberOfLines={2}>
+                {displaySessionTitle(item.subtitle)}
+              </Text>
+            ) : null}
+          </View>
+        </TouchableOpacity>
+      )}
     />
   )
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: YogaTheme.spacing.lg },
+  list: { paddingHorizontal: PraaniTheme.spacing.lg },
   card: {
     width: 200,
-    height: 140,
-    borderRadius: YogaTheme.radius.lg,
+    borderRadius: PraaniTheme.radius.button,
     overflow: 'hidden',
     marginRight: 12,
     borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
   },
-  image: { width: '100%', height: '100%' },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(11, 20, 18, 0.4)',
-    justifyContent: 'flex-end',
-    padding: 12,
+  image: { width: '100%', height: IMAGE_HEIGHT },
+  info: {
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 12,
   },
   title: {
     fontFamily: HomeFonts.extraBold,
-    color: '#FFFFFF',
-    fontSize: 17,
+    color: HomeStudioTheme.textPrimary,
+    fontSize: 15,
     letterSpacing: -0.3,
+    lineHeight: 19,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    color: 'rgba(255,255,255,0.85)',
+    color: HomeStudioTheme.textSecondary,
     fontSize: 12,
+    lineHeight: 17,
     marginTop: 4,
   },
 })

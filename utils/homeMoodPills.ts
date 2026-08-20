@@ -9,11 +9,11 @@ export type HomeMoodPill = {
 }
 
 export const HOME_MOOD_PILLS: HomeMoodPill[] = [
-  { id: 'calm', label: 'Calm', icon: 'leaf-outline' },
+  { id: 'calm', label: 'Feeling okay', icon: 'leaf-outline' },
   { id: 'tired', label: 'Low energy', icon: 'lightning' },
-  { id: 'anxious', label: 'Stressed', icon: 'pulse-outline' },
-  { id: 'focused', label: 'Focused', icon: 'sparkle' },
-  { id: 'sleepy', label: 'Winding down', icon: 'moon-outline' },
+  { id: 'anxious', label: 'Feeling stressed', icon: 'pulse-outline' },
+  { id: 'focused', label: 'Need focus', icon: 'sparkle' },
+  { id: 'sleepy', label: 'Ready for sleep', icon: 'moon-outline' },
 ]
 
 export function moodPillToCheckin(id: HomeMoodPillId): Omit<DailyCheckin, 'date'> {
@@ -24,7 +24,8 @@ export function moodPillToCheckin(id: HomeMoodPillId): Omit<DailyCheckin, 'date'
       // Low energy → gentle lift, not wind-down (sleepy owns rest)
       return { primaryNeed: 'energy', stress: 4, mood: 4, energy: 2 }
     case 'anxious':
-      return { primaryNeed: 'calm', stress: 8, mood: 4, energy: 6 }
+      // stress 7 (not 8): keeps Stress reset reachable; CheckIn stress ≥ 8 still hits acute path
+      return { primaryNeed: 'calm', stress: 7, mood: 4, energy: 6 }
     case 'focused':
       return { primaryNeed: 'focus', stress: 4, mood: 6, energy: 7 }
     case 'sleepy':

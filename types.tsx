@@ -4,9 +4,11 @@
  */
 
 import type { ScheduledPose, YogaProgramId } from './data/yoga-types'
+import type { DailyRoutineStep } from './data/resetProtocols'
 import type { MeditoPlayerParams } from './types/medito'
 import type { NavigatorScreenParams } from '@react-navigation/native'
 import type { StackScreenProps } from '@react-navigation/stack'
+import type { HomeMoodPillId } from './utils/homeMoodPills'
 
 export type NO_PARAMS = undefined
 export type RootStackParamList = {
@@ -66,6 +68,7 @@ export type MainStackParamList = {
   MeditoFavorites: undefined
   SoundTherapy: undefined
   CheckIn: undefined
+  MoodJourney: { pillId: HomeMoodPillId }
   HabitsHome: NO_PARAMS
   HabitsDashboard: NO_PARAMS
   AddHabit: undefined
@@ -80,6 +83,14 @@ export type MainStackParamList = {
   HomeExplore: { showBuildProgram?: boolean } | undefined
   DailyResetPicker: undefined
   DailyRoutineEditor: { editorTarget?: 'dailyFlow' } | undefined
+  /** Production Daily Flow path composer (Home Customize). */
+  DailyFlowComposer: undefined
+  DailyFlowAddSession: undefined
+  DailyFlowContentStudio: {
+    modality: 'breathe' | 'yoga' | 'listen' | 'walk' | 'guided_video'
+    editIndex?: number
+    seedStep?: DailyRoutineStep
+  }
   JourneyBuilder: { journeyId?: string } | undefined
   GuidedVideoHome:
     | { playlistId?: string; library?: 'guided' | 'yoga' | 'stretch' | 'workout' | 'meditation' }

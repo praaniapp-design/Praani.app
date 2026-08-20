@@ -1,15 +1,9 @@
 import React, { useEffect, useRef } from 'react'
-import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
-import { HOME_MORE_MODALITIES, HOME_PRIMARY_MODALITIES } from '../concepts/homeConceptData'
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native'
+import { HOME_PRIMARY_MODALITIES } from '../concepts/homeConceptData'
 import type { HomeModalityConfig, HomeModalityId } from '../concepts/homeConceptData'
+import { Icon } from '../../ui/Icon'
 import { HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { StudioLibraryCard } from './StudioLibraryCard'
@@ -22,7 +16,6 @@ type Props = {
 const SCROLL_CLASS = 'studio-modality-scroll'
 const GAP = 12
 const PRACTICE_CARD = 228
-const LIBRARY_CARD = 280
 
 function useWebDragScroll(
   ref: React.RefObject<ScrollView | null>,
@@ -184,66 +177,34 @@ export function StudioModalityRow({
 
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
-      <View style={styles.header}>
-        <View style={styles.headerCopy}>
-          <Text style={styles.label}>{HomeStudioTheme.copy.modalitySection}</Text>
-          <Text style={styles.sub}>{HomeStudioTheme.copy.modalitySub}</Text>
-        </View>
-      </View>
       <ModalityStrip
         items={HOME_PRIMARY_MODALITIES}
         onSelectModality={onSelectModality}
         cardWidth={PRACTICE_CARD}
       />
 
-      <View style={[styles.header, styles.headerSpaced]}>
-        <View style={styles.headerCopy}>
-          <Text style={styles.label}>{HomeStudioTheme.copy.moreSection}</Text>
-          <Text style={styles.sub}>{HomeStudioTheme.copy.moreSub}</Text>
+      <Pressable
+        style={({ pressed }) => [styles.videoLink, pressed && styles.videoLinkPressed]}
+        onPress={() => onSelectModality('guided')}
+        accessibilityRole="button"
+        accessibilityLabel={`${HomeStudioTheme.copy.videoLibraryTitle}. ${HomeStudioTheme.copy.videoLibrarySub}`}
+      >
+        <View style={styles.videoLinkBody}>
+          <Text style={styles.videoLinkTitle}>{HomeStudioTheme.copy.videoLibraryTitle}</Text>
+          <Text style={styles.videoLinkSub}>{HomeStudioTheme.copy.videoLibrarySub}</Text>
         </View>
-      </View>
-      <ModalityStrip
-        items={HOME_MORE_MODALITIES}
-        onSelectModality={onSelectModality}
-        cardWidth={LIBRARY_CARD}
-      />
+        <Icon name="chevron-forward" size={20} color={HomeStudioTheme.leaf} />
+      </Pressable>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 28,
+    marginTop: 20,
   },
   wrapCompact: {
-    marginTop: 16,
-  },
-  header: {
-    marginBottom: 14,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  headerCopy: {
-    flex: 1,
-  },
-  headerSpaced: {
-    marginTop: 8,
-  },
-  label: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    color: HomeStudioTheme.leaf,
-    textTransform: 'uppercase',
-  },
-  sub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: HomeStudioTheme.textMuted,
-    marginTop: 4,
-    lineHeight: 18,
+    marginTop: 14,
   },
   scroll: {
     marginHorizontal: -20,
@@ -257,5 +218,37 @@ const styles = StyleSheet.create({
   },
   scrollEnd: {
     width: 8,
+  },
+  videoLink: {
+    marginTop: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: HomeStudioTheme.cardRadius,
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.glassBorder,
+    backgroundColor: HomeStudioTheme.cream,
+  },
+  videoLinkPressed: {
+    opacity: 0.92,
+  },
+  videoLinkBody: {
+    flex: 1,
+  },
+  videoLinkTitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: HomeStudioTheme.textPrimary,
+    letterSpacing: -0.2,
+  },
+  videoLinkSub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: HomeStudioTheme.textSecondary,
+    marginTop: 2,
+    lineHeight: 18,
   },
 })

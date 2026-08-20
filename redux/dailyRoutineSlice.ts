@@ -22,6 +22,10 @@ export interface DailyRoutineState {
   /** Home Daily Flow: use curated week vs user-built routine */
   dailyFlowMode: DailyFlowMode
   customDailyFlowSteps: DailyRoutineStep[]
+  /** Display name for the user's custom Daily Flow path */
+  dailyFlowPathName: string
+  /** Last template applied (analytics / coach); optional */
+  dailyFlowTemplateId: string | null
 }
 
 const initialState: DailyRoutineState = {
@@ -32,6 +36,8 @@ const initialState: DailyRoutineState = {
   activeFlow: null,
   dailyFlowMode: 'suggested',
   customDailyFlowSteps: DEFAULT_CUSTOM_DAILY_FLOW,
+  dailyFlowPathName: 'My daily flow',
+  dailyFlowTemplateId: null,
 }
 
 const dailyRoutineSlice = createSlice({
@@ -74,6 +80,29 @@ const dailyRoutineSlice = createSlice({
       state.customDailyFlowSteps = action.payload
       state.dailyFlowMode = 'custom'
     },
+    setDailyFlowPathName(state, action: PayloadAction<string>) {
+      state.dailyFlowPathName = action.payload.trim() || 'My daily flow'
+    },
+    setDailyFlowTemplateId(state, action: PayloadAction<string | null>) {
+      state.dailyFlowTemplateId = action.payload
+    },
+    saveDailyFlowPath(
+      state,
+      action: PayloadAction<{
+        steps: DailyRoutineStep[]
+        pathName?: string
+        templateId?: string | null
+      }>
+    ) {
+      state.customDailyFlowSteps = action.payload.steps
+      state.dailyFlowMode = 'custom'
+      if (action.payload.pathName != null) {
+        state.dailyFlowPathName = action.payload.pathName.trim() || 'My daily flow'
+      }
+      if (action.payload.templateId !== undefined) {
+        state.dailyFlowTemplateId = action.payload.templateId
+      }
+    },
     /** Merge in cloud-synced fields (cross-device sync). */
     hydrate: (state, action: PayloadAction<Partial<DailyRoutineState>>) => {
       return {
@@ -84,6 +113,12 @@ const dailyRoutineSlice = createSlice({
           action.payload.customDailyFlowSteps ??
           state.customDailyFlowSteps ??
           DEFAULT_CUSTOM_DAILY_FLOW,
+        dailyFlowPathName:
+          action.payload.dailyFlowPathName ?? state.dailyFlowPathName ?? 'My daily flow',
+        dailyFlowTemplateId:
+          action.payload.dailyFlowTemplateId !== undefined
+            ? action.payload.dailyFlowTemplateId
+            : state.dailyFlowTemplateId ?? null,
       }
     },
     resetDailyRoutine: () => initialState,
@@ -99,6 +134,9 @@ export const {
   clearActiveFlow,
   setDailyFlowMode,
   setCustomDailyFlowSteps,
+  setDailyFlowPathName,
+  setDailyFlowTemplateId,
+  saveDailyFlowPath,
   resetDailyRoutine,
   hydrate: hydrateDailyRoutine,
 } = dailyRoutineSlice.actions

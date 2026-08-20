@@ -96,8 +96,8 @@ export const eveningTabTheme = {
  */
 export function tabBarFloatingBottomInset(insets: { bottom: number }, extra = 0): number {
   const safeBottom = Math.max(insets.bottom, 10)
-  // Extra headroom for the raised center Walk FAB
-  return STUDIO_TAB_PANEL_CONTENT_HEIGHT + safeBottom + 28 + extra
+  // Small clearance above the raised center Walk button.
+  return STUDIO_TAB_PANEL_CONTENT_HEIGHT + safeBottom + 12 + extra
 }
 
 /** Hidden — custom StudioBottomPanel owns the chrome. */

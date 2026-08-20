@@ -23,7 +23,7 @@ type SideTab = Exclude<StudioTabId, 'Walk'>
 
 const TAB_META: Record<SideTab, { label: string; icon: IconName; iconActive: IconName }> = {
   Home: { label: 'Home', icon: 'home-outline', iconActive: 'home' },
-  Sound: { label: 'Explore', icon: 'compass', iconActive: 'compass' },
+  Sound: { label: 'Sounds', icon: 'musical-notes-outline', iconActive: 'musical-notes' },
   Progress: { label: 'Progress', icon: 'stats-chart-outline', iconActive: 'stats-chart' },
   Profile: { label: 'Profile', icon: 'person-outline', iconActive: 'person' },
 }
@@ -78,6 +78,9 @@ export function StudioTabBarView({ focused, onPressTab, onPressWalk }: Props): R
           {renderTab('Sound')}
           <View style={styles.centerSlot}>
             <WalkCenterButton onPress={onPressWalk} active={focused === 'Walk'} />
+            <Text style={[styles.centerLabel, focused === 'Walk' && styles.centerLabelOn]}>
+              Walk
+            </Text>
           </View>
           {renderTab('Progress')}
           {renderTab('Profile')}
@@ -152,6 +155,18 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'flex-end',
+    paddingBottom: 2,
+  },
+  centerLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 11,
+    letterSpacing: 0.15,
+    color: STUDIO_TAB_INACTIVE,
+    marginTop: 2,
+  },
+  centerLabelOn: {
+    fontFamily: HomeFonts.bold,
+    color: STUDIO_TAB_ACCENT,
   },
   label: {
     fontFamily: HomeFonts.medium,

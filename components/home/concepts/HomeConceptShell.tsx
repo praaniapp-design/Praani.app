@@ -6,7 +6,6 @@ import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated'
 import type { SharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
-import { webMaxWidth } from '../../../constants/responsive'
 
 type Props = {
   children: ReactNode
@@ -44,11 +43,10 @@ export function HomeConceptShell({
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
-          webMaxWidth(440),
           {
             paddingBottom: footer
               ? tabBarFloatingBottomInset(insets, 80)
-              : tabBarFloatingBottomInset(insets, 48),
+              : tabBarFloatingBottomInset(insets, 8),
           },
           contentStyle,
         ]}

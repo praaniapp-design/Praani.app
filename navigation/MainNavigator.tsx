@@ -22,9 +22,13 @@ import { MeditoDownloadsScreen } from '../screens/MeditoDownloadsScreen'
 import { MeditoFavoritesScreen } from '../screens/MeditoFavoritesScreen'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import CheckInScreen from '../screens/CheckIn'
+import MoodJourneyScreen from '../screens/MoodJourneyScreen'
 import { HomeExploreScreen } from '../screens/HomeExploreScreen'
 import DailyResetPickerScreen from '../screens/DailyResetPickerScreen'
 import DailyRoutineEditorScreen from '../screens/DailyRoutineEditorScreen'
+import DailyFlowComposerScreen from '../screens/DailyFlowComposerScreen'
+import DailyFlowAddSessionScreen from '../screens/DailyFlowAddSessionScreen'
+import DailyFlowContentStudioScreen from '../screens/DailyFlowContentStudioScreen'
 import JourneyBuilderScreen from '../screens/JourneyBuilderScreen'
 import { HabitsHomeScreen } from '../screens/HabitsHomeScreen'
 import { HabitsDashboardScreen } from '../screens/HabitsDashboardScreen'
@@ -164,6 +168,11 @@ export default function MainNavigator() {
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
+        name="MoodJourney"
+        component={MoodJourneyScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name="HabitsHome"
         component={HabitsHomeScreen}
         options={{ headerShown: false }}
@@ -198,6 +207,21 @@ export default function MainNavigator() {
         name="DailyRoutineEditor"
         component={DailyRoutineEditorScreen}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="DailyFlowComposer"
+        component={DailyFlowComposerScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="DailyFlowAddSession"
+        component={DailyFlowAddSessionScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="DailyFlowContentStudio"
+        component={DailyFlowContentStudioScreen}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="JourneyBuilder"

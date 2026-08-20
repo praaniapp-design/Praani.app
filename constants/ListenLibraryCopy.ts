@@ -1,43 +1,38 @@
-/** User-facing copy for the guided audio / Listen feature. */
+/** User-facing copy for the guided audio / Meditate feature. */
 export const ListenLibraryCopy = {
-  wordmark: 'Listen',
-  hubTitle: 'Guided meditation',
-  hubSubtitle: 'Short sessions and guided audio for calm, focus, and sleep.',
-  hubGreetingSub: 'Find your practice.',
-  essentialsSub: 'Curated essentials, always available offline',
-  quickEntryHeading: 'Start here',
-  quickEntrySub: 'One tap to play',
+  wordmark: 'Meditate',
+  hubTitle: 'Meditate',
+  hubSubtitle: 'Guided audio for calm, focus, and sleep. Tap a session to play.',
+  hubGreetingSub: 'Tap a session to begin.',
 
-  toolsTitle: 'Tools',
-  toolsHint: 'Emergency, timer, and what’s inside each tool',
-  startNowTitle: 'Start now',
-  startNowHint: 'Under 6 minutes',
-  browseTitle: 'Start now',
-  browseHint: 'Quick clips, or pick a mood',
+  /** Start here — essentials browser */
+  browseTitle: 'Start here',
+  browseHint: 'Short guided sessions · tap to play',
+
+  /** Quick tools — emergency, timer, saved packs */
+  toolsTitle: 'Quick tools',
+  toolsHint: 'Emergency calm, timer, downloads, and favorites',
+
   savedTitle: 'Saved',
-  intentionTitle: 'Listen by intention',
-  intentionHint: 'Pick a mood — one list at a time',
-  soundscapesTitle: 'Soundscapes',
-  soundscapesCardTitle: 'Soundscapes',
-  soundscapesCardSub: 'Rain, waves, and focus noise',
-  libraryDivider: 'Library',
-
-  quickPicks: 'Tools',
-  shortClips: 'Start now',
-  shortClipsHint: 'Under 6 minutes',
-  yourPicks: 'Saved',
   featured: 'Featured',
-  popular: 'Popular',
   sessionLibrary: 'Session library',
-  ambientLayer: 'Soundscapes',
-  ambientCardTitle: 'Soundscapes',
-  ambientCardSub: 'Rain, waves, and focus noise',
+  libraryDivider: 'Library',
 
   seeAll: 'See all',
   browseAllCollections: 'Browse all collections',
-  exploreSub: 'Search and discover every collection',
+  exploreSub: 'Search every meditation collection',
   moreCollectionsSub: 'Library',
 
+  soundsTabLink: 'Background sounds',
+  soundsTabHint: 'Rain, waves, and focus noise · open Sounds tab',
+  soundscapesTitle: 'Background sounds',
+  soundscapesCardTitle: 'Background sounds',
+  soundscapesCardSub: 'Rain, waves, and focus · use the Sounds tab',
+
+  quickEntryHeading: 'Start here',
+  quickEntrySub: 'One tap to play',
+
+  downloadSession: 'Download session',
   searchPlaceholder: 'Search sessions…',
   exploreTitle: 'Browse collections',
 
@@ -49,7 +44,6 @@ export const ListenLibraryCopy = {
   yourPicksEmpty: 'Save sessions you love — they will show up here.',
   savedOfflineTitle: 'Saved for offline',
   savedOfflineEmpty: 'Download sessions to listen without a connection.',
-  ambientLayerTitle: 'Soundscapes',
 
   loadingLibrary: 'Loading your library…',
   browseWhenReady: 'Browse sessions when you are ready',
@@ -60,8 +54,9 @@ export const ListenLibraryCopy = {
   searching: 'Searching…',
   noCollectionsMatch: 'No collections match your search',
 
-  playerAmbient: 'Ambient',
-  downloadSession: 'Download session',
+  playerAmbient: 'Background sound',
+  ambientLayerTitle: 'Background sound',
+  ambientLayerSub: 'Optional layer during a guided session',
   openSavedOffline: 'Open saved offline',
   playSession: 'Play session',
   pauseSession: 'Pause session',
@@ -71,7 +66,6 @@ export const ListenLibraryCopy = {
   savedOfflineEmptyTitle: 'Nothing saved offline yet',
   savedOfflineEmptyBody:
     'Open any session, then tap the download icon on the player to save it here.',
-  ambientLayerSub: 'Mix ambient sounds during guided audio sessions',
   duration: 'Duration',
 
   essentialsTitle: 'Essentials',

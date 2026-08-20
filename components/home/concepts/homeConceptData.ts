@@ -38,7 +38,7 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'yoga',
     title: 'Yoga',
-    subtitle: 'Morning flow · At home',
+    subtitle: 'Tap to start a yoga session',
     duration: '10 min',
     image: require('../../../assets/images/home/yoga-practice-bright.webp'),
     accentColor: '#1A6B4A',
@@ -48,7 +48,7 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'breathe',
     title: 'Breathe',
-    subtitle: 'Calm · Two minutes',
+    subtitle: 'Tap for a breathing exercise',
     duration: '2 min',
     image: require('../../../assets/images/home/breathe-practice-bright.webp'),
     accentColor: '#1E6B57',
@@ -58,7 +58,7 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'meditate',
     title: 'Meditate',
-    subtitle: 'Private listen · Studio',
+    subtitle: 'Tap to play guided audio',
     duration: '10+ min',
     image: require('../../../assets/images/home/meditate-practice-bright.webp'),
     accentColor: '#3D5A4C',
@@ -68,7 +68,7 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'habits',
     title: 'Habits',
-    subtitle: 'Small daily · Consistency',
+    subtitle: 'Tap to track daily habits',
     duration: 'Daily',
     image: require('../../../assets/images/home/habits-practice-bright.webp'),
     accentColor: '#1E6B57',

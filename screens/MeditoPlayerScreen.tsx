@@ -1,26 +1,23 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { ImageSourcePropType } from 'react-native'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  ImageBackground,
   ActivityIndicator,
   Platform,
   Alert,
 } from 'react-native'
 import { Audio, AVPlaybackStatus } from 'expo-av'
-import { BlurView } from 'expo-blur'
 import { StatusBar } from 'expo-status-bar'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { RouteProp } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ListenSessionStage } from '../components/medito/ListenSessionStage'
+import { ListenPlayerAmbient } from '../components/medito/ListenPlayerAmbient'
 import { MeditoTransportControls } from '../components/medito/MeditoTransportControls'
 import { HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
-import { pickListenBackdrop } from '../constants/ListenSessionBackdrops'
 import { ListenSessionTheme } from '../constants/ListenSessionTheme'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import type { MainStackParamList } from '../types'
@@ -30,8 +27,7 @@ import {
   getSelectedBackgroundSound,
 } from '../services/medito/meditoBackgroundPrefs'
 import { downloadMeditoTrack, isMeditoTrackDownloaded } from '../services/medito/meditoDownloads'
-import { resolveMeditoImageUrl, resolveMeditoMediaUrl } from '../services/medito/meditoImages'
-import { resolveListenCoverUrl } from '../services/listen/resolveListenMediaUrl'
+import { resolveMeditoMediaUrl } from '../services/medito/meditoImages'
 import { store } from '../redux/store'
 import type { AppDispatch } from '../redux/store'
 import { useDispatch } from 'react-redux'
@@ -85,17 +81,6 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const durationTime = useMsToTime(durationMillis)
   const positionTime = useMsToTime(positionMillis)
-  const coverUri =
-    source === 'essentials'
-      ? resolveListenCoverUrl(coverUrl) ?? resolveMeditoImageUrl(coverUrl)
-      : resolveMeditoImageUrl(coverUrl)
-
-  const hasSessionCover = Boolean(coverUri?.trim())
-
-  const backdropSource = useMemo((): ImageSourcePropType => {
-    if (hasSessionCover) return { uri: coverUri! }
-    return pickListenBackdrop(trackId || fileId || title)
-  }, [hasSessionCover, coverUri, trackId, fileId, title])
 
   const unloadAll = useCallback(async () => {
     if (mainSoundRef.current) {
@@ -329,35 +314,10 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     navigation.goBack()
   }
 
-  const blurSupported = Platform.OS === 'ios' || Platform.OS === 'android'
-
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
-      <ImageBackground
-        source={backdropSource}
-        style={StyleSheet.absoluteFillObject}
-        resizeMode="cover"
-      />
-
-      {blurSupported ? (
-        <BlurView
-          intensity={
-            hasSessionCover
-              ? ListenSessionTheme.coverBlurIntensity
-              : ListenSessionTheme.fallbackBlurIntensity
-          }
-          tint="light"
-          style={StyleSheet.absoluteFillObject}
-        />
-      ) : null}
-      <View
-        style={[
-          StyleSheet.absoluteFillObject,
-          hasSessionCover ? styles.scrimWithCover : styles.scrim,
-          !blurSupported && !hasSessionCover && styles.scrimStrong,
-        ]}
-      />
+      <ListenPlayerAmbient isPlaying={isPlaying} />
 
       <View style={[styles.content, { paddingTop: insets.top + 8 }]}>
         <View style={styles.topBar}>
@@ -368,7 +328,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
             accessibilityRole="button"
             accessibilityLabel="Close session"
           >
-            <Icon name="close" size={22} color={PraaniTheme.ink} />
+            <Icon name="close" size={22} color={PraaniTheme.card} />
           </TouchableOpacity>
           <View style={styles.topActions}>
             <TouchableOpacity
@@ -430,7 +390,6 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
               positionTime={positionTime}
               durationTime={durationTime}
               accentColor={ListenSessionTheme.playAccent}
-              lightTheme
             />
           ) : null}
         </View>
@@ -451,15 +410,6 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: PraaniTheme.canvas,
-  },
-  scrimWithCover: {
-    backgroundColor: ListenSessionTheme.scrimWithCover,
-  },
-  scrim: {
-    backgroundColor: ListenSessionTheme.scrim,
-  },
-  scrimStrong: {
-    backgroundColor: ListenSessionTheme.scrimStrong,
   },
   content: {
     flex: 1,
@@ -534,9 +484,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 20,
     lineHeight: 26,
-    textShadowColor: HomeStudioTheme.accentWash,
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
   },
   errorBox: {
     alignItems: 'center',

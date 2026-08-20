@@ -1,7 +1,6 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
-import YogaTheme from '../../constants/YogaTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
@@ -37,10 +36,11 @@ export const MeditoTransportControls: React.FC<Props> = ({
   accentColor = HomeStudioTheme.leaf,
   lightTheme = false,
 }) => {
-  const sideIconColor = lightTheme ? '#fff' : YogaTheme.text
-  const sideBg = lightTheme ? 'rgba(255,255,255,0.2)' : YogaTheme.surface
-  const sideBorder = lightTheme ? 'rgba(255,255,255,0.35)' : YogaTheme.border
-  const timeColor = lightTheme ? 'rgba(255,255,255,0.85)' : YogaTheme.textSecondary
+  const sideIconColor = lightTheme ? '#fff' : HomeStudioTheme.textPrimary
+  const sideBg = lightTheme ? 'rgba(255,255,255,0.2)' : PraaniTheme.card
+  const sideBorder = lightTheme ? 'rgba(255,255,255,0.35)' : PraaniTheme.border
+  const timeColor = lightTheme ? 'rgba(255,255,255,0.85)' : HomeStudioTheme.textSecondary
+  const playIconColor = '#FFFFFF'
 
   return (
     <View style={styles.wrap}>
@@ -64,7 +64,7 @@ export const MeditoTransportControls: React.FC<Props> = ({
           accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
           activeOpacity={0.85}
         >
-          <Icon name={isPlaying ? 'pause' : 'play-arrow'} size={36} color="#12241F" />
+          <Icon name={isPlaying ? 'pause' : 'play-arrow'} size={36} color={playIconColor} />
         </TouchableOpacity>
 
         <TouchableOpacity

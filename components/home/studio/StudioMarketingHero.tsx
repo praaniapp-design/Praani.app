@@ -49,6 +49,7 @@ export function StudioMarketingHero({
   const featured = useMemo(() => resolveFeaturedPractice(new Date(), dayPhase), [dayPhase])
   const todayIdx = useMemo(() => mondayBasedWeekdayIndex(), [])
   const [selectedDay, setSelectedDay] = useState(todayIdx)
+  const [weekPlanOpen, setWeekPlanOpen] = useState(false)
 
   const flow = useMemo(() => getDailyFlowForWeekday(selectedDay), [selectedDay])
   const isToday = selectedDay === todayIdx
@@ -109,6 +110,9 @@ export function StudioMarketingHero({
 
         <View style={styles.content}>
           <Text style={styles.title}>{flow.title}</Text>
+          <Text style={styles.flowExplainer}>
+            Your guided routine for today — movement, breath, and calm in one flow.
+          </Text>
 
           {workoutLine ? (
             <Text style={styles.workoutLine} numberOfLines={1}>
@@ -152,56 +156,78 @@ export function StudioMarketingHero({
               </TouchableOpacity>
             ) : null}
           </View>
-
-          <Text style={styles.socialProof}>• 12.4k practiced tonight</Text>
         </View>
       </View>
 
-      <Text style={[styles.catalogueLabel, compact && styles.catalogueLabelCompact]}>
-        WEEK CATALOGUE
-      </Text>
-      <View style={styles.weekStrip} accessibilityRole="summary">
-        {DAY_LETTERS.map((letter, idx) => {
-          const dayFlow = getDailyFlowForWeekday(idx)
-          const isSelected = idx === selectedDay
-          const isToday = idx === todayIdx
-          return (
-            <Pressable
-              key={`${letter}-${idx}`}
-              onPress={() => {
-                if (Platform.OS !== 'web') {
-                  void Haptics.selectionAsync()
-                }
-                setSelectedDay(idx)
-              }}
-              style={[styles.weekTouch]}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={`${dayFlow.title}${idx === todayIdx ? ', today' : ''}`}
-              accessibilityState={{ selected: idx === selectedDay }}
-            >
-              <View
-                style={[
-                  styles.weekDay,
-                  isToday && styles.weekDayToday,
-                  isSelected && !isToday && styles.weekDaySelected,
-                ]}
-              >
-                <Text
-                  style={[styles.weekDayLetter, isSelected && !isToday && styles.weekDayLetterOn]}
+      <TouchableOpacity
+        onPress={() => setWeekPlanOpen((open) => !open)}
+        style={styles.weekPlanToggle}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: weekPlanOpen }}
+        accessibilityLabel={weekPlanOpen ? 'Hide week plan' : 'See week plan'}
+      >
+        <Text style={styles.weekPlanToggleText}>
+          {weekPlanOpen ? 'Hide week plan' : 'See week plan'}
+        </Text>
+        <Icon
+          name={weekPlanOpen ? 'chevron-up' : 'chevron-down'}
+          size={18}
+          color={HomeStudioTheme.leaf}
+        />
+      </TouchableOpacity>
+
+      {weekPlanOpen ? (
+        <>
+          <Text style={[styles.catalogueLabel, compact && styles.catalogueLabelCompact]}>
+            THIS WEEK
+          </Text>
+          <View style={styles.weekStrip} accessibilityRole="summary">
+            {DAY_LETTERS.map((letter, idx) => {
+              const dayFlow = getDailyFlowForWeekday(idx)
+              const isSelected = idx === selectedDay
+              const isToday = idx === todayIdx
+              return (
+                <Pressable
+                  key={`${letter}-${idx}`}
+                  onPress={() => {
+                    if (Platform.OS !== 'web') {
+                      void Haptics.selectionAsync()
+                    }
+                    setSelectedDay(idx)
+                  }}
+                  style={[styles.weekTouch]}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${dayFlow.title}${idx === todayIdx ? ', today' : ''}`}
+                  accessibilityState={{ selected: idx === selectedDay }}
                 >
-                  {letter}
-                </Text>
-              </View>
-              {isToday ? <View style={styles.weekTodayDot} /> : null}
-            </Pressable>
-          )
-        })}
-      </View>
-      {!isToday ? (
-        <TouchableOpacity onPress={() => setSelectedDay(todayIdx)} hitSlop={8}>
-          <Text style={styles.backToday}>Back to today · {getTodayDailyFlow().title}</Text>
-        </TouchableOpacity>
+                  <View
+                    style={[
+                      styles.weekDay,
+                      isToday && styles.weekDayToday,
+                      isSelected && !isToday && styles.weekDaySelected,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.weekDayLetter,
+                        isSelected && !isToday && styles.weekDayLetterOn,
+                      ]}
+                    >
+                      {letter}
+                    </Text>
+                  </View>
+                  {isToday ? <View style={styles.weekTodayDot} /> : null}
+                </Pressable>
+              )
+            })}
+          </View>
+          {!isToday ? (
+            <TouchableOpacity onPress={() => setSelectedDay(todayIdx)} hitSlop={8}>
+              <Text style={styles.backToday}>Back to today · {getTodayDailyFlow().title}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </>
       ) : null}
     </View>
   )
@@ -258,6 +284,13 @@ const styles = StyleSheet.create({
     color: '#1A2B25',
     letterSpacing: -0.4,
     lineHeight: 30,
+  },
+  flowExplainer: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: HomeStudioTheme.textSecondary,
+    lineHeight: 18,
+    marginTop: 6,
   },
   workoutLine: {
     fontFamily: HomeFonts.semiBold,
@@ -326,12 +359,18 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 14,
   },
-  socialProof: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
-    color: '#8A9A94',
-    marginTop: 10,
-    textAlign: 'left',
+  weekPlanToggle: {
+    marginTop: 14,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  weekPlanToggleText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: HomeStudioTheme.leaf,
   },
   catalogueLabel: {
     marginTop: 16,

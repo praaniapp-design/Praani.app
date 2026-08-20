@@ -91,7 +91,8 @@ export function resolveMoodFlowForCheckin(
   checkin: MoodPrescriptionInput['checkin'],
   hour: number = new Date().getHours()
 ): { flow: MoodFlow; pillId: HomeMoodPillId | 'high-stress' } {
-  if (checkin.stress >= 8) {
+  // High-stress acute path only when stress is truly high and no explicit pill was chosen
+  if (checkin.stress >= 8 && checkin.pillId == null) {
     return { flow: getHighStressMoodFlow(), pillId: 'high-stress' }
   }
   const pillId = checkin.pillId ?? checkinToMoodPill(checkin as DailyCheckin)

@@ -87,6 +87,7 @@ export function StudioVitalStrip({
 const styles = StyleSheet.create({
   wrap: {
     marginTop: 28,
+    marginBottom: 4,
   },
   wrapCompact: {
     marginTop: 16,

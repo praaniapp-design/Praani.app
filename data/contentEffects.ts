@@ -286,6 +286,98 @@ export const CONTENT_EFFECT_PROFILES: ContentEffectProfile[] = [
     avoidWhen: ['high_stress', 'pre_sleep'],
     why: 'Slightly longer walk to lift energy after breath and light yoga.',
   }),
+
+  // ── Guided video (existing catalogue IDs only) ───────────────────────────
+  p({
+    id: 'desk_yoga_001',
+    modality: 'guided_video',
+    mental: { stress_relief: 2, calm: 1 },
+    physical: { release: 2, mobility: 1 },
+    intensity: 'gentle',
+    why: 'Desk neck and shoulder release — tension relief without leaving your chair.',
+  }),
+  p({
+    id: 'desk_yoga_003',
+    modality: 'guided_video',
+    mental: { stress_relief: 1, calm: 1, focus: 1 },
+    physical: { release: 1, mobility: 1 },
+    intensity: 'gentle',
+    why: 'Quick posture reset for rounded shoulders after sitting.',
+  }),
+  p({
+    id: 'breath-nervous-reset',
+    modality: 'guided_video',
+    mental: { stress_relief: 2, calm: 2 },
+    physical: { release: 1, grounding: 1 },
+    intensity: 'gentle',
+    why: 'Extended-exhale video to downshift anxiety at the desk.',
+  }),
+  p({
+    id: 'breath-box-2min',
+    modality: 'guided_video',
+    mental: { focus: 2, calm: 1, stress_relief: 1 },
+    physical: { grounding: 1 },
+    intensity: 'gentle',
+    why: 'Two-minute box breath video when pressure hits.',
+  }),
+  p({
+    id: 'breath-box-5min',
+    modality: 'guided_video',
+    mental: { focus: 2, calm: 1 },
+    physical: { grounding: 1 },
+    intensity: 'gentle',
+    avoidWhen: ['pre_sleep'],
+    why: 'Longer box breath video to rebuild focus before deep work.',
+  }),
+  p({
+    id: 'breath-478-sleep',
+    modality: 'guided_video',
+    mental: { rest: 2, calm: 1, stress_relief: 1 },
+    physical: { release: 1, grounding: 1 },
+    intensity: 'gentle',
+    why: '4-7-8 breath video to slow the system toward sleep.',
+  }),
+  p({
+    id: 'stretch_002',
+    modality: 'guided_video',
+    mental: { calm: 1, stress_relief: 1, energy: 1 },
+    physical: { mobility: 2, release: 1 },
+    intensity: 'gentle',
+    avoidWhen: ['high_stress'],
+    why: 'Daily stretch for mobility and a soft stress release.',
+  }),
+  p({
+    id: 'stretch_003',
+    modality: 'guided_video',
+    mental: { calm: 1, rest: 1 },
+    physical: { release: 2, mobility: 1 },
+    intensity: 'gentle',
+    why: 'Short cool-down stretches when you need a quick body reset.',
+  }),
+  p({
+    id: 'bk_meditation_experience_vr',
+    modality: 'guided_video',
+    mental: { calm: 2, rest: 1 },
+    physical: { grounding: 1 },
+    intensity: 'gentle',
+    why: 'Raja Yoga meditation film to settle the mind.',
+  }),
+  p({
+    id: 'meditation_sleep_better_tonight',
+    modality: 'guided_video',
+    mental: { rest: 2, calm: 1 },
+    physical: { release: 1 },
+    intensity: 'gentle',
+    why: 'Guided sleep meditation to close the evening.',
+  }),
+  p({
+    id: 'meditation_calm_your_mind',
+    modality: 'guided_video',
+    mental: { calm: 2, stress_relief: 1 },
+    physical: { grounding: 1 },
+    intensity: 'gentle',
+    why: 'Calm-mind meditation video when thoughts feel busy.',
+  }),
 ]
 
 const BY_ID = new Map(CONTENT_EFFECT_PROFILES.map((x) => [x.id, x]))
@@ -304,6 +396,7 @@ export function effectIdForStep(step: {
   courseId?: string
   soundTrackId?: string
   targetMinutes?: number
+  videoId?: string
 }): string | null {
   switch (step.modality) {
     case 'breathe':

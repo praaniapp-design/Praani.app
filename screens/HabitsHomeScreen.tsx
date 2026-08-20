@@ -43,6 +43,7 @@ type PracticeTile = {
   done: boolean
 }
 
+const CTA_FILL = '#3E7564'
 const RING = 64
 const STROKE = 6
 const RADIUS = (RING - STROKE) / 2
@@ -161,17 +162,12 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
             onPress={() => navigation.navigate('HabitsDashboard')}
             style={({ pressed }) => [pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Open habits insights dashboard"
+            accessibilityLabel="Open habit history"
           >
-            <LinearGradient
-              colors={HomeStudioTheme.playGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.insightsBtn}
-            >
-              <Icon name="stats-chart" size={15} color={HomeStudioTheme.ink} />
-              <Text style={styles.insightsBtnText}>Insights</Text>
-            </LinearGradient>
+            <View style={styles.insightsBtn}>
+              <Icon name="stats-chart" size={15} color={HomeStudioTheme.cream} />
+              <Text style={styles.insightsBtnText}>History</Text>
+            </View>
           </Pressable>
         </View>
 
@@ -267,8 +263,8 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
                   <Icon name="stats-chart" size={14} color={HabitTheme.accent} />
                 </View>
                 <View>
-                  <Text style={styles.insightsLinkTitle}>View insights</Text>
-                  <Text style={styles.insightsLinkSub}>Streaks and 4-week history</Text>
+                  <Text style={styles.insightsLinkTitle}>View history</Text>
+                  <Text style={styles.insightsLinkSub}>Streaks and 4-week habit log</Text>
                 </View>
               </View>
               <Icon name="chevron-forward" size={18} color={HabitTheme.accent} />
@@ -341,14 +337,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
                 onPress={() => navigation.navigate('AddHabit')}
                 accessibilityRole="button"
               >
-                <LinearGradient
-                  colors={HomeStudioTheme.playGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.emptyBtnFill}
-                >
-                  <Text style={styles.emptyBtnText}>Add a habit</Text>
-                </LinearGradient>
+                <Text style={styles.emptyBtnText}>Add a habit</Text>
               </Pressable>
             </HabitGlassCard>
           ) : (
@@ -391,11 +380,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 999,
+    backgroundColor: CTA_FILL,
   },
   insightsBtnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: HomeStudioTheme.ink,
+    color: HomeStudioTheme.cream,
     letterSpacing: -0.1,
   },
   pressed: { opacity: 0.88, transform: [{ scale: 0.98 }] },
@@ -629,15 +619,13 @@ const styles = StyleSheet.create({
   emptyBtn: {
     alignSelf: 'flex-start',
     borderRadius: 14,
-    overflow: 'hidden',
-  },
-  emptyBtnFill: {
+    backgroundColor: CTA_FILL,
     paddingHorizontal: 18,
     paddingVertical: 12,
   },
   emptyBtnText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: HomeStudioTheme.ink,
+    color: HomeStudioTheme.cream,
   },
 })
