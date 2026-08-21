@@ -4,8 +4,8 @@
 |-------|--------|
 | **Date opened** | 2026-08-21 |
 | **Branch** | `main` |
-| **Last pushed commit** | `d8c343e` — Add Daily Flow Composer and Home practice clarity for Praani |
-| **Working tree note** | Uncommitted at baseline open: CBT journeys (`Clear your head`), Home mind-tools entry, related docs. **Include these in test build** before Phase 1 media/nav on CBT. |
+| **Last pushed commit** | `d123f2e` — Add Clear your head CBT journeys and pre-production QA program |  
+| **Working tree note** | CBT + QA docs pushed. Only leftover untracked: `constants/HomeStudioTheme.dark.ts.bak` (ignore). |
 | **Site** | `https://praani.app` (AppConfig) |
 | **Billing** | Out of scope (Razorpay). Respect `EXPO_PUBLIC_BILLING_DISABLED` / paywall stubs — do not deep-test payments. |
 | **Design polish** | Out of scope |

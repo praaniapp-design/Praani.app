@@ -21,7 +21,7 @@ For each row: open from Home (or noted entry) → exercise → header back → (
 | N5 | Sounds (SoundTherapy) play → leave tab | | | | | |
 | N6 | GuidedVideoHome → Player | | | | | |
 | N7 | MoodJourney → Start path / first step | | | | | |
-| N8 | CbtJourneyHub → Play → cards → Done | | | | | |
+| N8 | CbtJourneyHub → Play → cards → Done | Pass (web) | — | Pass | Web smoke `d123f2e`: Boss path → repair cards. Done click not re-verified after cards (automation interrupt). |
 | N9 | DailyFlowComposer → Add → Studio → back to composer | | | | | |
 | N10 | DailyFlowComposer Save → Home | | | | | |
 | N11 | HabitsHome → AddHabit → back | | | | | |
@@ -61,7 +61,7 @@ Minimum sign-off:
 | C5 | Home Start (custom mode) | `customDailyFlowSteps` not weekday only | |
 | C6 | Home Start (suggested) | Weekday `WEEKLY_DAILY_FLOW` | |
 | C7 | Mood stressed → Start journey | Curated stress stack advances | |
-| C8 | CBT Boss path → leaf cards | Non-empty prewritten cards | |
+| C8 | CBT Boss path → leaf cards | Non-empty prewritten cards | Pass (web) |
 | C9 | Reset flow step complete | Next modality; exit clears `activeFlow` | |
 
 ---

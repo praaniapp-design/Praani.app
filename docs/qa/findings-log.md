@@ -13,13 +13,27 @@ Append-only. Newest at top.
 
 ---
 
+## F-007 — Web smoke: CBT Boss path reaches solution cards (Pass)
+- **Sev:** n/a  
+- **Module:** cbt  
+- **Status:** Pass (2026-08-21, Chrome via localhost:8081)  
+- **Build:** `d123f2e`  
+- **Steps:** Onboarding → Skip to Home (landed on Clear your head via prior `/clear-head` route) → Boss gave hard feedback → work deliverable → clear fix → own it → **24-hour repair plan** + **Short status line** cards shown with Done / Answer again / Pick another situation.  
+- **Notes:** Deep link `/clear-head` still requires completing welcome/onboarding first on fresh profile.
+
+## F-008 — Membership headphone claim banner overlays CBT journey
+- **Sev:** P2  
+- **Module:** cbt / billing UI  
+- **Status:** Open  
+- **Platform:** web  
+- **Finding:** “Claim a free Bluetooth headphone” banner sits on top of CBT question/cards screens and can crop the question title. Distracts from situation guide; not Razorpay checkout itself but membership promo.  
+- **Suggest:** Hide claim banner on `CbtJourneyHub` / `CbtJourneyPlay` or push content below safe area.
+
 ## F-001 — Baseline: uncommitted CBT / mind-tools on working tree
 - **Sev:** P2 (process)  
 - **Module:** nav / cbt  
-- **Status:** Open  
-- **Build:** after `d8c343e` (dirty tree)  
-- **Finding:** CBT journeys + Home “Clear your head” exist locally but were **not** in last push. Phase 1 CBT rows will fail on clean `origin/main` until committed.  
-- **Action:** Commit/push CBT pack before external QA on that feature, or scope CBT out of Phase 1 for clean SHA.
+- **Status:** Fixed  
+- **Resolution:** Pushed in `d123f2e` (CBT + Home entry + QA docs).
 
 ## F-002 — MeditoPlayer `staysActiveInBackground: true`
 - **Sev:** P1 candidate (product decision) / P0 if audio survives **in-app** navigation  
