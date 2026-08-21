@@ -7,15 +7,47 @@ import { HabitTheme } from '../constants/HabitTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { useAppSelector } from '../hooks/useAppSelector'
+import { rootNavigationRef } from '../navigation/rootNavigationRef'
 import { fetchOwnHeadphoneClaim } from '../services/billing/kitCheckout'
 import { openMembershipScreen } from '../services/billing/membershipNav'
 import { getSupabase } from '../services/billing/supabase'
 
 const APPEAR_AFTER_MS = 12_000
 
+/** Routes where the promo must not cover focused work or player chrome. */
+const HIDE_BANNER_ROUTES = new Set([
+  'CbtJourneyHub',
+  'CbtJourneyPlay',
+  'MeditoPlayer',
+  'GuidedVideoPlayer',
+  'BreathingSession',
+])
+
+function useFocusedRouteName(): string | undefined {
+  const [name, setName] = useState<string | undefined>(() =>
+    rootNavigationRef.isReady() ? rootNavigationRef.getCurrentRoute()?.name : undefined
+  )
+
+  useEffect(() => {
+    const sync = () => {
+      if (!rootNavigationRef.isReady()) {
+        setName(undefined)
+        return
+      }
+      setName(rootNavigationRef.getCurrentRoute()?.name)
+    }
+    sync()
+    const unsub = rootNavigationRef.addListener('state', sync)
+    return unsub
+  }, [])
+
+  return name
+}
+
 /** Delayed promo for complimentary Bluetooth headphones. Stays visible until Claim or Close. */
 export function HeadphoneClaimBanner() {
   const insets = useSafeAreaInsets()
+  const focusedRoute = useFocusedRouteName()
   const onboardingComplete = useAppSelector((s) => s.mood?.onboardingComplete ?? false)
   const { openPaywall } = usePaywall()
   const [ready, setReady] = useState(false)
@@ -41,7 +73,9 @@ export function HeadphoneClaimBanner() {
     })()
   }, [onboardingComplete])
 
-  if (!onboardingComplete || !ready || dismissed || claimed) return null
+  const hideForRoute = focusedRoute != null && HIDE_BANNER_ROUTES.has(focusedRoute)
+
+  if (!onboardingComplete || !ready || dismissed || claimed || hideForRoute) return null
 
   const onClaim = () => {
     setDismissed(true)

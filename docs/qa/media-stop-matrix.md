@@ -18,11 +18,11 @@
 
 | Surface | Header back | Navigate Home | Open other session | App background 2m | Pass? |
 |---------|-------------|---------------|--------------------|-------------------|-------|
-| MeditoPlayer | | | | | |
-| SoundTherapy | | | | | |
-| BreathingSession | | | | | |
-| GuidedVideoPlayer | | | | | |
-| WalkSession | | | | | |
+| MeditoPlayer | Close session → home UI (F-010) | — | — | ☐ device | Partial |
+| SoundTherapy | — | Tab Home after Rain NOW PLAYING (F-010) | — | ☐ | Partial |
+| BreathingSession | ☐ | ☐ | ☐ | ☐ | ☐ |
+| GuidedVideoPlayer | Go back → 0 YT iframes (F-010) | — | — | ☐ | Partial |
+| WalkSession | ☐ | ☐ | ☐ | ☐ | ☐ |
 
 ### Android
 

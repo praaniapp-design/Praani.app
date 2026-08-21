@@ -1,4 +1,4 @@
-import { NavigationContainer, DefaultTheme, NavigationContainerRef } from '@react-navigation/native'
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native'
 import { createStackNavigator } from '@react-navigation/stack'
 import * as React from 'react'
 import { ColorSchemeName } from 'react-native'
@@ -7,6 +7,7 @@ import NotFoundScreen from '../screens/NotFoundScreen'
 import { RootStackParamList } from '../types'
 import { OnboardingGate } from '../components/OnboardingGate'
 import LinkingConfiguration from './LinkingConfiguration'
+import { rootNavigationRef } from './rootNavigationRef'
 import { stackScreenOptions } from './stackScreenOptions'
 import { initializeAnalytics, logEvent } from '../utils/analytics'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
@@ -25,14 +26,13 @@ const PRAANI_NAV_THEME = {
 
 export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeName }) {
   void colorScheme
-  const navigationContainerRef = React.useRef<NavigationContainerRef<any>>(null)
 
   React.useEffect(() => {
     void initializeAnalytics()
   }, [])
 
   const handleNavigationStateChange = () => {
-    const currentRouteName = navigationContainerRef?.current?.getCurrentRoute()?.name
+    const currentRouteName = rootNavigationRef.getCurrentRoute()?.name
     void logEvent(currentRouteName ? `Screen:${currentRouteName}` : 'Screen:Unknown')
   }
 
@@ -41,7 +41,7 @@ export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeNa
       linking={LinkingConfiguration}
       theme={PRAANI_NAV_THEME}
       onStateChange={handleNavigationStateChange}
-      ref={navigationContainerRef}
+      ref={rootNavigationRef}
     >
       <RootNavigator />
     </NavigationContainer>
