@@ -69,6 +69,9 @@ export type MainStackParamList = {
   SoundTherapy: undefined
   CheckIn: undefined
   MoodJourney: { pillId: HomeMoodPillId }
+  /** Prebuilt CBT situation journeys (forced-choice → solution cards). */
+  CbtJourneyHub: undefined
+  CbtJourneyPlay: { journeyId: string }
   HabitsHome: NO_PARAMS
   HabitsDashboard: NO_PARAMS
   AddHabit: undefined

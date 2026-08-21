@@ -73,6 +73,8 @@ export const HomeStudioTheme = {
     modalitySub: 'Tap a card to open that practice',
     videoLibraryTitle: 'Video library',
     videoLibrarySub: 'Yoga, stretch, workout, and meditation videos',
+    mindToolsTitle: 'Clear your head',
+    mindToolsSub: 'Boss feedback, worry, putting things off — tap through to a plan',
     vitalEyebrow: 'TODAY',
   },
 } as const

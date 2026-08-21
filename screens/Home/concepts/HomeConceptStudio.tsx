@@ -84,6 +84,10 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
     [navigateMain]
   )
 
+  const openMindTools = useCallback(() => {
+    navigateMain('CbtJourneyHub')
+  }, [navigateMain])
+
   const openProgress = useCallback(() => {
     const tabNav = navigation.getParent()
     if (tabNav && 'navigate' in tabNav) {
@@ -131,7 +135,11 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           compact={compact}
         />
 
-        <StudioModalityRow onSelectModality={handleModality} compact={compact} />
+        <StudioModalityRow
+          onSelectModality={handleModality}
+          onOpenMindTools={openMindTools}
+          compact={compact}
+        />
       </HomeConceptShell>
     </View>
   )

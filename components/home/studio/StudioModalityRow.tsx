@@ -10,6 +10,7 @@ import { StudioLibraryCard } from './StudioLibraryCard'
 
 type Props = {
   onSelectModality: (id: HomeModalityId) => void
+  onOpenMindTools?: () => void
   compact?: boolean
 }
 
@@ -149,6 +150,7 @@ function ModalityStrip({
 
 export function StudioModalityRow({
   onSelectModality,
+  onOpenMindTools,
   compact = false,
 }: Props): React.ReactElement {
   useEffect(() => {
@@ -183,18 +185,39 @@ export function StudioModalityRow({
         cardWidth={PRACTICE_CARD}
       />
 
-      <Pressable
-        style={({ pressed }) => [styles.videoLink, pressed && styles.videoLinkPressed]}
-        onPress={() => onSelectModality('guided')}
-        accessibilityRole="button"
-        accessibilityLabel={`${HomeStudioTheme.copy.videoLibraryTitle}. ${HomeStudioTheme.copy.videoLibrarySub}`}
-      >
-        <View style={styles.videoLinkBody}>
-          <Text style={styles.videoLinkTitle}>{HomeStudioTheme.copy.videoLibraryTitle}</Text>
-          <Text style={styles.videoLinkSub}>{HomeStudioTheme.copy.videoLibrarySub}</Text>
-        </View>
-        <Icon name="chevron-forward" size={20} color={HomeStudioTheme.leaf} />
-      </Pressable>
+      <View style={styles.linkColumn}>
+        {onOpenMindTools ? (
+          <Pressable
+            style={({ pressed }) => [styles.mindLink, pressed && styles.videoLinkPressed]}
+            onPress={onOpenMindTools}
+            accessibilityRole="button"
+            accessibilityLabel={`${HomeStudioTheme.copy.mindToolsTitle}. ${HomeStudioTheme.copy.mindToolsSub}`}
+          >
+            <View style={styles.mindIconWrap}>
+              <Icon name="bulb-outline" size={22} color={HomeStudioTheme.leaf} />
+            </View>
+            <View style={styles.videoLinkBody}>
+              <Text style={styles.mindEyebrow}>SITUATION GUIDE</Text>
+              <Text style={styles.videoLinkTitle}>{HomeStudioTheme.copy.mindToolsTitle}</Text>
+              <Text style={styles.videoLinkSub}>{HomeStudioTheme.copy.mindToolsSub}</Text>
+            </View>
+            <Icon name="chevron-forward" size={20} color={HomeStudioTheme.leaf} />
+          </Pressable>
+        ) : null}
+
+        <Pressable
+          style={({ pressed }) => [styles.videoLink, pressed && styles.videoLinkPressed]}
+          onPress={() => onSelectModality('guided')}
+          accessibilityRole="button"
+          accessibilityLabel={`${HomeStudioTheme.copy.videoLibraryTitle}. ${HomeStudioTheme.copy.videoLibrarySub}`}
+        >
+          <View style={styles.videoLinkBody}>
+            <Text style={styles.videoLinkTitle}>{HomeStudioTheme.copy.videoLibraryTitle}</Text>
+            <Text style={styles.videoLinkSub}>{HomeStudioTheme.copy.videoLibrarySub}</Text>
+          </View>
+          <Icon name="chevron-forward" size={20} color={HomeStudioTheme.leaf} />
+        </Pressable>
+      </View>
     </View>
   )
 }
@@ -219,8 +242,38 @@ const styles = StyleSheet.create({
   scrollEnd: {
     width: 8,
   },
-  videoLink: {
+  linkColumn: {
     marginTop: 20,
+    gap: 10,
+  },
+  mindLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    borderRadius: HomeStudioTheme.cardRadius,
+    borderWidth: 1.5,
+    borderColor: HomeStudioTheme.accentLine,
+    backgroundColor: HomeStudioTheme.accentWash,
+  },
+  mindIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  mindEyebrow: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 10,
+    letterSpacing: 1.2,
+    color: HomeStudioTheme.leaf,
+    marginBottom: 2,
+  },
+  videoLink: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

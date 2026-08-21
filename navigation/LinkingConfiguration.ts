@@ -65,6 +65,8 @@ const linkingScreens = {
       SoundTherapy: 'sound',
       CheckIn: 'checkin',
       MoodJourney: 'mood-journey',
+      CbtJourneyHub: 'clear-head',
+      CbtJourneyPlay: 'clear-head/:journeyId',
       HabitsHome: 'habits',
       HabitsDashboard: 'habits/insights',
       AddHabit: 'habits/add',

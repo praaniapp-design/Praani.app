@@ -1,0 +1,52 @@
+# Media stop-on-exit matrix
+
+**Rule:** Leaving a session must stop/unload playback. Ghost audio/video on Home = **P0**.
+
+## Code-audit baseline (2026-08-21, static review)
+
+| Surface | Cleanup mechanism (code) | Risk notes | Manual status |
+|---------|--------------------------|------------|---------------|
+| **MeditoPlayer** | `unloadAll()` on effect cleanup + reset exit/next + finish | Sets `staysActiveInBackground: true` — OS background may keep audio by design; **navigation away must still unload**. Verify ambient + main both clear. | ☐ |
+| **SoundTherapy** | `useFocusEffect` cleanup + unmount `stop()` | Good pattern. Verify tab switch away from Sounds. | ☐ |
+| **BreathingSession** | `BreathingExercise` releases session audio on unmount (`releaseBreatheSessionAudio`) | Verify bg music + phase cues stop on header back and reset exit. | ☐ |
+| **GuidedVideoPlayer** | `GuidedYoutubePlayer` `destroy()` on effect cleanup | Relies on screen **unmount**. Modal + fast remount: verify no dual players. Back/close must unmount. | ☐ |
+| **WalkSession** | Timers/sensors + `resetExit` | No AV typically; assert no runaway timers after back. | ☐ |
+
+## Manual matrix (fill per platform)
+
+### Web Chrome
+
+| Surface | Header back | Navigate Home | Open other session | App background 2m | Pass? |
+|---------|-------------|---------------|--------------------|-------------------|-------|
+| MeditoPlayer | | | | | |
+| SoundTherapy | | | | | |
+| BreathingSession | | | | | |
+| GuidedVideoPlayer | | | | | |
+| WalkSession | | | | | |
+
+### Android
+
+| Surface | Header back | Hardware back | Tab Home | Other session | Pass? |
+|---------|-------------|---------------|----------|---------------|-------|
+| MeditoPlayer | | | | | |
+| SoundTherapy | | | | | |
+| BreathingSession | | | | | |
+| GuidedVideoPlayer | | | | | |
+| WalkSession | | | | | |
+
+### iOS
+
+| Surface | Header back | Home gesture / tab | Other session | Silent switch | Pass? |
+|---------|-------------|--------------------|---------------|---------------|-------|
+| MeditoPlayer | | | | | |
+| SoundTherapy | | | | | |
+| BreathingSession | | | | | |
+| GuidedVideoPlayer | | | | | |
+| WalkSession | | | | | |
+
+## Overlap attacks (always P0 if fail)
+
+1. Start Medito → immediately open Guided Video (without waiting).  
+2. Start Sounds loop → open Breathe session.  
+3. Daily Flow: breathe → video → back mid-video → confirm silence + flow state.  
+4. Medito with ambient on → back → confirm **both** dead.  

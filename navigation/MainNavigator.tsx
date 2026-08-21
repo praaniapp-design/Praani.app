@@ -23,6 +23,8 @@ import { MeditoFavoritesScreen } from '../screens/MeditoFavoritesScreen'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import CheckInScreen from '../screens/CheckIn'
 import MoodJourneyScreen from '../screens/MoodJourneyScreen'
+import CbtJourneyHubScreen from '../screens/CbtJourneyHubScreen'
+import CbtJourneyPlayScreen from '../screens/CbtJourneyPlayScreen'
 import { HomeExploreScreen } from '../screens/HomeExploreScreen'
 import DailyResetPickerScreen from '../screens/DailyResetPickerScreen'
 import DailyRoutineEditorScreen from '../screens/DailyRoutineEditorScreen'
@@ -170,6 +172,16 @@ export default function MainNavigator() {
       <Stack.Screen
         name="MoodJourney"
         component={MoodJourneyScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="CbtJourneyHub"
+        component={CbtJourneyHubScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="CbtJourneyPlay"
+        component={CbtJourneyPlayScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
