@@ -4,6 +4,39 @@ Append-only. Newest at top.
 
 ---
 
+## F-019 — YogaHome Start bypassed membership gate
+- **Sev:** P1  
+- **Module:** yoga / billing  
+- **Status:** Fixed  
+- **Finding:** Hub `startCourse` navigated to `GuidedSession` without `tryYogaCourse`; Explore CourseDetail correctly showed Unlock for non-free IDs.  
+- **Resolution:** YogaHome uses `tryYogaCourse` before navigate.
+
+## F-018 — GuidedVideoPlayer deep-link leave empty stack
+- **Sev:** P1  
+- **Module:** video / nav  
+- **Status:** Fixed  
+- **Resolution:** `leavePlayer()` → `Main` when `!canGoBack()` (same pattern as breathe/Medito).
+
+## F-017 — ListenSoundscapesCard unused on Medito hub
+- **Sev:** P2  
+- **Module:** meditate  
+- **Status:** Fixed  
+- **Resolution:** Wired on `MeditoHome` → `MeditoBackgroundSounds`.
+
+## F-016 — YogaExplore unreachable from YogaHome
+- **Sev:** P2  
+- **Module:** yoga  
+- **Status:** Fixed  
+- **Resolution:** “Browse all courses” on YogaHome → `YogaExplore`.
+
+## F-015 — BreathingTechniqueDetail crash (missing BreatheTheme.phase)
+- **Sev:** P0  
+- **Module:** breathe  
+- **Status:** Fixed  
+- **Finding:** `/breathe/technique/coherent` → “Cannot read properties of undefined (reading 'inhale')” in `BreathePhasePreview`.  
+- **Root cause:** Theme migration dropped `phase` from `BreatheTheme`.  
+- **Resolution:** Restored `phase.inhale|hold|exhale` colors. Verified detail + duration Start.
+
 ## F-014 — Phase 1 web complete smoke (Pass web / open device)
 - **Sev:** n/a  
 - **Module:** phase-1  

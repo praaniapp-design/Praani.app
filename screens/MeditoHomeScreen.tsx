@@ -6,6 +6,7 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { ListenHubHero } from '../components/medito/ListenHubHero'
 import { ListenLibraryDoor } from '../components/medito/ListenLibraryDoor'
 import { ListenSessionBrowser } from '../components/medito/ListenSessionBrowser'
+import { ListenSoundscapesCard } from '../components/medito/ListenSoundscapesCard'
 import { ListenToolsSection } from '../components/medito/ListenToolsSection'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import {
@@ -107,6 +108,8 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
           onNavigate={onNavigate}
           onFavoritePress={onFavoritePress}
         />
+
+        <ListenSoundscapesCard onPress={() => navigation.navigate('MeditoBackgroundSounds')} />
 
         <ListenSessionBrowser
           sessions={catalog.sessions}

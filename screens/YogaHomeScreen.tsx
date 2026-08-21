@@ -32,6 +32,7 @@ import type { MainStackParamList } from '../types'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { practicedToday } from '../engine/dailySessionPicker'
 import { Icon } from '../components/ui/Icon'
+import { useContentAccess } from '../hooks/useContentAccess'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'YogaHome'>
@@ -45,6 +46,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
   const lastPracticeDay = useSelector((s: RootState) => s.yoga?.lastPracticeDay ?? null)
   const activeProgram = useSelector((s: RootState) => s.yoga?.activeProgram ?? null)
   const tabPad = useStudioHubTabBarPadding()
+  const { tryYogaCourse } = useContentAccess()
 
   const doneToday = practicedToday(lastPracticeDay)
   const hour = useMemo(() => new Date().getHours(), [])
@@ -105,6 +107,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
   }, [activeProgram])
 
   const startCourse = (courseId: string) => {
+    if (!tryYogaCourse(courseId)) return
     navigation.navigate('GuidedSession', { courseId })
   }
 
@@ -234,6 +237,17 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
         ) : null}
 
         <YogaStudioBrowse onPressCourse={(course) => startCourse(course.id)} />
+
+        <TouchableOpacity
+          style={styles.browseAll}
+          onPress={() => navigation.navigate('YogaExplore')}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="Browse all yoga courses"
+        >
+          <Text style={styles.browseAllText}>Browse all courses</Text>
+          <Icon name="chevron-forward" size={18} color={PraaniTheme.ink} />
+        </TouchableOpacity>
       </ScreenScrollView>
       <StudioHubTabBar />
     </SafeAreaView>
@@ -378,6 +392,25 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   sectionSpaced: { marginTop: 24 },
+  browseAll: {
+    marginHorizontal: YogaTheme.spacing.lg,
+    marginTop: 8,
+    marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: YogaTheme.borderLight,
+    backgroundColor: YogaTheme.surface,
+  },
+  browseAllText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+  },
   classList: {
     marginHorizontal: YogaTheme.spacing.lg,
     borderRadius: 20,

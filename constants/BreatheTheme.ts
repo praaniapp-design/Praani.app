@@ -16,6 +16,12 @@ const BreatheTheme = {
   accentSoft: 'rgba(46, 94, 78, 0.12)',
   success: PraaniTheme.primary,
   warning: PraaniTheme.sub,
+  /** Rhythm preview + session phase tints */
+  phase: {
+    inhale: '#1E6B57',
+    hold: '#4ADE80',
+    exhale: '#3D8F75',
+  },
   radius: {
     sm: 12,
     md: 16,

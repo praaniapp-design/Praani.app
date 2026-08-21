@@ -263,21 +263,25 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     )
   }
 
+  const leavePlayer = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack()
+      return
+    }
+    navigation.navigate('Main')
+  }
+
   const nextTitle = !inDailyFlow && next && next.id !== video.id ? next.title : undefined
   const showChrome = !landscapeFullscreen
-  const onBackPress = inDailyFlow
-    ? resetCtx?.canGoBack
-      ? resetBack
-      : resetExit
-    : () => navigation.goBack()
-  const onClosePress = inDailyFlow ? resetExit : () => navigation.goBack()
+  const onBackPress = inDailyFlow ? (resetCtx?.canGoBack ? resetBack : resetExit) : leavePlayer
+  const onClosePress = inDailyFlow ? resetExit : leavePlayer
   const onDonePress = () => {
     clearAutoplay()
     if (inDailyFlow) {
       resetNext()
       return
     }
-    navigation.goBack()
+    leavePlayer()
   }
 
   return (
