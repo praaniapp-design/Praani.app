@@ -242,7 +242,15 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const resetEyebrow = resetCtx
     ? `Daily routine · Step ${resetCtx.stepIndex + 1} of ${resetCtx.totalSteps}`
     : null
-  const onClosePress = resetCtx ? resetExit : () => navigation.goBack()
+  const leaveSession = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack()
+      return
+    }
+    navigation.navigate('Main')
+  }, [navigation])
+
+  const onClosePress = resetCtx ? resetExit : leaveSession
 
   const handleTimerComplete = useCallback(
     (stats: { elapsedSec: number; completedBreaths: number }) => {
@@ -281,8 +289,8 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
       advanceProgram()
       return
     }
-    navigation.goBack()
-  }, [hasNextProgramStep, resetFlowActive, advanceProgram, navigation])
+    leaveSession()
+  }, [hasNextProgramStep, resetFlowActive, advanceProgram, leaveSession])
 
   const handleStartSuggested = useCallback(
     (techniqueId: string) => {

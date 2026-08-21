@@ -4,6 +4,37 @@ Append-only. Newest at top.
 
 ---
 
+## F-014 — Phase 1 web complete smoke (Pass web / open device)
+- **Sev:** n/a  
+- **Module:** phase-1  
+- **Status:** **Web Pass** (2026-08-21) — P0 = 0 on exercised web rows  
+- **Custom Daily Flow:** Save path → Home “My daily flow · 4 sessions” → Start → `daily-custom` Step 1/4 Box breathing → Continue → yoga `morning-flow` step 1 → Close breathe exits to Home.  
+- **Mood:** `/mood-journey` Start Stay steady → `mood-calm` → Close → Home.  
+- **Overlap:** Sounds Rain → `/breathe/coherent` (no NOW PLAYING); Medito Power of Love → `/video/player/breath-478-sleep` (no Power title; 1 YT iframe for video).  
+- **Deep links:** clear-head, mood-journey, daily-flow, walk, habits, yoga, video/player — open correct screens.  
+- **Still open for Phase 7:** Android/iOS hardware back + OS background (F-002); CheckIn N12; Composer reorder D3; suggested weekday Start C6 while custom mode on.
+
+## F-013 — Claim banner allowlist (tabs only)
+- **Sev:** P2  
+- **Module:** billing UI  
+- **Status:** Fixed  
+- **Finding:** Banner still intercepted Habit Add back and other stack chrome after F-008/F-009.  
+- **Resolution:** Show banner only on main tab leaf routes (`HomeScreen`, `Sound`, `StatsScreen`, `ProfileScreen`, …); hide elsewhere.
+
+## F-012 — MeditoPlayer deep-link close with empty stack
+- **Sev:** P1  
+- **Module:** meditate / nav  
+- **Status:** Fixed  
+- **Finding:** Same class as F-011 — `goBack()` no-op when opened via deep link.  
+- **Resolution:** `handleClose` → `Main` when `!canGoBack()`.
+
+## F-011 — BreathingSession Done stuck on deep link
+- **Sev:** P1  
+- **Module:** breathe / nav  
+- **Status:** Fixed  
+- **Finding:** `/breathe/box` complete → Done called `navigation.goBack()` with empty stack → stayed on Session Complete.  
+- **Resolution:** `leaveSession()` uses `canGoBack()` else `navigate('Main')`. Composer Save uses the same pattern.
+
 ## F-009 — Headphone claim banner intercepts player chrome (web)
 - **Sev:** P2  
 - **Module:** billing UI / media  
@@ -21,11 +52,10 @@ Append-only. Newest at top.
 ## F-010 — Phase 1B web media-stop smoke (partial Pass)
 - **Sev:** n/a  
 - **Module:** media  
-- **Status:** Partial Pass (2026-08-21, Chrome localhost:8081)  
+- **Status:** Superseded by F-014 (full web media + overlap Pass)  
 - **Sounds:** Play Rain → NOW PLAYING → tab Home. UI cleared; `useFocusEffect` stop path exercised. (expo-av web exposes no `<audio>` DOM — cannot assert HTMLAudioElement pause.)  
 - **Medito:** Power of Love playing → Close session → Medito home. Unmount `unloadAll()` path exercised. Ambient+main both unloaded in code.  
 - **Guided video:** Day 1 BK meditation Play → Pause control active → Go back → **0 YouTube iframes** on library.  
-- **Still open:** Android hardware back; OS background behavior (F-002); Breathe session manual; overlap attacks in media-stop-matrix.
 
 ## F-006 — Unit gate (catalog / mood / daily flow / reset walk)
 - **Sev:** n/a  

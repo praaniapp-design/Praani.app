@@ -311,7 +311,11 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     }
     loadGeneration.current += 1
     await unloadAll()
-    navigation.goBack()
+    if (navigation.canGoBack()) {
+      navigation.goBack()
+      return
+    }
+    navigation.navigate('Main')
   }
 
   return (

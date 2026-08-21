@@ -14,13 +14,18 @@ import { getSupabase } from '../services/billing/supabase'
 
 const APPEAR_AFTER_MS = 12_000
 
-/** Routes where the promo must not cover focused work or player chrome. */
-const HIDE_BANNER_ROUTES = new Set([
-  'CbtJourneyHub',
-  'CbtJourneyPlay',
-  'MeditoPlayer',
-  'GuidedVideoPlayer',
-  'BreathingSession',
+/**
+ * Promo is allowed on main studio tabs only.
+ * Hidden on session stacks / composers so it cannot crop chrome or intercept back.
+ */
+const SHOW_BANNER_ROUTES = new Set([
+  'HomeScreen',
+  'Home',
+  'Sound',
+  'Progress',
+  'StatsScreen',
+  'ProfileScreen',
+  'Profile',
 ])
 
 function useFocusedRouteName(): string | undefined {
@@ -73,7 +78,7 @@ export function HeadphoneClaimBanner() {
     })()
   }, [onboardingComplete])
 
-  const hideForRoute = focusedRoute != null && HIDE_BANNER_ROUTES.has(focusedRoute)
+  const hideForRoute = focusedRoute != null && !SHOW_BANNER_ROUTES.has(focusedRoute)
 
   if (!onboardingComplete || !ready || dismissed || claimed || hideForRoute) return null
 

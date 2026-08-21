@@ -18,11 +18,11 @@
 
 | Surface | Header back | Navigate Home | Open other session | App background 2m | Pass? |
 |---------|-------------|---------------|--------------------|-------------------|-------|
-| MeditoPlayer | Close session → home UI (F-010) | — | — | ☐ device | Partial |
-| SoundTherapy | — | Tab Home after Rain NOW PLAYING (F-010) | — | ☐ | Partial |
-| BreathingSession | ☐ | ☐ | ☐ | ☐ | ☐ |
-| GuidedVideoPlayer | Go back → 0 YT iframes (F-010) | — | — | ☐ | Partial |
-| WalkSession | ☐ | ☐ | ☐ | ☐ | ☐ |
+| MeditoPlayer | Close → home (F-010/F-012) | — | → Guided video OK (F-014) | ☐ device | **Pass (web)** |
+| SoundTherapy | — | Tab Home (F-010) | → Breathe OK (F-014) | ☐ | **Pass (web)** |
+| BreathingSession | Close / resetExit → Home | — | — | ☐ | **Pass (web)** |
+| GuidedVideoPlayer | Go back → 0 YT iframes (F-010) | — | — | ☐ | **Pass (web)** |
+| WalkSession | Go back before sensors start | — | — | ☐ | **Pass (web)** |
 
 ### Android
 

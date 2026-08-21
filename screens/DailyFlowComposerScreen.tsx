@@ -102,7 +102,11 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
 
   const onSave = useCallback(() => {
     if (!persist()) return
-    navigation.goBack()
+    if (navigation.canGoBack()) {
+      navigation.goBack()
+      return
+    }
+    navigation.navigate('Main')
   }, [persist, navigation])
 
   const onStart = useCallback(() => {
