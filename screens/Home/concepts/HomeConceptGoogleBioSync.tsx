@@ -95,9 +95,13 @@ export function HomeConceptGoogleBioSync({ navigation: _navigation }: Props): Re
         {/* ── 2. Google Gemini Search Bar & Intent Filters ─────── */}
         <GoogleGeminiSearchBar
           onSelectIntent={(intent) => {
-            if (intent === 'breath') openModality('breathe')
-            else if (intent === 'stretch') openModality('yoga')
-            else if (intent === 'sleep' || intent === 'focus') openModality('meditate')
+            if (intent === 'breath') {
+              openModality('breathe')
+            } else if (intent === 'stretch') {
+              openModality('yoga')
+            } else if (intent === 'sleep' || intent === 'focus') {
+              openModality('meditate')
+            }
           }}
         />
 

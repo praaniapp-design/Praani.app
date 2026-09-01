@@ -10,8 +10,12 @@ import * as Linking from 'expo-linking'
 /** Map legacy /settings URLs to /profile (tab renamed Settings → Profile). */
 function normalizeLegacyPath(path: string): string {
   const trimmed = path.replace(/^\//, '')
-  if (trimmed === 'settings') return 'profile'
-  if (trimmed.startsWith('settings/')) return `profile/${trimmed.slice('settings/'.length)}`
+  if (trimmed === 'settings') {
+    return 'profile'
+  }
+  if (trimmed.startsWith('settings/')) {
+    return `profile/${trimmed.slice('settings/'.length)}`
+  }
   if (trimmed === 'medito' || trimmed.startsWith('medito/')) {
     return `listen${trimmed.slice('medito'.length)}`
   }

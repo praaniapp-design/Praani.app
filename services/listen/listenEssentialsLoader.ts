@@ -32,9 +32,13 @@ async function fetchRemoteCatalog(): Promise<ListenEssentialsCatalog | null> {
     const response = await fetch(getListenCatalogUrl(), {
       headers: { Accept: 'application/json' },
     })
-    if (!response.ok) return null
+    if (!response.ok) {
+      return null
+    }
     const json = (await response.json()) as ListenEssentialsCatalog
-    if (!json?.sessions?.length) return null
+    if (!json?.sessions?.length) {
+      return null
+    }
     return json
   } catch {
     return null
@@ -46,7 +50,9 @@ export function getBundledEssentialsCatalog(): ListenEssentialsCatalog {
 }
 
 export async function loadListenEssentialsCatalog(): Promise<ListenEssentialsCatalog> {
-  if (cachedCatalog) return cachedCatalog
+  if (cachedCatalog) {
+    return cachedCatalog
+  }
   if (!fetchPromise) {
     fetchPromise = (async () => {
       const remote = await fetchRemoteCatalog()

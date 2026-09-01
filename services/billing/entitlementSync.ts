@@ -16,11 +16,15 @@ function periodEndMs(
 ): number | null {
   if (value) {
     const t = new Date(value).getTime()
-    if (Number.isFinite(t)) return t
+    if (Number.isFinite(t)) {
+      return t
+    }
   }
   if (fallbackCreated) {
     const created = new Date(fallbackCreated).getTime()
-    if (Number.isFinite(created)) return created + 365 * 24 * 60 * 60 * 1000
+    if (Number.isFinite(created)) {
+      return created + 365 * 24 * 60 * 60 * 1000
+    }
   }
   return null
 }
@@ -59,7 +63,9 @@ export async function fetchEntitlements(supabase: SupabaseClient): Promise<Entit
       membershipEnd = membershipEnd == null ? now + 365 * 24 * 60 * 60 * 1000 : membershipEnd
       continue
     }
-    if (end > now && (membershipEnd == null || end > membershipEnd)) membershipEnd = end
+    if (end > now && (membershipEnd == null || end > membershipEnd)) {
+      membershipEnd = end
+    }
   }
 
   if (membershipEnd != null && membershipEnd > now) {
@@ -82,10 +88,16 @@ export async function fetchEntitlements(supabase: SupabaseClient): Promise<Entit
 
   let maxEnd: number | null = null
   for (const row of proRows) {
-    if (!row.current_period_end) continue
+    if (!row.current_period_end) {
+      continue
+    }
     const t = new Date(row.current_period_end).getTime()
-    if (!Number.isFinite(t)) continue
-    if (maxEnd == null || t > maxEnd) maxEnd = t
+    if (!Number.isFinite(t)) {
+      continue
+    }
+    if (maxEnd == null || t > maxEnd) {
+      maxEnd = t
+    }
   }
 
   return {

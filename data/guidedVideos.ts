@@ -758,7 +758,9 @@ export function videosForPlaylist(playlistId: GuidedPlaylistId): GuidedVideo[] {
 /** First lesson in a playlist stays open as a preview. */
 export function isPlaylistPreviewVideo(videoId: string): boolean {
   const video = getGuidedVideoById(videoId)
-  if (!video) return false
+  if (!video) {
+    return false
+  }
   return videosForPlaylist(video.playlistId)[0]?.id === videoId
 }
 

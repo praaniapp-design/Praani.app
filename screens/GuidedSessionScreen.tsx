@@ -24,7 +24,6 @@ import { resolveCourseSchedule } from '../data/yoga-courses'
 import YogaTheme from '../constants/YogaTheme'
 import YogaSessionTheme from '../constants/YogaSessionTheme'
 import { HomeStudioTheme } from '../constants/HomeStudioTheme'
-import { getSessionCoachingLine, truncatePoseBenefit } from '../utils/yogaSessionCoaching'
 import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { useSessionTimer } from '../hooks/useSessionTimer'
@@ -33,7 +32,6 @@ import { UpNextBanner } from '../components/yoga/UpNextBanner'
 import { SessionProgressBar } from '../components/yoga/SessionProgressBar'
 import { SessionControlStrip } from '../components/yoga/SessionControlStrip'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import { InfoIconButton } from '../components/yoga/InfoIconButton'
 import { SessionHeaderButton } from '../components/yoga/SessionHeaderButton'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
 import { BreatheInterlude } from '../components/breathing/BreatheInterlude'
@@ -201,8 +199,6 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
       })
     )
   }, [state, courseId, dispatch, durationMinutes, uniquePoseSlugs, activeProgram])
-
-  const schedItem = sequence[currentPoseIndex]
 
   const showModTiers = !!currentPose?.modifications
 

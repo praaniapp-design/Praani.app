@@ -26,7 +26,9 @@ export function useMeditoAuth(autoStart = true) {
   }, [initialize])
 
   useEffect(() => {
-    if (autoStart) initialize()
+    if (autoStart) {
+      initialize()
+    }
   }, [autoStart, initialize])
 
   return { isReady, isLoading, error, retry, initialize }

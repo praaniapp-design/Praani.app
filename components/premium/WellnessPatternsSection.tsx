@@ -11,7 +11,9 @@ type Props = {
 
 export function WellnessPatternsSection({ checkins }: Props): React.ReactElement | null {
   const insights = useMemo(() => buildWellnessPatternInsights(checkins), [checkins])
-  if (insights.length === 0) return null
+  if (insights.length === 0) {
+    return null
+  }
 
   return (
     <View style={styles.card}>

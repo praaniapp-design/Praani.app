@@ -65,7 +65,9 @@ export const DEFAULT_STRIDE_M = 0.78
 
 /** Rough stride from height in cm when known (≈ 0.415 × height in meters). */
 export function strideMetersFromHeightCm(heightCm: number | null | undefined): number {
-  if (heightCm == null || heightCm < 120 || heightCm > 230) return DEFAULT_STRIDE_M
+  if (heightCm == null || heightCm < 120 || heightCm > 230) {
+    return DEFAULT_STRIDE_M
+  }
   return Math.round(heightCm * 0.415) / 100
 }
 

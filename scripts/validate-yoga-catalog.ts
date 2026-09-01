@@ -13,12 +13,20 @@ function main(): void {
   const ids = new Set<string>()
 
   for (const course of YOGA_COURSES) {
-    if (ids.has(course.id)) errors.push(`Duplicate course id: ${course.id}`)
+    if (ids.has(course.id)) {
+      errors.push(`Duplicate course id: ${course.id}`)
+    }
     ids.add(course.id)
 
-    if (!course.collection_id) errors.push(`${course.id}: missing collection_id`)
-    if (!course.benefit_headline) errors.push(`${course.id}: missing benefit_headline`)
-    if (!course.session_kind) errors.push(`${course.id}: missing session_kind`)
+    if (!course.collection_id) {
+      errors.push(`${course.id}: missing collection_id`)
+    }
+    if (!course.benefit_headline) {
+      errors.push(`${course.id}: missing benefit_headline`)
+    }
+    if (!course.session_kind) {
+      errors.push(`${course.id}: missing session_kind`)
+    }
 
     for (const s of course.scheduled) {
       if (!POSE_MAP[s.pose_slug]) {

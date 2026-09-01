@@ -50,8 +50,11 @@ const RADIUS = (RING - STROKE) / 2
 const CIRC = 2 * Math.PI * RADIUS
 
 function sessionModality(
-  modality: 'yoga' | 'breathe' | 'meditate' | 'sound' | undefined
+  modality: 'yoga' | 'breathe' | 'meditate' | 'sound' | 'walk' | undefined
 ): 'yoga' | 'breathe' | 'meditate' | 'sound' {
+  if (modality === 'walk' || modality === 'sound') {
+    return 'yoga'
+  }
   return modality ?? 'yoga'
 }
 
@@ -75,7 +78,9 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
     let n = 0
     const seen = { yoga: false, breathe: false, meditate: false }
     for (const s of completedSessions) {
-      if (s.completedAt.slice(0, 10) !== practiceToday) continue
+      if (s.completedAt.slice(0, 10) !== practiceToday) {
+        continue
+      }
       const m = sessionModality(s.modality)
       if (m === 'yoga' && !seen.yoga) {
         seen.yoga = true
@@ -101,11 +106,19 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
     const done = { yoga: false, breathe: false, meditate: false }
     for (const s of completedSessions) {
       const day = s.completedAt.slice(0, 10)
-      if (day !== practiceToday) continue
+      if (day !== practiceToday) {
+        continue
+      }
       const m = sessionModality(s.modality)
-      if (m === 'yoga') done.yoga = true
-      if (m === 'breathe') done.breathe = true
-      if (m === 'meditate') done.meditate = true
+      if (m === 'yoga') {
+        done.yoga = true
+      }
+      if (m === 'breathe') {
+        done.breathe = true
+      }
+      if (m === 'meditate') {
+        done.meditate = true
+      }
     }
     return [
       {

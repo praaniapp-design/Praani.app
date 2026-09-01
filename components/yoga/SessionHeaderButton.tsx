@@ -35,7 +35,7 @@ export const SessionHeaderButton: React.FC<SessionHeaderButtonProps> = ({
 
 const shadow = Platform.select({
   ios: {
-    shadowColor: YogaTheme.shadow,
+    shadowColor: YogaTheme.shadows.card.shadowColor,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 1,
     shadowRadius: 4,

@@ -1,0 +1,198 @@
+﻿
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\__tests__\catalogBuilder.test.ts:1:33: 'buildCoursesFromRecipes' is 
+defined but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\__tests__\catalogBuilder.test.ts:3:10: 'OFFICE_CHAIR_RECIPES' is defined 
+but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\AppErrorBoundary.tsx:40:9: 'React' must be in scope when 
+using JSX [Warning/react/react-in-jsx-scope]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\AppErrorBoundary.tsx:41:11: 'React' must be in scope when 
+using JSX [Warning/react/react-in-jsx-scope]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\AppErrorBoundary.tsx:42:11: 'React' must be in scope when 
+using JSX [Warning/react/react-in-jsx-scope]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\AppErrorBoundary.tsx:47:13: 'React' must be in scope when 
+using JSX [Warning/react/react-in-jsx-scope]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\AppErrorBoundary.tsx:49:11: 'React' must be in scope when 
+using JSX [Warning/react/react-in-jsx-scope]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\AppErrorBoundary.tsx:55:13: 'React' must be in scope when 
+using JSX [Warning/react/react-in-jsx-scope]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\AppErrorBoundary.tsx:58:13: 'React' must be in scope when 
+using JSX [Warning/react/react-in-jsx-scope]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\AppErrorBoundary.tsx:64:15: 'React' must be in scope when 
+using JSX [Warning/react/react-in-jsx-scope]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\AppErrorBoundary.tsx:113:12: Color literal: { color: 
+'#FFFFFF' } [Warning/react-native/no-color-literals]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\billing\BillingBootstrapRunner.tsx:1:8: 'React' is defined 
+but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\billing\MembershipNavBinder.tsx:1:8: 'React' is defined but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\billing\SaveProgressCard.tsx:10:3: 'View' is defined but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\brand\PraaniLogo.tsx:2:41: 'ViewStyle' is defined but never 
+used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\breathing\BreathingExercise.tsx:143:5: React Hook useMemo has 
+an unnecessary dependency: 'technique.id'. Either exclude it or remove the dependency array. 
+[Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\breathing\BreathingExercise.tsx:149:9: 'progress' is assigned 
+a value but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\breathing\BreathingExercise.tsx:210:6: React Hook useEffect 
+has a missing dependency: 'currentStep'. Either include it or remove the dependency array. 
+[Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\breathing\BreathingExercise.tsx:226:6: React Hook useEffect 
+has a missing dependency: 'currentStep'. Either include it or remove the dependency array. 
+[Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\dailyFlow\FilterChipRail.tsx:2:58: 'View' is defined but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\guided\GuidedVideoChromeShields.tsx:2:54: Parsing error: ',' 
+expected. [Error/prettier/prettier]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\guided\GuidedVideoTransport.tsx:92:5: React Hook useMemo has 
+a missing dependency: 'setVolumeFromPageY'. Either include it or remove the dependency array. 
+[Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\home\HomeJourneyCard.tsx:124:23: React Hook "useMemo" is 
+called conditionally. React Hooks must be called in the exact same order in every component render. Did you 
+accidentally call a React Hook after an early return? [Error/react-hooks/rules-of-hooks]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\home\HomeStreakArc.tsx:2:22: 'Text' is defined but never 
+used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\home\mnc\MNCModeSelectorGrid.tsx:7:10: 'HOME_MODALITIES' is 
+defined but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\home\mnc\MNCModeSelectorGrid.tsx:8:10: 'Icon' is defined but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\home\studio\StudioLibraryCard.tsx:49:3: 'onChevronPress' is 
+defined but never used. Allowed unused args must match /^_/u. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\medito\BreathHybridOrb.tsx:50:13: 'orbColorStatic' is defined 
+but never used. Allowed unused args must match /^_/u. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\medito\BreathHybridOrb.tsx:51:14: 'glowColorStatic' is 
+defined but never used. Allowed unused args must match /^_/u. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\medito\ListenEssentialsSection.tsx:97:3: 'categories' is 
+defined but never used. Allowed unused args must match /^_/u. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\medito\MeditoLoadingError.tsx:77:14: Color literal: { color: 
+'#FFFFFF' } [Warning/react-native/no-color-literals]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\yoga\PoseCountdownRing.tsx:45:6: React Hook useEffect has a 
+missing dependency: 'animProgress'. Either include it or remove the dependency array. 
+[Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\yoga\PoseIllustration.tsx:2:41: 'ImageResizeMode' is defined 
+but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\yoga\PoseIllustration.tsx:2:58: 'StyleProp' is defined but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\yoga\PoseIllustration.tsx:2:69: 'ImageStyle' is defined but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\yoga\PoseIllustration.web.tsx:7:3: 'ImageResizeMode' is 
+defined but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\yoga\PoseIllustration.web.tsx:8:3: 'StyleProp' is defined but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\components\yoga\PoseIllustration.web.tsx:9:3: 'ImageStyle' is defined 
+but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\data\breatheAudioAssets.ts:8:7: 'TIBETAN_BELL' is assigned a value but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\data\weeklyFeaturedPractice.ts:262:16: React Hook "useEveningSlot" is 
+called in function "resolveFeaturedPractice" that is neither a React function component nor a custom React Hook 
+function. React component names must start with an uppercase letter. [Error/react-hooks/rules-of-hooks]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\data\yoga-images.ts:1:10: 'ImageSourcePropType' is defined but never 
+used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\data\yoga\flagship-courses.ts:1:30: 'SessionKind' is defined but never 
+used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\engine\sessionClock.ts:136:15: 'pose' is assigned a value but never 
+used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\engine\sessionClock.ts:144:13: 'pose' is assigned a value but never 
+used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\hooks\useMeditoContent.ts:3:3: 'MeditoBackgroundSound' is defined but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\hooks\useMeditoContent.ts:4:3: 'MeditoHome' is defined but never used. 
+[Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\hooks\useMeditoContent.ts:5:3: 'MeditoPack' is defined but never used. 
+[Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\hooks\useMeditoContent.ts:6:3: 'MeditoTrack' is defined but never used. 
+[Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\hooks\useMeditoContent.ts:53:6: React Hook useCallback has an 
+unnecessary dependency: 'resourceKey'. Either exclude it or remove the dependency array. 
+[Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\hooks\useNotificationBootstrap.ts:16:5: 'Notification' is not defined. 
+[Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\hooks\usePwaInstall.tsx:25:18: 'Window' is not defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\hooks\usePwaInstall.tsx:49:35: 'Navigator' is not defined. 
+[Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\redux\store.ts:16:15: 'JourneyState' is defined but never used. 
+[Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\redux\store.ts:18:15: 'BillingState' is defined but never used. 
+[Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\redux\store.ts:21:15: 'SyncState' is defined but never used. 
+[Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\BreathingSessionScreen.tsx:24:10: 'ResetFlowNextButton' is 
+defined but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\BreathingSessionScreen.tsx:108:6: React Hook useEffect has a 
+missing dependency: 'CURATED_SCAPES'. Either include it or remove the dependency array. 
+[Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\BreathingSessionScreen.tsx:243:13: 'resetBack' is assigned a 
+value but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\DailyRoutineEditorScreen.tsx:20:10: 'HomeLeafButton' is defined 
+but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\DailyRoutineEditorScreen.tsx:109:9: 'useSuggestion' is assigned 
+a value but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\GuidedSessionScreen.tsx:27:10: 'getSessionCoachingLine' is 
+defined but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\GuidedSessionScreen.tsx:27:34: 'truncatePoseBenefit' is defined 
+but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\GuidedSessionScreen.tsx:36:10: 'InfoIconButton' is defined but 
+never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\GuidedSessionScreen.tsx:205:9: 'schedItem' is assigned a value 
+but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoHomeScreen.tsx:16:24: 'HomeFonts' is defined but never 
+used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoTrackDetailScreen.tsx:20:3: 'setDurationPreference' is 
+defined but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoTrackDetailScreen.tsx:21:3: 'setGuidePreference' is 
+defined but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoTrackDetailScreen.tsx:61:6: React Hook useEffect has a 
+missing dependency: 'track'. Either include it or remove the dependency array. [Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoTrackDetailScreen.tsx:81:6: React Hook useEffect has a 
+missing dependency: 'activeAudio'. Either include it or remove the dependency array. 
+[Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\NotFoundScreen.tsx:3:46: 'View' is defined but never used. 
+[Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\WalkSessionScreen.tsx:67:9: The 'resetParams' conditional could 
+make the dependencies of useCallback Hook (at line 344) change on every render. To fix this, wrap the initialization 
+of 'resetParams' in its own useMemo() Hook. [Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\WalkSessionScreen.tsx:67:9: The 'resetParams' conditional could 
+make the dependencies of useCallback Hook (at line 357) change on every render. To fix this, wrap the initialization 
+of 'resetParams' in its own useMemo() Hook. [Error/react-hooks/exhaustive-deps]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:13:7: 'Notification' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:16:7: 'Notification' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:19:24: 'Notification' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:27:38: 'Notification' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:31:9: 'Notification' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:42:54: 'localStorage' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:56:5: 'localStorage' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:77:18: 'localStorage' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:81:5: 'localStorage' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:97:54: 'localStorage' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\pwaNotifications.ts:112:5: 'localStorage' is not 
+defined. [Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\webPush.ts:15:15: 'atob' is not defined. 
+[Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\webPush.ts:30:7: 'Notification' is not defined. 
+[Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\webPush.ts:33:7: 'Notification' is not defined. 
+[Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\webPush.ts:45:18: 'Notification' is not defined. 
+[Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\webPush.ts:82:61: 'BufferSource' is not defined. 
+[Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\webPush.ts:109:55: 'localStorage' is not defined. 
+[Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\services\notifications\webPush.ts:114:5: 'localStorage' is not defined. 
+[Error/no-undef]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\utils\breatheAudioResolver.ts:22:7: 'PHASE_BELL_MIN_MS' is assigned a 
+value but never used. [Error/@typescript-eslint/no-unused-vars]
+D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\utils\homeHeroFeature.ts:2:10: 'HOME_FEATURE_HERO' is defined but never 
+used. [Error/@typescript-eslint/no-unused-vars]
+
+

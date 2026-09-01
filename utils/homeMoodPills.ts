@@ -38,7 +38,9 @@ export function moodPillToCheckin(id: HomeMoodPillId): Omit<DailyCheckin, 'date'
 function pillDistance(pill: HomeMoodPillId, need: PrimaryNeed, stress: number): number {
   const target = moodPillToCheckin(pill)
   let d = 0
-  if (target.primaryNeed !== need) d += 2
+  if (target.primaryNeed !== need) {
+    d += 2
+  }
   d += Math.abs(target.stress - stress) * 0.5
   return d
 }

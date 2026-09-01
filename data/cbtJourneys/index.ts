@@ -41,10 +41,14 @@ export function resolveCbtNext(
   const cardIds = parseCardsTarget(next)
   if (cardIds) {
     const cards = getCbtCards(journey, cardIds)
-    if (cards.length === 0) return null
+    if (cards.length === 0) {
+      return null
+    }
     return { type: 'cards', cards }
   }
   const node = getCbtNode(journey, next)
-  if (!node) return null
+  if (!node) {
+    return null
+  }
   return { type: 'question', node }
 }

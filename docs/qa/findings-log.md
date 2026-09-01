@@ -4,6 +4,50 @@ Append-only. Newest at top.
 
 ---
 
+## F-026 — Release review R7 automated gate
+- **Sev:** n/a
+- **Module:** release-review / R7
+- **Status:** Automated Pass — manual Phase 1 smoke + media matrix before deploy
+- **Resolution:** `typecheck` 0 errors; `lint` 0 errors; jest 243/243; `build:web` pass. See `docs/qa/release-review/R7-release-gate.md`.
+
+## F-025 — Web/PWA compat (R6)
+- **Sev:** P1/P2
+- **Module:** web / UI
+- **Status:** Fixed
+- **Resolution:** Banner priority; Walk hidden on desktop web; Home max-width; KAV; haptics guards; load-failure UI; PWA theme-color.
+
+## F-024 — Content integrity (R5)
+- **Sev:** P1
+- **Module:** content
+- **Status:** Fixed
+- **Resolution:** Unwired sound tracks removed; bundled essentials off Netlify; YT dedupe; guided empty-state copy.
+
+## F-023 — Deep-link param crashes (R4)
+- **Sev:** P0
+- **Module:** nav
+- **Status:** Fixed
+- **Resolution:** Safe UI for `/listen/player` and `/daily-flow/studio` without params.
+
+## F-022 — Theme token contract (R3)
+- **Sev:** P0-class
+- **Module:** theme
+- **Status:** Fixed
+- **Resolution:** Restored missing theme tokens + `__tests__/themeContract.test.ts`.
+
+## F-021 — Reachability + dead code (R2)
+- **Sev:** P2
+- **Module:** nav
+- **Status:** Fixed
+- **Resolution:** CheckIn + Pose library wired; 19 dead components removed.
+
+## F-020 — Code health gate (R1)
+- **Sev:** n/a
+- **Module:** infra
+- **Status:** Fixed
+- **Resolution:** `npm run typecheck`; CI npm/Node 20; 67 TS errors → 0.
+
+---
+
 ## F-019 — YogaHome Start bypassed membership gate
 - **Sev:** P1  
 - **Module:** yoga / billing  

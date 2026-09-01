@@ -49,9 +49,7 @@ const sh = StyleSheet.create({
   },
 })
 
-export function HomeConceptMNCTopTier({
-  navigation: _navigation,
-}: Props): React.ReactElement {
+export function HomeConceptMNCTopTier({ navigation: _navigation }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const dispatch = useAppDispatch()
   const { displayName } = useEntitlements()
@@ -102,7 +100,9 @@ export function HomeConceptMNCTopTier({
           currentStreak={currentStreak}
           daysThisWeek={daysThisWeek}
           onTilePress={(metric) => {
-            if (metric === 'recovery' || metric === 'practice') openCheckIn()
+            if (metric === 'recovery' || metric === 'practice') {
+              openCheckIn()
+            }
           }}
         />
 

@@ -13,7 +13,9 @@ export function habitTodayKey(date = new Date()): string {
  * Gaps reset the streak (same rules as practice streaks).
  */
 export function computeHabitStreak(days: string[]): number {
-  if (!days.length) return 0
+  if (!days.length) {
+    return 0
+  }
   const sorted = [...new Set(days)].sort()
   let streak = 0
   let lastDay: string | null = null

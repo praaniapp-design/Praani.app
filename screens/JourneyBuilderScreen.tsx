@@ -86,7 +86,9 @@ export default function JourneyBuilderScreen({ navigation }: Props) {
 
   const moveBlock = (idx: number, dir: -1 | 1) => {
     const next = idx + dir
-    if (next < 0 || next >= blocks.length) return
+    if (next < 0 || next >= blocks.length) {
+      return
+    }
     setBlocks((prev) => {
       const copy = [...prev]
       ;[copy[idx], copy[next]] = [copy[next], copy[idx]]

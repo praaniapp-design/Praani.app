@@ -438,7 +438,9 @@ export function HomeEveningBackdrop({ phase = 'evening' }: Props): React.ReactEl
   useEffect(() => {
     let cancelled = false
     void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (!cancelled) setReduceMotion(enabled)
+      if (!cancelled) {
+        setReduceMotion(enabled)
+      }
     })
     return () => {
       cancelled = true
@@ -446,7 +448,9 @@ export function HomeEveningBackdrop({ phase = 'evening' }: Props): React.ReactEl
   }, [])
 
   useEffect(() => {
-    if (reduceMotion) return
+    if (reduceMotion) {
+      return
+    }
     drifts.forEach((d, i) => {
       const dur = DRIFT_MS + i * 2400
       const xAmp = 14 + i * 8

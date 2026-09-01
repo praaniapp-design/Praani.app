@@ -14,12 +14,7 @@ import { HomeFonts } from '../constants/HomeTypography'
 import { displaySessionTitle } from '../utils/displaySessionText'
 import { useMeditoAuth, useMeditoTrack } from '../hooks'
 import { useContentAccess } from '../hooks/useContentAccess'
-import {
-  getDurationPreference,
-  getGuidePreference,
-  setDurationPreference,
-  setGuidePreference,
-} from '../services/medito/meditoBackgroundPrefs'
+import { getDurationPreference, getGuidePreference } from '../services/medito/meditoBackgroundPrefs'
 import type { MainStackParamList } from '../types'
 import { playMeditoTrack } from '../utils/meditoPlayTrack'
 import { formatDurationMinutes } from '../utils/meditoTrackSelection'
@@ -54,29 +49,39 @@ export const MeditoTrackDetailScreen: React.FC<Props> = ({ navigation, route }) 
   const firstGuideName = guides[0]?.guideName ?? null
 
   useEffect(() => {
-    if (!track || !prefsLoaded || guides.length === 0) return
+    if (!track || !prefsLoaded || guides.length === 0) {
+      return
+    }
     setGuideName((current) => current ?? firstGuideName)
-  }, [track?.id, prefsLoaded, guides.length, firstGuideName])
+  }, [track, prefsLoaded, guides, firstGuideName])
 
   const activeAudio = useMemo(() => {
-    if (!track || guides.length === 0) return null
+    if (!track || guides.length === 0) {
+      return null
+    }
     return guideName != null
       ? guides.find((g) => g.guideName === guideName) ?? guides[0]
       : guides[0]
   }, [track, guides, guideName])
 
-  const files = activeAudio?.files ?? []
+  const files = useMemo(() => activeAudio?.files ?? [], [activeAudio])
 
   const firstFileDuration = files[0]?.duration
 
   useEffect(() => {
-    if (!activeAudio || files.length === 0 || firstFileDuration == null) return
+    if (!activeAudio || files.length === 0 || firstFileDuration == null) {
+      return
+    }
     setDurationMs((current) => current ?? firstFileDuration)
-  }, [activeAudio?.guideName, files.length, firstFileDuration])
+  }, [activeAudio, files, firstFileDuration])
 
   const handlePlay = async () => {
-    if (!track) return
-    if (!tryMeditoTrack(track.id)) return
+    if (!track) {
+      return
+    }
+    if (!tryMeditoTrack(track.id)) {
+      return
+    }
     if (!track.audio || track.audio.length === 0) {
       setPlayError('This session has no audio available.')
       return
@@ -91,7 +96,9 @@ export const MeditoTrackDetailScreen: React.FC<Props> = ({ navigation, route }) 
       durationMs,
       track,
     })
-    if (!result.ok) setPlayError(result.message)
+    if (!result.ok) {
+      setPlayError(result.message)
+    }
   }
 
   return (
@@ -128,7 +135,9 @@ export const MeditoTrackDetailScreen: React.FC<Props> = ({ navigation, route }) 
                     style={[styles.chip, guideName === g.guideName && styles.chipActive]}
                     onPress={() => {
                       setGuideName(g.guideName)
-                      if (g.files[0]) setDurationMs(g.files[0].duration)
+                      if (g.files[0]) {
+                        setDurationMs(g.files[0].duration)
+                      }
                     }}
                   >
                     <Text

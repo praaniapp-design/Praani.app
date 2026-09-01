@@ -16,8 +16,8 @@ describe('yogaHubTaxonomy', () => {
     }
   })
 
-  it('exposes the 16-session studio catalog', () => {
-    expect(CANONICAL_COURSE_IDS.length).toBe(16)
+  it('exposes the 17-session studio catalog', () => {
+    expect(CANONICAL_COURSE_IDS.length).toBe(17)
     expect(YOGA_COURSES.length).toBe(CANONICAL_COURSE_IDS.length)
     for (const course of YOGA_COURSES) {
       expect(isCanonicalCourseId(course.id)).toBe(true)
@@ -30,12 +30,16 @@ describe('yogaHubTaxonomy', () => {
 
     for (const section of ALL_CURATED_SECTIONS) {
       for (const id of CURATED_IDS_BY_SECTION[section]) {
-        if (!ids.has(id)) missing.push(`${section}:${id}`)
+        if (!ids.has(id)) {
+          missing.push(`${section}:${id}`)
+        }
       }
     }
 
     for (const step of MORNING_ROUTINE.steps) {
-      if (!ids.has(step.courseId)) missing.push(`morning:${step.courseId}`)
+      if (!ids.has(step.courseId)) {
+        missing.push(`morning:${step.courseId}`)
+      }
     }
 
     expect(missing).toEqual([])

@@ -46,7 +46,9 @@ function splitsFor(sequence: ScheduledPose[], index: number) {
 }
 
 function transportState(phase: SessionPhase): SessionTransportState {
-  if (phase === 'hold') return 'playing'
+  if (phase === 'hold') {
+    return 'playing'
+  }
   if (
     phase === 'idle' ||
     phase === 'paused' ||
@@ -130,16 +132,12 @@ export class SessionClock {
     const nextPose = POSE_MAP[seq[this.poseIndex + 1]?.pose_slug] ?? null
 
     const totalDuration =
-      seq.reduce((acc, p) => {
-        const pose = POSE_MAP[p.pose_slug]
-        return acc + p.duration_seconds
-      }, 0) +
+      seq.reduce((acc, p) => acc + p.duration_seconds, 0) +
       this.restBetween * Math.max(0, seq.length - 1)
 
     let elapsed = 0
     for (let i = 0; i < this.poseIndex; i++) {
       const p = seq[i]
-      const pose = POSE_MAP[p.pose_slug]
       elapsed += p.duration_seconds + this.restBetween
     }
 
@@ -214,7 +212,9 @@ export class SessionClock {
   }
 
   pause() {
-    if (!isClockRunning(this.phase)) return
+    if (!isClockRunning(this.phase)) {
+      return
+    }
     this.resumePhase = this.phase
     this.phase = 'paused'
     this.stopTick()
@@ -223,14 +223,20 @@ export class SessionClock {
 
   /** User pressed forward — one synchronous transition; safe to call twice in a row. */
   next() {
-    if (this.phase === 'idle' || this.phase === 'complete') return
+    if (this.phase === 'idle' || this.phase === 'complete') {
+      return
+    }
     this.applySkip()
-    if (isClockRunning(this.phase)) this.ensureTick()
+    if (isClockRunning(this.phase)) {
+      this.ensureTick()
+    }
     this.bump()
   }
 
   previous() {
-    if (this.poseIndex === 0 && this.segIndex === 0) return
+    if (this.poseIndex === 0 && this.segIndex === 0) {
+      return
+    }
     const wasPaused = this.phase === 'paused'
 
     if (this.segIndex === 1) {
@@ -238,7 +244,9 @@ export class SessionClock {
       this.segIndex = 0
       this.holdRemaining = sp.first
       this.phase = wasPaused ? 'paused' : 'hold'
-      if (!wasPaused) this.ensureTick()
+      if (!wasPaused) {
+        this.ensureTick()
+      }
       this.bump()
       return
     }
@@ -251,7 +259,9 @@ export class SessionClock {
     this.firstSeg = sp.first
     this.secondSeg = sp.second
     this.phase = wasPaused ? 'paused' : 'hold'
-    if (!wasPaused) this.ensureTick()
+    if (!wasPaused) {
+      this.ensureTick()
+    }
     this.bump()
   }
 
@@ -266,7 +276,9 @@ export class SessionClock {
   }
 
   private ensureTick() {
-    if (this.tickId !== null) return
+    if (this.tickId !== null) {
+      return
+    }
     this.tickId = setInterval(() => this.onTick(), 1000)
   }
 

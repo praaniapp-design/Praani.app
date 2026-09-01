@@ -73,7 +73,9 @@ export function fuseMotionSample(
   state: FusionState,
   sample: { magnitude: number; timestampMs: number; x?: number; y?: number; z?: number }
 ): FusionState {
-  if (!state.detector) return state
+  if (!state.detector) {
+    return state
+  }
   const detector = pushMotionSample(state.detector, sample)
   const nowMs = sample.timestampMs
 
@@ -111,9 +113,13 @@ export function fuseMotionSample(
 
 function estimateCadenceFromTicks(state: FusionState, steps: number, nowMs: number): number {
   const prev = state.lastTick
-  if (!prev || steps <= prev.steps || nowMs <= prev.timestampMs) return prev?.cadenceSpm ?? 0
+  if (!prev || steps <= prev.steps || nowMs <= prev.timestampMs) {
+    return prev?.cadenceSpm ?? 0
+  }
   const dSteps = steps - prev.steps
   const dMs = nowMs - prev.timestampMs
-  if (dSteps <= 0 || dMs <= 0) return prev.cadenceSpm
+  if (dSteps <= 0 || dMs <= 0) {
+    return prev.cadenceSpm
+  }
   return Math.round((dSteps / dMs) * 60_000)
 }

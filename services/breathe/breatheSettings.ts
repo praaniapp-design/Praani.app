@@ -28,7 +28,9 @@ export const BREATHE_SETTINGS_DEFAULTS: BreatheSettings = {
 
 export async function getBreatheSettings(): Promise<BreatheSettings> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY)
-  if (!raw) return { ...BREATHE_SETTINGS_DEFAULTS }
+  if (!raw) {
+    return { ...BREATHE_SETTINGS_DEFAULTS }
+  }
   try {
     const parsed = JSON.parse(raw) as Partial<BreatheSettings>
     return {
@@ -65,10 +67,16 @@ export async function saveBreatheSettings(
 }
 
 function normalizeGuidedMode(value: unknown): GuidedBreathingMode {
-  if (value === 'voice' || value === 'music' || value === 'disabled') return value
+  if (value === 'voice' || value === 'music' || value === 'disabled') {
+    return value
+  }
   // Legacy bell mode → music mode
-  if (value === 'bell') return 'music'
+  if (value === 'bell') {
+    return 'music'
+  }
   // Legacy Laura/Paul picker → voice
-  if (value === 'laura' || value === 'paul') return 'voice'
+  if (value === 'laura' || value === 'paul') {
+    return 'voice'
+  }
   return BREATHE_SETTINGS_DEFAULTS.guidedBreathingMode
 }

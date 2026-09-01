@@ -47,7 +47,9 @@ const CARD_H = 210
 
 function defaultChip(): ChipId {
   const hour = new Date().getHours()
-  if (hour >= 20 || hour < 5) return 'sleep'
+  if (hour >= 20 || hour < 5) {
+    return 'sleep'
+  }
   return 'quick'
 }
 
@@ -121,7 +123,9 @@ export const ListenSessionBrowser: React.FC<Props> = ({
 
   const chip = CHIPS.find((c) => c.id === active) ?? CHIPS[0]
   const items = useMemo(() => {
-    if (chip.id === 'quick') return getShortClipSessions(sessions)
+    if (chip.id === 'quick') {
+      return getShortClipSessions(sessions)
+    }
     return sessions
       .filter((s) => s.category === chip.category)
       .slice()
@@ -130,7 +134,9 @@ export const ListenSessionBrowser: React.FC<Props> = ({
 
   const covers = useMemo(() => coversWithoutAdjacentDupes(items.map((s) => s.id)), [items])
 
-  if (sessions.length === 0) return null
+  if (sessions.length === 0) {
+    return null
+  }
 
   return (
     <View style={styles.root}>
@@ -178,7 +184,9 @@ export const ListenSessionBrowser: React.FC<Props> = ({
               onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(item) : undefined}
               onPress={() => {
                 const result = playEssentialsSession(navigation, item)
-                if (!result.ok) Alert.alert('Unable to play', result.message)
+                if (!result.ok) {
+                  Alert.alert('Unable to play', result.message)
+                }
               }}
             />
           )}

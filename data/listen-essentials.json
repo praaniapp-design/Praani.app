@@ -12,7 +12,7 @@
       "durationMs": 120000,
       "durationLabel": "2 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/17.mp3",
+      "audioUrl": "audio/legacy/17.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": true
@@ -26,7 +26,7 @@
       "durationMs": 300000,
       "durationLabel": "5 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/1.mp3",
+      "audioUrl": "audio/legacy/1.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": true
@@ -40,7 +40,7 @@
       "durationMs": 300000,
       "durationLabel": "5 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/2.mp3",
+      "audioUrl": "audio/legacy/2.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": true
@@ -54,7 +54,7 @@
       "durationMs": 300000,
       "durationLabel": "5 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/3.mp3",
+      "audioUrl": "audio/legacy/3.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": false
@@ -82,7 +82,7 @@
       "durationMs": 600000,
       "durationLabel": "10 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/4.mp3",
+      "audioUrl": "audio/legacy/4.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": false
@@ -96,7 +96,7 @@
       "durationMs": 660000,
       "durationLabel": "11 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/7.mp3",
+      "audioUrl": "audio/legacy/7.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": false
@@ -110,7 +110,7 @@
       "durationMs": 660000,
       "durationLabel": "11 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/8.mp3",
+      "audioUrl": "audio/legacy/8.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": false
@@ -152,7 +152,7 @@
       "durationMs": 480000,
       "durationLabel": "8 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/5.mp3",
+      "audioUrl": "audio/legacy/5.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": true
@@ -166,7 +166,7 @@
       "durationMs": 1680000,
       "durationLabel": "28 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/6.mp3",
+      "audioUrl": "audio/legacy/6.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": false
@@ -180,7 +180,7 @@
       "durationMs": 900000,
       "durationLabel": "15 min",
       "coverUrl": "",
-      "audioUrl": "https://goofy-ritchie-dd0c3d.netlify.app/meditations/12.mp3",
+      "audioUrl": "audio/legacy/12.mp3",
       "guideName": "Laura",
       "hasBackgroundSound": true,
       "isFree": false

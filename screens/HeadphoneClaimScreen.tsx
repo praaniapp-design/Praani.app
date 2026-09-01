@@ -35,12 +35,18 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   const [prefilled, setPrefilled] = useState(false)
 
   React.useEffect(() => {
-    if (prefilled) return
+    if (prefilled) {
+      return
+    }
     void (async () => {
       const supabase = getSupabase()
-      if (!supabase) return
+      if (!supabase) {
+        return
+      }
       const profile = await fetchMemberProfile(supabase)
-      if (profile.organizationName) setOrganizationName(profile.organizationName)
+      if (profile.organizationName) {
+        setOrganizationName(profile.organizationName)
+      }
       setPrefilled(true)
     })()
   }, [prefilled])
@@ -54,7 +60,9 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     try {
       await ensureKitAuthSession()
       const supabase = getSupabase()
-      if (!supabase) throw new Error('Membership is unavailable right now. Please try again later.')
+      if (!supabase) {
+        throw new Error('Membership is unavailable right now. Please try again later.')
+      }
       const profile = await fetchMemberProfile(supabase)
       await submitHeadphoneClaim(supabase, {
         fullName: profile.fullName || displayName || 'Member',

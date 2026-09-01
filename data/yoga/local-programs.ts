@@ -55,7 +55,9 @@ export function nextUnlockedProgramDay(
   completedDays: string[]
 ): number {
   for (let i = 1; i <= program.totalDays; i++) {
-    if (!completedDays.includes(String(i))) return i
+    if (!completedDays.includes(String(i))) {
+      return i
+    }
   }
   return program.totalDays + 1
 }
@@ -67,7 +69,9 @@ export function resolveProgramCourse(courseId: string): YogaCourse | undefined {
 /** Average minutes for the habit program — used for honest UI copy. */
 export function getProgramAverageMinutes(programId: YogaProgramId): number {
   const program = getProgramById(programId)
-  if (!program) return 10
+  if (!program) {
+    return 10
+  }
   let total = 0
   let count = 0
   for (const day of program.days) {

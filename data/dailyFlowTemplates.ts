@@ -90,6 +90,8 @@ export function resolveTemplateSteps(
   date: Date = new Date()
 ): DailyRoutineStep[] {
   const template = BY_ID.get(templateId)
-  if (!template) return [...DEFAULT_CUSTOM_DAILY_FLOW]
+  if (!template) {
+    return [...DEFAULT_CUSTOM_DAILY_FLOW]
+  }
   return template.buildSteps(mondayBasedWeekdayIndex(date))
 }

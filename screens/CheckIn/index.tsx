@@ -77,9 +77,13 @@ export default function CheckInScreen({ navigation }: Props) {
 
   const toggleReason = (id: CheckinReason) => {
     setReasons((prev) => {
-      if (id === 'unspecified') return ['unspecified']
+      if (id === 'unspecified') {
+        return ['unspecified']
+      }
       const without = prev.filter((r) => r !== 'unspecified' && r !== id)
-      if (prev.includes(id)) return without
+      if (prev.includes(id)) {
+        return without
+      }
       return [...without, id]
     })
   }

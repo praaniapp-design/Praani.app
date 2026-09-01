@@ -1,14 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  ImageResizeMode,
-  StyleProp,
-  ImageStyle,
-  ActivityIndicator,
-} from 'react-native'
+import { View, Text, Image, StyleSheet, ActivityIndicator } from 'react-native'
 import type { ImageSourcePropType } from 'react-native'
 import {
   DEFAULT_POSE_ILLUSTRATION,
@@ -35,7 +26,9 @@ export const PoseIllustration: React.FC<PoseIllustrationProps> = ({
     setFailed(false)
 
     void ensurePoseIllustrationsLoaded().then(() => {
-      if (cancelled) return
+      if (cancelled) {
+        return
+      }
       const bundled = getPoseIllustration(poseSlug) ?? DEFAULT_POSE_ILLUSTRATION
       setSource(bundled)
       setLoading(false)

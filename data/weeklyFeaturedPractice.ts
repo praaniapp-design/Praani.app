@@ -205,7 +205,7 @@ export function mondayBasedWeekdayIndex(date: Date = new Date()): number {
   return (date.getDay() + 6) % 7
 }
 
-function useEveningSlot(phase: DayPhase): boolean {
+function isEveningSlot(phase: DayPhase): boolean {
   return phase === 'evening' || phase === 'night'
 }
 
@@ -213,7 +213,9 @@ function resolveImage(slot: FeaturedSlot): ImageSourcePropType {
   if (slot.modality === 'yoga' && slot.courseId) {
     return getYogaCourseCover(slot.courseId) ?? IMG.yoga
   }
-  if (slot.modality === 'breathe') return IMG.breathe
+  if (slot.modality === 'breathe') {
+    return IMG.breathe
+  }
   return IMG.meditate
 }
 
@@ -257,7 +259,7 @@ export function resolveFeaturedPractice(
 ): ResolvedFeaturedPractice {
   const weekdayIndex = mondayBasedWeekdayIndex(date)
   const day = WEEKLY_FEATURED[weekdayIndex] ?? WEEKLY_FEATURED[0]
-  const slot = useEveningSlot(phase) ? day.evening : day.day
+  const slot = isEveningSlot(phase) ? day.evening : day.day
   const nav = resolveNav(slot)
   const modalityLabel = slot.modality.toUpperCase()
 

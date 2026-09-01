@@ -11,7 +11,9 @@ describe('yoga pose illustrations registry', () => {
       'utf8'
     )
     const slugsInGenerated = new Set(
-      [...generated.matchAll(/'([a-z0-9-]+)':\s*require/g)].map((m: RegExpMatchArray) => m[1])
+      [...generated.matchAll(/(?:'([a-z0-9-]+)'|([a-z][a-z0-9-]*)):\s*require/g)].map(
+        (m: RegExpMatchArray) => m[1] ?? m[2]
+      )
     )
     const missing = (normalized as { slug: string }[])
       .map((p) => p.slug)

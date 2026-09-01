@@ -62,8 +62,11 @@ const moodSlice = createSlice({
       const date = todayKey()
       const idx = state.dailyCheckins.findIndex((c) => c.date === date)
       const entry: DailyCheckin = { date, ...action.payload }
-      if (idx >= 0) state.dailyCheckins[idx] = entry
-      else state.dailyCheckins.push(entry)
+      if (idx >= 0) {
+        state.dailyCheckins[idx] = entry
+      } else {
+        state.dailyCheckins.push(entry)
+      }
       if (state.dailyCheckins.length > 90) {
         state.dailyCheckins = state.dailyCheckins.slice(-90)
       }

@@ -25,8 +25,14 @@ const MEDITO_ICON_MAP: Record<string, IconName> = {
 }
 
 export function meditoShortcutIconName(icon: string | null | undefined): IconName {
-  if (!icon) return 'ellipse-outline'
-  if (MEDITO_ICON_MAP[icon]) return MEDITO_ICON_MAP[icon]
-  if (/^solid|^(duo|filled|stroke|twotone)/i.test(icon)) return 'apps-outline'
+  if (!icon) {
+    return 'ellipse-outline'
+  }
+  if (MEDITO_ICON_MAP[icon]) {
+    return MEDITO_ICON_MAP[icon]
+  }
+  if (/^solid|^(duo|filled|stroke|twotone)/i.test(icon)) {
+    return 'apps-outline'
+  }
   return 'ellipse-outline'
 }

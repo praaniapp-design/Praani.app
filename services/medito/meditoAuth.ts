@@ -19,7 +19,9 @@ let refreshPromise: Promise<string> | null = null
 
 async function getOrCreateClientId(): Promise<string> {
   const existing = await AsyncStorage.getItem(STORAGE_CLIENT_ID)
-  if (existing) return existing
+  if (existing) {
+    return existing
+  }
   const clientId = uuidv4()
   await AsyncStorage.setItem(STORAGE_CLIENT_ID, clientId)
   return clientId
@@ -37,7 +39,9 @@ async function storeTokens(tokens: AuthTokens): Promise<void> {
 }
 
 async function loadCachedAccessToken(): Promise<string | null> {
-  if (cachedAccessToken) return cachedAccessToken
+  if (cachedAccessToken) {
+    return cachedAccessToken
+  }
   const [token, expiresAtStr] = await AsyncStorage.multiGet([
     STORAGE_ACCESS_TOKEN,
     STORAGE_TOKEN_EXPIRES_AT,
@@ -113,7 +117,9 @@ async function refreshAccessToken(): Promise<string> {
 
 export async function getMeditoAccessToken(): Promise<string> {
   const cached = await loadCachedAccessToken()
-  if (cached) return cached
+  if (cached) {
+    return cached
+  }
 
   if (!refreshPromise) {
     refreshPromise = signInAnonymous()

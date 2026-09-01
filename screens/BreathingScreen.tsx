@@ -21,6 +21,7 @@ import {
 import type { BreathProgram, QuickStartPreset } from '../data/breathingTechniques'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
+import { navigateToMain } from '../utils/navigateToMain'
 import { Icon } from '../components/ui/Icon'
 import {
   StudioHubTabBar,
@@ -69,7 +70,7 @@ export default function BreathingScreen({ navigation }: Props) {
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.topBar}>
         <TouchableOpacity
-          onPress={() => navigation.navigate('Main')}
+          onPress={() => navigateToMain(navigation)}
           style={styles.backBtn}
           accessibilityRole="button"
           accessibilityLabel="Back to home"

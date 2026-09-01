@@ -38,7 +38,9 @@ export async function playMeditoTrack(
     ])
 
     const { file } = selectTrackAudio(track, savedGuide, savedDuration)
-    if (savedGuide) await setGuidePreference(savedGuide)
+    if (savedGuide) {
+      await setGuidePreference(savedGuide)
+    }
     await setDurationPreference(file.duration)
 
     const remoteAudioUrl = resolveMeditoMediaUrl(file.path)

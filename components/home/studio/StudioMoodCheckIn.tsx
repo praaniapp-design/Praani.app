@@ -13,6 +13,7 @@ import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
 type Props = {
   todayCheckin: DailyCheckin | undefined
   onOpenMoodJourney: (pillId: HomeMoodPillId) => void
+  onOpenFullCheckIn?: () => void
   compact?: boolean
 }
 
@@ -22,6 +23,7 @@ type Props = {
 export function StudioMoodCheckIn({
   todayCheckin,
   onOpenMoodJourney,
+  onOpenFullCheckIn,
   compact = false,
 }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
@@ -55,7 +57,19 @@ export function StudioMoodCheckIn({
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <View style={styles.titleRow}>
         <Text style={styles.title}>How are you feeling?</Text>
-        <Text style={styles.hint}>Pick one — we will suggest a path</Text>
+        <View style={styles.titleMeta}>
+          <Text style={styles.hint}>Pick one — we will suggest a path</Text>
+          {onOpenFullCheckIn ? (
+            <Pressable
+              onPress={onOpenFullCheckIn}
+              accessibilityRole="button"
+              accessibilityLabel="Open detailed check-in"
+              hitSlop={8}
+            >
+              <Text style={styles.fullCheckInLink}>Detailed check-in</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       <View style={styles.pillsWrap}>
@@ -126,6 +140,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 14,
   },
+  titleMeta: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+  },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 20,
@@ -137,7 +158,12 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 13,
     color: HomeStudioTheme.textMuted,
-    marginTop: 4,
+  },
+  fullCheckInLink: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: HomeStudioTheme.leaf,
+    textDecorationLine: 'underline',
   },
   pillsWrap: {
     position: 'relative',

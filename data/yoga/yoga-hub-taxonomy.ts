@@ -75,11 +75,7 @@ export const BODY_AREA_COURSE_IDS: Record<YogaBodyArea, readonly string[]> = {
   ],
 }
 
-export const EXPRESS_COURSE_IDS = [
-  'energy-quick-8',
-  'decompress-8',
-  'sleep-evening-10',
-] as const
+export const EXPRESS_COURSE_IDS = ['energy-quick-8', 'decompress-8', 'sleep-evening-10'] as const
 
 const COLLECTION_BODY_AREA: Partial<Record<string, YogaBodyArea>> = {
   'spinal-mobility': 'back_spine',
@@ -104,7 +100,9 @@ function unique<T>(arr: T[]): T[] {
 export function inferBodyAreas(course: YogaCourse): YogaBodyArea[] {
   const areas: YogaBodyArea[] = []
   const fromCollection = COLLECTION_BODY_AREA[course.collection_id]
-  if (fromCollection) areas.push(fromCollection)
+  if (fromCollection) {
+    areas.push(fromCollection)
+  }
 
   for (const { pattern, area } of NAME_BODY_KEYWORDS) {
     if (pattern.test(course.name) || pattern.test(course.benefit_headline)) {
@@ -133,8 +131,12 @@ export function inferHubTags(course: YogaCourse): YogaHubTag[] {
     tags.push('morning')
   }
 
-  if (course.session_kind === 'express') tags.push('express')
-  if (/evening|sleep|wind-down|restorative/i.test(course.name)) tags.push('post_stress')
+  if (course.session_kind === 'express') {
+    tags.push('express')
+  }
+  if (/evening|sleep|wind-down|restorative/i.test(course.name)) {
+    tags.push('post_stress')
+  }
 
   return unique(tags)
 }
@@ -202,7 +204,9 @@ export function getExploreCourses(courses: YogaCourse[]): YogaCourse[] {
 }
 
 export function courseUseWhen(course: YogaCourse): string {
-  if (course.workplace_tag) return course.workplace_tag
+  if (course.workplace_tag) {
+    return course.workplace_tag
+  }
   return COLLECTION_BY_ID[course.collection_id]?.title ?? course.focus
 }
 

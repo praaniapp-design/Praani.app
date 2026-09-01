@@ -15,7 +15,9 @@ const DEFAULT_IDS = ['box', 'physiological-sigh']
 
 async function readAll(): Promise<BreatheFavoriteItem[]> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY)
-  if (!raw) return []
+  if (!raw) {
+    return []
+  }
   try {
     const parsed = JSON.parse(raw) as BreatheFavoriteItem[]
     return Array.isArray(parsed) ? parsed : []

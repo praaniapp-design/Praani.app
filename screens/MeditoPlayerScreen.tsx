@@ -39,6 +39,7 @@ import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { displaySessionTitle } from '../utils/displaySessionText'
 import { Icon } from '../components/ui/Icon'
 import { completeSession } from '../redux/yogaSlice'
+import { leaveToMainOrBack } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MeditoPlayer'>
@@ -48,18 +49,18 @@ type Props = {
 export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   const dispatch = useDispatch<AppDispatch>()
   const { openPaywall } = usePaywall()
-  const {
-    audioUrl,
-    title,
-    coverUrl,
-    hasBackgroundSound,
-    trackId,
-    fileId,
-    remoteAudioUrl,
-    source = 'medito',
-    resetFlowId,
-    resetStepIndex,
-  } = route.params
+  const params = route.params
+  const audioUrl = params?.audioUrl ?? ''
+  const title = params?.title ?? ''
+  const coverUrl = params?.coverUrl ?? ''
+  const hasBackgroundSound = params?.hasBackgroundSound
+  const trackId = params?.trackId ?? ''
+  const fileId = params?.fileId ?? ''
+  const remoteAudioUrl = params?.remoteAudioUrl
+  const source = params?.source ?? 'medito'
+  const resetFlowId = params?.resetFlowId
+  const resetStepIndex = params?.resetStepIndex
+  const missingSession = !params?.audioUrl || !params?.title
   const insets = useSafeAreaInsets()
   const displayTitle = displaySessionTitle(title)
 
@@ -118,8 +119,12 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
         }
         return
       }
-      if (status.positionMillis != null) setPositionMillis(status.positionMillis)
-      if (status.durationMillis != null) setDurationMillis(status.durationMillis)
+      if (status.positionMillis != null) {
+        setPositionMillis(status.positionMillis)
+      }
+      if (status.durationMillis != null) {
+        setDurationMillis(status.durationMillis)
+      }
       if (status.didJustFinish) {
         setIsPlaying(false)
         const durationMinutes = Math.max(
@@ -152,6 +157,9 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   )
 
   const loadAudio = useCallback(async () => {
+    if (!params?.audioUrl) {
+      return
+    }
     const gen = ++loadGeneration.current
     setIsLoadingAudio(true)
     setLoadError(null)
@@ -227,6 +235,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     navigation,
     openPaywall,
     source,
+    params?.audioUrl,
   ])
 
   useEffect(() => {
@@ -284,12 +293,16 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const replay = async () => {
     const s = getMainSound()
-    if (s) await s.setPositionAsync(Math.max(0, positionMillis - 10000))
+    if (s) {
+      await s.setPositionAsync(Math.max(0, positionMillis - 10000))
+    }
   }
 
   const forward = async () => {
     const s = getMainSound()
-    if (s) await s.setPositionAsync(positionMillis + 10000)
+    if (s) {
+      await s.setPositionAsync(positionMillis + 10000)
+    }
   }
 
   const play = async () => {
@@ -311,11 +324,25 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     }
     loadGeneration.current += 1
     await unloadAll()
-    if (navigation.canGoBack()) {
-      navigation.goBack()
-      return
-    }
-    navigation.navigate('Main')
+    leaveToMainOrBack(navigation)
+  }
+
+  if (missingSession) {
+    return (
+      <View style={[styles.root, styles.missingRoot]}>
+        <StatusBar style="dark" />
+        <Text style={styles.missingTitle}>Session not found</Text>
+        <Text style={styles.missingBody}>Open a session from Listen or your library.</Text>
+        <TouchableOpacity
+          onPress={() => leaveToMainOrBack(navigation)}
+          style={styles.missingBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Go home"
+        >
+          <Text style={styles.missingBtnText}>Go home</Text>
+        </TouchableOpacity>
+      </View>
+    )
   }
 
   return (
@@ -511,5 +538,34 @@ const styles = StyleSheet.create({
     color: PraaniTheme.primary,
     fontFamily: HomeFonts.bold,
     fontSize: 15,
+  },
+  missingRoot: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  missingTitle: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 20,
+    color: ListenSessionTheme.text,
+    marginBottom: 8,
+  },
+  missingBody: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    color: HomeStudioTheme.textSecondary,
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  missingBtn: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 24,
+    backgroundColor: PraaniTheme.primary,
+  },
+  missingBtnText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 15,
+    color: PraaniTheme.card,
   },
 })

@@ -35,10 +35,12 @@ const YogaTheme = {
     pill: 999,
   },
   spacing: {
+    xs: 6,
     sm: PraaniTheme.spacing.sm,
     md: PraaniTheme.spacing.md,
     lg: PraaniTheme.spacing.xl,
   },
+  overlay: 'rgba(26, 43, 37, 0.45)',
   shadows: {
     card: {
       shadowColor: PraaniTheme.shadowCard.shadowColor,

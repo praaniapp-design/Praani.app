@@ -1,20 +1,8 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import {
-  Image,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated'
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { HOME_MODALITIES } from '../concepts/homeConceptData'
 import type { HomeModalityConfig } from '../concepts/homeConceptData'
@@ -24,13 +12,7 @@ type Props = {
   onSelectModality: (id: string) => void
 }
 
-function StudioCard({
-  item,
-  onPress,
-}: {
-  item: HomeModalityConfig
-  onPress: () => void
-}) {
+function StudioCard({ item, onPress }: { item: HomeModalityConfig; onPress: () => void }) {
   const scale = useSharedValue(1)
 
   const onPressIn = () => {
@@ -109,11 +91,7 @@ export function BrightStudioGrid({ onSelectModality }: Props): React.ReactElemen
         contentContainerStyle={styles.scrollContent}
       >
         {modalities.map((item) => (
-          <StudioCard
-            key={item.id}
-            item={item}
-            onPress={() => onSelectModality(item.id)}
-          />
+          <StudioCard key={item.id} item={item} onPress={() => onSelectModality(item.id)} />
         ))}
       </ScrollView>
     </View>

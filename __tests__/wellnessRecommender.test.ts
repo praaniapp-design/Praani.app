@@ -144,7 +144,9 @@ describe('recommendation preset ids', () => {
   it('every BreathingSession techniqueId exists in breathingTechniques', () => {
     const all = [...ALL_REC_PRESETS, ...allMoodPillPresets()]
     for (const rec of all) {
-      if (rec.route !== 'BreathingSession') continue
+      if (rec.route !== 'BreathingSession') {
+        continue
+      }
       const params = rec.params as { techniqueId?: string } | undefined
       expect(params?.techniqueId).toBeTruthy()
       expect(getTechniqueById(params!.techniqueId!)).toBeTruthy()
@@ -154,7 +156,9 @@ describe('recommendation preset ids', () => {
   it('every GuidedSession courseId exists in yoga catalog', () => {
     const all = [...ALL_REC_PRESETS, ...allMoodPillPresets()]
     for (const rec of all) {
-      if (rec.route !== 'GuidedSession') continue
+      if (rec.route !== 'GuidedSession') {
+        continue
+      }
       const params = rec.params as { courseId?: string } | undefined
       expect(params?.courseId).toBeTruthy()
       expect(getYogaCourseById(params!.courseId!)).toBeTruthy()
@@ -164,7 +168,9 @@ describe('recommendation preset ids', () => {
   it('every MeditoPlayer trackId exists in essentials catalog', () => {
     const catalogIds = new Set(getBundledEssentialsCatalog().sessions.map((s) => s.id))
     for (const rec of allMoodPillPresets()) {
-      if (rec.route !== 'MeditoPlayer') continue
+      if (rec.route !== 'MeditoPlayer') {
+        continue
+      }
       const params = rec.params as { trackId?: string } | undefined
       expect(params?.trackId).toBeTruthy()
       expect(catalogIds.has(params!.trackId!)).toBe(true)

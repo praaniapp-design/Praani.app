@@ -1,7 +1,15 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { useMemo, useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  KeyboardAvoidingView,
+} from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { HabitGlassCard } from '../components/habits/HabitGlassCard'
@@ -42,15 +50,20 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
   const canCreate = title.trim().length > 0
 
   const tap = () => {
-    if (Platform.OS !== 'web') void Haptics.selectionAsync()
+    if (Platform.OS !== 'web') {
+      void Haptics.selectionAsync()
+    }
   }
 
   const addPreset = (presetId: string) => {
     const preset = HABIT_PRESETS.find((p) => p.id === presetId)
-    if (!preset || addedPresetIds.has(presetId)) return
+    if (!preset || addedPresetIds.has(presetId)) {
+      return
+    }
     tap()
-    if (Platform.OS !== 'web')
+    if (Platform.OS !== 'web') {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    }
     dispatch(
       addHabit({
         title: preset.title,
@@ -64,10 +77,13 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
 
   const createCustom = () => {
     const trimmed = title.trim()
-    if (!trimmed) return
+    if (!trimmed) {
+      return
+    }
     tap()
-    if (Platform.OS !== 'web')
+    if (Platform.OS !== 'web') {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    }
     dispatch(addHabit({ title: trimmed, icon, colorKey }))
     navigation.goBack()
   }
@@ -81,184 +97,191 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
         pointerEvents="none"
       />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-        <View style={styles.topBar}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
-          <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={styles.closeChip}>
-            <Text style={styles.closeText}>Close</Text>
-          </Pressable>
-        </View>
-
-        <ScreenScrollView
-          contentContainerStyle={[styles.scroll, { paddingBottom: 108 + insets.bottom }]}
-          keyboardShouldPersistTaps="handled"
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          keyboardVerticalOffset={insets.top}
         >
-          <Text style={styles.kicker}>HABITS</Text>
-          <Text style={styles.heroTitle}>Build a habit</Text>
-          <Text style={styles.heroSub}>
-            Start with a suggested practice, or design one that fits your day.
-          </Text>
-
-          <Text style={styles.sectionLabel}>Suggested</Text>
-          <HabitGlassCard style={styles.suggestCard}>
-            {HABIT_PRESETS.map((preset, index) => {
-              const added = addedPresetIds.has(preset.id)
-              const color = HABIT_COLOR_MAP[preset.colorKey]
-              const isLast = index === HABIT_PRESETS.length - 1
-              return (
-                <Pressable
-                  key={preset.id}
-                  onPress={() => addPreset(preset.id)}
-                  disabled={added}
-                  style={({ pressed }) => [
-                    styles.suggestRow,
-                    !isLast && styles.suggestDivider,
-                    pressed && !added && styles.rowPressed,
-                    added && styles.suggestRowAdded,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: added }}
-                  accessibilityLabel={
-                    added ? `${preset.title}, already added` : `Add ${preset.title}`
-                  }
-                >
-                  <HabitIconWell name={preset.icon} color={color} size={46} muted={added} />
-                  <View style={styles.suggestMeta}>
-                    <Text style={[styles.suggestTitle, added && styles.muted]} numberOfLines={1}>
-                      {preset.title}
-                    </Text>
-                    <Text style={styles.suggestSub} numberOfLines={2}>
-                      {added ? 'Already in your list' : preset.subtitle}
-                    </Text>
-                  </View>
-                  <View style={[styles.actionOrb, added && styles.actionOrbDone]}>
-                    <Icon
-                      name={added ? 'checkmark' : 'chevron-forward'}
-                      size={added ? 14 : 16}
-                      color={added ? HomeStudioTheme.ink : HabitTheme.textSecondary}
-                    />
-                  </View>
-                </Pressable>
-              )
-            })}
-          </HabitGlassCard>
-
-          <View style={styles.orRow}>
-            <View style={styles.orLine} />
-            <Text style={styles.orText}>or create your own</Text>
-            <View style={styles.orLine} />
+          <View style={styles.topBar}>
+            <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+            <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={styles.closeChip}>
+              <Text style={styles.closeText}>Close</Text>
+            </Pressable>
           </View>
 
-          <HabitGlassCard style={styles.formCard} accentEdge>
-            <Text style={styles.previewLabel}>Preview</Text>
-            <View style={styles.previewRow}>
-              <HabitIconWell name={icon} color={previewColor} size={56} />
-              <View style={styles.previewMeta}>
-                <Text style={styles.previewTitle} numberOfLines={1}>
-                  {title.trim() || 'Your habit'}
-                </Text>
-                <Text style={styles.previewSub}>Shown on your daily list</Text>
-              </View>
-            </View>
-
-            <Text style={styles.fieldLabel}>Name</Text>
-            <View style={[styles.inputShell, inputFocused && styles.inputShellFocused]}>
-              <TextInput
-                value={title}
-                onChangeText={setTitle}
-                placeholder="e.g. Evening walk"
-                placeholderTextColor={HabitTheme.textMuted}
-                style={styles.input}
-                maxLength={40}
-                autoCapitalize="sentences"
-                returnKeyType="done"
-                onFocus={() => setInputFocused(true)}
-                onBlur={() => setInputFocused(false)}
-              />
-            </View>
-
-            <Text style={[styles.fieldLabel, styles.fieldSpaced]}>Icon</Text>
-            <View style={styles.pickerRow}>
-              {HABIT_ICON_OPTIONS.map((opt) => {
-                const selected = opt === icon
-                return (
-                  <Pressable
-                    key={opt}
-                    onPress={() => {
-                      tap()
-                      setIcon(opt)
-                    }}
-                    style={[styles.iconPick, selected && styles.iconPickOn]}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                  >
-                    <Icon
-                      name={opt}
-                      size={20}
-                      color={selected ? HabitTheme.accent : HabitTheme.textMuted}
-                    />
-                  </Pressable>
-                )
-              })}
-            </View>
-
-            <Text style={[styles.fieldLabel, styles.fieldSpaced]}>Accent</Text>
-            <View style={styles.pickerRow}>
-              {HABIT_COLOR_OPTIONS.map((key) => {
-                const selected = key === colorKey
-                const color = HABIT_COLOR_MAP[key]
-                return (
-                  <Pressable
-                    key={key}
-                    onPress={() => {
-                      tap()
-                      setColorKey(key)
-                    }}
-                    style={[styles.colorRing, selected && styles.colorRingOn]}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    accessibilityLabel={`Color ${key}`}
-                  >
-                    <View style={[styles.colorDot, { backgroundColor: color }]} />
-                  </Pressable>
-                )
-              })}
-            </View>
-          </HabitGlassCard>
-        </ScreenScrollView>
-
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
-          <LinearGradient
-            colors={['rgba(255, 251, 246, 0)', 'rgba(255, 251, 246, 0.92)', HabitTheme.bg]}
-            style={styles.footerFade}
-            pointerEvents="none"
-          />
-          <Pressable
-            onPress={createCustom}
-            disabled={!canCreate}
-            style={({ pressed }) => [
-              styles.createBtn,
-              !canCreate && styles.createBtnDisabled,
-              pressed && canCreate && styles.createBtnPressed,
-            ]}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !canCreate }}
+          <ScreenScrollView
+            contentContainerStyle={[styles.scroll, { paddingBottom: 108 + insets.bottom }]}
+            keyboardShouldPersistTaps="handled"
           >
+            <Text style={styles.kicker}>HABITS</Text>
+            <Text style={styles.heroTitle}>Build a habit</Text>
+            <Text style={styles.heroSub}>
+              Start with a suggested practice, or design one that fits your day.
+            </Text>
+
+            <Text style={styles.sectionLabel}>Suggested</Text>
+            <HabitGlassCard style={styles.suggestCard}>
+              {HABIT_PRESETS.map((preset, index) => {
+                const added = addedPresetIds.has(preset.id)
+                const color = HABIT_COLOR_MAP[preset.colorKey]
+                const isLast = index === HABIT_PRESETS.length - 1
+                return (
+                  <Pressable
+                    key={preset.id}
+                    onPress={() => addPreset(preset.id)}
+                    disabled={added}
+                    style={({ pressed }) => [
+                      styles.suggestRow,
+                      !isLast && styles.suggestDivider,
+                      pressed && !added && styles.rowPressed,
+                      added && styles.suggestRowAdded,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: added }}
+                    accessibilityLabel={
+                      added ? `${preset.title}, already added` : `Add ${preset.title}`
+                    }
+                  >
+                    <HabitIconWell name={preset.icon} color={color} size={46} muted={added} />
+                    <View style={styles.suggestMeta}>
+                      <Text style={[styles.suggestTitle, added && styles.muted]} numberOfLines={1}>
+                        {preset.title}
+                      </Text>
+                      <Text style={styles.suggestSub} numberOfLines={2}>
+                        {added ? 'Already in your list' : preset.subtitle}
+                      </Text>
+                    </View>
+                    <View style={[styles.actionOrb, added && styles.actionOrbDone]}>
+                      <Icon
+                        name={added ? 'checkmark' : 'chevron-forward'}
+                        size={added ? 14 : 16}
+                        color={added ? HomeStudioTheme.ink : HabitTheme.textSecondary}
+                      />
+                    </View>
+                  </Pressable>
+                )
+              })}
+            </HabitGlassCard>
+
+            <View style={styles.orRow}>
+              <View style={styles.orLine} />
+              <Text style={styles.orText}>or create your own</Text>
+              <View style={styles.orLine} />
+            </View>
+
+            <HabitGlassCard style={styles.formCard} accentEdge>
+              <Text style={styles.previewLabel}>Preview</Text>
+              <View style={styles.previewRow}>
+                <HabitIconWell name={icon} color={previewColor} size={56} />
+                <View style={styles.previewMeta}>
+                  <Text style={styles.previewTitle} numberOfLines={1}>
+                    {title.trim() || 'Your habit'}
+                  </Text>
+                  <Text style={styles.previewSub}>Shown on your daily list</Text>
+                </View>
+              </View>
+
+              <Text style={styles.fieldLabel}>Name</Text>
+              <View style={[styles.inputShell, inputFocused && styles.inputShellFocused]}>
+                <TextInput
+                  value={title}
+                  onChangeText={setTitle}
+                  placeholder="e.g. Evening walk"
+                  placeholderTextColor={HabitTheme.textMuted}
+                  style={styles.input}
+                  maxLength={40}
+                  autoCapitalize="sentences"
+                  returnKeyType="done"
+                  onFocus={() => setInputFocused(true)}
+                  onBlur={() => setInputFocused(false)}
+                />
+              </View>
+
+              <Text style={[styles.fieldLabel, styles.fieldSpaced]}>Icon</Text>
+              <View style={styles.pickerRow}>
+                {HABIT_ICON_OPTIONS.map((opt) => {
+                  const selected = opt === icon
+                  return (
+                    <Pressable
+                      key={opt}
+                      onPress={() => {
+                        tap()
+                        setIcon(opt)
+                      }}
+                      style={[styles.iconPick, selected && styles.iconPickOn]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                    >
+                      <Icon
+                        name={opt}
+                        size={20}
+                        color={selected ? HabitTheme.accent : HabitTheme.textMuted}
+                      />
+                    </Pressable>
+                  )
+                })}
+              </View>
+
+              <Text style={[styles.fieldLabel, styles.fieldSpaced]}>Accent</Text>
+              <View style={styles.pickerRow}>
+                {HABIT_COLOR_OPTIONS.map((key) => {
+                  const selected = key === colorKey
+                  const color = HABIT_COLOR_MAP[key]
+                  return (
+                    <Pressable
+                      key={key}
+                      onPress={() => {
+                        tap()
+                        setColorKey(key)
+                      }}
+                      style={[styles.colorRing, selected && styles.colorRingOn]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      accessibilityLabel={`Color ${key}`}
+                    >
+                      <View style={[styles.colorDot, { backgroundColor: color }]} />
+                    </Pressable>
+                  )
+                })}
+              </View>
+            </HabitGlassCard>
+          </ScreenScrollView>
+
+          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
             <LinearGradient
-              colors={
-                canCreate
-                  ? HomeStudioTheme.playGradient
-                  : [HomeStudioTheme.forestDeep, HomeStudioTheme.forestDeep]
-              }
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.createBtnFill}
+              colors={['rgba(255, 251, 246, 0)', 'rgba(255, 251, 246, 0.92)', HabitTheme.bg]}
+              style={styles.footerFade}
+              pointerEvents="none"
+            />
+            <Pressable
+              onPress={createCustom}
+              disabled={!canCreate}
+              style={({ pressed }) => [
+                styles.createBtn,
+                !canCreate && styles.createBtnDisabled,
+                pressed && canCreate && styles.createBtnPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Create habit"
+              accessibilityState={{ disabled: !canCreate }}
             >
-              <Text style={[styles.createBtnText, !canCreate && styles.createBtnTextOff]}>
-                Create habit
-              </Text>
-            </LinearGradient>
-          </Pressable>
-        </View>
+              <LinearGradient
+                colors={
+                  canCreate
+                    ? HomeStudioTheme.playGradient
+                    : [HomeStudioTheme.forestDeep, HomeStudioTheme.forestDeep]
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.createBtnFill}
+              >
+                <Text style={[styles.createBtnText, !canCreate && styles.createBtnTextOff]}>
+                  Create habit
+                </Text>
+              </LinearGradient>
+            </Pressable>
+          </View>
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
   )
@@ -267,6 +290,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: HabitTheme.bg },
   safe: { flex: 1 },
+  flex: { flex: 1 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',

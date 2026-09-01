@@ -2,9 +2,15 @@ export type DayPhase = 'morning' | 'afternoon' | 'evening' | 'night'
 
 export function getDayPhase(): DayPhase {
   const h = new Date().getHours()
-  if (h >= 5 && h < 11) return 'morning'
-  if (h >= 11 && h < 17) return 'afternoon'
-  if (h >= 17 && h < 21) return 'evening'
+  if (h >= 5 && h < 11) {
+    return 'morning'
+  }
+  if (h >= 11 && h < 17) {
+    return 'afternoon'
+  }
+  if (h >= 17 && h < 21) {
+    return 'evening'
+  }
   return 'night'
 }
 

@@ -34,20 +34,32 @@ export interface CustomSessionPlan {
 
 function poseAllowed(slug: string, cfg: CustomSessionConfig): boolean {
   const pose = POSE_MAP[slug]
-  if (!pose) return false
-  if (pose.difficulty_rank > cfg.difficultyRank) return false
-  if (pose.is_inversion && (cfg.durationMinutes < 20 || cfg.difficultyRank < 2)) return false
+  if (!pose) {
+    return false
+  }
+  if (pose.difficulty_rank > cfg.difficultyRank) {
+    return false
+  }
+  if (pose.is_inversion && (cfg.durationMinutes < 20 || cfg.difficultyRank < 2)) {
+    return false
+  }
   return true
 }
 
 function slugsForPhase(phase: CustomSessionPhaseTemplate, cfg: CustomSessionConfig): string[] {
   const buckets: string[][] = [phase.core]
-  if (cfg.durationMinutes >= 15 && phase.optional?.length) buckets.push(phase.optional)
-  if (cfg.durationMinutes >= 20 && phase.deep?.length) buckets.push(phase.deep)
+  if (cfg.durationMinutes >= 15 && phase.optional?.length) {
+    buckets.push(phase.optional)
+  }
+  if (cfg.durationMinutes >= 20 && phase.deep?.length) {
+    buckets.push(phase.deep)
+  }
   const out: string[] = []
   for (const group of buckets) {
     for (const slug of group) {
-      if (poseAllowed(slug, cfg) && !out.includes(slug)) out.push(slug)
+      if (poseAllowed(slug, cfg) && !out.includes(slug)) {
+        out.push(slug)
+      }
     }
   }
   return out
@@ -63,8 +75,12 @@ function resolveSlugPlan(
 }
 
 function sessionKindFor(minutes: number): SessionKind {
-  if (minutes <= 8) return 'express'
-  if (minutes >= 20) return 'deep'
+  if (minutes <= 8) {
+    return 'express'
+  }
+  if (minutes >= 20) {
+    return 'deep'
+  }
   return 'standard'
 }
 
@@ -85,13 +101,17 @@ export function buildCustomSessionPlan(cfg: CustomSessionConfig): CustomSessionP
     let isFirstInPhase = true
 
     for (const slug of slugs) {
-      if (remaining <= 0) break
+      if (remaining <= 0) {
+        break
+      }
       const dur = holdForPose(slug, remaining, {
         sessionKind,
         totalBudgetSeconds: totalBudget,
         seniorFriendly: cfg.difficultyRank === 0,
       })
-      if (dur < 12) continue
+      if (dur < 12) {
+        continue
+      }
 
       sequence.push({
         pose_slug: slug,

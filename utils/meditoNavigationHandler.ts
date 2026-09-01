@@ -8,10 +8,16 @@ import type { MainStackParamList } from '../types'
 import type { MeditoPackItem } from '../types/medito'
 
 function resolveTypeFromPath(path: string | null | undefined): 'track' | 'pack' | null {
-  if (!path) return null
+  if (!path) {
+    return null
+  }
   const lower = path.toLowerCase()
-  if (lower.includes('/tracks/') || lower.startsWith('tracks/')) return 'track'
-  if (lower.includes('/packs/') || lower.startsWith('packs/')) return 'pack'
+  if (lower.includes('/tracks/') || lower.startsWith('tracks/')) {
+    return 'track'
+  }
+  if (lower.includes('/packs/') || lower.startsWith('packs/')) {
+    return 'pack'
+  }
   return null
 }
 
@@ -75,20 +81,30 @@ export function navigateMeditoContent(
   if (normalizedType === 'link' || normalizedType === 'url') {
     if (pathType === 'track') {
       const trackId = getTrackIdFromMeditoPath(path, fallbackId)
-      if (trackId) openTrack(navigation, trackId)
-      else Alert.alert('Unable to open', 'This link is not supported in the app yet.')
+      if (trackId) {
+        openTrack(navigation, trackId)
+      } else {
+        Alert.alert('Unable to open', 'This link is not supported in the app yet.')
+      }
     } else if (pathType === 'pack') {
       const packId = getPackIdFromMeditoPath(path, fallbackId)
-      if (packId) openPack(navigation, packId)
-      else Alert.alert('Unable to open', 'This link is not supported in the app yet.')
+      if (packId) {
+        openPack(navigation, packId)
+      } else {
+        Alert.alert('Unable to open', 'This link is not supported in the app yet.')
+      }
     } else {
-      if (__DEV__) console.warn('[Listen] Unrecognized link path:', path)
+      if (__DEV__) {
+        console.warn('[Listen] Unrecognized link path:', path)
+      }
       Alert.alert('Unable to open', 'This link is not supported in the app yet.')
     }
     return
   }
 
-  if (__DEV__) console.warn('[Listen] Unknown content type:', type, path)
+  if (__DEV__) {
+    console.warn('[Listen] Unknown content type:', type, path)
+  }
   Alert.alert('Unable to open', 'This content type is not supported yet.')
 }
 

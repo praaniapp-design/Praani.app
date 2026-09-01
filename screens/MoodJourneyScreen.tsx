@@ -57,11 +57,15 @@ function stepKind(step: DailyRoutineStep): { kind: string; icon: IconName } {
 }
 
 function stepDisplayName(step: DailyRoutineStep): string {
-  if (step.label) return step.label
+  if (step.label) {
+    return step.label
+  }
   if (step.modality === 'breathe') {
     return getTechniqueById(step.techniqueId)?.name ?? 'Breathing'
   }
-  if (step.modality === 'walk') return `${step.targetMinutes}-minute walk`
+  if (step.modality === 'walk') {
+    return `${step.targetMinutes}-minute walk`
+  }
   return stepKind(step).kind
 }
 
@@ -125,7 +129,9 @@ export function MoodJourneyScreen({ navigation, route }: Props): React.ReactElem
 
   const startFirstOnly = useCallback(() => {
     const first = flow.steps[0]
-    if (!first) return
+    if (!first) {
+      return
+    }
     persist()
     navigateFirstStep(navigation, first)
   }, [persist, navigation, flow.steps])

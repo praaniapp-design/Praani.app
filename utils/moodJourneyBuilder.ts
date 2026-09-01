@@ -67,14 +67,22 @@ const VIDEO_DURATION_EST: Record<string, number> = {
 function activeAvoids(pillId: HomeMoodPillId, hour: number, forceHighStress: boolean): AvoidWhen[] {
   const checkin = moodPillToCheckin(pillId)
   const avoids: AvoidWhen[] = []
-  if (forceHighStress || checkin.stress >= 8) avoids.push('high_stress')
-  if (checkin.energy <= 3) avoids.push('low_energy')
-  if (hour >= 20 || hour < 5 || pillId === 'sleepy') avoids.push('pre_sleep')
+  if (forceHighStress || checkin.stress >= 8) {
+    avoids.push('high_stress')
+  }
+  if (checkin.energy <= 3) {
+    avoids.push('low_energy')
+  }
+  if (hour >= 20 || hour < 5 || pillId === 'sleepy') {
+    avoids.push('pre_sleep')
+  }
   return avoids
 }
 
 function profileViolates(profile: ContentEffectProfile, avoids: AvoidWhen[]): boolean {
-  if (!profile.avoidWhen?.length) return false
+  if (!profile.avoidWhen?.length) {
+    return false
+  }
   return profile.avoidWhen.some((a) => avoids.includes(a))
 }
 
@@ -83,11 +91,19 @@ function scoreProfile(
   axis: EffectAxis,
   avoids: AvoidWhen[]
 ): number {
-  if (profileViolates(profile, avoids)) return -1000
+  if (profileViolates(profile, avoids)) {
+    return -1000
+  }
   let score = (profile.mental[axis] ?? 0) * 10
-  if (avoids.includes('high_stress') && profile.intensity === 'gentle') score += 4
-  if (avoids.includes('high_stress') && profile.intensity === 'activating') score -= 20
-  if (avoids.includes('pre_sleep') && profile.intensity === 'activating') score -= 30
+  if (avoids.includes('high_stress') && profile.intensity === 'gentle') {
+    score += 4
+  }
+  if (avoids.includes('high_stress') && profile.intensity === 'activating') {
+    score -= 20
+  }
+  if (avoids.includes('pre_sleep') && profile.intensity === 'activating') {
+    score -= 30
+  }
   return score
 }
 
@@ -100,15 +116,21 @@ function bestProfile(
   let best: ContentEffectProfile | undefined
   let bestScore = -Infinity
   for (const profile of CONTENT_EFFECT_PROFILES) {
-    if (profile.modality !== modality) continue
-    if (usedIds.has(profile.id)) continue
+    if (profile.modality !== modality) {
+      continue
+    }
+    if (usedIds.has(profile.id)) {
+      continue
+    }
     const s = scoreProfile(profile, axis, avoids)
     if (s > bestScore) {
       bestScore = s
       best = profile
     }
   }
-  if (!best || bestScore < 0) return undefined
+  if (!best || bestScore < 0) {
+    return undefined
+  }
   return best
 }
 
@@ -146,7 +168,9 @@ function profileToStep(
       }
     }
     case 'yoga': {
-      if (remainingMin < 6 && budgetMin <= 5) return null
+      if (remainingMin < 6 && budgetMin <= 5) {
+        return null
+      }
       return {
         modality: 'yoga',
         courseId: profile.id,
@@ -172,7 +196,9 @@ function profileToStep(
       }
     }
     case 'guided_video':
-      if (remainingMin < 3 && budgetMin <= 5) return null
+      if (remainingMin < 3 && budgetMin <= 5) {
+        return null
+      }
       return {
         modality: 'guided_video',
         videoId: profile.id,
@@ -185,8 +211,12 @@ function profileToStep(
 }
 
 function maxStepsForBudget(budgetMin: JourneyTimeBudget): number {
-  if (budgetMin <= 5) return 2
-  if (budgetMin <= 10) return 3
+  if (budgetMin <= 5) {
+    return 2
+  }
+  if (budgetMin <= 10) {
+    return 3
+  }
   return 4
 }
 
@@ -271,13 +301,21 @@ export function buildMoodJourney(input: BuildMoodJourneyInput): BuiltMoodJourney
   const maxSteps = maxStepsForBudget(input.budgetMin)
 
   for (const modality of ordered) {
-    if (steps.length >= maxSteps || remaining < 1) break
+    if (steps.length >= maxSteps || remaining < 1) {
+      break
+    }
     const profile = bestProfile(modality, feeling.axis, avoids, usedIds)
-    if (!profile) continue
+    if (!profile) {
+      continue
+    }
     const step = profileToStep(profile, input.budgetMin, remaining)
-    if (!step) continue
+    if (!step) {
+      continue
+    }
     const mins = estimateMinutes(step)
-    if (mins > remaining + 2 && steps.length > 0) continue
+    if (mins > remaining + 2 && steps.length > 0) {
+      continue
+    }
     usedIds.add(profile.id)
     steps.push(step)
     stepWhys.push(profile.why)
@@ -308,7 +346,9 @@ export function buildMoodJourney(input: BuildMoodJourneyInput): BuiltMoodJourney
 }
 
 export function journeyStepTitle(step: DailyRoutineStep): string {
-  if (step.label) return step.label
+  if (step.label) {
+    return step.label
+  }
   switch (step.modality) {
     case 'breathe':
       return 'Breathing'

@@ -66,7 +66,9 @@ function useWebDragScroll(
     }
 
     node.style.cursor = 'grab'
-    node.style.webkitOverflowScrolling = 'touch'
+    ;(
+      node.style as CSSStyleDeclaration & { webkitOverflowScrolling?: string }
+    ).webkitOverflowScrolling = 'touch'
     node.addEventListener('pointerdown', onDown)
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)

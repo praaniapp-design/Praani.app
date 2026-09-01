@@ -21,12 +21,43 @@ import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
-import { ResetFlowNextButton } from '../components/reset/ResetFlowNextButton'
 import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { store } from '../redux/store'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
+import { leaveToMainOrBack } from '../utils/navigateToMain'
 import { completeSession } from '../redux/yogaSlice'
+
+type Scape = { id: string; title: string; url: string | null }
+
+const CURATED_SCAPES: Scape[] = [
+  {
+    id: 'peaceful-moment',
+    title: 'Peace',
+    url: 'https://cdn.medito.app/mp3/backgroundsounds/peaceful-moment-30024.mp3',
+  },
+  {
+    id: 'chimes-and-tones',
+    title: 'Chimes',
+    url: 'https://cdn.medito.app/mp3/backgroundsounds/chimes-and-tones-60024.mp3',
+  },
+  {
+    id: 'rain',
+    title: 'Rain',
+    url: 'https://cdn.medito.app/mp3/backgroundsounds/rain-30024.mp3',
+  },
+  {
+    id: 'safe-haven',
+    title: 'Safe',
+    url: 'https://cdn.medito.app/mp3/backgroundsounds/safe-haven-30024.mp3',
+  },
+  {
+    id: 'waves',
+    title: 'Waves',
+    url: 'https://cdn.medito.app/mp3/backgroundsounds/waves-30024.mp3',
+  },
+  { id: 'off', title: 'Off', url: null },
+]
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingSession'>
@@ -49,38 +80,6 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const sessionLoggedRef = useRef(false)
 
   // ── Sound control ────────────────────────────────────────────────────────
-  // Curated soundscapes — short display labels, fixed order
-  // "off" id = full silence (no music + no voice cue)
-  type Scape = { id: string; title: string; url: string | null }
-  const CURATED_SCAPES: Scape[] = [
-    {
-      id: 'peaceful-moment',
-      title: 'Peace',
-      url: 'https://cdn.medito.app/mp3/backgroundsounds/peaceful-moment-30024.mp3',
-    },
-    {
-      id: 'chimes-and-tones',
-      title: 'Chimes',
-      url: 'https://cdn.medito.app/mp3/backgroundsounds/chimes-and-tones-60024.mp3',
-    },
-    {
-      id: 'rain',
-      title: 'Rain',
-      url: 'https://cdn.medito.app/mp3/backgroundsounds/rain-30024.mp3',
-    },
-    {
-      id: 'safe-haven',
-      title: 'Safe',
-      url: 'https://cdn.medito.app/mp3/backgroundsounds/safe-haven-30024.mp3',
-    },
-    {
-      id: 'waves',
-      title: 'Waves',
-      url: 'https://cdn.medito.app/mp3/backgroundsounds/waves-30024.mp3',
-    },
-    { id: 'off', title: 'Off', url: null },
-  ]
-
   const [soundOn, setSoundOn] = useState(false)
   const [selectedScape, setSelectedScape] = useState<Scape>(CURATED_SCAPES[0])
   const [scapeMenuOpen, setScapeMenuOpen] = useState(false)
@@ -98,7 +97,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
         toggleAnim.setValue(enabled ? 1 : 0)
         if (s.selectedSoundscapeId) {
           const match = CURATED_SCAPES.find((c) => c.id === s.selectedSoundscapeId)
-          if (match) setSelectedScape(match)
+          if (match) {
+            setSelectedScape(match)
+          }
         }
       })
       .catch(() => {})
@@ -107,7 +108,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const toggleSound = useCallback(() => {
     const next = !soundOn
     setSoundOn(next)
-    if (!next) setScapeMenuOpen(false)
+    if (!next) {
+      setScapeMenuOpen(false)
+    }
     Animated.timing(toggleAnim, {
       toValue: next ? 1 : 0,
       duration: 180,
@@ -132,7 +135,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const muteVoice = soundOn && selectedScape.id === 'off'
 
   useEffect(() => {
-    if (allowed) return
+    if (allowed) {
+      return
+    }
     openPaywall()
     navigation.goBack()
   }, [allowed, navigation, openPaywall])
@@ -215,7 +220,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   ])
 
   const hasNextProgramStep = useMemo(() => {
-    if (programId === 'morning' && programStepIndex === 0) return true
+    if (programId === 'morning' && programStepIndex === 0) {
+      return true
+    }
     if (breathProgram && programStepIndex != null) {
       return programStepIndex < breathProgram.steps.length - 1
     }
@@ -229,12 +236,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           resetStepIndex: route.params.resetStepIndex,
         }
       : undefined
-  const {
-    ctx: resetCtx,
-    onBack: resetBack,
-    onNext: resetNext,
-    onExit: resetExit,
-  } = useResetFlowNav(resetFlowParams)
+  const { ctx: resetCtx, onNext: resetNext, onExit: resetExit } = useResetFlowNav(resetFlowParams)
 
   const resetFlowActive = resetCtx != null
   const resetHasMoreSteps = resetCtx?.canGoNext ?? false
@@ -243,18 +245,16 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     ? `Daily routine · Step ${resetCtx.stepIndex + 1} of ${resetCtx.totalSteps}`
     : null
   const leaveSession = useCallback(() => {
-    if (navigation.canGoBack()) {
-      navigation.goBack()
-      return
-    }
-    navigation.navigate('Main')
+    leaveToMainOrBack(navigation)
   }, [navigation])
 
   const onClosePress = resetCtx ? resetExit : leaveSession
 
   const handleTimerComplete = useCallback(
     (stats: { elapsedSec: number; completedBreaths: number }) => {
-      if (sessionLoggedRef.current) return
+      if (sessionLoggedRef.current) {
+        return
+      }
       sessionLoggedRef.current = true
 
       const durationMinutes = Math.max(1, Math.round(stats.elapsedSec / 60))
@@ -295,7 +295,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const handleStartSuggested = useCallback(
     (techniqueId: string) => {
       const next = getTechniqueById(techniqueId)
-      if (!next || !tryBreathingTechnique(techniqueId)) return
+      if (!next || !tryBreathingTechnique(techniqueId)) {
+        return
+      }
       navigation.replace('BreathingSession', {
         techniqueId,
         durationSec: next.defaultDurationSec,

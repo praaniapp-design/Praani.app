@@ -42,7 +42,7 @@ export const PoseCountdownRing: React.FC<Props> = ({
       duration: 900,
       useNativeDriver: false,
     }).start()
-  }, [progress])
+  }, [progress, animProgress])
 
   const displayTime = isSideSwitch
     ? sideSwitchRemaining

@@ -27,17 +27,23 @@ export function useNotificationBootstrap(): void {
   const { isInstalled } = usePwaInstall()
 
   useEffect(() => {
-    if (!isInstalled) return
+    if (!isInstalled) {
+      return
+    }
     void ensurePushAfterInstall(true)
   }, [isInstalled])
 
   useEffect(() => {
-    if (!permissionGranted()) return
+    if (!permissionGranted()) {
+      return
+    }
     scheduleMorningReminder(displayName)
   }, [displayName])
 
   useEffect(() => {
-    if (!permissionGranted()) return
+    if (!permissionGranted()) {
+      return
+    }
     scheduleStreakSaveReminder(streak)
   }, [streak])
 }

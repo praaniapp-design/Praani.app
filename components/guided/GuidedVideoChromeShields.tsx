@@ -1,5 +1,6 @@
 import React from 'react'
 import { Animated, Platform, StyleSheet, View } from 'react-native'
+import type { ViewStyle } from 'react-native'
 import { BlurView } from 'expo-blur'
 import { LinearGradient } from 'expo-linear-gradient'
 
@@ -7,12 +8,12 @@ type Props = {
   opacity: Animated.Value
 }
 
-const webBlur = (px: number) =>
+const webBlur = (px: number): ViewStyle | null =>
   Platform.OS === 'web'
     ? ({
         backdropFilter: `blur(${px}px) saturate(1.15)`,
         WebkitBackdropFilter: `blur(${px}px) saturate(1.15)`,
-      } as const)
+      } as ViewStyle)
     : null
 
 /**

@@ -9,7 +9,9 @@ let modulePromise: Promise<IllustrationModule> | null = null
 let loadedModule: IllustrationModule | null = null
 
 export function ensurePoseIllustrationsLoaded(): Promise<void> {
-  if (loadedModule) return Promise.resolve()
+  if (loadedModule) {
+    return Promise.resolve()
+  }
   if (!modulePromise) {
     modulePromise = import('./yoga-pose-illustrations.generated').then((mod) => {
       loadedModule = mod
@@ -20,7 +22,9 @@ export function ensurePoseIllustrationsLoaded(): Promise<void> {
 }
 
 export function getPoseIllustration(slug: string): ImageSourcePropType | null {
-  if (!loadedModule) return null
+  if (!loadedModule) {
+    return null
+  }
   return loadedModule.getPoseIllustration(slug)
 }
 

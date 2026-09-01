@@ -96,7 +96,9 @@ export function MeditateStudio({ initialTrackId, onConfirm }: Props): React.Reac
         disabled={!trackId}
         onPress={() => {
           const session = catalog.sessions.find((s) => s.id === trackId)
-          if (!session) return
+          if (!session) {
+            return
+          }
           onConfirm({
             modality: 'listen',
             soundTrackId: trackId,

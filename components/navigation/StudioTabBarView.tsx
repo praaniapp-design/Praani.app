@@ -13,6 +13,7 @@ import {
   STUDIO_TAB_INACTIVE,
   STUDIO_TAB_PANEL_CONTENT_HEIGHT,
 } from '../../constants/TabTheme'
+import { isWalkMotionSupported } from '../../services/walk/walkPermission'
 import { Icon } from '../ui/Icon'
 import type { IconName } from '../ui/Icon'
 import { WalkCenterButton } from './WalkCenterButton'
@@ -32,9 +33,16 @@ type Props = {
   focused: StudioTabId | null
   onPressTab: (id: SideTab) => void
   onPressWalk: () => void
+  /** Hide center Walk on desktop web where motion sensing is unavailable. */
+  showWalk?: boolean
 }
 
-export function StudioTabBarView({ focused, onPressTab, onPressWalk }: Props): React.ReactElement {
+export function StudioTabBarView({
+  focused,
+  onPressTab,
+  onPressWalk,
+  showWalk = Platform.OS !== 'web' || isWalkMotionSupported(),
+}: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const bottomPad = Math.max(insets.bottom, 10)
   const panelHeight = STUDIO_TAB_PANEL_CONTENT_HEIGHT + bottomPad
@@ -52,7 +60,9 @@ export function StudioTabBarView({ focused, onPressTab, onPressWalk }: Props): R
         accessibilityState={isFocused ? { selected: true } : {}}
         accessibilityLabel={meta.label}
         onPress={() => {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+          if (Platform.OS !== 'web') {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+          }
           onPressTab(name)
         }}
         style={styles.tab}
@@ -77,10 +87,16 @@ export function StudioTabBarView({ focused, onPressTab, onPressWalk }: Props): R
           {renderTab('Home')}
           {renderTab('Sound')}
           <View style={styles.centerSlot}>
-            <WalkCenterButton onPress={onPressWalk} active={focused === 'Walk'} />
-            <Text style={[styles.centerLabel, focused === 'Walk' && styles.centerLabelOn]}>
-              Walk
-            </Text>
+            {showWalk ? (
+              <>
+                <WalkCenterButton onPress={onPressWalk} active={focused === 'Walk'} />
+                <Text style={[styles.centerLabel, focused === 'Walk' && styles.centerLabelOn]}>
+                  Walk
+                </Text>
+              </>
+            ) : (
+              <View style={styles.centerSpacer} />
+            )}
           </View>
           {renderTab('Progress')}
           {renderTab('Profile')}
@@ -156,6 +172,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
     paddingBottom: 2,
+  },
+  centerSpacer: {
+    width: 56,
+    height: 40,
   },
   centerLabel: {
     fontFamily: HomeFonts.medium,

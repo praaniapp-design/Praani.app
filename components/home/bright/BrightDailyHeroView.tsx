@@ -1,13 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import {
-  Image,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { Icon } from '../../ui/Icon'
@@ -20,10 +13,7 @@ type Props = {
 
 const HERO_IMAGE = require('../../../assets/images/yoga/courses/morning-flow.webp')
 
-export function BrightDailyHeroView({
-  prescription,
-  onStart,
-}: Props): React.ReactElement {
+export function BrightDailyHeroView({ prescription, onStart }: Props): React.ReactElement {
   const handlePlay = () => {
     if (Platform.OS !== 'web') {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)

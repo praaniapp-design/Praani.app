@@ -31,7 +31,9 @@ export const MeditoCarousel: React.FC<Props> = ({
 
   onToggleFavorite,
 }) => {
-  if (items.length === 0) return null
+  if (items.length === 0) {
+    return null
+  }
 
   return (
     <FlatList

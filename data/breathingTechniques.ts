@@ -623,7 +623,9 @@ export function getTechniquesByTag(tag: BreathingGoalTag): BreathingTechnique[] 
 
 /** Goal chip filter — "calm" includes stress-tagged techniques. */
 export function getTechniquesByGoalChip(chipId: string): BreathingTechnique[] {
-  if (chipId === 'all') return getAllTechniques()
+  if (chipId === 'all') {
+    return getAllTechniques()
+  }
   if (chipId === 'calm') {
     return getVisibleTechniques().filter(
       (t) => t.tags.includes('calm') || t.tags.includes('stress')
@@ -657,7 +659,9 @@ export function techniqueToFavoritePayload(t: BreathingTechnique) {
 }
 
 export function formatBreatheDuration(sec: number): string {
-  if (sec < 60) return `${sec}s`
+  if (sec < 60) {
+    return `${sec}s`
+  }
   const m = Math.floor(sec / 60)
   const s = sec % 60
   return s === 0 ? `${m} min` : `${m}:${s < 10 ? '0' : ''}${s}`
@@ -669,7 +673,9 @@ export function estimateBreathsInSession(
   durationSec: number
 ): number {
   const cycleMs = technique.steps.reduce((sum, ms) => sum + ms, 0)
-  if (cycleMs <= 0) return 0
+  if (cycleMs <= 0) {
+    return 0
+  }
   return Math.max(1, Math.round((durationSec * 1000) / cycleMs))
 }
 
@@ -684,9 +690,13 @@ export function getAllBreathPrograms(): BreathProgram[] {
 /** Suggest a related technique (same level, different id). */
 export function getSuggestedNextTechnique(currentId: string): BreathingTechnique | undefined {
   const current = getTechniqueById(currentId)
-  if (!current) return undefined
+  if (!current) {
+    return undefined
+  }
   const visible = getVisibleTechniques()
   const sameLevel = visible.filter((t) => t.level === current.level && t.id !== currentId)
-  if (sameLevel.length > 0) return sameLevel[0]
+  if (sameLevel.length > 0) {
+    return sameLevel[0]
+  }
   return visible.find((t) => t.id !== currentId)
 }

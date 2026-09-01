@@ -95,7 +95,9 @@ export function BreatheStudio({
         disabled={!canAdd}
         onPress={() => {
           const tech = getTechniqueById(techniqueId)
-          if (!tech) return
+          if (!tech) {
+            return
+          }
           onConfirm({
             modality: 'breathe',
             techniqueId,

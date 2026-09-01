@@ -28,7 +28,9 @@ type Props = {
 }
 
 function parseInitialCategory(raw?: string): string {
-  if (!raw) return 'all'
+  if (!raw) {
+    return 'all'
+  }
   if (raw.startsWith('editorial:')) {
     const legacy = raw.replace('editorial:', '')
     const map: Record<string, string> = {
@@ -54,7 +56,9 @@ function parseInitialCategory(raw?: string): string {
     }
     return map[legacy] ?? 'all'
   }
-  if (STUDIO_CATEGORIES.some((c) => c.id === raw)) return raw
+  if (STUDIO_CATEGORIES.some((c) => c.id === raw)) {
+    return raw
+  }
   return 'all'
 }
 

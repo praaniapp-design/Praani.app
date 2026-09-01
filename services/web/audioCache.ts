@@ -12,7 +12,9 @@ export async function openLegacyMeditationCache(): Promise<Cache> {
 export async function cacheAudioUrl(url: string): Promise<Response> {
   const cache = await openMeditoAudioCache()
   const existing = await cache.match(url)
-  if (existing) return existing
+  if (existing) {
+    return existing
+  }
 
   const response = await fetch(url)
   if (!response.ok) {
@@ -31,7 +33,9 @@ export async function isAudioCached(url: string): Promise<boolean> {
 export async function getCachedAudioBlobUrl(url: string): Promise<string | null> {
   const cache = await openMeditoAudioCache()
   const match = await cache.match(url)
-  if (!match) return null
+  if (!match) {
+    return null
+  }
   const blob = await match.blob()
   return URL.createObjectURL(blob)
 }
@@ -44,7 +48,9 @@ export async function removeCachedAudio(url: string): Promise<void> {
 export async function cacheLegacyMeditation(url: string): Promise<void> {
   const cache = await openLegacyMeditationCache()
   const existing = await cache.match(url)
-  if (existing) return
+  if (existing) {
+    return
+  }
   const response = await fetch(url)
   if (response.ok) {
     await cache.put(url, response)

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
@@ -72,14 +72,17 @@ export function GuidedVideoTransport({
     }
   }, [])
 
-  const setVolumeFromPageY = (pageY: number) => {
-    volumeSliderRef.current?.measureInWindow((_x, y, _w, height) => {
-      const h = Math.max(1, height)
-      volumeHeightRef.current = h
-      const ratio = 1 - (pageY - y) / h
-      onSetVolume(Math.round(Math.min(1, Math.max(0, ratio)) * 100))
-    })
-  }
+  const setVolumeFromPageY = useCallback(
+    (pageY: number) => {
+      volumeSliderRef.current?.measureInWindow((_x, y, _w, height) => {
+        const h = Math.max(1, height)
+        volumeHeightRef.current = h
+        const ratio = 1 - (pageY - y) / h
+        onSetVolume(Math.round(Math.min(1, Math.max(0, ratio)) * 100))
+      })
+    },
+    [onSetVolume]
+  )
 
   const volumePan = useMemo(
     () =>
@@ -89,7 +92,7 @@ export function GuidedVideoTransport({
         onPanResponderGrant: (e) => setVolumeFromPageY(e.nativeEvent.pageY),
         onPanResponderMove: (e) => setVolumeFromPageY(e.nativeEvent.pageY),
       }),
-    [onSetVolume]
+    [setVolumeFromPageY]
   )
 
   return (

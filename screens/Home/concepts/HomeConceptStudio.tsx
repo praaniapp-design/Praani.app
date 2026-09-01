@@ -88,6 +88,10 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
     navigateMain('CbtJourneyHub')
   }, [navigateMain])
 
+  const openCheckIn = useCallback(() => {
+    navigateMain('CheckIn')
+  }, [navigateMain])
+
   const openProgress = useCallback(() => {
     const tabNav = navigation.getParent()
     if (tabNav && 'navigate' in tabNav) {
@@ -132,6 +136,7 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
         <StudioMoodCheckIn
           todayCheckin={todayCheckin}
           onOpenMoodJourney={openMoodJourney}
+          onOpenFullCheckIn={openCheckIn}
           compact={compact}
         />
 

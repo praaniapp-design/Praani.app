@@ -127,7 +127,9 @@ export function createStepDetector(
 }
 
 function applyProfile(state: StepDetectorState, profileId: DetectorProfileId): StepDetectorState {
-  if (state.profileId === profileId) return state
+  if (state.profileId === profileId) {
+    return state
+  }
   const base = DETECTOR_PROFILES[profileId]
   // Preserve session-level timing so mid-session profile switches (and tests)
   // don't restart / extend calibration unexpectedly.
@@ -355,14 +357,18 @@ export function pushMotionSample(
 /** Instantaneous cadence from last few step intervals (spm). */
 export function cadenceFromDetector(state: StepDetectorState): number {
   const times = state.stepTimesMs
-  if (times.length < 2) return 0
+  if (times.length < 2) {
+    return 0
+  }
   const recent = times.slice(-6)
   let sum = 0
   for (let i = 1; i < recent.length; i++) {
     sum += recent[i] - recent[i - 1]
   }
   const avg = sum / (recent.length - 1)
-  if (avg <= 0) return 0
+  if (avg <= 0) {
+    return 0
+  }
   return Math.round(60_000 / avg)
 }
 

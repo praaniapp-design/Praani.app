@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  View,
 } from 'react-native'
 import { HabitGlassCard } from '../habits/HabitGlassCard'
 import { HabitTheme } from '../../constants/HabitTheme'
@@ -28,7 +27,9 @@ export function SaveProgressCard(): React.ReactElement | null {
   const [sent, setSent] = useState(false)
   const [googleBusy, setGoogleBusy] = useState(false)
 
-  if (!isConfigured) return null
+  if (!isConfigured) {
+    return null
+  }
 
   if (linkedEmail) {
     return (
@@ -43,7 +44,9 @@ export function SaveProgressCard(): React.ReactElement | null {
 
   const onGoogle = async () => {
     const supabase = getSupabase()
-    if (!supabase) return
+    if (!supabase) {
+      return
+    }
     setGoogleBusy(true)
     try {
       const redirectTo =
@@ -52,7 +55,9 @@ export function SaveProgressCard(): React.ReactElement | null {
         provider: 'google',
         ...(redirectTo ? { options: { redirectTo } } : {}),
       })
-      if (error) throw new Error(error.message)
+      if (error) {
+        throw new Error(error.message)
+      }
     } catch (e) {
       Alert.alert('Could not connect Google', e instanceof Error ? e.message : String(e))
       setGoogleBusy(false)
@@ -66,7 +71,9 @@ export function SaveProgressCard(): React.ReactElement | null {
       return
     }
     const supabase = getSupabase()
-    if (!supabase) return
+    if (!supabase) {
+      return
+    }
     setSending(true)
     try {
       await requestEmailLink(supabase, trimmed)

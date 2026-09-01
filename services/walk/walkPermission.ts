@@ -7,7 +7,9 @@ import type { WalkSensorPort } from './adapters/WalkSensorPort'
 type DeviceMotionPermissionRequest = () => Promise<'granted' | 'denied'>
 
 function getDeviceMotionPermissionRequest(): DeviceMotionPermissionRequest | null {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return null
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return null
+  }
   const DM = (
     window as unknown as {
       DeviceMotionEvent?: { requestPermission?: DeviceMotionPermissionRequest }
@@ -18,10 +20,16 @@ function getDeviceMotionPermissionRequest(): DeviceMotionPermissionRequest | nul
 
 /** True when browser DeviceMotion is available (phone browsers / PWA). */
 export function isWalkMotionSupported(): boolean {
-  if (Platform.OS !== 'web') return false
-  if (typeof window === 'undefined') return false
+  if (Platform.OS !== 'web') {
+    return false
+  }
+  if (typeof window === 'undefined') {
+    return false
+  }
   const hasDM = typeof (window as { DeviceMotionEvent?: unknown }).DeviceMotionEvent !== 'undefined'
-  if (!hasDM) return false
+  if (!hasDM) {
+    return false
+  }
   const coarse =
     typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
   const narrow =
@@ -32,8 +40,12 @@ export function isWalkMotionSupported(): boolean {
 
 /** True when any walk sensing path is available (web motion or native pedometer). */
 export async function isWalkSensingSupported(): Promise<boolean> {
-  if (isWalkMotionSupported()) return true
-  if (Platform.OS === 'web') return false
+  if (isWalkMotionSupported()) {
+    return true
+  }
+  if (Platform.OS === 'web') {
+    return false
+  }
   const native = createNativePedometerAdapter()
   const caps = await native.getCapabilities()
   return caps != null
@@ -49,7 +61,9 @@ export async function resolveWalkSensorPort(): Promise<{
   if (Platform.OS !== 'web') {
     const native = createNativePedometerAdapter()
     const caps = await native.getCapabilities()
-    if (caps) return { port: native, capabilities: caps }
+    if (caps) {
+      return { port: native, capabilities: caps }
+    }
   }
 
   if (isWalkMotionSupported()) {
@@ -65,7 +79,9 @@ export async function resolveWalkSensorPort(): Promise<{
  */
 export async function requestWalkMotionPermission(): Promise<WalkPermissionStatus> {
   const resolved = await resolveWalkSensorPort()
-  if (!resolved) return 'unsupported'
+  if (!resolved) {
+    return 'unsupported'
+  }
 
   // Only delegate permission requests to native pedometer adapters.
   // For web motion we handle DeviceMotion permission directly below to avoid recursion.

@@ -19,7 +19,9 @@ type Props = {
 
 function displayTitle(title: string): string {
   const t = title.trim()
-  if (!t) return title
+  if (!t) {
+    return title
+  }
   return t.charAt(0).toUpperCase() + t.slice(1)
 }
 

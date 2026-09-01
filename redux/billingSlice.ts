@@ -34,8 +34,12 @@ const billingSlice = createSlice({
       state.isPro = action.payload.isPro
       state.planExpiresAt = action.payload.planExpiresAt
       state.linkedEmail = action.payload.linkedEmail
-      if (action.payload.username) state.username = action.payload.username
-      if (action.payload.fullName) state.displayName = action.payload.fullName
+      if (action.payload.username) {
+        state.username = action.payload.username
+      }
+      if (action.payload.fullName) {
+        state.displayName = action.payload.fullName
+      }
       state.lastSyncedAt = Date.now()
       state.lastSyncError = null
     },

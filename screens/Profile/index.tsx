@@ -111,7 +111,9 @@ export default function ProfileScreen({ navigation }: Props) {
     }
     void (async () => {
       const supabase = getSupabase()
-      if (!supabase) return
+      if (!supabase) {
+        return
+      }
       const claim = await fetchOwnHeadphoneClaim(supabase)
       setClaimStatus(claim?.status ?? null)
     })()

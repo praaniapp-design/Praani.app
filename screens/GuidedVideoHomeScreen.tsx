@@ -123,14 +123,22 @@ function PlaylistView({
   }, [videos, pillarFilter])
 
   const openVideo = (video: GuidedVideo) => {
-    if (!tryGuidedVideo(video.id)) return
+    if (!tryGuidedVideo(video.id)) {
+      return
+    }
     navigation.navigate('GuidedVideoPlayer', { videoId: video.id })
   }
 
   const lessonState = (video: GuidedVideo): LessonCardState => {
-    if (!canPlayGuidedVideo(video.id)) return 'locked'
-    if (progress.completedIds.has(video.id)) return 'completed'
-    if (isCourse && !progress.allComplete && progress.nextVideo?.id === video.id) return 'current'
+    if (!canPlayGuidedVideo(video.id)) {
+      return 'locked'
+    }
+    if (progress.completedIds.has(video.id)) {
+      return 'completed'
+    }
+    if (isCourse && !progress.allComplete && progress.nextVideo?.id === video.id) {
+      return 'current'
+    }
     return 'upcoming'
   }
 
@@ -249,13 +257,9 @@ function PlaylistView({
           </>
         ) : (
           <View style={styles.emptyBlock}>
-            <Text style={styles.emptyTitle}>
-              {playlistId === 'yoga_video_playlist' ? 'Yoga videos coming soon' : 'No sessions yet'}
-            </Text>
+            <Text style={styles.emptyTitle}>No sessions yet</Text>
             <Text style={styles.emptyBody}>
-              {playlistId === 'yoga_video_playlist'
-                ? 'This shelf is reserved for follow-along yoga films only. Sessions will appear here as they are added.'
-                : 'Videos for this collection will show up here when they are added.'}
+              Videos for this collection will show up here when they are added.
             </Text>
           </View>
         )}

@@ -240,6 +240,7 @@ export function GuidedYoutubePlayer({
   const [duration, setDuration] = useState(0)
   const [controlsVisible, setControlsVisible] = useState(true)
   const [hasStarted, setHasStarted] = useState(false)
+  const [loadApiError, setLoadApiError] = useState(false)
   const [volume, setVolume] = useState(80)
   const [muted, setMuted] = useState(false)
   const volumeRef = useRef(80)
@@ -543,7 +544,9 @@ export function GuidedYoutubePlayer({
         }, 2000)
       })
       .catch(() => {
-        // API failed to load; iframe host stays empty
+        if (!cancelled) {
+          setLoadApiError(true)
+        }
       })
 
     return () => {
@@ -725,6 +728,14 @@ export function GuidedYoutubePlayer({
         })}
       </View>
 
+      {loadApiError ? (
+        <View style={styles.loadError} pointerEvents="none">
+          <Text style={styles.loadErrorText}>
+            Video player could not load. Check your connection and try again.
+          </Text>
+        </View>
+      ) : null}
+
       <GuidedVideoBrandPoster visible={showBrandPoster} />
 
       <GuidedVideoChromeShields opacity={shieldOpacity} />
@@ -806,5 +817,19 @@ const styles = StyleSheet.create({
   fallbackText: {
     color: PraaniTheme.sub,
     textAlign: 'center',
+  },
+  loadError: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(8, 10, 18, 0.72)',
+    padding: 24,
+    zIndex: 8,
+  },
+  loadErrorText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    textAlign: 'center',
+    lineHeight: 22,
   },
 })

@@ -13,12 +13,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import rootReducer from './rootReducer'
 import { journeyInitialState } from './journeySlice'
-import type { JourneyState } from './journeySlice'
 import { billingInitialState } from './billingSlice'
-import type { BillingState } from './billingSlice'
 import { habitsInitialState } from './habitsSlice'
 import { syncInitialState } from './syncSlice'
-import type { SyncState } from './syncSlice'
 import { DEFAULT_CUSTOM_DAILY_FLOW } from '../data/dailyFlowWeek'
 
 const persistConfig = {
@@ -26,16 +23,28 @@ const persistConfig = {
   version: 13,
   storage: AsyncStorage,
   migrate: async (state: unknown) => {
-    if (!state || typeof state !== 'object') return state as never
+    if (!state || typeof state !== 'object') {
+      return state as never
+    }
     const next = state as Record<string, unknown>
-    if (!next['billing']) next['billing'] = billingInitialState
-    if (!next['sync']) next['sync'] = syncInitialState
-    if (!next['journey']) next['journey'] = journeyInitialState
-    if (!next['habits']) next['habits'] = habitsInitialState
-    const daily = next['dailyRoutine']
+    if (!next.billing) {
+      next.billing = billingInitialState
+    }
+    if (!next.sync) {
+      next.sync = syncInitialState
+    }
+    if (!next.journey) {
+      next.journey = journeyInitialState
+    }
+    if (!next.habits) {
+      next.habits = habitsInitialState
+    }
+    const daily = next.dailyRoutine
     if (daily && typeof daily === 'object') {
       const dr = daily as Record<string, unknown>
-      if (dr.dailyFlowMode == null) dr.dailyFlowMode = 'suggested'
+      if (dr.dailyFlowMode == null) {
+        dr.dailyFlowMode = 'suggested'
+      }
       if (!Array.isArray(dr.customDailyFlowSteps)) {
         dr.customDailyFlowSteps = DEFAULT_CUSTOM_DAILY_FLOW
       }

@@ -33,6 +33,7 @@ import {
   videosForPlaylist,
 } from '../data/guidedVideos'
 import type { MainStackParamList } from '../types'
+import { leaveToMainOrBack } from '../utils/navigateToMain'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { usePaywall } from '../components/billing/BillingPaywallProvider'
 import { useAppDispatch } from '../hooks/useAppDispatch'
@@ -177,7 +178,9 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 
   useEffect(() => {
     // Daily flow always continues into the weekday video — do not interrupt with membership.
-    if (route.params.resetFlowId != null) return
+    if (route.params.resetFlowId != null) {
+      return
+    }
     if (!canPlayGuidedVideo(videoId)) {
       openPaywall()
       navigation.goBack()
@@ -206,7 +209,9 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 
   const onEnded = useCallback(() => {
     setEnded(true)
-    if (!video || markedCompleteRef.current === video.id) return
+    if (!video || markedCompleteRef.current === video.id) {
+      return
+    }
     markedCompleteRef.current = video.id
     const minutes = video.durationSec
       ? Math.max(1, Math.round(video.durationSec / 60))
@@ -264,11 +269,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   }
 
   const leavePlayer = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack()
-      return
-    }
-    navigation.navigate('Main')
+    leaveToMainOrBack(navigation)
   }
 
   const nextTitle = !inDailyFlow && next && next.id !== video.id ? next.title : undefined

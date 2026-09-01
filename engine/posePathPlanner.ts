@@ -30,12 +30,20 @@ const COLLECTION_CATEGORY_HINTS: Record<string, string[]> = {
 }
 
 function poseAllowed(p: YogaPose, cfg: SequenceGenerationConfig): boolean {
-  if (p.difficulty_rank > cfg.difficultyRank) return false
-  if (p.is_inversion && (cfg.durationMinutes < 20 || cfg.difficultyRank < 2)) return false
-  if (cfg.categories?.length && !cfg.categories.includes(p.category)) return false
+  if (p.difficulty_rank > cfg.difficultyRank) {
+    return false
+  }
+  if (p.is_inversion && (cfg.durationMinutes < 20 || cfg.difficultyRank < 2)) {
+    return false
+  }
+  if (cfg.categories?.length && !cfg.categories.includes(p.category)) {
+    return false
+  }
   if (cfg.collectionId) {
     const hints = COLLECTION_CATEGORY_HINTS[cfg.collectionId]
-    if (hints?.length && !hints.includes(p.category)) return false
+    if (hints?.length && !hints.includes(p.category)) {
+      return false
+    }
   }
   return true
 }
@@ -43,7 +51,9 @@ function poseAllowed(p: YogaPose, cfg: SequenceGenerationConfig): boolean {
 export function insertNeutralBetweenBackbends(slugs: string[]): string[] {
   const child = 'child'
   const downdog = 'downward-dog'
-  if (!POSE_MAP[child] || !POSE_MAP[downdog]) return slugs
+  if (!POSE_MAP[child] || !POSE_MAP[downdog]) {
+    return slugs
+  }
 
   const out: string[] = []
   for (const slug of slugs) {
@@ -52,7 +62,9 @@ export function insertNeutralBetweenBackbends(slugs: string[]): string[] {
     const cur = POSE_MAP[slug]
     if (prevPose?.is_backbend && cur?.is_backbend) {
       const spacer = prevPose.posture_family === 'sun_salutation' ? downdog : child
-      if (out[out.length - 1] !== spacer) out.push(spacer)
+      if (out[out.length - 1] !== spacer) {
+        out.push(spacer)
+      }
     }
     out.push(slug)
   }
@@ -89,9 +101,13 @@ export function generateSequence(cfg: SequenceGenerationConfig): {
   const sequence: ScheduledPose[] = []
 
   for (const slug of bridged) {
-    if (remaining <= 0) break
+    if (remaining <= 0) {
+      break
+    }
     const pose = POSE_MAP[slug]
-    if (!pose) continue
+    if (!pose) {
+      continue
+    }
     const dur = holdForPose(slug, remaining, {
       sessionKind,
       totalBudgetSeconds: totalBudget,

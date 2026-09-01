@@ -32,7 +32,9 @@ const syncSlice = createSlice({
   reducers: {
     setSyncStatus(state, action: PayloadAction<SyncState['status']>) {
       state.status = action.payload
-      if (action.payload !== 'error') state.lastError = null
+      if (action.payload !== 'error') {
+        state.lastError = null
+      }
     },
     setSyncError(state, action: PayloadAction<string | null>) {
       state.status = action.payload ? 'error' : 'idle'

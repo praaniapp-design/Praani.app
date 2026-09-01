@@ -39,14 +39,22 @@ const PILL_AXIS: Record<HomeMoodPillId, EffectAxis> = {
 
 function activeAvoids(checkin: MoodPrescriptionInput['checkin'], hour: number): AvoidWhen[] {
   const avoids: AvoidWhen[] = []
-  if (checkin.stress >= 8) avoids.push('high_stress')
-  if (checkin.energy <= 3) avoids.push('low_energy')
-  if (hour >= 20 || hour < 5) avoids.push('pre_sleep')
+  if (checkin.stress >= 8) {
+    avoids.push('high_stress')
+  }
+  if (checkin.energy <= 3) {
+    avoids.push('low_energy')
+  }
+  if (hour >= 20 || hour < 5) {
+    avoids.push('pre_sleep')
+  }
   return avoids
 }
 
 function stepViolatesAvoid(profile: ContentEffectProfile, avoids: AvoidWhen[]): boolean {
-  if (!profile.avoidWhen?.length) return false
+  if (!profile.avoidWhen?.length) {
+    return false
+  }
   return profile.avoidWhen.some((a) => avoids.includes(a))
 }
 

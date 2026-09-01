@@ -17,7 +17,6 @@ import { useDispatch, useSelector } from 'react-redux'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
 import { getBeginnerTechniques } from '../data/breathingTechniques'
 import { DEFAULT_CUSTOM_DAILY_FLOW } from '../data/dailyFlowWeek'
 import { YOGA_COURSES } from '../data/yoga-courses'
@@ -104,11 +103,6 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
     }
     dispatch(setCustomRoutine({ title: title.trim() || 'My daily routine', steps }))
     navigation.goBack()
-  }
-
-  const useSuggestion = () => {
-    setSteps(DEFAULT_CUSTOM_ROUTINE)
-    setTitle('My daily routine')
   }
 
   const removeStep = (index: number) => {

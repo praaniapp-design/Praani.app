@@ -8,7 +8,9 @@ export type WellnessPatternInsight = {
 
 /** Lightweight insights from check-in history (Progress tab, day 30+). */
 export function buildWellnessPatternInsights(checkins: DailyCheckin[]): WellnessPatternInsight[] {
-  if (checkins.length < 5) return []
+  if (checkins.length < 5) {
+    return []
+  }
 
   const insights: WellnessPatternInsight[] = []
   const recent = checkins.slice(-14)

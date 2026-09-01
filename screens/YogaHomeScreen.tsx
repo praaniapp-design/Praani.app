@@ -33,6 +33,7 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { practicedToday } from '../engine/dailySessionPicker'
 import { Icon } from '../components/ui/Icon'
 import { useContentAccess } from '../hooks/useContentAccess'
+import { navigateToMain } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'YogaHome'>
@@ -107,7 +108,9 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
   }, [activeProgram])
 
   const startCourse = (courseId: string) => {
-    if (!tryYogaCourse(courseId)) return
+    if (!tryYogaCourse(courseId)) {
+      return
+    }
     navigation.navigate('GuidedSession', { courseId })
   }
 
@@ -119,7 +122,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
       >
         <View style={styles.header}>
           <HeaderBackButton
-            onPress={() => navigation.navigate('Main')}
+            onPress={() => navigateToMain(navigation)}
             accessibilityLabel="Back to home"
           />
           <Text style={styles.wordmark}>Yoga</Text>
@@ -237,6 +240,17 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
         ) : null}
 
         <YogaStudioBrowse onPressCourse={(course) => startCourse(course.id)} />
+
+        <TouchableOpacity
+          style={styles.browseAll}
+          onPress={() => navigation.navigate('PoseLibrary', {})}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="Browse pose library"
+        >
+          <Text style={styles.browseAllText}>Pose library</Text>
+          <Icon name="chevron-forward" size={18} color={PraaniTheme.ink} />
+        </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.browseAll}

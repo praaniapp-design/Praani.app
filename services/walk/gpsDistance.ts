@@ -9,7 +9,9 @@ export type GpsDistanceHandle = {
 }
 
 export function startGpsDistanceTracking(): GpsDistanceHandle | null {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) return null
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    return null
+  }
 
   let last: { lat: number; lon: number } | null = null
   let totalM = 0
@@ -33,7 +35,9 @@ export function startGpsDistanceTracking(): GpsDistanceHandle | null {
         if (last) {
           const d = haversineM(last, next)
           // Ignore GPS jitter under ~2.5m
-          if (d >= 2.5 && d < 80) totalM += d
+          if (d >= 2.5 && d < 80) {
+            totalM += d
+          }
         }
         last = next
       },

@@ -28,7 +28,9 @@ function studioTitle(modality: DailyRoutineStep['modality'], editing: boolean): 
 }
 
 export function DailyFlowContentStudioScreen({ navigation, route }: Props): React.ReactElement {
-  const { modality, editIndex, seedStep } = route.params
+  const modality = route.params?.modality
+  const editIndex = route.params?.editIndex
+  const seedStep = route.params?.seedStep
   const editing = editIndex != null
   const seed = seedStep
 
@@ -39,6 +41,25 @@ export function DailyFlowContentStudioScreen({ navigation, route }: Props): Reac
     },
     [editIndex, navigation]
   )
+
+  if (!modality) {
+    return (
+      <View style={styles.root}>
+        <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+          <View style={styles.topBar}>
+            <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+          </View>
+          <View style={styles.missingWrap}>
+            <Text style={styles.title}>Choose a modality</Text>
+            <Text style={styles.lead}>
+              Open this studio from Daily Flow composer and pick breathe, yoga, listen, walk, or
+              video.
+            </Text>
+          </View>
+        </SafeAreaView>
+      </View>
+    )
+  }
 
   return (
     <View style={styles.root}>
@@ -114,6 +135,10 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginTop: 8,
     marginBottom: 20,
+  },
+  missingWrap: {
+    paddingHorizontal: 20,
+    paddingTop: 24,
   },
 })
 

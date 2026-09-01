@@ -22,8 +22,12 @@ type Props = {
 }
 
 function localCoverForFavorite(item: MeditoFavoriteItem): ImageSourcePropType | null {
-  if (item.localImageKey === 'breathe' || item.type === 'breathe') return BREATHE_IMAGE
-  if (item.type === 'essentials-track') return resolveEssentialsCover(item.id)
+  if (item.localImageKey === 'breathe' || item.type === 'breathe') {
+    return BREATHE_IMAGE
+  }
+  if (item.type === 'essentials-track') {
+    return resolveEssentialsCover(item.id)
+  }
   return null
 }
 
@@ -62,8 +66,12 @@ export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation, on
     const out: (ImageSourcePropType | null)[] = []
     let prevKey = ''
     const keyOf = (src: ImageSourcePropType | null) => {
-      if (src == null) return ''
-      if (typeof src === 'number') return `n:${src}`
+      if (src == null) {
+        return ''
+      }
+      if (typeof src === 'number') {
+        return `n:${src}`
+      }
       return JSON.stringify(src)
     }
     for (const item of items) {
@@ -79,7 +87,9 @@ export const MeditoFavoritesCarousel: React.FC<Props> = ({ items, navigation, on
     return out
   }, [items])
 
-  if (items.length === 0) return null
+  if (items.length === 0) {
+    return null
+  }
 
   const onPress = (item: MeditoFavoriteItem) => {
     if (onPressItem) {

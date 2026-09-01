@@ -34,13 +34,21 @@ const yogaSlice = createSlice({
   initialState,
   reducers: {
     completeSession: (state, action: PayloadAction<CompletedSession>) => {
-      if (!Array.isArray(state.badgesEarned)) state.badgesEarned = []
-      if (!Array.isArray(state.preferredGoals))
+      if (!Array.isArray(state.badgesEarned)) {
+        state.badgesEarned = []
+      }
+      if (!Array.isArray(state.preferredGoals)) {
         state.preferredGoals = ['Stress Relief', 'Flexibility']
-      if (!Array.isArray(state.recentCourseIds)) state.recentCourseIds = []
-      if (state.currentStreak == null || typeof state.currentStreak !== 'number')
+      }
+      if (!Array.isArray(state.recentCourseIds)) {
+        state.recentCourseIds = []
+      }
+      if (state.currentStreak == null || typeof state.currentStreak !== 'number') {
         state.currentStreak = 0
-      if (state.lastPracticeDay === undefined) state.lastPracticeDay = null
+      }
+      if (state.lastPracticeDay === undefined) {
+        state.lastPracticeDay = null
+      }
 
       const session = action.payload
       state.currentStreak = nextStreakAfterSession(
@@ -54,7 +62,9 @@ const yogaSlice = createSlice({
 
       const newBadges = computeNewBadges(state, session)
       for (const b of newBadges) {
-        if (!state.badgesEarned.includes(b)) state.badgesEarned.push(b)
+        if (!state.badgesEarned.includes(b)) {
+          state.badgesEarned.push(b)
+        }
       }
 
       const cid = session.courseId
@@ -79,7 +89,9 @@ const yogaSlice = createSlice({
       }
     },
     completeProgramDay: (state, action: PayloadAction<number>) => {
-      if (!state.activeProgram) return
+      if (!state.activeProgram) {
+        return
+      }
       const key = String(action.payload)
       if (!state.activeProgram.completedDays.includes(key)) {
         state.activeProgram.completedDays.push(key)

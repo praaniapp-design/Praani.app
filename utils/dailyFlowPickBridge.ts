@@ -8,7 +8,9 @@ let listener: Listener | null = null
 export function subscribeDailyFlowPick(next: Listener): () => void {
   listener = next
   return () => {
-    if (listener === next) listener = null
+    if (listener === next) {
+      listener = null
+    }
   }
 }
 

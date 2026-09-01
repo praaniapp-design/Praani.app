@@ -26,6 +26,7 @@
     "prettier": "prettier --write",
     "debug": "open 'rndebugger://set-debugger-loc?host=localhost&port=8081'",
     "lint": "eslint --ext .js,.jsx,.ts,.tsx ./",
+    "typecheck": "tsc --noEmit",
     "theme:guard": "node scripts/check-theme-colors.js",
     "postinstall": "patch-package"
   },
@@ -119,7 +120,8 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
-      "prettier --write"
+      "prettier --write",
+      "eslint --fix"
     ]
   },
   "private": true,

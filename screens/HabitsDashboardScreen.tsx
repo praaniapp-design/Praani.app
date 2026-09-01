@@ -37,7 +37,9 @@ export function HabitsDashboardScreen({ navigation }: Props): React.ReactElement
     let best = 0
     for (const h of active) {
       const s = computeHabitStreak(completions[h.id] ?? [])
-      if (s > best) best = s
+      if (s > best) {
+        best = s
+      }
     }
     return best
   }, [active, completions])

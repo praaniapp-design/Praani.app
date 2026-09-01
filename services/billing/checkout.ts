@@ -15,8 +15,12 @@ export async function startSubscriptionCheckout(
   options?: CheckoutOptions
 ): Promise<void> {
   const body: { priceId?: string; trialPeriodDays?: number } = {}
-  if (options?.priceId) body.priceId = options.priceId
-  if (options?.trialPeriodDays != null) body.trialPeriodDays = options.trialPeriodDays
+  if (options?.priceId) {
+    body.priceId = options.priceId
+  }
+  if (options?.trialPeriodDays != null) {
+    body.trialPeriodDays = options.trialPeriodDays
+  }
 
   const { data, error } = await supabase.functions.invoke<CheckoutInvokeResult>(
     'create-checkout-session',

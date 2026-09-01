@@ -14,7 +14,9 @@ export function useExtendedMeditoLibrary(enabled: boolean) {
   } = useMeditoAuth(false)
 
   useEffect(() => {
-    if (enabled) initialize()
+    if (enabled) {
+      initialize()
+    }
   }, [enabled, initialize])
   const [home, setHome] = useState<MeditoHome | null>(null)
   const [packs, setPacks] = useState<MeditoPack[] | null>(null)
@@ -22,7 +24,9 @@ export function useExtendedMeditoLibrary(enabled: boolean) {
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    if (!enabled || !isReady) return
+    if (!enabled || !isReady) {
+      return
+    }
     setIsLoading(true)
     setError(null)
     try {
@@ -45,7 +49,9 @@ export function useExtendedMeditoLibrary(enabled: boolean) {
       setError(null)
       return
     }
-    if (isReady) load()
+    if (isReady) {
+      load()
+    }
   }, [enabled, isReady, load])
 
   const retry = useCallback(async () => {

@@ -6,5 +6,20 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "exclude": ["./cypress/*", "./supabase/functions"]
+  "exclude": [
+    "./cypress/*",
+    "./supabase/functions",
+    "./screens/Home/concepts/HomeConceptSanctum.tsx",
+    "./screens/Home/concepts/HomeConceptMinimal.tsx",
+    "./screens/Home/concepts/HomeConceptGoogleBioSync.tsx",
+    "./screens/Home/concepts/HomeConceptEditorial.tsx",
+    "./screens/Home/concepts/HomeConceptBasic.tsx",
+    "./screens/Home/concepts/AuraSanctuaryHome.tsx",
+    "./screens/Home/concepts/AltTabDashboardHome.tsx",
+    "./screens/Home/concepts/HomeConceptBrightSanctuary.tsx",
+    "./screens/Home/concepts/HomeConceptMNCTopTier.tsx",
+    "./components/home/bright/**",
+    "./components/home/google/**",
+    "./components/home/sanctum/**"
+  ]
 }

@@ -16,7 +16,9 @@ export function useContentAccess() {
 
   const tryMeditoTrack = useCallback(
     (trackId: string): boolean => {
-      if (canAccessMeditoTrack(state, trackId)) return true
+      if (canAccessMeditoTrack(state, trackId)) {
+        return true
+      }
       openPaywall()
       return false
     },
@@ -25,7 +27,9 @@ export function useContentAccess() {
 
   const tryEssentialsTrack = useCallback(
     (trackId: string): boolean => {
-      if (canAccessEssentialsTrack(state, trackId)) return true
+      if (canAccessEssentialsTrack(state, trackId)) {
+        return true
+      }
       openPaywall()
       return false
     },
@@ -34,7 +38,9 @@ export function useContentAccess() {
 
   const tryYogaCourse = useCallback(
     (courseId: string): boolean => {
-      if (canAccessYogaCourse(state, courseId)) return true
+      if (canAccessYogaCourse(state, courseId)) {
+        return true
+      }
       openPaywall()
       return false
     },
@@ -43,7 +49,9 @@ export function useContentAccess() {
 
   const tryBreathingTechnique = useCallback(
     (techniqueId: string): boolean => {
-      if (canAccessBreathingTechnique(state, techniqueId)) return true
+      if (canAccessBreathingTechnique(state, techniqueId)) {
+        return true
+      }
       openPaywall()
       return false
     },
@@ -51,14 +59,18 @@ export function useContentAccess() {
   )
 
   const tryCustomYogaSession = useCallback((): boolean => {
-    if (canAccessCustomYogaSession(state)) return true
+    if (canAccessCustomYogaSession(state)) {
+      return true
+    }
     openPaywall()
     return false
   }, [state, openPaywall])
 
   const tryGuidedVideo = useCallback(
     (videoId: string): boolean => {
-      if (canAccessGuidedVideo(state, videoId)) return true
+      if (canAccessGuidedVideo(state, videoId)) {
+        return true
+      }
       openPaywall()
       return false
     },

@@ -55,7 +55,9 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
       navigateMeditoPackItem(navigation, item)
       return
     }
-    if (!tryMeditoTrack(item.id)) return
+    if (!tryMeditoTrack(item.id)) {
+      return
+    }
     const result = await playMeditoTrack(navigation, item.id)
     if (!result.ok) {
       navigation.push('MeditoTrackDetail', { trackId: item.id })

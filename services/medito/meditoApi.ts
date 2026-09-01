@@ -17,7 +17,9 @@ import { normalizePackListResponse } from './meditoNormalize'
 export { normalizePackListResponse } from './meditoNormalize'
 
 function optionalString(value: unknown): string | null {
-  if (value == null) return null
+  if (value == null) {
+    return null
+  }
   return String(value)
 }
 
@@ -150,7 +152,9 @@ async function meditoFetch(
   }
 
   const text = await response.text()
-  if (!text) return {}
+  if (!text) {
+    return {}
+  }
   const decoded = JSON.parse(text)
   if (Array.isArray(decoded)) {
     return { results: decoded }
@@ -184,7 +188,9 @@ export async function fetchMeditoBackgroundSounds(): Promise<MeditoBackgroundSou
   const results = (data.results as unknown[]) ?? []
   const sounds: MeditoBackgroundSound[] = [{ id: '0', title: 'None', path: '', duration: 0 }]
   for (const item of results) {
-    if (!item || typeof item !== 'object') continue
+    if (!item || typeof item !== 'object') {
+      continue
+    }
     const s = item as Record<string, unknown>
     sounds.push({
       id: String(s.id),
@@ -229,7 +235,9 @@ export async function syncMeditoFavoritesToServer(items: MeditoFavoriteItem[]): 
       type: f.type,
       timestamp: f.timestamp,
     }))
-  if (payload.length === 0) return
+  if (payload.length === 0) {
+    return
+  }
   await meditoFetch('favorites', {
     method: 'POST',
     body: JSON.stringify(payload),

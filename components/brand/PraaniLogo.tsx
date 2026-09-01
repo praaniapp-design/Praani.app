@@ -1,11 +1,11 @@
 import React from 'react'
-import { Image, StyleSheet, ViewStyle } from 'react-native'
+import { Image, ImageStyle, StyleSheet } from 'react-native'
 
 const LOGO = require('../../assets/images/icon.png')
 
 type Props = {
   size?: number
-  style?: ViewStyle
+  style?: ImageStyle
   accessibilityLabel?: string
 }
 

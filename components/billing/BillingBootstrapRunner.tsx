@@ -1,4 +1,3 @@
-import React from 'react'
 import { useBillingBootstrap } from '../../hooks/useBillingBootstrap'
 import { useUserStateSync } from '../../hooks/useUserStateSync'
 

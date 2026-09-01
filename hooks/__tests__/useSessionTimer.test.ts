@@ -36,7 +36,9 @@ function mountTimer(sequence: ScheduledPose[], restBetweenPoses = 5) {
   act(() => {
     TestRenderer.create(React.createElement(Probe))
   })
-  if (!ref.current) throw new Error('hook failed to mount')
+  if (!ref.current) {
+    throw new Error('hook failed to mount')
+  }
   return ref
 }
 

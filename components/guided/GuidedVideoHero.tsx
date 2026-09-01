@@ -21,16 +21,24 @@ function heroMetaChips(playlist: GuidedPlaylist): string[] {
   const chips: string[] = []
   const badges = playlist.badges ?? []
   const hay = `${playlist.title} ${playlist.subtitle} ${badges.join(' ')}`
-  if (/beginner/i.test(hay)) chips.push('Beginner')
+  if (/beginner/i.test(hay)) {
+    chips.push('Beginner')
+  }
   const duration = badges.find((b) => /min/i.test(b))
   if (duration) {
     const n = duration.replace(/[^0-9]/g, '')
     chips.push(n ? `~${n} min/day` : duration)
   }
-  if (/no face|body only|faceless/i.test(hay)) chips.push('No Face')
+  if (/no face|body only|faceless/i.test(hay)) {
+    chips.push('No Face')
+  }
   for (const badge of badges) {
-    if (chips.length >= 3) break
-    if (/corporate course|beginner|min|no face|body only|faceless/i.test(badge)) continue
+    if (chips.length >= 3) {
+      break
+    }
+    if (/corporate course|beginner|min|no face|body only|faceless/i.test(badge)) {
+      continue
+    }
     chips.push(badge)
   }
   return chips.slice(0, 3)

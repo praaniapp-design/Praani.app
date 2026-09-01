@@ -26,7 +26,9 @@ export type ResetFlowRouteParams = {
 export function getTodayFlowSteps(state: RootState, date: Date = new Date()): DailyRoutineStep[] {
   if (state.dailyRoutine.dailyFlowMode === 'custom') {
     const custom = state.dailyRoutine.customDailyFlowSteps
-    if (custom.length > 0) return custom
+    if (custom.length > 0) {
+      return custom
+    }
   }
   return getTodayDailyFlow(date).steps
 }

@@ -111,7 +111,9 @@ export function StudioTodayBlock({
   useEffect(() => {
     let cancelled = false
     void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (cancelled || reduce) return
+      if (cancelled || reduce) {
+        return
+      }
       glow.value = withRepeat(
         withSequence(
           withTiming(0.85, { duration: HomeStudioTheme.motion.ctaGlowMs }),

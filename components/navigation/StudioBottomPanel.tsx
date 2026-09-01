@@ -5,11 +5,14 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
 import * as Haptics from 'expo-haptics'
 import * as React from 'react'
+import { Platform } from 'react-native'
 import { StudioTabBarView } from './StudioTabBarView'
 import type { StudioTabId } from './StudioTabBarView'
 
 function openWalkFromTabs(navigation: BottomTabBarProps['navigation']) {
-  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+  if (Platform.OS !== 'web') {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+  }
   const parent = navigation.getParent()
   if (parent) {
     parent.navigate('WalkHome' as never)
@@ -34,7 +37,9 @@ export function StudioBottomPanel({ state, navigation }: BottomTabBarProps) {
       focused={focused}
       onPressTab={(name) => {
         const route = state.routes.find((r) => r.name === name)
-        if (!route) return
+        if (!route) {
+          return
+        }
         const index = state.routes.findIndex((r) => r.key === route.key)
         const isFocused = state.index === index
         const event = navigation.emit({

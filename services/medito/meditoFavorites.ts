@@ -19,7 +19,9 @@ const DEFAULT_BREATHE: MeditoFavoriteItem = {
 
 async function readAll(): Promise<MeditoFavoriteItem[]> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY)
-  if (!raw) return []
+  if (!raw) {
+    return []
+  }
   try {
     const parsed = JSON.parse(raw) as MeditoFavoriteItem[]
     return Array.isArray(parsed) ? parsed : []

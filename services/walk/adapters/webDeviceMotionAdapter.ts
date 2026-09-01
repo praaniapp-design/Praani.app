@@ -16,12 +16,16 @@ export function createWebDeviceMotionAdapter(): WalkSensorPort {
       }
     },
     requestPermission: async () => {
-      if (Platform.OS !== 'web') return 'unsupported'
+      if (Platform.OS !== 'web') {
+        return 'unsupported'
+      }
       const { requestWalkMotionPermission } = await import('../walkPermission')
       return requestWalkMotionPermission()
     },
     subscribe({ onSample }) {
-      if (!onSample) return () => undefined
+      if (!onSample) {
+        return () => undefined
+      }
       return subscribeWalkMotion(onSample)
     },
   }

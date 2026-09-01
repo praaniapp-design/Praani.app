@@ -24,19 +24,29 @@ async function invokeMemberAuth(
   body: Record<string, unknown>
 ): Promise<AuthPayload> {
   const { data, error } = await supabase.functions.invoke<AuthPayload>('member-auth', { body })
-  if (data?.error && !data.access_token) throw new Error(data.error)
-  if (error) throw new Error(data?.error ?? error.message ?? 'Account request failed')
-  if (!data) throw new Error('Empty auth response')
+  if (data?.error && !data.access_token) {
+    throw new Error(data.error)
+  }
+  if (error) {
+    throw new Error(data?.error ?? error.message ?? 'Account request failed')
+  }
+  if (!data) {
+    throw new Error('Empty auth response')
+  }
   return data
 }
 
 async function applySession(supabase: SupabaseClient, payload: AuthPayload): Promise<void> {
-  if (!payload.access_token || !payload.refresh_token) return
+  if (!payload.access_token || !payload.refresh_token) {
+    return
+  }
   const { error } = await supabase.auth.setSession({
     access_token: payload.access_token,
     refresh_token: payload.refresh_token,
   })
-  if (error) throw new Error(error.message)
+  if (error) {
+    throw new Error(error.message)
+  }
 }
 
 export async function fetchMemberProfile(supabase: SupabaseClient): Promise<MemberProfile> {
@@ -70,11 +80,15 @@ export async function registerMember(
   }
 ): Promise<MemberProfile> {
   const phone = normalizeIndianMobile(fields.phone)
-  if (fields.fullName.trim().length < 2) throw new Error('Enter your name.')
+  if (fields.fullName.trim().length < 2) {
+    throw new Error('Enter your name.')
+  }
   if (!isValidIndianMobile(phone)) {
     throw new Error('Enter a valid 10-digit Indian mobile number.')
   }
-  if (!fields.organizationName.trim()) throw new Error('Enter your organization.')
+  if (!fields.organizationName.trim()) {
+    throw new Error('Enter your organization.')
+  }
   const data = await invokeMemberAuth(supabase, {
     action: 'register',
     phone,
@@ -83,7 +97,9 @@ export async function registerMember(
     memberType: fields.memberType,
   })
   await applySession(supabase, data)
-  if (!data.username) throw new Error(data.error ?? 'Could not start membership.')
+  if (!data.username) {
+    throw new Error(data.error ?? 'Could not start membership.')
+  }
   return {
     username: data.username,
     fullName: data.fullName ?? null,

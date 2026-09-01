@@ -13,7 +13,7 @@ import {
   StudioHubTabBar,
   useStudioHubTabBarPadding,
 } from '../components/navigation/StudioHubTabBar'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
+import { DisplayFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { resolveListenQuickPicks } from '../data/listenQuickPicks'
@@ -31,6 +31,7 @@ import {
   loadListenEssentialsCatalog,
 } from '../services/listen/listenEssentialsLoader'
 import { navigateMeditoContent } from '../utils/meditoNavigationHandler'
+import { navigateToMain } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MeditoHome'>
@@ -73,7 +74,9 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
           return
         }
         const result = playEssentialsSession(navigation, session)
-        if (!result.ok) Alert.alert('Unable to play', result.message)
+        if (!result.ok) {
+          Alert.alert('Unable to play', result.message)
+        }
         return
       }
       navigateMeditoContent(navigation, item.type, item.path ?? null, item.id)
@@ -91,7 +94,7 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
       >
         <View style={styles.header}>
           <HeaderBackButton
-            onPress={() => navigation.navigate('Main')}
+            onPress={() => navigateToMain(navigation)}
             style={styles.backBtn}
             accessibilityLabel="Back to home"
           />

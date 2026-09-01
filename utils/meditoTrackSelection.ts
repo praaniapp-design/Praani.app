@@ -7,7 +7,9 @@ export function findClosestDurationFile(
   if (files.length === 0) {
     throw new Error('Track has no audio files')
   }
-  if (preferredMs == null) return files[0]
+  if (preferredMs == null) {
+    return files[0]
+  }
   return files.reduce((closest, file) => {
     const closestDiff = Math.abs(closest.duration - preferredMs)
     const fileDiff = Math.abs(file.duration - preferredMs)

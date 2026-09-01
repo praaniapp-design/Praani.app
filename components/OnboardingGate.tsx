@@ -6,6 +6,8 @@ import MainNavigator from '../navigation/MainNavigator'
 /** First launch only. Guests can skip name and mobile and still enter the studio. */
 export function OnboardingGate() {
   const complete = useAppSelector((s) => s.mood?.onboardingComplete ?? false)
-  if (!complete) return <OnboardingFlow />
+  if (!complete) {
+    return <OnboardingFlow />
+  }
   return <MainNavigator />
 }

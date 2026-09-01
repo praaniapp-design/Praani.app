@@ -18,9 +18,13 @@ export function useBillingBootstrap(): { refresh: () => Promise<void> } {
   }, [dispatch])
 
   useEffect(() => {
-    if (!isBillingConfigured()) return
+    if (!isBillingConfigured()) {
+      return
+    }
     const supabase = getSupabase()
-    if (!supabase) return
+    if (!supabase) {
+      return
+    }
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(() => {
@@ -30,9 +34,13 @@ export function useBillingBootstrap(): { refresh: () => Promise<void> } {
   }, [dispatch])
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return
+    }
     const params = new URLSearchParams(window.location.search)
-    if (params.get('checkout') !== 'success') return
+    if (params.get('checkout') !== 'success') {
+      return
+    }
     params.delete('checkout')
     const rest = params.toString()
     const next = `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`

@@ -86,8 +86,12 @@ function shortcutHaystack(s: MeditoShortcut): string {
 function shortcutFor(utilities: MeditoShortcut[], meta: UtilityMeta): MeditoShortcut | undefined {
   const canonicalPack = CANONICAL_PACK_IDS[meta.id as keyof typeof CANONICAL_PACK_IDS]
   if (canonicalPack) {
-    const byId = utilities.find((s) => getPackIdFromMeditoPath(s.path, s.id) === canonicalPack)
-    if (byId) return byId
+    const byId = utilities.find(
+      (s) => getPackIdFromMeditoPath(s.path, s.id ?? undefined) === canonicalPack
+    )
+    if (byId) {
+      return byId
+    }
   }
 
   const exactTitle = utilities.find((s) => {
@@ -95,27 +99,36 @@ function shortcutFor(utilities: MeditoShortcut[], meta: UtilityMeta): MeditoShor
     const id = (s.id ?? '').trim().toLowerCase()
     return title === meta.id || title === meta.label.toLowerCase() || id === meta.id
   })
-  if (exactTitle) return exactTitle
+  if (exactTitle) {
+    return exactTitle
+  }
 
   return utilities.find((s) => {
     const hay = shortcutHaystack(s)
-    if (!hay.includes(meta.match)) return false
-    if (meta.id === 'challenges' && hay.includes('course') && !hay.includes('challenge'))
+    if (!hay.includes(meta.match)) {
       return false
-    if (meta.id === 'course' && hay.includes('challenge') && !hay.includes('course')) return false
+    }
+    if (meta.id === 'challenges' && hay.includes('course') && !hay.includes('challenge')) {
+      return false
+    }
+    if (meta.id === 'course' && hay.includes('challenge') && !hay.includes('course')) {
+      return false
+    }
     return true
   })
 }
 
 function resolvePackId(meta: UtilityMeta, shortcut: MeditoShortcut | undefined): string | null {
   const canonical = CANONICAL_PACK_IDS[meta.id as keyof typeof CANONICAL_PACK_IDS]
-  if (canonical) return canonical
-  return getPackIdFromMeditoPath(shortcut?.path, shortcut?.id)
+  if (canonical) {
+    return canonical
+  }
+  return getPackIdFromMeditoPath(shortcut?.path, shortcut?.id ?? undefined)
 }
 
 function resolveTimerShortcut(utilities: MeditoShortcut[]): MeditoShortcut {
   return (
-    utilities.find((s) => getTrackIdFromMeditoPath(s.path, s.id) === TIMER_TRACK_ID) ??
+    utilities.find((s) => getTrackIdFromMeditoPath(s.path, s.id ?? undefined) === TIMER_TRACK_ID) ??
     utilities.find((s) => shortcutHaystack(s).includes('timer')) ??
     DEFAULT_LISTEN_QUICK_PICKS.find((s) => s.id === 'timer')!
   )
@@ -199,7 +212,9 @@ function PackToolPanel({
   const items = pack?.items ?? []
   const hasOnlyPacks = items.length > 0 && items.every((i) => isMeditoPackItemType(i.type))
 
-  if (!enabled) return null
+  if (!enabled) {
+    return null
+  }
 
   if (isLoading && !pack) {
     return (
@@ -361,17 +376,23 @@ export const ListenToolsSection: React.FC<Props> = ({
   const meta = UTILITIES.find((u) => u.id === active) ?? UTILITIES[0]
   const shortcut = shortcutFor(utilities, meta)
   const packId = meta.kind === 'pack' ? resolvePackId(meta, shortcut) : null
-  const timerTrackId = getTrackIdFromMeditoPath(timer.path, timer.id) ?? TIMER_TRACK_ID
+  const timerTrackId = getTrackIdFromMeditoPath(timer.path, timer.id ?? undefined) ?? TIMER_TRACK_ID
 
   useEffect(() => {
-    if (active !== 'downloads') return
+    if (active !== 'downloads') {
+      return
+    }
     let cancelled = false
     getMeditoDownloads()
       .then((items) => {
-        if (!cancelled) setDownloads(items)
+        if (!cancelled) {
+          setDownloads(items)
+        }
       })
       .catch(() => {
-        if (!cancelled) setDownloads([])
+        if (!cancelled) {
+          setDownloads([])
+        }
       })
     return () => {
       cancelled = true
@@ -461,8 +482,11 @@ export const ListenToolsSection: React.FC<Props> = ({
         <FavoriteRows
           favorites={favorites}
           onPress={(item) => {
-            if (onFavoritePress) onFavoritePress(item)
-            else onNavigate(item.type, item.path ?? null)
+            if (onFavoritePress) {
+              onFavoritePress(item)
+            } else {
+              onNavigate(item.type, item.path ?? null)
+            }
           }}
         />
       ) : null}

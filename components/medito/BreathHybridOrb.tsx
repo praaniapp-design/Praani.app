@@ -9,19 +9,19 @@ const PHASE_INPUT = [...BreatheSessionTheme.phaseInput]
 
 function ringGlowWeb() {
   return {
-    boxShadow: `0 0 24px rgba(46, 94, 78, 0.35), 0 0 48px rgba(79, 124, 109, 0.2)`,
+    boxShadow: '0 0 24px rgba(46, 94, 78, 0.35), 0 0 48px rgba(79, 124, 109, 0.2)',
   }
 }
 
 function ringGlowStrongWeb() {
   return {
-    boxShadow: `0 0 32px rgba(46, 94, 78, 0.42), 0 0 64px rgba(79, 124, 109, 0.24)`,
+    boxShadow: '0 0 32px rgba(46, 94, 78, 0.42), 0 0 64px rgba(79, 124, 109, 0.24)',
   }
 }
 
 function haloGlowWeb() {
   return {
-    boxShadow: `0 0 70px rgba(46, 94, 78, 0.28), 0 0 140px rgba(79, 124, 109, 0.14)`,
+    boxShadow: '0 0 70px rgba(46, 94, 78, 0.28), 0 0 140px rgba(79, 124, 109, 0.14)',
   }
 }
 
@@ -47,8 +47,8 @@ export const BreathHybridOrb: React.FC<Props> = ({
   size = DEFAULT_SIZE,
   animValue,
   phaseAnim,
-  orbColor: orbColorStatic,
-  glowColor: glowColorStatic,
+  orbColor: _orbColorStatic,
+  glowColor: _glowColorStatic,
   rippleColor: rippleColorStatic,
   petalColor: petalColorStatic,
   isPlaying = false,
@@ -59,7 +59,9 @@ export const BreathHybridOrb: React.FC<Props> = ({
   const pulseLoop = useRef<Animated.CompositeAnimation | null>(null)
 
   useEffect(() => {
-    if (animValue) return
+    if (animValue) {
+      return
+    }
     if (!isPlaying) {
       pulseLoop.current?.stop()
       passivePulse.setValue(0)

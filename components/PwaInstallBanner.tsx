@@ -40,6 +40,8 @@ export function PwaInstallBanner() {
           <Pressable
             style={({ pressed }) => [styles.primaryBtn, pressed && styles.btnPressed]}
             onPress={onInstall}
+            accessibilityRole="button"
+            accessibilityLabel="Add Praani to home screen"
           >
             <LinearGradient
               colors={[HabitTheme.accent, 'rgba(30, 107, 87, 1)']}
@@ -50,7 +52,13 @@ export function PwaInstallBanner() {
               <Text style={styles.primaryText}>Add</Text>
             </LinearGradient>
           </Pressable>
-          <Pressable style={styles.secondaryBtn} onPress={dismiss} hitSlop={8}>
+          <Pressable
+            style={styles.secondaryBtn}
+            onPress={dismiss}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss install prompt"
+          >
             <Text style={styles.secondaryText}>Not now</Text>
           </Pressable>
         </View>

@@ -27,19 +27,25 @@ type PwaWindow = Window & {
 }
 
 function readStashedPrompt(): BeforeInstallPromptEvent | null {
-  if (typeof window === 'undefined') return null
+  if (typeof window === 'undefined') {
+    return null
+  }
   return (window as PwaWindow).__pwaDeferredPrompt ?? null
 }
 
 function writeStashedPrompt(event: BeforeInstallPromptEvent | null) {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined') {
+    return
+  }
   ;(window as PwaWindow).__pwaDeferredPrompt = event
 }
 
 export type PwaInstallGuideKind = 'ios' | 'android' | 'in-app'
 
 function isStandaloneDisplay(): boolean {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return false
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return false
+  }
   const nav = window.navigator as Navigator & { standalone?: boolean }
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
@@ -49,17 +55,23 @@ function isStandaloneDisplay(): boolean {
 }
 
 export function isIosDevice(): boolean {
-  if (Platform.OS !== 'web' || typeof navigator === 'undefined') return false
+  if (Platform.OS !== 'web' || typeof navigator === 'undefined') {
+    return false
+  }
   return /iPad|iPhone|iPod/.test(navigator.userAgent)
 }
 
 export function isAndroidDevice(): boolean {
-  if (Platform.OS !== 'web' || typeof navigator === 'undefined') return false
+  if (Platform.OS !== 'web' || typeof navigator === 'undefined') {
+    return false
+  }
   return /Android/i.test(navigator.userAgent)
 }
 
 function isIosSafari(): boolean {
-  if (Platform.OS !== 'web' || typeof navigator === 'undefined') return false
+  if (Platform.OS !== 'web' || typeof navigator === 'undefined') {
+    return false
+  }
   const ua = navigator.userAgent
   const isIos = isIosDevice()
   const isSafari =
@@ -68,14 +80,20 @@ function isIosSafari(): boolean {
 }
 
 export function isInAppBrowser(): boolean {
-  if (Platform.OS !== 'web' || typeof navigator === 'undefined') return false
+  if (Platform.OS !== 'web' || typeof navigator === 'undefined') {
+    return false
+  }
   const ua = navigator.userAgent
   return /Instagram|FBAN|FBAV|Line\/|Twitter|LinkedInApp|WhatsApp/i.test(ua)
 }
 
 function resolveInstallGuideKind(): PwaInstallGuideKind {
-  if (isInAppBrowser()) return 'in-app'
-  if (isIosDevice()) return 'ios'
+  if (isInAppBrowser()) {
+    return 'in-app'
+  }
+  if (isIosDevice()) {
+    return 'ios'
+  }
   return 'android'
 }
 
@@ -117,7 +135,9 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (Platform.OS !== 'web') return
+    if (Platform.OS !== 'web') {
+      return
+    }
 
     setIsInstalled(isStandaloneDisplay())
     const already = readStashedPrompt()
@@ -179,7 +199,9 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
   const promptInstall = useCallback(async () => {
     const event = deferredPromptRef.current ?? readStashedPrompt()
-    if (!event?.prompt) return false
+    if (!event?.prompt) {
+      return false
+    }
     try {
       await event.prompt()
       const choice = await event.userChoice
@@ -196,7 +218,9 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   }, [stashPrompt])
 
   const requestInstall = useCallback(async () => {
-    if (isInstalled) return
+    if (isInstalled) {
+      return
+    }
     const event = deferredPromptRef.current ?? readStashedPrompt()
     if (event?.prompt) {
       await promptInstall()

@@ -1,5 +1,3 @@
-import { ImageSourcePropType } from 'react-native'
-
 /**
  * Hub & program card art only (like BREATHE_IMAGES).
  * Guided session steps still use vector poses in assets/yoga/poses/.

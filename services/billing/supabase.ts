@@ -7,8 +7,12 @@ import { getBillingExtra, isBillingConfigured } from './billingConfig'
 let singleton: SupabaseClient | null = null
 
 export function getSupabase(): SupabaseClient | null {
-  if (!isBillingConfigured()) return null
-  if (singleton) return singleton
+  if (!isBillingConfigured()) {
+    return null
+  }
+  if (singleton) {
+    return singleton
+  }
   const { supabaseUrl, supabaseAnonKey } = getBillingExtra()
   singleton = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {

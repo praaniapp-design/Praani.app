@@ -38,7 +38,9 @@ type Props = {
 }
 
 function videoMinutes(v: GuidedVideo): number | null {
-  if (v.durationSec != null) return Math.max(1, Math.round(v.durationSec / 60))
+  if (v.durationSec != null) {
+    return Math.max(1, Math.round(v.durationSec / 60))
+  }
   return null
 }
 
@@ -138,7 +140,9 @@ export function GuidedVideoStudio({ initialVideoId, onConfirm }: Props): React.R
           const video =
             videos.find((v) => v.id === videoId) ??
             videosForPlaylist(activePlaylistId).find((v) => v.id === videoId)
-          if (!video) return
+          if (!video) {
+            return
+          }
           const mins = videoMinutes(video)
           onConfirm({
             modality: 'guided_video',

@@ -109,15 +109,23 @@ export function nextStreakAfterSession(
   completedAtIso: string
 ): number {
   const day = isoDay(completedAtIso)
-  if (!lastDay) return 1
+  if (!lastDay) {
+    return 1
+  }
 
-  if (lastDay === day) return prevStreak
+  if (lastDay === day) {
+    return prevStreak
+  }
 
   const prev = new Date(lastDay + 'T12:00:00Z')
   const cur = new Date(day + 'T12:00:00Z')
   const diffDays = Math.round((cur.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24))
 
-  if (diffDays === 1) return prevStreak + 1
-  if (diffDays === 0) return prevStreak
+  if (diffDays === 1) {
+    return prevStreak + 1
+  }
+  if (diffDays === 0) {
+    return prevStreak
+  }
   return 1
 }

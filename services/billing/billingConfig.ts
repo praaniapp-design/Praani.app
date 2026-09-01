@@ -23,7 +23,9 @@ function readExtra(): Record<string, string | undefined> {
 function firstNonEmpty(...values: (string | undefined | null)[]): string {
   for (const value of values) {
     const trimmed = String(value ?? '').trim()
-    if (trimmed) return trimmed
+    if (trimmed) {
+      return trimmed
+    }
   }
   return ''
 }
@@ -40,7 +42,9 @@ function publicEnv(
     | 'EXPO_PUBLIC_BILLING_SITE_URL'
     | 'EXPO_PUBLIC_BILLING_DISABLED'
 ): string {
-  if (typeof process === 'undefined' || !process.env) return ''
+  if (typeof process === 'undefined' || !process.env) {
+    return ''
+  }
   switch (name) {
     case 'EXPO_PUBLIC_SUPABASE_URL':
       return String(process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').trim()
@@ -119,12 +123,16 @@ export function isBillingConfigured(): boolean {
  * Razorpay yearly membership is the checkout; Stripe keys are optional leftovers.
  */
 export function isPaywallEnabled(): boolean {
-  if (isBillingExplicitlyDisabled()) return false
+  if (isBillingExplicitlyDisabled()) {
+    return false
+  }
   return isBillingConfigured()
 }
 
 export function parseIdList(csv: string | undefined | null): string[] {
-  if (!csv || !csv.trim()) return []
+  if (!csv || !csv.trim()) {
+    return []
+  }
   return csv
     .split(/[,;\s]+/)
     .map((s) => s.trim())

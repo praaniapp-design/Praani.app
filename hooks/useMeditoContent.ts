@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type {
-  MeditoBackgroundSound,
-  MeditoHome,
-  MeditoPack,
-  MeditoTrack,
-  MeditoTrackSearchResult,
-} from '../types/medito'
+import type { MeditoTrackSearchResult } from '../types/medito'
 import {
   fetchMeditoBackgroundSounds,
   fetchMeditoHome,
@@ -36,7 +30,10 @@ function useAsyncData<T>(
   loaderRef.current = loader
 
   const reload = useCallback(async () => {
-    if (!enabled) return
+    if (!enabled) {
+      return
+    }
+    void resourceKey
     setIsLoading(true)
     setError(null)
     try {
@@ -102,14 +99,18 @@ export function useMeditoTrackSearch(query: string, enabled = true) {
       setError(null)
       try {
         const results = await searchMeditoTracks(query.trim())
-        if (!cancelled) setData(results)
+        if (!cancelled) {
+          setData(results)
+        }
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : 'Search failed')
           setData([])
         }
       } finally {
-        if (!cancelled) setIsLoading(false)
+        if (!cancelled) {
+          setIsLoading(false)
+        }
       }
     }, 400)
 

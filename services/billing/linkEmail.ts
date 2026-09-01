@@ -6,8 +6,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
  */
 export async function requestEmailLink(supabase: SupabaseClient, email: string): Promise<void> {
   const trimmed = email.trim()
-  if (!trimmed) throw new Error('Enter an email address')
+  if (!trimmed) {
+    throw new Error('Enter an email address')
+  }
 
   const { error } = await supabase.auth.updateUser({ email: trimmed })
-  if (error) throw new Error(error.message)
+  if (error) {
+    throw new Error(error.message)
+  }
 }

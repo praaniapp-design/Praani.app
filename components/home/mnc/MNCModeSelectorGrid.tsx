@@ -1,22 +1,9 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import {
-  Image,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated'
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
-import { HOME_MODALITIES } from '../concepts/homeConceptData'
-import { Icon } from '../../ui/Icon'
 
 type Props = {
   onSelectMode: (id: string) => void
@@ -52,13 +39,7 @@ const MODES = [
   },
 ]
 
-function ModeCard({
-  item,
-  onPress,
-}: {
-  item: typeof MODES[0]
-  onPress: () => void
-}) {
+function ModeCard({ item, onPress }: { item: typeof MODES[0]; onPress: () => void }) {
   const scale = useSharedValue(1)
 
   const onPressIn = () => {
@@ -97,7 +78,12 @@ function ModeCard({
 
         {/* Top Badges */}
         <View style={styles.cardTopRow}>
-          <View style={[styles.tagPill, { backgroundColor: item.color + '22', borderColor: item.color + '55' }]}>
+          <View
+            style={[
+              styles.tagPill,
+              { backgroundColor: item.color + '22', borderColor: item.color + '55' },
+            ]}
+          >
             <Text style={[styles.tagPillText, { color: item.color }]}>{item.tag}</Text>
           </View>
 

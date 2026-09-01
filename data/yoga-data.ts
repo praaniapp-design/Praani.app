@@ -63,7 +63,9 @@ export const getMorningRoutineCourses = () => getMorningCourses(YOGA_COURSES)
 export const getExploreCourses = () => sortExploreCourses(YOGA_COURSES)
 
 export function getYogaCourseById(id: string) {
-  if (!isCanonicalCourseId(id)) return undefined
+  if (!isCanonicalCourseId(id)) {
+    return undefined
+  }
   return getCourseByIdImpl(id, YOGA_COURSES_ALL)
 }
 
@@ -83,10 +85,7 @@ export {
   getProgramAverageMinutes,
 } from './yoga/local-programs'
 export type { LocalProgramDefinition, LocalProgramDay } from './yoga/local-programs'
-export {
-  EDITORIAL_COLLECTIONS,
-  getEditorialCollection,
-} from './yoga/editorial-collections'
+export { EDITORIAL_COLLECTIONS, getEditorialCollection } from './yoga/editorial-collections'
 export type { EditorialCollection, EditorialCollectionId } from './yoga/editorial-collections'
 export {
   STUDIO_SESSIONS,

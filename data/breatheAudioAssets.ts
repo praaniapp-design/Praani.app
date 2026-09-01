@@ -5,7 +5,6 @@ import type { ResolvedPhaseAudio } from '../utils/breatheAudioResolver'
 export type GuidedBreathingMode = 'disabled' | 'voice' | 'music'
 
 const HOLD_VOICE = require('../assets/audio/laurahold.mp3')
-const TIBETAN_BELL = require('../assets/audio/Tibetian_bell.mp3')
 const ENDING_BELL = require('../assets/audio/endingbell1.mp3')
 
 export type BreatheSessionSounds = {
@@ -16,7 +15,9 @@ export type BreatheSessionSounds = {
 }
 
 async function stopSound(sound: Audio.Sound | undefined): Promise<void> {
-  if (!sound) return
+  if (!sound) {
+    return
+  }
   try {
     await sound.stopAsync()
   } catch {
@@ -92,7 +93,9 @@ export async function resumeBackgroundMusic(sounds: BreatheSessionSounds): Promi
 /** Stop and unload the background music. */
 export async function stopBackgroundMusic(sounds: BreatheSessionSounds): Promise<void> {
   const s = sounds.backgroundMusic
-  if (!s) return
+  if (!s) {
+    return
+  }
   sounds.backgroundMusic = undefined
   try {
     await s.stopAsync()
@@ -104,7 +107,9 @@ export async function playResolvedPhaseCue(
   sounds: BreatheSessionSounds,
   resolved: ResolvedPhaseAudio
 ): Promise<void> {
-  if (resolved.kind === 'none') return
+  if (resolved.kind === 'none') {
+    return
+  }
   await stopPhaseAudio(sounds)
   if (resolved.kind === 'voiceCue') {
     await sounds.holdVoice?.playFromPositionAsync(0).catch(() => {})

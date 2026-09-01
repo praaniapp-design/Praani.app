@@ -1,4 +1,4 @@
-import type { ScheduledPose, SessionKind, YogaCourse } from '../yoga-types'
+import type { ScheduledPose, YogaCourse } from '../yoga-types'
 
 function sched(items: { slug: string; seconds: number; note?: string }[]): ScheduledPose[] {
   return items.map(({ slug, seconds, note }) => ({

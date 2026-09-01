@@ -64,9 +64,13 @@ export async function pullUserState(
   dispatch: AppDispatch,
   getState: () => RootState
 ): Promise<void> {
-  if (!isBillingConfigured()) return
+  if (!isBillingConfigured()) {
+    return
+  }
   const supabase = getSupabase()
-  if (!supabase) return
+  if (!supabase) {
+    return
+  }
 
   try {
     dispatch(setSyncStatus('syncing'))
@@ -86,7 +90,9 @@ export async function pullUserState(
       .from('user_app_state')
       .select('slice, state, client_updated_at, updated_at')
       .eq('user_id', user.id)
-    if (error) throw new Error(error.message)
+    if (error) {
+      throw new Error(error.message)
+    }
 
     const rows = (data ?? []) as CloudRow[]
     const byCloud = new Map(rows.map((r) => [r.slice, r]))
@@ -95,7 +101,9 @@ export async function pullUserState(
 
     for (const slice of SYNC_SLICES) {
       const row = byCloud.get(slice)
-      if (!row || !row.state || typeof row.state !== 'object') continue
+      if (!row || !row.state || typeof row.state !== 'object') {
+        continue
+      }
 
       const lastPushed = sync.lastPushedAt[slice]
       const cloudIsNewer =
@@ -123,16 +131,22 @@ export async function pushUserState(
   getState: () => RootState,
   slices: readonly SyncSliceName[] = SYNC_SLICES
 ): Promise<void> {
-  if (!isBillingConfigured() || slices.length === 0) return
+  if (!isBillingConfigured() || slices.length === 0) {
+    return
+  }
   const supabase = getSupabase()
-  if (!supabase) return
+  if (!supabase) {
+    return
+  }
 
   try {
     const {
       data: { user },
       error: userErr,
     } = await supabase.auth.getUser()
-    if (userErr || !user) return
+    if (userErr || !user) {
+      return
+    }
 
     const state = getState()
     const now = new Date().toISOString()
@@ -147,7 +161,9 @@ export async function pushUserState(
     const { error } = await supabase
       .from('user_app_state')
       .upsert(rows, { onConflict: 'user_id,slice' })
-    if (error) throw new Error(error.message)
+    if (error) {
+      throw new Error(error.message)
+    }
 
     for (const slice of slices) {
       dispatch(markPushed({ slice, at: now }))
@@ -168,22 +184,33 @@ export async function pushProfileFields(fields: {
   onboardingGoal?: string | null
   onboardingExperience?: string | null
 }): Promise<void> {
-  if (!isBillingConfigured()) return
+  if (!isBillingConfigured()) {
+    return
+  }
   const supabase = getSupabase()
-  if (!supabase) return
+  if (!supabase) {
+    return
+  }
 
   try {
     const {
       data: { user },
       error: userErr,
     } = await supabase.auth.getUser()
-    if (userErr || !user) return
+    if (userErr || !user) {
+      return
+    }
 
     const payload: Record<string, unknown> = { id: user.id, updated_at: new Date().toISOString() }
-    if (fields.displayName !== undefined) payload.display_name = fields.displayName
-    if (fields.onboardingGoal !== undefined) payload.onboarding_goal = fields.onboardingGoal
-    if (fields.onboardingExperience !== undefined)
+    if (fields.displayName !== undefined) {
+      payload.display_name = fields.displayName
+    }
+    if (fields.onboardingGoal !== undefined) {
+      payload.onboarding_goal = fields.onboardingGoal
+    }
+    if (fields.onboardingExperience !== undefined) {
       payload.onboarding_experience = fields.onboardingExperience
+    }
 
     await supabase.from('profiles').upsert(payload, { onConflict: 'id' })
   } catch {

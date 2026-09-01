@@ -55,7 +55,9 @@ const habitsSlice = createSlice({
     ) {
       const { title, icon, colorKey, presetId } = action.payload
       const trimmed = title.trim()
-      if (!trimmed) return
+      if (!trimmed) {
+        return
+      }
       if (presetId && state.habits.some((h) => !h.archived && h.presetId === presetId)) {
         return
       }
@@ -69,20 +71,29 @@ const habitsSlice = createSlice({
         presetId,
       }
       state.habits.push(habit)
-      if (!state.completions[habit.id]) state.completions[habit.id] = []
+      if (!state.completions[habit.id]) {
+        state.completions[habit.id] = []
+      }
     },
     archiveHabit(state, action: PayloadAction<string>) {
       const habit = state.habits.find((h) => h.id === action.payload)
-      if (habit) habit.archived = true
+      if (habit) {
+        habit.archived = true
+      }
     },
     toggleCompletionToday(state, action: PayloadAction<{ habitId: string; day?: string }>) {
       const habitId = action.payload.habitId
       const day = action.payload.day ?? habitTodayKey()
-      if (!state.habits.some((h) => h.id === habitId && !h.archived)) return
+      if (!state.habits.some((h) => h.id === habitId && !h.archived)) {
+        return
+      }
       const list = state.completions[habitId] ?? []
       const idx = list.indexOf(day)
-      if (idx >= 0) list.splice(idx, 1)
-      else list.push(day)
+      if (idx >= 0) {
+        list.splice(idx, 1)
+      } else {
+        list.push(day)
+      }
       state.completions[habitId] = list
     },
     hydrate: (state, action: PayloadAction<Partial<HabitsState>>) => {

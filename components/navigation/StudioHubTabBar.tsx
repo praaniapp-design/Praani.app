@@ -26,11 +26,17 @@ export function StudioHubTabBar({ walkActive = false }: Props): React.ReactEleme
   const focused: StudioTabId | null = walkActive ? 'Walk' : null
 
   const goTab = (screen: 'Home' | 'Sound' | 'Progress' | 'Profile') => {
+    if (screen === 'Home') {
+      navigation.navigate('Main', { screen: 'Home', params: { screen: 'HomeScreen' } })
+      return
+    }
     navigation.navigate('Main', { screen })
   }
 
   const goWalk = () => {
-    if (walkActive) return
+    if (walkActive) {
+      return
+    }
     navigation.navigate('WalkHome')
   }
 

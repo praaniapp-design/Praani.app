@@ -37,9 +37,13 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
   const [visibleCount, setVisibleCount] = useState(24)
 
   const filteredPacks = useMemo(() => {
-    if (!packs) return []
+    if (!packs) {
+      return []
+    }
     const q = query.trim().toLowerCase()
-    if (q.length < 2) return packs
+    if (q.length < 2) {
+      return packs
+    }
     return packs.filter((p) => {
       const title = typeof p.title === 'string' ? p.title.toLowerCase() : ''
       const subtitle = typeof p.subtitle === 'string' ? p.subtitle.toLowerCase() : ''
@@ -106,7 +110,9 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
                         subtitle={track.subtitle ? displaySessionTitle(track.subtitle) : undefined}
                         onPress={() => navigation.navigate('MeditoTrackDetail', { trackId })}
                         onPlay={async () => {
-                          if (!tryMeditoTrack(trackId)) return
+                          if (!tryMeditoTrack(trackId)) {
+                            return
+                          }
                           const result = await playMeditoTrack(navigation, trackId)
                           if (!result.ok) {
                             navigation.navigate('MeditoTrackDetail', { trackId })

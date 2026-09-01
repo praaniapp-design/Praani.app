@@ -12,17 +12,27 @@ import type { ScheduledPose, SessionRecipe, YogaCourse } from '../data/yoga-type
 function filterAnchors(recipe: SessionRecipe): string[] {
   return recipe.anchor_slugs.filter((slug) => {
     const p = POSE_MAP[slug]
-    if (!p) return false
-    if (p.difficulty_rank > recipe.max_difficulty_rank) return false
-    if (recipe.exclude_inversions && p.is_inversion) return false
-    if (recipe.collection_id === 'chair-at-desk' && !isOfficeChairPose(slug)) return false
+    if (!p) {
+      return false
+    }
+    if (p.difficulty_rank > recipe.max_difficulty_rank) {
+      return false
+    }
+    if (recipe.exclude_inversions && p.is_inversion) {
+      return false
+    }
+    if (recipe.collection_id === 'chair-at-desk' && !isOfficeChairPose(slug)) {
+      return false
+    }
     return true
   })
 }
 
 function buildScheduledSlugs(recipe: SessionRecipe): string[] {
   const anchors = filterAnchors(recipe)
-  if (anchors.length === 0) return [SAVASANA_SLUG]
+  if (anchors.length === 0) {
+    return [SAVASANA_SLUG]
+  }
 
   if (recipe.use_graph_transitions) {
     return bridgePoseSequence(anchors, {
@@ -39,10 +49,14 @@ function buildScheduledSlugs(recipe: SessionRecipe): string[] {
 export function normalizeCourseDuration(course: YogaCourse): YogaCourse {
   const target = course.duration_minutes * 60
   let estimated = estimateSessionSeconds(course.scheduled, course.rest_between_poses)
-  if (estimated <= 0) return course
+  if (estimated <= 0) {
+    return course
+  }
 
   let ratio = target / estimated
-  if (Math.abs(1 - ratio) <= 0.04) return course
+  if (Math.abs(1 - ratio) <= 0.04) {
+    return course
+  }
 
   let scheduled = course.scheduled.map((s) => ({
     ...s,
@@ -52,7 +66,9 @@ export function normalizeCourseDuration(course: YogaCourse): YogaCourse {
   for (let pass = 0; pass < 4; pass++) {
     estimated = estimateSessionSeconds(scheduled, course.rest_between_poses)
     const diff = target - estimated
-    if (Math.abs(diff) <= target * 0.04) break
+    if (Math.abs(diff) <= target * 0.04) {
+      break
+    }
     const savIdx = scheduled.findIndex((s) => s.pose_slug === SAVASANA_SLUG)
     const adjustIdx = savIdx > 0 ? savIdx : scheduled.length - 1
     scheduled = scheduled.map((s, i) =>
@@ -86,9 +102,13 @@ export function buildCourseFromRecipe(recipe: SessionRecipe): YogaCourse {
   )
 
   for (const slug of slugs) {
-    if (remaining <= 0) break
+    if (remaining <= 0) {
+      break
+    }
     const pose = POSE_MAP[slug]
-    if (!pose) continue
+    if (!pose) {
+      continue
+    }
 
     const isAnchor = recipe.anchor_slugs.includes(slug)
     const dur = isAnchor
@@ -139,7 +159,11 @@ export function buildCoursesFromRecipes(recipes: SessionRecipe[]): YogaCourse[] 
 
 export function mergeCourseCatalog(flagship: YogaCourse[], generated: YogaCourse[]): YogaCourse[] {
   const byId = new Map<string, YogaCourse>()
-  for (const c of generated) byId.set(c.id, c)
-  for (const c of flagship.map(normalizeCourseDuration)) byId.set(c.id, c)
+  for (const c of generated) {
+    byId.set(c.id, c)
+  }
+  for (const c of flagship.map(normalizeCourseDuration)) {
+    byId.set(c.id, c)
+  }
   return Array.from(byId.values())
 }

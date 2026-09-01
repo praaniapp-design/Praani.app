@@ -76,7 +76,9 @@ function durationLabelFromRec(rec: WellnessRecommendation): string {
   const params = rec.params as { durationSec?: number; courseId?: string } | undefined
   if (params?.durationSec) {
     const sec = params.durationSec
-    if (sec < 120) return `${sec} seconds`
+    if (sec < 120) {
+      return `${sec} seconds`
+    }
     const min = Math.round(sec / 60)
     return min === 1 ? '1 minute' : `${min} minutes`
   }
@@ -92,8 +94,12 @@ function applyHomePrescriptionBias(
   primaryNeed: PrimaryNeed,
   stress: number | null
 ): WellnessRecommendation {
-  if (rec.route !== 'SoundTherapy') return rec
-  if (primaryNeed === 'rest' && (stress ?? 0) < 7) return rec
+  if (rec.route !== 'SoundTherapy') {
+    return rec
+  }
+  if (primaryNeed === 'rest' && (stress ?? 0) < 7) {
+    return rec
+  }
   if (primaryNeed === 'focus' && (stress ?? 0) < 8) {
     return {
       title: 'Box breathing',
@@ -114,24 +120,38 @@ function applyHomePrescriptionBias(
 }
 
 function benefitCopy(rec: WellnessRecommendation, stress: number | null): string {
-  if (stress != null && stress >= 8)
+  if (stress != null && stress >= 8) {
     return 'Two stacked inhales, one long sigh. The quickest way to slow things down.'
+  }
   const courseId = (rec.params as { courseId?: string } | undefined)?.courseId
   if (rec.route === 'GuidedSession') {
-    if (courseId === 'morning-flow') return 'Wake the body gently. Standing poses, no mat needed.'
-    if (courseId === 'evening-unwind') return 'Release the day. Floor stretches before sleep.'
-    if (courseId === 'energy-quick-8') return 'Eight minutes of standing movement to wake up.'
+    if (courseId === 'morning-flow') {
+      return 'Wake the body gently. Standing poses, no mat needed.'
+    }
+    if (courseId === 'evening-unwind') {
+      return 'Release the day. Floor stretches before sleep.'
+    }
+    if (courseId === 'energy-quick-8') {
+      return 'Eight minutes of standing movement to wake up.'
+    }
     return 'Guided movement. Reset the body in minutes.'
   }
   if (rec.route === 'BreathingSession') {
     const id = (rec.params as { techniqueId?: string } | undefined)?.techniqueId
-    if (id === 'physiological-sigh')
+    if (id === 'physiological-sigh') {
       return 'Two stacked inhales, one long sigh. The quickest way to slow things down.'
-    if (id === 'box') return 'Steadies racing thoughts before any meeting.'
-    if (id === 'long-exhale') return 'A longer exhale eases the body toward calm.'
+    }
+    if (id === 'box') {
+      return 'Steadies racing thoughts before any meeting.'
+    }
+    if (id === 'long-exhale') {
+      return 'A longer exhale eases the body toward calm.'
+    }
     return 'A short breathing reset. Under 2 minutes.'
   }
-  if (rec.route === 'SoundTherapy') return 'Focus without leaving your desk.'
+  if (rec.route === 'SoundTherapy') {
+    return 'Focus without leaving your desk.'
+  }
   return 'One session. No decisions.'
 }
 
@@ -235,7 +255,9 @@ export function prescriptionGreeting(
 ): string {
   const base = DAY_PHASE_LABEL[phase]
   const name = displayName?.trim()
-  if (!name) return base
+  if (!name) {
+    return base
+  }
   return `${base}, ${name}`
 }
 

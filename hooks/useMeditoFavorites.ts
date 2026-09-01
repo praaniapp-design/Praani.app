@@ -12,7 +12,9 @@ export function useMeditoFavorites(enabled = true) {
   const [version, setVersion] = useState(0)
 
   const reload = useCallback(async () => {
-    if (!enabled) return
+    if (!enabled) {
+      return
+    }
     setIsLoading(true)
     try {
       setFavorites(await getMeditoFavorites())

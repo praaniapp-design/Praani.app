@@ -20,18 +20,26 @@ export function useResetFlowNav(params: ResetFlowRouteParams | undefined) {
   const activeFlow = useSelector((s: RootState) => s.dailyRoutine.activeFlow)
 
   const ctx = useMemo(() => {
-    if (!params?.resetFlowId || params.resetStepIndex == null || !activeFlow) return null
-    if (activeFlow.flowId !== params.resetFlowId) return null
+    if (!params?.resetFlowId || params.resetStepIndex == null || !activeFlow) {
+      return null
+    }
+    if (activeFlow.flowId !== params.resetFlowId) {
+      return null
+    }
     return getResetFlowContext(params, { dailyRoutine: { activeFlow } } as RootState)
   }, [params, activeFlow])
 
   const onBack = useCallback(() => {
-    if (!ctx || params?.resetStepIndex == null) return
+    if (!ctx || params?.resetStepIndex == null) {
+      return
+    }
     goBackResetFlow(dispatch, navigation, store.getState(), params.resetStepIndex)
   }, [ctx, dispatch, navigation, params?.resetStepIndex])
 
   const onNext = useCallback(() => {
-    if (!ctx || params?.resetStepIndex == null) return
+    if (!ctx || params?.resetStepIndex == null) {
+      return
+    }
     skipToNextResetFlow(dispatch, navigation, store.getState(), params.resetStepIndex)
   }, [ctx, dispatch, navigation, params?.resetStepIndex])
 

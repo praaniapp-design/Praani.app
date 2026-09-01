@@ -64,9 +64,15 @@ function resolvePhaseTarget(
   isPaused: boolean,
   isComplete: boolean
 ): PhaseTarget {
-  if (isComplete || isPaused || !step) return 0
-  if (step.id === 'inhale') return 1
-  if (step.id === 'exhale') return 3
+  if (isComplete || isPaused || !step) {
+    return 0
+  }
+  if (step.id === 'inhale') {
+    return 1
+  }
+  if (step.id === 'exhale') {
+    return 3
+  }
   if (step.id === 'hold') {
     const exhaleIdx = activeSteps.findIndex((s) => s.id === 'exhale')
     return exhaleIdx > stepIndex ? 2 : 4
@@ -134,13 +140,12 @@ export const BreathingExercise: React.FC<Props> = ({
 
   const allSteps = useMemo(
     () => buildStepsMetadata(technique.steps, technique.stepLabels, technique.stepAudioIds),
-    [technique.id, technique.steps, technique.stepLabels, technique.stepAudioIds]
+    [technique.steps, technique.stepLabels, technique.stepAudioIds]
   )
   const activeSteps = useMemo(() => allSteps.filter((s) => !s.skipped), [allSteps])
   const currentStep = activeSteps[currentStepIndex] ?? activeSteps[0]
   const suggestedNext = useMemo(() => getSuggestedNextTechnique(technique.id), [technique.id])
 
-  const progress = durationSec > 0 ? Math.min(1, elapsedTime / durationSec) : 0
   const durationLocked = !isPaused && elapsedTime > 0 && !isComplete
   const phaseDisplay = isComplete ? 'Complete' : currentStep?.label || ''
 
@@ -163,7 +168,9 @@ export const BreathingExercise: React.FC<Props> = ({
   }, [mountAnimationValue])
 
   useEffect(() => {
-    if (isPaused || isComplete || !isSessionActive || elapsedTime >= durationSec) return
+    if (isPaused || isComplete || !isSessionActive || elapsedTime >= durationSec) {
+      return
+    }
     const interval = setInterval(() => {
       setElapsedTime((prev) => {
         const next = prev + 1
@@ -179,21 +186,27 @@ export const BreathingExercise: React.FC<Props> = ({
 
   useEffect(() => {
     if (!currentStep || isPaused || isComplete || !isSessionActive) {
-      if (phaseTickRef.current) clearInterval(phaseTickRef.current)
+      if (phaseTickRef.current) {
+        clearInterval(phaseTickRef.current)
+      }
       phaseTickRef.current = null
       return
     }
     const sec = Math.max(1, Math.ceil(currentStep.duration / 1000))
     setPhaseSecondsLeft(sec)
-    if (phaseTickRef.current) clearInterval(phaseTickRef.current)
+    if (phaseTickRef.current) {
+      clearInterval(phaseTickRef.current)
+    }
     phaseTickRef.current = setInterval(() => {
       setPhaseSecondsLeft((prev) => Math.max(0, prev - 1))
     }, 1000)
     return () => {
-      if (phaseTickRef.current) clearInterval(phaseTickRef.current)
+      if (phaseTickRef.current) {
+        clearInterval(phaseTickRef.current)
+      }
       phaseTickRef.current = null
     }
-  }, [currentStepIndex, currentStep?.duration, isPaused, isComplete, isSessionActive, technique.id])
+  }, [currentStepIndex, currentStep, isPaused, isComplete, isSessionActive, technique.id])
 
   useEffect(() => {
     const target = resolvePhaseTarget(
@@ -209,7 +222,7 @@ export const BreathingExercise: React.FC<Props> = ({
       easing: PHASE_EASE,
       useNativeDriver: false,
     }).start()
-  }, [currentStepIndex, currentStep?.id, isPaused, isComplete, activeSteps, phaseAnim])
+  }, [currentStepIndex, currentStep, isPaused, isComplete, activeSteps, phaseAnim])
 
   useEffect(() => {
     void activateKeepAwakeAsync()
@@ -219,14 +232,18 @@ export const BreathingExercise: React.FC<Props> = ({
   }, [])
 
   useEffect(() => {
-    if (settingsLoading) return
+    if (settingsLoading) {
+      return
+    }
     if (!settings.showSessionCountdown) {
       setIsSessionActive(true)
     }
   }, [settingsLoading, settings.showSessionCountdown])
 
   useEffect(() => {
-    if (settingsLoading) return
+    if (settingsLoading) {
+      return
+    }
     let mounted = true
     ;(async () => {
       try {
@@ -240,8 +257,12 @@ export const BreathingExercise: React.FC<Props> = ({
         soundsRef.current = sounds
         setAudioReady(true)
       } catch {
-        if (__DEV__) console.warn('Breathing audio not loaded')
-        if (mounted) setAudioReady(true)
+        if (__DEV__) {
+          console.warn('Breathing audio not loaded')
+        }
+        if (mounted) {
+          setAudioReady(true)
+        }
       }
     })()
     return () => {
@@ -263,7 +284,9 @@ export const BreathingExercise: React.FC<Props> = ({
   }, [isComplete])
 
   useEffect(() => {
-    if (!isComplete || timerCompleteFiredRef.current) return
+    if (!isComplete || timerCompleteFiredRef.current) {
+      return
+    }
     timerCompleteFiredRef.current = true
     onTimerComplete?.({ elapsedSec: elapsedTime, completedBreaths })
   }, [isComplete, elapsedTime, completedBreaths, onTimerComplete])
@@ -301,14 +324,18 @@ export const BreathingExercise: React.FC<Props> = ({
     void (async () => {
       // Stop any previous music first
       await stopBackgroundMusic(soundsRef.current)
-      if (cancelled) return
+      if (cancelled) {
+        return
+      }
       try {
         // Ensure audio session is ready for playback
         await Audio.setAudioModeAsync({
           playsInSilentModeIOS: true,
           staysActiveInBackground: false,
         })
-        if (cancelled) return
+        if (cancelled) {
+          return
+        }
         const { sound } = await Audio.Sound.createAsync(
           { uri: url },
           { isLooping: true, volume: 0.3, shouldPlay: true }
@@ -320,7 +347,9 @@ export const BreathingExercise: React.FC<Props> = ({
         }
         soundsRef.current.backgroundMusic = sound
       } catch (e) {
-        if (__DEV__) console.warn('[BreathingExercise] Background music load failed:', e)
+        if (__DEV__) {
+          console.warn('[BreathingExercise] Background music load failed:', e)
+        }
       }
     })()
     return () => {
@@ -390,7 +419,9 @@ export const BreathingExercise: React.FC<Props> = ({
     let isStopped = false
 
     const runStep = () => {
-      if (isStopped || isPausedRef.current || !animations[stepIndex]) return
+      if (isStopped || isPausedRef.current || !animations[stepIndex]) {
+        return
+      }
 
       const step = activeSteps[stepIndex]
       setCurrentStepIndex(stepIndex)
@@ -398,7 +429,9 @@ export const BreathingExercise: React.FC<Props> = ({
 
       animations[stepIndex].start(({ finished }) => {
         void stopPhaseAudio(soundsRef.current)
-        if (!finished || isStopped || isPausedRef.current) return
+        if (!finished || isStopped || isPausedRef.current) {
+          return
+        }
         stepIndex += 1
         if (stepIndex >= animations.length) {
           setCompletedBreaths((n) => n + 1)

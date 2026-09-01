@@ -83,7 +83,9 @@ export function YogaStudio({ initialCourseId, onConfirm }: Props): React.ReactEl
         disabled={!courseId}
         onPress={() => {
           const course = YOGA_COURSES.find((c) => c.id === courseId)
-          if (!course) return
+          if (!course) {
+            return
+          }
           onConfirm({
             modality: 'yoga',
             courseId,

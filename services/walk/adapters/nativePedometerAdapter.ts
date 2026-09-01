@@ -10,7 +10,9 @@ type PedometerModule = {
 }
 
 async function loadPedometer(): Promise<PedometerModule | null> {
-  if (Platform.OS === 'web') return null
+  if (Platform.OS === 'web') {
+    return null
+  }
   try {
     // Optional dependency — may be absent until expo-sensors is installed.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -32,10 +34,14 @@ export function createNativePedometerAdapter(): WalkSensorPort {
   return {
     async getCapabilities(): Promise<WalkSensorCapabilities | null> {
       pedometer = await loadPedometer()
-      if (!pedometer) return null
+      if (!pedometer) {
+        return null
+      }
       try {
         const available = await pedometer.isAvailableAsync()
-        if (!available) return null
+        if (!available) {
+          return null
+        }
         return {
           kind: 'pedometer',
           background: Platform.OS === 'ios' || Platform.OS === 'android',
@@ -48,7 +54,9 @@ export function createNativePedometerAdapter(): WalkSensorPort {
 
     async requestPermission() {
       pedometer = pedometer ?? (await loadPedometer())
-      if (!pedometer) return 'unsupported'
+      if (!pedometer) {
+        return 'unsupported'
+      }
       if (typeof pedometer.requestPermissionsAsync === 'function') {
         try {
           const res = await pedometer.requestPermissionsAsync()

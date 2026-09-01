@@ -5,7 +5,9 @@ const KEY = '@praani/install_id'
 
 export async function getOrCreateInstallId(): Promise<string> {
   const existing = await AsyncStorage.getItem(KEY)
-  if (existing) return existing
+  if (existing) {
+    return existing
+  }
   const id = uuidv4()
   await AsyncStorage.setItem(KEY, id)
   return id

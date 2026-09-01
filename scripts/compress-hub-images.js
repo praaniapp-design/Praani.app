@@ -35,7 +35,9 @@ async function main() {
   const breatheDir = path.join(ROOT, 'assets/images/breathe')
   if (fs.existsSync(breatheDir)) {
     for (const file of fs.readdirSync(breatheDir)) {
-      if (!file.endsWith('.png')) continue
+      if (!file.endsWith('.png')) {
+        continue
+      }
       const base = path.basename(file, '.png')
       jobs.push({
         input: path.join(breatheDir, file),
@@ -47,7 +49,9 @@ async function main() {
 
   const yogaDir = path.join(ROOT, 'assets/images/yoga')
   for (const file of fs.readdirSync(yogaDir)) {
-    if (!file.endsWith('.png')) continue
+    if (!file.endsWith('.png')) {
+      continue
+    }
     const base = path.basename(file, '.png')
     jobs.push({
       input: path.join(yogaDir, file),
@@ -61,7 +65,9 @@ async function main() {
 
   if (fs.existsSync(coursesDir)) {
     for (const file of fs.readdirSync(coursesDir)) {
-      if (!file.endsWith('.png')) continue
+      if (!file.endsWith('.png')) {
+        continue
+      }
       const input = path.join(coursesDir, file)
       const hash = crypto.createHash('md5').update(fs.readFileSync(input)).digest('hex')
       const base = path.basename(file, '.png')
@@ -84,7 +90,9 @@ async function main() {
   const homeDir = path.join(ROOT, 'assets/images/home')
   if (fs.existsSync(homeDir)) {
     for (const file of fs.readdirSync(homeDir)) {
-      if (!file.endsWith('.jpg') && !file.endsWith('.jpeg')) continue
+      if (!file.endsWith('.jpg') && !file.endsWith('.jpeg')) {
+        continue
+      }
       const base = path.basename(file).replace(/\.(jpe?g)$/i, '')
       if (!fs.existsSync(path.join(homeDir, `${base}.webp`))) {
         jobs.push({

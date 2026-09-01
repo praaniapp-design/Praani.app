@@ -1,5 +1,4 @@
 import type { HomeFeature } from '../data/homeFeatures'
-import { HOME_FEATURE_HERO } from '../data/homeFeatures'
 
 export const HOME_HERO_SLIDES: HomeFeature[] = [
   {

@@ -7,7 +7,9 @@ export function registerMembershipOpener(fn: Opener | null): void {
 }
 
 export function openMembershipScreen(): boolean {
-  if (!opener) return false
+  if (!opener) {
+    return false
+  }
   opener()
   return true
 }

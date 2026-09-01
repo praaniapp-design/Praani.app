@@ -19,13 +19,19 @@ export const CONFIRMED_VOICE_IDS = CONFIRMED_AUDIO_IDS
 
 export type ResolvedPhaseAudio = { kind: 'none' } | { kind: 'voiceCue'; audioId: 'hold' }
 
-const PHASE_BELL_MIN_MS = 1500
-
 function resolveClipId(audioId: BreathingAudioId | null): BreathingAudioId | null {
-  if (!audioId) return null
-  if (audioId === 'inhaleMore') return 'inhale'
-  if (audioId === 'hold') return 'hold'
-  if (TIBETAN_BELL_PHASE_IDS.has(audioId)) return audioId
+  if (!audioId) {
+    return null
+  }
+  if (audioId === 'inhaleMore') {
+    return 'inhale'
+  }
+  if (audioId === 'hold') {
+    return 'hold'
+  }
+  if (TIBETAN_BELL_PHASE_IDS.has(audioId)) {
+    return audioId
+  }
   return null
 }
 
@@ -53,10 +59,14 @@ export function resolveAudioForPhase(
   /** Unused — kept for API compatibility. */
   _isFirstStep: boolean = false
 ): ResolvedPhaseAudio {
-  if (mode === 'disabled' || mode === 'music' || phaseMs <= 0) return { kind: 'none' }
+  if (mode === 'disabled' || mode === 'music' || phaseMs <= 0) {
+    return { kind: 'none' }
+  }
 
   const clipId = resolveClipId(audioId)
-  if (!clipId || clipId !== 'hold') return { kind: 'none' }
+  if (!clipId || clipId !== 'hold') {
+    return { kind: 'none' }
+  }
 
   // voice mode — only the hold phase gets a cue
   return { kind: 'voiceCue', audioId: 'hold' }

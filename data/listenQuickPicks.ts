@@ -103,7 +103,9 @@ function haystack(shortcut: MeditoShortcut): string {
 function pickRank(shortcut: MeditoShortcut): number {
   const hay = haystack(shortcut)
   for (let i = 0; i < LISTEN_QUICK_PICK_ORDER.length; i++) {
-    if (hay.includes(LISTEN_QUICK_PICK_ORDER[i])) return i
+    if (hay.includes(LISTEN_QUICK_PICK_ORDER[i])) {
+      return i
+    }
   }
   return LISTEN_QUICK_PICK_ORDER.length + 50
 }
@@ -122,21 +124,35 @@ function findUtilityShortcut(
 ): MeditoShortcut | undefined {
   const canonicalId = UTILITY_CANONICAL_IDS[key]
   const byCanonical = list.find((s) => {
-    if (used.has(s.id)) return false
+    if (!s.id || used.has(s.id)) {
+      return false
+    }
     const hay = haystack(s)
     return hay.includes(canonicalId.toLowerCase()) || s.id === canonicalId
   })
-  if (byCanonical) return byCanonical
+  if (byCanonical) {
+    return byCanonical
+  }
 
   const byLabel = list.find((s) => {
-    if (used.has(s.id)) return false
+    if (!s.id || used.has(s.id)) {
+      return false
+    }
     const hay = haystack(s)
-    if (!hay.includes(key)) return false
-    if (key === 'challenges' && hay.includes('course') && !hay.includes('challenge')) return false
-    if (key === 'course' && hay.includes('challenge') && !/course/.test(hay)) return false
+    if (!hay.includes(key)) {
+      return false
+    }
+    if (key === 'challenges' && hay.includes('course') && !hay.includes('challenge')) {
+      return false
+    }
+    if (key === 'course' && hay.includes('challenge') && !/course/.test(hay)) {
+      return false
+    }
     return true
   })
-  if (byLabel) return byLabel
+  if (byLabel) {
+    return byLabel
+  }
 
   return DEFAULT_LISTEN_QUICK_PICKS.find((s) => s.id === key || haystack(s).includes(key))
 }
@@ -171,7 +187,13 @@ export function splitListenTools(shortcuts: MeditoShortcut[]): ListenToolsSplit 
     findByKeys(list, ['your daily', 'daily']) ??
     DEFAULT_LISTEN_QUICK_PICKS.find((s) => s.id === 'your-daily')!
 
-  const used = new Set([emergency.id, daily.id])
+  const used = new Set<string>()
+  if (emergency.id) {
+    used.add(emergency.id)
+  }
+  if (daily.id) {
+    used.add(daily.id)
+  }
   const utilities: MeditoShortcut[] = []
 
   for (const key of UTILITY_ORDER) {
@@ -187,9 +209,11 @@ export function splitListenTools(shortcuts: MeditoShortcut[]): ListenToolsSplit 
         }
       : fallback
 
-    if (!used.has(resolved.id)) {
+    if (!resolved.id || !used.has(resolved.id)) {
       utilities.push(resolved)
-      used.add(resolved.id)
+      if (resolved.id) {
+        used.add(resolved.id)
+      }
     } else if (!utilities.some((u) => u.path === fallback.path)) {
       utilities.push({ ...fallback, id: `${fallback.id}-canonical` })
     }

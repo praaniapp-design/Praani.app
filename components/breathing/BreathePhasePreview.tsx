@@ -26,8 +26,12 @@ function buildSegments(
 }
 
 function phaseColor(id: BreathingStepId): string {
-  if (id === 'inhale') return BreatheTheme.phase.inhale
-  if (id === 'exhale') return BreatheTheme.phase.exhale
+  if (id === 'inhale') {
+    return BreatheTheme.phase.inhale
+  }
+  if (id === 'exhale') {
+    return BreatheTheme.phase.exhale
+  }
   return BreatheTheme.phase.hold
 }
 
@@ -40,7 +44,9 @@ export const BreathePhasePreview: React.FC<Props> = ({ steps, stepLabels }) => {
   const segments = useMemo(() => buildSegments(steps, stepLabels), [steps, stepLabels])
   const totalMs = useMemo(() => segments.reduce((sum, s) => sum + s.durationMs, 0), [segments])
 
-  if (segments.length === 0 || totalMs <= 0) return null
+  if (segments.length === 0 || totalMs <= 0) {
+    return null
+  }
 
   return (
     <View style={styles.wrap} accessibilityLabel="Breath rhythm preview">

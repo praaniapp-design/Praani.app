@@ -62,7 +62,7 @@ export type MainStackParamList = {
   MeditoExplore: undefined
   MeditoPackDetail: { packId: string }
   MeditoTrackDetail: { trackId: string }
-  MeditoPlayer: MeditoPlayerParams
+  MeditoPlayer: MeditoPlayerParams | undefined
   MeditoBackgroundSounds: undefined
   MeditoDownloads: undefined
   MeditoFavorites: undefined
@@ -89,11 +89,13 @@ export type MainStackParamList = {
   /** Production Daily Flow path composer (Home Customize). */
   DailyFlowComposer: undefined
   DailyFlowAddSession: undefined
-  DailyFlowContentStudio: {
-    modality: 'breathe' | 'yoga' | 'listen' | 'walk' | 'guided_video'
-    editIndex?: number
-    seedStep?: DailyRoutineStep
-  }
+  DailyFlowContentStudio:
+    | {
+        modality?: 'breathe' | 'yoga' | 'listen' | 'walk' | 'guided_video'
+        editIndex?: number
+        seedStep?: DailyRoutineStep
+      }
+    | undefined
   JourneyBuilder: { journeyId?: string } | undefined
   GuidedVideoHome:
     | { playlistId?: string; library?: 'guided' | 'yoga' | 'stretch' | 'workout' | 'meditation' }

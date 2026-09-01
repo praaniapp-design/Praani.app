@@ -8,7 +8,9 @@ export function getShortClipSessions(sessions: ListenEssentialSession[]): Listen
     .filter((s) => s.isFree && s.durationMs > 0 && s.durationMs <= SHORT_CLIP_MAX_MS)
     .slice()
     .sort((a, b) => {
-      if (a.durationMs !== b.durationMs) return a.durationMs - b.durationMs
+      if (a.durationMs !== b.durationMs) {
+        return a.durationMs - b.durationMs
+      }
       return a.title.localeCompare(b.title)
     })
 }

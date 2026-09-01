@@ -16,9 +16,13 @@ export function buildPoseAdjacency(): Map<string, string[]> {
   const adj = new Map<string, string[]>()
 
   const addEdge = (from: string, to: string) => {
-    if (!POSE_MAP[from] || !POSE_MAP[to] || from === to) return
+    if (!POSE_MAP[from] || !POSE_MAP[to] || from === to) {
+      return
+    }
     const list = adj.get(from) ?? []
-    if (!list.includes(to)) list.push(to)
+    if (!list.includes(to)) {
+      list.push(to)
+    }
     adj.set(from, list)
   }
 
@@ -39,10 +43,16 @@ export function getNeighbors(slug: string): YogaPose[] {
 
 function edgeWeight(to: string, preferMain: boolean): number {
   const target = POSE_MAP[to]
-  if (!target) return 100
+  if (!target) {
+    return 100
+  }
   let w = 1
-  if (preferMain && target.is_transition) w += 4
-  if (target.is_inversion) w += 2
+  if (preferMain && target.is_transition) {
+    w += 4
+  }
+  if (target.is_inversion) {
+    w += 2
+  }
   return w
 }
 
@@ -53,8 +63,12 @@ export function findPosePath(
 ): string[] {
   const { maxDepth = 6, preferMainPoses = true, maxDifficultyRank = 2 } = options
 
-  if (fromSlug === toSlug) return [fromSlug]
-  if (!POSE_MAP[fromSlug] || !POSE_MAP[toSlug]) return [fromSlug]
+  if (fromSlug === toSlug) {
+    return [fromSlug]
+  }
+  if (!POSE_MAP[fromSlug] || !POSE_MAP[toSlug]) {
+    return [fromSlug]
+  }
 
   type Node = { slug: string; path: string[]; cost: number }
   const queue: Node[] = [{ slug: fromSlug, path: [fromSlug], cost: 0 }]
@@ -64,17 +78,27 @@ export function findPosePath(
   while (queue.length > 0) {
     queue.sort((a, b) => a.cost - b.cost)
     const current = queue.shift()!
-    if (current.slug === toSlug) return current.path
-    if (current.path.length > maxDepth) continue
+    if (current.slug === toSlug) {
+      return current.path
+    }
+    if (current.path.length > maxDepth) {
+      continue
+    }
 
     for (const next of ADJACENCY.get(current.slug) ?? []) {
       const pose = POSE_MAP[next]
-      if (!pose || pose.difficulty_rank > maxDifficultyRank) continue
-      if (current.path.includes(next)) continue
+      if (!pose || pose.difficulty_rank > maxDifficultyRank) {
+        continue
+      }
+      if (current.path.includes(next)) {
+        continue
+      }
 
       const cost = current.cost + edgeWeight(next, preferMainPoses)
       const prev = best.get(next)
-      if (prev !== undefined && prev <= cost) continue
+      if (prev !== undefined && prev <= cost) {
+        continue
+      }
       best.set(next, cost)
 
       queue.push({ slug: next, path: [...current.path, next], cost })
@@ -85,7 +109,9 @@ export function findPosePath(
 }
 
 export function bridgePoseSequence(anchorSlugs: string[], options: PathOptions = {}): string[] {
-  if (anchorSlugs.length === 0) return []
+  if (anchorSlugs.length === 0) {
+    return []
+  }
   const out: string[] = [anchorSlugs[0]]
 
   for (let i = 1; i < anchorSlugs.length; i++) {
@@ -94,9 +120,13 @@ export function bridgePoseSequence(anchorSlugs: string[], options: PathOptions =
     const segment = findPosePath(from, to, options)
     for (let j = 1; j < segment.length; j++) {
       const slug = segment[j]
-      if (out[out.length - 1] !== slug) out.push(slug)
+      if (out[out.length - 1] !== slug) {
+        out.push(slug)
+      }
     }
-    if (out[out.length - 1] !== to) out.push(to)
+    if (out[out.length - 1] !== to) {
+      out.push(to)
+    }
   }
 
   return unique(out)

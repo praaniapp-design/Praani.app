@@ -7,6 +7,8 @@ import { HabitTheme } from '../constants/HabitTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { useAppSelector } from '../hooks/useAppSelector'
+import { useNetworkStatus } from '../hooks/useNetworkStatus'
+import { useServiceWorkerUpdate } from '../hooks/useServiceWorkerUpdate'
 import { rootNavigationRef } from '../navigation/rootNavigationRef'
 import { fetchOwnHeadphoneClaim } from '../services/billing/kitCheckout'
 import { openMembershipScreen } from '../services/billing/membershipNav'
@@ -52,6 +54,8 @@ function useFocusedRouteName(): string | undefined {
 /** Delayed promo for complimentary Bluetooth headphones. Stays visible until Claim or Close. */
 export function HeadphoneClaimBanner() {
   const insets = useSafeAreaInsets()
+  const { isOnline } = useNetworkStatus()
+  const { updateAvailable } = useServiceWorkerUpdate()
   const focusedRoute = useFocusedRouteName()
   const onboardingComplete = useAppSelector((s) => s.mood?.onboardingComplete ?? false)
   const { openPaywall } = usePaywall()
@@ -69,10 +73,14 @@ export function HeadphoneClaimBanner() {
   }, [onboardingComplete])
 
   useEffect(() => {
-    if (!onboardingComplete) return
+    if (!onboardingComplete) {
+      return
+    }
     void (async () => {
       const supabase = getSupabase()
-      if (!supabase) return
+      if (!supabase) {
+        return
+      }
       const claim = await fetchOwnHeadphoneClaim(supabase)
       setClaimed(Boolean(claim))
     })()
@@ -80,11 +88,23 @@ export function HeadphoneClaimBanner() {
 
   const hideForRoute = focusedRoute != null && !SHOW_BANNER_ROUTES.has(focusedRoute)
 
-  if (!onboardingComplete || !ready || dismissed || claimed || hideForRoute) return null
+  if (
+    !onboardingComplete ||
+    !ready ||
+    dismissed ||
+    claimed ||
+    hideForRoute ||
+    !isOnline ||
+    updateAvailable
+  ) {
+    return null
+  }
 
   const onClaim = () => {
     setDismissed(true)
-    if (!openMembershipScreen()) openPaywall()
+    if (!openMembershipScreen()) {
+      openPaywall()
+    }
   }
 
   return (

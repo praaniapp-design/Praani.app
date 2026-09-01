@@ -25,13 +25,19 @@ function stepMinutes(step: DailyRoutineStep): number | null {
     }
     case 'listen': {
       const session = getBundledEssentialsCatalog().sessions.find((s) => s.id === step.soundTrackId)
-      if (!session) return null
+      if (!session) {
+        return null
+      }
       return Math.max(1, Math.round(session.durationMs / 60000))
     }
     case 'guided_video': {
-      if (step.durationMin != null) return step.durationMin
+      if (step.durationMin != null) {
+        return step.durationMin
+      }
       const video = getGuidedVideoById(step.videoId)
-      if (video?.durationSec != null) return Math.max(1, Math.round(video.durationSec / 60))
+      if (video?.durationSec != null) {
+        return Math.max(1, Math.round(video.durationSec / 60))
+      }
       return null
     }
     default:
@@ -45,8 +51,11 @@ export function estimateFlowTotal(steps: DailyRoutineStep[]): SoftTotal {
   let hasUnknown = false
   for (const step of steps) {
     const m = stepMinutes(step)
-    if (m == null) hasUnknown = true
-    else knownMin += m
+    if (m == null) {
+      hasUnknown = true
+    } else {
+      knownMin += m
+    }
   }
   if (steps.length === 0) {
     return { knownMin: 0, hasUnknown: false, label: null }
@@ -80,7 +89,9 @@ export function modalityLabel(modality: DailyRoutineStep['modality']): string {
 }
 
 export function resolveStepTitle(step: DailyRoutineStep): string {
-  if (step.label) return step.label
+  if (step.label) {
+    return step.label
+  }
   switch (step.modality) {
     case 'breathe':
       return getTechniqueById(step.techniqueId)?.name ?? 'Breathing'
@@ -105,12 +116,16 @@ export function resolveStepMeta(step: DailyRoutineStep): string | null {
     case 'breathe': {
       const tech = getTechniqueById(step.techniqueId)
       const time = mins != null ? `${mins} min` : null
-      if (tech?.timingLabel && time) return `${tech.timingLabel} · ${time}`
+      if (tech?.timingLabel && time) {
+        return `${tech.timingLabel} · ${time}`
+      }
       return time
     }
     case 'yoga': {
       const course = getYogaCourseById(step.courseId)
-      if (!course) return mins != null ? `${mins} min` : null
+      if (!course) {
+        return mins != null ? `${mins} min` : null
+      }
       return `${course.level} · ${course.duration_minutes} min`
     }
     case 'listen': {
@@ -138,7 +153,9 @@ const ORDER_SCORE: Record<DailyRoutineStep['modality'], number> = {
 
 /** Suggest breath-first grammar; returns null when already sensible. */
 export function suggestOrderedSteps(steps: DailyRoutineStep[]): DailyRoutineStep[] | null {
-  if (steps.length < 2) return null
+  if (steps.length < 2) {
+    return null
+  }
   const sorted = [...steps].sort((a, b) => ORDER_SCORE[a.modality] - ORDER_SCORE[b.modality])
   const same = sorted.every((s, i) => s === steps[i])
   return same ? null : sorted

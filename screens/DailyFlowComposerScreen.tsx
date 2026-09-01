@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Alert,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -33,6 +35,7 @@ import {
   suggestOrderedSteps,
 } from '../utils/dailyFlowTotals'
 import { startResetFlow } from '../utils/resetFlowNavigation'
+import { leaveToMainOrBack } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'DailyFlowComposer'>
@@ -101,16 +104,16 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
   }, [dispatch, steps, pathName, activeTemplateId])
 
   const onSave = useCallback(() => {
-    if (!persist()) return
-    if (navigation.canGoBack()) {
-      navigation.goBack()
+    if (!persist()) {
       return
     }
-    navigation.navigate('Main')
+    leaveToMainOrBack(navigation)
   }, [persist, navigation])
 
   const onStart = useCallback(() => {
-    if (!persist()) return
+    if (!persist()) {
+      return
+    }
     startResetFlow(dispatch, navigation, 'daily-custom', steps)
   }, [persist, dispatch, navigation, steps])
 
@@ -136,7 +139,9 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
   const onEdit = useCallback(
     (index: number) => {
       const step = steps[index]
-      if (!step) return
+      if (!step) {
+        return
+      }
       navigation.navigate('DailyFlowContentStudio', {
         modality: step.modality,
         editIndex: index,
@@ -149,7 +154,9 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
   const onMove = useCallback((index: number, dir: -1 | 1) => {
     setSteps((prev) => {
       const target = index + dir
-      if (target < 0 || target >= prev.length) return prev
+      if (target < 0 || target >= prev.length) {
+        return prev
+      }
       const next = [...prev]
       const tmp = next[index]!
       next[index] = next[target]!
@@ -169,7 +176,9 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
     const template = DAILY_FLOW_TEMPLATES.find((t) => t.id === id)
     setSteps(built)
     setActiveTemplateId(id)
-    if (template) setPathName(template.name)
+    if (template) {
+      setPathName(template.name)
+    }
     setTemplatesOpen(false)
   }, [])
 
@@ -197,70 +206,84 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
         pointerEvents="none"
       />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <View style={styles.topBar}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
-          <Text style={styles.topTitle}>Daily flow</Text>
-          <TouchableOpacity onPress={onSave} hitSlop={8} accessibilityRole="button">
-            <Text style={styles.saveLink}>Save</Text>
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <TextInput
-            value={pathName}
-            onChangeText={setPathName}
-            style={styles.pathName}
-            placeholder="Path name"
-            placeholderTextColor={HomeStudioTheme.textSecondary}
-            accessibilityLabel="Path name"
-          />
-          <Text style={styles.metaLine}>
-            {steps.length} session{steps.length === 1 ? '' : 's'}
-            {total.label ? ` · ${total.label}` : ''}
-            {mode === 'custom' ? '' : ' · editing draft'}
-          </Text>
-
-          <TouchableOpacity
-            onPress={() => setTemplatesOpen(true)}
-            style={styles.templatesBtn}
-            accessibilityRole="button"
-          >
-            <Text style={styles.templatesBtnText}>Start from a Praani path</Text>
-          </TouchableOpacity>
-
-          {coachBanner ? (
-            <View style={styles.coach}>
-              <Text style={styles.coachText}>{coachBanner}</Text>
-              <View style={styles.coachActions}>
-                <TouchableOpacity onPress={fixOrder}>
-                  <Text style={styles.coachFix}>Fix order</Text>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setCoachBanner(null)}>
-                  <Text style={styles.coachKeep}>Keep my order</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          ) : null}
-
-          <Text style={styles.sectionLabel}>Your path</Text>
-          <PathTimeline steps={steps} onEdit={onEdit} onMove={onMove} onRemove={onRemove} />
-
-          <TouchableOpacity style={styles.addBtn} onPress={onAdd} accessibilityRole="button">
-            <Text style={styles.addBtnText}>+ Add session</Text>
-          </TouchableOpacity>
-
-          <View style={styles.ctaBlock}>
-            <HomeLeafButton
-              label="Save path"
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <View style={styles.topBar}>
+            <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+            <Text style={styles.topTitle}>Daily flow</Text>
+            <TouchableOpacity
               onPress={onSave}
-              accessibilityLabel="Save daily flow path"
-              fullWidth
-            />
-            <TouchableOpacity style={styles.startLink} onPress={onStart} accessibilityRole="button">
-              <Text style={styles.startLinkText}>Start this path now</Text>
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Save daily flow"
+            >
+              <Text style={styles.saveLink}>Save</Text>
             </TouchableOpacity>
           </View>
-        </ScrollView>
+
+          <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+            <TextInput
+              value={pathName}
+              onChangeText={setPathName}
+              style={styles.pathName}
+              placeholder="Path name"
+              placeholderTextColor={HomeStudioTheme.textSecondary}
+              accessibilityLabel="Path name"
+            />
+            <Text style={styles.metaLine}>
+              {steps.length} session{steps.length === 1 ? '' : 's'}
+              {total.label ? ` · ${total.label}` : ''}
+              {mode === 'custom' ? '' : ' · editing draft'}
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => setTemplatesOpen(true)}
+              style={styles.templatesBtn}
+              accessibilityRole="button"
+            >
+              <Text style={styles.templatesBtnText}>Start from a Praani path</Text>
+            </TouchableOpacity>
+
+            {coachBanner ? (
+              <View style={styles.coach}>
+                <Text style={styles.coachText}>{coachBanner}</Text>
+                <View style={styles.coachActions}>
+                  <TouchableOpacity onPress={fixOrder}>
+                    <Text style={styles.coachFix}>Fix order</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setCoachBanner(null)}>
+                    <Text style={styles.coachKeep}>Keep my order</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : null}
+
+            <Text style={styles.sectionLabel}>Your path</Text>
+            <PathTimeline steps={steps} onEdit={onEdit} onMove={onMove} onRemove={onRemove} />
+
+            <TouchableOpacity style={styles.addBtn} onPress={onAdd} accessibilityRole="button">
+              <Text style={styles.addBtnText}>+ Add session</Text>
+            </TouchableOpacity>
+
+            <View style={styles.ctaBlock}>
+              <HomeLeafButton
+                label="Save path"
+                onPress={onSave}
+                accessibilityLabel="Save daily flow path"
+                fullWidth
+              />
+              <TouchableOpacity
+                style={styles.startLink}
+                onPress={onStart}
+                accessibilityRole="button"
+              >
+                <Text style={styles.startLinkText}>Start this path now</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
 
       <Modal
@@ -304,6 +327,7 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
+  flex: { flex: 1 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',

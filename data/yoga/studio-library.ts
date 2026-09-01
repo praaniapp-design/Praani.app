@@ -23,7 +23,7 @@ export type StudioSessionMeta = {
   bestFor?: string
 }
 
-type StudioInput = Omit<YogaCourse, 'scheduled'> & {
+type StudioInput = Omit<YogaCourse, 'scheduled' | 'subtitle'> & {
   scheduled: ScheduledPose[]
   studio: StudioSessionMeta
 }
@@ -441,7 +441,9 @@ export function getStudioSession(id: string): YogaCourse | undefined {
 
 export function getStudioCategoryLabel(courseId: string): string {
   const meta = META_BY_ID[courseId]
-  if (!meta) return 'Yoga class'
+  if (!meta) {
+    return 'Yoga class'
+  }
   const labels: Record<StudioCategoryId, string> = {
     morning: 'Morning',
     standing: 'Standing',
@@ -528,13 +530,21 @@ export function getYogaHubDisplay(
 }
 
 export function heroCourseIdForHour(hour: number): string {
-  if (hour >= 5 && hour < 11) return 'morning-flow'
-  if (hour >= 11 && hour < 17) return 'energy-quick-8'
+  if (hour >= 5 && hour < 11) {
+    return 'morning-flow'
+  }
+  if (hour >= 11 && hour < 17) {
+    return 'energy-quick-8'
+  }
   return 'evening-unwind'
 }
 
 export function heroEyebrowForHour(hour: number): string {
-  if (hour >= 5 && hour < 11) return 'THIS MORNING'
-  if (hour >= 11 && hour < 17) return 'RIGHT NOW'
+  if (hour >= 5 && hour < 11) {
+    return 'THIS MORNING'
+  }
+  if (hour >= 11 && hour < 17) {
+    return 'RIGHT NOW'
+  }
   return 'THIS EVENING'
 }

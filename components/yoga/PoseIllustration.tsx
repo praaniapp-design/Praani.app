@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { View, Text, Image, StyleSheet, ImageResizeMode, StyleProp, ImageStyle } from 'react-native'
+import { View, Text, Image, StyleSheet } from 'react-native'
 import { DEFAULT_POSE_ILLUSTRATION, getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import YogaTheme from '../../constants/YogaTheme'
 

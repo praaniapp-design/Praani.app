@@ -8,7 +8,9 @@ self.addEventListener('message', function (event) {
 self.addEventListener('push', function (event) {
   let data = { title: 'Praani', body: 'Your wellness studio is ready.' }
   try {
-    if (event.data) data = event.data.json()
+    if (event.data) {
+      data = event.data.json()
+    }
   } catch {
     /* use defaults */
   }
@@ -34,7 +36,9 @@ self.addEventListener('notificationclick', function (event) {
           return client.focus()
         }
       }
-      if (clients.openWindow) return clients.openWindow(url)
+      if (clients.openWindow) {
+        return clients.openWindow(url)
+      }
     })
   )
 })

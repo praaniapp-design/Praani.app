@@ -19,17 +19,11 @@ type Props = {
   navigation: StackNavigationProp<HomeParamList, 'HomeScreen'>
 }
 
-export function HomeConceptBrightSanctuary({
-  navigation: _navigation,
-}: Props): React.ReactElement {
+export function HomeConceptBrightSanctuary({ navigation: _navigation }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const { displayName } = useEntitlements()
   const { openModality, startPrescription, openCheckIn } = useHomeConceptNav()
-  const {
-    dayPhase,
-    currentStreak,
-    prescription,
-  } = useHomeConceptState()
+  const { dayPhase, currentStreak, prescription } = useHomeConceptState()
 
   const scrollY = useSharedValue(0)
 

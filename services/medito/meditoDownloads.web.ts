@@ -12,7 +12,9 @@ const STORAGE_KEY = '@medito/downloads'
 
 async function readAll(): Promise<MeditoDownloadedTrack[]> {
   const raw = await AsyncStorage.getItem(STORAGE_KEY)
-  if (!raw) return []
+  if (!raw) {
+    return []
+  }
   try {
     const parsed = JSON.parse(raw) as MeditoDownloadedTrack[]
     return Array.isArray(parsed) ? parsed : []
@@ -40,7 +42,9 @@ export async function findMeditoDownload(
 
 export async function isMeditoTrackDownloaded(trackId: string, fileId: string): Promise<boolean> {
   const item = await findMeditoDownload(trackId, fileId)
-  if (!item) return false
+  if (!item) {
+    return false
+  }
   return isAudioCached(item.remoteAudioUrl)
 }
 

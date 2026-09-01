@@ -12,7 +12,9 @@ export const SessionInstructionCard: React.FC<SessionInstructionCardProps> = ({
   text,
   variant = 'hub',
 }) => {
-  if (!text.trim()) return null
+  if (!text.trim()) {
+    return null
+  }
   const isSession = variant === 'session'
 
   return (

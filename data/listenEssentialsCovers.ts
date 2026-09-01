@@ -42,7 +42,9 @@ export function getEssentialsLocalCover(sessionId: string): ImageSourcePropType 
 /** Stable cover for any essentials id — never returns null (avoids grey placeholders). */
 export function resolveEssentialsCover(sessionId: string): ImageSourcePropType {
   const mapped = ESSENTIALS_LOCAL_COVERS[sessionId]
-  if (mapped) return mapped
+  if (mapped) {
+    return mapped
+  }
   let hash = 0
   for (let i = 0; i < sessionId.length; i++) {
     hash = (hash + sessionId.charCodeAt(i) * (i + 1)) % 997
@@ -57,8 +59,12 @@ export function resolveEssentialsCover(sessionId: string): ImageSourcePropType {
 export function coversWithoutAdjacentDupes(sessionIds: string[]): ImageSourcePropType[] {
   const usedKeys: string[] = []
   const keyOf = (src: ImageSourcePropType) => {
-    if (typeof src === 'number') return `n:${src}`
-    if (src && typeof src === 'object' && 'uri' in src) return `u:${(src as { uri: string }).uri}`
+    if (typeof src === 'number') {
+      return `n:${src}`
+    }
+    if (src && typeof src === 'object' && 'uri' in src) {
+      return `u:${(src as { uri: string }).uri}`
+    }
     return JSON.stringify(src)
   }
 

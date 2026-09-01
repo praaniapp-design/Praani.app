@@ -87,8 +87,12 @@ export function WalkFullscreenTimer({
   }, [paused, ringA, ringB])
 
   useEffect(() => {
-    if (paused) return
-    if (sec === lastSecRef.current) return
+    if (paused) {
+      return
+    }
+    if (sec === lastSecRef.current) {
+      return
+    }
     lastSecRef.current = sec
 
     digitOpacity.setValue(0.78)

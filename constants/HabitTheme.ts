@@ -30,6 +30,8 @@ export const HABIT_COLOR_MAP: Record<HabitColorKey, string> = {
 
 export function habitColorSoft(hex: string, alpha = '26'): string {
   // alpha hex append for soft wells (e.g. 26 ≈ 15%)
-  if (hex.startsWith('#') && hex.length === 7) return `${hex}${alpha}`
+  if (hex.startsWith('#') && hex.length === 7) {
+    return `${hex}${alpha}`
+  }
   return hex
 }

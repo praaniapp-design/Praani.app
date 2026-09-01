@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { AppStateStatus } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -64,13 +64,16 @@ const WALK_WARNING_TEXT = '#92400E'
 export function WalkSessionScreen({ navigation, route }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
   const routeTarget = route.params?.targetMinutes
-  const resetParams =
-    route.params?.resetFlowId != null && route.params?.resetStepIndex != null
-      ? {
-          resetFlowId: route.params.resetFlowId,
-          resetStepIndex: route.params.resetStepIndex,
-        }
-      : undefined
+  const resetParams = useMemo(
+    () =>
+      route.params?.resetFlowId != null && route.params?.resetStepIndex != null
+        ? {
+            resetFlowId: route.params.resetFlowId,
+            resetStepIndex: route.params.resetStepIndex,
+          }
+        : undefined,
+    [route.params?.resetFlowId, route.params?.resetStepIndex]
+  )
   const { ctx: resetCtx, onNext: resetNext, onExit: resetExit } = useResetFlowNav(resetParams)
 
   const [permission, setPermission] = useState<WalkPermissionStatus>('unknown')
@@ -129,20 +132,26 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   useEffect(() => () => stopSensors(), [stopSensors])
 
   const liveElapsed = useCallback(() => {
-    if (!startedAtRef.current) return 0
+    if (!startedAtRef.current) {
+      return 0
+    }
     const pauseExtra = pauseStartedRef.current != null ? Date.now() - pauseStartedRef.current : 0
     return Math.max(0, Date.now() - startedAtRef.current - pausedAccumRef.current - pauseExtra)
   }, [])
 
   const applyTickUi = useCallback((fusion: FusionState) => {
     const tick = fusion.lastTick
-    if (!tick) return
+    if (!tick) {
+      return
+    }
     setSteps(tick.steps)
     setCadence(tick.cadenceSpm)
     setSignalQuality(tick.signalQuality)
     setCarryMode(tick.carryMode)
     setConfidence(tick.confidence)
-    if (fusion.detector) detectorRef.current = fusion.detector
+    if (fusion.detector) {
+      detectorRef.current = fusion.detector
+    }
   }, [])
 
   const beginListening = useCallback(async () => {
@@ -179,9 +188,13 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
 
     const unsub = await resolved.port.subscribe({
       onSample: (sample) => {
-        if (phaseRef.current !== 'calibrating' && phaseRef.current !== 'active') return
+        if (phaseRef.current !== 'calibrating' && phaseRef.current !== 'active') {
+          return
+        }
         const fusion = fusionRef.current
-        if (!fusion) return
+        if (!fusion) {
+          return
+        }
         const next = fuseMotionSample(fusion, sample)
         fusionRef.current = next
         if (next.detector?.calibrated && phaseRef.current === 'calibrating') {
@@ -190,9 +203,13 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
         applyTickUi(next)
       },
       onTick: (tick) => {
-        if (phaseRef.current !== 'calibrating' && phaseRef.current !== 'active') return
+        if (phaseRef.current !== 'calibrating' && phaseRef.current !== 'active') {
+          return
+        }
         const fusion = fusionRef.current
-        if (!fusion) return
+        if (!fusion) {
+          return
+        }
         const next = fusePedometerSteps(fusion, tick.steps, tick.timestampMs)
         fusionRef.current = next
         walkSourceRef.current = 'pedometer'
@@ -209,9 +226,13 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
     })
     unsubRef.current = unsub
 
-    if (tickRef.current) clearInterval(tickRef.current)
+    if (tickRef.current) {
+      clearInterval(tickRef.current)
+    }
     tickRef.current = setInterval(() => {
-      if (phaseRef.current === 'paused') return
+      if (phaseRef.current === 'paused') {
+        return
+      }
       setElapsedMs(liveElapsed())
     }, 250)
   }, [applyTickUi, liveElapsed])
@@ -227,12 +248,16 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
     }
     const status = await requestWalkMotionPermission()
     setPermission(status)
-    if (status !== 'granted') return
+    if (status !== 'granted') {
+      return
+    }
     await beginListening()
   }
 
   const onPause = () => {
-    if (phase !== 'active' && phase !== 'calibrating') return
+    if (phase !== 'active' && phase !== 'calibrating') {
+      return
+    }
     if (Platform.OS !== 'web') {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     }
@@ -241,7 +266,9 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   }
 
   const onResume = () => {
-    if (phase !== 'paused') return
+    if (phase !== 'paused') {
+      return
+    }
     if (Platform.OS !== 'web') {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     }
@@ -254,8 +281,11 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   }
 
   const onTogglePlay = () => {
-    if (phase === 'paused') onResume()
-    else onPause()
+    if (phase === 'paused') {
+      onResume()
+    } else {
+      onPause()
+    }
   }
 
   const discardAndLeave = useCallback(() => {
@@ -322,8 +352,11 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
       advanceResetFlow(dispatch, navigation, store.getState(), resetParams!.resetStepIndex)
       return
     }
-    if (navigation.canGoBack()) navigation.goBack()
-    else navigation.navigate('WalkHome')
+    if (navigation.canGoBack()) {
+      navigation.goBack()
+    } else {
+      navigation.navigate('WalkHome')
+    }
   }, [dispatch, navigation, resetParams])
 
   const onEndPress = () => {
@@ -353,8 +386,11 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
       setConfirm('leave')
       return
     }
-    if (navigation.canGoBack()) navigation.goBack()
-    else navigation.navigate('WalkHome')
+    if (navigation.canGoBack()) {
+      navigation.goBack()
+    } else {
+      navigation.navigate('WalkHome')
+    }
   }
 
   useEffect(() => {

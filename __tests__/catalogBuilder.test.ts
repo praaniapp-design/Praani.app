@@ -1,6 +1,5 @@
-import { buildCourseFromRecipe, buildCoursesFromRecipes } from '../engine/catalogBuilder'
+import { buildCourseFromRecipe } from '../engine/catalogBuilder'
 import { SESSION_RECIPES } from '../data/yoga/session-recipes'
-import { OFFICE_CHAIR_RECIPES } from '../data/yoga/office-chair-recipes'
 import { YOGA_COURSES, YOGA_COURSES_ALL } from '../data/yoga-courses'
 import { STUDIO_SESSION_IDS } from '../data/yoga/studio-library'
 
@@ -14,10 +13,10 @@ describe('catalogBuilder', () => {
     expect(course.benefit_headline).toBe(recipe.benefit_headline)
   })
 
-  it('studio catalog has 16 public sessions', () => {
-    expect(YOGA_COURSES_ALL.length).toBe(16)
-    expect(YOGA_COURSES.length).toBe(16)
-    expect(STUDIO_SESSION_IDS.length).toBe(16)
+  it('studio catalog has 17 public sessions', () => {
+    expect(YOGA_COURSES_ALL.length).toBe(17)
+    expect(YOGA_COURSES.length).toBe(17)
+    expect(STUDIO_SESSION_IDS.length).toBe(17)
   })
 
   it('all courses have unique ids', () => {

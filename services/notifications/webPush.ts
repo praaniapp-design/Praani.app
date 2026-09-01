@@ -14,15 +14,25 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
   const raw = atob(base64)
   const output = new Uint8Array(raw.length)
-  for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i)
+  for (let i = 0; i < raw.length; i++) {
+    output[i] = raw.charCodeAt(i)
+  }
   return output
 }
 
 async function confirmPushPrompt(): Promise<boolean> {
-  if (Platform.OS !== 'web') return false
-  if (typeof Notification === 'undefined') return false
-  if (Notification.permission === 'granted') return true
-  if (Notification.permission === 'denied') return false
+  if (Platform.OS !== 'web') {
+    return false
+  }
+  if (typeof Notification === 'undefined') {
+    return false
+  }
+  if (Notification.permission === 'granted') {
+    return true
+  }
+  if (Notification.permission === 'denied') {
+    return false
+  }
   return new Promise((resolve) => {
     Alert.alert(
       'Stay updated',
@@ -41,30 +51,42 @@ async function confirmPushPrompt(): Promise<boolean> {
 }
 
 export async function subscribeWebPush(): Promise<boolean> {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return false
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return false
+  }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    return false
+  }
 
   const vapid = readVapidPublicKey()
-  if (!vapid) return false
+  if (!vapid) {
+    return false
+  }
 
   const allowed = await confirmPushPrompt()
-  if (!allowed) return false
+  if (!allowed) {
+    return false
+  }
 
   await ensureKitAuthSession()
   const supabase = getSupabase()
-  if (!supabase) return false
+  if (!supabase) {
+    return false
+  }
 
   const registration = await navigator.serviceWorker.ready
   let subscription = await registration.pushManager.getSubscription()
   if (!subscription) {
     subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapid),
+      applicationServerKey: urlBase64ToUint8Array(vapid) as BufferSource,
     })
   }
 
   const json = subscription.toJSON()
-  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return false
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
+    return false
+  }
 
   const payload = {
     endpoint: json.endpoint,
@@ -81,10 +103,16 @@ export async function subscribeWebPush(): Promise<boolean> {
 }
 
 export async function ensurePushAfterInstall(isInstalled: boolean): Promise<void> {
-  if (!isInstalled) return
+  if (!isInstalled) {
+    return
+  }
   const asked = typeof localStorage !== 'undefined' ? localStorage.getItem('@pwa/push-asked') : null
-  if (asked === '1') return
-  if (typeof localStorage !== 'undefined') localStorage.setItem('@pwa/push-asked', '1')
+  if (asked === '1') {
+    return
+  }
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('@pwa/push-asked', '1')
+  }
   try {
     await subscribeWebPush()
   } catch {
@@ -100,7 +128,9 @@ export async function savePushSubscriptionLocal(
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) throw new Error('Not signed in')
+  if (!user) {
+    throw new Error('Not signed in')
+  }
   const { error } = await supabase.from('push_subscriptions').upsert(
     {
       user_id: user.id,
@@ -112,5 +142,7 @@ export async function savePushSubscriptionLocal(
     },
     { onConflict: 'endpoint' }
   )
-  if (error) throw new Error(error.message)
+  if (error) {
+    throw new Error(error.message)
+  }
 }

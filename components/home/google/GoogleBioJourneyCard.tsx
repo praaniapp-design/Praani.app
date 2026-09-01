@@ -48,7 +48,9 @@ export function GoogleBioJourneyCard(): React.ReactElement {
   }
 
   const handleBegin = () => {
-    if (!journey || journey.blocks.length === 0) return
+    if (!journey || journey.blocks.length === 0) {
+      return
+    }
     haptic('medium')
     startResetFlow(dispatch, nav, journey.id, journeyBlocksToSteps(journey.blocks))
   }

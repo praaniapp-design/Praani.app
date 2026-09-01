@@ -18,11 +18,15 @@ export function useUserStateSync(): void {
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    if (!isBillingConfigured()) return
+    if (!isBillingConfigured()) {
+      return
+    }
     void pullUserState(dispatch, store.getState)
 
     const supabase = getSupabase()
-    if (!supabase) return
+    if (!supabase) {
+      return
+    }
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
@@ -34,7 +38,9 @@ export function useUserStateSync(): void {
   }, [dispatch])
 
   useEffect(() => {
-    if (!isBillingConfigured()) return
+    if (!isBillingConfigured()) {
+      return
+    }
 
     let timer: ReturnType<typeof setTimeout> | null = null
     const dirty = new Set<SyncSliceName>()
@@ -43,12 +49,18 @@ export function useUserStateSync(): void {
     const unsubscribe = store.subscribe(() => {
       const next = store.getState()
       for (const slice of SYNC_SLICES) {
-        if (next[slice] !== prev[slice]) dirty.add(slice)
+        if (next[slice] !== prev[slice]) {
+          dirty.add(slice)
+        }
       }
       prev = next
-      if (dirty.size === 0) return
+      if (dirty.size === 0) {
+        return
+      }
 
-      if (timer) clearTimeout(timer)
+      if (timer) {
+        clearTimeout(timer)
+      }
       timer = setTimeout(() => {
         const slices = Array.from(dirty)
         dirty.clear()
@@ -58,7 +70,9 @@ export function useUserStateSync(): void {
 
     return () => {
       unsubscribe()
-      if (timer) clearTimeout(timer)
+      if (timer) {
+        clearTimeout(timer)
+      }
     }
   }, [dispatch])
 }

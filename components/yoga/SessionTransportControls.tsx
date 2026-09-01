@@ -63,7 +63,7 @@ export const SessionTransportControls: React.FC<SessionTransportControlsProps> =
 
 const shadow = Platform.select({
   ios: {
-    shadowColor: YogaTheme.shadow,
+    shadowColor: YogaTheme.shadows.card.shadowColor,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 1,
     shadowRadius: 6,

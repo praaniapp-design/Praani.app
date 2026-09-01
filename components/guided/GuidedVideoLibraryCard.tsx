@@ -22,9 +22,13 @@ function sessionBadge(order: number): string {
 
 function dayFromVideo(video: GuidedVideo, fallback: string): string {
   const fromContext = video.contextLabel?.match(/Day\s+(\d+)/i)
-  if (fromContext) return `Day ${fromContext[1]}`
+  if (fromContext) {
+    return `Day ${fromContext[1]}`
+  }
   const fromTitle = video.title.match(/Day\s+(\d+)/i)
-  if (fromTitle) return `Day ${fromTitle[1]}`
+  if (fromTitle) {
+    return `Day ${fromTitle[1]}`
+  }
   return fallback
 }
 

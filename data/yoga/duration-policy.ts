@@ -23,8 +23,12 @@ function clamp(n: number, min: number, max: number): number {
 }
 
 function kindScale(sessionKind: SessionKind): number {
-  if (sessionKind === 'express') return 0.75
-  if (sessionKind === 'deep') return 1.15
+  if (sessionKind === 'express') {
+    return 0.75
+  }
+  if (sessionKind === 'deep') {
+    return 1.15
+  }
   return 1
 }
 
@@ -34,8 +38,12 @@ export function baseHoldSeconds(
   sessionKind: SessionKind = 'standard',
   seniorFriendly = false
 ): number {
-  if (pose.slug === SAVASANA_SLUG) return 90
-  if (pose.is_transition) return 18
+  if (pose.slug === SAVASANA_SLUG) {
+    return 90
+  }
+  if (pose.is_transition) {
+    return 18
+  }
   /** Centering pose — short hold for beginners, not a long sit. */
   if (pose.slug === 'easy') {
     return seniorFriendly ? 35 : 32
@@ -71,7 +79,9 @@ export function baseHoldSeconds(
 
   const mid = (min + max) / 2
   let hold = mid * kindScale(sessionKind)
-  if (seniorFriendly) hold *= 1.12
+  if (seniorFriendly) {
+    hold *= 1.12
+  }
   return Math.round(clamp(hold, min, max))
 }
 
@@ -79,9 +89,15 @@ export function restBetweenPosesForSession(
   sessionKind: SessionKind = 'standard',
   difficultyRank: 0 | 1 | 2 = 0
 ): number {
-  if (sessionKind === 'express') return 4
-  if (difficultyRank >= 2) return 5
-  if (sessionKind === 'deep') return 8
+  if (sessionKind === 'express') {
+    return 4
+  }
+  if (difficultyRank >= 2) {
+    return 5
+  }
+  if (sessionKind === 'deep') {
+    return 8
+  }
   return 6
 }
 
@@ -100,7 +116,9 @@ export function holdForPose(
   options: DurationPolicyOptions = {}
 ): number {
   const pose = POSE_MAP[slug]
-  if (!pose) return Math.min(20, remainingSeconds)
+  if (!pose) {
+    return Math.min(20, remainingSeconds)
+  }
   const kind = options.sessionKind ?? 'standard'
   if (slug === SAVASANA_SLUG && options.totalBudgetSeconds) {
     return Math.min(savasanaSeconds(options.totalBudgetSeconds, kind), remainingSeconds)
@@ -114,7 +132,9 @@ export function estimateSessionSeconds(
   scheduled: { pose_slug: string; duration_seconds: number }[],
   restBetweenPoses: number
 ): number {
-  if (scheduled.length === 0) return 0
+  if (scheduled.length === 0) {
+    return 0
+  }
   const poseTime = scheduled.reduce((s, p) => s + p.duration_seconds, 0)
   const rests = Math.max(0, scheduled.length - 1) * restBetweenPoses
   return poseTime + rests

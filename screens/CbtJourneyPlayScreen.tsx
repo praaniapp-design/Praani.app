@@ -11,6 +11,7 @@ import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { getCbtJourney, getCbtNode, resolveCbtNext } from '../data/cbtJourneys'
 import type { CbtCardKind, CbtSolutionCard } from '../data/cbtJourneys'
 import type { MainStackParamList } from '../types'
+import { navigateToMain } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'CbtJourneyPlay'>
@@ -74,7 +75,9 @@ export function CbtJourneyPlayScreen({ navigation, route }: Props): React.ReactE
 
   const onPick = (next: string) => {
     const resolved = resolveCbtNext(journey, next)
-    if (!resolved) return
+    if (!resolved) {
+      return
+    }
     if (resolved.type === 'cards') {
       setCards(resolved.cards)
       return
@@ -146,10 +149,7 @@ export function CbtJourneyPlayScreen({ navigation, route }: Props): React.ReactE
               <View style={styles.doneBlock}>
                 <HomeLeafButton
                   label="Done"
-                  onPress={() => {
-                    const nav = navigation as unknown as { navigate: (name: string) => void }
-                    nav.navigate('Main')
-                  }}
+                  onPress={() => navigateToMain(navigation)}
                   accessibilityLabel="Done with this guide"
                   fullWidth
                 />

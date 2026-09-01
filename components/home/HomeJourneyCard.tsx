@@ -43,15 +43,17 @@ const TYPE_LABEL: Record<JourneyBlockType, string> = {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 export function journeyBlocksToSteps(blocks: JourneyBlock[]): DailyRoutineStep[] {
   return blocks.map((b): DailyRoutineStep => {
-    if (b.type === 'breathe')
+    if (b.type === 'breathe') {
       return {
         modality: 'breathe',
         techniqueId: b.activityId,
         durationSec: b.durationSec,
         label: b.activityLabel,
       }
-    if (b.type === 'move')
+    }
+    if (b.type === 'move') {
       return { modality: 'yoga', courseId: b.activityId, label: b.activityLabel }
+    }
     return { modality: 'listen', soundTrackId: b.activityId, label: b.activityLabel }
   })
 }
@@ -74,7 +76,9 @@ export function HomeJourneyCard(): React.ReactElement {
   }
 
   const handleBegin = () => {
-    if (!journey || journey.blocks.length === 0) return
+    if (!journey || journey.blocks.length === 0) {
+      return
+    }
     haptic('medium')
     startResetFlow(dispatch, nav, journey.id, journeyBlocksToSteps(journey.blocks))
   }
@@ -88,6 +92,22 @@ export function HomeJourneyCard(): React.ReactElement {
     haptic('light')
     nav.navigate('JourneyBuilder', undefined)
   }
+
+  const chainGroups = useMemo(() => {
+    if (!journey?.blocks.length) {
+      return []
+    }
+    const totals: Partial<Record<JourneyBlockType, number>> = {}
+    const order: JourneyBlockType[] = []
+    for (const block of journey.blocks) {
+      if (totals[block.type] === undefined) {
+        totals[block.type] = 0
+        order.push(block.type)
+      }
+      totals[block.type]! += block.durationSec
+    }
+    return order.map((type) => ({ type, totalSec: totals[type]! }))
+  }, [journey?.blocks])
 
   // ── Empty state — same card shell, no image ───────────────────────────────
   if (!journey || journey.blocks.length === 0) {
@@ -115,20 +135,6 @@ export function HomeJourneyCard(): React.ReactElement {
   }
 
   const totalMin = journeyTotalMinutes(journey)
-
-  // Group blocks by type, sum durations, preserve first-occurrence order (max 3 pills)
-  const chainGroups = useMemo(() => {
-    const totals: Partial<Record<JourneyBlockType, number>> = {}
-    const order: JourneyBlockType[] = []
-    for (const block of journey.blocks) {
-      if (totals[block.type] === undefined) {
-        totals[block.type] = 0
-        order.push(block.type)
-      }
-      totals[block.type]! += block.durationSec
-    }
-    return order.map((type) => ({ type, totalSec: totals[type]! }))
-  }, [journey.blocks])
 
   return (
     <View style={styles.card}>

@@ -14,14 +14,20 @@ describe('yoga catalog validation', () => {
 
     expect(YOGA_COURSES_ALL.length).toBe(STUDIO_COUNT)
     expect(YOGA_COURSES.length).toBe(CANONICAL_COURSE_IDS.length)
-    expect(YOGA_COURSES.length).toBe(16)
+    expect(YOGA_COURSES.length).toBe(STUDIO_COUNT)
 
     for (const course of YOGA_COURSES_ALL) {
-      if (ids.has(course.id)) errors.push(`Duplicate course id: ${course.id}`)
+      if (ids.has(course.id)) {
+        errors.push(`Duplicate course id: ${course.id}`)
+      }
       ids.add(course.id)
 
-      if (!course.collection_id) errors.push(`${course.id}: missing collection_id`)
-      if (!course.benefit_headline) errors.push(`${course.id}: missing benefit_headline`)
+      if (!course.collection_id) {
+        errors.push(`${course.id}: missing collection_id`)
+      }
+      if (!course.benefit_headline) {
+        errors.push(`${course.id}: missing benefit_headline`)
+      }
 
       for (const s of course.scheduled) {
         if (!POSE_MAP[s.pose_slug]) {

@@ -94,12 +94,14 @@ function EssentialsCard({
 
 export const ListenEssentialsSection: React.FC<Props> = ({
   sessions,
-  categories,
+  categories: _categories,
   navigation,
   onToggleFavorite,
   isFavorite,
 }) => {
-  if (sessions.length === 0) return null
+  if (sessions.length === 0) {
+    return null
+  }
 
   return (
     <View style={styles.root}>
@@ -107,7 +109,9 @@ export const ListenEssentialsSection: React.FC<Props> = ({
       <Text style={styles.subline}>Longer guided sessions — tap to play</Text>
       {LISTEN_CATEGORY_DISPLAY_ORDER.map((category) => {
         const items = sessions.filter((s) => s.category === category)
-        if (items.length === 0) return null
+        if (items.length === 0) {
+          return null
+        }
         return (
           <View key={category} style={styles.categoryBlock}>
             <Text style={styles.categoryLabel}>{LISTEN_CATEGORY_LABELS[category]}</Text>
@@ -123,7 +127,9 @@ export const ListenEssentialsSection: React.FC<Props> = ({
                   session={item}
                   onPress={() => {
                     const result = playEssentialsSession(navigation, item)
-                    if (!result.ok) Alert.alert('Unable to play', result.message)
+                    if (!result.ok) {
+                      Alert.alert('Unable to play', result.message)
+                    }
                   }}
                   onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(item) : undefined}
                   isFavorite={isFavorite?.(item.id)}

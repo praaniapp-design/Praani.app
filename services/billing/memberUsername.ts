@@ -12,7 +12,9 @@ export function normalizeUsername(raw: string): string {
 
 export function isValidUsername(raw: string): boolean {
   const u = normalizeUsername(raw)
-  if (u.length < USERNAME_MIN || u.length > USERNAME_MAX) return false
+  if (u.length < USERNAME_MIN || u.length > USERNAME_MAX) {
+    return false
+  }
   return USERNAME_RE.test(u)
 }
 

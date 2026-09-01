@@ -63,7 +63,9 @@ export const BreathOrb: React.FC<Props> = ({
   const pulseLoop = useRef<Animated.CompositeAnimation | null>(null)
 
   useEffect(() => {
-    if (animValue) return
+    if (animValue) {
+      return
+    }
     if (!isPlaying) {
       pulseLoop.current?.stop()
       passivePulse.setValue(0)

@@ -11,9 +11,13 @@ import { getOrCreateInstallId } from './installId'
 import { getSupabase } from './supabase'
 
 export async function refreshBillingEntitlements(dispatch: AppDispatch): Promise<void> {
-  if (!isBillingConfigured()) return
+  if (!isBillingConfigured()) {
+    return
+  }
   const supabase = getSupabase()
-  if (!supabase) return
+  if (!supabase) {
+    return
+  }
   try {
     const snap = await fetchEntitlements(supabase)
     dispatch(setEntitlements(snap))
@@ -42,7 +46,9 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
     } = await supabase.auth.getSession()
     if (!session) {
       const { error } = await supabase.auth.signInAnonymously()
-      if (error) throw new Error(error.message)
+      if (error) {
+        throw new Error(error.message)
+      }
     }
 
     const snap = await fetchEntitlements(supabase)
@@ -66,6 +72,8 @@ export async function ensureKitAuthSession(): Promise<void> {
   } = await supabase.auth.getSession()
   if (!session) {
     const { error } = await supabase.auth.signInAnonymously()
-    if (error) throw new Error(error.message)
+    if (error) {
+      throw new Error(error.message)
+    }
   }
 }

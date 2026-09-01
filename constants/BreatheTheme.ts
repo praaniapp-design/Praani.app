@@ -13,6 +13,7 @@ const BreatheTheme = {
   textSecondary: PraaniTheme.sub,
   textMuted: PraaniTheme.muted,
   accent: PraaniTheme.primary,
+  accentPurple: '#6B4E9B',
   accentSoft: 'rgba(46, 94, 78, 0.12)',
   success: PraaniTheme.primary,
   warning: PraaniTheme.sub,

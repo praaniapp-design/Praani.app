@@ -14,7 +14,9 @@ let analyticsReady = false
 let analyticsUnavailable = false
 
 async function hasTrackingPermission(): Promise<boolean> {
-  if (Platform.OS !== 'ios') return true
+  if (Platform.OS !== 'ios') {
+    return true
+  }
   const { status } = await requestTrackingPermissionsAsync()
   return status === 'granted'
 }
@@ -25,7 +27,9 @@ export function isAnalyticsAvailable(): boolean {
 }
 
 export const initializeAnalytics = async (): Promise<void> => {
-  if (analyticsUnavailable) return
+  if (analyticsUnavailable) {
+    return
+  }
 
   const apiKey = getAmplitudeKey()
   if (!apiKey) {
@@ -34,7 +38,9 @@ export const initializeAnalytics = async (): Promise<void> => {
   }
 
   try {
-    if (!(await hasTrackingPermission())) return
+    if (!(await hasTrackingPermission())) {
+      return
+    }
 
     await Amplitude.initializeAsync(apiKey)
     analyticsReady = true
@@ -50,10 +56,14 @@ export const initializeAnalytics = async (): Promise<void> => {
 }
 
 export const logEvent = async (eventName: string): Promise<void> => {
-  if (analyticsUnavailable || !analyticsReady) return
+  if (analyticsUnavailable || !analyticsReady) {
+    return
+  }
 
   try {
-    if (!(await hasTrackingPermission())) return
+    if (!(await hasTrackingPermission())) {
+      return
+    }
 
     await Amplitude.logEventAsync(eventName)
   } catch {

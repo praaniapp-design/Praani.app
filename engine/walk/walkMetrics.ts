@@ -8,7 +8,9 @@ export function formatElapsed(ms: number): string {
 }
 
 export function estimatedDistanceKm(steps: number, strideM: number = DEFAULT_STRIDE_M): number {
-  if (steps <= 0) return 0
+  if (steps <= 0) {
+    return 0
+  }
   return Math.round(((steps * strideM) / 1000) * 100) / 100
 }
 
@@ -33,7 +35,11 @@ export function durationMinutesFromMs(ms: number): number {
 }
 
 export function confidenceLabel(confidence: number): 'high' | 'medium' | 'low' {
-  if (confidence >= 0.75) return 'high'
-  if (confidence >= 0.45) return 'medium'
+  if (confidence >= 0.75) {
+    return 'high'
+  }
+  if (confidence >= 0.45) {
+    return 'medium'
+  }
   return 'low'
 }

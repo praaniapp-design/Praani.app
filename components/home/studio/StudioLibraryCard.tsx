@@ -46,7 +46,7 @@ export function StudioLibraryCard({
   modality,
   onPress,
   layout = 'stack',
-  onChevronPress,
+  onChevronPress: _onChevronPress,
 }: Props): React.ReactElement {
   const compact = layout === 'carousel'
   const cta = ctaLabel(modality)

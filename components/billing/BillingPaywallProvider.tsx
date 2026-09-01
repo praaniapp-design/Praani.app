@@ -22,7 +22,9 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
 
   const paywallOn = isPaywallEnabled()
   const openPaywall = useCallback(() => {
-    if (paywallOn) setVisible(true)
+    if (paywallOn) {
+      setVisible(true)
+    }
   }, [paywallOn])
   const closePaywall = useCallback(() => setVisible(false), [])
 

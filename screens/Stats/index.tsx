@@ -77,7 +77,9 @@ export default function StatsScreen() {
   const todayMoodLine = React.useMemo(() => {
     const today = dateKey(new Date())
     const c = moodCheckins.find((x) => x.date === today)
-    if (!c) return null
+    if (!c) {
+      return null
+    }
     const pill = HOME_MOOD_PILLS.find((p) => p.id === checkinToMoodPill(c))
     const reasons = (c.reasons ?? []).map(reasonLabel).filter(Boolean).slice(0, 2)
     const flow = c.prescribedFlowId ? getMoodFlowById(c.prescribedFlowId) : null
@@ -99,10 +101,15 @@ export default function StatsScreen() {
     const counts = { yoga: 0, breathe: 0, meditate: 0, walk: 0 }
     for (const s of completedSessions) {
       const m = sessionModality(s.modality)
-      if (m === 'yoga') counts.yoga++
-      else if (m === 'breathe') counts.breathe++
-      else if (m === 'meditate') counts.meditate++
-      else if (m === 'walk') counts.walk++
+      if (m === 'yoga') {
+        counts.yoga++
+      } else if (m === 'breathe') {
+        counts.breathe++
+      } else if (m === 'meditate') {
+        counts.meditate++
+      } else if (m === 'walk') {
+        counts.walk++
+      }
     }
     return counts
   }, [completedSessions])
@@ -125,7 +132,9 @@ export default function StatsScreen() {
   const bestWalkSteps = React.useMemo(() => {
     let best = 0
     for (const s of walkSessions) {
-      if ((s.estimatedSteps ?? 0) > best) best = s.estimatedSteps ?? 0
+      if ((s.estimatedSteps ?? 0) > best) {
+        best = s.estimatedSteps ?? 0
+      }
     }
     return best
   }, [walkSessions])
@@ -167,7 +176,9 @@ export default function StatsScreen() {
     let best = 0
     for (const h of activeHabits) {
       const s = computeHabitStreak(completions[h.id] ?? [])
-      if (s > best) best = s
+      if (s > best) {
+        best = s
+      }
     }
     return best
   }, [activeHabits, completions])

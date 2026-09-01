@@ -230,13 +230,13 @@ describe('guided video catalogue', () => {
     expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_bedtime_playlist')).toBe(false)
   })
 
-  it('includes Hips and Core Yoga with forty-seven sessions', () => {
+  it('includes Hips and Core Yoga with forty-four sessions (deduped)', () => {
     const course = videosForPlaylist('yoga_hips_core_playlist')
-    expect(course).toHaveLength(47)
+    expect(course).toHaveLength(44)
     expect(course[0]?.youtubeId).toBe('dcqW72d5JjI')
-    expect(course[46]?.youtubeId).toBe('HtSSMx-LbQ4')
+    expect(course[43]?.youtubeId).toBe('HtSSMx-LbQ4')
     expect(course[20]?.playbackTrim?.startSec).toBe(5)
-    expect(course[44]?.playbackTrim?.startSec).toBe(52)
+    expect(course[41]?.playbackTrim?.startSec).toBe(52)
     expect(getGuidedPlaylist('yoga_hips_core_playlist')?.title).toBe('Hips & Core Yoga')
     expect(activeYogaPlaylists().some((p) => p.id === 'yoga_hips_core_playlist')).toBe(true)
     expect(activeGuidedPlaylists().some((p) => p.id === 'yoga_hips_core_playlist')).toBe(false)
@@ -254,11 +254,11 @@ describe('guided video catalogue', () => {
     )
   })
 
-  it('includes Yoga for Weight Loss with twenty-four sessions', () => {
+  it('includes Yoga for Weight Loss with twenty-three sessions (deduped)', () => {
     const course = videosForPlaylist('yoga_weight_loss_playlist')
-    expect(course).toHaveLength(24)
+    expect(course).toHaveLength(23)
     expect(course[0]?.youtubeId).toBe('Ci3na6ThUJc')
-    expect(course[23]?.youtubeId).toBe('KyBmGfI5OWU')
+    expect(course[22]?.youtubeId).toBe('KyBmGfI5OWU')
     expect(course[8]?.playbackTrim?.startSec).toBe(1)
     expect(getGuidedPlaylist('yoga_weight_loss_playlist')?.title).toBe('Yoga for Weight Loss')
     expect(activeYogaPlaylists().some((p) => p.id === 'yoga_weight_loss_playlist')).toBe(true)

@@ -65,6 +65,7 @@ export default function SoundTherapyScreen(_props: Props) {
 
   const [playingId, setPlayingId] = useState<string | null>(null)
   const [loadingId, setLoadingId] = useState<string | null>(null)
+  const [playbackError, setPlaybackError] = useState<string | null>(null)
   const [volume, setVolume] = useState(0.7)
   const soundRef = useRef<Audio.Sound | null>(null)
 
@@ -121,6 +122,7 @@ export default function SoundTherapyScreen(_props: Props) {
         return
       }
       await stop()
+      setPlaybackError(null)
       setLoadingId(id)
       try {
         const { sound } = await Audio.Sound.createAsync(
@@ -137,6 +139,7 @@ export default function SoundTherapyScreen(_props: Props) {
         })
       } catch {
         setPlayingId(null)
+        setPlaybackError('Could not play this soundscape. Check your connection and try again.')
       } finally {
         setLoadingId(null)
       }
@@ -175,6 +178,12 @@ export default function SoundTherapyScreen(_props: Props) {
             <Text style={styles.title}>Sounds</Text>
             <Text style={styles.sub}>Background loops for focus, calm, and sleep</Text>
           </View>
+
+          {playbackError ? (
+            <Text style={styles.playbackError} accessibilityRole="alert">
+              {playbackError}
+            </Text>
+          ) : null}
 
           {activeScape ? (
             <View style={styles.playerCard}>
@@ -312,6 +321,17 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
     lineHeight: 21,
     marginTop: 4,
+  },
+  playbackError: {
+    marginHorizontal: 20,
+    marginBottom: 12,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: 'rgba(180, 50, 50, 0.1)',
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    color: '#8B2E2E',
+    textAlign: 'center',
   },
   playerCard: {
     borderRadius: HomeStudioTheme.cardRadius,

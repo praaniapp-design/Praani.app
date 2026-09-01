@@ -63,12 +63,22 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
   const refresh = useCallback(async () => {
     await ensureKitAuthSession()
     const supabase = getSupabase()
-    if (!supabase) return
+    if (!supabase) {
+      return
+    }
     const profile = await fetchMemberProfile(supabase)
-    if (profile.fullName) setName(profile.fullName)
-    if (profile.username) setMobile(profile.username)
-    if (profile.organizationName) setOrganization(profile.organizationName)
-    if (profile.memberType) setMemberType(profile.memberType)
+    if (profile.fullName) {
+      setName(profile.fullName)
+    }
+    if (profile.username) {
+      setMobile(profile.username)
+    }
+    if (profile.organizationName) {
+      setOrganization(profile.organizationName)
+    }
+    if (profile.memberType) {
+      setMemberType(profile.memberType)
+    }
     const paymentId = await fetchCapturedKitPaymentId(supabase)
     setPaid(Boolean(paymentId) || isPro)
     const claim = await fetchOwnHeadphoneClaim(supabase)
@@ -101,7 +111,9 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
     setBusy(true)
     try {
       const supabase = getSupabase()
-      if (!supabase) throw new Error('Membership is unavailable right now. Please try again later.')
+      if (!supabase) {
+        throw new Error('Membership is unavailable right now. Please try again later.')
+      }
       const profile = await registerMember(supabase, {
         fullName: name.trim(),
         phone: mobile,

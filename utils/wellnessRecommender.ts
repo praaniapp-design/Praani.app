@@ -220,7 +220,9 @@ export function essentialsRec(
 let _meditateCache: Record<string, WellnessRecommendation> | null = null
 
 function M(id: string, title?: string, subtitle?: string): WellnessRecommendation {
-  if (!_meditateCache) _meditateCache = {}
+  if (!_meditateCache) {
+    _meditateCache = {}
+  }
   const key = `${id}|${title ?? ''}|${subtitle ?? ''}`
   if (!_meditateCache[key]) {
     _meditateCache[key] = essentialsRec(id, title, subtitle)
@@ -312,8 +314,12 @@ function daysSinceEpoch(date: Date): number {
 }
 
 export function timeBlockForHour(hour: number): TimeBlock {
-  if (hour >= 5 && hour < 12) return 'am'
-  if (hour >= 12 && hour < 17) return 'pm'
+  if (hour >= 5 && hour < 12) {
+    return 'am'
+  }
+  if (hour >= 12 && hour < 17) {
+    return 'pm'
+  }
   return 'eve'
 }
 
@@ -326,7 +332,9 @@ export function pickRotating<T>(pool: readonly T[], date: Date, seedKey: string)
   if (pool.length === 0) {
     throw new Error('pickRotating: empty pool')
   }
-  if (pool.length === 1) return pool[0]
+  if (pool.length === 1) {
+    return pool[0]
+  }
   const seed = hashString(seedKey) % pool.length
   const idx = (daysSinceEpoch(date) + seed) % pool.length
   return pool[idx]
@@ -398,7 +406,7 @@ export function recommendFromCheckin(
       return pickRotating(
         [REC.morningFlow, REC.energySun, REC.energyQuick, REC.box, M('legacy-yawn-stretch')],
         date,
-        `energy:am`
+        'energy:am'
       )
     }
     if (isAfternoon(hour)) {
@@ -411,13 +419,13 @@ export function recommendFromCheckin(
           M('legacy-quick-powerful'),
         ],
         date,
-        `energy:pm`
+        'energy:pm'
       )
     }
     return pickRotating(
       [REC.eveningUnwind, REC.decompress, REC.hipOpener, REC.coherent, M('legacy-power-of-love')],
       date,
-      `energy:eve`
+      'energy:eve'
     )
   }
 
@@ -426,20 +434,20 @@ export function recommendFromCheckin(
       return pickRotating(
         [REC.box, REC.ujjayi, REC.deepCalm, REC.focusBalance, M('legacy-deep-breathing')],
         date,
-        `focus:am`
+        'focus:am'
       )
     }
     if (isAfternoon(hour)) {
       return pickRotating(
         [REC.coherent, REC.ujjayi, REC.boxLong, REC.energyBoost, M('legacy-power-of-love')],
         date,
-        `focus:pm`
+        'focus:pm'
       )
     }
     return pickRotating(
       [REC.soundTherapy, REC.deepCalm, REC.coherent, REC.focusBalance, M('essential-body-scan-3')],
       date,
-      `focus:eve`
+      'focus:eve'
     )
   }
 
@@ -454,21 +462,21 @@ export function recommendFromCheckin(
           M('legacy-short-sleep'),
         ],
         date,
-        `rest:night`
+        'rest:night'
       )
     }
     if (isEvening(hour)) {
       return pickRotating(
         [REC.eveningUnwind, REC.decompress, REC.longExhale, REC.hipOpener, M('legacy-good-sleep')],
         date,
-        `rest:eve`
+        'rest:eve'
       )
     }
     if (isMorning(hour)) {
       return pickRotating(
         [REC.longExhale, REC.deepCalm, REC.diaphragmatic, REC.calmBreathYoga, M('legacy-calming')],
         date,
-        `rest:am`
+        'rest:am'
       )
     }
     return pickRotating(
@@ -480,7 +488,7 @@ export function recommendFromCheckin(
         REC.diaphragmatic,
       ],
       date,
-      `rest:aft`
+      'rest:aft'
     )
   }
 
@@ -489,27 +497,27 @@ export function recommendFromCheckin(
     return pickRotating(
       [REC.longExhale, REC.deepCalm, REC.bedtimeYoga, M('legacy-deep-sleep')],
       date,
-      `clarity:night`
+      'clarity:night'
     )
   }
   if (isMorning(hour) && hour < 9) {
     return pickRotating(
       [REC.morningFlow, REC.box, REC.energySun, M('legacy-yawn-stretch')],
       date,
-      `clarity:early`
+      'clarity:early'
     )
   }
   if (isAfternoon(hour)) {
     return pickRotating(
       [REC.box, REC.coherent, REC.energyBoost, M('legacy-deep-breathing')],
       date,
-      `clarity:aft`
+      'clarity:aft'
     )
   }
   return pickRotating(
     [REC.coherent, REC.ujjayi, REC.eveningUnwind, M('essential-body-scan-3')],
     date,
-    `clarity:eve`
+    'clarity:eve'
   )
 }
 

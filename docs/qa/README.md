@@ -101,3 +101,4 @@ Ghost audio; broken custom Daily Flow Start; crash on common library open; Home 
 - [Findings log](./findings-log.md)  
 - [Agent prompts](./agent-prompts.md)  
 - [100-user study script](./phase-6-user-study.md)  
+- **[Release review program R1–R7](./release-review/README.md)** (web/PWA ship gate)  

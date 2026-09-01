@@ -5,14 +5,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppConfig } from '../constants/AppConfig'
 import { HabitTheme } from '../constants/HabitTheme'
 import { HomeFonts } from '../constants/HomeTypography'
+import { useNetworkStatus } from '../hooks/useNetworkStatus'
 import { useServiceWorkerUpdate } from '../hooks/useServiceWorkerUpdate'
 import { Icon } from './ui/Icon'
 
 export function PwaUpdateBanner() {
   const { updateAvailable, applyUpdate } = useServiceWorkerUpdate()
+  const { isOnline } = useNetworkStatus()
   const insets = useSafeAreaInsets()
 
-  if (Platform.OS !== 'web' || !updateAvailable) {
+  if (Platform.OS !== 'web' || !updateAvailable || !isOnline) {
     return null
   }
 

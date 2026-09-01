@@ -8,7 +8,9 @@ import { getSupabase } from './supabase'
 export async function logoutToWelcome(dispatch: AppDispatch): Promise<void> {
   try {
     const supabase = getSupabase()
-    if (supabase) await logoutMember(supabase)
+    if (supabase) {
+      await logoutMember(supabase)
+    }
   } catch {
     /* still leave this device */
   }

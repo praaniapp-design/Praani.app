@@ -45,7 +45,9 @@ export type CbtJourney = {
 }
 
 export function parseCardsTarget(next: string): string[] | null {
-  if (!next.startsWith('cards:')) return null
+  if (!next.startsWith('cards:')) {
+    return null
+  }
   const raw = next.slice('cards:'.length)
   return raw
     .split('+')

@@ -31,7 +31,9 @@ export function contraindicationsForPose(p: PoseSafetyInput): string[] {
   const out: string[] = []
   const slug = p.slug.toLowerCase()
   const add = (s: string) => {
-    if (!out.includes(s)) out.push(s)
+    if (!out.includes(s)) {
+      out.push(s)
+    }
   }
 
   if (p.is_inversion) {
@@ -76,10 +78,16 @@ export function contraindicationsForPose(p: PoseSafetyInput): string[] {
 export function breathCueForPose(p: PoseSafetyInput): 'inhale' | 'exhale' | 'hold' | undefined {
   const slug = p.slug.toLowerCase()
   // Folds and twists deepen on the exhale.
-  if (TWIST_RE.test(slug) || FORWARD_FOLD_RE.test(slug)) return 'exhale'
+  if (TWIST_RE.test(slug) || FORWARD_FOLD_RE.test(slug)) {
+    return 'exhale'
+  }
   // Backbends open on the inhale.
-  if (p.is_backbend) return 'inhale'
+  if (p.is_backbend) {
+    return 'inhale'
+  }
   // Balances and inversions ask for steady, quiet breath.
-  if (BALANCE_RE.test(slug) || p.is_inversion) return 'hold'
+  if (BALANCE_RE.test(slug) || p.is_inversion) {
+    return 'hold'
+  }
   return undefined
 }
