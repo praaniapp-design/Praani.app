@@ -25,7 +25,7 @@ npm run build:web
 
 | Decision | Date | SHA | Sign-off |
 |----------|------|-----|----------|
-| **Go** (automated) | 2026-09-01 | pending commit | All automated gates pass; manual smoke + media matrix required on staging |
+| **Go** (automated) | 2026-09-01 | `a40c1bc` | All automated gates pass; manual smoke + media matrix required on staging |
 
 Program docs: [README.md](./README.md)
 
