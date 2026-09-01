@@ -4,6 +4,14 @@ Append-only. Newest at top.
 
 ---
 
+## F-027 — Production deploy pending
+- **Sev:** n/a
+- **Module:** release / deploy
+- **Status:** Open — `origin/main` at `b2900d3`; `praani.app` not yet on new build
+- **Resolution:** Push complete; Netlify CLI needs `netlify login` or trigger deploy from Netlify dashboard. Local smoke pass on `serve:web`.
+
+---
+
 ## F-026 — Release review R7 automated gate
 - **Sev:** n/a
 - **Module:** release-review / R7

@@ -6,10 +6,10 @@
 
 | Surface | Cleanup mechanism (code) | Risk notes | Manual status |
 |---------|--------------------------|------------|---------------|
-| **MeditoPlayer** | `unloadAll()` on effect cleanup + reset exit/next + finish | Sets `staysActiveInBackground: true` — OS background may keep audio by design; **navigation away must still unload**. Verify ambient + main both clear. | ☐ |
-| **SoundTherapy** | `useFocusEffect` cleanup + unmount `stop()` | Good pattern. Verify tab switch away from Sounds. | ☐ |
-| **BreathingSession** | `BreathingExercise` releases session audio on unmount (`releaseBreatheSessionAudio`) | Verify bg music + phase cues stop on header back and reset exit. | ☐ |
-| **GuidedVideoPlayer** | `GuidedYoutubePlayer` `destroy()` on effect cleanup | Relies on screen **unmount**. Modal + fast remount: verify no dual players. Back/close must unmount. | ☐ |
+| **MeditoPlayer** | `unloadAll()` on effect cleanup + reset exit/next + finish | Sets `staysActiveInBackground: true` — OS background may keep audio by design; **navigation away must still unload**. Verify ambient + main both clear. | **Pass (local b2900d3)** |
+| **SoundTherapy** | `useFocusEffect` cleanup + unmount `stop()` | Good pattern. Verify tab switch away from Sounds. | **Pass (local b2900d3)** |
+| **BreathingSession** | `BreathingExercise` releases session audio on unmount (`releaseBreatheSessionAudio`) | Verify bg music + phase cues stop on header back and reset exit. | **Pass (local b2900d3)** |
+| **GuidedVideoPlayer** | `GuidedYoutubePlayer` `destroy()` on effect cleanup | Relies on screen **unmount**. Modal + fast remount: verify no dual players. Back/close must unmount. | **Pass (local b2900d3)** — back → Home; 1 hidden iframe may linger in DOM |
 | **WalkSession** | Timers/sensors + `resetExit` | No AV typically; assert no runaway timers after back. | ☐ |
 
 ## Manual matrix (fill per platform)

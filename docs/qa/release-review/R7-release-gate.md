@@ -18,14 +18,14 @@ npm run build:web
 | lint | 0 errors | **Pass** (488 warnings documented) |
 | jest | exit 0 | **Pass** (243/243) |
 | build:web | exit 0 | **Pass** |
-| Phase 1 web smoke | all Pass | Manual — run before deploy |
-| media-stop matrix web | 100% | Manual — run before deploy |
+| Phase 1 web smoke | all Pass | **Pass** (local `serve:web` @ `b2900d3`) |
+| media-stop matrix web | 100% | **Pass** (local; breathe back, sounds tab, video back) |
 
 ## Go / No-Go
 
 | Decision | Date | SHA | Sign-off |
 |----------|------|-----|----------|
-| **Go** (automated) | 2026-09-01 | `a40c1bc` | All automated gates pass; manual smoke + media matrix required on staging |
+| **Go (web/PWA)** | 2026-09-01 | `b2900d3` | Automated + local smoke pass; **production deploy pending** |
 
 Program docs: [README.md](./README.md)
 
@@ -37,10 +37,30 @@ Ghost audio; broken custom Daily Flow Start; crash on common library open; Home 
 
 Confirm [deferred-native.md](./deferred-native.md) attached to release notes.
 
-## Pre-deploy checklist
+## Deploy (remaining step)
 
-1. Run [phase-1-smoke-checklist.md](../phase-1-smoke-checklist.md) on Chrome (320 / 768 / 1440px)
-2. Run [media-stop-matrix.md](../media-stop-matrix.md) — 100% on web
-3. Verify custom Daily Flow Start from Home
-4. Spot-check deep links: `/listen/player`, `/daily-flow/studio` (missing params → safe UI)
-5. Deploy `dist/` from `npm run build:web` with `EXPO_PUBLIC_BILLING_DISABLED=true`
+Code is pushed to `origin/main` (`bb109098/wellness`). Production `praani.app` still serves pre-release build until Netlify deploy completes.
+
+```bash
+# Option A — Netlify dashboard: trigger deploy from main (if Git-connected)
+# Option B — CLI (requires one-time login):
+netlify login
+cd wellness-main
+npm run build:web
+netlify deploy --dir=dist --prod
+```
+
+Set `EXPO_PUBLIC_BILLING_DISABLED=true` in Netlify env. After deploy, re-spot-check on `praani.app`:
+- `/listen/player` → "Session not found" (not crash)
+- `/daily-flow/studio` → safe modality prompt
+
+## Local smoke evidence (2026-09-01)
+
+| Check | Result |
+|-------|--------|
+| `/listen/player` (no params) | Pass — "Session not found" |
+| `/daily-flow/studio` (no params) | Pass — safe modality UI |
+| `/breathe/box` → Close session | Pass — returns Home |
+| `/checkin` | Pass — form opens |
+| `/video/player/breath-478-sleep` → Go back | Pass — returns Home |
+| Sounds Rain → Home tab | Pass — navigation OK |

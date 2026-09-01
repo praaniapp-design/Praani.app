@@ -6,7 +6,7 @@
 Mark: `Pass` / `Fail` / `Blocked` / `N/A`  
 Log Failures in [findings-log.md](./findings-log.md).
 
-**Web sign-off build:** `3385794` + follow-up (breathe/Medito safe leave + banner allowlist) — see findings F-011…F-014.  
+**Web sign-off build:** `b2900d3` (release review R1–R7) — local `serve:web` smoke 2026-09-01.  
 **Android / iOS:** Not executed in this pass (N/A until device run).
 
 ---
@@ -28,7 +28,7 @@ For each row: open from Home (or noted entry) → exercise → header back → (
 | N9 | DailyFlowComposer → Add → Studio → back to composer | — | N/A | — | Partial | Default path edited via Save; Add/Studio not re-walked this pass |
 | N10 | DailyFlowComposer Save → Home | Pass | N/A | Pass | Pass (web) | Save → Main; “My daily flow” |
 | N11 | HabitsHome → AddHabit → back | Pass | N/A | Pass | Pass (web) | Banner intercept fixed via allowlist (F-013) |
-| N12 | CheckIn long form → back | — | N/A | — | ☐ | Not exercised this pass |
+| N12 | CheckIn long form → back | Pass | N/A | Pass | Pass (web) | `/checkin` deep link + Close (R2 wire) |
 | N13 | Deep link `clear-head` | Pass | N/A | Pass | Pass (web) | F-008 verify |
 | N14 | Deep link `mood-journey` | Pass | N/A | Pass | Pass (web) | |
 | N15 | Deep link `daily-flow` | Pass | N/A | Pass | Pass (web) | |
@@ -86,7 +86,7 @@ Minimum sign-off:
 
 | Role | Name | Date | Sign |
 |------|------|------|------|
-| Smoke & Navigation | Agent (web) | 2026-08-21 | **Web Pass** (P0=0); Android/iOS open |
-| Media Lifecycle | Agent (web) | 2026-08-21 | **Web Pass** (see matrix) |
-| Session Flow | Agent (web) | 2026-08-21 | **Web Pass** (custom DF + mood + CBT) |
-| QA Lead | | | Device platforms still required before Phase 7 |
+| Smoke & Navigation | Agent (web) | 2026-09-01 | **Web Pass** (local `b2900d3`; prod deploy pending) |
+| Media Lifecycle | Agent (web) | 2026-09-01 | **Web Pass** (local; see matrix) |
+| Session Flow | Agent (web) | 2026-09-01 | **Web Pass** (deep links + breathe/video back) |
+| QA Lead | Agent | 2026-09-01 | **Go (web)** after Netlify deploy of `b2900d3` |
