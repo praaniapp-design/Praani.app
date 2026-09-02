@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -42,6 +41,7 @@ import {
 } from '../services/billing/kitCheckout'
 import { openPaymentReceipt } from '../services/billing/paymentReceipt'
 import type { MainStackParamList } from '../types'
+import { showUserMessage } from '../utils/showUserMessage'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'KitJoin'>
@@ -60,12 +60,17 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
   const [paid, setPaid] = useState(isPro)
   const [claimed, setClaimed] = useState(false)
   const [claimStatus, setClaimStatus] = useState<string | null>(null)
+  const [payError, setPayError] = useState<string | null>(null)
 
   const plan = planFromMemberType(memberType)
   const price = rupeesForPlan(plan)
 
   const refresh = useCallback(async () => {
-    await ensureKitAuthSession()
+    try {
+      await ensureKitAuthSession()
+    } catch {
+      /* register flow creates its own session */
+    }
     const supabase = getSupabase()
     if (!supabase) {
       return
@@ -107,27 +112,36 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
         organizationName: organization.trim(),
       })
     } catch (e) {
-      Alert.alert('Receipt', e instanceof Error ? e.message : 'Could not open receipt')
+      showUserMessage('Receipt', e instanceof Error ? e.message : 'Could not open receipt')
     } finally {
       setReceiptBusy(false)
     }
   }
 
   const onPay = async () => {
+    setPayError(null)
     if (name.trim().length < 2) {
-      Alert.alert('Name', 'Enter your name.')
+      const msg = 'Enter your name.'
+      setPayError(msg)
+      showUserMessage('Name', msg)
       return
     }
     if (!isValidIndianMobile(mobile)) {
-      Alert.alert('Mobile', 'Enter a valid 10-digit Indian mobile number.')
+      const msg = 'Enter a valid 10-digit Indian mobile number.'
+      setPayError(msg)
+      showUserMessage('Mobile', msg)
       return
     }
     if (!organization.trim()) {
-      Alert.alert('Organization', 'Enter your organization.')
+      const msg = 'Enter your organization.'
+      setPayError(msg)
+      showUserMessage('Organization', msg)
       return
     }
     if (!memberType) {
-      Alert.alert('Plan', 'Choose whether you are a corporate employee.')
+      const msg = 'Tap Corporate employee or Other to choose a plan.'
+      setPayError(msg)
+      showUserMessage('Plan', msg)
       return
     }
     setBusy(true)
@@ -149,7 +163,9 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       setShowPaySuccess(true)
       await refreshBillingEntitlements(dispatch)
     } catch (e) {
-      Alert.alert('Payment', e instanceof Error ? e.message : 'Payment failed')
+      const msg = e instanceof Error ? e.message : 'Payment failed'
+      setPayError(msg)
+      showUserMessage('Payment', msg)
     } finally {
       setBusy(false)
       void refresh()
@@ -309,16 +325,17 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                     ? 'Processing…'
                     : memberType
                     ? `Pay ₹${price.toLocaleString('en-IN')} · unlock`
-                    : 'Choose a plan'
+                    : 'Choose a plan above'
                 }
                 onPress={() => {
-                  if (!busy && memberType) {
+                  if (!busy) {
                     void onPay()
                   }
                 }}
                 showPlay={false}
                 fullWidth
               />
+              {payError ? <Text style={styles.payError}>{payError}</Text> : null}
               {busy ? (
                 <ActivityIndicator color={PraaniTheme.primary} style={styles.spinner} />
               ) : null}
@@ -424,4 +441,11 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.92 },
   spinner: { marginTop: 8 },
+  payError: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: '#B42318',
+    marginTop: 10,
+    lineHeight: 18,
+  },
 })

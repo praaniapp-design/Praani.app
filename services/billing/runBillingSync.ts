@@ -46,7 +46,7 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
     } = await supabase.auth.getSession()
     if (!session) {
       const { error } = await supabase.auth.signInAnonymously()
-      if (error) {
+      if (error && !error.message?.toLowerCase().includes('anonymous')) {
         throw new Error(error.message)
       }
     }
@@ -61,7 +61,7 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
   }
 }
 
-/** Ensure anonymous Supabase session for kit pay / claim (no Redux required). */
+/** Ensure Supabase session for kit pay / claim. Registration creates a session if needed. */
 export async function ensureKitAuthSession(): Promise<void> {
   const supabase = getSupabase()
   if (!supabase) {
@@ -70,10 +70,15 @@ export async function ensureKitAuthSession(): Promise<void> {
   const {
     data: { session },
   } = await supabase.auth.getSession()
-  if (!session) {
-    const { error } = await supabase.auth.signInAnonymously()
-    if (error) {
-      throw new Error(error.message)
+  if (session) {
+    return
+  }
+  const { error } = await supabase.auth.signInAnonymously()
+  if (error) {
+    // Anonymous sign-in is optional — member-auth register creates a real session.
+    if (error.message?.toLowerCase().includes('anonymous')) {
+      return
     }
+    throw new Error(error.message)
   }
 }
