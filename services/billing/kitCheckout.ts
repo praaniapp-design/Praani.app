@@ -29,9 +29,20 @@ type RazorpaySuccess = {
   razorpay_signature: string
 }
 
+type RazorpayFailed = {
+  error?: {
+    description?: string
+    reason?: string
+    code?: string
+  }
+}
+
 declare global {
   interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => { open: () => void }
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void
+      on: (event: string, handler: (response: RazorpayFailed) => void) => void
+    }
   }
 }
 
@@ -93,11 +104,16 @@ export async function startMembershipCheckout(
       name: MEMBERSHIP_PRODUCT_NAME,
       description: `Membership · ₹${rupeesForPlan(chargedPlan)}`,
       order_id: data.orderId,
-      theme: { color: '#1E6B57' },
+      theme: { color: '#2E5E4E' },
       handler: (response: RazorpaySuccess) => resolve(response),
       modal: {
         ondismiss: () => reject(new Error('Payment cancelled')),
       },
+    })
+    rzp.on('payment.failed', (response: RazorpayFailed) => {
+      const message =
+        response.error?.description ?? response.error?.reason ?? 'Payment failed. Please try again.'
+      reject(new Error(message))
     })
     rzp.open()
   })

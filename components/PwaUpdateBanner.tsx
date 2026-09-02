@@ -1,9 +1,8 @@
 import React from 'react'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppConfig } from '../constants/AppConfig'
-import { HabitTheme } from '../constants/HabitTheme'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { useNetworkStatus } from '../hooks/useNetworkStatus'
 import { useServiceWorkerUpdate } from '../hooks/useServiceWorkerUpdate'
@@ -19,15 +18,10 @@ export function PwaUpdateBanner() {
   }
 
   return (
-    <View style={[styles.wrap, { top: insets.top + 10 }]} pointerEvents="box-none">
-      <LinearGradient
-        colors={['rgba(14, 42, 36, 0.96)', 'rgba(11, 20, 18, 0.98)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.card}
-      >
+    <View style={[styles.wrap, { top: insets.top + 8 }]} pointerEvents="box-none">
+      <View style={styles.card}>
         <View style={styles.iconWell}>
-          <Icon name="refresh" size={18} color={HabitTheme.accent} />
+          <Icon name="refresh" size={18} color={PraaniTheme.primary} />
         </View>
         <View style={styles.copy}>
           <Text style={styles.title}>Update ready</Text>
@@ -41,17 +35,9 @@ export function PwaUpdateBanner() {
           accessibilityRole="button"
           accessibilityLabel="Refresh app"
         >
-          <LinearGradient
-            colors={['#1E6B57', '#0E2A24']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.btnGradient}
-          >
-            <Icon name="shield-checkmark-outline" size={13} color="#FBF6EC" />
-            <Text style={styles.btnText}>Update</Text>
-          </LinearGradient>
+          <Text style={styles.btnText}>Update</Text>
         </Pressable>
-      </LinearGradient>
+      </View>
     </View>
   )
 }
@@ -63,16 +49,14 @@ const styles = StyleSheet.create({
     right: 16,
     zIndex: 1001,
     ...Platform.select({
+      web: { boxShadow: '0 8px 24px rgba(26, 43, 37, 0.08)' },
       ios: {
-        shadowColor: HabitTheme.text,
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.35,
+        shadowColor: PraaniTheme.ink,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.08,
         shadowRadius: 16,
       },
-      android: { elevation: 8 },
-      web: {
-        boxShadow: '0 12px 32px rgba(0,0,0,0.45)',
-      },
+      android: { elevation: 4 },
       default: {},
     }),
   },
@@ -82,15 +66,17 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderRadius: 18,
+    borderRadius: PraaniTheme.radius.card,
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: HabitTheme.cardBorderStrong,
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
   },
   iconWell: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: HabitTheme.accentSoft,
+    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -102,39 +88,31 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: HabitTheme.text,
+    color: PraaniTheme.ink,
     letterSpacing: -0.1,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
     lineHeight: 16,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
   },
   btn: {
     borderRadius: 999,
-    overflow: 'hidden',
+    backgroundColor: PraaniTheme.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minHeight: 40,
+    justifyContent: 'center',
     flexShrink: 0,
   },
   btnPressed: {
     opacity: 0.9,
     transform: [{ scale: 0.97 }],
   },
-  btnGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    minHeight: 40,
-    justifyContent: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(122, 240, 243, 0.35)',
-  },
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#FBF6EC',
+    color: '#FFFFFF',
   },
 })

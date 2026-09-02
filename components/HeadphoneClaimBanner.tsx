@@ -3,9 +3,8 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usePaywall } from './billing/BillingPaywallProvider'
 import { Icon } from './ui/Icon'
-import { HabitTheme } from '../constants/HabitTheme'
-import { HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import { useAppSelector } from '../hooks/useAppSelector'
 import { useNetworkStatus } from '../hooks/useNetworkStatus'
 import { useServiceWorkerUpdate } from '../hooks/useServiceWorkerUpdate'
@@ -132,7 +131,7 @@ export function HeadphoneClaimBanner() {
           accessibilityRole="button"
           accessibilityLabel="Close"
         >
-          <Icon name="close" size={16} color={HabitTheme.textMuted} />
+          <Icon name="close" size={16} color={PraaniTheme.sub} />
         </Pressable>
       </View>
     </View>
@@ -148,7 +147,7 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: { boxShadow: '0 12px 32px rgba(0,0,0,0.45)' },
       default: {
-        shadowColor: HabitTheme.text,
+        shadowColor: PraaniTheme.ink,
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.28,
         shadowRadius: 16,
@@ -173,7 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: PraaniTheme.primaryLight,
     borderWidth: 1,
-    borderColor: HabitTheme.cardBorder,
+    borderColor: PraaniTheme.border,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -67,6 +67,9 @@ Deno.serve(async (req) => {
   }
 
   const priced = planFromMemberType(memberType || member.member_type)
+  if (priced.amountPaise < 100) {
+    return json({ error: 'Amount must be at least 100 paise' }, 400)
+  }
   const receipt = `mem_${user.id.slice(0, 8)}_${Date.now()}`
   const auth = btoa(`${keyId}:${keySecret}`)
   const rzRes = await fetch('https://api.razorpay.com/v1/orders', {
@@ -91,6 +94,9 @@ Deno.serve(async (req) => {
 
   const rzJson = await rzRes.json()
   if (!rzRes.ok) {
+    if (rzRes.status === 401) {
+      return json({ error: 'Razorpay authentication failed' }, 401)
+    }
     return json({ error: rzJson?.error?.description ?? 'Order failed' }, 502)
   }
 

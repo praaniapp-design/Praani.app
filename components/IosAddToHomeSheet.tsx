@@ -1,8 +1,7 @@
 import React from 'react'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { AppConfig } from '../constants/AppConfig'
-import { HabitTheme } from '../constants/HabitTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import type { PwaInstallGuideKind } from '../hooks/usePwaInstall'
 import { usePwaInstall } from '../hooks/usePwaInstall'
@@ -57,15 +56,10 @@ export function IosAddToHomeSheet() {
     <View style={styles.overlay} pointerEvents="box-none">
       <Pressable style={styles.backdrop} onPress={onClose}>
         <View style={styles.sheetWrap} onStartShouldSetResponder={() => true}>
-          <LinearGradient
-            colors={['#12241F', '#0B1412']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.sheet}
-          >
+          <View style={styles.sheet}>
             <View style={styles.handle} />
             <View style={styles.iconWell}>
-              <Icon name="download-outline" size={22} color={HabitTheme.accent} />
+              <Icon name="download-outline" size={22} color={PraaniTheme.primary} />
             </View>
             <Text style={styles.title}>{guideTitle(installGuideKind)}</Text>
             <Text style={styles.lead}>
@@ -86,16 +80,9 @@ export function IosAddToHomeSheet() {
               onPress={onClose}
               accessibilityRole="button"
             >
-              <LinearGradient
-                colors={[HabitTheme.accent, 'rgba(30, 107, 87, 1)']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.btnGradient}
-              >
-                <Text style={styles.btnText}>Got it</Text>
-              </LinearGradient>
+              <Text style={styles.btnText}>Got it</Text>
             </Pressable>
-          </LinearGradient>
+          </View>
         </View>
       </Pressable>
     </View>
@@ -109,7 +96,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(5, 8, 14, 0.72)',
+    backgroundColor: 'rgba(26, 43, 37, 0.35)',
     justifyContent: 'flex-end',
   },
   sheetWrap: {
@@ -117,8 +104,9 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 28,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: HabitTheme.cardBorderStrong,
+    borderColor: PraaniTheme.border,
     borderBottomWidth: 0,
+    backgroundColor: HomeStudioTheme.canvas,
   },
   sheet: {
     paddingHorizontal: 24,
@@ -130,14 +118,14 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: PraaniTheme.border,
     marginBottom: 18,
   },
   iconWell: {
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: HabitTheme.accentSoft,
+    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -145,7 +133,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 22,
-    color: HabitTheme.text,
+    color: PraaniTheme.ink,
     letterSpacing: -0.3,
     marginBottom: 8,
   },
@@ -153,7 +141,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
     marginBottom: 18,
   },
   stepRow: {
@@ -166,7 +154,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: HabitTheme.accentSoft,
+    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -174,32 +162,29 @@ const styles = StyleSheet.create({
   stepNum: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: HabitTheme.accent,
+    color: PraaniTheme.primary,
   },
   step: {
     flex: 1,
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: HabitTheme.textSecondary,
+    color: PraaniTheme.ink,
   },
   btn: {
     marginTop: 10,
     borderRadius: 999,
-    overflow: 'hidden',
+    backgroundColor: PraaniTheme.primary,
+    paddingVertical: 15,
+    alignItems: 'center',
   },
   btnPressed: {
     opacity: 0.92,
     transform: [{ scale: 0.98 }],
   },
-  btnGradient: {
-    paddingVertical: 15,
-    alignItems: 'center',
-    borderRadius: 999,
-  },
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#12241F',
+    color: '#FFFFFF',
   },
 })
