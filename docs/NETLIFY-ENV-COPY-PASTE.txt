@@ -1,0 +1,8 @@
+# Copy each line into Netlify → Site configuration → Environment variables
+# Then: Deploys → Trigger deploy
+
+EXPO_PUBLIC_SUPABASE_URL=https://dmjipukyyobvtyuwxowx.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_g-0WHj44GsHCiHTnjaaEmw_xk9yu9aP
+EXPO_PUBLIC_RAZORPAY_KEY_ID=rzp_test_TX8Sq7RtjZG3k8
+EXPO_PUBLIC_BILLING_DISABLED=false
+EXPO_PUBLIC_SITE_URL=https://praani.app
