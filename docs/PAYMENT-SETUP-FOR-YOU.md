@@ -29,9 +29,10 @@ On your PC, these are set in `wellness-main/.env`:
 |---------------------|---------------|
 | `RAZORPAY_KEY_ID` | `rzp_test_TX8Sq7RtjZG3k8` |
 | `RAZORPAY_KEY_SECRET` | `7Dq6TBBYx4RMRzlO40jq4lCG` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Your **secret** key from Supabase → Settings → API → **Secret keys** → click **Reveal** → copy full `sb_secret_...` |
 
-> ⚠️ Never put `RAZORPAY_KEY_SECRET` or `sb_secret_...` in Netlify or GitHub. Only in Supabase secrets.
+> **Do not add `SUPABASE_SERVICE_ROLE_KEY`** — Supabase injects that automatically. Names starting with `SUPABASE_` are blocked.
+
+> ⚠️ Never put `RAZORPAY_KEY_SECRET` in Netlify or GitHub. Only in Supabase secrets.
 
 ---
 
