@@ -11,12 +11,12 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import { HabitTheme } from '../constants/HabitTheme'
+import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import {
   MEMBERSHIP_CORPORATE_RUPEES,
   MEMBERSHIP_FULL_RUPEES,
@@ -24,6 +24,7 @@ import {
   rupeesForPlan,
 } from '../constants/MembershipPricing'
 import type { MemberType } from '../constants/MembershipPricing'
+import { webMaxWidth } from '../constants/responsive'
 import { useAppDispatch } from '../hooks/useAppDispatch'
 import { useEntitlements } from '../hooks/useEntitlements'
 import { setDisplayName, setUsername } from '../redux/billingSlice'
@@ -39,6 +40,7 @@ import {
   fetchOwnHeadphoneClaim,
   startMembershipCheckout,
 } from '../services/billing/kitCheckout'
+import { openPaymentReceipt } from '../services/billing/paymentReceipt'
 import type { MainStackParamList } from '../types'
 
 type Props = {
@@ -49,6 +51,8 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
   const { isPro, planExpiresAt, username, displayName } = useEntitlements()
   const [busy, setBusy] = useState(false)
+  const [receiptBusy, setReceiptBusy] = useState(false)
+  const [showPaySuccess, setShowPaySuccess] = useState(false)
   const [name, setName] = useState(displayName ?? '')
   const [mobile, setMobile] = useState(username ?? '')
   const [organization, setOrganization] = useState('')
@@ -91,6 +95,24 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
     void refresh()
   }, [refresh])
 
+  const onDownloadReceipt = async () => {
+    setReceiptBusy(true)
+    try {
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error('Membership is unavailable right now.')
+      }
+      await openPaymentReceipt(supabase, {
+        memberName: name.trim(),
+        organizationName: organization.trim(),
+      })
+    } catch (e) {
+      Alert.alert('Receipt', e instanceof Error ? e.message : 'Could not open receipt')
+    } finally {
+      setReceiptBusy(false)
+    }
+  }
+
   const onPay = async () => {
     if (name.trim().length < 2) {
       Alert.alert('Name', 'Enter your name.')
@@ -124,8 +146,8 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
       await startMembershipCheckout(supabase, memberType)
       setPaid(true)
+      setShowPaySuccess(true)
       await refreshBillingEntitlements(dispatch)
-      Alert.alert('Membership active', 'The full library is yours for a year.')
     } catch (e) {
       Alert.alert('Payment', e instanceof Error ? e.message : 'Payment failed')
     } finally {
@@ -143,6 +165,8 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
         })
       : null
 
+  const showMemberState = paid || isPro
+
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
@@ -157,13 +181,56 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          {paid || isPro ? (
+        <ScrollView
+          contentContainerStyle={[styles.scroll, webMaxWidth(560)]}
+          keyboardShouldPersistTaps="handled"
+        >
+          {showMemberState ? (
             <>
+              {showPaySuccess ? (
+                <View style={styles.card}>
+                  <Text style={styles.successTitle}>Membership active</Text>
+                  <Text style={styles.body}>
+                    The full library is yours for a year. Save your receipt for reimbursement.
+                  </Text>
+                  <HomeLeafButton
+                    label={receiptBusy ? 'Opening receipt…' : 'Download receipt'}
+                    onPress={() => {
+                      if (!receiptBusy) {
+                        void onDownloadReceipt()
+                      }
+                    }}
+                    showPlay={false}
+                    fullWidth
+                  />
+                  {!claimed ? (
+                    <Pressable
+                      style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}
+                      onPress={() => navigation.navigate('HeadphoneClaim')}
+                    >
+                      <Text style={styles.secondaryBtnText}>Claim free headphones</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : null}
+
               <View style={styles.card}>
                 <Text style={styles.step}>Membership</Text>
                 <Text style={styles.ok}>Active{expiresLabel ? ` until ${expiresLabel}` : ''}</Text>
+                {!showPaySuccess ? (
+                  <HomeLeafButton
+                    label={receiptBusy ? 'Opening receipt…' : 'Download payment receipt'}
+                    onPress={() => {
+                      if (!receiptBusy) {
+                        void onDownloadReceipt()
+                      }
+                    }}
+                    showPlay={false}
+                    fullWidth
+                  />
+                ) : null}
               </View>
+
               <View style={styles.card}>
                 <Text style={styles.step}>Headphones</Text>
                 <Text style={styles.body}>
@@ -172,17 +239,12 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                 {claimed ? (
                   <Text style={styles.ok}>Request submitted ({claimStatus ?? 'pending'})</Text>
                 ) : (
-                  <Pressable
-                    style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
+                  <HomeLeafButton
+                    label="Request headphones"
                     onPress={() => navigation.navigate('HeadphoneClaim')}
-                  >
-                    <LinearGradient
-                      colors={[HabitTheme.accent, HabitTheme.accent]}
-                      style={styles.btnGrad}
-                    >
-                      <Text style={styles.btnText}>Request headphones</Text>
-                    </LinearGradient>
-                  </Pressable>
+                    showPlay={false}
+                    fullWidth
+                  />
                 )}
               </View>
             </>
@@ -194,7 +256,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                 value={name}
                 onChangeText={setName}
                 placeholder="Your name"
-                placeholderTextColor={HabitTheme.textMuted}
+                placeholderTextColor={PraaniTheme.muted}
                 autoCapitalize="words"
               />
               <Text style={styles.label}>Mobile</Text>
@@ -203,7 +265,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                 value={mobile}
                 onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
                 placeholder="10-digit Indian number"
-                placeholderTextColor={HabitTheme.textMuted}
+                placeholderTextColor={PraaniTheme.muted}
                 keyboardType="number-pad"
                 maxLength={10}
               />
@@ -213,7 +275,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                 value={organization}
                 onChangeText={setOrganization}
                 placeholder="Organization name"
-                placeholderTextColor={HabitTheme.textMuted}
+                placeholderTextColor={PraaniTheme.muted}
                 autoCapitalize="words"
               />
 
@@ -241,30 +303,25 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
                 </Text>
               </Pressable>
 
-              <Pressable
-                style={({ pressed }) => [
-                  styles.btn,
-                  pressed && styles.pressed,
-                  (!memberType || busy) && styles.btnOff,
-                ]}
-                onPress={() => void onPay()}
-                disabled={busy || !memberType}
-              >
-                <LinearGradient
-                  colors={[HabitTheme.accent, HabitTheme.accent]}
-                  style={styles.btnGrad}
-                >
-                  {busy ? (
-                    <ActivityIndicator color="#12241F" />
-                  ) : (
-                    <Text style={styles.btnText}>
-                      {memberType
-                        ? `Pay ₹${price.toLocaleString('en-IN')} · unlock`
-                        : 'Choose a plan'}
-                    </Text>
-                  )}
-                </LinearGradient>
-              </Pressable>
+              <HomeLeafButton
+                label={
+                  busy
+                    ? 'Processing…'
+                    : memberType
+                    ? `Pay ₹${price.toLocaleString('en-IN')} · unlock`
+                    : 'Choose a plan'
+                }
+                onPress={() => {
+                  if (!busy && memberType) {
+                    void onPay()
+                  }
+                }}
+                showPlay={false}
+                fullWidth
+              />
+              {busy ? (
+                <ActivityIndicator color={PraaniTheme.primary} style={styles.spinner} />
+              ) : null}
             </View>
           )}
         </ScrollView>
@@ -274,13 +331,13 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: HabitTheme.bg },
+  safe: { flex: 1, backgroundColor: HomeStudioTheme.canvas },
   flex: { flex: 1 },
   header: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 28,
-    color: HabitTheme.text,
+    color: PraaniTheme.ink,
     marginTop: 8,
     letterSpacing: -0.4,
   },
@@ -288,66 +345,83 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
     marginTop: 8,
   },
-  scroll: { padding: 20, gap: 14, paddingBottom: 48 },
+  scroll: { padding: 20, gap: 14, paddingBottom: 48, alignSelf: 'center', width: '100%' },
   card: {
-    backgroundColor: HabitTheme.card,
-    borderRadius: 18,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.card,
     borderWidth: 1,
-    borderColor: HabitTheme.cardBorder,
+    borderColor: PraaniTheme.border,
     padding: 16,
     gap: 8,
+    ...PraaniTheme.shadowCard,
   },
-  step: { fontFamily: HomeFonts.bold, fontSize: 16, color: HabitTheme.text },
-  body: { fontFamily: HomeFonts.medium, fontSize: 13, color: HabitTheme.textMuted, lineHeight: 18 },
-  ok: { fontFamily: HomeFonts.bold, fontSize: 14, color: HabitTheme.accent, marginTop: 4 },
+  successTitle: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 20,
+    color: PraaniTheme.primary,
+  },
+  step: { fontFamily: HomeFonts.bold, fontSize: 16, color: PraaniTheme.ink },
+  body: { fontFamily: HomeFonts.medium, fontSize: 13, color: PraaniTheme.sub, lineHeight: 18 },
+  ok: { fontFamily: HomeFonts.bold, fontSize: 14, color: PraaniTheme.primary, marginTop: 4 },
   label: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: HabitTheme.textSecondary,
+    color: PraaniTheme.sub,
     marginTop: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: HabitTheme.cardBorderStrong,
+    borderColor: PraaniTheme.border,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: Platform.OS === 'ios' ? 12 : 10,
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    color: HabitTheme.text,
+    color: PraaniTheme.ink,
+    backgroundColor: HomeStudioTheme.canvas,
   },
   choice: {
     borderWidth: 1,
-    borderColor: HabitTheme.cardBorder,
+    borderColor: PraaniTheme.border,
     borderRadius: 14,
     padding: 14,
     marginTop: 6,
   },
   choiceOn: {
-    borderColor: HabitTheme.accent,
-    backgroundColor: HabitTheme.accentSoft,
+    borderColor: PraaniTheme.primary,
+    backgroundColor: PraaniTheme.primaryLight,
   },
   choiceTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  choiceTitle: { fontFamily: HomeFonts.bold, fontSize: 15, color: HabitTheme.text },
+  choiceTitle: { fontFamily: HomeFonts.bold, fontSize: 15, color: PraaniTheme.ink },
   choiceSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
     marginTop: 4,
   },
   offerPill: {
-    backgroundColor: '#1E6B57',
+    backgroundColor: PraaniTheme.primary,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
-  offerPillText: { fontFamily: HomeFonts.bold, fontSize: 11, color: '#1C1917' },
-  btn: { marginTop: 12, borderRadius: 999, overflow: 'hidden' },
-  btnOff: { opacity: 0.55 },
+  offerPillText: { fontFamily: HomeFonts.bold, fontSize: 11, color: '#FFFFFF' },
+  secondaryBtn: {
+    marginTop: 8,
+    paddingVertical: 14,
+    alignItems: 'center',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: PraaniTheme.primary,
+  },
+  secondaryBtnText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 15,
+    color: PraaniTheme.primary,
+  },
   pressed: { opacity: 0.92 },
-  btnGrad: { paddingVertical: 14, alignItems: 'center' },
-  btnText: { fontFamily: HomeFonts.bold, fontSize: 15, color: '#12241F' },
+  spinner: { marginTop: 8 },
 })

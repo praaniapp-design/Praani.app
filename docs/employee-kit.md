@@ -34,9 +34,10 @@
    - `verify-razorpay-payment`
    - `razorpay-webhook`
    - `submit-headphone-claim`
+   - `get-payment-receipt`
    - `save-push-subscription`
    - `send-web-push`
-4. Set secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+4. Set secrets: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `RECEIPT_MERCHANT_NAME`, `RECEIPT_MERCHANT_ADDRESS`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 5. Client `.env`: `EXPO_PUBLIC_SUPABASE_*`, `EXPO_PUBLIC_RAZORPAY_KEY_ID`, then `EXPO_PUBLIC_BILLING_DISABLED=false`
 6. Point Razorpay webhook to `.../functions/v1/razorpay-webhook` for `payment.captured`
 

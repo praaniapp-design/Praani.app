@@ -2,9 +2,11 @@ import React, { useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { webMaxWidth } from '../../constants/responsive'
 import { HomeLeafButton } from '../../components/home/studio/HomeLeafButton'
+import { HeaderBackButton } from '../../components/ui/HeaderBackButton'
 import { flowStepsSummary } from '../../data/resetProtocols'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { logDailyCheckin } from '../../redux/moodSlice'
@@ -117,183 +119,184 @@ export default function CheckInScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.topBar}>
-        {step > 0 ? (
-          <TouchableOpacity
-            onPress={goBack}
-            style={styles.navBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Go back a step"
-          >
-            <Text style={styles.navText}>Back</Text>
-          </TouchableOpacity>
-        ) : (
-          <View style={styles.navBtn} />
-        )}
-        <Text style={styles.progress}>
-          {step + 1} / {STEPS.length}
-        </Text>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.navBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Close check-in"
-        >
-          <Text style={styles.navText}>Close</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.progressTrack}>
-        <View style={[styles.progressFill, { width: `${((step + 1) / STEPS.length) * 100}%` }]} />
-      </View>
-
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        {stepId === 'mood' && (
-          <View style={styles.body}>
-            <Text style={styles.title}>How do you feel?</Text>
-            <Text style={styles.hint}>Your overall mood right now</Text>
-            <View style={styles.chipRow}>
-              {MOODS.map((m) => (
-                <TouchableOpacity
-                  key={m.value}
-                  style={[styles.chip, mood === m.value && styles.chipOn]}
-                  onPress={() => setMood(m.value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: mood === m.value }}
-                  accessibilityLabel={m.label}
-                >
-                  <Text style={[styles.chipText, mood === m.value && styles.chipTextOn]}>
-                    {m.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
-          </View>
-        )}
-
-        {stepId === 'energy' && (
-          <View style={styles.body}>
-            <Text style={styles.title}>Energy level?</Text>
-            <Text style={styles.hint}>Separate from mood — how fueled do you feel?</Text>
-            <View style={styles.chipRow}>
-              {ENERGIES.map((e) => (
-                <TouchableOpacity
-                  key={e.value}
-                  style={[styles.chip, energy === e.value && styles.chipOn]}
-                  onPress={() => setEnergy(e.value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: energy === e.value }}
-                  accessibilityLabel={e.label}
-                >
-                  <Text style={[styles.chipText, energy === e.value && styles.chipTextOn]}>
-                    {e.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
-          </View>
-        )}
-
-        {stepId === 'need' && (
-          <View style={styles.body}>
-            <Text style={styles.title}>What do you need today?</Text>
-            {NEEDS.map((n) => (
-              <TouchableOpacity
-                key={n.id}
-                style={[styles.option, need === n.id && styles.optionOn]}
-                onPress={() => setNeed(n.id)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: need === n.id }}
-                accessibilityLabel={n.label}
-              >
-                <Text style={styles.optionText}>{n.label}</Text>
-              </TouchableOpacity>
-            ))}
-            <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
-          </View>
-        )}
-
-        {stepId === 'stress' && (
-          <View style={styles.body}>
-            <Text style={styles.title}>Stress level: {stress}/10</Text>
-            <View style={styles.stressRow}>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                <TouchableOpacity
-                  key={n}
-                  style={[styles.stressDot, stress >= n && styles.stressDotOn]}
-                  onPress={() => setStress(n)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: stress === n }}
-                  accessibilityLabel={`Stress level ${n} of 10`}
-                />
-              ))}
-            </View>
-            <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
-          </View>
-        )}
-
-        {stepId === 'reasons' && (
-          <View style={styles.body}>
-            <Text style={styles.title}>What’s weighing on you?</Text>
-            <Text style={styles.hint}>Optional — pick any that fit</Text>
-            <View style={styles.chipRow}>
-              {REASONS.map((r) => {
-                const on = reasons.includes(r.id)
-                return (
-                  <TouchableOpacity
-                    key={r.id}
-                    style={[styles.chip, on && styles.chipOn]}
-                    onPress={() => toggleReason(r.id)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: on }}
-                    accessibilityLabel={r.label}
-                  >
-                    <Text style={[styles.chipText, on && styles.chipTextOn]}>{r.label}</Text>
-                  </TouchableOpacity>
-                )
-              })}
-            </View>
-            <HomeLeafButton label="See my flow" onPress={goNext} showPlay={false} fullWidth />
-          </View>
-        )}
-
-        {stepId === 'finish' && (
-          <View style={styles.body}>
-            <Text style={styles.eyebrow}>FOR YOU NOW</Text>
-            <Text style={styles.title}>{prescription.flow.title}</Text>
-            <Text style={styles.intent}>{prescription.flow.intent}</Text>
-            <Text style={styles.meta}>
-              {prescription.flow.totalMinutesLabel} · {flowStepsSummary(prescription.flow.steps)}
-            </Text>
-
-            <View style={styles.whyCard}>
-              {prescription.stepWhys.map((why, i) => (
-                <Text key={`${i}-${why.slice(0, 12)}`} style={styles.whyLine}>
-                  {i + 1}. {why}
-                </Text>
-              ))}
-            </View>
-
-            <HomeLeafButton
-              label="Start mood flow"
-              onPress={startFlow}
-              accessibilityLabel="Start mood flow"
-              fullWidth
+      <View style={styles.shell}>
+        <View style={styles.topBar}>
+          {step > 0 ? (
+            <HeaderBackButton
+              onPress={goBack}
+              color={PraaniTheme.ink}
+              accessibilityLabel="Go back a step"
             />
+          ) : (
+            <View style={styles.navSpacer} />
+          )}
+          <Text style={styles.progress}>
+            {step + 1} / {STEPS.length}
+          </Text>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.closeBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Close check-in"
+          >
+            <Text style={styles.closeText}>Close</Text>
+          </TouchableOpacity>
+        </View>
 
-            <TouchableOpacity
-              style={styles.secondaryCta}
-              onPress={startQuick}
-              accessibilityRole="button"
-              accessibilityLabel={`Quick session: ${prescription.quick.title}`}
-            >
-              <Text style={styles.secondaryCtaText}>Quick only · {prescription.quick.title}</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${((step + 1) / STEPS.length) * 100}%` }]} />
+        </View>
+
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          {stepId === 'mood' && (
+            <View style={styles.body}>
+              <Text style={styles.title}>How do you feel?</Text>
+              <Text style={styles.hint}>Your overall mood right now</Text>
+              <View style={styles.chipRow}>
+                {MOODS.map((m) => (
+                  <TouchableOpacity
+                    key={m.value}
+                    style={[styles.chip, mood === m.value && styles.chipOn]}
+                    onPress={() => setMood(m.value)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: mood === m.value }}
+                    accessibilityLabel={m.label}
+                  >
+                    <Text style={[styles.chipText, mood === m.value && styles.chipTextOn]}>
+                      {m.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
+            </View>
+          )}
+
+          {stepId === 'energy' && (
+            <View style={styles.body}>
+              <Text style={styles.title}>Energy level?</Text>
+              <Text style={styles.hint}>Separate from mood — how fueled do you feel?</Text>
+              <View style={styles.chipRow}>
+                {ENERGIES.map((e) => (
+                  <TouchableOpacity
+                    key={e.value}
+                    style={[styles.chip, energy === e.value && styles.chipOn]}
+                    onPress={() => setEnergy(e.value)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: energy === e.value }}
+                    accessibilityLabel={e.label}
+                  >
+                    <Text style={[styles.chipText, energy === e.value && styles.chipTextOn]}>
+                      {e.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
+            </View>
+          )}
+
+          {stepId === 'need' && (
+            <View style={styles.body}>
+              <Text style={styles.title}>What do you need today?</Text>
+              {NEEDS.map((n) => (
+                <TouchableOpacity
+                  key={n.id}
+                  style={[styles.option, need === n.id && styles.optionOn]}
+                  onPress={() => setNeed(n.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: need === n.id }}
+                  accessibilityLabel={n.label}
+                >
+                  <Text style={[styles.optionText, need === n.id && styles.optionTextOn]}>
+                    {n.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+              <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
+            </View>
+          )}
+
+          {stepId === 'stress' && (
+            <View style={styles.body}>
+              <Text style={styles.title}>Stress level: {stress}/10</Text>
+              <View style={styles.stressRow}>
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                  <TouchableOpacity
+                    key={n}
+                    style={[styles.stressDot, stress >= n && styles.stressDotOn]}
+                    onPress={() => setStress(n)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: stress === n }}
+                    accessibilityLabel={`Stress level ${n} of 10`}
+                  />
+                ))}
+              </View>
+              <HomeLeafButton label="Next" onPress={goNext} showPlay={false} fullWidth />
+            </View>
+          )}
+
+          {stepId === 'reasons' && (
+            <View style={styles.body}>
+              <Text style={styles.title}>What’s weighing on you?</Text>
+              <Text style={styles.hint}>Optional — pick any that fit</Text>
+              <View style={styles.chipRow}>
+                {REASONS.map((r) => {
+                  const on = reasons.includes(r.id)
+                  return (
+                    <TouchableOpacity
+                      key={r.id}
+                      style={[styles.chip, on && styles.chipOn]}
+                      onPress={() => toggleReason(r.id)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={r.label}
+                    >
+                      <Text style={[styles.chipText, on && styles.chipTextOn]}>{r.label}</Text>
+                    </TouchableOpacity>
+                  )
+                })}
+              </View>
+              <HomeLeafButton label="See my flow" onPress={goNext} showPlay={false} fullWidth />
+            </View>
+          )}
+
+          {stepId === 'finish' && (
+            <View style={styles.body}>
+              <Text style={styles.eyebrow}>FOR YOU NOW</Text>
+              <Text style={styles.title}>{prescription.flow.title}</Text>
+              <Text style={styles.intent}>{prescription.flow.intent}</Text>
+              <Text style={styles.meta}>
+                {prescription.flow.totalMinutesLabel} · {flowStepsSummary(prescription.flow.steps)}
+              </Text>
+
+              <View style={styles.whyCard}>
+                {prescription.stepWhys.map((why, i) => (
+                  <Text key={`${i}-${why.slice(0, 12)}`} style={styles.whyLine}>
+                    {i + 1}. {why}
+                  </Text>
+                ))}
+              </View>
+
+              <HomeLeafButton
+                label="Start mood flow"
+                onPress={startFlow}
+                accessibilityLabel="Start mood flow"
+                fullWidth
+              />
+
+              <TouchableOpacity
+                style={styles.secondaryCta}
+                onPress={startQuick}
+                accessibilityRole="button"
+                accessibilityLabel={`Quick session: ${prescription.quick.title}`}
+              >
+                <Text style={styles.secondaryCtaText}>Quick only · {prescription.quick.title}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </ScrollView>
+      </View>
     </SafeAreaView>
   )
 }
@@ -301,35 +304,53 @@ export default function CheckInScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.canvas,
-    paddingHorizontal: 24,
+    backgroundColor: PraaniTheme.canvas,
+  },
+  shell: {
+    flex: 1,
+    width: '100%',
+    alignSelf: 'center',
+    ...webMaxWidth(560),
+    paddingHorizontal: 20,
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingTop: 4,
+    paddingBottom: 8,
   },
-  navBtn: { padding: 8, minWidth: 64 },
-  navText: {
+  navSpacer: {
+    width: 44,
+    height: 44,
+  },
+  closeBtn: {
+    minWidth: 64,
+    height: 44,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  closeText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: HomeStudioTheme.textSecondary,
+    fontSize: 15,
+    color: HomeStudioTheme.leaf,
   },
   progress: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: HomeStudioTheme.leaf,
+    fontSize: 13,
+    color: HomeStudioTheme.textSecondary,
+    letterSpacing: 0.2,
   },
   progressTrack: {
-    height: 3,
+    height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(251, 246, 236, 0.1)',
+    backgroundColor: HomeStudioTheme.muted,
     overflow: 'hidden',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   progressFill: {
-    height: 3,
+    height: 4,
     borderRadius: 2,
     backgroundColor: HomeStudioTheme.leaf,
   },
@@ -341,20 +362,21 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     paddingBottom: 24,
-    paddingTop: 12,
+    paddingTop: 8,
   },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 28,
-    color: HomeStudioTheme.cream,
+    color: PraaniTheme.ink,
     letterSpacing: -0.4,
+    lineHeight: 34,
     marginBottom: 8,
   },
   hint: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: HomeStudioTheme.textMuted,
-    marginBottom: 20,
+    color: HomeStudioTheme.textSecondary,
+    marginBottom: 22,
     lineHeight: 20,
   },
   eyebrow: {
@@ -378,62 +400,67 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   whyCard: {
-    borderRadius: 16,
+    borderRadius: PraaniTheme.radius.card,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: HomeStudioTheme.glassSurface,
-    padding: 14,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+    padding: 16,
     gap: 10,
     marginBottom: 24,
+    ...PraaniTheme.shadowCard,
   },
   whyLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: HomeStudioTheme.textSecondary,
-    lineHeight: 18,
+    fontSize: 14,
+    color: PraaniTheme.ink,
+    lineHeight: 20,
   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
     marginBottom: 28,
   },
   chip: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 999,
+    paddingVertical: 11,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: HomeStudioTheme.glassSurface,
+    borderColor: '#E0E5E1',
+    backgroundColor: HomeStudioTheme.muted,
   },
   chipOn: {
-    backgroundColor: 'rgba(74, 222, 128, 0.14)',
+    backgroundColor: HomeStudioTheme.leaf,
     borderColor: HomeStudioTheme.leaf,
   },
   chipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: HomeStudioTheme.textMuted,
+    fontSize: 14,
+    color: HomeStudioTheme.textSecondary,
   },
   chipTextOn: {
-    color: HomeStudioTheme.leaf,
+    color: '#FFFFFF',
   },
   option: {
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: HomeStudioTheme.glassSurface,
-    marginBottom: 8,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+    marginBottom: 10,
+    ...PraaniTheme.shadowCard,
   },
   optionOn: {
     borderColor: HomeStudioTheme.leaf,
-    backgroundColor: 'rgba(74, 222, 128, 0.12)',
+    backgroundColor: HomeStudioTheme.accentWash,
   },
   optionText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 16,
-    color: HomeStudioTheme.cream,
+    color: PraaniTheme.ink,
+  },
+  optionTextOn: {
+    color: HomeStudioTheme.forest,
   },
   stressRow: {
     flexDirection: 'row',
@@ -442,12 +469,12 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   stressDot: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: HomeStudioTheme.glassSurface,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: HomeStudioTheme.muted,
     borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
+    borderColor: '#E0E5E1',
   },
   stressDotOn: {
     backgroundColor: HomeStudioTheme.leaf,

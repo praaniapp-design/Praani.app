@@ -2,19 +2,19 @@ import React, { useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import { HabitTheme } from '../constants/HabitTheme'
+import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
+import { webMaxWidth } from '../constants/responsive'
 import { useEntitlements } from '../hooks/useEntitlements'
 import { fetchMemberProfile } from '../services/billing/memberAuth'
 import { ensureKitAuthSession } from '../services/billing/runBillingSync'
@@ -94,32 +94,32 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Field
-          label="Shipping address"
-          value={shippingAddress}
-          onChangeText={setShippingAddress}
-          multiline
-        />
-        <Field label="Organization" value={organizationName} onChangeText={setOrganizationName} />
-        <Field label="Employee number" value={employeeCode} onChangeText={setEmployeeCode} />
+      <ScrollView
+        contentContainerStyle={[styles.scroll, webMaxWidth(560)]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.card}>
+          <Field
+            label="Shipping address"
+            value={shippingAddress}
+            onChangeText={setShippingAddress}
+            multiline
+          />
+          <Field label="Organization" value={organizationName} onChangeText={setOrganizationName} />
+          <Field label="Employee number" value={employeeCode} onChangeText={setEmployeeCode} />
 
-        <Pressable
-          style={({ pressed }) => [styles.btn, pressed && styles.pressed]}
-          onPress={() => void onSubmit()}
-          disabled={busy}
-        >
-          <LinearGradient
-            colors={[HabitTheme.accent, 'rgba(30, 107, 87, 1)']}
-            style={styles.btnGrad}
-          >
-            {busy ? (
-              <ActivityIndicator color="#12241F" />
-            ) : (
-              <Text style={styles.btnText}>Submit request</Text>
-            )}
-          </LinearGradient>
-        </Pressable>
+          <HomeLeafButton
+            label={busy ? 'Submitting…' : 'Submit request'}
+            onPress={() => {
+              if (!busy) {
+                void onSubmit()
+              }
+            }}
+            showPlay={false}
+            fullWidth
+          />
+          {busy ? <ActivityIndicator color={PraaniTheme.primary} style={styles.spinner} /> : null}
+        </View>
       </ScrollView>
     </SafeAreaView>
   )
@@ -143,7 +143,7 @@ function Field({
         style={[styles.input, multiline && styles.inputMulti]}
         value={value}
         onChangeText={onChangeText}
-        placeholderTextColor={HabitTheme.textMuted}
+        placeholderTextColor={PraaniTheme.muted}
         multiline={multiline}
       />
     </View>
@@ -151,38 +151,44 @@ function Field({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: HabitTheme.bg },
+  safe: { flex: 1, backgroundColor: HomeStudioTheme.canvas },
   header: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8 },
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 26,
-    color: HabitTheme.text,
+    color: PraaniTheme.ink,
     marginTop: 8,
   },
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
     marginTop: 8,
   },
-  scroll: { padding: 20, gap: 14, paddingBottom: 48 },
-  field: { gap: 6 },
-  label: { fontFamily: HomeFonts.semiBold, fontSize: 13, color: HabitTheme.textSecondary },
-  input: {
-    backgroundColor: HabitTheme.card,
+  scroll: { padding: 20, paddingBottom: 48, alignSelf: 'center', width: '100%' },
+  card: {
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.card,
     borderWidth: 1,
-    borderColor: HabitTheme.cardBorder,
+    borderColor: PraaniTheme.border,
+    padding: 16,
+    gap: 14,
+    ...PraaniTheme.shadowCard,
+  },
+  field: { gap: 6 },
+  label: { fontFamily: HomeFonts.semiBold, fontSize: 13, color: PraaniTheme.sub },
+  input: {
+    backgroundColor: HomeStudioTheme.canvas,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: HabitTheme.text,
+    color: PraaniTheme.ink,
   },
   inputMulti: { minHeight: 96, textAlignVertical: 'top' },
-  btn: { marginTop: 8, borderRadius: 999, overflow: 'hidden' },
-  pressed: { opacity: 0.92 },
-  btnGrad: { paddingVertical: 15, alignItems: 'center' },
-  btnText: { fontFamily: HomeFonts.bold, fontSize: 16, color: '#12241F' },
+  spinner: { marginTop: 8 },
 })

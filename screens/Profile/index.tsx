@@ -26,6 +26,10 @@ import { resetJourneys } from '../../redux/journeySlice'
 import { reset } from '../../redux/meditationSlice'
 import { resetYoga } from '../../redux/yogaSlice'
 import { fetchOwnHeadphoneClaim } from '../../services/billing/kitCheckout'
+import {
+  openPaymentReceipt,
+  fetchLatestCapturedPayment,
+} from '../../services/billing/paymentReceipt'
 import { logoutToWelcome } from '../../services/billing/sessionLogout'
 import { getSupabase } from '../../services/billing/supabase'
 import { ProfileParamList, MainStackParamList } from '../../types'
@@ -102,11 +106,14 @@ export default function ProfileScreen({ navigation }: Props) {
   const { isPro } = useEntitlements()
   const rootNav = useNavigation()
   const [claimStatus, setClaimStatus] = React.useState<string | null>(null)
+  const [hasReceipt, setHasReceipt] = React.useState(false)
+  const [receiptBusy, setReceiptBusy] = React.useState(false)
   const [pending, setPending] = React.useState<PendingAction>(null)
 
   React.useEffect(() => {
     if (!isPro) {
       setClaimStatus(null)
+      setHasReceipt(false)
       return
     }
     void (async () => {
@@ -114,10 +121,29 @@ export default function ProfileScreen({ navigation }: Props) {
       if (!supabase) {
         return
       }
-      const claim = await fetchOwnHeadphoneClaim(supabase)
+      const [claim, payment] = await Promise.all([
+        fetchOwnHeadphoneClaim(supabase),
+        fetchLatestCapturedPayment(supabase),
+      ])
       setClaimStatus(claim?.status ?? null)
+      setHasReceipt(Boolean(payment?.razorpayPaymentId))
     })()
   }, [isPro])
+
+  const onDownloadReceipt = async () => {
+    setReceiptBusy(true)
+    try {
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error('Membership is unavailable right now.')
+      }
+      await openPaymentReceipt(supabase)
+    } catch (e) {
+      console.warn('Receipt download failed', e)
+    } finally {
+      setReceiptBusy(false)
+    }
+  }
 
   const openMembership = () => {
     const main =
@@ -200,8 +226,17 @@ export default function ProfileScreen({ navigation }: Props) {
               title={membership.title}
               subtitle={membership.subtitle}
               onPress={openMembership}
-              isLast
+              isLast={!hasReceipt}
             />
+            {hasReceipt ? (
+              <ProfileRow
+                icon="document-text-outline"
+                title={receiptBusy ? 'Opening receipt…' : 'Payment receipt'}
+                subtitle="Download for reimbursement"
+                onPress={() => void onDownloadReceipt()}
+                isLast
+              />
+            ) : null}
           </HabitGlassCard>
 
           <BreatheSettingsSection />

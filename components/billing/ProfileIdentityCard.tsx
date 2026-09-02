@@ -1,7 +1,5 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { HabitGlassCard } from '../habits/HabitGlassCard'
-import { HabitTheme } from '../../constants/HabitTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { useEntitlements } from '../../hooks/useEntitlements'
@@ -28,9 +26,9 @@ export function ProfileIdentityCard(): React.ReactElement {
 
   if (isConfigured && !bootstrapComplete) {
     return (
-      <HabitGlassCard style={styles.card}>
+      <View style={styles.card}>
         <Text style={styles.muted}>Loading your account…</Text>
-      </HabitGlassCard>
+      </View>
     )
   }
 
@@ -45,7 +43,7 @@ export function ProfileIdentityCard(): React.ReactElement {
       : null
 
   return (
-    <HabitGlassCard style={[styles.card, isPro && styles.cardPro]} accentEdge>
+    <View style={[styles.card, isPro && styles.cardPro]}>
       <View style={styles.headerRow}>
         <View style={[styles.avatar, isPro && styles.avatarPro]}>
           <Text style={styles.avatarText}>{initialsFromName(name)}</Text>
@@ -76,7 +74,7 @@ export function ProfileIdentityCard(): React.ReactElement {
             : 'Yearly membership is active'
           : 'Join to unlock the full library and complimentary headphones'}
       </Text>
-    </HabitGlassCard>
+    </View>
   )
 }
 
@@ -84,6 +82,11 @@ const styles = StyleSheet.create({
   card: {
     padding: 20,
     marginBottom: 20,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
   },
   cardPro: {
     borderColor: PraaniTheme.primary,
@@ -97,7 +100,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: HabitTheme.accentSoft,
+    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -107,18 +110,18 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: HabitTheme.text,
+    color: PraaniTheme.primary,
   },
   headerText: { flex: 1 },
   name: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: HabitTheme.text,
+    color: PraaniTheme.ink,
   },
   phone: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HabitTheme.textSecondary,
+    color: PraaniTheme.sub,
     marginTop: 2,
   },
   badge: {
@@ -132,8 +135,8 @@ const styles = StyleSheet.create({
     borderColor: PraaniTheme.primary,
   },
   badgeFree: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderColor: HabitTheme.cardBorder,
+    backgroundColor: PraaniTheme.primaryLight,
+    borderColor: PraaniTheme.border,
   },
   badgeText: {
     fontFamily: HomeFonts.bold,
@@ -141,18 +144,18 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   badgeTextPro: { color: PraaniTheme.primary },
-  badgeTextFree: { color: HabitTheme.textMuted },
+  badgeTextFree: { color: PraaniTheme.sub },
   statusLine: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
     lineHeight: 18,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
     marginTop: 14,
   },
   muted: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
   },
   warn: {
     color: PraaniTheme.sub,
