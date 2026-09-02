@@ -7,8 +7,8 @@ Append-only. Newest at top.
 ## F-027 — Production deploy pending
 - **Sev:** n/a
 - **Module:** release / deploy
-- **Status:** Open — `origin/main` at `b2900d3`; `praani.app` not yet on new build
-- **Resolution:** Push complete; Netlify CLI needs `netlify login` or trigger deploy from Netlify dashboard. Local smoke pass on `serve:web`.
+- **Status:** Closed — `origin/main` at `6fcd4ba`; pushed 2026-09-02; Netlify auto-deploy from `main`
+- **Resolution:** Ship-readiness commit includes CheckIn light theme, membership UX, receipt flow. Production smoke on `praani.app`: `/checkin`, `/listen/player`, `/daily-flow/studio`, Home, `theme-color` `#2E5E4E` — all pass. Confirm Netlify env has `EXPO_PUBLIC_BILLING_DISABLED=true`.
 
 ---
 
