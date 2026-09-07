@@ -1,9 +1,14 @@
 import { Platform } from 'react-native'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { buildReceiptPdfBytes } from './receiptPdf'
 
 type ReceiptResponse = {
   ok?: boolean
-  html?: string
+  invoiceNumber?: string
+  memberName?: string
+  mobile?: string
+  organization?: string
+  plan?: string | null
   paymentId?: string
   orderId?: string
   amountPaise?: number
@@ -56,7 +61,23 @@ export async function fetchLatestCapturedPayment(
   }
 }
 
-/** Open a printable payment receipt in a new browser tab (web/PWA only). */
+function downloadPdfBytes(bytes: Uint8Array, invoiceNumber: string): void {
+  const filename = `Praani-${invoiceNumber}.pdf`
+  const copy = new Uint8Array(bytes.byteLength)
+  copy.set(bytes)
+  const blob = new Blob([copy.buffer], { type: 'application/pdf' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.rel = 'noopener'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 30_000)
+}
+
+/** Download membership payment receipt as PDF (web/PWA). */
 export async function openPaymentReceipt(
   supabase: SupabaseClient,
   fields?: { memberName?: string; organizationName?: string }
@@ -76,13 +97,26 @@ export async function openPaymentReceipt(
   if (error) {
     throw new Error(error.message ?? 'Could not load receipt')
   }
-  if (!data?.html) {
+  if (
+    !data?.ok ||
+    !data.invoiceNumber ||
+    !data.paymentId ||
+    !data.orderId ||
+    data.amountPaise == null
+  ) {
     throw new Error(data?.error ?? 'Receipt unavailable')
   }
 
-  const url = `data:text/html;charset=utf-8,${encodeURIComponent(data.html)}`
-  const tab = window.open(url, '_blank', 'noopener,noreferrer')
-  if (!tab) {
-    throw new Error('Allow pop-ups to open your receipt, then try again.')
-  }
+  const bytes = buildReceiptPdfBytes({
+    invoiceNumber: data.invoiceNumber,
+    memberName: data.memberName || 'Member',
+    mobile: data.mobile || '',
+    organization: data.organization || '',
+    amountPaise: data.amountPaise,
+    plan: data.plan,
+    paymentId: data.paymentId,
+    orderId: data.orderId,
+    paidAt: data.paidAt || new Date().toISOString(),
+  })
+  downloadPdfBytes(bytes, data.invoiceNumber)
 }

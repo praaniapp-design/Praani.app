@@ -1,0 +1,142 @@
+import { pdfEscape, textWidth } from '../services/billing/pdfText'
+import {
+  amountInWords,
+  buildReceiptPdfBytes,
+  formatDate,
+  formatMobile,
+  titleCase,
+} from '../services/billing/receiptPdf'
+
+const FIELDS = {
+  invoiceNumber: 'PRAANI-2026-000001',
+  memberName: 'bala',
+  mobile: '9994276939',
+  organization: 'bob',
+  amountPaise: 200000,
+  plan: 'annual_corporate',
+  paymentId: 'pay_TXFhPNfU5y9yUT',
+  orderId: 'order_TXFg6efDHLy2EB',
+  paidAt: '2026-09-02T10:30:00.000Z',
+}
+
+const ascii = (bytes: Uint8Array) => Buffer.from(bytes).toString('latin1')
+
+describe('pdf text encoding', () => {
+  it('emits an octal WinAnsi escape for the middle dot instead of "?"', () => {
+    expect(pdfEscape('Praani \u00B7 praani.app')).toBe('Praani \\267 praani.app')
+  })
+
+  it('never silently degrades punctuation to a question mark', () => {
+    const punctuation = '\u00B7\u2013\u2014\u2018\u2019\u201C\u201D'
+    expect(pdfEscape(punctuation)).not.toContain('?')
+  })
+
+  it('spells out the rupee sign, which has no WinAnsi slot', () => {
+    expect(pdfEscape('\u20B92,000')).toBe('INR 2,000')
+  })
+
+  it('escapes characters that would terminate a PDF string', () => {
+    expect(pdfEscape('a(b)c\\d')).toBe('a\\(b\\)c\\\\d')
+  })
+
+  it('measures wider strings as wider', () => {
+    expect(textWidth('INR 2,000.00', 'F1', 11)).toBeGreaterThan(textWidth('INR 2.00', 'F1', 11))
+  })
+})
+
+describe('receipt field formatting', () => {
+  it('renders a three-letter month, not en-IN "Sept"', () => {
+    expect(formatDate('2026-09-02T10:30:00.000Z')).toBe('02 Sep 2026')
+  })
+
+  it('falls back cleanly on an unparseable date', () => {
+    expect(formatDate('not-a-date')).toBe('-')
+  })
+
+  it('title-cases names typed in lowercase', () => {
+    expect(titleCase('bala')).toBe('Bala')
+    expect(titleCase('  bob  ')).toBe('Bob')
+    expect(titleCase('RAJALAKSHMI VENKATARAGHAVAN')).toBe('Rajalakshmi Venkataraghavan')
+  })
+
+  it('preserves acronyms and keeps particles lowercase mid-name', () => {
+    expect(titleCase('BOB')).toBe('BOB')
+    expect(titleCase('HDFC bank')).toBe('HDFC Bank')
+    expect(titleCase('bank of baroda corporate wellness')).toBe('Bank of Baroda Corporate Wellness')
+    expect(titleCase('')).toBe('')
+  })
+
+  it('groups Indian mobile numbers', () => {
+    expect(formatMobile('9994276939')).toBe('+91 99942 76939')
+    expect(formatMobile('919994276939')).toBe('+91 99942 76939')
+  })
+
+  it('writes amounts in words using Indian numbering', () => {
+    expect(amountInWords(200000)).toBe('Indian Rupees Two Thousand Only')
+    expect(amountInWords(100)).toBe('Indian Rupees One Only')
+    expect(amountInWords(12345678900)).toContain('Crore')
+    expect(amountInWords(250050)).toBe(
+      'Indian Rupees Two Thousand Five Hundred and Fifty Paise Only'
+    )
+  })
+})
+
+describe('receipt pdf document', () => {
+  const bytes = buildReceiptPdfBytes(FIELDS)
+  const doc = ascii(bytes)
+
+  it('is a well-formed PDF with a terminator', () => {
+    expect(doc.startsWith('%PDF-1.4')).toBe(true)
+    expect(doc.trimEnd().endsWith('%%EOF')).toBe(true)
+  })
+
+  it('contains no raw bytes above ASCII, which UTF-8 encoding would corrupt', () => {
+    expect(bytes.every((b) => b <= 0x7e || b === 0x0a)).toBe(true)
+  })
+
+  it('declares WinAnsiEncoding so escaped punctuation resolves', () => {
+    expect(doc.match(/WinAnsiEncoding/g)).toHaveLength(2)
+  })
+
+  it('declares a content stream length matching the real stream', () => {
+    const declared = Number(/\/Length (\d+) >>stream/.exec(doc)?.[1])
+    const start = doc.indexOf('stream\n') + 'stream\n'.length
+    const end = doc.indexOf('\nendstream')
+    expect(end - start).toBe(declared)
+  })
+
+  it('has xref offsets that point at their object headers', () => {
+    const xref = /xref\n0 (\d+)\n([\s\S]*?)trailer/.exec(doc)
+    expect(xref).not.toBeNull()
+    const rows = xref![2].trim().split('\n').slice(1)
+    rows.forEach((row, i) => {
+      const offset = Number(row.slice(0, 10))
+      expect(doc.slice(offset, offset + 8)).toContain(`${i + 1} 0 obj`)
+    })
+  })
+
+  it('has a startxref pointing at the xref table', () => {
+    const start = Number(/startxref\n(\d+)/.exec(doc)?.[1])
+    expect(doc.slice(start, start + 4)).toBe('xref')
+  })
+
+  it('carries the payment identifiers and total', () => {
+    expect(doc).toContain(FIELDS.paymentId)
+    expect(doc).toContain(FIELDS.orderId)
+    expect(doc).toContain('INR 2,000.00')
+    expect(doc).toContain('PRAANI-2026-000001')
+  })
+
+  it('states that it is not a tax invoice', () => {
+    expect(doc).toContain('not a GST tax invoice')
+  })
+
+  it('survives empty optional fields without emitting "undefined"', () => {
+    const sparse = ascii(
+      buildReceiptPdfBytes({ ...FIELDS, memberName: '', organization: '', mobile: '', plan: null })
+    )
+    expect(sparse).not.toContain('undefined')
+    expect(sparse).not.toContain('NaN')
+    expect(sparse).toContain('Member')
+  })
+})
