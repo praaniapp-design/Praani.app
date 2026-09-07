@@ -1,6 +1,5 @@
 import * as React from 'react'
 import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
@@ -8,35 +7,33 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
 import { webMaxWidth } from '../../constants/responsive'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../../constants/HomeTypography'
-import { HabitTheme, HABIT_COLOR_MAP } from '../../constants/HabitTheme'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
+import { HABIT_COLOR_MAP } from '../../constants/HabitTheme'
+import { PraaniTheme, HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
-import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { HabitIconWell } from '../../components/habits/HabitIconWell'
 import { MoodTrendChart } from '../../components/premium/MoodTrendChart'
-import { HomeEveningBackdrop } from '../../components/home/HomeEveningBackdrop'
 import { Icon } from '../../components/ui/Icon'
 import { useAppSelector } from '../../hooks'
+import { useProgressStats, formatMinutes } from '../../hooks/useProgressStats'
+import type { ModalityKey, StatsRange } from '../../hooks/useProgressStats'
 import { computeHabitStreak, habitTodayKey, isHabitDoneOn } from '../../engine/habitEngine'
 import { BADGE_LABELS } from '../../engine/streakEngine'
 import type { MainStackParamList } from '../../types'
 import { getMoodFlowById } from '../../data/moodFlows'
 import { checkinToMoodPill, HOME_MOOD_PILLS } from '../../utils/homeMoodPills'
 
-const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
-const MODALITY_ACCENTS = {
-  yoga: HabitTheme.accent,
-  breathe: PraaniTheme.primary,
-  meditate: PraaniTheme.primary,
-  walk: PraaniTheme.primary,
-} as const
-const BADGE_TINT_BORDER = 'rgba(244,178,62,0.35)'
-const BADGE_TINT_BG = 'rgba(244,178,62,0.1)'
-const BADGE_TINT_TEXT = '#F4D9A0'
+const RANGES: { id: StatsRange; label: string }[] = [
+  { id: 'week', label: 'Week' },
+  { id: 'month', label: 'Month' },
+  { id: 'all', label: 'All time' },
+]
 
-function dateKey(d: Date): string {
-  return d.toISOString().slice(0, 10)
-}
+const MODALITIES: { key: ModalityKey; label: string }[] = [
+  { key: 'yoga', label: 'Yoga' },
+  { key: 'breathe', label: 'Breathe' },
+  { key: 'meditate', label: 'Meditate' },
+  { key: 'walk', label: 'Walk' },
+]
 
 function reasonLabel(id: string): string {
   switch (id) {
@@ -48,34 +45,31 @@ function reasonLabel(id: string): string {
       return 'body'
     case 'people':
       return 'people'
-    case 'overwhelm':
-      return 'overwhelm'
     default:
       return ''
   }
 }
 
-function sessionModality(
-  modality: 'yoga' | 'breathe' | 'meditate' | 'sound' | 'walk' | undefined
-): 'yoga' | 'breathe' | 'meditate' | 'sound' | 'walk' {
-  return modality ?? 'yoga'
-}
-
+/**
+ * Progress. One range selector drives every number on screen so the totals
+ * can never contradict each other the way all-time and monthly tiles did.
+ */
 export default function StatsScreen() {
   const insets = useSafeAreaInsets()
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const navigation = useNavigation()
   const chartWidth = Math.min(Dimensions.get('window').width - 72, 340)
 
-  const completedSessions = useAppSelector((s) => s.yoga?.completedSessions ?? [])
-  const streak = useAppSelector((s) => s.yoga?.currentStreak ?? 0)
+  const [range, setRange] = React.useState<StatsRange>('week')
+  const stats = useProgressStats(range)
+
   const badges = useAppSelector((s) => s.yoga?.badgesEarned ?? [])
   const moodCheckins = useAppSelector((s) => s.mood?.dailyCheckins ?? [])
   const habits = useAppSelector((s) => s.habits?.habits ?? [])
   const completions = useAppSelector((s) => s.habits?.completions ?? {})
 
   const todayMoodLine = React.useMemo(() => {
-    const today = dateKey(new Date())
+    const today = new Date().toISOString().slice(0, 10)
     const c = moodCheckins.find((x) => x.date === today)
     if (!c) {
       return null
@@ -83,88 +77,14 @@ export default function StatsScreen() {
     const pill = HOME_MOOD_PILLS.find((p) => p.id === checkinToMoodPill(c))
     const reasons = (c.reasons ?? []).map(reasonLabel).filter(Boolean).slice(0, 2)
     const flow = c.prescribedFlowId ? getMoodFlowById(c.prescribedFlowId) : null
-    const bits = [
+    return [
       pill?.label ?? 'Checked in',
       reasons.length ? `(${reasons.join(', ')})` : null,
       flow ? flow.title : null,
-    ].filter(Boolean)
-    return bits.join(' · ')
+    ]
+      .filter(Boolean)
+      .join(' · ')
   }, [moodCheckins])
-
-  const totalSessions = completedSessions.length
-  const totalMinutes = React.useMemo(
-    () => completedSessions.reduce((sum, s) => sum + (s.durationMinutes ?? 0), 0),
-    [completedSessions]
-  )
-
-  const modalityCounts = React.useMemo(() => {
-    const counts = { yoga: 0, breathe: 0, meditate: 0, walk: 0 }
-    for (const s of completedSessions) {
-      const m = sessionModality(s.modality)
-      if (m === 'yoga') {
-        counts.yoga++
-      } else if (m === 'breathe') {
-        counts.breathe++
-      } else if (m === 'meditate') {
-        counts.meditate++
-      } else if (m === 'walk') {
-        counts.walk++
-      }
-    }
-    return counts
-  }, [completedSessions])
-
-  const walkSessions = React.useMemo(
-    () => completedSessions.filter((s) => s.modality === 'walk'),
-    [completedSessions]
-  )
-  const walkMinutes = React.useMemo(
-    () => walkSessions.reduce((sum, s) => sum + (s.durationMinutes ?? 0), 0),
-    [walkSessions]
-  )
-  const walksThisWeek = React.useMemo(() => {
-    const cutoff = new Date()
-    cutoff.setDate(cutoff.getDate() - 6)
-    cutoff.setHours(0, 0, 0, 0)
-    const key = cutoff.toISOString().slice(0, 10)
-    return walkSessions.filter((s) => s.completedAt.slice(0, 10) >= key).length
-  }, [walkSessions])
-  const bestWalkSteps = React.useMemo(() => {
-    let best = 0
-    for (const s of walkSessions) {
-      if ((s.estimatedSteps ?? 0) > best) {
-        best = s.estimatedSteps ?? 0
-      }
-    }
-    return best
-  }, [walkSessions])
-
-  const week = React.useMemo(() => {
-    const practiced = new Set(completedSessions.map((s) => s.completedAt.slice(0, 10)))
-    const today = new Date()
-    today.setHours(12, 0, 0, 0)
-    // Calendar week Mon → Sun (getDay: Sun=0 … Sat=6)
-    const dow = today.getDay()
-    const mondayOffset = dow === 0 ? -6 : 1 - dow
-    const monday = new Date(today)
-    monday.setDate(today.getDate() + mondayOffset)
-
-    const todayKey = dateKey(today)
-    const out: { letter: string; done: boolean; isToday: boolean }[] = []
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(monday)
-      d.setDate(monday.getDate() + i)
-      const key = dateKey(d)
-      out.push({
-        letter: DAY_LETTERS[d.getDay()],
-        done: practiced.has(key),
-        isToday: key === todayKey,
-      })
-    }
-    return out
-  }, [completedSessions])
-
-  const daysThisCalendarWeek = React.useMemo(() => week.filter((d) => d.done).length, [week])
 
   const today = habitTodayKey()
   const activeHabits = React.useMemo(() => habits.filter((h) => !h.archived), [habits])
@@ -172,29 +92,14 @@ export default function StatsScreen() {
     () => activeHabits.filter((h) => isHabitDoneOn(completions[h.id] ?? [], today)).length,
     [activeHabits, completions, today]
   )
-  const bestHabitStreak = React.useMemo(() => {
-    let best = 0
-    for (const h of activeHabits) {
-      const s = computeHabitStreak(completions[h.id] ?? [])
-      if (s > best) {
-        best = s
-      }
-    }
-    return best
-  }, [activeHabits, completions])
 
-  const minutesLabel =
-    totalMinutes >= 60
-      ? `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m`
-      : `${totalMinutes}m`
+  const modalityTotal = React.useMemo(
+    () => MODALITIES.reduce((sum, m) => sum + stats.byModality[m.key], 0),
+    [stats.byModality]
+  )
 
-  const streakLine =
-    streak > 0
-      ? 'Showing up is the whole practice. Keep it going.'
-      : 'Your first session today starts the streak.'
-
-  const openHabits = React.useCallback(
-    (route: 'HabitsHome' | 'HabitsDashboard') => {
+  const openStack = React.useCallback(
+    (route: 'HabitsHome' | 'HabitsDashboard' | 'WalkHome') => {
       const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
       const nav = parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
       nav.navigate(route)
@@ -202,45 +107,33 @@ export default function StatsScreen() {
     [navigation]
   )
 
-  const openWalk = React.useCallback(() => {
-    const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
-    const nav = parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
-    nav.navigate('WalkHome')
-  }, [navigation])
+  const nothingYet = stats.sessions === 0 && activeHabits.length === 0
 
   return (
     <View style={styles.root}>
-      <LinearGradient
-        colors={[PraaniTheme.canvas, PraaniTheme.card, PraaniTheme.canvas]}
-        locations={[0, 0.4, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-      <HomeEveningBackdrop />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <ScrollView
           style={SCREEN_SCROLL_STYLE}
           contentContainerStyle={[styles.scroll, webMaxWidth(), { paddingBottom: scrollBottom }]}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.kicker}>OVERVIEW</Text>
           <Text style={styles.title}>Progress</Text>
-          <Text style={styles.subtitle}>Practice, mood, and habits</Text>
 
-          <HabitGlassCard style={styles.streakCard} accentEdge>
-            <View style={styles.streakTop}>
-              <Text style={styles.streakNumber}>{streak}</Text>
-              <View style={styles.streakMeta}>
-                <View style={styles.streakFlameRow}>
-                  <Icon name="flame" size={16} color={PraaniTheme.primary} />
-                  <Text style={styles.streakLabel}>day streak</Text>
-                </View>
-                <Text style={styles.streakHint}>{streakLine}</Text>
+          {/* Streak and the week live in one card — they are the same idea. */}
+          <View style={styles.heroCard}>
+            <View style={styles.heroTop}>
+              <Text style={styles.heroNumber}>{stats.streak}</Text>
+              <View style={styles.heroMeta}>
+                <Text style={styles.heroLabel}>day streak</Text>
+                <Text style={styles.heroSub}>
+                  {stats.week.filter((d) => d.done).length} of 7 days this week
+                </Text>
               </View>
+              <Icon name="flame" size={22} color={PraaniTheme.primary} />
             </View>
 
             <View style={styles.weekRow}>
-              {week.map((d, i) => (
+              {stats.week.map((d, i) => (
                 <View key={i} style={styles.weekDay}>
                   <View
                     style={[
@@ -249,7 +142,7 @@ export default function StatsScreen() {
                       d.isToday && !d.done && styles.weekDotToday,
                     ]}
                   >
-                    {d.done ? <Icon name="checkmark" size={12} color={PraaniTheme.card} /> : null}
+                    {d.done ? <Icon name="checkmark" size={11} color="#FFFFFF" /> : null}
                   </View>
                   <Text style={[styles.weekLetter, d.isToday && styles.weekLetterToday]}>
                     {d.letter}
@@ -257,160 +150,111 @@ export default function StatsScreen() {
                 </View>
               ))}
             </View>
-          </HabitGlassCard>
+          </View>
+
+          <View style={styles.segment}>
+            {RANGES.map((r) => (
+              <Pressable
+                key={r.id}
+                onPress={() => setRange(r.id)}
+                style={[styles.segmentItem, range === r.id && styles.segmentItemOn]}
+                accessibilityRole="button"
+                accessibilityLabel={r.label}
+                accessibilityState={{ selected: range === r.id }}
+              >
+                <Text style={[styles.segmentText, range === r.id && styles.segmentTextOn]}>
+                  {r.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
 
           <View style={styles.statRow}>
-            <StatTile value={`${totalSessions}`} label="Sessions" />
-            <StatTile value={minutesLabel} label="Practiced" />
-            <StatTile value={`${daysThisCalendarWeek}/7`} label="This week" />
+            <StatTile value={`${stats.sessions}`} label="Sessions" />
+            <StatTile value={formatMinutes(stats.minutes)} label="Practised" />
+            <StatTile value={`${stats.activeDays}`} label="Active days" />
           </View>
 
-          <Text style={styles.sectionLabel}>By practice</Text>
-          <View style={styles.modalityRow}>
-            <ModalityTile
-              label="Yoga"
-              count={modalityCounts.yoga}
-              accent={MODALITY_ACCENTS.yoga}
-              icon="body-outline"
-            />
-            <ModalityTile
-              label="Breathe"
-              count={modalityCounts.breathe}
-              accent={MODALITY_ACCENTS.breathe}
-              icon="ellipse-outline"
-            />
-            <ModalityTile
-              label="Meditate"
-              count={modalityCounts.meditate}
-              accent={MODALITY_ACCENTS.meditate}
-              icon="play-circle-outline"
-            />
-            <ModalityTile
-              label="Walk"
-              count={modalityCounts.walk}
-              accent={MODALITY_ACCENTS.walk}
-              icon="walk-outline"
-            />
-          </View>
-
-          <View style={styles.sectionHead}>
-            <Text style={[styles.sectionLabel, styles.sectionHeadLabel]}>Walk</Text>
-            <Pressable
-              onPress={openWalk}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Open Walk"
-            >
-              <Text style={styles.sectionLink}>Open</Text>
-            </Pressable>
-          </View>
-          <HabitGlassCard style={styles.habitsCard}>
-            <View style={styles.habitsSummary}>
-              <View style={styles.habitsSummaryItem}>
-                <Text style={styles.habitsSummaryValue}>{walksThisWeek}</Text>
-                <Text style={styles.habitsSummaryLabel}>This week</Text>
+          {modalityTotal > 0 ? (
+            <>
+              <Text style={styles.sectionLabel}>Where your time goes</Text>
+              <View style={styles.card}>
+                {MODALITIES.filter((m) => stats.byModality[m.key] > 0).map((m, i) => {
+                  const count = stats.byModality[m.key]
+                  const pct = Math.round((count / modalityTotal) * 100)
+                  return (
+                    <View key={m.key} style={[styles.barRow, i > 0 && styles.barRowSpaced]}>
+                      <Text style={styles.barLabel}>{m.label}</Text>
+                      <View style={styles.barTrack}>
+                        <View style={[styles.barFill, { width: `${Math.max(pct, 4)}%` }]} />
+                      </View>
+                      <Text style={styles.barValue}>{count}</Text>
+                    </View>
+                  )
+                })}
               </View>
-              <View style={styles.habitsSummaryDivider} />
-              <View style={styles.habitsSummaryItem}>
-                <Text style={styles.habitsSummaryValue}>{walkMinutes}</Text>
-                <Text style={styles.habitsSummaryLabel}>Minutes</Text>
-              </View>
-              <View style={styles.habitsSummaryDivider} />
-              <View style={styles.habitsSummaryItem}>
-                <Text style={styles.habitsSummaryValue}>
-                  {bestWalkSteps > 0 ? bestWalkSteps.toLocaleString() : '—'}
-                </Text>
-                <Text style={styles.habitsSummaryLabel}>Best steps</Text>
-              </View>
-            </View>
-            {walkSessions.length === 0 ? (
-              <Pressable onPress={openWalk} style={styles.habitsEmpty} accessibilityRole="button">
-                <Text style={styles.habitsEmptyTitle}>No walk sessions yet</Text>
-                <Text style={styles.habitsEmptyBody}>
-                  Start a Walk from Home when you mean to move with intention.
-                </Text>
-                <Text style={styles.sectionLink}>Open Walk</Text>
-              </Pressable>
-            ) : (
-              <Pressable onPress={openWalk} style={styles.habitsFooter} accessibilityRole="button">
-                <Text style={styles.sectionLink}>Open Walk</Text>
-                <Icon name="chevron-forward" size={16} color={HabitTheme.accent} />
-              </Pressable>
-            )}
-          </HabitGlassCard>
+            </>
+          ) : null}
 
           <Text style={styles.sectionLabel}>Mood</Text>
           {todayMoodLine ? <Text style={styles.moodTodayLine}>Today · {todayMoodLine}</Text> : null}
           {moodCheckins.length > 0 ? (
             <MoodTrendChart checkins={moodCheckins} width={chartWidth} />
           ) : (
-            <HabitGlassCard style={styles.moodEmpty}>
-              <Text style={styles.habitsEmptyTitle}>No mood check-ins yet</Text>
-              <Text style={styles.habitsEmptyBody}>
-                Log how you feel from Home and a 7-day trend will appear here.
-              </Text>
-            </HabitGlassCard>
+            <EmptyBlock
+              title="No check-ins yet"
+              body="Log how you feel from Home to see a 7-day trend."
+            />
           )}
 
           <View style={styles.sectionHead}>
             <Text style={[styles.sectionLabel, styles.sectionHeadLabel]}>Habits</Text>
             <Pressable
-              onPress={() => openHabits('HabitsDashboard')}
+              onPress={() => openStack('HabitsDashboard')}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Open habits insights"
+              accessibilityLabel="Open habit insights"
             >
               <Text style={styles.sectionLink}>Insights</Text>
             </Pressable>
           </View>
 
-          <HabitGlassCard style={styles.habitsCard}>
-            <View style={styles.habitsSummary}>
-              <View style={styles.habitsSummaryItem}>
-                <Text style={styles.habitsSummaryValue}>
-                  {habitsDoneToday}/{Math.max(activeHabits.length, 0)}
-                </Text>
-                <Text style={styles.habitsSummaryLabel}>Today</Text>
-              </View>
-              <View style={styles.habitsSummaryDivider} />
-              <View style={styles.habitsSummaryItem}>
-                <Text style={styles.habitsSummaryValue}>{bestHabitStreak}</Text>
-                <Text style={styles.habitsSummaryLabel}>Best streak</Text>
-              </View>
-              <View style={styles.habitsSummaryDivider} />
-              <View style={styles.habitsSummaryItem}>
-                <Text style={styles.habitsSummaryValue}>{activeHabits.length}</Text>
-                <Text style={styles.habitsSummaryLabel}>Active</Text>
-              </View>
-            </View>
-
+          <View style={styles.card}>
             {activeHabits.length === 0 ? (
               <Pressable
-                onPress={() => openHabits('HabitsHome')}
-                style={styles.habitsEmpty}
+                onPress={() => openStack('HabitsHome')}
+                style={styles.emptyInner}
                 accessibilityRole="button"
               >
-                <Text style={styles.habitsEmptyTitle}>No habits yet</Text>
-                <Text style={styles.habitsEmptyBody}>
-                  Add a short checklist to track daily consistency.
-                </Text>
+                <Text style={styles.emptyTitle}>No habits yet</Text>
+                <Text style={styles.emptyBody}>Add a short checklist to track consistency.</Text>
                 <Text style={styles.sectionLink}>Open Habits</Text>
               </Pressable>
             ) : (
               <>
+                <View style={styles.habitsHead}>
+                  <Text style={styles.habitsHeadValue}>
+                    {habitsDoneToday}/{activeHabits.length}
+                  </Text>
+                  <Text style={styles.habitsHeadLabel}>done today</Text>
+                </View>
                 {activeHabits.slice(0, 4).map((habit, i) => {
                   const days = completions[habit.id] ?? []
                   const done = isHabitDoneOn(days, today)
-                  const color = HABIT_COLOR_MAP[habit.colorKey]
                   return (
                     <Pressable
                       key={habit.id}
-                      onPress={() => openHabits('HabitsHome')}
+                      onPress={() => openStack('HabitsHome')}
                       style={[styles.habitRow, i > 0 && styles.habitRowBorder]}
                       accessibilityRole="button"
-                      accessibilityLabel={`Open Habits for ${habit.title}`}
+                      accessibilityLabel={`Open habits for ${habit.title}`}
                     >
-                      <HabitIconWell name={habit.icon} color={color} size={40} muted={done} />
+                      <HabitIconWell
+                        name={habit.icon}
+                        color={HABIT_COLOR_MAP[habit.colorKey]}
+                        size={36}
+                        muted={done}
+                      />
                       <View style={styles.habitMeta}>
                         <Text style={styles.habitTitle} numberOfLines={1}>
                           {habit.title}
@@ -420,45 +264,34 @@ export default function StatsScreen() {
                         </Text>
                       </View>
                       <View style={[styles.habitCheck, done && styles.habitCheckOn]}>
-                        {done ? <Icon name="checkmark" size={14} color={PraaniTheme.card} /> : null}
+                        {done ? <Icon name="checkmark" size={13} color="#FFFFFF" /> : null}
                       </View>
                     </Pressable>
                   )
                 })}
-                <Pressable
-                  onPress={() => openHabits('HabitsHome')}
-                  style={styles.habitsFooter}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.sectionLink}>Open Habits</Text>
-                  <Icon name="chevron-forward" size={16} color={HabitTheme.accent} />
-                </Pressable>
               </>
             )}
-          </HabitGlassCard>
+          </View>
 
           {badges.length > 0 ? (
             <>
-              <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Achievements</Text>
-              <HabitGlassCard style={styles.badgesCard}>
-                <View style={styles.badgeRow}>
-                  {badges.map((id) => (
-                    <View key={id} style={styles.badgeChip}>
-                      <Icon name="medal-outline" size={13} color={PraaniTheme.primary} />
-                      <Text style={styles.badgeChipText}>
-                        {BADGE_LABELS[id as keyof typeof BADGE_LABELS] ?? id}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              </HabitGlassCard>
+              <Text style={styles.sectionLabel}>Achievements</Text>
+              <View style={[styles.card, styles.badgeCard]}>
+                {badges.map((id) => (
+                  <View key={id} style={styles.badgeChip}>
+                    <Icon name="medal-outline" size={13} color={PraaniTheme.primary} />
+                    <Text style={styles.badgeChipText}>
+                      {BADGE_LABELS[id as keyof typeof BADGE_LABELS] ?? id}
+                    </Text>
+                  </View>
+                ))}
+              </View>
             </>
           ) : null}
 
-          {totalSessions === 0 && activeHabits.length === 0 && walkSessions.length === 0 ? (
-            <Text style={styles.emptyHint}>
-              Finish a yoga, breathe, listen, or walk session — or add a habit — and it will show up
-              here.
+          {nothingYet ? (
+            <Text style={styles.footHint}>
+              Finish a session or add a habit and it will show up here.
             </Text>
           ) : null}
         </ScrollView>
@@ -469,32 +302,19 @@ export default function StatsScreen() {
 
 function StatTile({ value, label }: { value: string; label: string }) {
   return (
-    <HabitGlassCard style={styles.statTile}>
+    <View style={styles.statTile}>
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
-    </HabitGlassCard>
+    </View>
   )
 }
 
-function ModalityTile({
-  label,
-  count,
-  accent,
-  icon,
-}: {
-  label: string
-  count: number
-  accent: string
-  icon: React.ComponentProps<typeof Icon>['name']
-}) {
+function EmptyBlock({ title, body }: { title: string; body: string }) {
   return (
-    <HabitGlassCard style={styles.modalityTile}>
-      <View style={[styles.modalityIcon, { backgroundColor: `${accent}28` }]}>
-        <Icon name={icon} size={16} color={accent} />
-      </View>
-      <Text style={styles.modalityCount}>{count}</Text>
-      <Text style={styles.modalityLabel}>{label}</Text>
-    </HabitGlassCard>
+    <View style={[styles.card, styles.emptyInner]}>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptyBody}>{body}</Text>
+    </View>
   )
 }
 
@@ -502,309 +322,251 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
-  kicker: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    color: HabitTheme.accent,
-    marginTop: 8,
-  },
+
   title: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 34,
-    color: HabitTheme.text,
+    fontSize: 32,
+    color: PraaniTheme.ink,
     letterSpacing: -0.6,
-    marginTop: 4,
+    marginTop: 10,
+    marginBottom: 18,
   },
-  subtitle: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textMuted,
-    marginTop: 4,
-    marginBottom: 20,
+
+  heroCard: {
+    backgroundColor: PraaniTheme.card,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.glassBorder,
+    padding: 20,
   },
-  streakCard: {
-    padding: 22,
-    marginBottom: 14,
-  },
-  streakTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 18,
-    marginBottom: 20,
-  },
-  streakNumber: {
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  heroNumber: {
     fontFamily: NumericFonts.bold,
-    fontSize: 64,
-    color: HabitTheme.text,
-    letterSpacing: -2,
-    lineHeight: 68,
+    fontSize: 46,
+    color: PraaniTheme.ink,
+    letterSpacing: -1.5,
+    lineHeight: 50,
   },
-  streakMeta: { flex: 1 },
-  streakFlameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+  heroMeta: { flex: 1 },
+  heroLabel: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 16,
+    color: PraaniTheme.ink,
   },
-  streakLabel: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 15,
-    color: HabitTheme.text,
-  },
-  streakHint: {
+  heroSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HabitTheme.textMuted,
-    lineHeight: 18,
-    marginTop: 4,
+    color: PraaniTheme.sub,
+    marginTop: 2,
   },
   weekRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginTop: 20,
   },
-  weekDay: { alignItems: 'center', gap: 6 },
+  weekDay: { alignItems: 'center', gap: 7 },
   weekDot: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: 'rgba(255,255,255,0.07)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: HomeStudioTheme.muted,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  weekDotOn: {
-    backgroundColor: HabitTheme.accent,
-    borderColor: HabitTheme.accent,
-  },
+  weekDotOn: { backgroundColor: PraaniTheme.primary },
   weekDotToday: {
-    borderColor: HabitTheme.accent,
+    borderWidth: 2,
+    borderColor: PraaniTheme.primary,
+    backgroundColor: 'transparent',
   },
   weekLetter: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.muted,
   },
-  weekLetterToday: { color: HabitTheme.accent },
-  statRow: {
+  weekLetterToday: { color: PraaniTheme.primary },
+
+  segment: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 22,
+    backgroundColor: HomeStudioTheme.muted,
+    borderRadius: 12,
+    padding: 3,
+    marginTop: 18,
   },
+  segmentItem: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  segmentItemOn: { backgroundColor: PraaniTheme.card },
+  segmentText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: PraaniTheme.sub,
+  },
+  segmentTextOn: { color: PraaniTheme.ink },
+
+  statRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
   statTile: {
     flex: 1,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.glassBorder,
     paddingVertical: 18,
     alignItems: 'center',
   },
   statValue: {
     fontFamily: NumericFonts.bold,
-    fontSize: 22,
-    color: HabitTheme.text,
-    letterSpacing: -0.4,
+    fontSize: 24,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.5,
   },
   statLabel: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
     marginTop: 4,
   },
+
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    letterSpacing: 0.5,
-    color: HabitTheme.textMuted,
+    fontSize: 11,
+    letterSpacing: 1.2,
+    color: PraaniTheme.sub,
+    marginTop: 28,
     marginBottom: 12,
     textTransform: 'uppercase',
   },
-  moodTodayLine: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: HabitTheme.textSecondary,
-    marginTop: -4,
-    marginBottom: 12,
-    lineHeight: 18,
-  },
-  sectionSpaced: { marginTop: 8 },
   sectionHead: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
-    marginBottom: 12,
   },
-  sectionHeadLabel: {
-    marginBottom: 0,
-  },
+  sectionHeadLabel: { flex: 1 },
   sectionLink: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: HabitTheme.accent,
+    color: PraaniTheme.primary,
   },
-  modalityRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 22,
+
+  card: {
+    backgroundColor: PraaniTheme.card,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.glassBorder,
+    padding: 18,
   },
-  modalityTile: {
-    width: '48%',
-    flexGrow: 1,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    alignItems: 'flex-start',
-  },
-  modalityIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
-  },
-  modalityCount: {
-    fontFamily: NumericFonts.bold,
-    fontSize: 22,
-    color: HabitTheme.text,
-    letterSpacing: -0.4,
-  },
-  modalityLabel: {
+
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  barRowSpaced: { marginTop: 14 },
+  barLabel: {
+    width: 72,
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: HabitTheme.textMuted,
-    marginTop: 2,
+    fontSize: 14,
+    color: PraaniTheme.ink,
   },
-  moodEmpty: {
-    padding: 16,
-    marginBottom: 22,
-  },
-  habitsCard: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 8,
-    marginBottom: 18,
-  },
-  habitsSummary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-    paddingBottom: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: HabitTheme.hairline,
-  },
-  habitsSummaryItem: {
+  barTrack: {
     flex: 1,
-    alignItems: 'center',
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: HomeStudioTheme.muted,
+    overflow: 'hidden',
   },
-  habitsSummaryDivider: {
-    width: StyleSheet.hairlineWidth,
-    height: 28,
-    backgroundColor: HabitTheme.cardBorder,
-  },
-  habitsSummaryValue: {
+  barFill: { height: 8, borderRadius: 4, backgroundColor: PraaniTheme.primary },
+  barValue: {
+    width: 26,
+    textAlign: 'right',
     fontFamily: NumericFonts.bold,
-    fontSize: 20,
-    color: HabitTheme.text,
-    letterSpacing: -0.3,
+    fontSize: 14,
+    color: PraaniTheme.ink,
   },
-  habitsSummaryLabel: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
-    color: HabitTheme.textMuted,
-    marginTop: 2,
-  },
-  habitsEmpty: {
-    paddingVertical: 12,
-    paddingBottom: 16,
-  },
-  habitsEmptyTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 15,
-    color: HabitTheme.text,
-    marginBottom: 4,
-  },
-  habitsEmptyBody: {
+
+  moodTodayLine: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HabitTheme.textMuted,
-    lineHeight: 18,
-    marginBottom: 10,
+    color: PraaniTheme.sub,
+    marginBottom: 12,
   },
-  habitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
+
+  habitsHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 14 },
+  habitsHeadValue: {
+    fontFamily: NumericFonts.bold,
+    fontSize: 22,
+    color: PraaniTheme.ink,
   },
+  habitsHeadLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: PraaniTheme.sub,
+  },
+  habitRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
   habitRowBorder: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: HabitTheme.hairline,
+    borderTopWidth: 1,
+    borderTopColor: HomeStudioTheme.glassBorder,
   },
   habitMeta: { flex: 1 },
   habitTitle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: HabitTheme.text,
-    letterSpacing: -0.2,
+    color: PraaniTheme.ink,
   },
   habitSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
     marginTop: 2,
   },
   habitCheck: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: HomeStudioTheme.glassBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
   habitCheckOn: {
-    backgroundColor: HabitTheme.accent,
-    borderColor: HabitTheme.accent,
+    backgroundColor: PraaniTheme.primary,
+    borderColor: PraaniTheme.primary,
   },
-  habitsFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 2,
-    paddingVertical: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: HabitTheme.hairline,
-  },
-  badgesCard: {
-    padding: 16,
-    marginBottom: 8,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
+
+  badgeCard: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   badgeChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    backgroundColor: HomeStudioTheme.accentWash,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BADGE_TINT_BORDER,
-    backgroundColor: BADGE_TINT_BG,
-    paddingHorizontal: 12,
+    paddingHorizontal: 11,
     paddingVertical: 7,
   },
   badgeChipText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: BADGE_TINT_TEXT,
+    color: PraaniTheme.primary,
   },
-  emptyHint: {
+
+  emptyInner: { alignItems: 'center', gap: 6, paddingVertical: 8 },
+  emptyTitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+  },
+  emptyBody: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HabitTheme.textMuted,
+    color: PraaniTheme.sub,
     textAlign: 'center',
     lineHeight: 19,
-    marginTop: 8,
-    paddingHorizontal: 24,
+  },
+  footHint: {
+    marginTop: 24,
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: PraaniTheme.muted,
+    textAlign: 'center',
+    lineHeight: 19,
   },
 })
