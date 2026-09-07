@@ -55,7 +55,7 @@ type Soundscape = {
   id: string
   title: string
   url: string
-  cover: typeof SOUND_COVER_IMAGES[keyof typeof SOUND_COVER_IMAGES] | undefined
+  cover: (typeof SOUND_COVER_IMAGES)[keyof typeof SOUND_COVER_IMAGES] | undefined
 }
 
 export default function SoundTherapyScreen(_props: Props) {

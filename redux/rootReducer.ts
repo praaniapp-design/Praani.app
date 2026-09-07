@@ -8,6 +8,7 @@ import meditationReducer from './meditationSlice'
 import moodReducer from './moodSlice'
 import syncReducer from './syncSlice'
 import yogaReducer from './yogaSlice'
+import membershipPromptReducer from './membershipPromptSlice'
 
 const rootReducer = combineReducers({
   billing: billingReducer,
@@ -19,6 +20,7 @@ const rootReducer = combineReducers({
   sync: syncReducer,
   yoga: yogaReducer,
   journey: journeyReducer,
+  membershipPrompt: membershipPromptReducer,
 })
 
 export default rootReducer

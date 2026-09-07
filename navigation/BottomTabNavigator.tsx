@@ -10,6 +10,7 @@ import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { StudioBottomPanel } from '../components/navigation/StudioBottomPanel'
 import HomeScreen from '../screens/Home'
 import ProfileScreen from '../screens/Profile'
+import ManageDataScreen from '../screens/Profile/ManageDataScreen'
 import StatsScreen from '../screens/Stats'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import AboutPage from '../screens/Settings/About'
@@ -105,6 +106,11 @@ function ProfileNavigator() {
           headerStyle: styles.header,
           headerTitleStyle: styles.headerTitle,
         }}
+      />
+      <ProfileStack.Screen
+        name="ManageDataScreen"
+        component={ManageDataScreen}
+        options={{ headerShown: false }}
       />
     </ProfileStack.Navigator>
   )

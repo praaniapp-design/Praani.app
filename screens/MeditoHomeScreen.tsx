@@ -61,7 +61,7 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
   }
 
   const onFavoritePress = useCallback(
-    async (item: typeof favorites[number]) => {
+    async (item: (typeof favorites)[number]) => {
       if (item.type === 'breathe') {
         navigation.navigate('BreathingScreen')
         return

@@ -26,4 +26,4 @@ export const YOGA_CLASS_PHASES = [
   },
 ] as const
 
-export type YogaClassPhaseId = typeof YOGA_CLASS_PHASES[number]['id']
+export type YogaClassPhaseId = (typeof YOGA_CLASS_PHASES)[number]['id']

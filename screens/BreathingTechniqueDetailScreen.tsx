@@ -132,7 +132,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
 
       <View style={styles.footer}>
         <HomeLeafButton
-          label={locked ? 'Unlock membership' : 'Start session'}
+          label={locked ? 'See membership' : 'Start session'}
           onPress={handleStart}
           showPlay={!locked}
           fullWidth

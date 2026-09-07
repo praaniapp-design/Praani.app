@@ -69,8 +69,8 @@ const linkingScreens = {
       SoundTherapy: 'sound',
       CheckIn: 'checkin',
       MoodJourney: 'mood-journey',
-      CbtJourneyHub: 'clear-head',
-      CbtJourneyPlay: 'clear-head/:journeyId',
+      MindGuideHub: 'clear-head',
+      MindGuideSession: 'clear-head/:situationId',
       HabitsHome: 'habits',
       HabitsDashboard: 'habits/insights',
       AddHabit: 'habits/add',
@@ -87,6 +87,12 @@ const linkingScreens = {
       GuidedVideoPlayer: 'video/player/:videoId',
       KitJoin: 'membership',
       HeadphoneClaim: 'membership/headphones',
+      VerifyOrgEmail: {
+        path: 'membership/verify-email',
+        parse: {
+          token: (token: string) => token,
+        },
+      },
     },
   },
   NotFound: '*',

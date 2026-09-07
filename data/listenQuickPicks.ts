@@ -87,7 +87,7 @@ export const LISTEN_QUICK_PICK_ORDER = [
 const UTILITY_ORDER = ['sleep', 'timer', 'challenges', 'course', 'downloads', 'favorites'] as const
 
 /** Stable CMS pack/track ids so Challenges and Course never collide. */
-const UTILITY_CANONICAL_IDS: Record<typeof UTILITY_ORDER[number], string> = {
+const UTILITY_CANONICAL_IDS: Record<(typeof UTILITY_ORDER)[number], string> = {
   sleep: '2adEdsVRJwmU27G8',
   timer: 'Hdu7YtWSmHtU4bDh',
   challenges: 'AKpAVFlZMbzJngDI',
@@ -119,7 +119,7 @@ function findByKeys(list: MeditoShortcut[], keys: readonly string[]): MeditoShor
 
 function findUtilityShortcut(
   list: MeditoShortcut[],
-  key: typeof UTILITY_ORDER[number],
+  key: (typeof UTILITY_ORDER)[number],
   used: Set<string>
 ): MeditoShortcut | undefined {
   const canonicalId = UTILITY_CANONICAL_IDS[key]

@@ -69,9 +69,9 @@ export type MainStackParamList = {
   SoundTherapy: undefined
   CheckIn: undefined
   MoodJourney: { pillId: HomeMoodPillId }
-  /** Prebuilt CBT situation journeys (forced-choice → solution cards). */
-  CbtJourneyHub: undefined
-  CbtJourneyPlay: { journeyId: string }
+  /** Situation guidance: forced-choice questions → one resolved next move. */
+  MindGuideHub: undefined
+  MindGuideSession: { situationId: string }
   HabitsHome: NO_PARAMS
   HabitsDashboard: NO_PARAMS
   AddHabit: undefined
@@ -107,6 +107,7 @@ export type MainStackParamList = {
   }
   KitJoin: undefined
   HeadphoneClaim: undefined
+  VerifyOrgEmail: { token?: string } | undefined
 }
 
 export type RootTabScreenProps<T extends keyof MainStackParamList> = StackScreenProps<
@@ -132,6 +133,7 @@ export type StatsParamList = {
 export type ProfileParamList = {
   ProfileScreen: NO_PARAMS
   AboutScreen: NO_PARAMS
+  ManageDataScreen: NO_PARAMS
 }
 
 /** @deprecated Use ProfileParamList */

@@ -17,7 +17,7 @@ export type DailyFlowTemplate = {
 function weekdayBreathe(weekdayIndex: number): DailyRoutineStep {
   const techniques = ['box', 'physiological-sigh', 'coherent'] as const
   const id = techniques[((weekdayIndex % 3) + 3) % 3]!
-  const labels: Record<typeof techniques[number], string> = {
+  const labels: Record<(typeof techniques)[number], string> = {
     box: 'Box breathing',
     'physiological-sigh': 'Physiological sigh',
     coherent: 'Coherent breath',

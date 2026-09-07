@@ -5,6 +5,7 @@ import { isBillingConfigured } from '../services/billing/billingConfig'
 import { getSupabase } from '../services/billing/supabase'
 import { pullUserState, pushUserState, SYNC_SLICES } from '../services/sync/userStateSync'
 import type { SyncSliceName } from '../services/sync/userStateSync'
+import { syncPracticeDailyRollup } from '../services/sync/practiceDailyRollup'
 
 const PUSH_DEBOUNCE_MS = 2500
 
@@ -65,6 +66,13 @@ export function useUserStateSync(): void {
         const slices = Array.from(dirty)
         dirty.clear()
         void pushUserState(dispatch, store.getState, slices)
+        if (slices.includes('yoga')) {
+          const sessions = store.getState().yoga?.completedSessions ?? []
+          const supabase = getSupabase()
+          if (supabase) {
+            void syncPracticeDailyRollup(supabase, sessions)
+          }
+        }
       }, PUSH_DEBOUNCE_MS)
     })
 

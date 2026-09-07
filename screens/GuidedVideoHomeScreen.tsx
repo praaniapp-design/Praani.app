@@ -432,7 +432,7 @@ function HubView({
   const collections = playlists.filter((p) => p.kind !== 'course')
   const courses = playlists.filter((p) => p.kind === 'course')
 
-  const openPlaylist = (playlistId: typeof playlists[number]['id']) => {
+  const openPlaylist = (playlistId: (typeof playlists)[number]['id']) => {
     navigation.navigate('GuidedVideoHome', {
       playlistId,
       library: libraryParam,

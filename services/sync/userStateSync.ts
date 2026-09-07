@@ -21,7 +21,7 @@ import {
  * bookkeeping.
  */
 export const SYNC_SLICES = ['yoga', 'mood', 'dailyRoutine', 'homePrefs', 'meditation'] as const
-export type SyncSliceName = typeof SYNC_SLICES[number]
+export type SyncSliceName = (typeof SYNC_SLICES)[number]
 
 type CloudRow = {
   slice: string

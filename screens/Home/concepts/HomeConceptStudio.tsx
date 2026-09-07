@@ -11,6 +11,8 @@ import { StudioModalityRow } from '../../../components/home/studio/StudioModalit
 import { StudioMoodCheckIn } from '../../../components/home/studio/StudioMoodCheckIn'
 import { StudioStatsBar } from '../../../components/home/studio/StudioStatsBar'
 import { StudioTodayBlock } from '../../../components/home/studio/StudioTodayBlock'
+import { MembershipGuestStrip } from '../../../components/billing/MembershipGuestStrip'
+import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
 import { getDailyFlowForWeekday } from '../../../data/dailyFlowWeek'
@@ -85,7 +87,7 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   )
 
   const openMindTools = useCallback(() => {
-    navigateMain('CbtJourneyHub')
+    navigateMain('MindGuideHub')
   }, [navigateMain])
 
   const openCheckIn = useCallback(() => {
@@ -124,6 +126,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           onCustomize={openCustomize}
           compact={compact}
         />
+
+        <MembershipGuestStrip />
+        <BillingSyncErrorStrip />
 
         <StudioStatsBar
           minutesToday={minutesToday}

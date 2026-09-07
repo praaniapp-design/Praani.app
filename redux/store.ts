@@ -16,11 +16,12 @@ import { journeyInitialState } from './journeySlice'
 import { billingInitialState } from './billingSlice'
 import { habitsInitialState } from './habitsSlice'
 import { syncInitialState } from './syncSlice'
+import { membershipPromptInitialState } from './membershipPromptSlice'
 import { DEFAULT_CUSTOM_DAILY_FLOW } from '../data/dailyFlowWeek'
 
 const persistConfig = {
   key: 'root',
-  version: 13,
+  version: 14,
   storage: AsyncStorage,
   migrate: async (state: unknown) => {
     if (!state || typeof state !== 'object') {
@@ -38,6 +39,9 @@ const persistConfig = {
     }
     if (!next.habits) {
       next.habits = habitsInitialState
+    }
+    if (!next.membershipPrompt) {
+      next.membershipPrompt = membershipPromptInitialState
     }
     const daily = next.dailyRoutine
     if (daily && typeof daily === 'object') {

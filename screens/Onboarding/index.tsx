@@ -17,11 +17,14 @@ import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { setDisplayName, setUsername } from '../../redux/billingSlice'
 import { completeOnboarding } from '../../redux/moodSlice'
+import { requestOpenCheckout } from '../../redux/membershipPromptSlice'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { Icon } from '../../components/ui/Icon'
+import { Button } from '../../components/ui/Button'
+import { ProductCopy } from '../../constants/ProductCopy'
 
-type Step = 'welcome' | 'guide' | 'details'
+type Step = 'welcome' | 'guide' | 'membership' | 'details'
 
 const CTA_FILL = '#3E7564'
 
@@ -97,6 +100,8 @@ export default function OnboardingFlow() {
                 <Pressable
                   style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
                   onPress={() => setStep('guide')}
+                  accessibilityRole="button"
+                  accessibilityLabel="See how it works"
                 >
                   <Text style={styles.ctaText}>See how it works</Text>
                 </Pressable>
@@ -120,22 +125,70 @@ export default function OnboardingFlow() {
                 </View>
                 <Pressable
                   style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-                  onPress={() => setStep('details')}
+                  onPress={() => setStep('membership')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Continue"
                 >
                   <Text style={styles.ctaText}>Continue</Text>
                 </Pressable>
-                <Pressable onPress={enterStudio} style={styles.linkBtn}>
+                <Pressable
+                  onPress={enterStudio}
+                  style={styles.linkBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Skip to Home"
+                >
                   <Text style={styles.linkText}>Skip to Home</Text>
                 </Pressable>
+              </View>
+            ) : step === 'membership' ? (
+              <View style={styles.step}>
+                <Text style={styles.eyebrow}>MEMBERSHIP</Text>
+                <Text style={styles.title}>{ProductCopy.membership.headline}</Text>
+                <View style={styles.guideList}>
+                  <View style={styles.guideRow}>
+                    <View style={styles.guideIcon}>
+                      <Icon name="leaf-outline" size={20} color={PraaniTheme.primary} />
+                    </View>
+                    <View style={styles.guideCopy}>
+                      <Text style={styles.guideTitle}>{ProductCopy.paywall.onboardingFree}</Text>
+                      <Text style={styles.guideBody}>{ProductCopy.paywall.onboardingFreeLine}</Text>
+                    </View>
+                  </View>
+                  <View style={styles.guideRow}>
+                    <View style={styles.guideIcon}>
+                      <Icon name="medal-outline" size={20} color={PraaniTheme.primary} />
+                    </View>
+                    <View style={styles.guideCopy}>
+                      <Text style={styles.guideTitle}>{ProductCopy.paywall.onboardingMember}</Text>
+                      <Text style={styles.guideBody}>
+                        {ProductCopy.paywall.onboardingMemberLine}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+                <View style={styles.ctaStack}>
+                  <Button
+                    label={ProductCopy.paywall.onboardingStart}
+                    onPress={() => setStep('details')}
+                    fullWidth
+                  />
+                  <Button
+                    label={ProductCopy.paywall.onboardingSee}
+                    onPress={() => {
+                      dispatch(requestOpenCheckout())
+                      enterStudio()
+                    }}
+                    variant="secondary"
+                    fullWidth
+                  />
+                </View>
               </View>
             ) : (
               <View style={styles.step}>
                 <PraaniLogo size={72} style={styles.logoSmall} />
                 <Text style={styles.eyebrow}>OPTIONAL</Text>
                 <Text style={styles.title}>Anything we should call you?</Text>
-                <Text style={styles.sub}>
-                  Name and number can wait. You can add them later when you join.
-                </Text>
+                <Text style={styles.sub}>Optional.</Text>
 
                 <View style={styles.form}>
                   <Text style={styles.label}>Name</Text>
@@ -167,10 +220,17 @@ export default function OnboardingFlow() {
                   <Pressable
                     style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
                     onPress={onDetailsContinue}
+                    accessibilityRole="button"
+                    accessibilityLabel="Enter the studio"
                   >
                     <Text style={styles.ctaText}>Enter the studio</Text>
                   </Pressable>
-                  <Pressable onPress={enterStudio} style={styles.linkBtn}>
+                  <Pressable
+                    onPress={enterStudio}
+                    style={styles.linkBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel="Skip for now"
+                  >
                     <Text style={styles.linkText}>Skip for now</Text>
                   </Pressable>
                 </View>
@@ -200,6 +260,11 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     alignSelf: 'center',
     paddingVertical: 12,
+  },
+  ctaStack: {
+    width: '100%',
+    gap: 10,
+    marginTop: 4,
   },
   logo: {
     marginBottom: 24,

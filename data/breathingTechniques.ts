@@ -590,9 +590,9 @@ export function getTechniquesByLevel(level: BreathingLevel): BreathingTechnique[
 const byIds = (ids: string[]) =>
   ids.map((id) => getTechniqueById(id)).filter((t): t is BreathingTechnique => t != null)
 
-/** Hub "Start here" carousel order. */
+/** Hub "Start here" carousel order — free-tier only so guests are not baited. */
 export function getStartHereTechniques(): BreathingTechnique[] {
-  return byIds(['coherent', 'long-exhale', 'diaphragmatic'])
+  return byIds(['box', 'coherent', 'physiological-sigh'])
 }
 
 /** Hub intermediate carousel order. */

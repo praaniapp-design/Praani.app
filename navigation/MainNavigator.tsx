@@ -23,8 +23,8 @@ import { MeditoFavoritesScreen } from '../screens/MeditoFavoritesScreen'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import CheckInScreen from '../screens/CheckIn'
 import MoodJourneyScreen from '../screens/MoodJourneyScreen'
-import CbtJourneyHubScreen from '../screens/CbtJourneyHubScreen'
-import CbtJourneyPlayScreen from '../screens/CbtJourneyPlayScreen'
+import MindGuideHubScreen from '../screens/MindGuideHubScreen'
+import MindGuideSessionScreen from '../screens/MindGuideSessionScreen'
 import { HomeExploreScreen } from '../screens/HomeExploreScreen'
 import DailyResetPickerScreen from '../screens/DailyResetPickerScreen'
 import DailyRoutineEditorScreen from '../screens/DailyRoutineEditorScreen'
@@ -41,6 +41,7 @@ import { GuidedVideoHomeScreen } from '../screens/GuidedVideoHomeScreen'
 import { GuidedVideoPlayerScreen } from '../screens/GuidedVideoPlayerScreen'
 import { KitJoinScreen } from '../screens/KitJoinScreen'
 import { HeadphoneClaimScreen } from '../screens/HeadphoneClaimScreen'
+import { VerifyOrgEmailScreen } from '../screens/VerifyOrgEmailScreen'
 import { MainStackParamList } from '../types'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 import { withSessionErrorBoundary } from './withSessionErrorBoundary'
@@ -175,13 +176,13 @@ export default function MainNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="CbtJourneyHub"
-        component={CbtJourneyHubScreen}
+        name="MindGuideHub"
+        component={MindGuideHubScreen}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
-        name="CbtJourneyPlay"
-        component={CbtJourneyPlayScreen}
+        name="MindGuideSession"
+        component={MindGuideSessionScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -254,6 +255,11 @@ export default function MainNavigator() {
       <Stack.Screen
         name="HeadphoneClaim"
         component={HeadphoneClaimScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="VerifyOrgEmail"
+        component={VerifyOrgEmailScreen}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
     </Stack.Navigator>

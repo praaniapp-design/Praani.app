@@ -144,7 +144,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
             }}
             activeOpacity={0.88}
           >
-            <Text style={styles.startText}>{locked ? 'Unlock membership' : 'Start session'}</Text>
+            <Text style={styles.startText}>{locked ? 'See membership' : 'Start session'}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>

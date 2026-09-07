@@ -12,6 +12,7 @@ type Props = {
   /** Hide the play mark (e.g. Add, Next). */
   showPlay?: boolean
   fullWidth?: boolean
+  disabled?: boolean
 }
 
 /** Leaf-green pill CTA — matches Daily Flow / Watch buttons. */
@@ -21,14 +22,17 @@ export function HomeLeafButton({
   accessibilityLabel,
   showPlay = true,
   fullWidth = false,
+  disabled = false,
 }: Props): React.ReactElement {
   return (
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.9}
+      disabled={disabled}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       accessibilityLabel={accessibilityLabel ?? label}
-      style={[styles.wrap, fullWidth && styles.wrapFull]}
+      style={[styles.wrap, fullWidth && styles.wrapFull, disabled && styles.wrapDisabled]}
     >
       <LinearGradient
         colors={HomeStudioTheme.playGradient}
@@ -55,6 +59,9 @@ const styles = StyleSheet.create({
   },
   wrapFull: {
     alignSelf: 'stretch',
+  },
+  wrapDisabled: {
+    opacity: 0.45,
   },
   btn: {
     flexDirection: 'row',

@@ -96,7 +96,7 @@ export default function JourneyBuilderScreen({ navigation }: Props) {
     })
   }
 
-  const addBreathe = (t: typeof BREATHE_PICKS[0], durationSec: number) => {
+  const addBreathe = (t: (typeof BREATHE_PICKS)[0], durationSec: number) => {
     setBlocks((prev) => [
       ...prev,
       {
@@ -111,7 +111,7 @@ export default function JourneyBuilderScreen({ navigation }: Props) {
     setPicker(null)
   }
 
-  const addMove = (c: typeof MOVE_PICKS[0]) => {
+  const addMove = (c: (typeof MOVE_PICKS)[0]) => {
     setBlocks((prev) => [
       ...prev,
       {
@@ -126,7 +126,7 @@ export default function JourneyBuilderScreen({ navigation }: Props) {
     setPicker(null)
   }
 
-  const addListen = (s: typeof LISTEN_PICKS[0]) => {
+  const addListen = (s: (typeof LISTEN_PICKS)[0]) => {
     setBlocks((prev) => [
       ...prev,
       {
@@ -357,7 +357,7 @@ function BreathePickerRow({
   technique,
   onPick,
 }: {
-  technique: typeof BREATHE_PICKS[0]
+  technique: (typeof BREATHE_PICKS)[0]
   onPick: (sec: number) => void
 }) {
   const T = AppTheme.hub

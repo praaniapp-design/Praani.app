@@ -121,4 +121,14 @@ export const PraaniTheme = {
     xl: 20,
     xxl: 28,
   },
+  type: {
+    display: { fontSize: 34, lineHeight: 40 },
+    title: { fontSize: 28, lineHeight: 34 },
+    heading: { fontSize: 18, lineHeight: 24 },
+    body: { fontSize: 15, lineHeight: 22 },
+    label: { fontSize: 12, lineHeight: 16 },
+    caption: { fontSize: 11, lineHeight: 14 },
+  },
+  danger: '#B42318',
+  dangerSoft: 'rgba(180, 35, 24, 0.12)',
 } as const

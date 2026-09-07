@@ -32,6 +32,7 @@ import type { MainStackParamList } from '../types'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { practicedToday } from '../engine/dailySessionPicker'
 import { Icon } from '../components/ui/Icon'
+import { StudioStateMessage } from '../components/ui/StudioStateMessage'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { navigateToMain } from '../utils/navigateToMain'
 
@@ -179,7 +180,14 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             </View>
           </TouchableOpacity>
-        ) : null}
+        ) : (
+          <StudioStateMessage
+            title="No class available"
+            body="Browse the pose library or open courses below."
+            actionLabel="Pose library"
+            onAction={() => navigation.navigate('PoseLibrary', {})}
+          />
+        )}
 
         <YogaStreakBar streak={streak} totalMinutes={totalMinutes} doneToday={doneToday} />
 

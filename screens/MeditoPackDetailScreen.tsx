@@ -42,7 +42,7 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
   const hasOnlyPacks = items.length > 0 && items.every((i) => isMeditoPackItemType(i.type))
   const hasTracks = items.some((i) => isMeditoTrackItemType(i.type))
 
-  const openItem = (item: typeof items[0]) => {
+  const openItem = (item: (typeof items)[0]) => {
     if (isMeditoPackItemType(item.type)) {
       navigateMeditoPackItem(navigation, item)
     } else {
@@ -50,7 +50,7 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
     }
   }
 
-  const playItem = async (item: typeof items[0]) => {
+  const playItem = async (item: (typeof items)[0]) => {
     if (isMeditoPackItemType(item.type)) {
       navigateMeditoPackItem(navigation, item)
       return
