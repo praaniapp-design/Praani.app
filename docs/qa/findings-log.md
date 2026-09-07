@@ -4,6 +4,21 @@ Append-only. Newest at top.
 
 ---
 
+## F-028 — Wave 0 payment/auth ship blockers (production test program)
+- **Sev:** P0
+- **Module:** billing / member-auth / push / RLS
+- **Status:** Fixed
+- **Findings → fixes:**
+  - R-001 ₹1 `memberType` body bypass — server prices from DB only; test tier removed from `_shared/pricing.ts`
+  - R-002 Unlimited PIN unlock — 5 attempts then 15m lockout (`pin_failed_attempts` / `pin_locked_until`)
+  - R-003 PIN-less paid account takeover — re-register blocked when `kit_payments` captured/created
+  - R-004 Double open orders — cancel `created` before new order; verify idempotent on captured
+  - R-005 `send-web-push` open without secret — fail closed if `PUSH_SEND_SECRET` unset
+  - R-006 Client `headphone_claims` insert — policy dropped (migration `20260907160000_security_hardening_wave0.sql`)
+- **Evidence:** `supabase/functions/_tests/wave0_security_regressions_test.ts`, `docs/qa/risk-register.md`
+
+---
+
 ## F-027 — Production deploy pending
 - **Sev:** n/a
 - **Module:** release / deploy

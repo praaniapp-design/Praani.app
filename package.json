@@ -15,13 +15,17 @@
     "compress:hub-images": "node scripts/compress-hub-images.js",
     "eject": "node ./node_modules/expo/bin/cli eject",
     "test": "jest --watchAll",
+    "test:ci": "jest --watchAll=false --coverage --coverageReporters=text-summary --coverageReporters=lcov",
     "test:yoga-illustrations": "jest __tests__/yogaPoseIllustrations.test.ts --watchAll=false",
     "test:yoga": "jest __tests__/duration-policy.test.ts __tests__/dailySessionPicker.test.ts __tests__/catalogBuilder.test.ts __tests__/yogaCatalogValidation.test.ts __tests__/officeChairPoses.test.ts engine/__tests__/sessionClock.test.ts hooks/__tests__/useSessionTimer.test.ts --watchAll=false",
     "validate:yoga-catalog": "jest __tests__/yogaCatalogValidation.test.ts --watchAll=false",
     "generate:yoga-illustrations": "node scripts/generate_pose_illustrations.js",
     "report:pose-image-duplicates": "python scripts/report_pose_image_duplicates.py",
-    "test:e2e": "cypress open",
-    "test:e2e:headless": "cypress run",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "copy:lint": "node scripts/check-copy-strings.js",
+    "lighthouse:ci": "node scripts/lighthouse-ci.js",
     "prepare": "husky install",
     "prettier": "prettier --write",
     "debug": "open 'rndebugger://set-debugger-loc?host=localhost&port=8081'",
@@ -35,9 +39,30 @@
     "setupFilesAfterEnv": [
       "<rootDir>/jest.setup.js"
     ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/e2e/",
+      "/cypress/"
+    ],
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|uuid|react-redux|@reduxjs/.*|immer)"
-    ]
+    ],
+    "collectCoverageFrom": [
+      "redux/**/*.{ts,tsx}",
+      "services/billing/contentAccess.ts",
+      "services/billing/organizationEmail.ts",
+      "services/billing/indianPhone.ts",
+      "constants/MembershipPricing.ts",
+      "hooks/useContentAccess.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 10,
+        "branches": 5,
+        "functions": 10,
+        "lines": 10
+      }
+    }
   },
   "dependencies": {
     "@expo-google-fonts/cormorant-garamond": "^0.4.1",
@@ -95,7 +120,9 @@
     "uuid": "^8.3.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@babel/core": "^7.12.9",
+    "@playwright/test": "^1.63.0",
     "@react-native-community/eslint-config": "^3.0.0",
     "@testing-library/react-native": "^7.2.0",
     "@types/jest": "29.5.14",
@@ -113,8 +140,10 @@
     "husky": "^7.0.2",
     "jest-expo": "~54.0.0",
     "lint-staged": "^11.2.0",
+    "prettier": "^2.8.8",
     "sharp": "^0.34.5",
     "typescript": "^5.3.3",
+    "wait-on": "^9.1.0",
     "workbox-build": "^7.4.1",
     "workbox-cli": "^7.4.1"
   },

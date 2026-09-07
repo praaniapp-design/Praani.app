@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.expo/
+web-build/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+e2e/
+scripts/
+supabase/

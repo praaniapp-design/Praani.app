@@ -1,9 +1,13 @@
 # Praani pre-production QA program
 
+**Master strategy:** [test-strategy.md](./test-strategy.md) (layers L0–L8, CI gates, entry/exit, ownership)  
+**Risk register:** [risk-register.md](./risk-register.md) · **Traceability:** [traceability.md](./traceability.md)
+
 **Product:** Praani (`praani.app`)  
 **Codebase:** `wellness-main`  
-**Out of scope:** Razorpay / payment checkout; visual design polish  
-**In scope:** Functionality, navigation/back, media lifecycle, content routing, session chains, persistence, platforms, chaos, structured UX study  
+**Payments:** Razorpay / membership checkout **are in scope** for security and correctness (price, auth, idempotency, RLS). Use Razorpay test mode and edge-function contract tests — not a server ₹1 shortcut.  
+**Also in scope:** Functionality, navigation/back, media lifecycle, content routing, session chains, persistence, platforms, chaos, structured UX study  
+**Out of scope:** Visual design polish as a ship blocker; native store builds (see [release-review/deferred-native.md](./release-review/deferred-native.md))
 
 **Rule:** Prefer finding defects. Never rubber-stamp “ready for production” without Phase 7 evidence.
 
@@ -13,8 +17,8 @@
 
 | Sev | Definition |
 |-----|------------|
-| **P0** | Crash, data loss, ghost media, core path blocked, wrong gated unlock |
-| **P1** | Major flow broken / wrong content ID / back lands wrong place |
+| **P0** | Crash, data loss, ghost media, core path blocked, wrong gated unlock, **or any incorrect charge / price bypass / auth bypass** |
+| **P1** | Major flow broken / wrong content ID / back lands wrong place / paid user shown failure |
 | **P2** | Edge / rare / awkward workaround |
 | **P3** | Minor (usability block only if task fails) |
 
@@ -95,6 +99,8 @@ Ghost audio; broken custom Daily Flow Start; crash on common library open; Home 
 ---
 
 ## Related files
+- **[Test strategy](./test-strategy.md)** (L0–L8, gates, ownership)  
+- [Risk register](./risk-register.md) · [Traceability](./traceability.md)  
 - [Phase 0 baseline](./phase-0-baseline.md)  
 - [Phase 1 smoke checklist](./phase-1-smoke-checklist.md)  
 - [Media stop matrix](./media-stop-matrix.md)  

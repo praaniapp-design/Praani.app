@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run lint
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run typecheck
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - name: Run Jest with coverage
+        run: npm run test:ci
+      - name: Copy lint
+        run: npm run copy:lint
+      - name: Theme guard
+        run: npm run theme:guard
+
+  edge-functions:
+    name: Edge function checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Deno check shared modules
+        run: |
+          deno check supabase/functions/_shared/pricing.ts
+          deno check supabase/functions/_shared/pinHash.ts
+          deno check supabase/functions/_shared/cors.ts
+          deno check supabase/functions/_shared/indianPhone.ts
+      - name: Deno unit tests (shared)
+        run: deno test --allow-read --allow-env supabase/functions/_tests/
+
+  playwright:
+    name: Playwright E2E
+    runs-on: ubuntu-latest
+    needs: [unit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Build PWA
+        run: npm run build:web
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+          EXPO_PUBLIC_BILLING_DISABLED: 'true'
+      - name: Serve and run Playwright
+        run: |
+          npx serve dist -l 4173 -s --no-clipboard &
+          npx wait-on http://127.0.0.1:4173 --timeout 120000
+          npx playwright test --project=chromium
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
+
+  pwa-build:
+    name: PWA Web Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run generate:pwa-icons
+      - name: Build PWA
+        run: npm run build:web
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+      - name: Verify PWA artifacts
+        run: |
+          test -f dist/index.html
+          test -f dist/manifest.json
+          test -f dist/sw.js
+          test -f dist/icons/icon-512.png
+      - name: Lighthouse CI budgets
+        run: npm run lighthouse:ci
+        continue-on-error: true

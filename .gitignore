@@ -29,3 +29,9 @@ app-store/
 
 # ide
 .idea
+
+# test artifacts
+coverage/
+playwright-report/
+test-results/
+blob-report/

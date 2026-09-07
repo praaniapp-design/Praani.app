@@ -1,0 +1,30 @@
+---
+description: Professional product copy for Praani user-facing UI
+alwaysApply: true
+---
+
+# Product voice (Praani)
+
+Praani is a paid corporate wellness product (₹2,000–4,000/year). All user-facing text must read like a professional B2B app — not a tutorial, landing page, or local consumer form.
+
+## Rules
+
+1. **Short labels only** — field names, section titles, button verbs. No helper paragraphs under inputs.
+2. **Standard form language** — use terms users see on bank, HR, and commerce apps:
+   - `Address`, `Address line 2`, `City`, `State`, `PIN code`, `Full name`, `Mobile`, `Organization email`, `Employee number`
+   - Never: `Apt, suite, etc.`, `reimbursement`, `EC`, `ID`, `Got it`, `Try again`
+3. **No casual or explanatory tone** — do not explain what a field is for unless required (e.g. DOB for PIN reset).
+4. **PIN** — required at join; asked again only when unlocking on another device, not every app open.
+4. **Buttons** — `Continue`, `Submit`, `Install`, `Done`, `Dismiss`. Not `Not now`, `Got it`, `Choose a plan above`.
+5. **Errors** — neutral and brief: `Required fields are missing.`, `Service unavailable.`, `Payment could not be completed.`
+6. **Reuse copy** — prefer `constants/ProductCopy.ts` for membership, shipping, and install strings.
+
+## Examples
+
+```
+// Bad
+"Apt, suite, etc." / "Tell us where to send your headphones" / "Open it like an app. Faster launch, full screen."
+
+// Good
+"Address line 2" / "Shipping" / "Install app"
+```

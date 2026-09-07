@@ -54,6 +54,11 @@ module.exports = {
       globals: { RequestInit: 'readonly' },
     },
     {
+      files: ['services/billing/paymentReceipt.ts'],
+      env: { browser: true },
+      globals: { Blob: 'readonly' },
+    },
+    {
       files: [
         'hooks/useNotificationBootstrap.ts',
         'hooks/usePwaInstall.tsx',
@@ -76,11 +81,7 @@ module.exports = {
       },
     },
     {
-      files: [
-        'screens/Home/concepts/**/*.tsx',
-        'components/home/google/**/*.tsx',
-        'components/home/sanctum/**/*.tsx',
-      ],
+      files: ['screens/Home/concepts/**/*.tsx'],
       rules: {
         'react-hooks/rules-of-hooks': 'off',
         '@typescript-eslint/no-unused-vars': 'off',
