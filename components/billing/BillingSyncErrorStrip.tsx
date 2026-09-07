@@ -1,0 +1,36 @@
+import React from 'react'
+import { StyleSheet, Text, View } from 'react-native'
+import { useAppSelector } from '../../hooks/useAppSelector'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
+import { HomeFonts } from '../../constants/HomeTypography'
+
+/** Shows billing sync failures on Home without blocking the studio. */
+export function BillingSyncErrorStrip(): React.ReactElement | null {
+  const error = useAppSelector((s) => s.billing.lastSyncError)
+  const bootstrapComplete = useAppSelector((s) => s.billing.bootstrapComplete)
+  if (!bootstrapComplete || !error) {
+    return null
+  }
+  return (
+    <View style={styles.strip} accessibilityRole="alert">
+      <Text style={styles.text}>Membership status could not refresh. You can keep practicing.</Text>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  strip: {
+    marginHorizontal: 20,
+    marginBottom: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: PraaniTheme.dangerSoft ?? 'rgba(180, 35, 24, 0.12)',
+  },
+  text: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: PraaniTheme.danger ?? '#B42318',
+  },
+})

@@ -1,56 +1,53 @@
 import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { AppConfig } from '../constants/AppConfig'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { tabBarFloatingBottomInset } from '../constants/TabTheme'
 import { usePwaInstall } from '../hooks/usePwaInstall'
+import { PwaAppIcon } from './pwa/PwaAppIcon'
 import { Icon } from './ui/Icon'
 
 export function PwaInstallBanner() {
-  const { showAndroidBanner, dismiss, requestInstall } = usePwaInstall()
+  const { showInstallBanner, isInAppBrowser: inApp, dismiss, requestInstall } = usePwaInstall()
   const insets = useSafeAreaInsets()
   const bottom = tabBarFloatingBottomInset(insets, 12)
 
-  if (Platform.OS !== 'web' || !showAndroidBanner) {
+  if (Platform.OS !== 'web' || !showInstallBanner) {
     return null
   }
 
-  const onInstall = () => {
-    void requestInstall()
-  }
+  const actionLabel = inApp ? 'Open' : 'Install'
 
   return (
-    <View style={[styles.wrap, { bottom }]}>
+    <View style={[styles.wrap, { bottom }]} pointerEvents="box-none">
       <View style={styles.card}>
-        <View style={styles.row}>
-          <View style={styles.iconWell}>
-            <Icon name="download-outline" size={20} color={PraaniTheme.primary} />
-          </View>
-          <View style={styles.copy}>
-            <Text style={styles.title}>Add to Home Screen</Text>
-            <Text style={styles.body}>Open it like an app. Faster launch, full screen.</Text>
-          </View>
+        <PwaAppIcon size={40} />
+        <View style={styles.copy}>
+          <Text style={styles.title}>{AppConfig.appName}</Text>
         </View>
-        <View style={styles.actions}>
-          <Pressable
-            style={({ pressed }) => [styles.primaryBtn, pressed && styles.btnPressed]}
-            onPress={onInstall}
-            accessibilityRole="button"
-            accessibilityLabel="Add Praani to home screen"
-          >
-            <Text style={styles.primaryText}>Add</Text>
-          </Pressable>
-          <Pressable
-            style={styles.secondaryBtn}
-            onPress={dismiss}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Dismiss install prompt"
-          >
-            <Text style={styles.secondaryText}>Not now</Text>
-          </Pressable>
-        </View>
+        <Pressable
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+          onPress={() => {
+            void requestInstall()
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={`${actionLabel} ${AppConfig.appName}`}
+        >
+          <Text style={styles.actionText}>{actionLabel}</Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+          onPress={() => {
+            void dismiss()
+          }}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss"
+        >
+          <Icon name="close" size={18} color={PraaniTheme.sub} />
+        </Pressable>
       </View>
     </View>
   )
@@ -62,78 +59,64 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     zIndex: 1000,
+    maxWidth: 420,
+    alignSelf: 'center',
+    width: '100%',
     ...Platform.select({
-      web: { boxShadow: '0 8px 24px rgba(26, 43, 37, 0.08)' },
+      web: { boxShadow: '0 12px 40px rgba(26, 43, 37, 0.12)' },
       default: {},
     }),
   },
   card: {
-    borderRadius: PraaniTheme.radius.card,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
-    padding: 16,
-    gap: 12,
-    ...PraaniTheme.shadowCard,
-  },
-  row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-  },
-  iconWell: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    paddingLeft: 10,
+    paddingRight: 8,
+    borderRadius: 20,
+    backgroundColor: PraaniTheme.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: PraaniTheme.border,
+    ...Platform.select({
+      web: {
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+      },
+      default: {},
+    }),
   },
   copy: {
     flex: 1,
-    gap: 4,
     minWidth: 0,
   },
   title: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 16,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
     color: PraaniTheme.ink,
     letterSpacing: -0.2,
   },
-  body: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: PraaniTheme.sub,
-  },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  primaryBtn: {
-    flex: 1,
+  action: {
     borderRadius: 999,
     backgroundColor: PraaniTheme.primary,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    minWidth: 72,
     alignItems: 'center',
   },
-  btnPressed: {
-    opacity: 0.92,
-  },
-  primaryText: {
+  actionText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 14,
+    fontSize: 13,
     color: '#FFFFFF',
   },
-  secondaryBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+  close: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  secondaryText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: PraaniTheme.sub,
+  pressed: {
+    opacity: 0.88,
   },
 })

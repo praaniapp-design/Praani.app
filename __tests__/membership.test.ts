@@ -4,20 +4,28 @@ import {
   isValidIndianMobile,
   normalizeIndianMobile,
 } from '../services/billing/indianPhone'
+import {
+  isBlockedConsumerEmailDomain,
+  isValidOrganizationEmail,
+} from '../services/billing/organizationEmail'
 
 describe('Indian mobile as username', () => {
   it('accepts 10-digit numbers starting 6–9', () => {
-    expect(isValidIndianMobile('9876543210')).toBe(true)
-    expect(isValidIndianMobile('+91 98765 43210')).toBe(true)
-    expect(isValidIndianMobile('0919876543210')).toBe(true)
-    expect(normalizeIndianMobile('+919876543210')).toBe('9876543210')
-    expect(formatIndianMobile('9876543210')).toBe('+91 98765 43210')
+    expect(isValidIndianMobile('9812345670')).toBe(true)
+    expect(isValidIndianMobile('+91 98123 45670')).toBe(true)
+    expect(isValidIndianMobile('0919812345670')).toBe(true)
+    expect(normalizeIndianMobile('+919812345670')).toBe('9812345670')
+    expect(formatIndianMobile('9812345670')).toBe('+91 98123 45670')
   })
 
-  it('rejects landlines, short, and invalid prefixes', () => {
+  it('rejects landlines, short, invalid prefixes, and obvious fakes', () => {
     expect(isValidIndianMobile('5876543210')).toBe(false)
     expect(isValidIndianMobile('98765')).toBe(false)
     expect(isValidIndianMobile('abcdefghij')).toBe(false)
+    expect(isValidIndianMobile('9999999999')).toBe(false)
+    expect(isValidIndianMobile('9876543210')).toBe(false)
+    expect(isValidIndianMobile('6789012345')).toBe(false)
+    expect(isValidIndianMobile('9898989898')).toBe(false)
   })
 })
 
@@ -26,7 +34,23 @@ describe('optional guest mobile', () => {
     expect(isValidIndianMobile('')).toBe(false)
     expect(''.trim().length === 0 || isValidIndianMobile('')).toBe(true)
     expect(isValidIndianMobile('98765')).toBe(false)
-    expect(isValidIndianMobile('9876543210')).toBe(true)
+    expect(isValidIndianMobile('9812345670')).toBe(true)
+  })
+})
+
+describe('organization email', () => {
+  it('accepts corporate domains including multi-part TLDs', () => {
+    expect(isValidOrganizationEmail('user@company.co.in')).toBe(true)
+    expect(isValidOrganizationEmail('user@org.bank.in')).toBe(true)
+    expect(isValidOrganizationEmail('User@Employer.COM')).toBe(true)
+  })
+
+  it('rejects public mailbox providers', () => {
+    expect(isValidOrganizationEmail('user@gmail.com')).toBe(false)
+    expect(isValidOrganizationEmail('user@yahoo.co.in')).toBe(false)
+    expect(isValidOrganizationEmail('user@hotmail.com')).toBe(false)
+    expect(isValidOrganizationEmail('user@outlook.com')).toBe(false)
+    expect(isBlockedConsumerEmailDomain('gmail.com')).toBe(true)
   })
 })
 
@@ -41,5 +65,12 @@ describe('membership plans', () => {
     expect(planFromMemberType('other')).toBe('annual_full')
     expect(planFromMemberType(null)).toBe('annual_full')
     expect(rupeesForPlan('annual_full')).toBe(4000)
+  })
+
+  it('maps unknown and legacy test types to full price', () => {
+    expect(planFromMemberType(null)).toBe('annual_full')
+    expect(planFromMemberType('test')).toBe('annual_full')
+    expect(rupeesForPlan('annual_full')).toBe(4000)
+    expect(rupeesForPlan('annual_test')).toBe(4000)
   })
 })

@@ -1,7 +1,8 @@
 import React from 'react'
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
-import { HabitTheme } from '../../constants/HabitTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { Button } from './Button'
 
 type Props = {
   visible: boolean
@@ -10,6 +11,8 @@ type Props = {
   confirmLabel: string
   onConfirm: () => void
   onCancel: () => void
+  destructive?: boolean
+  cancelLabel?: string
 }
 
 export function ConfirmDialog({
@@ -19,6 +22,8 @@ export function ConfirmDialog({
   confirmLabel,
   onConfirm,
   onCancel,
+  destructive = false,
+  cancelLabel = 'Cancel',
 }: Props): React.ReactElement {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -28,12 +33,22 @@ export function ConfirmDialog({
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
           <View style={styles.row}>
-            <Pressable style={styles.cancelBtn} onPress={onCancel}>
-              <Text style={styles.cancelText}>Cancel</Text>
-            </Pressable>
-            <Pressable style={styles.confirmBtn} onPress={onConfirm}>
-              <Text style={styles.confirmText}>{confirmLabel}</Text>
-            </Pressable>
+            <Button
+              label={cancelLabel}
+              onPress={onCancel}
+              variant="secondary"
+              size="md"
+              fullWidth
+              style={styles.half}
+            />
+            <Button
+              label={confirmLabel}
+              onPress={onConfirm}
+              variant={destructive ? 'destructive' : 'primary'}
+              size="md"
+              fullWidth
+              style={styles.half}
+            />
           </View>
         </View>
       </View>
@@ -44,56 +59,32 @@ export function ConfirmDialog({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.62)',
+    backgroundColor: 'rgba(26, 43, 37, 0.45)',
     justifyContent: 'center',
-    padding: 28,
+    padding: PraaniTheme.spacing.xxl,
   },
   card: {
-    backgroundColor: HabitTheme.card,
-    borderRadius: 18,
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.card,
     borderWidth: 1,
-    borderColor: HabitTheme.cardBorder,
-    padding: 20,
-    gap: 10,
+    borderColor: PraaniTheme.border,
+    padding: PraaniTheme.spacing.xl,
+    gap: PraaniTheme.spacing.sm,
     zIndex: 1,
+    ...PraaniTheme.shadowCard,
   },
   title: {
     fontFamily: HomeFonts.bold,
-    fontSize: 18,
-    color: HabitTheme.text,
+    fontSize: PraaniTheme.type.heading.fontSize,
+    lineHeight: PraaniTheme.type.heading.lineHeight,
+    color: PraaniTheme.ink,
   },
   message: {
     fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    lineHeight: 20,
-    color: HabitTheme.textMuted,
+    fontSize: PraaniTheme.type.body.fontSize,
+    lineHeight: PraaniTheme.type.body.lineHeight,
+    color: PraaniTheme.sub,
   },
-  row: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  cancelBtn: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: HabitTheme.cardBorderStrong,
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  cancelText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: HabitTheme.text,
-  },
-  confirmBtn: {
-    flex: 1,
-    backgroundColor: 'rgba(244,178,62,0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(244,178,62,0.45)',
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  confirmText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 14,
-    color: HabitTheme.accent,
-  },
+  row: { flexDirection: 'row', gap: PraaniTheme.spacing.sm, marginTop: PraaniTheme.spacing.sm },
+  half: { flex: 1 },
 })

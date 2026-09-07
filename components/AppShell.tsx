@@ -9,7 +9,6 @@ import useSetNavigationBarColor from '../hooks/useSetNavigationBarColor'
 import Navigation from '../navigation'
 import { BillingBootstrapRunner } from './billing/BillingBootstrapRunner'
 import { BillingPaywallProvider } from './billing/BillingPaywallProvider'
-import { HeadphoneClaimBanner } from './HeadphoneClaimBanner'
 import { IosAddToHomeSheet } from './IosAddToHomeSheet'
 import { OfflineBanner } from './OfflineBanner'
 import { PwaInstallBanner } from './PwaInstallBanner'
@@ -38,7 +37,6 @@ export function AppShell() {
               <OfflineBanner />
               <Navigation colorScheme={colorScheme} />
               <PwaInstallBanner />
-              <HeadphoneClaimBanner />
               <IosAddToHomeSheet />
             </PwaInstallProvider>
             <StatusBar style="light" />

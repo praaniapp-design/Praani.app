@@ -1,7 +1,8 @@
 import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { ProductCopy } from '../../constants/ProductCopy'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { formatIndianMobile } from '../../services/billing/indianPhone'
 
@@ -13,7 +14,12 @@ function initialsFromName(name: string): string {
   return name.trim().slice(0, 2).toUpperCase() || '?'
 }
 
-export function ProfileIdentityCard(): React.ReactElement {
+type Props = {
+  onJoinPress?: () => void
+}
+
+/** Page identity header — not a card. */
+export function ProfileIdentityCard({ onJoinPress }: Props): React.ReactElement {
   const {
     isConfigured,
     isPro,
@@ -26,8 +32,8 @@ export function ProfileIdentityCard(): React.ReactElement {
 
   if (isConfigured && !bootstrapComplete) {
     return (
-      <View style={styles.card}>
-        <Text style={styles.muted}>Loading your account…</Text>
+      <View style={styles.wrap}>
+        <Text style={styles.muted}>Loading…</Text>
       </View>
     )
   }
@@ -43,63 +49,56 @@ export function ProfileIdentityCard(): React.ReactElement {
       : null
 
   return (
-    <View style={[styles.card, isPro && styles.cardPro]}>
-      <View style={styles.headerRow}>
+    <View style={styles.wrap}>
+      <View style={styles.row}>
         <View style={[styles.avatar, isPro && styles.avatarPro]}>
           <Text style={styles.avatarText}>{initialsFromName(name)}</Text>
         </View>
-        <View style={styles.headerText}>
+        <View style={styles.textCol}>
           <Text style={styles.name}>{name}</Text>
           {username ? (
-            <Text style={styles.phone}>{formatIndianMobile(username)}</Text>
+            <Text style={styles.meta}>{formatIndianMobile(username)}</Text>
           ) : (
-            <Text style={styles.phone}>
-              {isPro ? 'Yearly membership' : 'Add your details when you join'}
+            <Text style={styles.meta}>{ProductCopy.profile.guestHint}</Text>
+          )}
+          {isPro ? (
+            <Text style={styles.status}>
+              {expiresLabel
+                ? `${ProductCopy.profile.membershipStatus} · ${ProductCopy.profile.membershipExpiry} ${expiresLabel}`
+                : ProductCopy.profile.membershipStatus}
             </Text>
+          ) : onJoinPress ? (
+            <Pressable onPress={onJoinPress} accessibilityRole="button">
+              <Text style={styles.joinLink}>{ProductCopy.profile.joinBenefit}</Text>
+            </Pressable>
+          ) : (
+            <Text style={styles.status}>{ProductCopy.profile.guestHint}</Text>
           )}
         </View>
-        <View style={[styles.badge, isPro ? styles.badgePro : styles.badgeFree]}>
-          <Text style={[styles.badgeText, isPro ? styles.badgeTextPro : styles.badgeTextFree]}>
-            {isPro ? 'Member' : 'Browse'}
+        <View style={[styles.badge, isPro ? styles.badgePro : styles.badgeGuest]}>
+          <Text style={[styles.badgeText, isPro ? styles.badgeTextPro : styles.badgeTextGuest]}>
+            {isPro ? ProductCopy.profile.memberBadge : ProductCopy.profile.guestBadge}
           </Text>
         </View>
       </View>
-
       {lastSyncError ? <Text style={styles.warn}>{lastSyncError}</Text> : null}
-
-      <Text style={styles.statusLine}>
-        {isPro
-          ? expiresLabel
-            ? `Yearly membership active until ${expiresLabel}`
-            : 'Yearly membership is active'
-          : 'Join to unlock the full library and complimentary headphones'}
-      </Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: 20,
-    marginBottom: 20,
-    backgroundColor: PraaniTheme.card,
-    borderRadius: PraaniTheme.radius.card,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    ...PraaniTheme.shadowCard,
+  wrap: {
+    marginBottom: PraaniTheme.spacing.xl,
   },
-  cardPro: {
-    borderColor: PraaniTheme.primary,
-  },
-  headerRow: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: PraaniTheme.spacing.md,
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
@@ -112,16 +111,32 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: PraaniTheme.primary,
   },
-  headerText: { flex: 1 },
+  textCol: { flex: 1, gap: 2 },
   name: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 18,
+    fontFamily: DisplayFonts.bold,
+    fontSize: PraaniTheme.type.heading.fontSize,
+    lineHeight: PraaniTheme.type.heading.lineHeight,
     color: PraaniTheme.ink,
+    letterSpacing: -0.2,
   },
-  phone: {
+  meta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: PraaniTheme.type.label.fontSize,
+    lineHeight: PraaniTheme.type.label.lineHeight,
     color: PraaniTheme.sub,
+  },
+  status: {
+    fontFamily: HomeFonts.medium,
+    fontSize: PraaniTheme.type.label.fontSize,
+    lineHeight: PraaniTheme.type.label.lineHeight,
+    color: PraaniTheme.muted,
+    marginTop: 2,
+  },
+  joinLink: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: PraaniTheme.type.label.fontSize,
+    lineHeight: PraaniTheme.type.label.lineHeight,
+    color: PraaniTheme.primary,
     marginTop: 2,
   },
   badge: {
@@ -134,32 +149,25 @@ const styles = StyleSheet.create({
     backgroundColor: PraaniTheme.primaryLight,
     borderColor: PraaniTheme.primary,
   },
-  badgeFree: {
-    backgroundColor: PraaniTheme.primaryLight,
+  badgeGuest: {
+    backgroundColor: PraaniTheme.card,
     borderColor: PraaniTheme.border,
   },
   badgeText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 11,
+    fontSize: PraaniTheme.type.caption.fontSize,
     letterSpacing: 0.3,
   },
   badgeTextPro: { color: PraaniTheme.primary },
-  badgeTextFree: { color: PraaniTheme.sub },
-  statusLine: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: PraaniTheme.sub,
-    marginTop: 14,
-  },
+  badgeTextGuest: { color: PraaniTheme.sub },
   muted: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: PraaniTheme.type.body.fontSize,
     color: PraaniTheme.sub,
   },
   warn: {
-    color: PraaniTheme.sub,
-    fontSize: 13,
-    marginTop: 10,
+    color: PraaniTheme.danger,
+    fontSize: PraaniTheme.type.label.fontSize,
+    marginTop: PraaniTheme.spacing.sm,
   },
 })

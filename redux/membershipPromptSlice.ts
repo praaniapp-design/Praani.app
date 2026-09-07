@@ -1,0 +1,130 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+
+export type MembershipPromptState = {
+  lastShownAt: number | null
+  shownCount: number
+  /** Week window start (ms) for weekly cap */
+  weekWindowStart: number | null
+  weekShownCount: number
+  dismissedUntil: number | null
+  firstCompletionShown: boolean
+  homeStripDismissedUntil: number | null
+  appOpenCount: number
+  pendingFirstCompletion: boolean
+  lastFirstCompletionLabel: string | null
+  pendingOpenCheckout: boolean
+}
+
+export const membershipPromptInitialState: MembershipPromptState = {
+  lastShownAt: null,
+  shownCount: 0,
+  weekWindowStart: null,
+  weekShownCount: 0,
+  dismissedUntil: null,
+  firstCompletionShown: false,
+  homeStripDismissedUntil: null,
+  appOpenCount: 0,
+  pendingFirstCompletion: false,
+  lastFirstCompletionLabel: null,
+  pendingOpenCheckout: false,
+}
+
+const SIX_HOURS_MS = 6 * 60 * 60 * 1000
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+const membershipPromptSlice = createSlice({
+  name: 'membershipPrompt',
+  initialState: membershipPromptInitialState,
+  reducers: {
+    recordAppOpen(state) {
+      state.appOpenCount += 1
+    },
+    recordPaywallShown(state) {
+      const now = Date.now()
+      state.lastShownAt = now
+      state.shownCount += 1
+      if (!state.weekWindowStart || now - state.weekWindowStart > WEEK_MS) {
+        state.weekWindowStart = now
+        state.weekShownCount = 1
+      } else {
+        state.weekShownCount += 1
+      }
+    },
+    dismissPaywall(state, action: PayloadAction<{ hours?: number } | undefined>) {
+      const hours = action.payload?.hours ?? 6
+      state.dismissedUntil = Date.now() + hours * 60 * 60 * 1000
+    },
+    dismissHomeStrip(state) {
+      state.homeStripDismissedUntil = Date.now() + SEVEN_DAYS_MS
+    },
+    queueFirstCompletion(state, action: PayloadAction<{ label: string }>) {
+      if (state.firstCompletionShown) {
+        return
+      }
+      state.pendingFirstCompletion = true
+      state.lastFirstCompletionLabel = action.payload.label
+    },
+    clearFirstCompletion(state) {
+      state.pendingFirstCompletion = false
+      state.firstCompletionShown = true
+      state.lastFirstCompletionLabel = null
+    },
+    requestOpenCheckout(state) {
+      state.pendingOpenCheckout = true
+    },
+    clearOpenCheckout(state) {
+      state.pendingOpenCheckout = false
+    },
+    resetMembershipPrompts() {
+      return membershipPromptInitialState
+    },
+  },
+})
+
+export const {
+  recordAppOpen,
+  recordPaywallShown,
+  dismissPaywall,
+  dismissHomeStrip,
+  queueFirstCompletion,
+  clearFirstCompletion,
+  requestOpenCheckout,
+  clearOpenCheckout,
+  resetMembershipPrompts,
+} = membershipPromptSlice.actions
+
+export function selectCanShowPaywall(state: { membershipPrompt: MembershipPromptState }): boolean {
+  const p = state.membershipPrompt
+  const now = Date.now()
+  if (p.dismissedUntil != null && now < p.dismissedUntil) {
+    return false
+  }
+  if (p.lastShownAt != null && now - p.lastShownAt < SIX_HOURS_MS) {
+    return false
+  }
+  const weekStart = p.weekWindowStart
+  if (weekStart != null && now - weekStart <= WEEK_MS && p.weekShownCount >= 3) {
+    return false
+  }
+  return true
+}
+
+export function selectShowHomeStrip(state: {
+  membershipPrompt: MembershipPromptState
+  billing: { isPro: boolean }
+}): boolean {
+  if (state.billing.isPro) {
+    return false
+  }
+  const p = state.membershipPrompt
+  if (p.appOpenCount < 2) {
+    return false
+  }
+  if (p.homeStripDismissedUntil != null && Date.now() < p.homeStripDismissedUntil) {
+    return false
+  }
+  return true
+}
+
+export default membershipPromptSlice.reducer

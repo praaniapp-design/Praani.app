@@ -104,7 +104,7 @@ type PwaInstallContextValue = {
   isIosSafari: boolean
   isIosDevice: boolean
   isAndroidDevice: boolean
-  showAndroidBanner: boolean
+  showInstallBanner: boolean
   showIosCoachmark: boolean
   showInstallGuide: boolean
   showHomeInstallCard: boolean
@@ -231,13 +231,12 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
   const eligible = Platform.OS === 'web' && !isInstalled && !isSnoozed && sessionCount >= 1
 
-  const showAndroidBanner =
-    eligible && (Boolean(deferredPrompt) || isAndroidDevice()) && !isIosSafari()
+  const showInstallBanner =
+    eligible && (isInAppBrowser() || Boolean(deferredPrompt) || isAndroidDevice() || isIosSafari())
 
-  const showIosCoachmark = eligible && isIosSafari()
+  const showIosCoachmark = false
 
-  const showInstallGuide =
-    Platform.OS === 'web' && !isInstalled && (installSheetOpen || showIosCoachmark)
+  const showInstallGuide = Platform.OS === 'web' && !isInstalled && installSheetOpen
 
   /** Always-visible Home card until installed (ignores snooze so Profile/Home still nudge). */
   const showHomeInstallCard = Platform.OS === 'web' && !isInstalled
@@ -250,12 +249,11 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       isIosSafari: isIosSafari(),
       isIosDevice: isIosDevice(),
       isAndroidDevice: isAndroidDevice(),
-      showAndroidBanner,
+      showInstallBanner,
       showIosCoachmark,
       showInstallGuide,
       showHomeInstallCard,
-      installGuideKind:
-        showIosCoachmark && !installSheetOpen ? resolveInstallGuideKind() : installGuideKind,
+      installGuideKind,
       dismiss,
       closeInstallSheet,
       openInstallGuide,
@@ -268,13 +266,12 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       deferredPrompt,
       dismiss,
       installGuideKind,
-      installSheetOpen,
       isInstalled,
       isSnoozed,
       openInstallGuide,
       promptInstall,
       requestInstall,
-      showAndroidBanner,
+      showInstallBanner,
       showHomeInstallCard,
       showInstallGuide,
       showIosCoachmark,

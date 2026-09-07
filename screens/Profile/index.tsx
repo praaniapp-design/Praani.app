@@ -1,31 +1,28 @@
 import * as React from 'react'
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 
 import { AccountSection } from '../../components/billing/AccountSection'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
-import { HomeEveningBackdrop } from '../../components/home/HomeEveningBackdrop'
+import { Button } from '../../components/ui/Button'
 import { BreatheSettingsSection } from '../../components/profile/BreatheSettingsSection'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
 import type { IconName } from '../../components/ui/Icon'
 import { AppConfig } from '../../constants/AppConfig'
-import { HabitTheme } from '../../constants/HabitTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { ProductCopy } from '../../constants/ProductCopy'
 import { webMaxWidth } from '../../constants/responsive'
 import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
 import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
 import { useAppDispatch } from '../../hooks'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
-import { resetHabits } from '../../redux/habitsSlice'
-import { resetJourneys } from '../../redux/journeySlice'
-import { reset } from '../../redux/meditationSlice'
-import { resetYoga } from '../../redux/yogaSlice'
 import { fetchOwnHeadphoneClaim } from '../../services/billing/kitCheckout'
+import { fetchMemberProfile } from '../../services/billing/memberAuth'
 import {
   openPaymentReceipt,
   fetchLatestCapturedPayment,
@@ -34,6 +31,11 @@ import { logoutToWelcome } from '../../services/billing/sessionLogout'
 import { getSupabase } from '../../services/billing/supabase'
 import { ProfileParamList, MainStackParamList } from '../../types'
 import { openURL } from '../../utils'
+import { showUserMessage } from '../../utils/showUserMessage'
+
+const P = ProductCopy.profile
+const M = ProductCopy.membership
+const I = ProductCopy.install
 
 type Props = {
   navigation: StackNavigationProp<ProfileParamList, 'ProfileScreen'>
@@ -44,58 +46,104 @@ type RowProps = {
   title: string
   subtitle?: string
   onPress: () => void
-  destructive?: boolean
   isLast?: boolean
 }
 
-type PendingAction = 'yoga' | 'all' | 'signout' | null
-
-function ProfileRow({ icon, title, subtitle, onPress, destructive, isLast }: RowProps) {
+function ProfileRow({ icon, title, subtitle, onPress, isLast }: RowProps) {
   return (
     <Pressable
       style={[styles.row, isLast && styles.rowLast]}
       onPress={onPress}
       accessibilityRole="button"
     >
-      <View style={[styles.rowIcon, destructive && styles.rowIconDestructive]}>
-        <Icon
-          name={icon}
-          size={18}
-          color={destructive ? HabitTheme.textSecondary : HabitTheme.accent}
-        />
+      <View style={styles.rowIcon}>
+        <Icon name={icon} size={18} color={PraaniTheme.primary} />
       </View>
       <View style={styles.rowText}>
-        <Text style={[styles.rowTitle, destructive && styles.rowTitleDestructive]}>{title}</Text>
+        <Text style={styles.rowTitle}>{title}</Text>
         {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
       </View>
-      <Icon name="chevron-forward" size={16} color={HabitTheme.textMuted} />
+      <Icon name="chevron-forward" size={16} color={PraaniTheme.muted} />
     </Pressable>
   )
 }
 
-function membershipCopy(
-  isPro: boolean,
+function headphoneSubtitle(claimStatus: string | null): string {
+  if (!claimStatus) {
+    return P.memberHeadphonesClaim
+  }
+  if (claimStatus === 'pending') {
+    return P.memberHeadphonesPending
+  }
+  if (claimStatus === 'shipped') {
+    return M.claimStatusShipped
+  }
+  if (claimStatus === 'delivered') {
+    return M.claimStatusDelivered
+  }
+  return claimStatus.charAt(0).toUpperCase() + claimStatus.slice(1)
+}
+
+function MembershipPitchCard({ onJoin }: { onJoin: () => void }): React.ReactElement {
+  return (
+    <View style={styles.pitchCard}>
+      <View style={styles.pitchIconWrap}>
+        <Icon name="headset-outline" size={26} color={PraaniTheme.primary} />
+      </View>
+      <Text style={styles.pitchTitle}>{P.pitchTitle}</Text>
+      <Text style={styles.pitchBody}>{P.pitchBody}</Text>
+      <Button label={P.joinCta} onPress={onJoin} fullWidth />
+    </View>
+  )
+}
+
+function MembershipStatusCard({
+  planLabel,
+  expiresLabel,
+  claimStatus,
+  hasReceipt,
+  receiptBusy,
+  onHeadphones,
+  onReceipt,
+}: {
+  planLabel: string
+  expiresLabel: string | null
   claimStatus: string | null
-): { title: string; subtitle: string } {
-  if (!isPro) {
-    return {
-      title: 'Unlock membership',
-      subtitle: 'Yearly plan · complimentary Bluetooth headphones',
-    }
-  }
-  if (claimStatus) {
-    return {
-      title: 'Headphones',
-      subtitle:
-        claimStatus === 'pending'
-          ? 'Request submitted — we will be in touch'
-          : `Request ${claimStatus}`,
-    }
-  }
-  return {
-    title: 'Complimentary headphones',
-    subtitle: 'Request your Bluetooth headset',
-  }
+  hasReceipt: boolean
+  receiptBusy: boolean
+  onHeadphones: () => void
+  onReceipt: () => void
+}): React.ReactElement {
+  return (
+    <HabitGlassCard style={styles.listCard}>
+      <View style={styles.statusHeader}>
+        <View style={styles.planPill}>
+          <Text style={styles.planPillText}>{planLabel}</Text>
+        </View>
+        <Text style={styles.statusActive}>
+          {expiresLabel
+            ? `${P.membershipStatus} · ${P.membershipExpiry} ${expiresLabel}`
+            : P.membershipStatus}
+        </Text>
+      </View>
+      <ProfileRow
+        icon="headset-outline"
+        title={P.memberHeadphones}
+        subtitle={headphoneSubtitle(claimStatus)}
+        onPress={onHeadphones}
+        isLast={!hasReceipt}
+      />
+      {hasReceipt ? (
+        <ProfileRow
+          icon="download-outline"
+          title={receiptBusy ? M.opening : P.paymentReceipt}
+          subtitle={P.receiptDownload}
+          onPress={onReceipt}
+          isLast
+        />
+      ) : null}
+    </HabitGlassCard>
+  )
 }
 
 export default function ProfileScreen({ navigation }: Props) {
@@ -103,17 +151,28 @@ export default function ProfileScreen({ navigation }: Props) {
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const dispatch = useAppDispatch()
   const { isInstalled, requestInstall } = usePwaInstall()
-  const { isPro } = useEntitlements()
+  const { isPro, planExpiresAt } = useEntitlements()
   const rootNav = useNavigation()
   const [claimStatus, setClaimStatus] = React.useState<string | null>(null)
   const [hasReceipt, setHasReceipt] = React.useState(false)
   const [receiptBusy, setReceiptBusy] = React.useState(false)
-  const [pending, setPending] = React.useState<PendingAction>(null)
+  const [signOutOpen, setSignOutOpen] = React.useState(false)
+  const [planLabel, setPlanLabel] = React.useState<string>(M.planStandard)
+
+  const expiresLabel =
+    planExpiresAt != null
+      ? new Date(planExpiresAt).toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        })
+      : null
 
   React.useEffect(() => {
     if (!isPro) {
       setClaimStatus(null)
       setHasReceipt(false)
+      setPlanLabel(M.planStandard)
       return
     }
     void (async () => {
@@ -121,170 +180,117 @@ export default function ProfileScreen({ navigation }: Props) {
       if (!supabase) {
         return
       }
-      const [claim, payment] = await Promise.all([
+      const [claim, payment, profile] = await Promise.all([
         fetchOwnHeadphoneClaim(supabase),
         fetchLatestCapturedPayment(supabase),
+        fetchMemberProfile(supabase),
       ])
       setClaimStatus(claim?.status ?? null)
       setHasReceipt(Boolean(payment?.razorpayPaymentId))
+      if (profile.memberType === 'corporate') {
+        setPlanLabel(M.planCorporate)
+      } else if (profile.memberType === 'test') {
+        setPlanLabel(M.planTest)
+      } else {
+        setPlanLabel(M.planStandard)
+      }
     })()
   }, [isPro])
+
+  const openMain = (): StackNavigationProp<MainStackParamList> =>
+    (rootNav.getParent() as StackNavigationProp<MainStackParamList> | undefined) ??
+    (rootNav as unknown as StackNavigationProp<MainStackParamList>)
 
   const onDownloadReceipt = async () => {
     setReceiptBusy(true)
     try {
       const supabase = getSupabase()
       if (!supabase) {
-        throw new Error('Membership is unavailable right now.')
+        throw new Error(M.errors.unavailable)
       }
       await openPaymentReceipt(supabase)
+      showUserMessage(P.paymentReceipt, P.receiptSaved)
     } catch (e) {
-      console.warn('Receipt download failed', e)
+      showUserMessage(P.paymentReceipt, e instanceof Error ? e.message : M.errors.receiptFailed)
     } finally {
       setReceiptBusy(false)
     }
   }
 
-  const openMembership = () => {
-    const main =
-      (rootNav.getParent() as StackNavigationProp<MainStackParamList> | undefined) ??
-      (rootNav as unknown as StackNavigationProp<MainStackParamList>)
-    main.navigate('KitJoin')
-  }
-
-  const runPending = () => {
-    const action = pending
-    setPending(null)
-    if (action === 'yoga') {
-      dispatch(resetYoga())
-      return
+  const openMembership = () => openMain().navigate('KitJoin')
+  const openHeadphones = () => {
+    if (isPro) {
+      openMain().navigate('HeadphoneClaim')
+    } else {
+      openMembership()
     }
-    if (action === 'all') {
-      dispatch(reset())
-      dispatch(resetYoga())
-      dispatch(resetJourneys())
-      dispatch(resetHabits())
-      return
-    }
-    if (action === 'signout') {
-      void logoutToWelcome(dispatch)
-    }
-  }
-
-  const confirmCopy =
-    pending === 'yoga'
-      ? {
-          title: 'Clear yoga progress',
-          message: 'Reset streaks, badges, and session history on this device?',
-          confirmLabel: 'Clear yoga',
-        }
-      : pending === 'all'
-      ? {
-          title: 'Clear all data',
-          message:
-            'Delete practice history, habits, and journeys from this device? This cannot be undone.',
-          confirmLabel: 'Clear all',
-        }
-      : {
-          title: 'Sign out',
-          message: 'You will return to the welcome screen.',
-          confirmLabel: 'Sign out',
-        }
-
-  const handleInstall = () => {
-    void requestInstall()
   }
 
   const showInstall = Platform.OS === 'web' && !isInstalled
-  const membership = membershipCopy(isPro, claimStatus)
 
   return (
     <View style={styles.root}>
-      <LinearGradient
-        colors={['#152034', '#0C101A', HabitTheme.bg]}
-        locations={[0, 0.4, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-      <HomeEveningBackdrop />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <ScrollView
           style={SCREEN_SCROLL_STYLE}
           contentContainerStyle={[styles.scroll, webMaxWidth(), { paddingBottom: scrollBottom }]}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.kicker}>YOU</Text>
-          <Text style={styles.title}>Profile</Text>
-          <Text style={styles.subtitle}>Name, membership, and preferences</Text>
+          <Text style={styles.title}>{P.title}</Text>
+          <Text style={styles.subtitle}>{P.subtitle}</Text>
 
-          <AccountSection />
+          <AccountSection onJoinPress={isPro ? undefined : openMembership} />
 
-          <Text style={styles.sectionLabel}>Membership</Text>
-          <HabitGlassCard style={styles.listCard}>
-            <ProfileRow
-              icon="person-outline"
-              title={membership.title}
-              subtitle={membership.subtitle}
-              onPress={openMembership}
-              isLast={!hasReceipt}
+          <Text style={styles.sectionLabel}>{P.membership}</Text>
+          {isPro ? (
+            <MembershipStatusCard
+              planLabel={planLabel}
+              expiresLabel={expiresLabel}
+              claimStatus={claimStatus}
+              hasReceipt={hasReceipt}
+              receiptBusy={receiptBusy}
+              onHeadphones={openHeadphones}
+              onReceipt={() => void onDownloadReceipt()}
             />
-            {hasReceipt ? (
-              <ProfileRow
-                icon="document-text-outline"
-                title={receiptBusy ? 'Opening receipt…' : 'Payment receipt'}
-                subtitle="Download for reimbursement"
-                onPress={() => void onDownloadReceipt()}
-                isLast
-              />
-            ) : null}
-          </HabitGlassCard>
+          ) : (
+            <MembershipPitchCard onJoin={openMembership} />
+          )}
 
           <BreatheSettingsSection />
 
-          <Text style={styles.sectionLabel}>App</Text>
+          <Text style={styles.sectionLabel}>{P.app}</Text>
           <HabitGlassCard style={styles.listCard}>
             {showInstall ? (
               <ProfileRow
                 icon="download-outline"
-                title="Add to Home Screen"
-                subtitle="Open it like an app. Faster launch, full screen."
-                onPress={handleInstall}
+                title={I.installApp}
+                onPress={() => void requestInstall()}
               />
             ) : null}
             <ProfileRow
               icon="shield-checkmark-outline"
-              title="Privacy policy"
+              title={P.privacy}
               onPress={() => openURL(AppConfig.privacyPolicyUrl)}
-              isLast={false}
             />
             <ProfileRow
               icon="information-circle-outline"
-              title="About"
+              title={P.about}
               onPress={() => navigation.navigate('AboutScreen')}
               isLast
             />
           </HabitGlassCard>
 
-          <Text style={styles.sectionLabel}>This device</Text>
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
-              icon="leaf-outline"
-              title="Clear yoga progress"
-              onPress={() => setPending('yoga')}
-              destructive
-            />
-            <ProfileRow
               icon="trash-outline"
-              title="Clear all data"
-              onPress={() => setPending('all')}
-              destructive
+              title={P.manageData}
+              subtitle={P.manageDataSubtitle}
+              onPress={() => navigation.navigate('ManageDataScreen')}
             />
             <ProfileRow
               icon="log-out-outline"
-              title="Sign out"
-              subtitle="Back to the start. You can browse again anytime."
-              onPress={() => setPending('signout')}
-              destructive
+              title={P.signOut}
+              onPress={() => setSignOutOpen(true)}
               isLast
             />
           </HabitGlassCard>
@@ -292,55 +298,107 @@ export default function ProfileScreen({ navigation }: Props) {
       </SafeAreaView>
 
       <ConfirmDialog
-        visible={pending != null}
-        title={confirmCopy.title}
-        message={confirmCopy.message}
-        confirmLabel={confirmCopy.confirmLabel}
-        onCancel={() => setPending(null)}
-        onConfirm={runPending}
+        visible={signOutOpen}
+        title={P.signOut}
+        message="Return to the welcome screen."
+        confirmLabel={P.signOut}
+        onCancel={() => setSignOutOpen(false)}
+        onConfirm={() => {
+          setSignOutOpen(false)
+          void logoutToWelcome(dispatch)
+        }}
       />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: HabitTheme.bg },
+  root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: 20 },
-  kicker: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    color: HabitTheme.accent,
-    marginTop: 8,
-  },
+  scroll: { paddingHorizontal: PraaniTheme.spacing.xl },
   title: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 34,
-    color: HabitTheme.text,
+    fontSize: PraaniTheme.type.display.fontSize,
+    lineHeight: PraaniTheme.type.display.lineHeight,
+    color: PraaniTheme.ink,
     letterSpacing: -0.6,
-    marginTop: 4,
+    marginTop: PraaniTheme.spacing.md,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textMuted,
+    fontSize: PraaniTheme.type.body.fontSize,
+    lineHeight: PraaniTheme.type.body.lineHeight,
+    color: PraaniTheme.sub,
     marginTop: 4,
-    marginBottom: 20,
+    marginBottom: PraaniTheme.spacing.xl,
   },
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    letterSpacing: 0.5,
-    color: HabitTheme.textMuted,
+    fontSize: PraaniTheme.type.caption.fontSize,
+    letterSpacing: 0.6,
+    color: PraaniTheme.muted,
     textTransform: 'uppercase',
-    marginBottom: 12,
-    marginTop: 4,
+    marginBottom: PraaniTheme.spacing.md,
+    marginTop: PraaniTheme.spacing.xs,
   },
   listCard: {
     paddingHorizontal: 4,
     paddingVertical: 4,
     marginBottom: 18,
+  },
+  pitchCard: {
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    padding: PraaniTheme.spacing.xl,
+    marginBottom: 18,
+    gap: PraaniTheme.spacing.md,
+    ...PraaniTheme.shadowCard,
+  },
+  pitchIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: PraaniTheme.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pitchTitle: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: PraaniTheme.type.heading.fontSize,
+    lineHeight: PraaniTheme.type.heading.lineHeight,
+    color: PraaniTheme.ink,
+  },
+  pitchBody: {
+    fontFamily: HomeFonts.medium,
+    fontSize: PraaniTheme.type.body.fontSize,
+    lineHeight: PraaniTheme.type.body.lineHeight,
+    color: PraaniTheme.sub,
+  },
+  statusHeader: {
+    paddingHorizontal: 12,
+    paddingTop: 12,
+    paddingBottom: 8,
+    gap: 8,
+  },
+  planPill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: PraaniTheme.primaryLight,
+  },
+  planPillText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: PraaniTheme.type.caption.fontSize,
+    letterSpacing: 0.3,
+    color: PraaniTheme.primary,
+  },
+  statusActive: {
+    fontFamily: HomeFonts.medium,
+    fontSize: PraaniTheme.type.label.fontSize,
+    color: PraaniTheme.sub,
   },
   row: {
     flexDirection: 'row',
@@ -348,7 +406,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: HabitTheme.hairline,
+    borderBottomColor: PraaniTheme.border,
     gap: 12,
   },
   rowLast: { borderBottomWidth: 0 },
@@ -356,23 +414,19 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: HabitTheme.accentSoft,
+    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  rowIconDestructive: {
-    backgroundColor: 'rgba(196, 137, 106, 0.16)',
   },
   rowText: { flex: 1, gap: 2 },
   rowTitle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: HabitTheme.text,
+    color: PraaniTheme.ink,
   },
-  rowTitleDestructive: { color: HabitTheme.textSecondary },
   rowSubtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: HabitTheme.textMuted,
+    fontSize: PraaniTheme.type.label.fontSize,
+    color: PraaniTheme.muted,
   },
 })

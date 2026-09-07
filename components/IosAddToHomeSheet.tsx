@@ -1,88 +1,90 @@
 import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { AppConfig } from '../constants/AppConfig'
+import { ProductCopy } from '../constants/ProductCopy'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import type { PwaInstallGuideKind } from '../hooks/usePwaInstall'
 import { usePwaInstall } from '../hooks/usePwaInstall'
+import { PwaAppIcon } from './pwa/PwaAppIcon'
 import { Icon } from './ui/Icon'
+import type { IconName } from './ui/Icon'
 
-function guideTitle(kind: PwaInstallGuideKind): string {
+type Step = {
+  icon: IconName
+  label: string
+}
+
+function stepsFor(kind: PwaInstallGuideKind): Step[] {
+  const I = ProductCopy.install
   switch (kind) {
     case 'in-app':
-      return 'Open in your browser'
+      return [{ icon: 'apps-outline', label: I.openInSafari }]
     case 'android':
-      return `Install ${AppConfig.appName}`
+      return [
+        { icon: 'apps-outline', label: 'Menu' },
+        { icon: 'download-outline', label: I.installApp },
+      ]
     default:
-      return `Add ${AppConfig.appName} to Home Screen`
+      return [
+        { icon: 'arrow-forward', label: 'Share' },
+        { icon: 'add', label: I.addToHomeScreen },
+      ]
   }
 }
 
-function guideSteps(kind: PwaInstallGuideKind): string[] {
-  switch (kind) {
-    case 'in-app':
-      return [
-        'Tap the menu (⋯) and choose "Open in browser" or "Open in Safari".',
-        'In Chrome or Safari, use Install app or Add to Home Screen.',
-        `${AppConfig.appName} will open full screen like a native app.`,
-      ]
-    case 'android':
-      return [
-        'Tap the menu (⋮) in the top-right of Chrome.',
-        'Tap "Install app" or "Add to Home screen".',
-        'Confirm — the app icon appears on your home screen.',
-      ]
-    default:
-      return [
-        'Tap the Share button (square with arrow up) at the bottom of Safari.',
-        'Scroll and tap "Add to Home Screen".',
-        'Tap Add — the app opens full screen from your home screen.',
-      ]
+function titleFor(kind: PwaInstallGuideKind): string {
+  if (kind === 'in-app') {
+    return ProductCopy.install.openInSafari
   }
+  return ProductCopy.install.addToHomeScreen
 }
 
 export function IosAddToHomeSheet() {
-  const { showInstallGuide, installGuideKind, dismiss, closeInstallSheet, showIosCoachmark } =
-    usePwaInstall()
+  const { showInstallGuide, installGuideKind, closeInstallSheet } = usePwaInstall()
 
   if (Platform.OS !== 'web' || !showInstallGuide) {
     return null
   }
 
-  const steps = guideSteps(installGuideKind)
-  const onClose = showIosCoachmark ? dismiss : closeInstallSheet
+  const steps = stepsFor(installGuideKind)
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
-      <Pressable style={styles.backdrop} onPress={onClose}>
+      <Pressable style={styles.backdrop} onPress={closeInstallSheet}>
         <View style={styles.sheetWrap} onStartShouldSetResponder={() => true}>
-          <View style={styles.sheet}>
-            <View style={styles.handle} />
-            <View style={styles.iconWell}>
-              <Icon name="download-outline" size={22} color={PraaniTheme.primary} />
-            </View>
-            <Text style={styles.title}>{guideTitle(installGuideKind)}</Text>
-            <Text style={styles.lead}>
-              {installGuideKind === 'in-app'
-                ? 'WhatsApp and Instagram browsers cannot install. Open in Chrome or Safari first.'
-                : 'Open it like an app — faster launch, full screen, no browser bar.'}
-            </Text>
-            {steps.map((step, i) => (
-              <View key={step} style={styles.stepRow}>
-                <View style={styles.stepBadge}>
-                  <Text style={styles.stepNum}>{i + 1}</Text>
-                </View>
-                <Text style={styles.step}>{step}</Text>
+          <Pressable onPress={(e) => e.stopPropagation()}>
+            <View style={styles.sheet}>
+              <View style={styles.handle} />
+              <PwaAppIcon size={64} style={styles.icon} />
+              <Text style={styles.appName}>{AppConfig.appName}</Text>
+              <Text style={styles.title}>{titleFor(installGuideKind)}</Text>
+
+              <View style={styles.steps}>
+                {steps.map((step, index) => (
+                  <React.Fragment key={step.label}>
+                    {index > 0 ? (
+                      <Icon name="chevron-forward" size={14} color={PraaniTheme.muted} />
+                    ) : null}
+                    <View style={styles.step}>
+                      <View style={styles.stepIcon}>
+                        <Icon name={step.icon} size={16} color={PraaniTheme.primary} />
+                      </View>
+                      <Text style={styles.stepLabel}>{step.label}</Text>
+                    </View>
+                  </React.Fragment>
+                ))}
               </View>
-            ))}
-            <Pressable
-              style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
-              onPress={onClose}
-              accessibilityRole="button"
-            >
-              <Text style={styles.btnText}>Got it</Text>
-            </Pressable>
-          </View>
+
+              <Pressable
+                style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+                onPress={closeInstallSheet}
+                accessibilityRole="button"
+              >
+                <Text style={styles.btnText}>{ProductCopy.install.done}</Text>
+              </Pressable>
+            </View>
+          </Pressable>
         </View>
       </Pressable>
     </View>
@@ -96,91 +98,83 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(26, 43, 37, 0.35)',
+    backgroundColor: 'rgba(26, 43, 37, 0.4)',
     justifyContent: 'flex-end',
   },
   sheetWrap: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    borderBottomWidth: 0,
     backgroundColor: HomeStudioTheme.canvas,
   },
   sheet: {
+    alignItems: 'center',
     paddingHorizontal: 24,
-    paddingTop: 12,
+    paddingTop: 10,
     paddingBottom: Platform.OS === 'ios' ? 36 : 28,
   },
   handle: {
-    alignSelf: 'center',
-    width: 40,
+    width: 36,
     height: 4,
     borderRadius: 2,
     backgroundColor: PraaniTheme.border,
-    marginBottom: 18,
+    marginBottom: 20,
   },
-  iconWell: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: PraaniTheme.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
+  icon: {
+    marginBottom: 12,
+  },
+  appName: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: PraaniTheme.sub,
+    letterSpacing: 0.4,
+    marginBottom: 4,
   },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 22,
     color: PraaniTheme.ink,
-    letterSpacing: -0.3,
-    marginBottom: 8,
+    letterSpacing: -0.4,
+    marginBottom: 24,
   },
-  lead: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    lineHeight: 20,
-    color: PraaniTheme.sub,
-    marginBottom: 18,
-  },
-  stepRow: {
+  steps: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    marginBottom: 12,
-  },
-  stepBadge: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: PraaniTheme.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 1,
-  },
-  stepNum: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: PraaniTheme.primary,
+    gap: 10,
+    marginBottom: 28,
+    flexWrap: 'wrap',
   },
   step: {
-    flex: 1,
+    alignItems: 'center',
+    gap: 8,
+    minWidth: 88,
+  },
+  stepIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: PraaniTheme.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: PraaniTheme.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 12,
     color: PraaniTheme.ink,
+    textAlign: 'center',
   },
   btn: {
-    marginTop: 10,
-    borderRadius: 999,
+    alignSelf: 'stretch',
+    borderRadius: 14,
     backgroundColor: PraaniTheme.primary,
     paddingVertical: 15,
     alignItems: 'center',
   },
   btnPressed: {
     opacity: 0.92,
-    transform: [{ scale: 0.98 }],
   },
   btnText: {
     fontFamily: HomeFonts.bold,

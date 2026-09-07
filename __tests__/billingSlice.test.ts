@@ -1,0 +1,83 @@
+import reducer, {
+  billingInitialState,
+  resetBilling,
+  setDisplayName,
+  setEntitlements,
+  setSyncError,
+  setUsername,
+} from '../redux/billingSlice'
+import type { EntitlementSnapshot } from '../services/billing/entitlementSync'
+
+describe('billingSlice', () => {
+  it('setEntitlements updates pro flags, email, and optional profile fields', () => {
+    const snap: EntitlementSnapshot = {
+      isPro: true,
+      planExpiresAt: Date.now() + 86_400_000,
+      linkedEmail: 'member@example.com',
+      username: '9812345670',
+      fullName: 'Ada Member',
+    }
+    const before = Date.now()
+    const state = reducer(billingInitialState, setEntitlements(snap))
+    expect(state.isPro).toBe(true)
+    expect(state.planExpiresAt).toBe(snap.planExpiresAt)
+    expect(state.linkedEmail).toBe('member@example.com')
+    expect(state.username).toBe('9812345670')
+    expect(state.displayName).toBe('Ada Member')
+    expect(state.lastSyncError).toBeNull()
+    expect(state.lastSyncedAt).toBeGreaterThanOrEqual(before)
+  })
+
+  it('setEntitlements leaves username/displayName when snapshot omits them', () => {
+    const seeded = reducer(billingInitialState, setUsername('9812345670'))
+    const withName = reducer(seeded, setDisplayName('Keep Me'))
+    const state = reducer(
+      withName,
+      setEntitlements({
+        isPro: false,
+        planExpiresAt: null,
+        linkedEmail: null,
+        username: null,
+        fullName: null,
+      })
+    )
+    expect(state.username).toBe('9812345670')
+    expect(state.displayName).toBe('Keep Me')
+    expect(state.isPro).toBe(false)
+  })
+
+  it('setUsername and setDisplayName update profile fields', () => {
+    let state = reducer(billingInitialState, setUsername('9876543210'))
+    state = reducer(state, setDisplayName('Guest User'))
+    expect(state.username).toBe('9876543210')
+    expect(state.displayName).toBe('Guest User')
+
+    state = reducer(state, setUsername(null))
+    state = reducer(state, setDisplayName(null))
+    expect(state.username).toBeNull()
+    expect(state.displayName).toBeNull()
+  })
+
+  it('setSyncError stores and clears the last sync error', () => {
+    let state = reducer(billingInitialState, setSyncError('network failed'))
+    expect(state.lastSyncError).toBe('network failed')
+    state = reducer(state, setSyncError(null))
+    expect(state.lastSyncError).toBeNull()
+  })
+
+  it('resetBilling restores the initial billing state', () => {
+    let state = reducer(
+      billingInitialState,
+      setEntitlements({
+        isPro: true,
+        planExpiresAt: Date.now() + 1000,
+        linkedEmail: 'a@b.com',
+        username: '9812345670',
+        fullName: 'Pro User',
+      })
+    )
+    state = reducer(state, setSyncError('stale'))
+    state = reducer(state, resetBilling())
+    expect(state).toEqual(billingInitialState)
+  })
+})
