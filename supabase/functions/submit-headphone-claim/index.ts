@@ -1,9 +1,13 @@
 /**
  * Submit headphone claim after captured payment.
- * Body: { fullName, organizationName, ecNo, branchAddress, mobile }
- * Anti-cheat: requires captured kit payment; EC unique; one claim per payment.
+ * Body: { fullName, organizationEmail, ecNo, branchAddress, mobile }
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import {
+  isValidOrganizationEmail,
+  normalizeOrganizationEmail,
+  organizationEmailDomain,
+} from '../_shared/organizationEmail.ts'
 
 const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -50,31 +54,47 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => ({}))
   const fullName = clean(body?.fullName, 120)
-  const organizationName = clean(body?.organizationName, 160)
+  const organizationEmail = normalizeOrganizationEmail(clean(body?.organizationEmail, 160))
   const ecNo = clean(body?.ecNo, 64)
   const branchAddress = clean(body?.branchAddress, 500)
   const mobile = clean(body?.mobile, 20).replace(/\s+/g, '')
 
-  if (!organizationName || !ecNo || !branchAddress) {
-    return new Response(
-      JSON.stringify({ error: 'Add your address, organization, and employee number.' }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    )
+  if (!organizationEmail || !ecNo || !branchAddress) {
+    return new Response(JSON.stringify({ error: 'Required fields are missing.' }), {
+      status: 400,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  if (!isValidOrganizationEmail(organizationEmail)) {
+    return new Response(JSON.stringify({ error: 'Use your organization email address.' }), {
+      status: 400,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
   }
 
   const admin = createClient(supabaseUrl, serviceKey)
 
   const { data: member } = await admin
     .from('member_accounts')
-    .select('username, full_name')
+    .select('username, full_name, organization_name, work_email, work_email_verified_at')
     .eq('user_id', user.id)
     .maybeSingle()
 
+  const verifiedEmail = member?.work_email ? normalizeOrganizationEmail(member.work_email) : ''
+  if (!member?.work_email_verified_at || !verifiedEmail || verifiedEmail !== organizationEmail) {
+    return new Response(JSON.stringify({ error: 'Verify your work email first.' }), {
+      status: 403,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
   const claimName = fullName || member?.full_name || 'Member'
   const claimMobile = mobile || member?.username || ''
+  const organizationName =
+    member?.organization_name?.trim() ||
+    organizationEmailDomain(organizationEmail) ||
+    organizationEmail
 
   const nowIso = new Date().toISOString()
   const { data: payment, error: payErr } = await admin
@@ -88,7 +108,7 @@ Deno.serve(async (req) => {
     .maybeSingle()
 
   if (payErr || !payment) {
-    return new Response(JSON.stringify({ error: 'Active membership required. Pay first.' }), {
+    return new Response(JSON.stringify({ error: 'Active membership required.' }), {
       status: 402,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
@@ -106,6 +126,11 @@ Deno.serve(async (req) => {
     })
   }
 
+  await admin
+    .from('member_accounts')
+    .update({ work_email: organizationEmail, updated_at: nowIso })
+    .eq('user_id', user.id)
+
   const { data: claim, error: claimErr } = await admin
     .from('headphone_claims')
     .insert({
@@ -113,6 +138,7 @@ Deno.serve(async (req) => {
       payment_id: payment.id,
       full_name: claimName,
       organization_name: organizationName,
+      organization_email: organizationEmail,
       ec_no: ecNo,
       branch_address: branchAddress,
       mobile: claimMobile,
@@ -129,7 +155,6 @@ Deno.serve(async (req) => {
     })
   }
 
-  // Optional ops ping — configure RESEND_API_KEY + OPS_CLAIM_EMAIL later
   if (opsEmail && Deno.env.get('RESEND_API_KEY')) {
     try {
       await fetch('https://api.resend.com/emails', {
@@ -141,8 +166,8 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           from: 'claims@praani.app',
           to: [opsEmail],
-          subject: `Headphone claim: ${fullName} (${ecNo})`,
-          text: `${fullName}\n${organizationName}\nEmployee code: ${ecNo}\nMobile: ${mobile}\n\n${branchAddress}\n\nClaim ${claim.id}`,
+          subject: `Headphone claim: ${claimName} (${ecNo})`,
+          text: `${claimName}\n${organizationEmail}\n${organizationName}\nEmployee number: ${ecNo}\nMobile: ${claimMobile}\n\n${branchAddress}\n\nClaim ${claim.id}`,
         }),
       })
     } catch {

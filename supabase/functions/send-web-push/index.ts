@@ -1,6 +1,7 @@
 /**
  * Send a web push to a user (service role). Body: { userId, title, body, url? }
- * Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT
+ * Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, PUSH_SEND_SECRET
+ * Fails closed when PUSH_SEND_SECRET is unset.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
@@ -29,8 +30,16 @@ Deno.serve(async (req) => {
     })
   }
 
+  // Fail closed: require PUSH_SEND_SECRET in every environment.
+  if (!sendSecret) {
+    return new Response(JSON.stringify({ error: 'Push send secret not configured' }), {
+      status: 503,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
   const authHeader = req.headers.get('Authorization') ?? ''
-  if (sendSecret && authHeader !== `Bearer ${sendSecret}`) {
+  if (authHeader !== `Bearer ${sendSecret}`) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

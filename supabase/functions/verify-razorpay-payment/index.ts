@@ -1,5 +1,7 @@
 /**
  * Verify Razorpay payment signature and mark kit_payments captured.
+ * Idempotent: replaying a successful verify returns the existing capture
+ * without extending period_end.
  * Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature }
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -68,8 +70,38 @@ Deno.serve(async (req) => {
     })
   }
 
-  const periodEnd = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()
   const admin = createClient(supabaseUrl, serviceKey)
+
+  // Idempotent path: already captured → return existing row, do not extend period_end.
+  const { data: existing } = await admin
+    .from('kit_payments')
+    .select('id, status, period_end')
+    .eq('razorpay_order_id', orderId)
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (!existing) {
+    return new Response(JSON.stringify({ error: 'Payment row not found' }), {
+      status: 404,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  if (existing.status === 'captured') {
+    return new Response(
+      JSON.stringify({ ok: true, paymentId: existing.id, status: existing.status, replayed: true }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    )
+  }
+
+  if (existing.status !== 'created') {
+    return new Response(JSON.stringify({ error: `Payment is ${existing.status}` }), {
+      status: 409,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const periodEnd = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()
   const { data, error } = await admin
     .from('kit_payments')
     .update({
@@ -80,10 +112,25 @@ Deno.serve(async (req) => {
     })
     .eq('razorpay_order_id', orderId)
     .eq('user_id', user.id)
+    .eq('status', 'created')
     .select('id, status, period_end')
     .maybeSingle()
 
   if (error || !data) {
+    // Race: another request may have captured concurrently — re-read.
+    const { data: raced } = await admin
+      .from('kit_payments')
+      .select('id, status, period_end')
+      .eq('razorpay_order_id', orderId)
+      .eq('user_id', user.id)
+      .eq('status', 'captured')
+      .maybeSingle()
+    if (raced) {
+      return new Response(
+        JSON.stringify({ ok: true, paymentId: raced.id, status: raced.status, replayed: true }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
     return new Response(JSON.stringify({ error: error?.message ?? 'Payment row not found' }), {
       status: 404,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

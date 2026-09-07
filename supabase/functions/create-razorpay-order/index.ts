@@ -1,6 +1,8 @@
 /**
  * Create Razorpay order for yearly membership.
- * ₹4000 full / ₹2000 banking & corporate.
+ * ₹4000 full / ₹2000 corporate.
+ * Price is always derived from the server-side member_accounts.member_type —
+ * never from the request body.
  * Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -49,24 +51,30 @@ Deno.serve(async (req) => {
     .select('id, period_end')
     .eq('user_id', user.id)
     .eq('status', 'captured')
-    .gt('period_end', new Date().toISOString())
+    .or(`period_end.gt.${new Date().toISOString()},period_end.is.null`)
     .limit(1)
     .maybeSingle()
   if (active) {
     return json({ error: 'Membership is already active on this account.' }, 409)
   }
 
+  // Cancel any leftover open orders so the user cannot pay twice.
+  await admin
+    .from('kit_payments')
+    .update({ status: 'cancelled', updated_at: new Date().toISOString() })
+    .eq('user_id', user.id)
+    .eq('status', 'created')
+
   let installId: string | undefined
-  let memberType: string | undefined
   try {
     const body = await req.json().catch(() => ({}))
     if (typeof body?.installId === 'string') installId = body.installId
-    if (typeof body?.memberType === 'string') memberType = body.memberType
+    // body.memberType is intentionally ignored — price comes from DB only.
   } catch {
     /* ignore */
   }
 
-  const priced = planFromMemberType(memberType || member.member_type)
+  const priced = planFromMemberType(member.member_type)
   if (priced.amountPaise < 100) {
     return json({ error: 'Amount must be at least 100 paise' }, 400)
   }
@@ -99,11 +107,6 @@ Deno.serve(async (req) => {
     }
     return json({ error: rzJson?.error?.description ?? 'Order failed' }, 502)
   }
-
-  await admin
-    .from('member_accounts')
-    .update({ member_type: priced.memberType, updated_at: new Date().toISOString() })
-    .eq('user_id', user.id)
 
   const { error: insertErr } = await admin.from('kit_payments').insert({
     user_id: user.id,

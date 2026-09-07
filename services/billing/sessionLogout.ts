@@ -1,6 +1,7 @@
 import type { AppDispatch } from '../../redux/store'
 import { resetBilling, setBootstrapComplete } from '../../redux/billingSlice'
 import { resetOnboarding } from '../../redux/moodSlice'
+import { resetMembershipPrompts } from '../../redux/membershipPromptSlice'
 import { logoutMember } from './memberAuth'
 import { getSupabase } from './supabase'
 
@@ -16,5 +17,6 @@ export async function logoutToWelcome(dispatch: AppDispatch): Promise<void> {
   }
   dispatch(resetOnboarding())
   dispatch(resetBilling())
+  dispatch(resetMembershipPrompts())
   dispatch(setBootstrapComplete(true))
 }

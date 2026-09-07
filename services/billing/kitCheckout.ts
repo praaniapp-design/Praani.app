@@ -135,11 +135,44 @@ export async function startMembershipCheckout(
     throw new Error(verified?.error ?? 'Payment not confirmed')
   }
 
+  // R-008: Poll until the captured row is readable by the current user's
+  // RLS context. This eliminates the stale-read race where the UI shows
+  // "payment done" but billing sync still returns isPro=false.
+  await pollForCapturedPayment(supabase, payment.razorpay_order_id)
+
   return { paymentRowId: verified.paymentId, plan: chargedPlan }
 }
 
 /** @deprecated Use startMembershipCheckout */
 export const startKitCheckout = startMembershipCheckout
+
+/**
+ * R-008: After verify-razorpay-payment returns ok, the Supabase row update
+ * may take a few milliseconds to be visible via RLS. Poll for the captured row
+ * so callers can confidently update UI without a stale-read race.
+ */
+export async function pollForCapturedPayment(
+  supabase: SupabaseClient,
+  orderId: string,
+  maxRetries = 6,
+  intervalMs = 1500
+): Promise<boolean> {
+  for (let i = 0; i < maxRetries; i++) {
+    const { data } = await supabase
+      .from('kit_payments')
+      .select('status')
+      .eq('razorpay_order_id', orderId)
+      .eq('status', 'captured')
+      .maybeSingle()
+    if (data) {
+      return true
+    }
+    if (i < maxRetries - 1) {
+      await new Promise((res) => setTimeout(res, intervalMs))
+    }
+  }
+  return false
+}
 
 export async function fetchCapturedKitPaymentId(supabase: SupabaseClient): Promise<string | null> {
   const {
@@ -184,7 +217,7 @@ export async function submitHeadphoneClaim(
   supabase: SupabaseClient,
   fields: {
     fullName: string
-    organizationName: string
+    organizationEmail: string
     ecNo: string
     branchAddress: string
     mobile: string
@@ -196,7 +229,11 @@ export async function submitHeadphoneClaim(
     error?: string
   }>('submit-headphone-claim', { body: fields })
   if (error) {
-    throw new Error(error.message ?? 'Claim failed')
+    const msg =
+      data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
+        ? data.error
+        : error.message
+    throw new Error(msg ?? 'Claim failed')
   }
   if (!data?.ok || !data.claimId) {
     throw new Error(data?.error ?? 'Claim failed')

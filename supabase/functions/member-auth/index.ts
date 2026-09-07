@@ -1,24 +1,17 @@
 /**
- * Membership account without OTP.
- * Actions: register | me | update-profile
- * send-otp / verify-otp remain for older clients.
+ * Membership auth: register (PIN + DOB), unlock (PIN on new device),
+ * reset-pin (DOB), support-reset, me, update-profile.
+ * Session persists in the browser/PWA — PIN is not asked every open.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
+import {
+  cleanPhone,
+  isValidIndianMobile,
+  isValidPin,
+  normalizeDob,
+} from '../_shared/indianPhone.ts'
 import { hashSecret, syntheticMemberEmail, verifySecret } from '../_shared/pinHash.ts'
-import { sendOtpSms } from '../_shared/sms.ts'
-
-const PHONE_RE = /^[6-9]\d{9}$/
-const OTP_RE = /^\d{6}$/
-const OTP_TTL_MS = 5 * 60 * 1000
-const MAX_ATTEMPTS = 5
-
-function cleanPhone(raw: unknown): string {
-  let digits = String(raw ?? '').replace(/\D/g, '')
-  if (digits.startsWith('0')) digits = digits.replace(/^0+/, '')
-  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2)
-  return digits
-}
 
 function cleanName(raw: unknown): string {
   return String(raw ?? '')
@@ -33,13 +26,29 @@ function randomPassword(): string {
   return s
 }
 
-function sixDigitOtp(): string {
-  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000
-  return String(n).padStart(6, '0')
+async function mintSession(
+  supabaseUrl: string,
+  anonKey: string,
+  email: string,
+  password: string
+): Promise<{ access_token: string; refresh_token: string } | null> {
+  const res = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: {
+      apikey: anonKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, password }),
+  })
+  const body = await res.json()
+  if (!res.ok || !body?.access_token || !body?.refresh_token) return null
+  return { access_token: body.access_token, refresh_token: body.refresh_token }
 }
 
+type Admin = ReturnType<typeof createClient>
+
 async function issueMember(
-  admin: ReturnType<typeof createClient>,
+  admin: Admin,
   supabaseUrl: string,
   supabaseAnon: string,
   fields: {
@@ -47,6 +56,10 @@ async function issueMember(
     fullName: string
     organizationName?: string
     memberType?: 'corporate' | 'other'
+    workEmail?: string
+    pinHash?: string | null
+    dobHash?: string | null
+    installId?: string
     guest: { id: string } | null
   }
 ): Promise<
@@ -68,11 +81,39 @@ async function issueMember(
 
   const { data: existing } = await admin
     .from('member_accounts')
-    .select('user_id, full_name, organization_name, member_type')
+    .select('user_id, full_name, organization_name, member_type, pin_hash')
     .eq('username', fields.phone)
     .maybeSingle()
 
+  // Block re-register when the account already has a PIN (returning member).
+  if (existing?.user_id && existing.pin_hash) {
+    return { error: 'This mobile is already registered. Unlock with your PIN.', status: 409 }
+  }
+
+  // Block re-register when a paid (or pending-paid) membership exists — prevents
+  // takeover of PIN-less accounts that already paid.
+  if (existing?.user_id) {
+    const { data: paid } = await admin
+      .from('kit_payments')
+      .select('id')
+      .eq('user_id', existing.user_id)
+      .in('status', ['captured', 'created'])
+      .limit(1)
+      .maybeSingle()
+    if (paid) {
+      return {
+        error: 'This mobile is already registered. Unlock with your PIN or contact support.',
+        status: 409,
+      }
+    }
+  }
+
   let userId = existing?.user_id ?? null
+  const nowIso = new Date().toISOString()
+  const pinHash = fields.pinHash ?? null
+  const dobHash = fields.dobHash ?? null
+  const pinSetAt = pinHash ? nowIso : null
+
   if (userId) {
     const { error } = await admin.auth.admin.updateUserById(userId, {
       email,
@@ -80,13 +121,20 @@ async function issueMember(
       email_confirm: true,
     })
     if (error) return { error: error.message, status: 400 }
-    const patch: Record<string, unknown> = {
-      full_name: fields.fullName || existing?.full_name || null,
-      updated_at: new Date().toISOString(),
-    }
-    if (fields.organizationName) patch.organization_name = fields.organizationName
-    if (fields.memberType) patch.member_type = fields.memberType
-    await admin.from('member_accounts').update(patch).eq('user_id', userId)
+    await admin
+      .from('member_accounts')
+      .update({
+        full_name: fields.fullName || existing?.full_name || null,
+        organization_name: fields.organizationName || existing?.organization_name || null,
+        member_type: fields.memberType || existing?.member_type || 'other',
+        work_email: fields.workEmail || null,
+        pin_hash: pinHash,
+        dob_hash: dobHash,
+        pin_set_at: pinSetAt,
+        last_install_id: fields.installId || null,
+        updated_at: nowIso,
+      })
+      .eq('user_id', userId)
   } else {
     const guest = fields.guest
     if (guest) {
@@ -123,6 +171,11 @@ async function issueMember(
       full_name: fields.fullName || null,
       organization_name: fields.organizationName || null,
       member_type: fields.memberType || 'other',
+      work_email: fields.workEmail || null,
+      pin_hash: pinHash,
+      dob_hash: dobHash,
+      pin_set_at: pinSetAt,
+      last_install_id: fields.installId || null,
     })
     if (insertErr) return { error: insertErr.message, status: 500 }
   }
@@ -149,24 +202,31 @@ async function issueMember(
   }
 }
 
-async function mintSession(
-  supabaseUrl: string,
-  anonKey: string,
-  email: string,
-  password: string
-): Promise<{ access_token: string; refresh_token: string } | null> {
-  const res = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: {
-      apikey: anonKey,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ email, password }),
-  })
-  const body = await res.json()
-  if (!res.ok || !body?.access_token || !body?.refresh_token) return null
-  return { access_token: body.access_token, refresh_token: body.refresh_token }
+// ─── In-memory rate limiter for check-phone (R-010) ─────────────────────────
+// Protects phone enumeration: 5 requests per IP per 2-minute window.
+// State is per warm instance; sufficient to deter automated enumeration.
+interface RateBucket {
+  count: number
+  resetAt: number
 }
+const RATE_WINDOW_MS = 2 * 60 * 1000
+const RATE_MAX = 5
+const rateBuckets = new Map<string, RateBucket>()
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now()
+  const bucket = rateBuckets.get(ip)
+  if (!bucket || now >= bucket.resetAt) {
+    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS })
+    return true
+  }
+  if (bucket.count >= RATE_MAX) {
+    return false
+  }
+  bucket.count++
+  return true
+}
+// ─────────────────────────────────────────────────────────────────────────────
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -189,11 +249,12 @@ Deno.serve(async (req) => {
     global: { headers: authHeader ? { Authorization: authHeader } : {} },
   })
 
-  const currentUser = async () => {
+  async function currentUser() {
     if (!authHeader) return null
-    const { data, error } = await authed.auth.getUser()
-    if (error || !data.user) return null
-    return data.user
+    const {
+      data: { user },
+    } = await authed.auth.getUser()
+    return user
   }
 
   if (action === 'me') {
@@ -201,7 +262,9 @@ Deno.serve(async (req) => {
     if (!user) return json({ username: null })
     const { data } = await admin
       .from('member_accounts')
-      .select('username, full_name, organization_name, member_type, work_email')
+      .select(
+        'username, full_name, organization_name, member_type, work_email, work_email_verified_at, pin_hash'
+      )
       .eq('user_id', user.id)
       .maybeSingle()
     return json({
@@ -210,78 +273,36 @@ Deno.serve(async (req) => {
       organizationName: data?.organization_name ?? null,
       memberType: data?.member_type ?? null,
       workEmail: data?.work_email ?? null,
+      workEmailVerified: Boolean(data?.work_email_verified_at && data?.work_email),
+      workEmailVerifiedAt: data?.work_email_verified_at ?? null,
+      hasPin: Boolean(data?.pin_hash),
     })
   }
 
-  if (action === 'send-otp') {
+  if (action === 'check-phone') {
+    // R-010: Rate-limit to 5 requests per IP per 2 minutes.
+    const clientIp =
+      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+      req.headers.get('cf-connecting-ip') ??
+      'unknown'
+    if (!checkRateLimit(clientIp)) {
+      return json({ error: 'Too many requests. Try again shortly.' }, 429)
+    }
+
     const phone = cleanPhone(body?.phone)
-    const fullName = cleanName(body?.fullName)
-    if (!PHONE_RE.test(phone)) {
-      return json({ error: 'Enter a valid 10-digit Indian mobile number.' }, 400)
+    if (!isValidIndianMobile(phone)) {
+      return json({ error: 'Enter a valid mobile number.' }, 400)
     }
-    if (!fullName || fullName.length < 2) {
-      return json({ error: 'Enter your name.' }, 400)
-    }
-
-    const otp = sixDigitOtp()
-    const otpHash = await hashSecret(otp)
-    const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString()
-
-    const { error: upsertErr } = await admin.from('member_otp_challenges').upsert({
-      phone,
-      otp_hash: otpHash,
-      full_name: fullName,
-      expires_at: expiresAt,
-      attempts: 0,
-    })
-    if (upsertErr) return json({ error: upsertErr.message }, 500)
-
-    const sent = await sendOtpSms(phone, otp).catch(() => false)
+    const { data } = await admin
+      .from('member_accounts')
+      .select('pin_hash')
+      .eq('username', phone)
+      .maybeSingle()
     return json({
       ok: true,
-      phone,
-      debugOtp: sent ? undefined : otp,
+      exists: Boolean(data),
+      hasPin: Boolean(data?.pin_hash),
     })
-  }
-
-  if (action === 'verify-otp') {
-    const phone = cleanPhone(body?.phone)
-    const otp = String(body?.otp ?? '').trim()
-    if (!PHONE_RE.test(phone) || !OTP_RE.test(otp)) {
-      return json({ error: 'Enter the 6-digit code sent to your phone.' }, 400)
-    }
-
-    const { data: challenge } = await admin
-      .from('member_otp_challenges')
-      .select('otp_hash, full_name, expires_at, attempts')
-      .eq('phone', phone)
-      .maybeSingle()
-    if (!challenge) return json({ error: 'Request a new code.' }, 400)
-    if (new Date(challenge.expires_at).getTime() < Date.now()) {
-      return json({ error: 'That code has expired. Request a new one.' }, 400)
-    }
-    if ((challenge.attempts ?? 0) >= MAX_ATTEMPTS) {
-      return json({ error: 'Too many attempts. Request a new code.' }, 429)
-    }
-
-    const ok = await verifySecret(otp, challenge.otp_hash)
-    if (!ok) {
-      await admin
-        .from('member_otp_challenges')
-        .update({ attempts: (challenge.attempts ?? 0) + 1 })
-        .eq('phone', phone)
-      return json({ error: 'That code is incorrect.' }, 401)
-    }
-
-    await admin.from('member_otp_challenges').delete().eq('phone', phone)
-
-    const issued = await issueMember(admin, supabaseUrl, supabaseAnon, {
-      phone,
-      fullName: cleanName(challenge.full_name),
-      guest: await currentUser(),
-    })
-    if ('error' in issued) return json({ error: issued.error }, issued.status)
-    return json(issued.body)
   }
 
   if (action === 'register') {
@@ -289,25 +310,277 @@ Deno.serve(async (req) => {
     const fullName = cleanName(body?.fullName)
     const organizationName = cleanName(body?.organizationName).slice(0, 160)
     const memberType = body?.memberType === 'corporate' ? 'corporate' : 'other'
-    if (!PHONE_RE.test(phone)) {
-      return json({ error: 'Enter a valid 10-digit Indian mobile number.' }, 400)
+    const workEmail = String(body?.workEmail ?? '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 160)
+    const pin = String(body?.pin ?? '').trim()
+    const dob = normalizeDob(body?.dob)
+    const installId = String(body?.installId ?? '')
+      .trim()
+      .slice(0, 64)
+
+    if (!isValidIndianMobile(phone)) {
+      return json({ error: 'Enter a valid mobile number.' }, 400)
     }
     if (!fullName || fullName.length < 2) {
       return json({ error: 'Enter your name.' }, 400)
     }
-    if (!organizationName) {
+    if (memberType === 'corporate' && !organizationName) {
       return json({ error: 'Enter your organization.' }, 400)
+    }
+    if (memberType === 'corporate' && !workEmail) {
+      return json({ error: 'Enter your work email for the corporate plan.' }, 400)
+    }
+    // PIN + DOB optional at signup (frictionless pay). Can be set later via set-pin.
+    let pinHash: string | null = null
+    let dobHash: string | null = null
+    if (pin) {
+      if (!isValidPin(pin)) {
+        return json({ error: 'PIN must be 4–6 digits.' }, 400)
+      }
+      pinHash = await hashSecret(pin)
+    }
+    if (dob) {
+      dobHash = await hashSecret(dob)
     }
 
     const issued = await issueMember(admin, supabaseUrl, supabaseAnon, {
       phone,
       fullName,
-      organizationName,
+      organizationName: organizationName || undefined,
       memberType,
+      workEmail: workEmail || undefined,
+      pinHash,
+      dobHash,
+      installId: installId || undefined,
       guest: await currentUser(),
     })
     if ('error' in issued) return json({ error: issued.error }, issued.status)
     return json(issued.body)
+  }
+
+  if (action === 'unlock') {
+    const MAX_PIN_ATTEMPTS = 5
+    const LOCKOUT_MS = 15 * 60 * 1000
+
+    const phone = cleanPhone(body?.phone)
+    const pin = String(body?.pin ?? '').trim()
+    const installId = String(body?.installId ?? '')
+      .trim()
+      .slice(0, 64)
+
+    if (!isValidIndianMobile(phone)) {
+      return json({ error: 'Enter a valid mobile number.' }, 400)
+    }
+    if (!isValidPin(pin)) {
+      return json({ error: 'Enter your PIN.' }, 400)
+    }
+
+    const { data: member } = await admin
+      .from('member_accounts')
+      .select(
+        'user_id, full_name, organization_name, member_type, pin_hash, pin_failed_attempts, pin_locked_until'
+      )
+      .eq('username', phone)
+      .maybeSingle()
+
+    if (!member?.user_id) {
+      return json({ error: 'No account for this mobile.' }, 404)
+    }
+    if (!member.pin_hash) {
+      return json(
+        {
+          error: 'PIN not set for this account. Submit a support request.',
+          needsSupport: true,
+        },
+        400
+      )
+    }
+
+    const lockedUntil = member.pin_locked_until ? new Date(member.pin_locked_until).getTime() : 0
+    if (lockedUntil > Date.now()) {
+      const mins = Math.ceil((lockedUntil - Date.now()) / 60000)
+      return json(
+        { error: `Too many attempts. Try again in ${mins} minute${mins === 1 ? '' : 's'}.` },
+        429
+      )
+    }
+
+    const ok = await verifySecret(pin, member.pin_hash)
+    if (!ok) {
+      const attempts = (member.pin_failed_attempts ?? 0) + 1
+      const patch: Record<string, unknown> = {
+        pin_failed_attempts: attempts,
+        updated_at: new Date().toISOString(),
+      }
+      if (attempts >= MAX_PIN_ATTEMPTS) {
+        patch.pin_locked_until = new Date(Date.now() + LOCKOUT_MS).toISOString()
+        patch.pin_failed_attempts = 0
+      }
+      await admin.from('member_accounts').update(patch).eq('user_id', member.user_id)
+      if (attempts >= MAX_PIN_ATTEMPTS) {
+        return json({ error: 'Too many attempts. Try again in 15 minutes.' }, 429)
+      }
+      return json({ error: 'Incorrect PIN.' }, 401)
+    }
+
+    const password = randomPassword()
+    const email = syntheticMemberEmail(phone)
+    const { error: updAuth } = await admin.auth.admin.updateUserById(member.user_id, {
+      email,
+      password,
+      email_confirm: true,
+    })
+    if (updAuth) return json({ error: updAuth.message }, 400)
+
+    await admin
+      .from('member_accounts')
+      .update({
+        last_install_id: installId || null,
+        pin_failed_attempts: 0,
+        pin_locked_until: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', member.user_id)
+
+    const session = await mintSession(supabaseUrl, supabaseAnon, email, password)
+    if (!session) return json({ error: 'Could not start a session.', status: 500 })
+
+    return json({
+      ok: true,
+      username: phone,
+      fullName: member.full_name,
+      organizationName: member.organization_name,
+      memberType: member.member_type,
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+    })
+  }
+
+  if (action === 'reset-pin') {
+    const phone = cleanPhone(body?.phone)
+    const dob = normalizeDob(body?.dob)
+    const newPin = String(body?.newPin ?? '').trim()
+
+    if (!isValidIndianMobile(phone)) {
+      return json({ error: 'Enter a valid mobile number.' }, 400)
+    }
+    if (!dob) {
+      return json({ error: 'Enter the date of birth used at signup.' }, 400)
+    }
+    if (!isValidPin(newPin)) {
+      return json({ error: 'PIN must be 4–6 digits.' }, 400)
+    }
+
+    const { data: member } = await admin
+      .from('member_accounts')
+      .select('user_id, dob_hash')
+      .eq('username', phone)
+      .maybeSingle()
+
+    if (!member?.user_id || !member.dob_hash) {
+      return json({ error: 'Account not found or recovery not set. Contact support.' }, 404)
+    }
+
+    const ok = await verifySecret(dob, member.dob_hash)
+    if (!ok) {
+      return json({ error: 'Date of birth does not match.' }, 401)
+    }
+
+    const pinHash = await hashSecret(newPin)
+    const password = randomPassword()
+    const email = syntheticMemberEmail(phone)
+    await admin.auth.admin.updateUserById(member.user_id, {
+      email,
+      password,
+      email_confirm: true,
+    })
+    await admin
+      .from('member_accounts')
+      .update({
+        pin_hash: pinHash,
+        pin_set_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', member.user_id)
+
+    const session = await mintSession(supabaseUrl, supabaseAnon, email, password)
+    if (!session) return json({ error: 'PIN updated. Sign in again.' }, 500)
+
+    return json({
+      ok: true,
+      username: phone,
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+    })
+  }
+
+  if (action === 'support-reset') {
+    const fullName = cleanName(body?.fullName)
+    const phone = cleanPhone(body?.phone)
+    const organizationName = cleanName(body?.organizationName).slice(0, 160)
+    const organizationEmail = String(body?.organizationEmail ?? '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 160)
+    const note = String(body?.note ?? '')
+      .trim()
+      .slice(0, 500)
+
+    if (!fullName || fullName.length < 2) {
+      return json({ error: 'Enter your name.' }, 400)
+    }
+    if (!isValidIndianMobile(phone)) {
+      return json({ error: 'Enter a valid mobile number.' }, 400)
+    }
+
+    const { data, error } = await admin
+      .from('support_pin_resets')
+      .insert({
+        full_name: fullName,
+        mobile: phone,
+        organization_name: organizationName || null,
+        organization_email: organizationEmail || null,
+        note: note || null,
+        status: 'pending',
+      })
+      .select('id')
+      .single()
+
+    if (error) return json({ error: error.message }, 500)
+    return json({ ok: true, requestId: data.id })
+  }
+
+  if (action === 'set-pin') {
+    /** Logged-in legacy members without PIN. */
+    const user = await currentUser()
+    if (!user) return json({ error: 'Unauthorized' }, 401)
+    const pin = String(body?.pin ?? '').trim()
+    const dob = normalizeDob(body?.dob)
+    if (!isValidPin(pin) || !dob) {
+      return json({ error: 'Enter a valid PIN and date of birth.' }, 400)
+    }
+    const { data: member } = await admin
+      .from('member_accounts')
+      .select('pin_hash')
+      .eq('user_id', user.id)
+      .maybeSingle()
+    if (member?.pin_hash) {
+      return json({ error: 'PIN already set.' }, 409)
+    }
+    const pinHash = await hashSecret(pin)
+    const dobHash = await hashSecret(dob)
+    await admin
+      .from('member_accounts')
+      .update({
+        pin_hash: pinHash,
+        dob_hash: dobHash,
+        pin_set_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', user.id)
+    return json({ ok: true })
   }
 
   if (action === 'update-profile') {

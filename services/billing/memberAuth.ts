@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isValidIndianMobile, normalizeIndianMobile } from './indianPhone'
+import { isValidIndianMobile, isValidDob, normalizeDob, normalizeIndianMobile } from './indianPhone'
+import { isValidPin } from './memberUsername'
 import type { MemberType } from '../../constants/MembershipPricing'
 
 export type MemberProfile = {
@@ -8,15 +9,22 @@ export type MemberProfile = {
   organizationName: string | null
   memberType: MemberType | null
   workEmail: string | null
+  workEmailVerified?: boolean
+  workEmailVerifiedAt?: string | null
+  hasPin?: boolean
 }
 
 type AuthPayload = MemberProfile & {
   ok?: boolean
   access_token?: string
   refresh_token?: string
-  debugOtp?: string
-  phone?: string
   error?: string
+  exists?: boolean
+  hasPin?: boolean
+  needsSupport?: boolean
+  requestId?: string
+  workEmailVerified?: boolean
+  workEmailVerifiedAt?: string | null
 }
 
 async function invokeMemberAuth(
@@ -24,7 +32,7 @@ async function invokeMemberAuth(
   body: Record<string, unknown>
 ): Promise<AuthPayload> {
   const { data, error } = await supabase.functions.invoke<AuthPayload>('member-auth', { body })
-  if (data?.error && !data.access_token) {
+  if (data?.error && !data.access_token && data.ok !== true) {
     throw new Error(data.error)
   }
   if (error) {
@@ -49,16 +57,23 @@ async function applySession(supabase: SupabaseClient, payload: AuthPayload): Pro
   }
 }
 
+function toProfile(data: AuthPayload): MemberProfile {
+  return {
+    username: data.username ?? null,
+    fullName: data.fullName ?? null,
+    organizationName: data.organizationName ?? null,
+    memberType: (data.memberType as MemberType | null) ?? null,
+    workEmail: data.workEmail ?? null,
+    workEmailVerified: Boolean(data.workEmailVerified),
+    workEmailVerifiedAt: data.workEmailVerifiedAt ?? null,
+    hasPin: data.hasPin,
+  }
+}
+
 export async function fetchMemberProfile(supabase: SupabaseClient): Promise<MemberProfile> {
   try {
     const data = await invokeMemberAuth(supabase, { action: 'me' })
-    return {
-      username: data.username ?? null,
-      fullName: data.fullName ?? null,
-      organizationName: data.organizationName ?? null,
-      memberType: (data.memberType as MemberType | null) ?? null,
-      workEmail: data.workEmail ?? null,
-    }
+    return toProfile(data)
   } catch {
     return {
       username: null,
@@ -66,8 +81,21 @@ export async function fetchMemberProfile(supabase: SupabaseClient): Promise<Memb
       organizationName: null,
       memberType: null,
       workEmail: null,
+      workEmailVerified: false,
+      workEmailVerifiedAt: null,
     }
   }
+}
+
+export async function checkMemberPhone(
+  supabase: SupabaseClient,
+  phone: string
+): Promise<{ exists: boolean; hasPin: boolean }> {
+  const data = await invokeMemberAuth(supabase, {
+    action: 'check-phone',
+    phone: normalizeIndianMobile(phone),
+  })
+  return { exists: Boolean(data.exists), hasPin: Boolean(data.hasPin) }
 }
 
 export async function registerMember(
@@ -75,38 +103,122 @@ export async function registerMember(
   fields: {
     fullName: string
     phone: string
-    organizationName: string
+    organizationName?: string
     memberType: MemberType
+    workEmail?: string
+    pin?: string
+    dob?: string
+    installId?: string
   }
 ): Promise<MemberProfile> {
   const phone = normalizeIndianMobile(fields.phone)
+  const dob = fields.dob ? normalizeDob(fields.dob) : null
   if (fields.fullName.trim().length < 2) {
     throw new Error('Enter your name.')
   }
   if (!isValidIndianMobile(phone)) {
-    throw new Error('Enter a valid 10-digit Indian mobile number.')
+    throw new Error('Enter a valid mobile number.')
   }
-  if (!fields.organizationName.trim()) {
+  if (fields.memberType === 'corporate' && !fields.organizationName?.trim()) {
     throw new Error('Enter your organization.')
+  }
+  if (fields.pin && !isValidPin(fields.pin)) {
+    throw new Error('PIN must be 4–6 digits.')
+  }
+  if (fields.dob && !dob) {
+    throw new Error('Enter a valid date of birth.')
   }
   const data = await invokeMemberAuth(supabase, {
     action: 'register',
     phone,
     fullName: fields.fullName.trim(),
-    organizationName: fields.organizationName.trim(),
+    organizationName: fields.organizationName?.trim() ?? '',
     memberType: fields.memberType,
+    workEmail: fields.workEmail?.trim() ?? '',
+    pin: fields.pin?.trim() ?? '',
+    dob: dob ?? '',
+    installId: fields.installId ?? '',
   })
   await applySession(supabase, data)
   if (!data.username) {
     throw new Error(data.error ?? 'Could not start membership.')
   }
-  return {
-    username: data.username,
-    fullName: data.fullName ?? null,
-    organizationName: data.organizationName ?? null,
-    memberType: (data.memberType as MemberType | null) ?? null,
-    workEmail: data.workEmail ?? null,
+  return toProfile(data)
+}
+
+export async function unlockMember(
+  supabase: SupabaseClient,
+  fields: { phone: string; pin: string; installId?: string }
+): Promise<MemberProfile> {
+  const phone = normalizeIndianMobile(fields.phone)
+  if (!isValidIndianMobile(phone) || !isValidPin(fields.pin)) {
+    throw new Error('Enter mobile and PIN.')
   }
+  const data = await invokeMemberAuth(supabase, {
+    action: 'unlock',
+    phone,
+    pin: fields.pin.trim(),
+    installId: fields.installId ?? '',
+  })
+  await applySession(supabase, data)
+  return toProfile(data)
+}
+
+export async function resetMemberPin(
+  supabase: SupabaseClient,
+  fields: { phone: string; dob: string; newPin: string }
+): Promise<MemberProfile> {
+  const phone = normalizeIndianMobile(fields.phone)
+  const dob = normalizeDob(fields.dob)
+  if (!isValidIndianMobile(phone) || !dob || !isValidPin(fields.newPin)) {
+    throw new Error('Enter mobile, date of birth, and a new PIN.')
+  }
+  const data = await invokeMemberAuth(supabase, {
+    action: 'reset-pin',
+    phone,
+    dob,
+    newPin: fields.newPin.trim(),
+  })
+  await applySession(supabase, data)
+  return toProfile(data)
+}
+
+export async function submitPinSupportRequest(
+  supabase: SupabaseClient,
+  fields: {
+    fullName: string
+    phone: string
+    organizationName?: string
+    organizationEmail?: string
+    note?: string
+  }
+): Promise<{ requestId: string }> {
+  const data = await invokeMemberAuth(supabase, {
+    action: 'support-reset',
+    fullName: fields.fullName.trim(),
+    phone: normalizeIndianMobile(fields.phone),
+    organizationName: fields.organizationName?.trim() ?? '',
+    organizationEmail: fields.organizationEmail?.trim() ?? '',
+    note: fields.note?.trim() ?? '',
+  })
+  if (!data.requestId) {
+    throw new Error(data.error ?? 'Could not submit request.')
+  }
+  return { requestId: data.requestId }
+}
+
+export async function setMemberPinWhileLoggedIn(
+  supabase: SupabaseClient,
+  fields: { pin: string; dob: string }
+): Promise<void> {
+  if (!isValidPin(fields.pin) || !isValidDob(fields.dob)) {
+    throw new Error('Enter a valid PIN and date of birth.')
+  }
+  await invokeMemberAuth(supabase, {
+    action: 'set-pin',
+    pin: fields.pin.trim(),
+    dob: normalizeDob(fields.dob),
+  })
 }
 
 export async function updateMemberProfile(
@@ -119,13 +231,7 @@ export async function updateMemberProfile(
     fullName: fields.fullName ?? '',
     ...(fields.organizationName !== undefined ? { organizationName: fields.organizationName } : {}),
   })
-  return {
-    username: data.username ?? null,
-    fullName: data.fullName ?? null,
-    organizationName: data.organizationName ?? null,
-    memberType: (data.memberType as MemberType | null) ?? null,
-    workEmail: data.workEmail ?? null,
-  }
+  return toProfile(data)
 }
 
 export async function logoutMember(supabase: SupabaseClient): Promise<void> {
