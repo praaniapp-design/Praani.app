@@ -107,7 +107,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   const { openPaywall } = usePaywall()
   const dispatch = useAppDispatch()
   const markedCompleteRef = useRef<string | null>(null)
-  const [videoId, setVideoId] = useState(route.params.videoId)
+  const [videoId, setVideoId] = useState(route.params?.videoId ?? '')
   const [ended, setEnded] = useState(false)
   const [replayNonce, setReplayNonce] = useState(0)
   const [landscapeFullscreen, setLandscapeFullscreen] = useState(false)
@@ -117,7 +117,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   const isLandscape = width > height
 
   const resetParams =
-    route.params.resetFlowId != null && route.params.resetStepIndex != null
+    route.params?.resetFlowId != null && route.params?.resetStepIndex != null
       ? {
           resetFlowId: route.params.resetFlowId,
           resetStepIndex: route.params.resetStepIndex,
@@ -178,14 +178,14 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 
   useEffect(() => {
     // Daily flow always continues into the weekday video — do not interrupt with membership.
-    if (route.params.resetFlowId != null) {
+    if (route.params?.resetFlowId != null) {
       return
     }
     if (!canPlayGuidedVideo(videoId)) {
       openPaywall()
       navigation.goBack()
     }
-  }, [videoId, canPlayGuidedVideo, openPaywall, navigation, route.params.resetFlowId])
+  }, [videoId, canPlayGuidedVideo, openPaywall, navigation, route.params?.resetFlowId])
 
   useEffect(() => {
     return () => {
@@ -225,20 +225,20 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
         modality: 'yoga',
       })
     )
-    const resetParams =
-      route.params.resetFlowId != null && route.params.resetStepIndex != null
+    const flowParams =
+      route.params?.resetFlowId != null && route.params?.resetStepIndex != null
         ? {
             resetFlowId: route.params.resetFlowId,
             resetStepIndex: route.params.resetStepIndex,
           }
         : undefined
     if (
-      shouldAdvanceResetFlow(resetParams, store.getState()) &&
-      resetParams?.resetStepIndex != null
+      shouldAdvanceResetFlow(flowParams, store.getState()) &&
+      flowParams?.resetStepIndex != null
     ) {
-      advanceResetFlow(dispatch, navigation, store.getState(), resetParams.resetStepIndex)
+      advanceResetFlow(dispatch, navigation, store.getState(), flowParams.resetStepIndex)
     }
-  }, [video, dispatch, route.params.resetFlowId, route.params.resetStepIndex, navigation])
+  }, [video, dispatch, route.params?.resetFlowId, route.params?.resetStepIndex, navigation])
 
   useEffect(() => {
     clearAutoplay()
@@ -262,8 +262,12 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   if (!video) {
     return (
       <SafeAreaView style={styles.safe}>
-        <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
-        <Text style={styles.missing}>This video is no longer in the catalogue.</Text>
+        <HeaderBackButton onPress={() => leaveToMainOrBack(navigation)} color={HabitTheme.text} />
+        <Text style={styles.missing}>
+          {videoId
+            ? 'This video is no longer in the catalogue.'
+            : 'Open a video from the library to play.'}
+        </Text>
       </SafeAreaView>
     )
   }

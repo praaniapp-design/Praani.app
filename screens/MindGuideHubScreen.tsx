@@ -129,7 +129,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingTop: 4,
   },
-  infoBtn: { padding: 10 },
+  infoBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   scroll: { paddingHorizontal: 20, paddingBottom: 40 },
   title: {
     fontFamily: DisplayFonts.bold,

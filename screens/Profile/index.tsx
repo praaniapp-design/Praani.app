@@ -55,6 +55,7 @@ function ProfileRow({ icon, title, subtitle, onPress, isLast }: RowProps) {
       style={[styles.row, isLast && styles.rowLast]}
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
     >
       <View style={styles.rowIcon}>
         <Icon name={icon} size={18} color={PraaniTheme.primary} />

@@ -520,9 +520,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   habitCheck: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 1.5,
     borderColor: HomeStudioTheme.glassBorder,
     alignItems: 'center',

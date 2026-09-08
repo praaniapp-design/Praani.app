@@ -170,21 +170,21 @@ export const BreathingExercise: React.FC<Props> = ({
   }, [mountAnimationValue])
 
   useEffect(() => {
-    if (isPaused || isComplete || !isSessionActive || elapsedTime >= durationSec) {
+    if (isPaused || isComplete || !isSessionActive) {
       return
     }
     const interval = setInterval(() => {
       setElapsedTime((prev) => {
-        const next = prev + 1
-        if (next >= durationSec) {
+        if (prev + 1 >= durationSec) {
           setIsComplete(true)
           setIsPaused(true)
+          return durationSec
         }
-        return next
+        return prev + 1
       })
     }, 1000)
     return () => clearInterval(interval)
-  }, [isPaused, isComplete, isSessionActive, elapsedTime, durationSec])
+  }, [isPaused, isComplete, isSessionActive, durationSec])
 
   useEffect(() => {
     if (!currentStep || isPaused || isComplete || !isSessionActive) {

@@ -33,8 +33,8 @@ type Props = {
  */
 export function MindGuideSessionScreen({ navigation, route }: Props): React.ReactElement {
   const situation = useMemo(
-    () => getSituation(route.params.situationId),
-    [route.params.situationId]
+    () => getSituation(route.params?.situationId ?? ''),
+    [route.params?.situationId]
   )
   const questions = useMemo(() => (situation ? questionsForSituation(situation) : []), [situation])
 

@@ -211,6 +211,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
                       style={[styles.iconPick, selected && styles.iconPickOn]}
                       accessibilityRole="button"
                       accessibilityState={{ selected }}
+                      accessibilityLabel={`Icon ${opt.replace(/-outline$/, '').replace(/-/g, ' ')}`}
                     >
                       <Icon
                         name={opt}

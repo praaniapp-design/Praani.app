@@ -22,6 +22,13 @@ function normalizeLegacyPath(path: string): string {
   if (trimmed === 'about') {
     return 'profile/about'
   }
+  // Bare player/session URLs have no payload — send people to the hub instead of a dead screen.
+  if (trimmed === 'listen/player') {
+    return 'listen'
+  }
+  if (trimmed === 'yoga/session') {
+    return 'yoga'
+  }
   if (
     trimmed === 'terms' ||
     trimmed === 'privacy' ||
