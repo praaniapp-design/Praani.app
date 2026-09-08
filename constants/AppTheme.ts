@@ -5,19 +5,20 @@
 
 export const AppThemeColors = {
   brand: {
-    primary: '#1E6B57',
-    primaryDark: '#0F4C35',
-    sound: '#2A5A4A',
-    meditate: '#3D5A4C',
-    breathe: '#1E6B57',
-    yoga: '#1A6B4A',
-    legacyPurple: '#1E6B57',
+    // Collapsed onto Praani primary (#2E5E4E) — Wave 1 visual coherence.
+    primary: '#2E5E4E',
+    primaryDark: '#1F4C3F',
+    sound: '#2E5E4E',
+    meditate: '#2E5E4E',
+    breathe: '#2E5E4E',
+    yoga: '#2E5E4E',
+    legacyPurple: '#2E5E4E',
   },
   modality: {
-    yoga: '#1A6B4A',
-    breathe: '#1E6B57',
-    meditate: '#3D5A4C',
-    sound: '#2A5A4A',
+    yoga: '#2E5E4E',
+    breathe: '#2E5E4E',
+    meditate: '#2E5E4E',
+    sound: '#2E5E4E',
   },
 } as const
 
@@ -90,15 +91,15 @@ const hubDark = {
   radius,
   spacing,
   category: {
-    seated: '#1A6B4A',
-    standing: '#1E6B57',
+    seated: '#2E5E4E',
+    standing: '#2E5E4E',
     arm_leg_support: '#3D8F75',
     supine: '#2A5A4A',
     prone: '#4A7A68',
     arm_balance_and_inversion: '#0E2A24',
   } as Record<string, string>,
   difficulty: {
-    beginner: '#1A6B4A',
+    beginner: '#2E5E4E',
     intermediate: '#3D8F75',
     expert: '#0E2A24',
   } as Record<string, string>,
@@ -129,7 +130,7 @@ const hubLight = {
   accentLight: '#E8F5EE',
   accentMuted: '#7AB89A',
   journeyGold: '#C5D5C8',
-  success: '#1E6B57',
+  success: '#2E5E4E',
   successSoft: '#E8F5EE',
   warning: '#C4896A',
   warningSoft: '#F8EDE6',
@@ -142,15 +143,15 @@ const hubLight = {
   radius,
   spacing,
   category: {
-    seated: '#1A6B4A',
-    standing: '#1E6B57',
+    seated: '#2E5E4E',
+    standing: '#2E5E4E',
     arm_leg_support: '#3D8F75',
     supine: '#2A5A4A',
     prone: '#4A7A68',
     arm_balance_and_inversion: '#0E2A24',
   } as Record<string, string>,
   difficulty: {
-    beginner: '#1A6B4A',
+    beginner: '#2E5E4E',
     intermediate: '#3D8F75',
     expert: '#0E2A24',
   } as Record<string, string>,
@@ -171,7 +172,7 @@ const breatheHub = {
   accentSoft: 'rgba(30, 107, 87, 0.22)',
   accentLight: 'rgba(30, 107, 87, 0.14)',
   phase: {
-    inhale: '#1E6B57',
+    inhale: '#2E5E4E',
     hold: '#4ADE80',
     exhale: '#3D8F75',
   },

@@ -1,9 +1,22 @@
 /**
  * Razorpay webhook — marks kit_payments captured on payment.captured.
  * Header: X-Razorpay-Signature. Secret: RAZORPAY_WEBHOOK_SECRET
+ *
+ * Only rows still in status 'created' are captured. Cancelled/superseded
+ * open orders must not be revived by a stale Razorpay checkout completing.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { createHmac } from 'node:crypto'
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import { captureCreatedOrder, membershipPeriodEnd } from '../_shared/capture.ts'
+
+function signaturesMatch(expected: string, actual: string): boolean {
+  const a = Buffer.from(expected)
+  const b = Buffer.from(actual)
+  if (a.length !== b.length) {
+    return false
+  }
+  return timingSafeEqual(a, b)
+}
 
 Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
@@ -17,7 +30,7 @@ Deno.serve(async (req) => {
   const raw = await req.text()
   const sig = req.headers.get('X-Razorpay-Signature') ?? ''
   const expected = createHmac('sha256', webhookSecret).update(raw).digest('hex')
-  if (expected !== sig) {
+  if (!signaturesMatch(expected, sig)) {
     return new Response('invalid signature', { status: 400 })
   }
 
@@ -36,18 +49,16 @@ Deno.serve(async (req) => {
     const orderId = payment?.order_id
     const paymentId = payment?.id
     if (orderId && paymentId) {
-      const periodEnd = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()
+      const now = new Date()
       const admin = createClient(supabaseUrl, serviceKey)
-      await admin
-        .from('kit_payments')
-        .update({
-          status: 'captured',
-          razorpay_payment_id: paymentId,
-          period_end: periodEnd,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('razorpay_order_id', orderId)
-        .is('period_end', null)
+      // Guard lives in _shared/capture.ts — cancelled orders stay cancelled.
+      await captureCreatedOrder(admin, {
+        orderId,
+        paymentId,
+        periodEnd: membershipPeriodEnd(now),
+        now,
+        requireNullPeriodEnd: true,
+      })
     }
   }
 

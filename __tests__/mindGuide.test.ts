@@ -187,4 +187,15 @@ describe('safety gate', () => {
       expect(screen.resources.some((r) => r.phone)).toBe(true)
     }
   })
+
+  it('every SAFETY_SCREENS kind is reachable from at least one question option', () => {
+    const reachable = new Set(
+      GUIDE_QUESTIONS.flatMap((q) =>
+        q.options.filter((o) => o.safety).map((o) => o.safety as string)
+      )
+    )
+    for (const kind of Object.keys(SAFETY_SCREENS)) {
+      expect(reachable.has(kind)).toBe(true)
+    }
+  })
 })

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getSupabase } from '../billing/supabase'
 import { isBillingConfigured } from '../billing/billingConfig'
+import { practiceDayKey } from '../../utils/practiceDayKey'
 
 export type PracticeDay = {
   day: string
@@ -42,7 +43,7 @@ export async function fetchPracticeHistory(
     .from('member_practice_daily')
     .select('day, sessions, minutes')
     .eq('user_id', user.id)
-    .gte('day', since.toISOString().slice(0, 10))
+    .gte('day', practiceDayKey(since))
     .order('day', { ascending: true })
 
   if (error || !data) {

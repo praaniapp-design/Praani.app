@@ -2,6 +2,7 @@ import { pdfEscape, textWidth } from '../services/billing/pdfText'
 import {
   amountInWords,
   buildReceiptPdfBytes,
+  formatBillingPlace,
   formatDate,
   formatMobile,
   titleCase,
@@ -71,6 +72,11 @@ describe('receipt field formatting', () => {
     expect(formatMobile('919994276939')).toBe('+91 99942 76939')
   })
 
+  it('joins city and state for the billed-to line', () => {
+    expect(formatBillingPlace('chennai', 'Tamil Nadu')).toBe('Chennai, Tamil Nadu')
+    expect(formatBillingPlace('', '')).toBe('')
+  })
+
   it('writes amounts in words using Indian numbering', () => {
     expect(amountInWords(200000)).toBe('Indian Rupees Two Thousand Only')
     expect(amountInWords(100)).toBe('Indian Rupees One Only')
@@ -138,5 +144,16 @@ describe('receipt pdf document', () => {
     expect(sparse).not.toContain('undefined')
     expect(sparse).not.toContain('NaN')
     expect(sparse).toContain('Member')
+  })
+
+  it('prints city and state on the billed-to block', () => {
+    const placed = ascii(
+      buildReceiptPdfBytes({
+        ...FIELDS,
+        billingCity: 'chennai',
+        billingState: 'Tamil Nadu',
+      })
+    )
+    expect(placed).toContain('Chennai, Tamil Nadu')
   })
 })

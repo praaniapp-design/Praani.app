@@ -9,6 +9,7 @@ import { ModalityDoorGrid } from '../components/dailyFlow/ModalityDoorGrid'
 import type { ComposerModality } from '../components/dailyFlow/ModalityDoorGrid'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { webMaxWidth } from '../constants/responsive'
 import type { MainStackParamList } from '../types'
 
 type Props = {
@@ -33,7 +34,10 @@ export function DailyFlowAddSessionScreen({ navigation }: Props): React.ReactEle
         <View style={styles.topBar}>
           <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
         </View>
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.scroll, webMaxWidth()]}
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.title}>Add a session</Text>
           <Text style={styles.lead}>
             Choose what comes next. You will pick the exact content in the next step.

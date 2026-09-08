@@ -25,7 +25,7 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
     "copy:lint": "node scripts/check-copy-strings.js",
-    "lighthouse:ci": "node scripts/lighthouse-ci.js",
+    "perf:budget": "node scripts/check-web-budget.js",
     "prepare": "husky install",
     "prettier": "prettier --write",
     "debug": "open 'rndebugger://set-debugger-loc?host=localhost&port=8081'",
@@ -57,10 +57,10 @@
     ],
     "coverageThreshold": {
       "global": {
-        "statements": 10,
-        "branches": 5,
-        "functions": 10,
-        "lines": 10
+        "statements": 35,
+        "branches": 27,
+        "functions": 25,
+        "lines": 36
       }
     }
   },

@@ -2,6 +2,7 @@ import type { AppDispatch } from '../../redux/store'
 import { resetBilling, setBootstrapComplete } from '../../redux/billingSlice'
 import { resetOnboarding } from '../../redux/moodSlice'
 import { resetMembershipPrompts } from '../../redux/membershipPromptSlice'
+import { clearMemberLocalState } from './clearMemberLocalState'
 import { logoutMember } from './memberAuth'
 import { getSupabase } from './supabase'
 
@@ -15,6 +16,9 @@ export async function logoutToWelcome(dispatch: AppDispatch): Promise<void> {
   } catch {
     /* still leave this device */
   }
+  // Clear cloud-backed practice data so the next member on this device
+  // cannot see (or accidentally re-upload) the previous member's state.
+  clearMemberLocalState(dispatch)
   dispatch(resetOnboarding())
   dispatch(resetBilling())
   dispatch(resetMembershipPrompts())

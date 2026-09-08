@@ -12,6 +12,8 @@ export type MemberProfile = {
   workEmailVerified?: boolean
   workEmailVerifiedAt?: string | null
   hasPin?: boolean
+  billingCity?: string | null
+  billingState?: string | null
 }
 
 type AuthPayload = MemberProfile & {
@@ -25,6 +27,8 @@ type AuthPayload = MemberProfile & {
   requestId?: string
   workEmailVerified?: boolean
   workEmailVerifiedAt?: string | null
+  billingCity?: string | null
+  billingState?: string | null
 }
 
 async function invokeMemberAuth(
@@ -67,6 +71,8 @@ function toProfile(data: AuthPayload): MemberProfile {
     workEmailVerified: Boolean(data.workEmailVerified),
     workEmailVerifiedAt: data.workEmailVerifiedAt ?? null,
     hasPin: data.hasPin,
+    billingCity: data.billingCity ?? null,
+    billingState: data.billingState ?? null,
   }
 }
 
@@ -84,6 +90,26 @@ export async function fetchMemberProfile(supabase: SupabaseClient): Promise<Memb
       workEmailVerified: false,
       workEmailVerifiedAt: null,
     }
+  }
+}
+
+export async function saveBillingDetails(
+  supabase: SupabaseClient,
+  fields: { organizationName: string; billingCity: string; billingState: string }
+): Promise<{ organizationName: string; billingCity: string; billingState: string }> {
+  const data = await invokeMemberAuth(supabase, {
+    action: 'save-billing-details',
+    organizationName: fields.organizationName.trim(),
+    billingCity: fields.billingCity.trim(),
+    billingState: fields.billingState.trim(),
+  })
+  if (!data.ok) {
+    throw new Error(data.error ?? 'Could not save billing details.')
+  }
+  return {
+    organizationName: data.organizationName ?? fields.organizationName.trim(),
+    billingCity: data.billingCity ?? fields.billingCity.trim(),
+    billingState: data.billingState ?? fields.billingState.trim(),
   }
 }
 

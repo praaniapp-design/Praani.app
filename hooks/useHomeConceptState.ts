@@ -2,12 +2,14 @@ import { useMemo } from 'react'
 import { useAppSelector } from './useAppSelector'
 import { useEntitlements } from './useEntitlements'
 import { distinctPracticeDaysInLast7 } from '../engine/dailySessionPicker'
+import { isoDay } from '../engine/streakEngine'
 import { CUSTOM_FLOW_ID, flowStepsSummary, getResetProtocolById } from '../data/resetProtocols'
 import { buildPrescription, prescriptionGreeting } from '../utils/homePrescription'
 import { getDayPhase } from '../utils/homeTheme'
+import { practiceDayKey } from '../utils/practiceDayKey'
 
 function todayKey(): string {
-  return new Date().toISOString().slice(0, 10)
+  return practiceDayKey()
 }
 
 export function useHomeConceptState() {
@@ -26,7 +28,7 @@ export function useHomeConceptState() {
   const minutesToday = useMemo(() => {
     const day = todayKey()
     return completedSessions
-      .filter((s) => s.completedAt.slice(0, 10) === day)
+      .filter((s) => isoDay(s.completedAt) === day)
       .reduce((sum, s) => sum + (s.durationMinutes ?? 0), 0)
   }, [completedSessions])
 

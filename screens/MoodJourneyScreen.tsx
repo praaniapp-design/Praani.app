@@ -10,6 +10,7 @@ import type { IconName } from '../components/ui/Icon'
 import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
 import { HomeFonts, DisplayFonts } from '../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { webMaxWidth } from '../constants/responsive'
 import { getMoodFlowForPill } from '../data/moodFlows'
 import { getMoodJourneyFeeling } from '../data/moodJourneyCatalog'
 import { getTechniqueById } from '../data/breathingTechniques'
@@ -149,7 +150,10 @@ export function MoodJourneyScreen({ navigation, route }: Props): React.ReactElem
           <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
         </View>
 
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.scroll, webMaxWidth()]}
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.feeling}>{feeling.title}</Text>
           <Text style={styles.lead}>{feeling.intent}</Text>
 

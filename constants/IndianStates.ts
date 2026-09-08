@@ -43,3 +43,5 @@ export type IndianStateOrUt = (typeof INDIAN_STATES_AND_UTS)[number]
 export function isIndianStateOrUt(value: string): boolean {
   return (INDIAN_STATES_AND_UTS as readonly string[]).includes(value)
 }
+
+export const INDIAN_STATE_OPTIONS = INDIAN_STATES_AND_UTS.map((s) => ({ label: s, value: s }))

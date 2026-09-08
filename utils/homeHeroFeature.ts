@@ -7,7 +7,7 @@ export const HOME_HERO_SLIDES: HomeFeature[] = [
     subtitle: 'Morning yoga · at home',
     image: require('../assets/images/home/home-yoga.webp'),
     route: 'YogaHome',
-    accentColor: '#1A6B4A',
+    accentColor: '#2E5E4E',
     ctaLabel: 'Explore yoga',
   },
   {
@@ -16,7 +16,7 @@ export const HOME_HERO_SLIDES: HomeFeature[] = [
     subtitle: '14 techniques · 60 sec to 5 min',
     image: require('../assets/images/home/home-breathe.webp'),
     route: 'BreathingScreen',
-    accentColor: '#1E6B57',
+    accentColor: '#2E5E4E',
     ctaLabel: 'Open breathe studio',
   },
   {

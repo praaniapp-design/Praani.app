@@ -55,6 +55,8 @@ function buildReceiptHtml(fields: {
   memberName: string
   mobile: string
   organization: string
+  billingCity?: string
+  billingState?: string
   amountPaise: number
   plan: string | null
   paymentId: string
@@ -70,6 +72,9 @@ function buildReceiptHtml(fields: {
   const amount = rupeesFromPaise(fields.amountPaise)
   const plan = planLabel(fields.plan)
   const org = fields.organization.trim() || '—'
+  const city = (fields.billingCity ?? '').trim()
+  const state = (fields.billingState ?? '').trim()
+  const place = city && state ? `${city}, ${state}` : city || state
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -275,6 +280,7 @@ function buildReceiptHtml(fields: {
             formatMobile(fields.mobile)
           )}</div>
           <div class="party-row"><span>Organization</span> ${escapeHtml(org)}</div>
+          ${place ? `<div class="party-row"><span>Place</span> ${escapeHtml(place)}</div>` : ''}
         </div>
       </div>
 
@@ -375,7 +381,7 @@ Deno.serve(async (req) => {
   const { data: payment } = await admin
     .from('kit_payments')
     .select(
-      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number'
+      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_city, billing_state'
     )
     .eq('user_id', user.id)
     .eq('status', 'captured')
@@ -401,7 +407,7 @@ Deno.serve(async (req) => {
 
   const { data: member } = await admin
     .from('member_accounts')
-    .select('username, full_name, organization_name, work_email')
+    .select('username, full_name, organization_name, work_email, billing_city, billing_state')
     .eq('user_id', user.id)
     .maybeSingle()
 
@@ -414,9 +420,12 @@ Deno.serve(async (req) => {
     user.user_metadata?.full_name ||
     'Member'
   const organization =
+    String(payment.billing_organization ?? '').trim() ||
     (typeof body?.organizationName === 'string' && body.organizationName.trim()) ||
     member?.organization_name ||
     ''
+  const billingCity = String(payment.billing_city ?? '').trim() || member?.billing_city || ''
+  const billingState = String(payment.billing_state ?? '').trim() || member?.billing_state || ''
   const mobile = member?.username || user.phone || ''
 
   const receiptFields = {
@@ -424,6 +433,8 @@ Deno.serve(async (req) => {
     memberName: String(memberName),
     mobile: String(mobile),
     organization: String(organization),
+    billingCity: String(billingCity),
+    billingState: String(billingState),
     amountPaise: payment.amount_paise,
     plan: payment.plan,
     paymentId: payment.razorpay_payment_id,
@@ -443,6 +454,8 @@ Deno.serve(async (req) => {
     memberName: receiptFields.memberName,
     mobile: receiptFields.mobile,
     organization: receiptFields.organization,
+    billingCity: receiptFields.billingCity,
+    billingState: receiptFields.billingState,
     plan: receiptFields.plan,
     paymentId: payment.razorpay_payment_id,
     orderId: payment.razorpay_order_id,

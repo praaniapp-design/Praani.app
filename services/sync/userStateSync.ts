@@ -2,7 +2,9 @@ import type { AppDispatch, RootState } from '../../redux/store'
 import { isBillingConfigured } from '../billing/billingConfig'
 import { getSupabase } from '../billing/supabase'
 import { hydrateDailyRoutine } from '../../redux/dailyRoutineSlice'
+import { hydrateHabits } from '../../redux/habitsSlice'
 import { hydrateHomePrefs } from '../../redux/homePrefsSlice'
+import { hydrateJourney } from '../../redux/journeySlice'
 import { hydrateMeditation } from '../../redux/meditationSlice'
 import { hydrateMood } from '../../redux/moodSlice'
 import { hydrateYoga } from '../../redux/yogaSlice'
@@ -13,14 +15,21 @@ import {
   setSyncError,
   setSyncStatus,
 } from '../../redux/syncSlice'
+import { mergeSliceState } from './mergeUserState'
 
 /**
- * Redux slices that are mirrored to Supabase `user_app_state` (one JSON row
- * per user per slice) for cross-device "auto update". `billing` and `sync`
- * are deliberately excluded — billing is per-install, sync is local
- * bookkeeping.
+ * Redux slices mirrored to Supabase `user_app_state` for cross-device sync.
+ * `billing` and `sync` are excluded — billing is server-authoritative; sync is local bookkeeping.
  */
-export const SYNC_SLICES = ['yoga', 'mood', 'dailyRoutine', 'homePrefs', 'meditation'] as const
+export const SYNC_SLICES = [
+  'yoga',
+  'mood',
+  'dailyRoutine',
+  'homePrefs',
+  'meditation',
+  'habits',
+  'journey',
+] as const
 export type SyncSliceName = (typeof SYNC_SLICES)[number]
 
 type CloudRow = {
@@ -51,14 +60,19 @@ function hydrateSlice(
     case 'meditation':
       dispatch(hydrateMeditation(payload))
       return
+    case 'habits':
+      dispatch(hydrateHabits(payload))
+      return
+    case 'journey':
+      dispatch(hydrateJourney(payload))
+      return
   }
 }
 
 /**
  * Pull cloud state for the signed-in user and hydrate local redux for any
  * slice where the cloud copy is newer than what this device last pushed.
- * Safe to call any time — no-ops if Supabase isn't configured or there's no
- * session yet. Never throws; failures are surfaced via `sync.lastError`.
+ * Append-only practice data is merged so offline sessions are not dropped.
  */
 export async function pullUserState(
   dispatch: AppDispatch,
@@ -96,7 +110,8 @@ export async function pullUserState(
 
     const rows = (data ?? []) as CloudRow[]
     const byCloud = new Map(rows.map((r) => [r.slice, r]))
-    const { sync } = getState()
+    const state = getState()
+    const { sync } = state
     const now = new Date().toISOString()
 
     for (const slice of SYNC_SLICES) {
@@ -109,7 +124,8 @@ export async function pullUserState(
       const cloudIsNewer =
         !lastPushed || new Date(row.updated_at).getTime() > new Date(lastPushed).getTime()
       if (cloudIsNewer) {
-        hydrateSlice(dispatch, slice, row.state)
+        const merged = mergeSliceState(slice, state[slice], row.state)
+        hydrateSlice(dispatch, slice, merged)
         dispatch(markPulled({ slice, at: now }))
       }
     }
@@ -123,8 +139,6 @@ export async function pullUserState(
 /**
  * Push the current local state for the given slices (default: all synced
  * slices) up to Supabase. Call this debounced after redux store changes.
- * Never throws; failures are surfaced via `sync.lastError` and simply
- * retried on the next change.
  */
 export async function pushUserState(
   dispatch: AppDispatch,
@@ -175,9 +189,7 @@ export async function pushUserState(
 }
 
 /**
- * Best-effort push of profile-facing fields (display name, onboarding
- * answers) to `public.profiles`. Failures are swallowed — local redux
- * remains the source of truth for the UI either way.
+ * Best-effort push of profile-facing fields to `public.profiles`.
  */
 export async function pushProfileFields(fields: {
   displayName?: string | null

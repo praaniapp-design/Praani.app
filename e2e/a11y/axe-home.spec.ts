@@ -12,13 +12,23 @@ test.describe('a11y', () => {
     )
 
     if (serious.length) {
+      // Log the offending markup: a bare rule id is not actionable, and some
+      // of these only appear while a transient element is mounted.
       console.log(
         'axe serious/critical:',
-        serious.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))
+        JSON.stringify(
+          serious.map((v) => ({
+            id: v.id,
+            impact: v.impact,
+            help: v.help,
+            nodes: v.nodes.map((n) => ({ target: n.target, html: n.html })),
+          })),
+          null,
+          2
+        )
       )
     }
 
-    // Initial scaffolding: soft-fail so CI can land before a11y cleanup
-    expect.soft(serious).toEqual([])
+    expect(serious.map((v) => v.id)).toEqual([])
   })
 })

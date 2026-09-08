@@ -4,6 +4,7 @@ import Svg, { Circle, Line, Polyline } from 'react-native-svg'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import type { DailyCheckin } from '../../redux/moodSlice'
+import { practiceDayKey } from '../../utils/practiceDayKey'
 
 type Props = {
   checkins: DailyCheckin[]
@@ -14,9 +15,8 @@ type Props = {
 function last7Days(): string[] {
   const out: string[] = []
   for (let i = 6; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    out.push(d.toISOString().slice(0, 10))
+    const d = new Date(Date.now() - i * 86400000)
+    out.push(practiceDayKey(d))
   }
   return out
 }

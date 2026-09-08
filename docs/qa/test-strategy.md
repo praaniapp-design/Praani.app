@@ -52,7 +52,7 @@ Commit / PR
 | **L2** | Edge contract / abuse | Happy path + abuse matrix; Wave 0 security regressions; RLS policy text | `supabase/functions/_tests/` |
 | **L3** | Playwright journeys | Nine mapped journeys + deep links + PWA SW against real `dist` | `e2e/`, `playwright.config.ts` |
 | **L4** | Chaos / resilience | Network drop after pay, ghost audio, slow 3G, clock skew, storage tamper, SW update | Playwright route/CDP suites; [media-stop-matrix.md](./media-stop-matrix.md) |
-| **L5** | Performance | Lighthouse CI budgets (TTI Home, time-to-first-audio) | `pwa-build` / LHCI budgets |
+| **L5** | Performance | Blocking web artifact budget (entry + total JS bytes, required PWA artifacts); TTI / time-to-first-audio still manual | `scripts/check-web-budget.js` via `npm run perf:budget` in `pwa-build` |
 | **L6** | Accessibility | axe-core serious/critical = 0 on routes; touch targets / labels | Playwright + axe |
 | **L7** | Content / UX | Terminology lock, error presenter, loading/error matrix, dead-code removal | Copy lint allowlist burn-down |
 | **L8** | User study | Real friction after known bugs are gone | [phase-6-user-study.md](./phase-6-user-study.md) |

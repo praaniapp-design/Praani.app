@@ -68,7 +68,8 @@ type Props = {
 }
 
 export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
-  const params = route.params
+  // Deep link `/yoga/session` may arrive with undefined params — never dereference raw.
+  const params = useMemo(() => route.params ?? ({} as NonNullable<typeof route.params>), [route])
   const isCustom = !!params.customSession
   const { openPaywall } = usePaywall()
   const allowCustom = useSelector((s: RootState) => canAccessCustomYogaSession(s))

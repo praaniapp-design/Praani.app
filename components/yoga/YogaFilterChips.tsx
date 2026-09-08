@@ -1,7 +1,6 @@
 import React from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import YogaTheme from '../../constants/YogaTheme'
 
 type Chip = { id: string; label: string }
@@ -45,13 +44,13 @@ const styles = StyleSheet.create({
     borderColor: YogaTheme.borderLight,
   },
   chipActive: {
-    backgroundColor: HomeStudioTheme.leaf,
-    borderColor: HomeStudioTheme.leaf,
+    backgroundColor: YogaTheme.accentLight,
+    borderColor: YogaTheme.accent,
   },
   label: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
     color: YogaTheme.textSecondary,
   },
-  labelActive: { color: HomeStudioTheme.ink },
+  labelActive: { color: YogaTheme.accent },
 })

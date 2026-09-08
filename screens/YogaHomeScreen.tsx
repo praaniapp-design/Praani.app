@@ -217,7 +217,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
                 </Text>
               </View>
               <View style={styles.playBtn}>
-                <Icon name="play" size={16} color={HomeStudioTheme.ink} />
+                <Icon name="play" size={16} color={HomeStudioTheme.leaf} />
               </View>
             </TouchableOpacity>
           ))}
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 16,
     borderRadius: 14,
-    backgroundColor: '#3E7564',
+    backgroundColor: PraaniTheme.primary,
   },
   heroPlayIcon: { marginLeft: 1 },
   heroStartText: {
@@ -474,9 +474,12 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#4D8273',
+    backgroundColor: YogaTheme.accentLight,
+    borderWidth: 1,
+    borderColor: YogaTheme.accentMuted,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingLeft: 2,
   },
   programWrap: {
     paddingHorizontal: YogaTheme.spacing.lg,

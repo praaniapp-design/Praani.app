@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     height: 40,
     paddingHorizontal: 14,
     borderRadius: 12,
-    backgroundColor: '#3E7564',
+    backgroundColor: PraaniTheme.primary,
   },
   ctaPlay: { marginLeft: 1 },
   ctaText: {

@@ -268,14 +268,45 @@ export default function ProfileScreen({ navigation }: Props) {
               />
             ) : null}
             <ProfileRow
-              icon="shield-checkmark-outline"
-              title={P.privacy}
-              onPress={() => openURL(AppConfig.privacyPolicyUrl)}
+              icon="help-circle-outline"
+              title={P.support}
+              subtitle={AppConfig.supportEmail}
+              onPress={() => void openURL(`mailto:${AppConfig.supportEmail}`)}
             />
             <ProfileRow
               icon="information-circle-outline"
               title={P.about}
               onPress={() => navigation.navigate('AboutScreen')}
+              isLast
+            />
+          </HabitGlassCard>
+
+          <Text style={styles.sectionLabel}>{P.legal}</Text>
+          <HabitGlassCard style={styles.listCard}>
+            <ProfileRow
+              icon="book-outline"
+              title={P.terms}
+              onPress={() => openMain().navigate('LegalDocument', { doc: 'terms' })}
+            />
+            <ProfileRow
+              icon="shield-checkmark-outline"
+              title={P.privacy}
+              onPress={() => openMain().navigate('LegalDocument', { doc: 'privacy' })}
+            />
+            <ProfileRow
+              icon="refresh"
+              title={P.refund}
+              onPress={() => openMain().navigate('LegalDocument', { doc: 'refund' })}
+            />
+            <ProfileRow
+              icon="download-outline"
+              title={P.shipping}
+              onPress={() => openMain().navigate('LegalDocument', { doc: 'shipping' })}
+            />
+            <ProfileRow
+              icon="heart-outline"
+              title={P.health}
+              onPress={() => openMain().navigate('LegalDocument', { doc: 'health' })}
               isLast
             />
           </HabitGlassCard>
@@ -300,7 +331,7 @@ export default function ProfileScreen({ navigation }: Props) {
       <ConfirmDialog
         visible={signOutOpen}
         title={P.signOut}
-        message="Return to the welcome screen."
+        message={P.signOutConfirm}
         confirmLabel={P.signOut}
         onCancel={() => setSignOutOpen(false)}
         onConfirm={() => {

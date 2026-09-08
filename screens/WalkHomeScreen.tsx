@@ -18,13 +18,15 @@ import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypograp
 import { useAppSelector } from '../hooks/useAppSelector'
 import type { MainStackParamList } from '../types'
 import { formatHomeDate } from '../utils/homeMoodPills'
+import { practiceDayKey } from '../utils/practiceDayKey'
+import { isoDay } from '../engine/streakEngine'
 import { formatElapsed } from '../engine/walk/walkMetrics'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'WalkHome'>
 }
 
-const WALK_CTA = '#3E7564'
+const WALK_CTA = PraaniTheme.primary
 
 function formatWalkWhen(iso: string): string {
   const d = new Date(iso)
@@ -52,8 +54,8 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
     const cutoff = new Date()
     cutoff.setDate(cutoff.getDate() - 6)
     cutoff.setHours(0, 0, 0, 0)
-    const key = cutoff.toISOString().slice(0, 10)
-    return walks.filter((s) => s.completedAt.slice(0, 10) >= key).length
+    const key = practiceDayKey(cutoff)
+    return walks.filter((s) => isoDay(s.completedAt) >= key).length
   }, [walks])
 
   const onStart = () => {

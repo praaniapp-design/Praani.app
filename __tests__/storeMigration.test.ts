@@ -2,10 +2,10 @@ import { billingInitialState } from '../redux/billingSlice'
 import { membershipPromptInitialState } from '../redux/membershipPromptSlice'
 
 /**
- * Persist config is version 14 in redux/store.ts.
- * Migration seeds missing `billing` / `membershipPrompt` from these initial states.
+ * Persist config is version 15 in redux/store.ts.
+ * Migration seeds missing keys and clears persisted entitlement flags.
  */
-describe('store migration persist v14 expectations', () => {
+describe('store migration persist v15 expectations', () => {
   it('billingInitialState has the expected entitlement keys', () => {
     expect(billingInitialState).toEqual(
       expect.objectContaining({

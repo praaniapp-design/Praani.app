@@ -8,6 +8,8 @@ type ReceiptResponse = {
   memberName?: string
   mobile?: string
   organization?: string
+  billingCity?: string
+  billingState?: string
   plan?: string | null
   paymentId?: string
   orderId?: string
@@ -23,6 +25,9 @@ export type CapturedPaymentSummary = {
   amountPaise: number
   plan: string | null
   paidAt: string
+  billingOrganization: string | null
+  billingCity: string | null
+  billingState: string | null
 }
 
 export async function fetchLatestCapturedPayment(
@@ -38,7 +43,7 @@ export async function fetchLatestCapturedPayment(
   const { data } = await supabase
     .from('kit_payments')
     .select(
-      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at'
+      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, billing_organization, billing_city, billing_state'
     )
     .eq('user_id', user.id)
     .eq('status', 'captured')
@@ -58,6 +63,9 @@ export async function fetchLatestCapturedPayment(
     amountPaise: data.amount_paise,
     plan: data.plan,
     paidAt: data.updated_at ?? data.created_at,
+    billingOrganization: data.billing_organization ?? null,
+    billingCity: data.billing_city ?? null,
+    billingState: data.billing_state ?? null,
   }
 }
 
@@ -112,6 +120,8 @@ export async function openPaymentReceipt(
     memberName: data.memberName || 'Member',
     mobile: data.mobile || '',
     organization: data.organization || '',
+    billingCity: data.billingCity || '',
+    billingState: data.billingState || '',
     amountPaise: data.amountPaise,
     plan: data.plan,
     paymentId: data.paymentId,

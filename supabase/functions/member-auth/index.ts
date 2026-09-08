@@ -12,11 +12,23 @@ import {
   normalizeDob,
 } from '../_shared/indianPhone.ts'
 import { hashSecret, syntheticMemberEmail, verifySecret } from '../_shared/pinHash.ts'
+import { isIndianStateOrUt } from '../_shared/indianStates.ts'
 
 function cleanName(raw: unknown): string {
   return String(raw ?? '')
     .trim()
     .slice(0, 80)
+}
+
+function cleanCity(raw: unknown): string {
+  return String(raw ?? '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .slice(0, 60)
+}
+
+function isValidCity(value: string): boolean {
+  return value.length >= 2 && value.length <= 60 && /^[A-Za-z][A-Za-z .'-]*$/.test(value)
 }
 
 function randomPassword(): string {
@@ -177,7 +189,10 @@ async function issueMember(
       pin_set_at: pinSetAt,
       last_install_id: fields.installId || null,
     })
-    if (insertErr) return { error: insertErr.message, status: 500 }
+    if (insertErr) {
+      console.error('member-auth: member insert failed', insertErr.message)
+      return { error: 'Could not create your account. Try again.', status: 500 }
+    }
   }
 
   const session = await mintSession(supabaseUrl, supabaseAnon, email, password)
@@ -237,7 +252,8 @@ Deno.serve(async (req) => {
   const supabaseAnon = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
   if (!supabaseUrl || !supabaseAnon || !serviceKey) {
-    return json({ error: 'Auth is not configured' }, 500)
+    console.error('member-auth: Supabase env missing')
+    return json({ error: 'Sign-in is temporarily unavailable. Try again shortly.' }, 503)
   }
 
   const admin = createClient(supabaseUrl, serviceKey)
@@ -263,7 +279,7 @@ Deno.serve(async (req) => {
     const { data } = await admin
       .from('member_accounts')
       .select(
-        'username, full_name, organization_name, member_type, work_email, work_email_verified_at, pin_hash'
+        'username, full_name, organization_name, member_type, work_email, work_email_verified_at, pin_hash, billing_city, billing_state'
       )
       .eq('user_id', user.id)
       .maybeSingle()
@@ -276,28 +292,32 @@ Deno.serve(async (req) => {
       workEmailVerified: Boolean(data?.work_email_verified_at && data?.work_email),
       workEmailVerifiedAt: data?.work_email_verified_at ?? null,
       hasPin: Boolean(data?.pin_hash),
+      billingCity: data?.billing_city ?? null,
+      billingState: data?.billing_state ?? null,
     })
   }
 
   if (action === 'check-phone') {
-    // R-010: Rate-limit to 5 requests per IP per 2 minutes.
+    // Rate-limit by phone (primary) and IP (secondary) to raise enumeration cost.
+    const phone = cleanPhone(body?.phone)
     const clientIp =
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
       req.headers.get('cf-connecting-ip') ??
       'unknown'
-    if (!checkRateLimit(clientIp)) {
-      return json({ error: 'Too many requests. Try again shortly.' }, 429)
-    }
-
-    const phone = cleanPhone(body?.phone)
     if (!isValidIndianMobile(phone)) {
       return json({ error: 'Enter a valid mobile number.' }, 400)
     }
+    if (!checkRateLimit(`phone:${phone}`) || !checkRateLimit(`ip:${clientIp}`)) {
+      return json({ error: 'Too many requests. Try again shortly.' }, 429)
+    }
+
     const { data } = await admin
       .from('member_accounts')
       .select('pin_hash')
       .eq('username', phone)
       .maybeSingle()
+    // Always return the same shape; clients still need exists/hasPin for join UX.
+    // Enumeration is mitigated by phone+IP rate limits above.
     return json({
       ok: true,
       exists: Boolean(data),
@@ -363,6 +383,7 @@ Deno.serve(async (req) => {
   if (action === 'unlock') {
     const MAX_PIN_ATTEMPTS = 5
     const LOCKOUT_MS = 15 * 60 * 1000
+    const AUTH_FAIL = 'Unable to sign in with those details.'
 
     const phone = cleanPhone(body?.phone)
     const pin = String(body?.pin ?? '').trim()
@@ -385,17 +406,8 @@ Deno.serve(async (req) => {
       .eq('username', phone)
       .maybeSingle()
 
-    if (!member?.user_id) {
-      return json({ error: 'No account for this mobile.' }, 404)
-    }
-    if (!member.pin_hash) {
-      return json(
-        {
-          error: 'PIN not set for this account. Submit a support request.',
-          needsSupport: true,
-        },
-        400
-      )
+    if (!member?.user_id || !member.pin_hash) {
+      return json({ error: AUTH_FAIL }, 401)
     }
 
     const lockedUntil = member.pin_locked_until ? new Date(member.pin_locked_until).getTime() : 0
@@ -422,7 +434,7 @@ Deno.serve(async (req) => {
       if (attempts >= MAX_PIN_ATTEMPTS) {
         return json({ error: 'Too many attempts. Try again in 15 minutes.' }, 429)
       }
-      return json({ error: 'Incorrect PIN.' }, 401)
+      return json({ error: AUTH_FAIL }, 401)
     }
 
     const password = randomPassword()
@@ -459,6 +471,10 @@ Deno.serve(async (req) => {
   }
 
   if (action === 'reset-pin') {
+    const MAX_PIN_ATTEMPTS = 5
+    const LOCKOUT_MS = 15 * 60 * 1000
+    const AUTH_FAIL = 'Unable to reset PIN with those details.'
+
     const phone = cleanPhone(body?.phone)
     const dob = normalizeDob(body?.dob)
     const newPin = String(body?.newPin ?? '').trim()
@@ -475,17 +491,39 @@ Deno.serve(async (req) => {
 
     const { data: member } = await admin
       .from('member_accounts')
-      .select('user_id, dob_hash')
+      .select('user_id, dob_hash, pin_failed_attempts, pin_locked_until')
       .eq('username', phone)
       .maybeSingle()
 
     if (!member?.user_id || !member.dob_hash) {
-      return json({ error: 'Account not found or recovery not set. Contact support.' }, 404)
+      return json({ error: AUTH_FAIL }, 401)
+    }
+
+    const lockedUntil = member.pin_locked_until ? new Date(member.pin_locked_until).getTime() : 0
+    if (lockedUntil > Date.now()) {
+      const mins = Math.ceil((lockedUntil - Date.now()) / 60000)
+      return json(
+        { error: `Too many attempts. Try again in ${mins} minute${mins === 1 ? '' : 's'}.` },
+        429
+      )
     }
 
     const ok = await verifySecret(dob, member.dob_hash)
     if (!ok) {
-      return json({ error: 'Date of birth does not match.' }, 401)
+      const attempts = (member.pin_failed_attempts ?? 0) + 1
+      const patch: Record<string, unknown> = {
+        pin_failed_attempts: attempts,
+        updated_at: new Date().toISOString(),
+      }
+      if (attempts >= MAX_PIN_ATTEMPTS) {
+        patch.pin_locked_until = new Date(Date.now() + LOCKOUT_MS).toISOString()
+        patch.pin_failed_attempts = 0
+      }
+      await admin.from('member_accounts').update(patch).eq('user_id', member.user_id)
+      if (attempts >= MAX_PIN_ATTEMPTS) {
+        return json({ error: 'Too many attempts. Try again in 15 minutes.' }, 429)
+      }
+      return json({ error: AUTH_FAIL }, 401)
     }
 
     const pinHash = await hashSecret(newPin)
@@ -501,12 +539,17 @@ Deno.serve(async (req) => {
       .update({
         pin_hash: pinHash,
         pin_set_at: new Date().toISOString(),
+        pin_failed_attempts: 0,
+        pin_locked_until: null,
         updated_at: new Date().toISOString(),
       })
       .eq('user_id', member.user_id)
 
     const session = await mintSession(supabaseUrl, supabaseAnon, email, password)
-    if (!session) return json({ error: 'PIN updated. Sign in again.' }, 500)
+    if (!session) {
+      // PIN was saved; session mint failed — ask them to unlock rather than 500.
+      return json({ ok: true, username: phone, pinUpdated: true, signInAgain: true })
+    }
 
     return json({
       ok: true,
@@ -615,6 +658,67 @@ Deno.serve(async (req) => {
       fullName: data?.full_name ?? null,
       organizationName: data?.organization_name ?? null,
       memberType: data?.member_type ?? null,
+    })
+  }
+
+  if (action === 'save-billing-details') {
+    const user = await currentUser()
+    if (!user) return json({ error: 'Unauthorized' }, 401)
+
+    const organizationName = cleanName(body?.organizationName).slice(0, 160)
+    const billingCity = cleanCity(body?.billingCity)
+    const billingState = String(body?.billingState ?? '').trim()
+
+    if (organizationName.length < 2) {
+      return json({ error: 'Enter your organization name.' }, 400)
+    }
+    if (!isValidCity(billingCity)) {
+      return json({ error: 'Enter a valid city.' }, 400)
+    }
+    if (!isIndianStateOrUt(billingState)) {
+      return json({ error: 'Select a state or union territory.' }, 400)
+    }
+
+    const now = new Date().toISOString()
+    const { error: memberErr } = await admin
+      .from('member_accounts')
+      .update({
+        organization_name: organizationName,
+        billing_city: billingCity,
+        billing_state: billingState,
+        updated_at: now,
+      })
+      .eq('user_id', user.id)
+    if (memberErr) return json({ error: 'Could not save billing details.' }, 500)
+
+    const { data: payment } = await admin
+      .from('kit_payments')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('status', 'captured')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
+    if (payment?.id) {
+      const { error: payErr } = await admin
+        .from('kit_payments')
+        .update({
+          billing_organization: organizationName,
+          billing_city: billingCity,
+          billing_state: billingState,
+          updated_at: now,
+        })
+        .eq('id', payment.id)
+        .eq('user_id', user.id)
+      if (payErr) return json({ error: 'Could not save billing details.' }, 500)
+    }
+
+    return json({
+      ok: true,
+      organizationName,
+      billingCity,
+      billingState,
     })
   }
 

@@ -6,8 +6,6 @@ import { ProductCopy } from '../../constants/ProductCopy'
 import { openMembershipScreen } from '../../services/billing/membershipNav'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
-import { PlanSelector } from '../membership/PlanSelector'
-import type { MemberType } from '../../constants/MembershipPricing'
 
 type Props = {
   visible: boolean
@@ -22,8 +20,6 @@ type Props = {
 const P = ProductCopy.paywall
 
 export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Props) {
-  const [plan, setPlan] = React.useState<MemberType>('corporate')
-
   const onContinue = () => {
     onClose()
     openMembershipScreen()
@@ -53,7 +49,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
             ))}
 
             <View style={styles.plans}>
-              <PlanSelector value={plan} onChange={setPlan} compact />
+              <Text style={styles.planNote}>{P.planNote}</Text>
             </View>
 
             <Button label={P.cta} onPress={onContinue} fullWidth />
@@ -116,4 +112,10 @@ const styles = StyleSheet.create({
     color: PraaniTheme.ink,
   },
   plans: { marginTop: 12, marginBottom: 8 },
+  planNote: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: PraaniTheme.sub,
+  },
 })

@@ -6,6 +6,7 @@ import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { webMaxWidth } from '../constants/responsive'
 import { SITUATIONS } from '../data/mindGuide/situations'
 import { DOMAIN_LABEL } from '../data/mindGuide/types'
 import type { GuideDomain } from '../data/mindGuide/types'
@@ -46,7 +47,10 @@ export function MindGuideHubScreen({ navigation }: Props): React.ReactElement {
           </Pressable>
         </View>
 
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.scroll, webMaxWidth()]}
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.title}>What’s going on?</Text>
 
           {showDisclaimer ? (

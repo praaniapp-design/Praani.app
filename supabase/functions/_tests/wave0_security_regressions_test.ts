@@ -71,3 +71,11 @@ Deno.test('member-auth: PIN lockout + paid re-register block', () => {
   assertStringIncludes(src, 'pin_locked_until')
   assertStringIncludes(src, 'kit_payments')
 })
+
+Deno.test('member-auth: reset-pin reuses lockout; unlock errors are uniform', () => {
+  const src = readSibling('../member-auth/index.ts')
+  assertStringIncludes(src, "action === 'reset-pin'")
+  assertStringIncludes(src, 'Unable to sign in with those details.')
+  assertStringIncludes(src, 'Unable to reset PIN with those details.')
+  assertStringIncludes(src, 'phone:${phone}')
+})

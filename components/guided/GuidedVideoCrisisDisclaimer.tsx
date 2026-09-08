@@ -2,8 +2,10 @@ import React from 'react'
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { SAFETY_SCREENS } from '../../data/mindGuide/safety'
 
-const CRISIS_URL = 'https://www.iasp.info/suicidalthoughts/'
+/** India helplines — same source of truth as Mind Guide safety screens. */
+const CRISIS_RESOURCES = SAFETY_SCREENS.self_harm.resources.filter((r) => r.phone)
 
 /** Shown for Psych Hub lesson on suicidal ideation — before and alongside playback. */
 export function GuidedVideoCrisisDisclaimer(): React.ReactElement {
@@ -11,19 +13,25 @@ export function GuidedVideoCrisisDisclaimer(): React.ReactElement {
     <View style={styles.wrap} accessibilityRole="summary">
       <Text style={styles.kicker}>SENSITIVE TOPIC</Text>
       <Text style={styles.body}>
-        This lesson discusses suicidal thoughts. If you or someone you know is in crisis, please
-        seek help now.
+        This lesson discusses suicidal thoughts. If you are in crisis in India, call Tele-MANAS
+        (14416), AASRA, or 112 for emergencies.
       </Text>
-      <Pressable
-        onPress={() => {
-          void Linking.openURL(CRISIS_URL)
-        }}
-        accessibilityRole="link"
-        accessibilityLabel="Open crisis helpline resources"
-        style={({ pressed }) => [styles.linkBtn, pressed && styles.pressed]}
-      >
-        <Text style={styles.linkText}>Find a crisis helpline</Text>
-      </Pressable>
+      {CRISIS_RESOURCES.map((r) => (
+        <Pressable
+          key={r.phone}
+          onPress={() => {
+            void Linking.openURL(`tel:${r.phone}`)
+          }}
+          accessibilityRole="link"
+          accessibilityLabel={`Call ${r.name} at ${r.phone}`}
+          style={({ pressed }) => [styles.linkBtn, pressed && styles.pressed]}
+        >
+          <Text style={styles.linkText}>
+            {r.name} · {r.phone}
+          </Text>
+          <Text style={styles.linkDetail}>{r.detail}</Text>
+        </Pressable>
+      ))}
     </View>
   )
 }
@@ -54,18 +62,25 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   linkBtn: {
-    alignSelf: 'flex-start',
-    borderRadius: 999,
+    alignSelf: 'stretch',
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: 'rgba(240,160,160,0.5)',
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     backgroundColor: 'rgba(0,0,0,0.2)',
+    marginBottom: 6,
   },
   linkText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 13,
     color: '#F5C4C4',
+  },
+  linkDetail: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 11,
+    color: 'rgba(245,196,196,0.75)',
+    marginTop: 2,
   },
   pressed: { opacity: 0.85 },
 })

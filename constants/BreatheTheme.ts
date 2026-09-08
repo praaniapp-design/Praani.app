@@ -19,7 +19,7 @@ const BreatheTheme = {
   warning: PraaniTheme.sub,
   /** Rhythm preview + session phase tints */
   phase: {
-    inhale: '#1E6B57',
+    inhale: PraaniTheme.primary,
     hold: '#4ADE80',
     exhale: '#3D8F75',
   },

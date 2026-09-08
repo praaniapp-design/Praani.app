@@ -1,12 +1,9 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { createStackNavigator } from '@react-navigation/stack'
 import * as React from 'react'
-import { StyleSheet } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 
-import { HomeFonts } from '../constants/HomeTypography'
-import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { StudioBottomPanel } from '../components/navigation/StudioBottomPanel'
 import HomeScreen from '../screens/Home'
 import ProfileScreen from '../screens/Profile'
@@ -99,13 +96,7 @@ function ProfileNavigator() {
       <ProfileStack.Screen
         name="AboutScreen"
         component={AboutPage}
-        options={{
-          headerBackTitle: 'Back',
-          headerTintColor: PraaniTheme.primary,
-          headerTitle: 'About',
-          headerStyle: styles.header,
-          headerTitleStyle: styles.headerTitle,
-        }}
+        options={{ headerShown: false }}
       />
       <ProfileStack.Screen
         name="ManageDataScreen"
@@ -115,15 +106,3 @@ function ProfileNavigator() {
     </ProfileStack.Navigator>
   )
 }
-
-const styles = StyleSheet.create({
-  headerTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontWeight: '600',
-    color: PraaniTheme.ink,
-    fontSize: 16,
-  },
-  header: {
-    backgroundColor: PraaniTheme.card,
-  },
-})

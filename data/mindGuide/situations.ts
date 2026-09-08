@@ -127,7 +127,8 @@ export const SITUATIONS: Situation[] = [
     id: 'health-worry',
     title: 'Worried about health',
     domain: 'worry',
-    questions: ['q-intensity', 'q-control'],
+    // Gate first: medical safety before generic worry cards.
+    questions: ['q-health-gate', 'q-control'],
     cardPool: WORRY_POOL,
     boost: { 'most-likely-not-worst': 20, 'book-the-slot': 15 },
   },

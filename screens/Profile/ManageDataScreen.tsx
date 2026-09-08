@@ -48,12 +48,12 @@ export default function ManageDataScreen({ navigation }: Props): React.ReactElem
     pending === 'yoga'
       ? {
           title: P.clearYoga,
-          message: 'Reset streaks, badges, and session history on this device?',
+          message: P.clearYogaConfirm,
           confirmLabel: P.clearYoga,
         }
       : {
           title: P.clearAll,
-          message: 'Delete practice history, habits, and journeys from this device?',
+          message: P.clearAllConfirm,
           confirmLabel: P.clearAll,
         }
 
@@ -63,6 +63,7 @@ export default function ManageDataScreen({ navigation }: Props): React.ReactElem
         <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
         <Text style={styles.title}>{P.manageData}</Text>
         <Text style={styles.subtitle}>{P.manageDataSubtitle}</Text>
+        <Text style={styles.body}>{P.manageDataBody}</Text>
         <HabitGlassCard style={styles.card}>
           <Pressable
             style={styles.row}
@@ -116,6 +117,13 @@ const styles = StyleSheet.create({
     lineHeight: PraaniTheme.type.body.lineHeight,
     color: PraaniTheme.sub,
     marginTop: 4,
+    marginBottom: PraaniTheme.spacing.md,
+  },
+  body: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.sub,
     marginBottom: PraaniTheme.spacing.xl,
   },
   card: { paddingHorizontal: 4, paddingVertical: 4 },

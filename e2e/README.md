@@ -50,4 +50,4 @@ npx playwright test
 - The app may show onboarding before Home; specs use flexible matchers.
 - Deep-link tests tolerate auth redirects; they assert no hard crash.
 - No payment / Razorpay automation.
-- Lighthouse: `npm run lighthouse:ci` (optional; skips if Lighthouse is not installed).
+- Artifact budget: `npm run perf:budget` (blocking; fails on missing PWA artifacts or JS bundle growth).

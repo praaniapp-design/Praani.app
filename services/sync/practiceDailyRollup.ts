@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { practiceDayKey } from '../../utils/practiceDayKey'
 
 type SessionRow = {
   completedAt: string
@@ -19,7 +20,7 @@ export async function syncPracticeDailyRollup(
 
   const byDay = new Map<string, { sessions: number; minutes: number }>()
   for (const s of sessions) {
-    const day = s.completedAt.slice(0, 10)
+    const day = practiceDayKey(s.completedAt)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
       continue
     }

@@ -11,7 +11,7 @@ type Props = {
   onNext: () => void
 }
 
-const NEXT_FILL = '#3E7564'
+const NEXT_FILL = PraaniTheme.primary
 
 /** Previous / next session controls for daily flow on guided video player. */
 export function ResetFlowNavBar({

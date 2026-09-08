@@ -6,7 +6,7 @@ import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { STUDIO_TAB_ACCENT } from '../../constants/TabTheme'
 import { Icon } from '../ui/Icon'
 
-const WALK_CTA = '#3E7564'
+const WALK_CTA = PraaniTheme.primary
 const SIZE = 58
 
 type Props = {

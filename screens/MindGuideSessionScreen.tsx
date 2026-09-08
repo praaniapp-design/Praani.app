@@ -8,6 +8,7 @@ import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
 import { Icon } from '../components/ui/Icon'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { webMaxWidth } from '../constants/responsive'
 import { getSituation } from '../data/mindGuide/situations'
 import { SAFETY_SCREENS } from '../data/mindGuide/safety'
 import type { AxisState, GuideCard, GuideResult, SafetyKind } from '../data/mindGuide/types'
@@ -113,7 +114,10 @@ export function MindGuideSessionScreen({ navigation, route }: Props): React.Reac
           <View style={styles.topSpacer} />
         </View>
 
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.scroll, webMaxWidth()]}
+          showsVerticalScrollIndicator={false}
+        >
           {safety ? <SafetyView kind={safety} /> : null}
 
           {!safety && !result && question ? (

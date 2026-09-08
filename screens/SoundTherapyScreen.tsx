@@ -296,7 +296,7 @@ export default function SoundTherapyScreen(_props: Props) {
   )
 }
 
-const PLAY_FILL = '#3E7564'
+const PLAY_FILL = PraaniTheme.primary
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },

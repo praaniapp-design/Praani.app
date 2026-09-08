@@ -3,13 +3,23 @@
  * Idempotent: replaying a successful verify returns the existing capture
  * without extending period_end.
  * Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature }
+ *
+ * Duplicate capture: if the member already has an active membership from a
+ * different order, we still record this payment (money was taken) but do not
+ * extend period_end, and flag it for ops refund.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { createHmac } from 'node:crypto'
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import { corsHeaders, json } from '../_shared/cors.ts'
+import { captureCreatedOrder, planCapture } from '../_shared/capture.ts'
 
-const corsHeaders: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+function signaturesMatch(expected: string, actual: string): boolean {
+  const a = Buffer.from(expected)
+  const b = Buffer.from(actual)
+  if (a.length !== b.length) {
+    return false
+  }
+  return timingSafeEqual(a, b)
 }
 
 Deno.serve(async (req) => {
@@ -23,18 +33,13 @@ Deno.serve(async (req) => {
   const keySecret = Deno.env.get('RAZORPAY_KEY_SECRET') ?? ''
 
   if (!keySecret) {
-    return new Response(JSON.stringify({ error: 'Razorpay not configured' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+    console.error('verify-razorpay-payment: RAZORPAY_KEY_SECRET missing')
+    return json({ error: 'Payments are temporarily unavailable. Try again shortly.' }, 503)
   }
 
   const authHeader = req.headers.get('Authorization')
   if (!authHeader) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+    return json({ error: 'Unauthorized' }, 401)
   }
 
   const supabase = createClient(supabaseUrl, supabaseAnon, {
@@ -45,10 +50,7 @@ Deno.serve(async (req) => {
     error: userErr,
   } = await supabase.auth.getUser()
   if (userErr || !user) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+    return json({ error: 'Unauthorized' }, 401)
   }
 
   const body = await req.json().catch(() => ({}))
@@ -56,18 +58,15 @@ Deno.serve(async (req) => {
   const paymentId = String(body?.razorpay_payment_id ?? '')
   const signature = String(body?.razorpay_signature ?? '')
   if (!orderId || !paymentId || !signature) {
-    return new Response(JSON.stringify({ error: 'Missing payment fields' }), {
-      status: 400,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+    return json({ error: 'Missing payment fields' }, 400)
   }
 
   const expected = createHmac('sha256', keySecret).update(`${orderId}|${paymentId}`).digest('hex')
-  if (expected !== signature) {
-    return new Response(JSON.stringify({ error: 'Invalid signature' }), {
-      status: 400,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+  if (!signaturesMatch(expected, signature)) {
+    return json(
+      { error: 'Payment could not be verified. If money was debited, contact support@praani.app.' },
+      400
+    )
   }
 
   const admin = createClient(supabaseUrl, serviceKey)
@@ -80,44 +79,29 @@ Deno.serve(async (req) => {
     .eq('user_id', user.id)
     .maybeSingle()
 
-  if (!existing) {
-    return new Response(JSON.stringify({ error: 'Payment row not found' }), {
-      status: 404,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
-  }
+  // Cheap decisions first, so a replay costs no extra query.
+  const now = new Date()
+  const nowIso = now.toISOString()
+  const pre = planCapture({ existing, activeOther: null, now })
 
-  if (existing.status === 'captured') {
-    return new Response(
-      JSON.stringify({ ok: true, paymentId: existing.id, status: existing.status, replayed: true }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  if (pre.kind === 'not_found') {
+    return json({ error: 'Payment row not found' }, 404)
+  }
+  if (pre.kind === 'replayed') {
+    return json({ ok: true, paymentId: existing.id, status: existing.status, replayed: true })
+  }
+  if (pre.kind === 'processing') {
+    return json(
+      {
+        error:
+          'This payment is still processing. Wait a minute and refresh Profile, or contact support with your payment ID.',
+      },
+      409
     )
   }
 
-  if (existing.status !== 'created') {
-    return new Response(JSON.stringify({ error: `Payment is ${existing.status}` }), {
-      status: 409,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
-  }
-
-  const periodEnd = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()
-  const { data, error } = await admin
-    .from('kit_payments')
-    .update({
-      status: 'captured',
-      razorpay_payment_id: paymentId,
-      period_end: periodEnd,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('razorpay_order_id', orderId)
-    .eq('user_id', user.id)
-    .eq('status', 'created')
-    .select('id, status, period_end')
-    .maybeSingle()
-
-  if (error || !data) {
-    // Race: another request may have captured concurrently — re-read.
+  /** Another request captured this order concurrently — treat as a replay. */
+  const readRaced = async () => {
     const { data: raced } = await admin
       .from('kit_payments')
       .select('id, status, period_end')
@@ -125,19 +109,69 @@ Deno.serve(async (req) => {
       .eq('user_id', user.id)
       .eq('status', 'captured')
       .maybeSingle()
-    if (raced) {
-      return new Response(
-        JSON.stringify({ ok: true, paymentId: raced.id, status: raced.status, replayed: true }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
-    }
-    return new Response(JSON.stringify({ error: error?.message ?? 'Payment row not found' }), {
-      status: 404,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+    return raced
   }
 
-  return new Response(JSON.stringify({ ok: true, paymentId: data.id, status: data.status }), {
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  // Duplicate-order race: member already has an active membership from another
+  // payment. Money was taken — record the capture but do not extend entitlement.
+  const { data: activeOther } = await admin
+    .from('kit_payments')
+    .select('id, period_end')
+    .eq('user_id', user.id)
+    .eq('status', 'captured')
+    .neq('razorpay_order_id', orderId)
+    .or(`period_end.gt.${nowIso},period_end.is.null`)
+    .limit(1)
+    .maybeSingle()
+
+  const plan = planCapture({ existing, activeOther: activeOther ?? null, now })
+  if (plan.kind !== 'capture' && plan.kind !== 'duplicate') {
+    // Unreachable: status was 'created' above.
+    return json({ error: 'Could not complete payment verification. Try again.' }, 409)
+  }
+
+  const { data, error } = await captureCreatedOrder(admin, {
+    orderId,
+    paymentId,
+    periodEnd: plan.periodEnd,
+    now,
+    userId: user.id,
   })
+
+  if (plan.kind === 'duplicate') {
+    console.error('verify-razorpay-payment: duplicate capture — refund needed', {
+      userId: user.id,
+      orderId,
+      paymentId,
+      existingActive: activeOther?.id,
+      recorded: data?.id,
+      error: error?.message,
+    })
+
+    if (data) {
+      return json({
+        ok: true,
+        paymentId: data.id,
+        status: data.status,
+        duplicate: true,
+        refundSuggested: true,
+      })
+    }
+    const raced = await readRaced()
+    if (raced) {
+      return json({ ok: true, paymentId: raced.id, status: raced.status, replayed: true })
+    }
+    return json({ error: 'Could not record payment. Contact support@praani.app.' }, 500)
+  }
+
+  if (error || !data) {
+    const raced = await readRaced()
+    if (raced) {
+      return json({ ok: true, paymentId: raced.id, status: raced.status, replayed: true })
+    }
+    console.error('verify-razorpay-payment: capture failed', error?.message)
+    return json({ error: 'Could not complete payment verification. Try again.' }, 404)
+  }
+
+  return json({ ok: true, paymentId: data.id, status: data.status })
 })

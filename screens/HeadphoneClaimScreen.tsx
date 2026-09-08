@@ -254,6 +254,13 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         <View style={styles.productCopy}>
           <Text style={styles.productName}>{C.productName}</Text>
           <Text style={styles.productMeta}>{C.productMeta}</Text>
+          <Text
+            style={styles.policyLink}
+            onPress={() => navigation.navigate('LegalDocument', { doc: 'shipping' })}
+            accessibilityRole="link"
+          >
+            {C.policyLink}
+          </Text>
         </View>
       </View>
 
@@ -402,6 +409,12 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     color: PraaniTheme.sub,
+  },
+  policyLink: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: PraaniTheme.primary,
+    marginTop: 4,
   },
   verifyBody: {
     fontFamily: HomeFonts.medium,

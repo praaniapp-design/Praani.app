@@ -109,6 +109,40 @@ export const GUIDE_QUESTIONS: GuideQuestion[] = [
         set: { intensity: 'flooded', target: 'person' },
       },
       { id: 'numb', label: 'Flat and heavy', set: { intensity: 'steady', target: 'self' } },
+      {
+        id: 'unsafe',
+        label: 'I am not safe',
+        set: {},
+        safety: 'abuse',
+      },
+      {
+        id: 'hurt-self',
+        label: 'I want to hurt myself',
+        set: {},
+        safety: 'self_harm',
+      },
+    ],
+  },
+  {
+    id: 'q-health-gate',
+    prompt: 'Is this a body symptom you are worried about?',
+    options: [
+      {
+        id: 'urgent',
+        label: 'Yes, and it worries me',
+        set: {},
+        safety: 'medical',
+      },
+      {
+        id: 'check',
+        label: 'Yes, but I can wait',
+        set: { target: 'task', control: 'act_later' },
+      },
+      {
+        id: 'thoughts',
+        label: 'Mostly thoughts, not symptoms',
+        set: { target: 'unknown', control: 'no_control' },
+      },
     ],
   },
   {

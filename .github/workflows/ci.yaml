@@ -57,11 +57,15 @@ jobs:
         with:
           deno-version: v2.x
       - name: Deno check shared modules
+        run: deno check supabase/functions/_shared/*.ts
+      - name: Deno check every function handler
         run: |
-          deno check supabase/functions/_shared/pricing.ts
-          deno check supabase/functions/_shared/pinHash.ts
-          deno check supabase/functions/_shared/cors.ts
-          deno check supabase/functions/_shared/indianPhone.ts
+          set -e
+          for handler in supabase/functions/*/index.ts; do
+            echo "::group::deno check $handler"
+            deno check "$handler"
+            echo "::endgroup::"
+          done
       - name: Deno unit tests (shared)
         run: deno test --allow-read --allow-env supabase/functions/_tests/
 
@@ -77,19 +81,27 @@ jobs:
           cache: npm
       - run: npm ci --legacy-peer-deps
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
       - name: Build PWA
         run: npm run build:web
         env:
           NODE_OPTIONS: --openssl-legacy-provider
           EXPO_PUBLIC_BILLING_DISABLED: 'true'
+      # Mobile web and Safari are ship targets; CI previously ran chromium only.
       - name: Serve and run Playwright
         run: |
           npx serve dist -l 4173 -s --no-clipboard &
           npx wait-on http://127.0.0.1:4173 --timeout 120000
-          npx playwright test --project=chromium
+          npx playwright test
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
 
   pwa-build:
     name: PWA Web Build
@@ -112,6 +124,5 @@ jobs:
           test -f dist/manifest.json
           test -f dist/sw.js
           test -f dist/icons/icon-512.png
-      - name: Lighthouse CI budgets
-        run: npm run lighthouse:ci
-        continue-on-error: true
+      - name: Web artifact budget
+        run: npm run perf:budget

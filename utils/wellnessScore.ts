@@ -1,5 +1,7 @@
 import type { DailyCheckin } from '../redux/moodSlice'
 import { distinctPracticeDaysInLast7 } from '../engine/dailySessionPicker'
+import { isoDay } from '../engine/streakEngine'
+import { practiceDayKey } from './practiceDayKey'
 
 export type WellnessScoreBreakdown = {
   score: number
@@ -9,7 +11,7 @@ export type WellnessScoreBreakdown = {
 }
 
 function todayKey(): string {
-  return new Date().toISOString().slice(0, 10)
+  return practiceDayKey()
 }
 
 function minutesToday(
@@ -17,7 +19,7 @@ function minutesToday(
 ): number {
   const day = todayKey()
   return completedSessions
-    .filter((s) => s.completedAt.slice(0, 10) === day)
+    .filter((s) => isoDay(s.completedAt) === day)
     .reduce((sum, s) => sum + (s.durationMinutes ?? 0), 0)
 }
 

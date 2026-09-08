@@ -9,6 +9,8 @@ export type ReceiptFields = {
   memberName: string
   mobile: string
   organization: string
+  billingCity?: string
+  billingState?: string
   amountPaise: number
   plan: string | null | undefined
   paymentId: string
@@ -149,7 +151,14 @@ function addYear(iso: string): string {
   return formatDate(d.toISOString())
 }
 
-/** Minimal A4 PDF — no npm PDF libs (Expo Metro-safe). */
+export function formatBillingPlace(city?: string, state?: string): string {
+  const c = titleCase(city || '')
+  const s = (state || '').trim()
+  if (c && s) {
+    return `${c}, ${s}`
+  }
+  return c || s
+}
 export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   const amount = `INR ${rupeesFromPaise(fields.amountPaise)}`
   const paidDate = formatDate(fields.paidAt)
@@ -157,6 +166,7 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   const plan = planCopy(fields.plan)
   const org = titleCase(fields.organization) || '-'
   const member = titleCase(fields.memberName) || 'Member'
+  const place = formatBillingPlace(fields.billingCity, fields.billingState)
 
   // A4 is 595 wide. Content runs edge-to-edge between these margins.
   const L = 56
@@ -191,6 +201,7 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     MUTED,
     text('F1', 9.5, L, 670, formatMobile(fields.mobile)),
     text('F1', 9.5, L, 656, org),
+    ...(place ? [MUTED, text('F1', 9.5, L, 642, place)] : []),
 
     // Meta column, sharing the table's right-hand grid
     MUTED,

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAppSelector } from './useAppSelector'
 import { fetchPracticeHistory } from '../services/sync/practiceHistory'
 import type { PracticeDay } from '../services/sync/practiceHistory'
+import { practiceDayKey } from '../utils/practiceDayKey'
+import { isoDay } from '../engine/streakEngine'
 
 export type StatsRange = 'week' | 'month' | 'all'
 
@@ -22,7 +24,7 @@ export type ProgressStats = {
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
 function dateKey(d: Date): string {
-  return d.toISOString().slice(0, 10)
+  return practiceDayKey(d)
 }
 
 /** Inclusive lower bound for the selected range, or null for all-time. */
@@ -97,7 +99,7 @@ export function useProgressStats(range: StatsRange): ProgressStats {
     }
 
     for (const s of completedSessions) {
-      const day = s.completedAt.slice(0, 10)
+      const day = isoDay(s.completedAt)
       if (!inRange(day)) {
         continue
       }

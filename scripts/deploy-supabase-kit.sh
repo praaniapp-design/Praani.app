@@ -11,6 +11,7 @@ FUNCTIONS=(
   get-payment-receipt
   save-push-subscription
   send-web-push
+  verify-org-email
 )
 
 for fn in "${FUNCTIONS[@]}"; do

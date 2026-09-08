@@ -21,7 +21,8 @@ Deno.serve(async (req) => {
   const keySecret = Deno.env.get('RAZORPAY_KEY_SECRET') ?? ''
 
   if (!keyId || !keySecret) {
-    return json({ error: 'Razorpay keys not configured' }, 500)
+    console.error('create-razorpay-order: Razorpay keys missing')
+    return json({ error: 'Payments are temporarily unavailable. Try again shortly.' }, 503)
   }
 
   const authHeader = req.headers.get('Authorization')
@@ -102,10 +103,14 @@ Deno.serve(async (req) => {
 
   const rzJson = await rzRes.json()
   if (!rzRes.ok) {
+    console.error('create-razorpay-order: Razorpay API failed', rzRes.status, rzJson)
     if (rzRes.status === 401) {
-      return json({ error: 'Razorpay authentication failed' }, 401)
+      return json(
+        { error: 'Payment could not be started. Try again or contact support@praani.app.' },
+        503
+      )
     }
-    return json({ error: rzJson?.error?.description ?? 'Order failed' }, 502)
+    return json({ error: 'Could not start checkout. Try again.' }, 502)
   }
 
   const { error: insertErr } = await admin.from('kit_payments').insert({
@@ -120,7 +125,10 @@ Deno.serve(async (req) => {
     plan: priced.plan,
   })
 
-  if (insertErr) return json({ error: insertErr.message }, 500)
+  if (insertErr) {
+    console.error('create-razorpay-order: insert failed', insertErr.message)
+    return json({ error: 'Could not start checkout. Try again.' }, 500)
+  }
 
   return json({
     orderId: rzJson.id,

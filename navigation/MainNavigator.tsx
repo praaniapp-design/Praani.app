@@ -42,6 +42,7 @@ import { GuidedVideoPlayerScreen } from '../screens/GuidedVideoPlayerScreen'
 import { KitJoinScreen } from '../screens/KitJoinScreen'
 import { HeadphoneClaimScreen } from '../screens/HeadphoneClaimScreen'
 import { VerifyOrgEmailScreen } from '../screens/VerifyOrgEmailScreen'
+import { LegalDocumentScreen } from '../screens/LegalDocumentScreen'
 import { MainStackParamList } from '../types'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 import { withSessionErrorBoundary } from './withSessionErrorBoundary'
@@ -55,6 +56,7 @@ const SafeMeditoHome = withSessionErrorBoundary(MeditoHomeScreen)
 const SafeMeditoExplore = withSessionErrorBoundary(MeditoExploreScreen)
 const SafeMeditoPackDetail = withSessionErrorBoundary(MeditoPackDetailScreen)
 const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
+const SafeGuidedVideoPlayer = withSessionErrorBoundary(GuidedVideoPlayerScreen)
 
 export default function MainNavigator() {
   return (
@@ -248,7 +250,7 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="GuidedVideoPlayer"
-        component={GuidedVideoPlayerScreen}
+        component={SafeGuidedVideoPlayer}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen name="KitJoin" component={KitJoinScreen} options={{ headerShown: false }} />
@@ -261,6 +263,11 @@ export default function MainNavigator() {
         name="VerifyOrgEmail"
         component={VerifyOrgEmailScreen}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="LegalDocument"
+        component={LegalDocumentScreen}
+        options={{ headerShown: false }}
       />
     </Stack.Navigator>
   )

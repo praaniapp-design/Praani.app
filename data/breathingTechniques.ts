@@ -142,7 +142,7 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
     subtitle: '1 min · even mood',
     techniqueId: 'coherent',
     durationSec: 60,
-    accentColor: '#1E6B57',
+    accentColor: '#2E5E4E',
   },
   {
     id: 'box-120',
@@ -475,7 +475,7 @@ export const BREATH_PROGRAMS: BreathProgram[] = [
     title: 'Morning clarity',
     subtitle: 'Wake up, steady the mind, then find an even rhythm',
     durationLabel: '5 min · 3 techniques',
-    accentColor: '#1E6B57',
+    accentColor: '#2E5E4E',
     image: BREATHE_IMAGES.programMorning,
     steps: [
       {

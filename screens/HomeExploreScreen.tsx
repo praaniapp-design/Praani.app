@@ -5,7 +5,7 @@ import React from 'react'
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { HomeEditorialCard } from '../components/home/HomeEditorialCard'
-import AppTheme from '../constants/AppTheme'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { HOME_FEATURE_ROW } from '../data/homeFeatures'
 import type { MainStackParamList } from '../types'
@@ -28,7 +28,7 @@ export function HomeExploreScreen({ navigation, route }: Props): React.ReactElem
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <Icon name="chevron-back" size={24} color={AppTheme.hub.text} />
+          <Icon name="chevron-back" size={24} color={PraaniTheme.ink} />
         </TouchableOpacity>
         <Text style={styles.title}>Explore studio</Text>
         <View style={styles.back} />
@@ -76,7 +76,7 @@ export function HomeExploreScreen({ navigation, route }: Props): React.ReactElem
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: AppTheme.hub.appBackground,
+    backgroundColor: PraaniTheme.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: HomeFonts.bold,
     fontSize: 17,
-    color: AppTheme.hub.text,
+    color: PraaniTheme.ink,
   },
   scroll: {
     paddingHorizontal: 20,
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: AppTheme.hub.textSecondary,
+    color: PraaniTheme.sub,
     lineHeight: 20,
     marginBottom: 20,
   },
@@ -117,27 +117,27 @@ const styles = StyleSheet.create({
     marginTop: 24,
     padding: 20,
     borderRadius: 16,
-    backgroundColor: AppTheme.hub.surface,
+    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: AppTheme.hub.borderLight,
-    ...AppTheme.shadows.card,
+    borderColor: PraaniTheme.border,
+    ...PraaniTheme.shadowCard,
   },
   programEyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.4,
-    color: AppTheme.hub.textMuted,
+    color: PraaniTheme.muted,
     marginBottom: 6,
   },
   programTitle: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: AppTheme.hub.text,
+    color: PraaniTheme.ink,
   },
   programSub: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: AppTheme.hub.textSecondary,
+    color: PraaniTheme.sub,
     marginTop: 4,
   },
   linkRow: {
@@ -147,6 +147,6 @@ const styles = StyleSheet.create({
   linkText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: AppTheme.hub.textSecondary,
+    color: PraaniTheme.primary,
   },
 })

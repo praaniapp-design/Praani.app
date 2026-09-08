@@ -1,4 +1,5 @@
 import { Platform } from 'react-native'
+import { practiceDayKey } from '../../utils/practiceDayKey'
 
 const STREAK_KEY = 'praani_last_streak_reminder'
 const MORNING_KEY = 'praani_morning_reminder'
@@ -38,7 +39,7 @@ export function scheduleStreakSaveReminder(streak: number): void {
   if (streak < 2) {
     return
   }
-  const today = new Date().toISOString().slice(0, 10)
+  const today = practiceDayKey()
   const last = typeof localStorage !== 'undefined' ? localStorage.getItem(STREAK_KEY) : null
   if (last === today) {
     return
@@ -72,7 +73,7 @@ export async function scheduleWindDownReminder(hour = 21): Promise<boolean> {
     target.setDate(target.getDate() + 1)
   }
   const delayMs = target.getTime() - now.getTime()
-  const today = now.toISOString().slice(0, 10)
+  const today = practiceDayKey(now)
   if (typeof localStorage !== 'undefined') {
     const last = localStorage.getItem(WIND_DOWN_KEY)
     if (last === today) {
@@ -93,7 +94,7 @@ export async function scheduleWindDownReminder(hour = 21): Promise<boolean> {
 }
 
 export function scheduleMorningReminder(displayName?: string | null): void {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = practiceDayKey()
   const last = typeof localStorage !== 'undefined' ? localStorage.getItem(MORNING_KEY) : null
   if (last === today) {
     return

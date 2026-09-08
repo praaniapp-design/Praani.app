@@ -1,7 +1,7 @@
 import { BreatheSessionTheme } from './BreatheSessionTheme'
 import { HomeStudioTheme, PraaniTheme } from './HomeStudioTheme'
 
-const PLAY_FILL = '#3E7564'
+const PLAY_FILL = PraaniTheme.primary
 
 /** Passive listen player + hub accent — forest/cream, same as Praani home. */
 export const ListenSessionTheme = {

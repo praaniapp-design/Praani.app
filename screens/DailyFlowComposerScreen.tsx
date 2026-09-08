@@ -21,6 +21,7 @@ import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
 import { PathTimeline } from '../components/dailyFlow/PathTimeline'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { webMaxWidth } from '../constants/responsive'
 import { DEFAULT_CUSTOM_DAILY_FLOW } from '../data/dailyFlowWeek'
 import { DAILY_FLOW_TEMPLATES, resolveTemplateSteps } from '../data/dailyFlowTemplates'
 import type { DailyRoutineStep } from '../data/resetProtocols'
@@ -223,7 +224,10 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
             </TouchableOpacity>
           </View>
 
-          <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerStyle={[styles.scroll, webMaxWidth()]}
+            showsVerticalScrollIndicator={false}
+          >
             <TextInput
               value={pathName}
               onChangeText={setPathName}

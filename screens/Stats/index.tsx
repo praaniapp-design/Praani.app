@@ -21,6 +21,7 @@ import { BADGE_LABELS } from '../../engine/streakEngine'
 import type { MainStackParamList } from '../../types'
 import { getMoodFlowById } from '../../data/moodFlows'
 import { checkinToMoodPill, HOME_MOOD_PILLS } from '../../utils/homeMoodPills'
+import { practiceDayKey } from '../../utils/practiceDayKey'
 
 const RANGES: { id: StatsRange; label: string }[] = [
   { id: 'week', label: 'Week' },
@@ -69,7 +70,7 @@ export default function StatsScreen() {
   const completions = useAppSelector((s) => s.habits?.completions ?? {})
 
   const todayMoodLine = React.useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = practiceDayKey()
     const c = moodCheckins.find((x) => x.date === today)
     if (!c) {
       return null

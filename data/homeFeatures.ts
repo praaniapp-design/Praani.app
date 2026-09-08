@@ -22,7 +22,7 @@ export const HOME_FEATURE_HERO: HomeFeature = {
   subtitle: 'Private studio sessions · deep calm',
   image: require('../assets/images/home/home-meditation-hero.webp'),
   route: 'MeditoHome',
-  accentColor: '#3D5A4C',
+  accentColor: '#2E5E4E',
   ctaLabel: 'Enter studio',
 }
 
@@ -33,7 +33,7 @@ export const HOME_FEATURE_ROW: HomeFeature[] = [
     subtitle: 'Calm in 2 minutes',
     image: require('../assets/images/home/home-breathe-portrait.webp'),
     route: 'BreathingScreen',
-    accentColor: '#1E6B57',
+    accentColor: '#2E5E4E',
     ctaLabel: 'Start',
   },
   {
@@ -42,7 +42,7 @@ export const HOME_FEATURE_ROW: HomeFeature[] = [
     subtitle: 'Morning yoga · at home',
     image: require('../assets/images/home/home-yoga-portrait.webp'),
     route: 'YogaHome',
-    accentColor: '#1A6B4A',
+    accentColor: '#2E5E4E',
     ctaLabel: 'Explore',
   },
   {
@@ -51,7 +51,7 @@ export const HOME_FEATURE_ROW: HomeFeature[] = [
     subtitle: 'Binaural focus protocols',
     image: require('../assets/images/meditate3.jpg'),
     route: 'SoundTherapy',
-    accentColor: '#2A5A4A',
+    accentColor: '#2E5E4E',
     ctaLabel: 'Listen',
   },
 ]

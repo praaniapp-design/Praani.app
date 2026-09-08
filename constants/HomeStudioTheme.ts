@@ -7,7 +7,7 @@
  * - Primary: #2E5E4E
  * - Muted: #E8EDE9
  * - Text: #1A2B25
- * - Sub: #6B7D75
+ * - Sub: #556B63 (WCAG AA on canvas)
  * - Radius: 24 (cards), 12 (pills/buttons)
  * - Shadow: 0 8 24 rgba(26,43,37,0.06)
  */
@@ -26,8 +26,8 @@ export const HomeStudioTheme = {
   ink: '#1A2B25',
   accent: '#2E5E4E',
   textPrimary: '#1A2B25',
-  textSecondary: '#6B7D75',
-  textMuted: 'rgba(26, 43, 37, 0.55)',
+  textSecondary: '#556B63',
+  textMuted: 'rgba(26, 43, 37, 0.65)',
 
   // Glass / borders for subtle depth
   glassBorder: 'rgba(26, 43, 37, 0.10)',
@@ -85,8 +85,9 @@ export const PraaniTheme = {
   primary: '#2E5E4E',
   primaryLight: '#E8EDE9',
   ink: '#1A2B25',
-  sub: '#6B7D75',
-  muted: '#8A9A94',
+  // Darkened for WCAG AA (≥4.5:1) on canvas #FFFBF6 and white cards.
+  sub: '#556B63',
+  muted: '#5F7269',
   border: '#EAECE7',
   shadow: 'rgba(26, 43, 37, 0.06)',
   radius: {

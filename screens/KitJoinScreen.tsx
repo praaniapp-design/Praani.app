@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { Button } from '../components/ui/Button'
 import { FormField, FormSection } from '../components/membership/FormPrimitives'
-import { DobPicker } from '../components/membership/FormSelect'
+import { DobPicker, FormSelect } from '../components/membership/FormSelect'
 import { PlanSelector } from '../components/membership/PlanSelector'
 import { StudioActionRow, StudioCard } from '../components/membership/StudioCard'
 import { StudioFormShell } from '../components/membership/StudioFormShell'
-import { AppConfig } from '../constants/AppConfig'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { ProductCopy } from '../constants/ProductCopy'
+import { INDIAN_STATE_OPTIONS, isIndianStateOrUt } from '../constants/IndianStates'
 import { planFromMemberType, rupeesForPlan } from '../constants/MembershipPricing'
 import type { MemberType } from '../constants/MembershipPricing'
 import { useAppDispatch } from '../hooks/useAppDispatch'
@@ -29,21 +29,19 @@ import {
   fetchMemberProfile,
   registerMember,
   resetMemberPin,
+  saveBillingDetails,
   submitPinSupportRequest,
   unlockMember,
 } from '../services/billing/memberAuth'
+import { isValidBillingCity } from '../services/billing/billingDetails'
 import { validateOrganizationEmail } from '../services/billing/organizationEmail'
 import {
   ensureKitAuthSession,
   refreshBillingEntitlements,
 } from '../services/billing/runBillingSync'
 import { getSupabase } from '../services/billing/supabase'
-import {
-  fetchCapturedKitPaymentId,
-  fetchOwnHeadphoneClaim,
-  startMembershipCheckout,
-} from '../services/billing/kitCheckout'
-import { openPaymentReceipt } from '../services/billing/paymentReceipt'
+import { fetchOwnHeadphoneClaim, startMembershipCheckout } from '../services/billing/kitCheckout'
+import { openPaymentReceipt, fetchLatestCapturedPayment } from '../services/billing/paymentReceipt'
 import type { MainStackParamList } from '../types'
 import { showUserMessage } from '../utils/showUserMessage'
 import { toUserFacingError } from '../utils/userFacingError'
@@ -54,13 +52,15 @@ type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'KitJoin'>
 }
 
-type Flow = 'join' | 'unlock' | 'reset' | 'support' | 'member'
+type Flow = 'join' | 'unlock' | 'reset' | 'support' | 'billing' | 'member'
 
 type FieldErrors = {
   name?: string
   mobile?: string
   organization?: string
   workEmail?: string
+  city?: string
+  state?: string
   terms?: string
   plan?: string
 }
@@ -75,6 +75,8 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
   const [name, setName] = useState(displayName ?? '')
   const [mobile, setMobile] = useState(username ?? '')
   const [organization, setOrganization] = useState('')
+  const [billingCity, setBillingCity] = useState('')
+  const [billingState, setBillingState] = useState('')
   const [workEmail, setWorkEmail] = useState('')
   const [memberType, setMemberType] = useState<MemberType | null>('corporate')
   const [showCompany, setShowCompany] = useState(false)
@@ -115,17 +117,32 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       setOrganization(profile.organizationName)
       setShowCompany(true)
     }
+    if (profile.billingCity) {
+      setBillingCity(profile.billingCity)
+    }
+    if (profile.billingState) {
+      setBillingState(profile.billingState)
+    }
     if (profile.workEmail) {
       setWorkEmail(profile.workEmail)
     }
     if (profile.memberType) {
       setMemberType(profile.memberType)
     }
-    const paymentId = await fetchCapturedKitPaymentId(supabase)
-    const isPaid = Boolean(paymentId) || isPro
+    const payment = await fetchLatestCapturedPayment(supabase)
+    const isPaid = Boolean(payment) || isPro
     setPaid(isPaid)
+    const hasBilling = Boolean(
+      (payment?.billingCity && payment?.billingState) ||
+        (profile.billingCity && profile.billingState)
+    )
     if (isPaid) {
-      setFlow('member')
+      setFlow((current) => {
+        if (current === 'unlock' || current === 'reset' || current === 'support') {
+          return current
+        }
+        return hasBilling ? 'member' : 'billing'
+      })
     }
     const claim = await fetchOwnHeadphoneClaim(supabase)
     setClaimed(Boolean(claim))
@@ -232,7 +249,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       await startMembershipCheckout(supabase, memberType)
       setPaid(true)
       setJustPaid(true)
-      setFlow('member')
+      setFlow('billing')
       await refreshBillingEntitlements(dispatch)
     } catch (e) {
       const raw = e instanceof Error ? e.message : ''
@@ -268,15 +285,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       dispatch(setDisplayName(profile.fullName))
       dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
       setPin('')
-      await refreshBillingEntitlements(dispatch)
-      const paymentId = await fetchCapturedKitPaymentId(supabase)
-      if (paymentId || isPro) {
-        setPaid(true)
-        setFlow('member')
-      } else {
-        setFlow('join')
-        showUserMessage(C.unlockTitle, C.continueToPay)
-      }
+      await refresh()
     } catch (e) {
       setError(toUserFacingError(e, 'Unlock failed'))
     } finally {
@@ -347,6 +356,44 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
     }
   }
 
+  const onSaveBilling = async () => {
+    setError(null)
+    const next: FieldErrors = {}
+    if (organization.trim().length < 2) {
+      next.organization = C.errors.organization
+    }
+    if (!isValidBillingCity(billingCity)) {
+      next.city = C.errors.city
+    }
+    if (!isIndianStateOrUt(billingState)) {
+      next.state = C.errors.state
+    }
+    setFieldErrors(next)
+    if (Object.keys(next).length > 0) {
+      return
+    }
+    setBusy(true)
+    try {
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error(C.errors.unavailable)
+      }
+      const saved = await saveBillingDetails(supabase, {
+        organizationName: organization.trim(),
+        billingCity: billingCity.trim(),
+        billingState,
+      })
+      setOrganization(saved.organizationName)
+      setBillingCity(saved.billingCity)
+      setBillingState(saved.billingState)
+      setFlow('member')
+    } catch (e) {
+      setError(toUserFacingError(e, C.errors.unavailable))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const expiresLabel =
     planExpiresAt != null
       ? new Date(planExpiresAt).toLocaleDateString(undefined, {
@@ -363,6 +410,8 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       ? C.resetTitle
       : flow === 'support'
       ? C.supportTitle
+      : flow === 'billing'
+      ? C.billingTitle
       : flow === 'member'
       ? C.memberActive
       : C.title
@@ -379,6 +428,8 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       void onResetPin()
     } else if (flow === 'support') {
       void onSupport()
+    } else if (flow === 'billing') {
+      void onSaveBilling()
     }
   }
 
@@ -397,6 +448,9 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
     }
     if (flow === 'support') {
       return C.supportSubmit
+    }
+    if (flow === 'billing') {
+      return C.billingSave
     }
     return C.continue
   })()
@@ -422,7 +476,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
   return (
     <StudioFormShell
       title={title}
-      subtitle={flow === 'join' ? C.subhead : undefined}
+      subtitle={flow === 'join' ? C.subhead : flow === 'billing' ? C.billingSubtitle : undefined}
       onBack={goBack}
       keyboardAvoid
       footer={
@@ -437,10 +491,51 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
               loading={busy}
               disabled={payDisabled}
             />
+            {flow === 'billing' ? (
+              <Pressable
+                onPress={() => {
+                  setFieldErrors({})
+                  setFlow('member')
+                }}
+                style={styles.linkBtn}
+                accessibilityRole="button"
+              >
+                <Text style={styles.linkText}>{C.billingSkip}</Text>
+              </Pressable>
+            ) : null}
           </View>
         ) : undefined
       }
     >
+      {flow === 'billing' ? (
+        <FormSection title={C.sectionDetails}>
+          <FormField
+            label={C.fields.organizationName}
+            value={organization}
+            onChangeText={setOrganization}
+            autoCapitalize="words"
+            required
+            error={fieldErrors.organization}
+          />
+          <FormField
+            label={C.fields.city}
+            value={billingCity}
+            onChangeText={setBillingCity}
+            autoCapitalize="words"
+            required
+            error={fieldErrors.city}
+          />
+          <FormSelect
+            label={C.fields.state}
+            value={billingState}
+            options={INDIAN_STATE_OPTIONS}
+            onChange={setBillingState}
+            placeholder={C.statePlaceholder}
+          />
+          {fieldErrors.state ? <Text style={styles.error}>{fieldErrors.state}</Text> : null}
+        </FormSection>
+      ) : null}
+
       {flow === 'member' ? (
         <>
           <WelcomeHeader justPaid={justPaid} expiresLabel={expiresLabel} planLabel={planTitle} />
@@ -488,6 +583,8 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
         <>
           <Text style={styles.headline}>{C.headline}</Text>
           <PlanSelector value={memberType} onChange={setMemberType} />
+          <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
+          <Text style={styles.legalNote}>{C.gstNote}</Text>
           {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
 
           <FormSection title={C.sectionDetails}>
@@ -551,35 +648,44 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
             )}
           </FormSection>
 
-          <Pressable
-            style={styles.termsRow}
-            onPress={() => {
-              setAcceptedTerms((v) => !v)
-              setFieldErrors((prev) => ({ ...prev, terms: undefined }))
-            }}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: acceptedTerms }}
-          >
-            <View style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}>
-              {acceptedTerms ? <Text style={styles.checkMark}>✓</Text> : null}
-            </View>
+          <View style={styles.termsRow}>
+            <Pressable
+              onPress={() => {
+                setAcceptedTerms((v) => !v)
+                setFieldErrors((prev) => ({ ...prev, terms: undefined }))
+              }}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: acceptedTerms }}
+              style={styles.checkboxHit}
+            >
+              <View style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}>
+                {acceptedTerms ? <Text style={styles.checkMark}>✓</Text> : null}
+              </View>
+            </Pressable>
             <Text style={styles.termsText}>
               {C.acceptTerms}{' '}
               <Text
                 style={styles.termsLink}
-                onPress={() => void Linking.openURL(AppConfig.termsUrl)}
+                onPress={() => navigation.navigate('LegalDocument', { doc: 'terms' })}
               >
                 {C.termsLink}
+              </Text>
+              {', '}
+              <Text
+                style={styles.termsLink}
+                onPress={() => navigation.navigate('LegalDocument', { doc: 'privacy' })}
+              >
+                {C.privacyLink}
               </Text>
               {' · '}
               <Text
                 style={styles.termsLink}
-                onPress={() => void Linking.openURL(AppConfig.refundPolicyUrl)}
+                onPress={() => navigation.navigate('LegalDocument', { doc: 'refund' })}
               >
                 {C.refundLink}
               </Text>
             </Text>
-          </Pressable>
+          </View>
 
           {!paid ? (
             <Pressable onPress={() => setFlow('unlock')} style={styles.linkBtn}>
@@ -792,6 +898,21 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 12,
     marginBottom: 8,
+  },
+  checkboxHit: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: 2,
+  },
+  legalNote: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: PraaniTheme.sub,
+    marginTop: -8,
+    marginBottom: 10,
   },
   checkbox: {
     width: 22,

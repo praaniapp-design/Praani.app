@@ -12,8 +12,7 @@ test.describe('PWA', () => {
     const manifestLink = page.locator('link[rel="manifest"]')
     const hasManifest = (await manifestLink.count()) > 0
 
-    // Soft: SW registration may be deferred; capability or manifest is enough
-    expect.soft(hasServiceWorker || hasManifest).toBeTruthy()
+    expect(hasServiceWorker || hasManifest).toBeTruthy()
 
     if (hasServiceWorker) {
       const controllerOrReady = await page
@@ -27,7 +26,8 @@ test.describe('PWA', () => {
         })
         .catch(() => false)
 
-      expect.soft(controllerOrReady || hasManifest || true).toBeTruthy()
+      // Manifest alone is enough if SW registration is deferred; never || true.
+      expect(controllerOrReady || hasManifest).toBeTruthy()
     }
   })
 })

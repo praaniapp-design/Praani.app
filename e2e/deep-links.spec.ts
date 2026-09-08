@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test'
 
 /**
  * Paths derived from navigation/LinkingConfiguration.ts
- * Auth redirects are OK — we only assert no hard crash.
+ * Auth redirects are OK. A visible NotFound/404 is NOT — that is how stale
+ * bundles silently broke membership/verify-email.
  */
 const DEEP_LINK_PATHS = [
   '/',
@@ -22,6 +23,12 @@ const DEEP_LINK_PATHS = [
   '/daily-flow',
   '/explore',
   '/clear-head',
+  '/terms',
+  '/privacy',
+  '/refund',
+  '/shipping',
+  '/health',
+  '/about',
 ] as const
 
 function pathSegment(path: string): string {
@@ -31,7 +38,7 @@ function pathSegment(path: string): string {
 
 test.describe('deep links', () => {
   for (const path of DEEP_LINK_PATHS) {
-    test(`navigates ${path} without hard crash`, async ({ page }) => {
+    test(`navigates ${path} without hard crash or 404`, async ({ page }) => {
       await page.goto(path)
 
       await expect(page.locator('body')).toBeVisible()
@@ -44,13 +51,15 @@ test.describe('deep links', () => {
         .isVisible()
         .catch(() => false)
 
+      // Hard fail: mapped routes must not land on NotFound.
+      expect(notFoundVisible).toBe(false)
+
       const urlHasSegment =
         path === '/' || (segment.length > 0 && url.toLowerCase().includes(segment.toLowerCase()))
 
       const looksLikeAuthRedirect = /login|auth|sign[- ]?in|welcome|onboard/i.test(url)
 
-      // Soft: on-route, NotFound, or auth redirect — all acceptable; body visible is the hard gate
-      expect.soft(urlHasSegment || notFoundVisible || looksLikeAuthRedirect).toBeTruthy()
+      expect(urlHasSegment || looksLikeAuthRedirect).toBeTruthy()
     })
   }
 })

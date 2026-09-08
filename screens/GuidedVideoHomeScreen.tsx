@@ -24,6 +24,7 @@ import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
+import { webMaxWidth } from '../constants/responsive'
 import {
   activeGuidedPlaylists,
   activeStretchPlaylists,
@@ -168,7 +169,7 @@ function PlaylistView({
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}
+        contentContainerStyle={[styles.scroll, webMaxWidth(), { paddingBottom: tabPad }]}
         showsVerticalScrollIndicator={false}
       >
         <GuidedVideoHero
@@ -447,7 +448,7 @@ function HubView({
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.hubScroll, { paddingBottom: tabPad }]}
+      contentContainerStyle={[styles.hubScroll, webMaxWidth(), { paddingBottom: tabPad }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>

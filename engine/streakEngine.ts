@@ -1,4 +1,5 @@
 import type { CompletedSession } from '../data/yoga-types'
+import { practiceDayKey } from '../utils/practiceDayKey'
 import { distinctPracticeDaysInLast7 } from './dailySessionPicker'
 
 export type BadgeId =
@@ -98,9 +99,9 @@ export function computeNewBadges(state: BadgeStateSlice, session: CompletedSessi
   return next
 }
 
-/** ISO date (UTC) yyyy-mm-dd */
+/** Practice calendar day (Asia/Kolkata) for a stored UTC ISO timestamp. */
 export function isoDay(iso: string): string {
-  return iso.slice(0, 10)
+  return practiceDayKey(iso)
 }
 
 export function nextStreakAfterSession(

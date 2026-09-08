@@ -252,7 +252,14 @@ Deno.serve(async (req) => {
 
     const resendKey = Deno.env.get('RESEND_API_KEY') ?? ''
     if (!resendKey) {
-      return json({ error: 'Email sending is not configured.' }, 503)
+      console.error('verify-org-email: RESEND_API_KEY missing')
+      return json(
+        {
+          error:
+            'We could not send the confirmation email right now. Try again shortly or contact support@praani.app.',
+        },
+        503
+      )
     }
 
     const nowIso = new Date().toISOString()
@@ -274,7 +281,8 @@ Deno.serve(async (req) => {
       expires_at: expiresAt,
     })
     if (insertErr) {
-      return json({ error: insertErr.message }, 500)
+      console.error('verify-org-email: token insert failed', insertErr.message)
+      return json({ error: 'Could not send confirmation. Try again.' }, 500)
     }
 
     // The member row is deliberately NOT touched yet. Recording the pending

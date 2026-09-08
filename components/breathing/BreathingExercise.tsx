@@ -15,6 +15,7 @@ import { Audio } from 'expo-av'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SkiaBreathOrb } from '../skia/SkiaBreathOrb'
+import { advanceStep, resumeStepIndex } from './breathProgress'
 import { BreatheInterlude } from './BreatheInterlude'
 import { BreatheSessionDurationPicker } from './BreatheSessionDurationPicker'
 import { ResetFlowNextButton } from '../reset/ResetFlowNextButton'
@@ -132,6 +133,7 @@ export const BreathingExercise: React.FC<Props> = ({
   const playBtnScale = useRef(new Animated.Value(1)).current
   const stopLoopRef = useRef<(() => void) | null>(null)
   const isPausedRef = useRef(false)
+  const currentStepIndexRef = useRef(0)
   const effectiveModeRef = useRef<'disabled' | 'voice'>('voice')
   const phaseTickRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const soundsRef = useRef<BreatheSessionSounds>({})
@@ -295,6 +297,22 @@ export const BreathingExercise: React.FC<Props> = ({
     isPausedRef.current = isPaused
   }, [isPaused])
 
+  useEffect(() => {
+    currentStepIndexRef.current = currentStepIndex
+  }, [currentStepIndex])
+
+  // Reset breath progress only when the technique or session (re)starts —
+  // never on pause/resume, which re-runs the animation loop below.
+  useEffect(() => {
+    if (!isSessionActive) {
+      return
+    }
+    exerciseAnimVal.setValue(0)
+    setCurrentStepIndex(0)
+    currentStepIndexRef.current = 0
+    setCompletedBreaths(0)
+  }, [technique.id, isSessionActive, exerciseAnimVal])
+
   // Keep effectiveModeRef current so the running loop reads the latest value
   useEffect(() => {
     effectiveModeRef.current = backgroundMusicUrl || muteVoice ? 'disabled' : 'voice'
@@ -367,9 +385,7 @@ export const BreathingExercise: React.FC<Props> = ({
     }
 
     stopLoopRef.current?.()
-    exerciseAnimVal.setValue(0)
-    setCurrentStepIndex(0)
-    setCompletedBreaths(0)
+    // Resume from the step we paused on — do not reset indices here.
 
     // effectiveModeRef is kept in sync by a dedicated effect — read it per-step
     // so toggling sound mid-session takes effect on the very next breath phase
@@ -415,7 +431,8 @@ export const BreathingExercise: React.FC<Props> = ({
       })
 
     let animations = createStepAnimations()
-    let stepIndex = 0
+    // Resume mid-breath: never restart at step 0 just because we paused.
+    let stepIndex = resumeStepIndex(currentStepIndexRef.current, animations.length)
     let isStopped = false
 
     const runStep = () => {
@@ -425,6 +442,7 @@ export const BreathingExercise: React.FC<Props> = ({
 
       const step = activeSteps[stepIndex]
       setCurrentStepIndex(stepIndex)
+      currentStepIndexRef.current = stepIndex
       playStepSound(step, stepIndex === 0)
 
       animations[stepIndex].start(({ finished }) => {
@@ -432,12 +450,13 @@ export const BreathingExercise: React.FC<Props> = ({
         if (!finished || isStopped || isPausedRef.current) {
           return
         }
-        stepIndex += 1
-        if (stepIndex >= animations.length) {
-          setCompletedBreaths((n) => n + 1)
-          stepIndex = 0
+        const advanced = advanceStep({ stepIndex, completedBreaths: 0 }, animations.length)
+        stepIndex = advanced.stepIndex
+        if (advanced.completedBreaths > 0) {
+          setCompletedBreaths((n) => n + advanced.completedBreaths)
           animations = createStepAnimations()
         }
+        currentStepIndexRef.current = stepIndex
         runStep()
       })
     }

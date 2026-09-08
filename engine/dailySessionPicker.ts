@@ -1,6 +1,7 @@
 import { YOGA_COURSES } from '../data/yoga-courses'
 import { COLLECTION_BY_ID } from '../data/yoga/collections'
 import type { YogaCourse } from '../data/yoga-types'
+import { practiceDayKey } from '../utils/practiceDayKey'
 
 const GOAL_TO_COLLECTION: Record<string, string> = {
   'Stress Relief': 'post-meeting-decompress',
@@ -20,10 +21,7 @@ function hashString(s: string): number {
 }
 
 export function todayIsoDay(date = new Date()): string {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
+  return practiceDayKey(date)
 }
 
 export function pickDailyCourse(preferredGoals: string[] = [], date = new Date()): YogaCourse {
@@ -50,12 +48,11 @@ export function distinctPracticeDaysInLast7(
 ): number {
   const days = new Set<string>()
   for (let i = 0; i < 7; i++) {
-    const d = new Date(date)
-    d.setDate(d.getDate() - i)
+    const d = new Date(date.getTime() - i * 86400000)
     days.add(todayIsoDay(d))
   }
   const practiced = new Set(
-    completedSessions.map((s) => s.completedAt.slice(0, 10)).filter((d) => days.has(d))
+    completedSessions.map((s) => practiceDayKey(s.completedAt)).filter((d) => days.has(d))
   )
   return practiced.size
 }

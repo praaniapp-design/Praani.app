@@ -12,6 +12,7 @@ import { WalkStudio } from '../components/dailyFlow/studio/WalkStudio'
 import { GuidedVideoStudio } from '../components/dailyFlow/studio/GuidedVideoStudio'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { webMaxWidth } from '../constants/responsive'
 import type { DailyRoutineStep } from '../data/resetProtocols'
 import type { MainStackParamList } from '../types'
 import { publishDailyFlowPick } from '../utils/dailyFlowPickBridge'
@@ -73,7 +74,10 @@ export function DailyFlowContentStudioScreen({ navigation, route }: Props): Reac
         <View style={styles.topBar}>
           <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
         </View>
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[styles.scroll, webMaxWidth()]}
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.title}>{studioTitle(modality, editing)}</Text>
           <Text style={styles.lead}>
             Filter what you need, then pick one session for your path.

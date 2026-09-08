@@ -55,7 +55,7 @@ type Props = {
 
 type ConfirmKind = 'leave' | 'discard-short' | null
 
-const WALK_ACCENT = '#3E7564'
+const WALK_ACCENT = PraaniTheme.primary
 const DEFAULT_TARGET_MIN = 10
 const WALK_WARNING_BG = 'rgba(244, 178, 62, 0.14)'
 const WALK_WARNING_BORDER = 'rgba(180, 120, 20, 0.28)'

@@ -26,7 +26,7 @@ import { ProductCopy } from '../../constants/ProductCopy'
 
 type Step = 'welcome' | 'guide' | 'membership' | 'details'
 
-const CTA_FILL = '#3E7564'
+const CTA_FILL = PraaniTheme.primary
 
 const GUIDE_POINTS = [
   {

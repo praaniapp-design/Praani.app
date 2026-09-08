@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useAppDispatch } from './useAppDispatch'
 import { store } from '../redux/store'
 import { isBillingConfigured } from '../services/billing/billingConfig'
+import { clearMemberLocalState } from '../services/billing/clearMemberLocalState'
 import { getSupabase } from '../services/billing/supabase'
 import { pullUserState, pushUserState, SYNC_SLICES } from '../services/sync/userStateSync'
 import type { SyncSliceName } from '../services/sync/userStateSync'
@@ -14,15 +15,27 @@ const PUSH_DEBOUNCE_MS = 2500
  * cloud state on mount/sign-in, and debounced-pushes local changes to any
  * of the synced slices. No-ops entirely when Supabase isn't configured.
  * Mount once under the Redux Provider (e.g. via BillingBootstrapRunner).
+ *
+ * Push is gated until the first pull for the current session completes, so
+ * a previous member's leftover local state cannot be uploaded into a newly
+ * signed-in member's cloud rows.
  */
 export function useUserStateSync(): void {
   const dispatch = useAppDispatch()
+  const pushEnabledRef = useRef(false)
 
   useEffect(() => {
     if (!isBillingConfigured()) {
       return
     }
-    void pullUserState(dispatch, store.getState)
+
+    const runPull = async () => {
+      pushEnabledRef.current = false
+      await pullUserState(dispatch, store.getState)
+      pushEnabledRef.current = true
+    }
+
+    void runPull()
 
     const supabase = getSupabase()
     if (!supabase) {
@@ -31,8 +44,13 @@ export function useUserStateSync(): void {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        pushEnabledRef.current = false
+        clearMemberLocalState(dispatch)
+        return
+      }
       if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'USER_UPDATED') {
-        void pullUserState(dispatch, store.getState)
+        void runPull()
       }
     })
     return () => subscription.unsubscribe()
@@ -48,6 +66,11 @@ export function useUserStateSync(): void {
     let prev = store.getState()
 
     const unsubscribe = store.subscribe(() => {
+      if (!pushEnabledRef.current) {
+        prev = store.getState()
+        return
+      }
+
       const next = store.getState()
       for (const slice of SYNC_SLICES) {
         if (next[slice] !== prev[slice]) {
@@ -63,6 +86,10 @@ export function useUserStateSync(): void {
         clearTimeout(timer)
       }
       timer = setTimeout(() => {
+        if (!pushEnabledRef.current) {
+          dirty.clear()
+          return
+        }
         const slices = Array.from(dirty)
         dirty.clear()
         void pushUserState(dispatch, store.getState, slices)

@@ -52,7 +52,7 @@
       [
         "expo-tracking-transparency",
         {
-          "userTrackingPermission": "This identifier will be used to deliver personalized ads to you."
+          "userTrackingPermission": "Praani does not use this identifier for advertising. Tracking is not used to show you ads."
         }
       ],
       "expo-asset",

@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
+import { practiceDayKey } from '../utils/practiceDayKey'
 
 export type OnboardingGoal = 'stress' | 'focus' | 'sleep' | 'anxiety' | 'general'
 export type PrimaryNeed = 'calm' | 'focus' | 'energy' | 'rest' | 'clarity'
@@ -42,7 +43,7 @@ const initialState: MoodState = {
 }
 
 function todayKey(): string {
-  return new Date().toISOString().slice(0, 10)
+  return practiceDayKey()
 }
 
 const moodSlice = createSlice({

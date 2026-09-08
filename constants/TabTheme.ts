@@ -47,7 +47,7 @@ export function getTabTheme(colorScheme: ColorSchemeName) {
 /** Static tints shared across schemes */
 const TabThemeBase = {
   activeTint: PraaniTheme.primary,
-  inactiveTint: PraaniTheme.muted,
+  inactiveTint: PraaniTheme.sub,
   labelStyle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 11,
@@ -68,7 +68,7 @@ export const TabTheme = {
 export const STUDIO_TAB_PANEL_CONTENT_HEIGHT = 84
 /** Primary accent for the light studio tab bar. */
 export const STUDIO_TAB_ACCENT = PraaniTheme.primary
-export const STUDIO_TAB_INACTIVE = PraaniTheme.muted
+export const STUDIO_TAB_INACTIVE = PraaniTheme.sub
 
 /** @deprecated Prefer STUDIO_TAB_PANEL_CONTENT_HEIGHT */
 export const EVENING_TAB_BAR_HEIGHT = STUDIO_TAB_PANEL_CONTENT_HEIGHT

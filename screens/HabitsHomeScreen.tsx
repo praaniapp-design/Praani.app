@@ -15,7 +15,7 @@ import {
 } from '../components/navigation/StudioHubTabBar'
 import { ScreenScrollView } from '../components/ScreenScrollView'
 import { HabitTheme } from '../constants/HabitTheme'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import {
   computeHabitStreak,
@@ -23,6 +23,7 @@ import {
   habitTodayKey,
   isHabitDoneOn,
 } from '../engine/habitEngine'
+import { isoDay } from '../engine/streakEngine'
 import { useAppDispatch } from '../hooks/useAppDispatch'
 import { useAppSelector } from '../hooks/useAppSelector'
 import { toggleCompletionToday } from '../redux/habitsSlice'
@@ -43,7 +44,7 @@ type PracticeTile = {
   done: boolean
 }
 
-const CTA_FILL = '#3E7564'
+const CTA_FILL = PraaniTheme.primary
 const RING = 64
 const STROKE = 6
 const RADIUS = (RING - STROKE) / 2
@@ -66,7 +67,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
   const tabPad = useStudioHubTabBarPadding()
 
   const today = habitTodayKey()
-  const practiceToday = new Date().toISOString().slice(0, 10)
+  const practiceToday = today
   const activeHabits = useMemo(() => habits.filter((h) => !h.archived), [habits])
 
   const doneCount = useMemo(
@@ -78,7 +79,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
     let n = 0
     const seen = { yoga: false, breathe: false, meditate: false }
     for (const s of completedSessions) {
-      if (s.completedAt.slice(0, 10) !== practiceToday) {
+      if (isoDay(s.completedAt) !== practiceToday) {
         continue
       }
       const m = sessionModality(s.modality)
@@ -105,7 +106,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
   const practice: PracticeTile[] = useMemo(() => {
     const done = { yoga: false, breathe: false, meditate: false }
     for (const s of completedSessions) {
-      const day = s.completedAt.slice(0, 10)
+      const day = isoDay(s.completedAt)
       if (day !== practiceToday) {
         continue
       }

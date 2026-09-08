@@ -19,10 +19,35 @@ import { syncInitialState } from './syncSlice'
 import { membershipPromptInitialState } from './membershipPromptSlice'
 import { DEFAULT_CUSTOM_DAILY_FLOW } from '../data/dailyFlowWeek'
 
+/** Drop entitlement flags from the persisted blob so cold start always re-fetches. */
+function stripPersistedEntitlements(raw: string): string {
+  try {
+    const parsed = JSON.parse(raw) as { billing?: Record<string, unknown> }
+    if (parsed?.billing && typeof parsed.billing === 'object') {
+      parsed.billing.isPro = false
+      parsed.billing.planExpiresAt = null
+      return JSON.stringify(parsed)
+    }
+  } catch {
+    // keep original
+  }
+  return raw
+}
+
+const entitlementSafeStorage = {
+  getItem: async (key: string) => {
+    const value = await AsyncStorage.getItem(key)
+    return value == null ? value : stripPersistedEntitlements(value)
+  },
+  setItem: async (key: string, value: string) =>
+    AsyncStorage.setItem(key, stripPersistedEntitlements(value)),
+  removeItem: (key: string) => AsyncStorage.removeItem(key),
+}
+
 const persistConfig = {
   key: 'root',
-  version: 14,
-  storage: AsyncStorage,
+  version: 15,
+  storage: entitlementSafeStorage,
   migrate: async (state: unknown) => {
     if (!state || typeof state !== 'object') {
       return state as never
@@ -30,6 +55,10 @@ const persistConfig = {
     const next = state as Record<string, unknown>
     if (!next.billing) {
       next.billing = billingInitialState
+    } else if (typeof next.billing === 'object') {
+      const billing = next.billing as Record<string, unknown>
+      billing.isPro = false
+      billing.planExpiresAt = null
     }
     if (!next.sync) {
       next.sync = syncInitialState

@@ -108,6 +108,7 @@ export type MainStackParamList = {
   KitJoin: undefined
   HeadphoneClaim: undefined
   VerifyOrgEmail: { token?: string } | undefined
+  LegalDocument: { doc: string }
 }
 
 export type RootTabScreenProps<T extends keyof MainStackParamList> = StackScreenProps<

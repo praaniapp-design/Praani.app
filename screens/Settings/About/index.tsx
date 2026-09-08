@@ -1,49 +1,130 @@
 import * as Application from 'expo-application'
 import Constants from 'expo-constants'
 import * as React from 'react'
-import { StyleSheet } from 'react-native'
-import { Caption, Divider, List } from 'react-native-paper'
-
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { useNavigation } from '@react-navigation/native'
+import type { StackNavigationProp } from '@react-navigation/stack'
+import { HeaderBackButton } from '../../../components/ui/HeaderBackButton'
 import { AppConfig } from '../../../constants/AppConfig'
+import { PraaniTheme } from '../../../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { ProductCopy } from '../../../constants/ProductCopy'
+import { webMaxWidth } from '../../../constants/responsive'
+import type { MainStackParamList, ProfileParamList } from '../../../types'
 import { openURL } from '../../../utils'
+
+const A = ProductCopy.about
+const P = ProductCopy.profile
 
 const appVersion = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '—'
 
 const buildVersion = Application.nativeBuildVersion ?? Constants.expoConfig?.ios?.buildNumber ?? '—'
 
-const About = () => {
-  const openAboutUs = () => {
-    try {
-      openURL(AppConfig.aboutUrl)
-    } catch (error) {
-      if (__DEV__) {
-        console.error(error)
-      }
-    }
+export default function About(): React.ReactElement {
+  const navigation = useNavigation<StackNavigationProp<ProfileParamList, 'AboutScreen'>>()
+
+  const openLegal = (doc: 'terms' | 'privacy' | 'refund' | 'shipping' | 'health') => {
+    const main =
+      (navigation.getParent()?.getParent() as
+        | StackNavigationProp<MainStackParamList>
+        | undefined) ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
+    main.navigate('LegalDocument', { doc })
   }
 
   return (
-    <>
-      <List.Item
-        title="Application Version"
-        right={() => <Caption style={styles.caption}>{appVersion}</Caption>}
-      />
-      <Divider />
-      <List.Item
-        title="Build Version"
-        right={() => <Caption style={styles.caption}>{buildVersion}</Caption>}
-      />
-      <Divider />
-      <List.Item title="About Us" onPress={openAboutUs} />
-      <Divider />
-    </>
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+      <View style={[styles.shell, webMaxWidth()]}>
+        <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <Text style={styles.title}>{A.title}</Text>
+          <Text style={styles.heading}>{A.whatTitle}</Text>
+          <Text style={styles.body}>{A.whatBody}</Text>
+
+          <View style={styles.metaRow}>
+            <Text style={styles.metaLabel}>{A.version}</Text>
+            <Text style={styles.metaValue}>{appVersion}</Text>
+          </View>
+          <View style={styles.metaRow}>
+            <Text style={styles.metaLabel}>{A.build}</Text>
+            <Text style={styles.metaValue}>{buildVersion}</Text>
+          </View>
+
+          <Text style={styles.heading}>{A.support}</Text>
+          <Text style={styles.body}>
+            {A.supportBody}{' '}
+            <Text
+              style={styles.link}
+              onPress={() => void openURL(`mailto:${AppConfig.supportEmail}`)}
+            >
+              {AppConfig.supportEmail}
+            </Text>
+            .
+          </Text>
+
+          <Pressable onPress={() => openLegal('terms')} accessibilityRole="button">
+            <Text style={styles.link}>{P.terms}</Text>
+          </Pressable>
+          <Pressable onPress={() => openLegal('privacy')} accessibilityRole="button">
+            <Text style={styles.link}>{P.privacy}</Text>
+          </Pressable>
+          <Pressable onPress={() => openLegal('health')} accessibilityRole="button">
+            <Text style={styles.link}>{P.health}</Text>
+          </Pressable>
+        </ScrollView>
+      </View>
+    </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
-  caption: {
-    marginTop: 5,
+  safe: { flex: 1, backgroundColor: PraaniTheme.canvas },
+  shell: { flex: 1, paddingHorizontal: PraaniTheme.spacing.xl },
+  scroll: { paddingBottom: 40 },
+  title: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: PraaniTheme.type.display.fontSize,
+    lineHeight: PraaniTheme.type.display.lineHeight,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.6,
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  heading: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 16,
+    color: PraaniTheme.ink,
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  body: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+    color: PraaniTheme.sub,
+    marginBottom: 8,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: PraaniTheme.border,
+  },
+  metaLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    color: PraaniTheme.sub,
+  },
+  metaValue: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+  },
+  link: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.primary,
+    paddingVertical: 10,
   },
 })
-
-export default About

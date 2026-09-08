@@ -148,11 +148,17 @@ Deno.serve(async (req) => {
     .single()
 
   if (claimErr) {
-    const msg = claimErr.message
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 409,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+    console.error('submit-headphone-claim: insert failed', claimErr.message)
+    return new Response(
+      JSON.stringify({
+        error:
+          'This claim could not be submitted. If you already claimed headphones, check Profile for status.',
+      }),
+      {
+        status: 409,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    )
   }
 
   if (opsEmail && Deno.env.get('RESEND_API_KEY')) {

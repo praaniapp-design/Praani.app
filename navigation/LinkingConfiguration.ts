@@ -19,6 +19,18 @@ function normalizeLegacyPath(path: string): string {
   if (trimmed === 'medito' || trimmed.startsWith('medito/')) {
     return `listen${trimmed.slice('medito'.length)}`
   }
+  if (trimmed === 'about') {
+    return 'profile/about'
+  }
+  if (
+    trimmed === 'terms' ||
+    trimmed === 'privacy' ||
+    trimmed === 'refund' ||
+    trimmed === 'shipping' ||
+    trimmed === 'health'
+  ) {
+    return `legal/${trimmed}`
+  }
   return path
 }
 
@@ -86,6 +98,12 @@ const linkingScreens = {
       GuidedVideoHome: 'video',
       GuidedVideoPlayer: 'video/player/:videoId',
       KitJoin: 'membership',
+      LegalDocument: {
+        path: 'legal/:doc',
+        parse: {
+          doc: (doc: string) => doc,
+        },
+      },
       HeadphoneClaim: 'membership/headphones',
       VerifyOrgEmail: {
         path: 'membership/verify-email',

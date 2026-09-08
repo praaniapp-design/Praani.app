@@ -4,7 +4,7 @@ import { HomeFonts } from '../../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
-const PLAY_FILL = '#3E7564'
+const PLAY_FILL = PraaniTheme.primary
 
 type Props = {
   paused: boolean
