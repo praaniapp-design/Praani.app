@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   track: {
     height: 3,
     flexDirection: 'row',
-    backgroundColor: 'rgba(251, 246, 236, 0.12)',
+    backgroundColor: 'rgba(26, 43, 37, 0.12)',
     borderRadius: 2,
   },
   fill: { borderRadius: 2 },

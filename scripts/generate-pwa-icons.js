@@ -13,16 +13,17 @@ const publicFavicon = path.join(ROOT, 'public/favicon.png')
 const assetsFavicon = path.join(ROOT, 'assets/images/favicon.png')
 const splashOut = path.join(ROOT, 'assets/images/splash.png')
 
-/** Pure white icon plate (matches app mark). */
-const BRAND_WHITE = { r: 255, g: 255, b: 255, alpha: 1 }
-/** Splash band only — theme primary behind the white icon. */
+/** Cream canvas for OS icons that require an opaque plate (iOS home screen). */
+const BRAND_CREAM = { r: 255, g: 251, b: 246, alpha: 1 }
+/** Splash band — theme primary behind the transparent mark. */
 const BRAND_GREEN = { r: 46, g: 94, b: 78, alpha: 1 }
+const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 }
 
 const pwaSizes = [
-  { name: 'icon-192.png', size: 192, source: srcIcon },
-  { name: 'icon-512.png', size: 512, source: srcIcon },
-  { name: 'icon-512-maskable.png', size: 512, source: adaptiveIcon },
-  { name: 'apple-touch-icon.png', size: 180, source: srcIcon },
+  { name: 'icon-192.png', size: 192, source: srcIcon, flatten: false },
+  { name: 'icon-512.png', size: 512, source: srcIcon, flatten: false },
+  { name: 'icon-512-maskable.png', size: 512, source: adaptiveIcon, flatten: true },
+  { name: 'apple-touch-icon.png', size: 180, source: srcIcon, flatten: true },
 ]
 
 async function main() {
@@ -43,33 +44,35 @@ async function main() {
     fs.mkdirSync(outDir, { recursive: true })
   }
 
-  const resizeIcon = (source, size, outPath, background = BRAND_WHITE) =>
-    sharp(source)
-      .resize(size, size, { fit: 'contain', background })
-      .flatten({ background })
-      .png()
-      .toFile(outPath)
+  const writeIcon = async (source, size, outPath, flatten) => {
+    let pipeline = sharp(source).resize(size, size, {
+      fit: 'contain',
+      background: flatten ? BRAND_CREAM : TRANSPARENT,
+    })
+    if (flatten) {
+      pipeline = pipeline.flatten({ background: BRAND_CREAM })
+    }
+    await pipeline.png().toFile(outPath)
+  }
 
-  for (const { name, size, source } of pwaSizes) {
+  for (const { name, size, source, flatten } of pwaSizes) {
     if (!fs.existsSync(source)) {
       console.warn(`Skip ${name}: missing ${source}`)
       continue
     }
     const outPath = path.join(outDir, name)
-    await resizeIcon(source, size, outPath, BRAND_WHITE)
+    await writeIcon(source, size, outPath, flatten)
     console.log(`Wrote ${outPath}`)
   }
 
   for (const size of [48, 32]) {
     const outPath = size === 48 ? assetsFavicon : publicFavicon
-    await resizeIcon(srcIcon, size, outPath, BRAND_WHITE)
+    await writeIcon(srcIcon, size, outPath, false)
     console.log(`Wrote ${outPath}`)
   }
 
-  // Splash: green field with white-plated icon centered (icon itself stays white).
   const splashIcon = await sharp(srcIcon)
-    .resize(420, 420, { fit: 'contain', background: BRAND_WHITE })
-    .flatten({ background: BRAND_WHITE })
+    .resize(420, 420, { fit: 'contain', background: TRANSPARENT })
     .png()
     .toBuffer()
 

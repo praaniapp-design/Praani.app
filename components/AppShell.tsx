@@ -11,7 +11,6 @@ import { BillingBootstrapRunner } from './billing/BillingBootstrapRunner'
 import { BillingPaywallProvider } from './billing/BillingPaywallProvider'
 import { IosAddToHomeSheet } from './IosAddToHomeSheet'
 import { OfflineBanner } from './OfflineBanner'
-import { PwaInstallBanner } from './PwaInstallBanner'
 import { PwaUpdateBanner } from './PwaUpdateBanner'
 import { SplashHider } from './SplashHider'
 import { PwaInstallProvider } from '../hooks/usePwaInstall'
@@ -36,7 +35,6 @@ export function AppShell() {
               <PwaUpdateBanner />
               <OfflineBanner />
               <Navigation colorScheme={colorScheme} />
-              <PwaInstallBanner />
               <IosAddToHomeSheet />
             </PwaInstallProvider>
             <StatusBar style="light" />

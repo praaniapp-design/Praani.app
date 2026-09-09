@@ -70,7 +70,7 @@ export const PoseCountdownRing: React.FC<Props> = ({
           r={radius}
           stroke={trackStroke}
           strokeWidth={8}
-          fill="none"
+          fill={isSession ? 'rgba(255, 251, 246, 0.42)' : 'none'}
         />
         <AnimatedCircle
           cx={size / 2}

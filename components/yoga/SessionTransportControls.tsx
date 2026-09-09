@@ -10,6 +10,7 @@ export interface SessionTransportControlsProps {
   isPlaying: boolean
   canGoPrevious: boolean
   accentColor: string
+  frosted?: boolean
 }
 
 export const SessionTransportControls: React.FC<SessionTransportControlsProps> = ({
@@ -19,12 +20,17 @@ export const SessionTransportControls: React.FC<SessionTransportControlsProps> =
   isPlaying,
   canGoPrevious,
   accentColor,
+  frosted = false,
 }) => (
   <View style={styles.row}>
     <TouchableOpacity
       onPress={onPrevious}
       disabled={!canGoPrevious}
-      style={[styles.sideBtn, !canGoPrevious && styles.sideBtnDisabled]}
+      style={[
+        styles.sideBtn,
+        frosted && styles.sideBtnFrosted,
+        !canGoPrevious && styles.sideBtnDisabled,
+      ]}
       accessibilityLabel="Previous pose"
       activeOpacity={0.75}
     >
@@ -51,7 +57,7 @@ export const SessionTransportControls: React.FC<SessionTransportControlsProps> =
 
     <TouchableOpacity
       onPress={onNext}
-      style={styles.sideBtn}
+      style={[styles.sideBtn, frosted && styles.sideBtnFrosted]}
       accessibilityLabel="Next pose"
       activeOpacity={0.75}
       hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
@@ -90,6 +96,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow,
+  },
+  sideBtnFrosted: {
+    backgroundColor: 'rgba(255, 251, 246, 0.62)',
+    borderColor: 'rgba(26, 43, 37, 0.08)',
   },
   sideBtnDisabled: {
     opacity: 0.45,

@@ -45,7 +45,7 @@
       "themeColor": "#2E5E4E",
       "backgroundColor": "#2E5E4E",
       "display": "standalone",
-      "startUrl": "/",
+      "startUrl": "/?source=pwa",
       "lang": "en"
     },
     "plugins": [

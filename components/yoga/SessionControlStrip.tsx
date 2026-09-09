@@ -39,7 +39,11 @@ export const SessionControlStrip: React.FC<SessionControlStripProps> = ({
       size={ringSize}
       variant={variant}
     />
-    <SessionTransportControls accentColor={accentColor} {...transportProps} />
+    <SessionTransportControls
+      accentColor={accentColor}
+      frosted={variant === 'session'}
+      {...transportProps}
+    />
   </View>
 )
 

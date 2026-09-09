@@ -1,21 +1,23 @@
 import React from 'react'
-import { Image, Platform, StyleSheet, View } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
 import { AppConfig } from '../../constants/AppConfig'
 
-const ICON_URI = '/icons/apple-touch-icon.png'
+const ICON = require('../../assets/images/icon.png')
 
 type Props = {
   size?: number
   style?: StyleProp<ViewStyle>
 }
 
+/** Transparent Praani mark for install cards — no plate, no drop shadow. */
 export function PwaAppIcon({ size = 44, style }: Props) {
   return (
-    <View style={[styles.wrap, { width: size, height: size, borderRadius: size * 0.22 }, style]}>
+    <View style={[styles.wrap, { width: size, height: size }, style]}>
       <Image
-        source={{ uri: ICON_URI }}
-        style={{ width: size, height: size, borderRadius: size * 0.22 }}
+        source={ICON}
+        style={{ width: size, height: size }}
+        resizeMode="contain"
         accessibilityLabel={AppConfig.appName}
       />
     </View>
@@ -24,11 +26,7 @@ export function PwaAppIcon({ size = 44, style }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    overflow: 'hidden',
-    backgroundColor: '#F4FAF7',
-    ...Platform.select({
-      web: { boxShadow: '0 1px 2px rgba(26, 43, 37, 0.08)' },
-      default: {},
-    }),
+    overflow: 'visible',
+    backgroundColor: 'transparent',
   },
 })

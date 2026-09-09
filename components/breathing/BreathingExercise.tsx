@@ -188,11 +188,6 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     outputRange: [...BreatheSessionTheme.phaseLabel],
   })
 
-  const screenBackground = phaseAnim.interpolate({
-    inputRange: [...BreatheSessionTheme.phaseInput],
-    outputRange: [...BreatheSessionTheme.phaseBg],
-  })
-
   useEffect(() => {
     Animated.timing(mountAnimationValue, {
       toValue: 1,
@@ -708,23 +703,20 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 
   return (
     <Animated.View style={[styles.container, { opacity: mountAnimationValue }]}>
-      {showInterlude ? <BreatheInterlude onComplete={handleInterludeComplete} /> : null}
+      {showInterlude ? (
+        <BreatheInterlude onComplete={handleInterludeComplete} backgroundColor="transparent" />
+      ) : null}
       {isComplete ? (
         <View
           style={[StyleSheet.absoluteFill, { backgroundColor: BreatheSessionTheme.bgComplete }]}
           pointerEvents="none"
         />
-      ) : (
-        <Animated.View
-          style={[StyleSheet.absoluteFill, { backgroundColor: screenBackground }]}
-          pointerEvents="none"
-        />
-      )}
+      ) : null}
 
       <View style={styles.stage}>{renderStage()}</View>
 
       <LinearGradient
-        colors={['transparent', 'rgba(26,43,37,0.06)', 'rgba(26,43,37,0.12)']}
+        colors={['transparent', 'rgba(255, 251, 246, 0.18)', 'rgba(255, 251, 246, 0.42)']}
         locations={[0, 0.5, 1]}
         style={styles.controlsFade}
         pointerEvents="none"
@@ -749,7 +741,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: BreatheSessionTheme.bg,
+    backgroundColor: 'transparent',
   },
   stage: {
     flex: 1,

@@ -9,17 +9,16 @@ type Props = {
   accessibilityLabel?: string
 }
 
-/** Praani leaf / p mark — official app icon. */
+/** Praani leaf / p mark — transparent, no plate. */
 export function PraaniLogo({
   size = 48,
   style,
   accessibilityLabel = 'Praani',
 }: Props): React.ReactElement {
-  const radius = Math.round(size * 0.18)
   return (
     <Image
       source={LOGO}
-      style={[styles.logo, { width: size, height: size, borderRadius: radius }, style]}
+      style={[styles.logo, { width: size, height: size }, style]}
       resizeMode="contain"
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
@@ -30,6 +29,6 @@ export function PraaniLogo({
 
 const styles = StyleSheet.create({
   logo: {
-    overflow: 'hidden',
+    backgroundColor: 'transparent',
   },
 })

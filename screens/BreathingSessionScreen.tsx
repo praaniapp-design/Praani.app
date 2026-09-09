@@ -22,6 +22,7 @@ import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
 import { openMembershipScreen } from '../services/billing/membershipNav'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
+import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
 import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { store } from '../redux/store'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
@@ -362,138 +363,148 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 4 : 12 }]}>
-        <View style={styles.topBarHeader}>
-          <View style={styles.topBarText}>
-            {resetEyebrow ? <Text style={styles.eyebrow}>{resetEyebrow}</Text> : null}
-            {!resetEyebrow && programEyebrow ? (
-              <Text style={styles.eyebrow}>{programEyebrow}</Text>
-            ) : null}
-            <Text style={styles.title}>{technique.name}</Text>
-            <Text style={styles.pattern}>{technique.timingLabel}</Text>
-          </View>
-          <TouchableOpacity
-            onPress={onClosePress}
-            style={styles.closeBtn}
-            accessibilityLabel="Close session"
-            hitSlop={12}
-          >
-            <Icon name="close" size={22} color={PraaniTheme.ink} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.topBarActions}>
-          {soundOn ? (
+    <View style={styles.sessionRoot}>
+      <PlayerAtmosphereBackground />
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 4 : 12 }]}>
+          <View style={styles.topBarHeader}>
+            <View style={styles.topBarText}>
+              {resetEyebrow ? <Text style={styles.eyebrow}>{resetEyebrow}</Text> : null}
+              {!resetEyebrow && programEyebrow ? (
+                <Text style={styles.eyebrow}>{programEyebrow}</Text>
+              ) : null}
+              <Text style={styles.title}>{technique.name}</Text>
+              <Text style={styles.pattern}>{technique.timingLabel}</Text>
+            </View>
             <TouchableOpacity
-              style={styles.soundSelectBtn}
-              onPress={() => setScapeMenuOpen((p) => !p)}
-              activeOpacity={0.85}
-              accessibilityLabel="Choose soundscape"
+              onPress={onClosePress}
+              style={styles.closeBtn}
+              accessibilityLabel="Close session"
+              hitSlop={12}
             >
-              <Text style={styles.soundSelectText} numberOfLines={1}>
-                {selectedScape.title}
-              </Text>
-              <Icon
-                name={scapeMenuOpen ? 'chevron-up' : 'chevron-down'}
-                size={16}
-                color={PraaniTheme.sub}
-              />
+              <Icon name="close" size={22} color={PraaniTheme.ink} />
             </TouchableOpacity>
-          ) : null}
+          </View>
 
-          {/* Animated sound toggle — label outside, ON/OFF inside track */}
-          <TouchableOpacity
-            onPress={toggleSound}
-            style={styles.toggleWrapper}
-            accessibilityLabel={soundOn ? 'Sound on — tap to mute' : 'Sound off — tap to enable'}
-            hitSlop={10}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.toggleLabel}>Sound</Text>
-            <Animated.View
-              style={[
-                styles.toggleTrack,
-                {
-                  backgroundColor: toggleAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [PraaniTheme.card, HomeStudioTheme.accentWash],
-                  }),
-                  borderColor: toggleAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [PraaniTheme.border, HomeStudioTheme.accentLine],
-                  }),
-                },
-              ]}
+          <View style={styles.topBarActions}>
+            {soundOn ? (
+              <TouchableOpacity
+                style={styles.soundSelectBtn}
+                onPress={() => setScapeMenuOpen((p) => !p)}
+                activeOpacity={0.85}
+                accessibilityLabel="Choose soundscape"
+              >
+                <Text style={styles.soundSelectText} numberOfLines={1}>
+                  {selectedScape.title}
+                </Text>
+                <Icon
+                  name={scapeMenuOpen ? 'chevron-up' : 'chevron-down'}
+                  size={16}
+                  color={PraaniTheme.sub}
+                />
+              </TouchableOpacity>
+            ) : null}
+
+            {/* Animated sound toggle — label outside, ON/OFF inside track */}
+            <TouchableOpacity
+              onPress={toggleSound}
+              style={styles.toggleWrapper}
+              accessibilityLabel={soundOn ? 'Sound on — tap to mute' : 'Sound off — tap to enable'}
+              hitSlop={10}
+              activeOpacity={0.85}
             >
-              <Text style={[styles.toggleStateText, soundOn && styles.toggleStateTextOn]}>
-                {soundOn ? 'ON' : 'OFF'}
-              </Text>
+              <Text style={styles.toggleLabel}>Sound</Text>
               <Animated.View
                 style={[
-                  styles.toggleThumb,
+                  styles.toggleTrack,
                   {
-                    transform: [
-                      {
-                        translateX: toggleAnim.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [2, 26],
-                        }),
-                      },
-                    ],
+                    backgroundColor: toggleAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [PraaniTheme.card, HomeStudioTheme.accentWash],
+                    }),
+                    borderColor: toggleAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [PraaniTheme.border, HomeStudioTheme.accentLine],
+                    }),
                   },
                 ]}
-              />
-            </Animated.View>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {soundOn && scapeMenuOpen ? (
-        <View style={styles.scapeMenu}>
-          {CURATED_SCAPES.map((s) => {
-            const active = s.id === selectedScape.id
-            return (
-              <TouchableOpacity
-                key={s.id}
-                style={[styles.scapeMenuItem, active && styles.scapeMenuItemOn]}
-                onPress={() => pickScape(s)}
-                activeOpacity={0.85}
               >
-                <Text style={[styles.scapeMenuItemText, active && styles.scapeMenuItemTextOn]}>
-                  {s.title}
+                <Text style={[styles.toggleStateText, soundOn && styles.toggleStateTextOn]}>
+                  {soundOn ? 'ON' : 'OFF'}
                 </Text>
-              </TouchableOpacity>
-            )
-          })}
+                <Animated.View
+                  style={[
+                    styles.toggleThumb,
+                    {
+                      transform: [
+                        {
+                          translateX: toggleAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [2, 26],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                />
+              </Animated.View>
+            </TouchableOpacity>
+          </View>
         </View>
-      ) : null}
 
-      <View style={styles.exerciseFlex}>
-        <BreathingExercise
-          ref={exerciseRef}
-          key={sessionKey}
-          technique={technique}
-          initialDurationSec={durationSec}
-          backgroundMusicUrl={backgroundMusicUrl}
-          muteVoice={muteVoice}
-          onTimerComplete={handleTimerComplete}
-          onStartSuggested={handleStartSuggested}
-          continueLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
-          onNextSession={resetCtx ? handleResetNext : undefined}
-          nextSessionLabel={
-            resetCtx?.canGoNext ? 'Next session' : resetCtx ? 'Finish flow' : undefined
-          }
-        />
-      </View>
-    </SafeAreaView>
+        {soundOn && scapeMenuOpen ? (
+          <View style={styles.scapeMenu}>
+            {CURATED_SCAPES.map((s) => {
+              const active = s.id === selectedScape.id
+              return (
+                <TouchableOpacity
+                  key={s.id}
+                  style={[styles.scapeMenuItem, active && styles.scapeMenuItemOn]}
+                  onPress={() => pickScape(s)}
+                  activeOpacity={0.85}
+                >
+                  <Text style={[styles.scapeMenuItemText, active && styles.scapeMenuItemTextOn]}>
+                    {s.title}
+                  </Text>
+                </TouchableOpacity>
+              )
+            })}
+          </View>
+        ) : null}
+
+        <View style={styles.exerciseFlex}>
+          <BreathingExercise
+            ref={exerciseRef}
+            key={sessionKey}
+            technique={technique}
+            initialDurationSec={durationSec}
+            backgroundMusicUrl={backgroundMusicUrl}
+            muteVoice={muteVoice}
+            onTimerComplete={handleTimerComplete}
+            onStartSuggested={handleStartSuggested}
+            continueLabel={
+              hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'
+            }
+            onNextSession={resetCtx ? handleResetNext : undefined}
+            nextSessionLabel={
+              resetCtx?.canGoNext ? 'Next session' : resetCtx ? 'Finish flow' : undefined
+            }
+          />
+        </View>
+      </SafeAreaView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
+  sessionRoot: {
+    flex: 1,
+    backgroundColor: '#F3EEE4',
+    overflow: 'hidden',
+  },
   safe: {
     flex: 1,
-    backgroundColor: PraaniTheme.canvas,
+    backgroundColor: 'transparent',
   },
   exerciseFlex: {
     flex: 1,

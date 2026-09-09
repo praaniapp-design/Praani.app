@@ -12,17 +12,25 @@ Replaces Netlify for the Praani web app. Listen **audio** lives on **Cloudflare 
 
 ## Environment variables (Pages → Settings → Environment variables)
 
-| Variable | Purpose |
-|----------|---------|
-| `EXPO_PUBLIC_LISTEN_CDN_URL` | R2 public CDN URL |
-| `EXPO_PUBLIC_SITE_URL` | Pages URL for Checkout redirects |
-| `EXPO_PUBLIC_SUPABASE_URL` | Optional billing |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Optional billing |
-| `MEDITO_APP_KEY` | Extended library (Tier 2) |
-| `MEDITO_CONTENT_BASE_URL` | Extended Listen library API |
-| `MEDITO_AUTH_URL` | Extended Listen library auth |
-| `FREE_ESSENTIALS_TRACK_IDS` | Optional; defaults to catalog `isFree` |
-| `FREE_MEDITO_TRACK_IDS` | Optional extended-library free tracks |
+These are **required at build time** (Expo bakes `EXPO_PUBLIC_*` into the JS bundle). After changing them, trigger a new deployment.
+
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `EXPO_PUBLIC_SUPABASE_URL` | **Yes** (for membership / Razorpay) | Supabase project URL |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | **Yes** (for membership / Razorpay) | Supabase anon / publishable key |
+| `EXPO_PUBLIC_BILLING_DISABLED` | No | Must be `false` or unset for checkout |
+| `EXPO_PUBLIC_RAZORPAY_KEY_ID` | Recommended | Public Razorpay key id (secret stays on Edge Functions) |
+| `EXPO_PUBLIC_SITE_URL` | Recommended | Canonical site URL (`https://praani.app`) |
+| `EXPO_PUBLIC_LISTEN_CDN_URL` | For Listen audio | R2 public CDN URL |
+| `MEDITO_APP_KEY` | Extended library | Tier 2 Listen |
+| `MEDITO_CONTENT_BASE_URL` | Extended library | Listen API |
+| `MEDITO_AUTH_URL` | Extended library | Listen auth |
+
+If Supabase URL/anon key are missing from the Pages build, Pay shows **“Membership service is unavailable”** because `getSupabase()` returns null. Local `.env` is not uploaded with git — copy the same values into Cloudflare.
+
+Also set **Supabase Edge Function secrets** (Dashboard → Edge Functions → Secrets), not Pages:
+
+- `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
 
 ## R2 bucket layout
 

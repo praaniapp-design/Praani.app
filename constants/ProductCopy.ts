@@ -235,7 +235,7 @@ export const ProductCopy = {
     changePin: 'Change PIN',
     changePinSubtitle: 'Update the PIN for this membership',
     signOut: 'Sign out',
-    signOutConfirm: 'Return to the welcome screen.',
+    signOutConfirm: 'Sign out on this device. You can keep using free sessions.',
     clearYoga: 'Clear yoga progress',
     clearYogaConfirm: 'Reset streaks, badges, and session history on this device?',
     clearAll: 'Clear all data',
@@ -263,6 +263,8 @@ export const ProductCopy = {
     addToHomeScreen: 'Add to Home Screen',
     openInSafari: 'Open in Safari',
     installApp: 'Install app',
+    homeTitle: 'Keep Praani on your home screen',
+    homeSubtitle: 'Open faster, full screen — like an app.',
     done: 'Done',
   },
   paywall: {

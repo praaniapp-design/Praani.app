@@ -14,7 +14,7 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { RouteProp } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ListenSessionStage } from '../components/medito/ListenSessionStage'
-import { ListenPlayerAmbient } from '../components/medito/ListenPlayerAmbient'
+import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
 import { MeditoTransportControls } from '../components/medito/MeditoTransportControls'
 import { HomeFonts } from '../constants/HomeTypography'
 import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
@@ -363,7 +363,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
-      <ListenPlayerAmbient isPlaying={isPlaying} />
+      <PlayerAtmosphereBackground />
 
       <View style={[styles.content, { paddingTop: insets.top + 8 }]}>
         <View style={styles.topBar}>
@@ -455,7 +455,8 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: PraaniTheme.canvas,
+    backgroundColor: '#F3EEE4',
+    overflow: 'hidden',
   },
   content: {
     flex: 1,

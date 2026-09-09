@@ -89,8 +89,20 @@ describe('clearMemberLocalState', () => {
 
     const state = store.getState()
     for (const slice of MUST_CLEAR) {
+      if (slice === 'mood') {
+        expect(state.mood).toEqual({ ...PRISTINE.mood, onboardingComplete: true })
+        continue
+      }
       expect(state[slice]).toEqual(PRISTINE[slice])
     }
+  })
+
+  it('preserves onboardingComplete so Sign out does not replay welcome', () => {
+    const store = makeStore()
+
+    clearMemberLocalState(store.dispatch as AppDispatch)
+
+    expect(store.getState().mood.onboardingComplete).toBe(true)
   })
 
   it('leaves no trace of the previous member in the cleared slices', () => {

@@ -50,9 +50,15 @@ const styles = StyleSheet.create({
   containerCompact: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 18,
     marginHorizontal: YogaTheme.spacing.lg,
     marginTop: YogaTheme.spacing.sm,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255, 251, 246, 0.58)',
+    borderWidth: 1,
+    borderColor: 'rgba(26, 43, 37, 0.06)',
   },
   label: {
     fontSize: 11,
@@ -63,10 +69,10 @@ const styles = StyleSheet.create({
   },
   name: { fontSize: 15, fontWeight: '600', color: YogaTheme.text, marginTop: 2 },
   nameInline: {
-    flex: 1,
+    flexShrink: 1,
     fontSize: 14,
     fontWeight: '600',
-    color: YogaTheme.text,
+    color: YogaTheme.textSecondary,
   },
   sub: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 2 },
 })

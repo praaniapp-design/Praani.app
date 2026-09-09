@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { View, Text, Image, StyleSheet } from 'react-native'
+import { View, Text, Image, Platform, StyleSheet } from 'react-native'
 import { DEFAULT_POSE_ILLUSTRATION, getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import YogaTheme from '../../constants/YogaTheme'
 
@@ -12,6 +12,7 @@ export const PoseIllustration: React.FC<PoseIllustrationProps> = ({
   englishName,
   style,
   resizeMode = 'contain',
+  contentPosition = 'center',
 }) => {
   const bundled = useMemo(() => getPoseIllustration(poseSlug), [poseSlug])
   const [failed, setFailed] = useState(false)
@@ -31,10 +32,15 @@ export const PoseIllustration: React.FC<PoseIllustrationProps> = ({
     )
   }
 
+  const groundStyle =
+    contentPosition === 'bottom' && Platform.OS === 'web'
+      ? ({ objectPosition: 'center bottom' } as const)
+      : null
+
   return (
     <Image
       source={bundled ?? DEFAULT_POSE_ILLUSTRATION}
-      style={style}
+      style={[style, groundStyle]}
       resizeMode={resizeMode}
       onError={onError}
     />

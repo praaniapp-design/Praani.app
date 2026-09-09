@@ -5,4 +5,6 @@ export interface PoseIllustrationProps {
   englishName?: string
   style?: StyleProp<ImageStyle>
   resizeMode?: ImageResizeMode
+  /** Ground the figure on the mat (web object-position). Default center. */
+  contentPosition?: 'center' | 'bottom'
 }

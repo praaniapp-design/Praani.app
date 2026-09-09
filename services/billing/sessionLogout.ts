@@ -1,12 +1,11 @@
 import type { AppDispatch } from '../../redux/store'
 import { resetBilling, setBootstrapComplete } from '../../redux/billingSlice'
-import { resetOnboarding } from '../../redux/moodSlice'
 import { resetMembershipPrompts } from '../../redux/membershipPromptSlice'
 import { clearMemberLocalState } from './clearMemberLocalState'
 import { logoutMember } from './memberAuth'
 import { getSupabase } from './supabase'
 
-/** Sign out and return to welcome. Session is not restored. */
+/** Sign out on this device. Keeps free access; does not replay onboarding. */
 export async function logoutToWelcome(dispatch: AppDispatch): Promise<void> {
   try {
     const supabase = getSupabase()
@@ -19,7 +18,6 @@ export async function logoutToWelcome(dispatch: AppDispatch): Promise<void> {
   // Clear cloud-backed practice data so the next member on this device
   // cannot see (or accidentally re-upload) the previous member's state.
   clearMemberLocalState(dispatch)
-  dispatch(resetOnboarding())
   dispatch(resetBilling())
   dispatch(resetMembershipPrompts())
   dispatch(setBootstrapComplete(true))

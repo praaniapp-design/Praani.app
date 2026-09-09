@@ -13,6 +13,7 @@ import { StudioStatsBar } from '../../../components/home/studio/StudioStatsBar'
 import { StudioTodayBlock } from '../../../components/home/studio/StudioTodayBlock'
 import { MembershipGuestStrip } from '../../../components/billing/MembershipGuestStrip'
 import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
+import { HomeInstallCard } from '../../../components/pwa/HomeInstallCard'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
 import { getDailyFlowForWeekday } from '../../../data/dailyFlowWeek'
@@ -129,6 +130,7 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
 
         <MembershipGuestStrip />
         <BillingSyncErrorStrip />
+        <HomeInstallCard />
 
         <StudioStatsBar
           minutesToday={minutesToday}

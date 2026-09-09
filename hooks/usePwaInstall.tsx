@@ -15,7 +15,7 @@ const SNOOZE_UNTIL_KEY = '@pwa/install-snooze-until'
 const SESSION_COUNT_KEY = '@pwa/session-count'
 /** Legacy permanent-dismiss key — cleared so old users get re-prompted. */
 const LEGACY_DISMISS_KEY = '@pwa/install-dismissed'
-const SNOOZE_MS = 24 * 60 * 60 * 1000
+const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -50,6 +50,7 @@ function isStandaloneDisplay(): boolean {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
     nav.standalone === true
   )
 }
@@ -139,7 +140,9 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    setIsInstalled(isStandaloneDisplay())
+    const syncInstalled = () => setIsInstalled(isStandaloneDisplay())
+    syncInstalled()
+
     const already = readStashedPrompt()
     if (already) {
       deferredPromptRef.current = already
@@ -172,15 +175,36 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       void AsyncStorage.removeItem(SNOOZE_UNTIL_KEY)
     }
 
+    const mediaQueries = [
+      window.matchMedia('(display-mode: standalone)'),
+      window.matchMedia('(display-mode: fullscreen)'),
+      window.matchMedia('(display-mode: minimal-ui)'),
+    ]
+    const onDisplayModeChange = () => syncInstalled()
+    for (const mq of mediaQueries) {
+      if (typeof mq.addEventListener === 'function') {
+        mq.addEventListener('change', onDisplayModeChange)
+      } else {
+        mq.addListener(onDisplayModeChange)
+      }
+    }
+
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     window.addEventListener('appinstalled', onInstalled)
     return () => {
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
       window.removeEventListener('appinstalled', onInstalled)
+      for (const mq of mediaQueries) {
+        if (typeof mq.removeEventListener === 'function') {
+          mq.removeEventListener('change', onDisplayModeChange)
+        } else {
+          mq.removeListener(onDisplayModeChange)
+        }
+      }
     }
   }, [stashPrompt])
 
-  /** Soft dismiss — reappear after 24 hours. */
+  /** Soft dismiss — reappear after 7 days. */
   const dismiss = useCallback(async () => {
     const until = Date.now() + SNOOZE_MS
     setIsSnoozed(true)
@@ -229,17 +253,16 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     openInstallGuide()
   }, [isInstalled, openInstallGuide, promptInstall])
 
-  const eligible = Platform.OS === 'web' && !isInstalled && !isSnoozed && sessionCount >= 1
-
-  const showInstallBanner =
-    eligible && (isInAppBrowser() || Boolean(deferredPrompt) || isAndroidDevice() || isIosSafari())
+  /** Floating banner retired — always false. Profile / Home / KitJoin CTAs remain. */
+  const showInstallBanner = false
 
   const showIosCoachmark = false
 
   const showInstallGuide = Platform.OS === 'web' && !isInstalled && installSheetOpen
 
-  /** Always-visible Home card until installed (ignores snooze so Profile/Home still nudge). */
-  const showHomeInstallCard = Platform.OS === 'web' && !isInstalled
+  /** In-flow Home card after a little value; respects snooze. */
+  const showHomeInstallCard =
+    Platform.OS === 'web' && !isInstalled && !isSnoozed && sessionCount >= 2
 
   const value = useMemo<PwaInstallContextValue>(
     () => ({
@@ -271,8 +294,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       openInstallGuide,
       promptInstall,
       requestInstall,
-      showInstallBanner,
       showHomeInstallCard,
+      showInstallBanner,
       showInstallGuide,
       showIosCoachmark,
     ]
