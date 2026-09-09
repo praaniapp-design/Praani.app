@@ -18,7 +18,7 @@ const SESSION_COUNT_KEY = '@pwa/session-count'
 const LEGACY_DISMISS_KEY = '@pwa/install-dismissed'
 
 /** Delay before the Home install card appears so studio content loads first. */
-export const HOME_INSTALL_CARD_DELAY_MS = 3000
+export const HOME_INSTALL_CARD_DELAY_MS = 1200
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -282,10 +282,20 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     window.addEventListener('appinstalled', onInstalled)
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncInstalled()
+      }
+    }
+    const onFocus = () => syncInstalled()
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('focus', onFocus)
     return () => {
       window.clearTimeout(delayTimer)
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
       window.removeEventListener('appinstalled', onInstalled)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('focus', onFocus)
       for (const mq of mediaQueries) {
         if (typeof mq.removeEventListener === 'function') {
           mq.removeEventListener('change', onDisplayModeChange)
@@ -354,11 +364,16 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       await openInSystemBrowser()
       return
     }
+    // Android/Chrome: fire the native install prompt immediately when available.
     const event = deferredPromptRef.current ?? readStashedPrompt()
     if (event?.prompt) {
-      await promptInstall()
-      return
+      const accepted = await promptInstall()
+      if (accepted) {
+        return
+      }
+      // User dismissed native prompt — fall through to manual guide.
     }
+    // iOS (and Android without deferred prompt): show clear Share / menu steps.
     openInstallGuide()
   }, [isInstalled, openInSystemBrowser, openInstallGuide, promptInstall])
 

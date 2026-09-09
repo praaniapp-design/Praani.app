@@ -11,8 +11,10 @@ import { Icon } from './ui/Icon'
 import type { IconName } from './ui/Icon'
 
 type Step = {
+  n: string
   icon: IconName
   label: string
+  detail: string
 }
 
 function stepsFor(kind: PwaInstallGuideKind): Step[] {
@@ -20,18 +22,48 @@ function stepsFor(kind: PwaInstallGuideKind): Step[] {
   switch (kind) {
     case 'in-app':
       return [
-        { icon: 'apps-outline', label: 'Browser menu' },
-        { icon: 'arrow-forward', label: I.openInSafari },
+        {
+          n: '1',
+          icon: 'apps-outline',
+          label: I.stepOpenBrowser,
+          detail: I.stepOpenBrowserDetail,
+        },
+        {
+          n: '2',
+          icon: 'download-outline',
+          label: I.installApp,
+          detail: I.stepThenInstallDetail,
+        },
       ]
     case 'android':
       return [
-        { icon: 'apps-outline', label: 'Menu' },
-        { icon: 'download-outline', label: I.installApp },
+        {
+          n: '1',
+          icon: 'apps-outline',
+          label: I.stepMenu,
+          detail: I.stepMenuDetail,
+        },
+        {
+          n: '2',
+          icon: 'download-outline',
+          label: I.installApp,
+          detail: I.stepInstallDetail,
+        },
       ]
     default:
       return [
-        { icon: 'arrow-forward', label: 'Share' },
-        { icon: 'add', label: I.addToHomeScreen },
+        {
+          n: '1',
+          icon: 'share-outline',
+          label: I.stepShare,
+          detail: I.stepShareDetail,
+        },
+        {
+          n: '2',
+          icon: 'add',
+          label: I.addToHomeScreen,
+          detail: I.stepAddDetail,
+        },
       ]
   }
 }
@@ -40,56 +72,83 @@ function titleFor(kind: PwaInstallGuideKind): string {
   if (kind === 'in-app') {
     return ProductCopy.install.inAppTitle
   }
-  return ProductCopy.install.addToHomeScreen
+  if (kind === 'android') {
+    return ProductCopy.install.androidGuideTitle
+  }
+  return ProductCopy.install.iosGuideTitle
+}
+
+function subtitleFor(kind: PwaInstallGuideKind): string {
+  if (kind === 'in-app') {
+    return ProductCopy.install.inAppSubtitle
+  }
+  if (kind === 'android') {
+    return ProductCopy.install.androidGuideSubtitle
+  }
+  return ProductCopy.install.iosGuideSubtitle
 }
 
 export function IosAddToHomeSheet() {
-  const { showInstallGuide, installGuideKind, closeInstallSheet } = usePwaInstall()
+  const { showInstallGuide, installGuideKind, closeInstallSheet, dismiss } = usePwaInstall()
 
   if (Platform.OS !== 'web' || !showInstallGuide) {
     return null
   }
 
   const steps = stepsFor(installGuideKind)
+  const I = ProductCopy.install
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
-      <Pressable style={styles.backdrop} onPress={closeInstallSheet}>
-        <View style={styles.sheetWrap} onStartShouldSetResponder={() => true}>
-          <Pressable onPress={(e) => e.stopPropagation()}>
-            <View style={styles.sheet}>
-              <View style={styles.handle} />
-              <PwaAppIcon size={64} style={styles.icon} />
-              <Text style={styles.appName}>{AppConfig.appName}</Text>
-              <Text style={styles.title}>{titleFor(installGuideKind)}</Text>
+      <Pressable
+        style={styles.backdrop}
+        onPress={closeInstallSheet}
+        accessibilityRole="button"
+        accessibilityLabel="Close"
+      />
+      <View style={styles.sheet} accessibilityViewIsModal>
+        <View style={styles.handle} />
+        <PwaAppIcon size={72} style={styles.icon} />
+        <Text style={styles.appName}>{AppConfig.appName}</Text>
+        <Text style={styles.title}>{titleFor(installGuideKind)}</Text>
+        <Text style={styles.subtitle}>{subtitleFor(installGuideKind)}</Text>
 
-              <View style={styles.steps}>
-                {steps.map((step, index) => (
-                  <React.Fragment key={step.label}>
-                    {index > 0 ? (
-                      <Icon name="chevron-forward" size={14} color={PraaniTheme.muted} />
-                    ) : null}
-                    <View style={styles.step}>
-                      <View style={styles.stepIcon}>
-                        <Icon name={step.icon} size={16} color={PraaniTheme.primary} />
-                      </View>
-                      <Text style={styles.stepLabel}>{step.label}</Text>
-                    </View>
-                  </React.Fragment>
-                ))}
+        <View style={styles.steps}>
+          {steps.map((step) => (
+            <View key={step.n} style={styles.stepRow}>
+              <View style={styles.stepBadge}>
+                <Text style={styles.stepBadgeText}>{step.n}</Text>
               </View>
-
-              <Pressable
-                style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
-                onPress={closeInstallSheet}
-                accessibilityRole="button"
-              >
-                <Text style={styles.btnText}>{ProductCopy.install.done}</Text>
-              </Pressable>
+              <View style={styles.stepIcon}>
+                <Icon name={step.icon} size={18} color={PraaniTheme.primary} />
+              </View>
+              <View style={styles.stepCopy}>
+                <Text style={styles.stepLabel}>{step.label}</Text>
+                <Text style={styles.stepDetail}>{step.detail}</Text>
+              </View>
             </View>
-          </Pressable>
+          ))}
         </View>
-      </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+          onPress={closeInstallSheet}
+          accessibilityRole="button"
+          accessibilityLabel={I.gotIt}
+        >
+          <Text style={styles.btnText}>{I.gotIt}</Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [styles.linkBtn, pressed && styles.btnPressed]}
+          onPress={() => {
+            void dismiss()
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={I.notNow}
+        >
+          <Text style={styles.linkText}>{I.notNow}</Text>
+        </Pressable>
+      </View>
     </View>
   )
 }
@@ -98,33 +157,39 @@ const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 2000,
-  },
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(26, 43, 37, 0.4)',
     justifyContent: 'flex-end',
   },
-  sheetWrap: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    overflow: 'hidden',
-    backgroundColor: HomeStudioTheme.canvas,
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(26, 43, 37, 0.45)',
   },
   sheet: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    backgroundColor: HomeStudioTheme.canvas,
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 22,
     paddingTop: 10,
-    paddingBottom: Platform.OS === 'ios' ? 36 : 28,
+    paddingBottom: Platform.OS === 'ios' ? 40 : 30,
+    zIndex: 1,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 -12px 40px rgba(26, 43, 37, 0.18)',
+      },
+      default: {
+        elevation: 12,
+      },
+    }),
   },
   handle: {
-    width: 36,
+    width: 40,
     height: 4,
     borderRadius: 2,
     backgroundColor: PraaniTheme.border,
-    marginBottom: 20,
+    marginBottom: 18,
   },
   icon: {
-    marginBottom: 12,
+    marginBottom: 10,
   },
   appName: {
     fontFamily: HomeFonts.semiBold,
@@ -135,45 +200,79 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 22,
+    fontSize: 24,
     color: PraaniTheme.ink,
     letterSpacing: -0.4,
-    marginBottom: 24,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
+    marginBottom: 22,
+    paddingHorizontal: 8,
   },
   steps: {
+    alignSelf: 'stretch',
+    gap: 12,
+    marginBottom: 22,
+  },
+  stepRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    marginBottom: 28,
-    flexWrap: 'wrap',
-  },
-  step: {
-    alignItems: 'center',
-    gap: 8,
-    minWidth: 88,
-  },
-  stepIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 16,
     backgroundColor: PraaniTheme.card,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: PraaniTheme.border,
+  },
+  stepBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: PraaniTheme.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  stepBadgeText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 12,
+    color: '#FFFFFF',
+  },
+  stepIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: HomeStudioTheme.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
   stepLabel: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+  },
+  stepDetail: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: PraaniTheme.ink,
-    textAlign: 'center',
+    lineHeight: 16,
+    color: PraaniTheme.sub,
   },
   btn: {
     alignSelf: 'stretch',
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: PraaniTheme.primary,
-    paddingVertical: 15,
+    paddingVertical: 16,
     alignItems: 'center',
   },
   btnPressed: {
@@ -183,5 +282,15 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 16,
     color: '#FFFFFF',
+  },
+  linkBtn: {
+    marginTop: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  linkText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    color: PraaniTheme.sub,
   },
 })

@@ -2,13 +2,13 @@ import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { AppConfig } from '../../constants/AppConfig'
 import { ProductCopy } from '../../constants/ProductCopy'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { PwaAppIcon } from './PwaAppIcon'
 import { Icon } from '../ui/Icon'
 
-/** Quiet in-flow Home card — phone/tablet only; every visit until installed. */
+/** In-flow Home install nudge — phone/tablet only; every visit until installed. */
 export function HomeInstallCard() {
   const {
     showHomeInstallCard,
@@ -34,10 +34,27 @@ export function HomeInstallCard() {
 
   return (
     <View style={styles.card}>
-      <PwaAppIcon size={40} />
-      <View style={styles.copy}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+      <View style={styles.glow} pointerEvents="none" />
+      <View style={styles.topRow}>
+        <View style={styles.iconWrap}>
+          <PwaAppIcon size={56} />
+        </View>
+        <View style={styles.copy}>
+          <Text style={styles.eyebrow}>HOME SCREEN</Text>
+          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.subtitle}>{subtitle}</Text>
+        </View>
+        <Pressable
+          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+          onPress={() => {
+            void dismiss()
+          }}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss"
+        >
+          <Icon name="close" size={20} color={PraaniTheme.sub} />
+        </Pressable>
       </View>
       <Pressable
         style={({ pressed }) => [styles.action, pressed && styles.pressed]}
@@ -47,18 +64,8 @@ export function HomeInstallCard() {
         accessibilityRole="button"
         accessibilityLabel={`${actionLabel} ${AppConfig.appName}`}
       >
+        <Icon name="download-outline" size={18} color="#FFFFFF" />
         <Text style={styles.actionText}>{actionLabel}</Text>
-      </Pressable>
-      <Pressable
-        style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-        onPress={() => {
-          void dismiss()
-        }}
-        hitSlop={10}
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss"
-      >
-        <Icon name="close" size={18} color={PraaniTheme.sub} />
       </Pressable>
     </View>
   )
@@ -66,54 +73,97 @@ export function HomeInstallCard() {
 
 const styles = StyleSheet.create({
   card: {
+    marginHorizontal: 16,
+    marginTop: 8,
+    marginBottom: 12,
+    paddingTop: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    borderRadius: 24,
+    backgroundColor: PraaniTheme.primary,
+    overflow: 'hidden',
+    ...Platform.select({
+      web: {
+        boxShadow: '0 14px 36px rgba(46, 94, 78, 0.28)',
+      },
+      default: {
+        elevation: 6,
+      },
+    }),
+  },
+  glow: {
+    position: 'absolute',
+    top: -40,
+    right: -30,
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: 'rgba(255,251,246,0.16)',
+  },
+  topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 12,
-    marginHorizontal: 20,
-    marginTop: 4,
-    marginBottom: 8,
-    paddingVertical: 12,
-    paddingLeft: 12,
-    paddingRight: 6,
+    marginBottom: 14,
+  },
+  iconWrap: {
+    width: 64,
+    height: 64,
     borderRadius: 18,
-    backgroundColor: PraaniTheme.card,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: PraaniTheme.border,
+    backgroundColor: HomeStudioTheme.canvas,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   copy: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 4,
+    paddingTop: 2,
+  },
+  eyebrow: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.2,
+    color: 'rgba(255,251,246,0.72)',
   },
   title: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.2,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 20,
+    lineHeight: 24,
+    color: '#FFFBF6',
+    letterSpacing: -0.3,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: PraaniTheme.sub,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
+    color: 'rgba(255,251,246,0.88)',
   },
   action: {
-    borderRadius: 999,
-    backgroundColor: PraaniTheme.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    alignSelf: 'stretch',
+    borderRadius: 16,
+    backgroundColor: HomeStudioTheme.canvas,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
   },
   actionText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: '#FFFFFF',
+    fontSize: 15,
+    color: PraaniTheme.primary,
   },
   close: {
     width: 40,
     height: 40,
+    marginRight: -6,
+    marginTop: -4,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'rgba(255,251,246,0.12)',
   },
   pressed: {
     opacity: 0.88,
