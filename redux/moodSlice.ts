@@ -89,6 +89,11 @@ const moodSlice = createSlice({
       return { ...state, ...action.payload }
     },
     resetMood: () => initialState,
+    /** Clear practice mood data without flipping OnboardingGate back to welcome. */
+    resetMoodKeepOnboarding: () => ({
+      ...initialState,
+      onboardingComplete: true,
+    }),
   },
 })
 
@@ -100,6 +105,7 @@ export const {
   logSessionMood,
   resetOnboarding,
   resetMood,
+  resetMoodKeepOnboarding,
   hydrate: hydrateMood,
 } = moodSlice.actions
 

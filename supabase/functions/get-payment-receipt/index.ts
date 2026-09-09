@@ -142,9 +142,12 @@ function buildReceiptHtml(fields: {
   organization: string
   employeeId?: string
   billingAddress?: string
+  billingAddressLine2?: string
   billingMobile?: string
   billingCity?: string
   billingState?: string
+  billingPincode?: string
+  organizationEmail?: string
   amountPaise: number
   plan: string | null
   paymentId: string
@@ -361,6 +364,13 @@ function buildReceiptHtml(fields: {
                 : ''
             }
             ${
+              String(fields.organizationEmail ?? '').trim()
+                ? `<div class="party-row"><span>Organization Email</span> ${escapeHtml(
+                    String(fields.organizationEmail).trim()
+                  )}</div>`
+                : ''
+            }
+            ${
               employeeId
                 ? `<div class="party-row"><span>Employee ID Number</span> ${escapeHtml(
                     employeeId
@@ -369,7 +379,10 @@ function buildReceiptHtml(fields: {
             }
             ${
               billingAddress
-                ? `<div class="party-row"><span>Address</span> ${escapeHtml(billingAddress)}</div>`
+                ? `<div class="party-row"><span>Address</span> ${escapeHtml(billingAddress).replace(
+                    /\n/g,
+                    '<br/>'
+                  )}</div>`
                 : ''
             }
             ${
@@ -502,7 +515,7 @@ Deno.serve(async (req) => {
   const { data: payment } = await admin
     .from('kit_payments')
     .select(
-      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_city, billing_state, billing_address, billing_mobile, billing_employee_id'
+      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id'
     )
     .eq('user_id', user.id)
     .eq('status', 'captured')
@@ -558,6 +571,7 @@ Deno.serve(async (req) => {
     user.phone ||
     ''
   const mobile = member?.username || user.phone || ''
+  const organizationEmail = String(member?.work_email ?? '').trim()
 
   const { data: claim } = await admin
     .from('headphone_claims')
@@ -574,9 +588,12 @@ Deno.serve(async (req) => {
     employeeId:
       String(payment.billing_employee_id ?? '').trim() || member?.billing_employee_id || employeeId,
     billingAddress: String(billingAddress),
+    billingAddressLine2: String(payment.billing_address_line2 ?? '').trim(),
     billingMobile: String(billingMobile),
     billingCity: String(billingCity),
     billingState: String(billingState),
+    billingPincode: String(payment.billing_pincode ?? '').trim(),
+    organizationEmail,
     amountPaise: payment.amount_paise,
     plan: payment.plan,
     paymentId: payment.razorpay_payment_id,
@@ -598,9 +615,12 @@ Deno.serve(async (req) => {
     organization: receiptFields.organization,
     employeeId: receiptFields.employeeId || undefined,
     billingAddress: receiptFields.billingAddress,
+    billingAddressLine2: receiptFields.billingAddressLine2 || undefined,
     billingMobile: receiptFields.billingMobile,
     billingCity: receiptFields.billingCity,
     billingState: receiptFields.billingState,
+    billingPincode: receiptFields.billingPincode || undefined,
+    organizationEmail: receiptFields.organizationEmail || undefined,
     plan: receiptFields.plan,
     paymentId: payment.razorpay_payment_id,
     orderId: payment.razorpay_order_id,

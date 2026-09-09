@@ -10,9 +10,12 @@ type ReceiptResponse = {
   organization?: string
   employeeId?: string
   billingAddress?: string
+  billingAddressLine2?: string
   billingMobile?: string
   billingCity?: string
   billingState?: string
+  billingPincode?: string
+  organizationEmail?: string
   plan?: string | null
   paymentId?: string
   orderId?: string
@@ -27,6 +30,7 @@ export type CapturedPaymentSummary = {
   razorpayOrderId: string
   amountPaise: number
   plan: string | null
+  periodEnd: string | null
   paidAt: string
   billingOrganization: string | null
   billingAddress: string | null
@@ -49,7 +53,7 @@ export async function fetchLatestCapturedPayment(
   const { data } = await supabase
     .from('kit_payments')
     .select(
-      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, billing_organization, billing_address, billing_mobile, billing_employee_id, billing_city, billing_state'
+      'id, amount_paise, plan, period_end, razorpay_payment_id, razorpay_order_id, created_at, updated_at, billing_organization, billing_address, billing_mobile, billing_employee_id, billing_city, billing_state'
     )
     .eq('user_id', user.id)
     .eq('status', 'captured')
@@ -68,6 +72,7 @@ export async function fetchLatestCapturedPayment(
     razorpayOrderId: data.razorpay_order_id,
     amountPaise: data.amount_paise,
     plan: data.plan,
+    periodEnd: data.period_end ?? null,
     paidAt: data.updated_at ?? data.created_at,
     billingOrganization: data.billing_organization ?? null,
     billingAddress: data.billing_address ?? null,
@@ -78,12 +83,60 @@ export async function fetchLatestCapturedPayment(
   }
 }
 
-function downloadPdfBytes(bytes: Uint8Array, invoiceNumber: string): void {
+function isLikelyMobileWeb(): boolean {
+  if (typeof navigator === 'undefined') {
+    return false
+  }
+  const ua = navigator.userAgent || ''
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) {
+    return true
+  }
+  // iPadOS desktop UA
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
+}
+
+async function deliverPdfBytes(bytes: Uint8Array, invoiceNumber: string): Promise<void> {
   const filename = `Praani-${invoiceNumber}.pdf`
   const copy = new Uint8Array(bytes.byteLength)
   copy.set(bytes)
   const blob = new Blob([copy.buffer], { type: 'application/pdf' })
+
+  // iOS / Android PWA: <a download> is unreliable — prefer Share sheet.
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      const file = new File([blob], filename, { type: 'application/pdf' })
+      const canShare =
+        typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] })
+      if (canShare) {
+        await navigator.share({
+          files: [file],
+          title: 'Praani payment receipt',
+          text: filename,
+        })
+        return
+      }
+    } catch (e) {
+      // User cancel should not fall through as failure noise.
+      if (e instanceof Error && /AbortError|canceled|cancelled/i.test(e.name + e.message)) {
+        return
+      }
+    }
+  }
+
   const url = URL.createObjectURL(blob)
+
+  // Mobile browsers often ignore download= — open the PDF so Save/Share works.
+  if (isLikelyMobileWeb()) {
+    const tab = window.open(url, '_blank', 'noopener,noreferrer')
+    if (!tab) {
+      // Popup blocked: navigate this tab (user can use browser share/save).
+      window.location.assign(url)
+    } else {
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    }
+    return
+  }
+
   const a = document.createElement('a')
   a.href = url
   a.download = filename
@@ -92,6 +145,27 @@ function downloadPdfBytes(bytes: Uint8Array, invoiceNumber: string): void {
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 30_000)
+}
+
+async function receiptInvokeErrorMessage(
+  error: { message?: string } | null,
+  data: ReceiptResponse | null
+): Promise<string> {
+  if (data?.error) {
+    return data.error
+  }
+  const ctx = (error as { context?: Response } | null)?.context
+  if (ctx && typeof ctx.json === 'function') {
+    try {
+      const body = (await ctx.clone().json()) as { error?: string }
+      if (body?.error) {
+        return body.error
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  return error?.message ?? 'Could not load receipt'
 }
 
 /** Download membership payment receipt as PDF (web/PWA). */
@@ -111,17 +185,11 @@ export async function openPaymentReceipt(
     },
   })
 
-  if (error) {
-    throw new Error(error.message ?? 'Could not load receipt')
+  if (error || !data?.ok) {
+    throw new Error(await receiptInvokeErrorMessage(error, data))
   }
-  if (
-    !data?.ok ||
-    !data.invoiceNumber ||
-    !data.paymentId ||
-    !data.orderId ||
-    data.amountPaise == null
-  ) {
-    throw new Error(data?.error ?? 'Receipt unavailable')
+  if (!data.invoiceNumber || !data.paymentId || !data.orderId || data.amountPaise == null) {
+    throw new Error(data.error ?? 'Receipt unavailable')
   }
 
   const bytes = buildReceiptPdfBytes({
@@ -131,14 +199,17 @@ export async function openPaymentReceipt(
     organization: data.organization || '',
     employeeId: data.employeeId || '',
     billingAddress: data.billingAddress || '',
+    billingAddressLine2: data.billingAddressLine2 || '',
     billingMobile: data.billingMobile || '',
     billingCity: data.billingCity || '',
     billingState: data.billingState || '',
+    billingPincode: data.billingPincode || '',
+    organizationEmail: data.organizationEmail || '',
     amountPaise: data.amountPaise,
     plan: data.plan,
     paymentId: data.paymentId,
     orderId: data.orderId,
     paidAt: data.paidAt || new Date().toISOString(),
   })
-  downloadPdfBytes(bytes, data.invoiceNumber)
+  await deliverPdfBytes(bytes, data.invoiceNumber)
 }

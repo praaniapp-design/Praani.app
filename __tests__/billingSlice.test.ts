@@ -1,5 +1,6 @@
 import reducer, {
   billingInitialState,
+  markDeviceWelcomeComplete,
   resetBilling,
   setDisplayName,
   setEntitlements,
@@ -65,7 +66,7 @@ describe('billingSlice', () => {
     expect(state.lastSyncError).toBeNull()
   })
 
-  it('resetBilling restores the initial billing state', () => {
+  it('resetBilling clears session fields but keeps device welcome completion', () => {
     let state = reducer(
       billingInitialState,
       setEntitlements({
@@ -76,8 +77,13 @@ describe('billingSlice', () => {
         fullName: 'Pro User',
       })
     )
+    state = reducer(state, markDeviceWelcomeComplete())
     state = reducer(state, setSyncError('stale'))
     state = reducer(state, resetBilling())
-    expect(state).toEqual(billingInitialState)
+    expect(state.isPro).toBe(false)
+    expect(state.username).toBeNull()
+    expect(state.lastSyncError).toBeNull()
+    expect(state.deviceWelcomeComplete).toBe(true)
+    expect(state.bootstrapComplete).toBe(true)
   })
 })

@@ -46,7 +46,7 @@ const entitlementSafeStorage = {
 
 const persistConfig = {
   key: 'root',
-  version: 15,
+  version: 16,
   storage: entitlementSafeStorage,
   migrate: async (state: unknown) => {
     if (!state || typeof state !== 'object') {
@@ -59,6 +59,11 @@ const persistConfig = {
       const billing = next.billing as Record<string, unknown>
       billing.isPro = false
       billing.planExpiresAt = null
+      if (billing.deviceWelcomeComplete == null) {
+        // Upgrades: if they already finished mood onboarding, treat install as welcomed.
+        const mood = next.mood as { onboardingComplete?: boolean } | undefined
+        billing.deviceWelcomeComplete = Boolean(mood?.onboardingComplete)
+      }
     }
     if (!next.sync) {
       next.sync = syncInitialState

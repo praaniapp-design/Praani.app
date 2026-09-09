@@ -1,4 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { MEMBERSHIP_PERIOD_MS } from '../../supabase/functions/_shared/capture'
+import { resolveMembershipValidUntil } from './membershipPeriod'
 
 const PRO_STATUSES = new Set(['active', 'trialing'])
 
@@ -8,25 +10,6 @@ export type EntitlementSnapshot = {
   linkedEmail: string | null
   username: string | null
   fullName?: string | null
-}
-
-function periodEndMs(
-  value: string | null | undefined,
-  fallbackCreated?: string | null
-): number | null {
-  if (value) {
-    const t = new Date(value).getTime()
-    if (Number.isFinite(t)) {
-      return t
-    }
-  }
-  if (fallbackCreated) {
-    const created = new Date(fallbackCreated).getTime()
-    if (Number.isFinite(created)) {
-      return created + 365 * 24 * 60 * 60 * 1000
-    }
-  }
-  return null
 }
 
 export async function fetchEntitlements(supabase: SupabaseClient): Promise<EntitlementSnapshot> {
@@ -51,16 +34,21 @@ export async function fetchEntitlements(supabase: SupabaseClient): Promise<Entit
 
   const { data: payments } = await supabase
     .from('kit_payments')
-    .select('status, period_end, created_at')
+    .select('status, plan, period_end, created_at, updated_at')
     .eq('user_id', user.id)
     .eq('status', 'captured')
 
   const now = Date.now()
   let membershipEnd: number | null = null
   for (const row of payments ?? []) {
-    const end = periodEndMs(row.period_end, row.created_at)
+    const endDate = resolveMembershipValidUntil({
+      plan: row.plan,
+      periodEnd: row.period_end,
+      paidAt: row.updated_at ?? row.created_at,
+    })
+    const end = endDate?.getTime() ?? null
     if (end == null) {
-      membershipEnd = membershipEnd == null ? now + 365 * 24 * 60 * 60 * 1000 : membershipEnd
+      membershipEnd = membershipEnd == null ? now + MEMBERSHIP_PERIOD_MS : membershipEnd
       continue
     }
     if (end > now && (membershipEnd == null || end > membershipEnd)) {

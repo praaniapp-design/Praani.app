@@ -200,15 +200,16 @@ describe('receipt pdf document', () => {
     expect(sparse).not.toContain('Mobile number')
   })
 
-  it('does not print billing city or state on the receipt', () => {
+  it('prints billing city, state and PIN on the receipt address', () => {
     const placed = ascii(
       buildReceiptPdfBytes({
         ...FIELDS,
         billingCity: 'chennai',
         billingState: 'Tamil Nadu',
+        billingPincode: '600001',
       })
     )
-    expect(placed).not.toContain('Chennai, Tamil Nadu')
+    expect(placed).toContain('Chennai, Tamil Nadu, 600001')
   })
 
   it('keeps April 2027 payments on FY 2027-28', () => {

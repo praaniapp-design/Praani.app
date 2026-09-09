@@ -21,7 +21,7 @@ export function PraaniWordmark({
   style,
   showTagline = false,
 }: Props): React.ReactElement {
-  const logoSize = Math.round(fontSize * 1.15)
+  const logoSize = Math.round(fontSize * 1.4)
   const taglineSize = Math.max(8, Math.round(fontSize * 0.34))
 
   return (

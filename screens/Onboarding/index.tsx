@@ -15,7 +15,7 @@ import { HabitTheme } from '../../constants/HabitTheme'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
-import { setDisplayName, setUsername } from '../../redux/billingSlice'
+import { markDeviceWelcomeComplete, setDisplayName, setUsername } from '../../redux/billingSlice'
 import { completeOnboarding } from '../../redux/moodSlice'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
 import { captureOnboardingLead } from '../../services/billing/captureOnboardingLead'
@@ -64,6 +64,7 @@ export default function OnboardingFlow() {
       mobile: isValidIndianMobile(digits) ? digits : null,
     })
     dispatch(completeOnboarding())
+    dispatch(markDeviceWelcomeComplete())
   }
 
   const onDetailsContinue = () => {

@@ -20,5 +20,6 @@ export async function logoutToWelcome(dispatch: AppDispatch): Promise<void> {
   clearMemberLocalState(dispatch)
   dispatch(resetBilling())
   dispatch(resetMembershipPrompts())
+  // resetBilling already sets bootstrapComplete; keep explicit for clarity.
   dispatch(setBootstrapComplete(true))
 }

@@ -24,6 +24,11 @@ import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { fetchOwnHeadphoneClaim } from '../../services/billing/kitCheckout'
 import { fetchMemberProfile } from '../../services/billing/memberAuth'
 import {
+  formatMembershipValidUntil,
+  planLabelFromPaymentPlan,
+  resolveMembershipValidUntil,
+} from '../../services/billing/membershipPeriod'
+import {
   openPaymentReceipt,
   fetchLatestCapturedPayment,
 } from '../../services/billing/paymentReceipt'
@@ -159,22 +164,19 @@ export default function ProfileScreen({ navigation }: Props) {
   const [receiptBusy, setReceiptBusy] = React.useState(false)
   const [signOutOpen, setSignOutOpen] = React.useState(false)
   const [planLabel, setPlanLabel] = React.useState<string>(M.planStandard)
-
-  const expiresLabel =
-    planExpiresAt != null
-      ? new Date(planExpiresAt).toLocaleDateString(undefined, {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        })
-      : null
+  const [expiresLabel, setExpiresLabel] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     if (!isPro) {
       setClaimStatus(null)
       setHasReceipt(false)
       setPlanLabel(M.planStandard)
+      setExpiresLabel(null)
       return
+    }
+    // Fallback while payment details load — entitlement timestamp only.
+    if (planExpiresAt != null) {
+      setExpiresLabel(formatMembershipValidUntil(planExpiresAt))
     }
     void (async () => {
       const supabase = getSupabase()
@@ -188,15 +190,38 @@ export default function ProfileScreen({ navigation }: Props) {
       ])
       setClaimStatus(claim?.status ?? null)
       setHasReceipt(Boolean(payment?.razorpayPaymentId))
-      if (profile.memberType === 'corporate') {
-        setPlanLabel(M.planCorporate)
-      } else if (profile.memberType === 'test') {
-        setPlanLabel(M.planTest)
+
+      const plan =
+        payment?.plan ??
+        (profile.memberType === 'corporate'
+          ? 'annual_corporate'
+          : profile.memberType === 'test'
+          ? 'annual_test'
+          : 'annual_full')
+
+      setPlanLabel(
+        planLabelFromPaymentPlan(plan, {
+          planCorporate: M.planCorporate,
+          planStandard: M.planStandard,
+          planTest: M.planTest,
+        })
+      )
+
+      const validUntil = resolveMembershipValidUntil({
+        plan,
+        periodEnd: payment?.periodEnd ?? null,
+        paidAt: payment?.paidAt ?? null,
+      })
+
+      if (validUntil) {
+        setExpiresLabel(formatMembershipValidUntil(validUntil))
+      } else if (planExpiresAt != null) {
+        setExpiresLabel(formatMembershipValidUntil(planExpiresAt))
       } else {
-        setPlanLabel(M.planStandard)
+        setExpiresLabel(null)
       }
     })()
-  }, [isPro])
+  }, [isPro, planExpiresAt])
 
   const openMain = (): StackNavigationProp<MainStackParamList> =>
     (rootNav.getParent() as StackNavigationProp<MainStackParamList> | undefined) ??

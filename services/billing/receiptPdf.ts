@@ -27,9 +27,12 @@ export type ReceiptFields = {
   organization: string
   employeeId?: string
   billingAddress?: string
+  billingAddressLine2?: string
   billingMobile?: string
   billingCity?: string
   billingState?: string
+  billingPincode?: string
+  organizationEmail?: string
   amountPaise: number
   plan: string | null | undefined
   paymentId: string
@@ -248,7 +251,19 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     : `${paidDate} \u2013 ${addYear(fields.paidAt)}`
   const org = titleCase(fields.organization)
   const employeeId = (fields.employeeId || '').trim()
+  const orgEmail = (fields.organizationEmail || '').trim()
   const billingAddress = (fields.billingAddress || '').trim()
+  const billingAddressLine2 = (fields.billingAddressLine2 || '').trim()
+  const billingCity = titleCase(fields.billingCity || '')
+  const billingState = (fields.billingState || '').trim()
+  const billingPincode = (fields.billingPincode || '').trim()
+  const place = [billingCity, billingState, billingPincode].filter(Boolean).join(', ')
+  const addressLines = billingAddress.includes('\n')
+    ? billingAddress
+        .split(/\n+/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+    : [billingAddress, billingAddressLine2, place].filter(Boolean)
   const billingMobile = formatMobile(fields.billingMobile || fields.mobile || '')
 
   const L = 48
@@ -275,13 +290,21 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     billed.push(...billedLine('Organization name', org, billedY, L, INK, SUB))
     billedY -= 36
   }
+  if (orgEmail) {
+    billed.push(...billedLine('Organization email', orgEmail, billedY, L, INK, SUB))
+    billedY -= 36
+  }
   if (employeeId) {
     billed.push(...billedLine('Employee ID number', employeeId, billedY, L, INK, SUB))
     billedY -= 36
   }
-  if (billingAddress) {
-    billed.push(...billedLine('Address', billingAddress, billedY, L, INK, SUB))
-    billedY -= 36
+  if (addressLines.length) {
+    billed.push(SUB, text('F1', 8, L, billedY, 'Address'), INK)
+    for (const line of addressLines) {
+      billedY -= 15
+      billed.push(text('F4', 11, L, billedY, line))
+    }
+    billedY -= 21
   }
   if (billingMobile && billingMobile !== '-') {
     billed.push(...billedLine('Mobile number', billingMobile, billedY, L, INK, SUB))

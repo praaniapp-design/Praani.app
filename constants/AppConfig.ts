@@ -2,6 +2,8 @@
 export const AppConfig = {
   appName: 'Praani',
   siteUrl: 'https://praani.app',
+  /** WhatsApp / SMS install campaign — opens add-to-home flow on the phone. */
+  installUrl: 'https://praani.app/?install=1',
   supportEmail: 'support@praani.app',
   privacyPolicyUrl: 'https://praani.app/privacy',
   aboutUrl: 'https://praani.app/about',

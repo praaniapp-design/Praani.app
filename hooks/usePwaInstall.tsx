@@ -257,7 +257,24 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault()
-      stashPrompt(e as BeforeInstallPromptEvent)
+      const promptEvent = e as BeforeInstallPromptEvent
+      stashPrompt(promptEvent)
+      // Campaign links: fire Chrome's install dialog as soon as the browser allows it.
+      if (isWhatsAppCampaignUrl() && !isInAppBrowser() && !isStandaloneDisplay()) {
+        void (async () => {
+          try {
+            await promptEvent.prompt()
+            const choice = await promptEvent.userChoice
+            stashPrompt(null)
+            if (choice.outcome === 'accepted') {
+              setIsInstalled(true)
+              setInstallSheetOpen(false)
+            }
+          } catch {
+            /* fall through to manual guide via campaign effect */
+          }
+        })()
+      }
     }
 
     const onInstalled = () => {
@@ -305,6 +322,61 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [stashPrompt])
+
+  /**
+   * WhatsApp / ?install=1 links: jump into the install path immediately.
+   * - Android in WhatsApp → open Chrome (only place install can complete)
+   * - Chrome with deferred prompt → native Install dialog
+   * - iOS / no prompt → Add to Home Screen guide
+   */
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return
+    }
+    if (!fromWhatsAppCampaign || isInstalled) {
+      return
+    }
+
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      if (cancelled) {
+        return
+      }
+      if (isStandaloneDisplay()) {
+        return
+      }
+      if (isInAppBrowser() && isAndroidDevice()) {
+        window.location.href = buildChromeIntentUrl(window.location.href)
+        return
+      }
+      void (async () => {
+        const event = deferredPromptRef.current ?? readStashedPrompt()
+        if (event?.prompt && !isInAppBrowser()) {
+          try {
+            await event.prompt()
+            const choice = await event.userChoice
+            stashPrompt(null)
+            if (choice.outcome === 'accepted') {
+              setIsInstalled(true)
+              setInstallSheetOpen(false)
+              return
+            }
+          } catch {
+            /* show guide */
+          }
+        }
+        if (!cancelled) {
+          setInstallGuideKind(resolveInstallGuideKind())
+          setInstallSheetOpen(true)
+        }
+      })()
+    }, 500)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [fromWhatsAppCampaign, isInstalled, stashPrompt])
 
   /** Hide for this visit only — next WhatsApp tap / reload shows again. */
   const dismiss = useCallback(async () => {

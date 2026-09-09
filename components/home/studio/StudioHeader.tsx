@@ -40,7 +40,7 @@ export function StudioHeader({
   const greeting = DAY_PHASE_LABEL[dayPhase]
   const trimmed = displayName?.trim()
   const name = trimmed ? titleCaseName(trimmed) : null
-  const brandSize = compact ? 26 : 30
+  const brandSize = compact ? 32 : 38
   const showStreak = currentStreak > 0
 
   return (

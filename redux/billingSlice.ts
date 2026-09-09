@@ -7,6 +7,11 @@ export interface BillingState {
   planExpiresAt: number | null
   lastSyncedAt: number | null
   bootstrapComplete: boolean
+  /**
+   * Device-local: welcome wizard finished on this install.
+   * Survives Sign out so members are not bounced back into onboarding.
+   */
+  deviceWelcomeComplete: boolean
   linkedEmail: string | null
   username: string | null
   displayName: string | null
@@ -19,6 +24,7 @@ const initialState: BillingState = {
   planExpiresAt: null,
   lastSyncedAt: null,
   bootstrapComplete: false,
+  deviceWelcomeComplete: false,
   linkedEmail: null,
   username: null,
   displayName: null,
@@ -58,7 +64,17 @@ const billingSlice = createSlice({
     setSyncError(state, action: PayloadAction<string | null>) {
       state.lastSyncError = action.payload
     },
-    resetBilling: () => initialState,
+    markDeviceWelcomeComplete(state) {
+      state.deviceWelcomeComplete = true
+    },
+    /** Clears membership session flags; keeps install welcome completion. */
+    resetBilling(state) {
+      return {
+        ...initialState,
+        deviceWelcomeComplete: state.deviceWelcomeComplete,
+        bootstrapComplete: true,
+      }
+    },
   },
 })
 
@@ -69,6 +85,7 @@ export const {
   setDisplayName,
   setUsername,
   setSyncError,
+  markDeviceWelcomeComplete,
   resetBilling,
 } = billingSlice.actions
 

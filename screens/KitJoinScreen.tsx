@@ -3,8 +3,17 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
-import { FormField, FormSection } from '../components/membership/FormPrimitives'
+import {
+  FormField,
+  FormSection,
+  formatIndianShippingAddress,
+} from '../components/membership/FormPrimitives'
 import { DobPicker } from '../components/membership/FormSelect'
+import {
+  PostPayFulfillmentForm,
+  type PostPayFulfillmentErrors,
+  type PostPayFulfillmentValues,
+} from '../components/membership/PostPayFulfillmentForm'
 import { PlanSelector } from '../components/membership/PlanSelector'
 import { StudioActionRow, StudioCard } from '../components/membership/StudioCard'
 import { StudioFormShell } from '../components/membership/StudioFormShell'
@@ -13,10 +22,17 @@ import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { ProductCopy } from '../constants/ProductCopy'
 import { planFromMemberType, rupeesForPlan } from '../constants/MembershipPricing'
 import type { MemberType } from '../constants/MembershipPricing'
+import { isIndianStateOrUt } from '../constants/IndianStates'
 import { useAppDispatch } from '../hooks/useAppDispatch'
 import { useEntitlements } from '../hooks/useEntitlements'
 import { usePwaInstall } from '../hooks/usePwaInstall'
-import { setDisplayName, setUsername } from '../redux/billingSlice'
+import {
+  setDisplayName,
+  setUsername,
+  markDeviceWelcomeComplete,
+  setEntitlements,
+} from '../redux/billingSlice'
+import { completeOnboarding } from '../redux/moodSlice'
 import { getOrCreateInstallId } from '../services/billing/installId'
 import {
   isValidDob,
@@ -41,7 +57,11 @@ import {
   refreshBillingEntitlements,
 } from '../services/billing/runBillingSync'
 import { getSupabase } from '../services/billing/supabase'
-import { fetchOwnHeadphoneClaim, startMembershipCheckout } from '../services/billing/kitCheckout'
+import {
+  fetchOwnHeadphoneClaim,
+  startMembershipCheckout,
+  submitHeadphoneClaim,
+} from '../services/billing/kitCheckout'
 import { openPaymentReceipt, fetchLatestCapturedPayment } from '../services/billing/paymentReceipt'
 import type { MainStackParamList } from '../types'
 import { leaveToMainOrBack } from '../utils/navigateToMain'
@@ -49,6 +69,27 @@ import { showUserMessage } from '../utils/showUserMessage'
 import { toUserFacingError } from '../utils/userFacingError'
 
 const C = ProductCopy.membership
+
+/** Localhost / Expo web only — walk post-Razorpay UI without charging. */
+function isLocalPostPayPreview(routeMode?: string): boolean {
+  if (routeMode === 'previewPostPay') {
+    return true
+  }
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return false
+  }
+  try {
+    const host = window.location.hostname
+    const local = host === 'localhost' || host === '127.0.0.1'
+    if (!local) {
+      return false
+    }
+    const params = new URLSearchParams(window.location.search)
+    return params.get('preview') === 'postpay'
+  } catch {
+    return false
+  }
+}
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'KitJoin'>
@@ -75,18 +116,18 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const { isInstalled, requestInstall } = usePwaInstall()
   const signInMode = route.params?.mode === 'signIn'
   const changePinMode = route.params?.mode === 'changePin'
+  const previewPostPay = isLocalPostPayPreview(route.params?.mode)
   const [busy, setBusy] = useState(false)
   const [receiptBusy, setReceiptBusy] = useState(false)
-  const [flow, setFlow] = useState<Flow>(changePinMode ? 'change' : signInMode ? 'unlock' : 'join')
-  const [name, setName] = useState(displayName ?? '')
-  const [mobile, setMobile] = useState(username ?? '')
-  const [organization, setOrganization] = useState('')
-  const [billingAddress, setBillingAddress] = useState('')
-  const [billingMobile, setBillingMobile] = useState('')
-  const [billingEmployeeId, setBillingEmployeeId] = useState('')
+  const [flow, setFlow] = useState<Flow>(
+    previewPostPay ? 'billing' : changePinMode ? 'change' : signInMode ? 'unlock' : 'join'
+  )
+  const [name, setName] = useState(previewPostPay ? 'Preview Member' : displayName ?? '')
+  const [mobile, setMobile] = useState(previewPostPay ? '9999999999' : username ?? '')
+  const [organization, setOrganization] = useState(previewPostPay ? 'Preview Corp' : '')
   const [workEmail, setWorkEmail] = useState('')
   const [memberType, setMemberType] = useState<MemberType | null>('corporate')
-  const [showCompany, setShowCompany] = useState(false)
+  const [showCompany, setShowCompany] = useState(previewPostPay)
   const [pin, setPin] = useState('')
   const [confirmPin, setConfirmPin] = useState('')
   const [dob, setDob] = useState('')
@@ -94,19 +135,83 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [supportNote, setSupportNote] = useState('')
   const [supportEmail, setSupportEmail] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
-  const [paid, setPaid] = useState(isPro)
+  const [paid, setPaid] = useState(previewPostPay || isPro)
   const [hasPin, setHasPin] = useState(false)
   const [hasBillingDetails, setHasBillingDetails] = useState(false)
   const [claimed, setClaimed] = useState(false)
   const [claimStatus, setClaimStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
-  const [justPaid, setJustPaid] = useState(false)
+  const [justPaid, setJustPaid] = useState(previewPostPay)
+  const [fulfillment, setFulfillment] = useState<PostPayFulfillmentValues>({
+    organizationName: previewPostPay ? 'Preview Corp' : '',
+    workEmail: previewPostPay ? 'member@previewcorp.in' : '',
+    employeeId: '',
+    mobile: previewPostPay ? '9999999999' : '',
+    address: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    pincode: '',
+    shipSame: true,
+    shipName: previewPostPay ? 'Preview Member' : '',
+    shipAddress: '',
+    shipAddressLine2: '',
+    shipCity: '',
+    shipState: '',
+    shipPincode: '',
+    shipMobile: previewPostPay ? '9999999999' : '',
+  })
+  const [fulfillmentErrors, setFulfillmentErrors] = useState<PostPayFulfillmentErrors>({})
+
+  const setFulfillmentField = <K extends keyof PostPayFulfillmentValues>(
+    key: K,
+    value: PostPayFulfillmentValues[K]
+  ) => {
+    setFulfillment((prev) => ({ ...prev, [key]: value }))
+  }
 
   const plan = planFromMemberType(memberType)
   const price = rupeesForPlan(plan)
 
+  useEffect(() => {
+    if (!previewPostPay) {
+      return
+    }
+    dispatch(completeOnboarding())
+    dispatch(markDeviceWelcomeComplete())
+    dispatch(setDisplayName('Preview Member'))
+    dispatch(setUsername('9999999999'))
+    dispatch(
+      setEntitlements({
+        isPro: true,
+        planExpiresAt: Date.now() + 365 * 24 * 60 * 60 * 1000,
+        linkedEmail: null,
+        username: '9999999999',
+        fullName: 'Preview Member',
+      })
+    )
+    setPaid(true)
+    setJustPaid(true)
+    setFlow('billing')
+    setHasPin(false)
+    setHasBillingDetails(false)
+    setClaimed(false)
+    setFulfillment((prev) => ({
+      ...prev,
+      organizationName: 'Preview Corp',
+      workEmail: 'member@previewcorp.in',
+      mobile: '9999999999',
+      shipSame: true,
+      shipName: 'Preview Member',
+      shipMobile: '9999999999',
+    }))
+  }, [dispatch, previewPostPay])
+
   const refresh = useCallback(async () => {
+    if (previewPostPay) {
+      return
+    }
     try {
       await ensureKitAuthSession()
     } catch {
@@ -126,20 +231,46 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (profile.organizationName) {
       setOrganization(profile.organizationName)
       setShowCompany(true)
+      setFulfillment((prev) => ({
+        ...prev,
+        organizationName: profile.organizationName || prev.organizationName,
+      }))
     }
     if (profile.billingAddress) {
-      setBillingAddress(profile.billingAddress)
+      setFulfillment((prev) => ({ ...prev, address: profile.billingAddress || prev.address }))
+    }
+    if (profile.billingAddressLine2) {
+      setFulfillment((prev) => ({
+        ...prev,
+        addressLine2: profile.billingAddressLine2 || prev.addressLine2,
+      }))
+    }
+    if (profile.billingCity) {
+      setFulfillment((prev) => ({ ...prev, city: profile.billingCity || prev.city }))
+    }
+    if (profile.billingState) {
+      setFulfillment((prev) => ({ ...prev, state: profile.billingState || prev.state }))
+    }
+    if (profile.billingPincode) {
+      setFulfillment((prev) => ({ ...prev, pincode: profile.billingPincode || prev.pincode }))
     }
     if (profile.billingMobile) {
-      setBillingMobile(profile.billingMobile)
+      setFulfillment((prev) => ({ ...prev, mobile: profile.billingMobile || prev.mobile }))
     } else if (profile.username) {
-      setBillingMobile(profile.username)
+      setFulfillment((prev) => ({ ...prev, mobile: profile.username || prev.mobile }))
     }
     if (profile.billingEmployeeId) {
-      setBillingEmployeeId(profile.billingEmployeeId)
+      setFulfillment((prev) => ({
+        ...prev,
+        employeeId: profile.billingEmployeeId || prev.employeeId,
+      }))
     }
     if (profile.workEmail) {
       setWorkEmail(profile.workEmail)
+      setFulfillment((prev) => ({ ...prev, workEmail: profile.workEmail || prev.workEmail }))
+    }
+    if (profile.fullName) {
+      setFulfillment((prev) => ({ ...prev, shipName: profile.fullName || prev.shipName }))
     }
     if (profile.memberType) {
       setMemberType(profile.memberType)
@@ -184,7 +315,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setClaimed(Boolean(claim))
     setClaimStatus(claim?.status ?? null)
     await refreshBillingEntitlements(dispatch)
-  }, [changePinMode, dispatch, isPro])
+  }, [changePinMode, dispatch, isPro, previewPostPay])
 
   useEffect(() => {
     void refresh()
@@ -193,6 +324,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const resolveInstallId = async () => installId || (await getOrCreateInstallId())
 
   const onDownloadReceipt = async () => {
+    if (previewPostPay) {
+      showUserMessage(C.receipt, 'Preview mode — real PDF needs a captured payment.')
+      return
+    }
     setReceiptBusy(true)
     try {
       const supabase = getSupabase()
@@ -309,6 +444,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       })
       dispatch(setDisplayName(profile.fullName || name.trim()))
       dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
+      dispatch(completeOnboarding())
+      dispatch(markDeviceWelcomeComplete())
       await startMembershipCheckout(supabase, memberType)
       setPaid(true)
       setJustPaid(true)
@@ -353,6 +490,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       })
       dispatch(setDisplayName(profile.fullName))
       dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
+      dispatch(completeOnboarding())
+      dispatch(markDeviceWelcomeComplete())
       setPin('')
       setHasPin(true)
       await refresh()
@@ -453,6 +592,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       setError(C.errors.dob)
       return
     }
+    if (previewPostPay) {
+      setHasPin(true)
+      setPin('')
+      setConfirmPin('')
+      setDob('')
+      showUserMessage(C.setPinTitle, C.resetSuccess)
+      setFlow('member')
+      return
+    }
     setBusy(true)
     try {
       const supabase = getSupabase()
@@ -505,23 +653,93 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
   const onSaveBilling = async () => {
     setError(null)
-    const next: FieldErrors = {}
-    if (organization.trim().length < 2) {
-      next.organization = C.errors.organization
+    const next: PostPayFulfillmentErrors = {}
+    if (fulfillment.organizationName.trim().length < 2) {
+      next.organizationName = C.errors.organization
     }
-    if (billingEmployeeId.trim().length < 2) {
-      next.billingEmployeeId = C.errors.employeeId
+    const emailErr = validateOrganizationEmail(fulfillment.workEmail)
+    if (emailErr) {
+      next.workEmail =
+        emailErr === ProductCopy.shipping.errors.organizationEmailRequired
+          ? C.errors.workEmail
+          : C.errors.workEmailInvalid
     }
-    if (billingAddress.trim().length < 8) {
-      next.billingAddress = C.errors.address
+    if (fulfillment.employeeId.trim().length < 2) {
+      next.employeeId = C.errors.employeeId
     }
-    if (!isValidIndianMobile(billingMobile)) {
-      next.billingMobile = C.errors.mobile
+    if (!isValidIndianMobile(fulfillment.mobile)) {
+      next.mobile = C.errors.mobile
     }
-    setFieldErrors(next)
+    if (fulfillment.address.trim().length < 8) {
+      next.address = C.errors.address
+    }
+    if (fulfillment.city.trim().length < 2) {
+      next.city = C.errors.city
+    }
+    if (!isIndianStateOrUt(fulfillment.state)) {
+      next.state = C.errors.state
+    }
+    if (!/^\d{6}$/.test(fulfillment.pincode.trim())) {
+      next.pincode = C.errors.pincode
+    }
+    if (!fulfillment.shipSame) {
+      if (fulfillment.shipName.trim().length < 2) {
+        next.shipName = C.errors.name
+      }
+      if (fulfillment.shipAddress.trim().length < 8) {
+        next.shipAddress = C.errors.address
+      }
+      if (fulfillment.shipCity.trim().length < 2) {
+        next.shipCity = C.errors.city
+      }
+      if (!isIndianStateOrUt(fulfillment.shipState)) {
+        next.shipState = C.errors.state
+      }
+      if (!/^\d{6}$/.test(fulfillment.shipPincode.trim())) {
+        next.shipPincode = C.errors.pincode
+      }
+      if (!isValidIndianMobile(fulfillment.shipMobile)) {
+        next.shipMobile = C.errors.mobile
+      }
+    }
+    setFulfillmentErrors(next)
     if (Object.keys(next).length > 0) {
       return
     }
+
+    const shipParts = fulfillment.shipSame
+      ? {
+          street: fulfillment.address.trim(),
+          line2: fulfillment.addressLine2.trim(),
+          city: fulfillment.city.trim(),
+          state: fulfillment.state.trim(),
+          pin: fulfillment.pincode.trim(),
+        }
+      : {
+          street: fulfillment.shipAddress.trim(),
+          line2: fulfillment.shipAddressLine2.trim(),
+          city: fulfillment.shipCity.trim(),
+          state: fulfillment.shipState.trim(),
+          pin: fulfillment.shipPincode.trim(),
+        }
+    const branchAddress = formatIndianShippingAddress(shipParts)
+    const shipMobile = fulfillment.shipSame
+      ? fulfillment.mobile.trim()
+      : fulfillment.shipMobile.trim()
+    const shipName = fulfillment.shipSame
+      ? name.trim() || fulfillment.shipName.trim() || 'Member'
+      : fulfillment.shipName.trim()
+
+    if (previewPostPay) {
+      setOrganization(fulfillment.organizationName.trim())
+      setWorkEmail(fulfillment.workEmail.trim())
+      setHasBillingDetails(true)
+      setClaimed(true)
+      setClaimStatus('pending')
+      setFlow(hasPin ? 'member' : 'setPin')
+      return
+    }
+
     setBusy(true)
     try {
       const supabase = getSupabase()
@@ -529,16 +747,35 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         throw new Error(C.errors.unavailable)
       }
       const saved = await saveBillingDetails(supabase, {
-        organizationName: organization.trim(),
-        billingAddress: billingAddress.trim(),
-        billingMobile: billingMobile.trim(),
-        billingEmployeeId: billingEmployeeId.trim(),
+        organizationName: fulfillment.organizationName.trim(),
+        billingAddress: fulfillment.address.trim(),
+        billingAddressLine2: fulfillment.addressLine2.trim(),
+        billingCity: fulfillment.city.trim(),
+        billingState: fulfillment.state.trim(),
+        billingPincode: fulfillment.pincode.trim(),
+        billingMobile: fulfillment.mobile.trim(),
+        billingEmployeeId: fulfillment.employeeId.trim(),
+        workEmail: fulfillment.workEmail.trim(),
       })
       setOrganization(saved.organizationName)
-      setBillingAddress(saved.billingAddress)
-      setBillingMobile(saved.billingMobile)
-      setBillingEmployeeId(saved.billingEmployeeId)
+      setWorkEmail(saved.workEmail || fulfillment.workEmail.trim())
       setHasBillingDetails(true)
+
+      try {
+        await submitHeadphoneClaim(supabase, {
+          fullName: shipName,
+          organizationEmail: fulfillment.workEmail.trim(),
+          ecNo: fulfillment.employeeId.trim(),
+          branchAddress,
+          mobile: shipMobile,
+        })
+        setClaimed(true)
+        setClaimStatus('pending')
+      } catch (claimErr) {
+        // Billing saved — still continue; claim can be retried from Profile.
+        console.warn('[post-pay] headphone claim', claimErr)
+      }
+
       setFlow(hasPin ? 'member' : 'setPin')
     } catch (e) {
       setError(toUserFacingError(e, C.errors.unavailable))
@@ -570,9 +807,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       : flow === 'setPin'
       ? C.setPinTitle
       : flow === 'billing'
-      ? C.billingTitle
+      ? previewPostPay
+        ? `${C.billingTitle} (local preview)`
+        : C.billingTitle
       : flow === 'member'
-      ? C.memberActive
+      ? previewPostPay
+        ? `${C.memberActive} (local preview)`
+        : C.memberActive
       : C.title
 
   const subtitle =
@@ -670,7 +911,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               loading={busy}
               disabled={payDisabled}
             />
-            {flow === 'billing' ? (
+            {flow === 'billing' && !justPaid && !previewPostPay ? (
               <Pressable
                 onPress={() => {
                   setFieldErrors({})
@@ -687,42 +928,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       }
     >
       {flow === 'billing' ? (
-        <FormSection title={C.sectionDetails}>
-          <FormField
-            label={C.fields.organizationName}
-            value={organization}
-            onChangeText={setOrganization}
-            autoCapitalize="words"
-            required
-            error={fieldErrors.organization}
-          />
-          <FormField
-            label={C.fields.employeeId}
-            value={billingEmployeeId}
-            onChangeText={setBillingEmployeeId}
-            autoCapitalize="characters"
-            required
-            error={fieldErrors.billingEmployeeId}
-          />
-          <FormField
-            label={C.fields.address}
-            value={billingAddress}
-            onChangeText={setBillingAddress}
-            autoCapitalize="words"
-            required
-            error={fieldErrors.billingAddress}
-          />
-          <FormField
-            label={C.fields.mobile}
-            value={billingMobile}
-            onChangeText={(t) => setBillingMobile(t.replace(/\D/g, '').slice(0, 10))}
-            keyboardType="number-pad"
-            maxLength={10}
-            autoCapitalize="none"
-            required
-            error={fieldErrors.billingMobile}
-          />
-        </FormSection>
+        <PostPayFulfillmentForm
+          values={fulfillment}
+          errors={fulfillmentErrors}
+          onChange={setFulfillmentField}
+        />
       ) : null}
 
       {flow === 'member' ? (

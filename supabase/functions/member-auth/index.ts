@@ -268,7 +268,7 @@ Deno.serve(async (req) => {
     const { data } = await admin
       .from('member_accounts')
       .select(
-        'username, full_name, organization_name, member_type, work_email, work_email_verified_at, pin_hash, billing_city, billing_state, billing_address, billing_mobile, billing_employee_id'
+        'username, full_name, organization_name, member_type, work_email, work_email_verified_at, pin_hash, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id'
       )
       .eq('user_id', user.id)
       .maybeSingle()
@@ -284,6 +284,8 @@ Deno.serve(async (req) => {
       billingCity: data?.billing_city ?? null,
       billingState: data?.billing_state ?? null,
       billingAddress: data?.billing_address ?? null,
+      billingAddressLine2: data?.billing_address_line2 ?? null,
+      billingPincode: data?.billing_pincode ?? null,
       billingMobile: data?.billing_mobile ?? null,
       billingEmployeeId: data?.billing_employee_id ?? null,
     })
@@ -787,9 +789,26 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: 'Unauthorized' }, 401)
 
     const organizationName = cleanName(body?.organizationName).slice(0, 160)
-    const billingAddress = cleanAddress(body?.billingAddress)
+    const billingAddressLine2 = cleanAddress(body?.billingAddressLine2 ?? '').slice(0, 200)
+    const billingCity = cleanName(body?.billingCity ?? '').slice(0, 80)
+    const billingState = cleanName(body?.billingState ?? '').slice(0, 80)
+    const billingPincode = String(body?.billingPincode ?? '')
+      .replace(/\D/g, '')
+      .slice(0, 6)
+    const billingAddressRaw = cleanAddress(body?.billingAddress)
+    const cityStatePin =
+      billingCity && billingState && billingPincode
+        ? `${billingCity}, ${billingState} ${billingPincode}`
+        : [billingCity, billingState, billingPincode].filter(Boolean).join(', ')
+    const addressToStore = [billingAddressRaw, billingAddressLine2, cityStatePin]
+      .filter(Boolean)
+      .join('\n')
     const billingMobile = cleanPhone(body?.billingMobile)
     const billingEmployeeId = cleanEmployeeId(body?.billingEmployeeId)
+    const workEmail = String(body?.workEmail ?? '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 160)
 
     if (organizationName.length < 2) {
       return json({ error: 'Enter your organization name.' }, 400)
@@ -797,23 +816,44 @@ Deno.serve(async (req) => {
     if (billingEmployeeId.length < 2) {
       return json({ error: 'Enter employee ID number.' }, 400)
     }
-    if (billingAddress.length < 8) {
+    if (addressToStore.length < 8) {
       return json({ error: 'Enter full address.' }, 400)
     }
     if (!isValidIndianMobile(billingMobile)) {
       return json({ error: 'Enter a valid mobile number.' }, 400)
     }
+    if (billingCity.length < 2) {
+      return json({ error: 'Enter city.' }, 400)
+    }
+    if (billingState.length < 2) {
+      return json({ error: 'Select state / UT.' }, 400)
+    }
+    if (billingPincode.length !== 6) {
+      return json({ error: 'Enter a 6-digit PIN code.' }, 400)
+    }
 
     const now = new Date().toISOString()
+    const memberPatch: Record<string, unknown> = {
+      organization_name: organizationName,
+      billing_address: addressToStore,
+      billing_address_line2: billingAddressLine2 || null,
+      billing_city: billingCity,
+      billing_state: billingState,
+      billing_pincode: billingPincode,
+      billing_mobile: billingMobile,
+      billing_employee_id: billingEmployeeId,
+      updated_at: now,
+    }
+    if (workEmail) {
+      memberPatch.work_email = workEmail
+      // Post-pay collects org email on the same step as claim — treat as confirmed for shipping.
+      memberPatch.work_email_verified_at = now
+      memberPatch.work_email_pending = null
+    }
+
     const { error: memberErr } = await admin
       .from('member_accounts')
-      .update({
-        organization_name: organizationName,
-        billing_address: billingAddress,
-        billing_mobile: billingMobile,
-        billing_employee_id: billingEmployeeId,
-        updated_at: now,
-      })
+      .update(memberPatch)
       .eq('user_id', user.id)
     if (memberErr) return json({ error: 'Could not save billing details.' }, 500)
 
@@ -831,7 +871,11 @@ Deno.serve(async (req) => {
         .from('kit_payments')
         .update({
           billing_organization: organizationName,
-          billing_address: billingAddress,
+          billing_address: addressToStore,
+          billing_address_line2: billingAddressLine2 || null,
+          billing_city: billingCity,
+          billing_state: billingState,
+          billing_pincode: billingPincode,
           billing_mobile: billingMobile,
           billing_employee_id: billingEmployeeId,
           updated_at: now,
@@ -844,9 +888,14 @@ Deno.serve(async (req) => {
     return json({
       ok: true,
       organizationName,
-      billingAddress,
+      billingAddress: addressToStore,
+      billingAddressLine2,
+      billingCity,
+      billingState,
+      billingPincode,
       billingMobile,
       billingEmployeeId,
+      workEmail: workEmail || null,
     })
   }
 

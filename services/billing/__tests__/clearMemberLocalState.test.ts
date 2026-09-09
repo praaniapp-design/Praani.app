@@ -27,10 +27,11 @@ const MUST_CLEAR = [
 ] as const
 
 /**
- * Slices that must survive logout. `billing` / `membershipPrompt` are
- * per-install, not per-member practice data.
+ * Slices that must survive logout practice clearing.
+ * `billing.deviceWelcomeComplete` is set true on logout so welcome does not replay;
+ * other billing session fields are reset separately by `logoutToWelcome`.
  */
-const MUST_SURVIVE = ['billing', 'membershipPrompt'] as const
+const MUST_SURVIVE_UNCHANGED = ['membershipPrompt'] as const
 
 /** State as it looks after member A has practised on this device. */
 function memberAState(): RootState {
@@ -45,6 +46,7 @@ function memberAState(): RootState {
       recentCourseIds: ['evening-unwind'],
     },
     mood: { ...PRISTINE.mood, onboardingComplete: true },
+    billing: { ...PRISTINE.billing, deviceWelcomeComplete: true },
     dailyRoutine: {
       ...PRISTINE.dailyRoutine,
       customTitle: 'Member A routine',
@@ -103,6 +105,23 @@ describe('clearMemberLocalState', () => {
     clearMemberLocalState(store.dispatch as AppDispatch)
 
     expect(store.getState().mood.onboardingComplete).toBe(true)
+    expect(store.getState().billing.deviceWelcomeComplete).toBe(true)
+  })
+
+  it('marks device welcome complete even when mood was incomplete', () => {
+    const store = configureStore({
+      reducer: rootReducer,
+      preloadedState: {
+        ...memberAState(),
+        mood: { ...PRISTINE.mood, onboardingComplete: false },
+        billing: { ...PRISTINE.billing, deviceWelcomeComplete: false },
+      },
+    })
+
+    clearMemberLocalState(store.dispatch as AppDispatch)
+
+    expect(store.getState().mood.onboardingComplete).toBe(true)
+    expect(store.getState().billing.deviceWelcomeComplete).toBe(true)
   })
 
   it('leaves no trace of the previous member in the cleared slices', () => {
@@ -129,19 +148,19 @@ describe('clearMemberLocalState', () => {
     expect(sync.lastSyncedUserId).toBeNull()
   })
 
-  it('keeps per-install slices that are not member practice data', () => {
+  it('keeps membership prompt install prefs that are not member practice data', () => {
     const seeded = memberAState()
     const store = makeStore()
 
     clearMemberLocalState(store.dispatch as AppDispatch)
 
     const state = store.getState()
-    for (const slice of MUST_SURVIVE) {
+    for (const slice of MUST_SURVIVE_UNCHANGED) {
       expect(state[slice]).toEqual(seeded[slice])
     }
   })
 
-  it('covers exactly the slices it claims to — no silent drift', () => {
+  it('covers exactly the practice slices it claims to — no silent drift', () => {
     const store = makeStore()
     const before = store.getState()
 
@@ -152,6 +171,7 @@ describe('clearMemberLocalState', () => {
       .filter((slice) => before[slice] !== after[slice])
       .sort()
 
-    expect(changed).toEqual([...MUST_CLEAR].sort())
+    // billing may also change when deviceWelcomeComplete flips false→true
+    expect(changed.filter((s) => s !== 'billing').sort()).toEqual([...MUST_CLEAR].sort())
   })
 })

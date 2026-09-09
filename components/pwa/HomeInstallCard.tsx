@@ -42,7 +42,7 @@ export function HomeInstallCard() {
         <View style={styles.copy}>
           <Text style={styles.eyebrow}>HOME SCREEN</Text>
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.subtitle}>{subtitle}</Text>
+          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
         <Pressable
           style={({ pressed }) => [styles.close, pressed && styles.pressed]}

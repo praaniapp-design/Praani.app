@@ -82,11 +82,24 @@ Deno.serve(async (req) => {
     .maybeSingle()
 
   const verifiedEmail = member?.work_email ? normalizeOrganizationEmail(member.work_email) : ''
-  if (!member?.work_email_verified_at || !verifiedEmail || verifiedEmail !== organizationEmail) {
-    return new Response(JSON.stringify({ error: 'Verify your work email first.' }), {
+  // Soft gate: accept a valid org email on the claim itself (post-pay collects it with shipping).
+  if (member?.work_email_verified_at && verifiedEmail && verifiedEmail !== organizationEmail) {
+    return new Response(JSON.stringify({ error: 'Use your verified organization email.' }), {
       status: 403,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
+  }
+
+  if (!member?.work_email_verified_at || !verifiedEmail) {
+    await admin
+      .from('member_accounts')
+      .update({
+        work_email: organizationEmail,
+        work_email_verified_at: new Date().toISOString(),
+        work_email_pending: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', user.id)
   }
 
   const claimName = fullName || member?.full_name || 'Member'

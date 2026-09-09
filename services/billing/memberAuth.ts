@@ -16,6 +16,8 @@ export type MemberProfile = {
   billingCity?: string | null
   billingState?: string | null
   billingAddress?: string | null
+  billingAddressLine2?: string | null
+  billingPincode?: string | null
   billingMobile?: string | null
   billingEmployeeId?: string | null
 }
@@ -34,6 +36,8 @@ type AuthPayload = MemberProfile & {
   billingCity?: string | null
   billingState?: string | null
   billingAddress?: string | null
+  billingAddressLine2?: string | null
+  billingPincode?: string | null
   billingMobile?: string | null
   billingEmployeeId?: string | null
   pinUpdated?: boolean
@@ -83,6 +87,8 @@ function toProfile(data: AuthPayload): MemberProfile {
     billingCity: data.billingCity ?? null,
     billingState: data.billingState ?? null,
     billingAddress: data.billingAddress ?? null,
+    billingAddressLine2: data.billingAddressLine2 ?? null,
+    billingPincode: data.billingPincode ?? null,
     billingMobile: data.billingMobile ?? null,
     billingEmployeeId: data.billingEmployeeId ?? null,
   }
@@ -110,21 +116,36 @@ export async function saveBillingDetails(
   fields: {
     organizationName: string
     billingAddress: string
+    billingAddressLine2?: string
+    billingCity: string
+    billingState: string
+    billingPincode: string
     billingMobile: string
     billingEmployeeId: string
+    workEmail?: string
   }
 ): Promise<{
   organizationName: string
   billingAddress: string
+  billingAddressLine2: string
+  billingCity: string
+  billingState: string
+  billingPincode: string
   billingMobile: string
   billingEmployeeId: string
+  workEmail: string | null
 }> {
   const data = await invokeMemberAuth(supabase, {
     action: 'save-billing-details',
     organizationName: fields.organizationName.trim(),
     billingAddress: fields.billingAddress.trim(),
+    billingAddressLine2: fields.billingAddressLine2?.trim() ?? '',
+    billingCity: fields.billingCity.trim(),
+    billingState: fields.billingState.trim(),
+    billingPincode: fields.billingPincode.trim(),
     billingMobile: fields.billingMobile.trim(),
     billingEmployeeId: fields.billingEmployeeId.trim(),
+    workEmail: fields.workEmail?.trim() ?? '',
   })
   if (!data.ok) {
     throw new Error(data.error ?? 'Could not save billing details.')
@@ -132,8 +153,23 @@ export async function saveBillingDetails(
   return {
     organizationName: data.organizationName ?? fields.organizationName.trim(),
     billingAddress: data.billingAddress ?? fields.billingAddress.trim(),
+    billingAddressLine2: String(
+      (data as { billingAddressLine2?: string }).billingAddressLine2 ??
+        fields.billingAddressLine2 ??
+        ''
+    ),
+    billingCity: String(
+      (data as { billingCity?: string }).billingCity ?? fields.billingCity.trim()
+    ),
+    billingState: String(
+      (data as { billingState?: string }).billingState ?? fields.billingState.trim()
+    ),
+    billingPincode: String(
+      (data as { billingPincode?: string }).billingPincode ?? fields.billingPincode.trim()
+    ),
     billingMobile: data.billingMobile ?? fields.billingMobile.trim(),
     billingEmployeeId: data.billingEmployeeId ?? fields.billingEmployeeId.trim(),
+    workEmail: (data.workEmail as string | null | undefined) ?? fields.workEmail?.trim() ?? null,
   }
 }
 

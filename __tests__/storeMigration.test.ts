@@ -2,10 +2,10 @@ import { billingInitialState } from '../redux/billingSlice'
 import { membershipPromptInitialState } from '../redux/membershipPromptSlice'
 
 /**
- * Persist config is version 15 in redux/store.ts.
+ * Persist config is version 16 in redux/store.ts.
  * Migration seeds missing keys and clears persisted entitlement flags.
  */
-describe('store migration persist v15 expectations', () => {
+describe('store migration persist v16 expectations', () => {
   it('billingInitialState has the expected entitlement keys', () => {
     expect(billingInitialState).toEqual(
       expect.objectContaining({
@@ -13,6 +13,7 @@ describe('store migration persist v15 expectations', () => {
         planExpiresAt: null,
         lastSyncedAt: null,
         bootstrapComplete: false,
+        deviceWelcomeComplete: false,
         linkedEmail: null,
         username: null,
         displayName: null,
@@ -23,6 +24,7 @@ describe('store migration persist v15 expectations', () => {
     expect(Object.keys(billingInitialState).sort()).toEqual(
       [
         'bootstrapComplete',
+        'deviceWelcomeComplete',
         'displayName',
         'installId',
         'isPro',
