@@ -8,6 +8,8 @@ const BASE = {
   mobile: '9994276939',
   organization: 'bob',
   employeeId: 'EC-1024',
+  billingAddress: 'No. 14, MG Road, Bengaluru, Karnataka 560001',
+  billingMobile: '9994276939',
   amountPaise: 200000,
   plan: 'annual_corporate' as const,
   paymentId: 'pay_TXFhPNfU5y9yUT',

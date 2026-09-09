@@ -26,6 +26,8 @@ export type ReceiptFields = {
   mobile: string
   organization: string
   employeeId?: string
+  billingAddress?: string
+  billingMobile?: string
   billingCity?: string
   billingState?: string
   amountPaise: number
@@ -238,13 +240,16 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   const fy = receiptFinancialYear(fields.paidAt)
   const plan = planCopy(fields.plan)
   const usesFinancialYearPeriod = fields.plan === 'annual_corporate'
-  const tablePeriod = usesFinancialYearPeriod ? fy.label : '12 months'
+  // Corporate receipts already show the Indian FY period (01 Apr – 31 Mar). We skip
+  // the extra “FY 2026–27” line in the membership details card.
+  const tablePeriod = usesFinancialYearPeriod ? '' : '12 months'
   const membershipPeriod = usesFinancialYearPeriod
     ? fy.periodLabel
     : `${paidDate} \u2013 ${addYear(fields.paidAt)}`
   const org = titleCase(fields.organization)
-  const member = titleCase(fields.memberName) || 'Member'
   const employeeId = (fields.employeeId || '').trim()
+  const billingAddress = (fields.billingAddress || '').trim()
+  const billingMobile = formatMobile(fields.billingMobile || fields.mobile || '')
 
   const L = 48
   const R = 547
@@ -252,26 +257,34 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   const INK = '0.102 0.169 0.145 rg'
   const SUB = '0.333 0.420 0.388 rg'
   const CREAM = '1.000 0.984 0.965 rg'
-  const NIGHT = '0.043 0.078 0.071 rg'
+  // Brand green header (#2E5E4E) — theme-aligned, not near-black.
+  const HEADER = '0.180 0.369 0.306 rg'
   const PRIMARY = '0.180 0.369 0.306 rg'
+  const HEADER_DEEP = '0.122 0.298 0.247 rg'
   const WASH = '0.910 0.929 0.914 rg'
   const RULE = '0.918 0.925 0.906 RG'
   const CREAM_TEXT = '0.984 0.965 0.925 rg'
-  const CREAM_MUTED = '0.728 0.714 0.685 rg'
+  const CREAM_MUTED = '0.820 0.890 0.855 rg'
   const LOGO = 48
   const LOGO_PAD = 5
   const LOGO_INNER = LOGO - LOGO_PAD * 2
 
   const billed: string[] = [SUB, text('F2', 8, L, 652, 'BILLED TO')]
   let billedY = 632
-  billed.push(...billedLine('Employee name', member, billedY, L, INK, SUB))
-  billedY -= 36
   if (org) {
-    billed.push(...billedLine('Organisation', org, billedY, L, INK, SUB))
+    billed.push(...billedLine('Organization name', org, billedY, L, INK, SUB))
     billedY -= 36
   }
   if (employeeId) {
-    billed.push(...billedLine('Employee ID', employeeId, billedY, L, INK, SUB))
+    billed.push(...billedLine('Employee ID number', employeeId, billedY, L, INK, SUB))
+    billedY -= 36
+  }
+  if (billingAddress) {
+    billed.push(...billedLine('Address', billingAddress, billedY, L, INK, SUB))
+    billedY -= 36
+  }
+  if (billingMobile && billingMobile !== '-') {
+    billed.push(...billedLine('Mobile number', billingMobile, billedY, L, INK, SUB))
   }
 
   const details: string[] = [
@@ -294,28 +307,31 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     details.push(INK, text('F2', 10, C2, detailY, lineText))
     detailY -= 13
   }
-  details.push(
-    SUB,
-    text('F1', 8, C2, detailY - 6, 'Financial year'),
-    INK,
-    text('F2', 10, C2, detailY - 20, fy.label)
-  )
+  if (!usesFinancialYearPeriod) {
+    details.push(
+      SUB,
+      text('F1', 8, C2, detailY - 6, 'Financial year'),
+      INK,
+      text('F2', 10, C2, detailY - 20, fy.label)
+    )
+  }
 
   const logoX = L
   // Center the mark against the full brand stack (name + tagline + contact).
-  const logoY = 742
+  const logoY = 748
   const brandX = L + LOGO + 14
   const pillW = 58
   const pillH = 22
   const pillX = R - pillW
-  const pillY = 678
+  // Slightly lower so it sits cleanly below the header rule.
+  const pillY = 672
 
   const ops = [
     CREAM,
     rect(0, 0, 595, 842),
-    NIGHT,
+    HEADER,
     rect(0, 698, 595, 144),
-    PRIMARY,
+    HEADER_DEEP,
     rect(0, 698, 595, 3),
     CREAM,
     roundedRect(logoX, logoY, LOGO, LOGO, 14),
@@ -323,15 +339,15 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     CREAM_TEXT,
     text('F4', 24, brandX, 784, 'Praani'),
     CREAM_MUTED,
-    text('F1', 8.5, brandX, 766, 'Digital wellness platform'),
-    text('F1', 8, brandX, 752, 'praani.app  \u00B7  support@praani.app'),
+    text('F1', 8.5, brandX, 770, 'Digital wellness platform'),
+    text('F1', 8, brandX, 756, 'praani.app  \u00B7  support@praani.app'),
     CREAM_MUTED,
     textRight('F2', 8, R, 784, 'MEMBERSHIP'),
     CREAM_TEXT,
     textRight('F4', 20, R, 762, 'Payment receipt'),
     CREAM_MUTED,
     textRight('F1', 9, R, 744, fields.invoiceNumber),
-    PRIMARY,
+    HEADER_DEEP,
     roundedRect(pillX, pillY, pillW, pillH, 11),
     CREAM_TEXT,
     textCenter('F2', 8, pillX + pillW / 2, pillY + 7, 'PAID'),
@@ -353,9 +369,7 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     INK,
     textRight('F2', 10, R, 376, amount),
     SUB,
-    text('F1', 9.5, C2, 358, 'Tax'),
-    INK,
-    textRight('F1', 10, R, 358, 'Not applicable'),
+    text('F1', 8.5, C2, 358, '(Inclusive of all applicable fees)'),
     '0.6 w',
     RULE,
     line(C2, 346, R, 346),
@@ -385,8 +399,6 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
       'This computer-generated receipt confirms payment for the Praani Annual Wellness'
     ),
     text('F1', 8.5, L, 153, 'Membership stated above. No signature is required.'),
-    text('F1', 8.5, L, 134, 'GST: Praani is currently not registered under GST.'),
-    text('F1', 8.5, L, 121, 'GST has not been charged on this receipt.'),
     '0.5 w',
     RULE,
     line(L, 96, R, 96),

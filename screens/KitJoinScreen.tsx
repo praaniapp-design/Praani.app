@@ -4,14 +4,13 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
 import { FormField, FormSection } from '../components/membership/FormPrimitives'
-import { DobPicker, FormSelect } from '../components/membership/FormSelect'
+import { DobPicker } from '../components/membership/FormSelect'
 import { PlanSelector } from '../components/membership/PlanSelector'
 import { StudioActionRow, StudioCard } from '../components/membership/StudioCard'
 import { StudioFormShell } from '../components/membership/StudioFormShell'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { ProductCopy } from '../constants/ProductCopy'
-import { INDIAN_STATE_OPTIONS, isIndianStateOrUt } from '../constants/IndianStates'
 import { planFromMemberType, rupeesForPlan } from '../constants/MembershipPricing'
 import type { MemberType } from '../constants/MembershipPricing'
 import { useAppDispatch } from '../hooks/useAppDispatch'
@@ -36,7 +35,6 @@ import {
   submitPinSupportRequest,
   unlockMember,
 } from '../services/billing/memberAuth'
-import { isValidBillingCity } from '../services/billing/billingDetails'
 import { validateOrganizationEmail } from '../services/billing/organizationEmail'
 import {
   ensureKitAuthSession,
@@ -64,8 +62,9 @@ type FieldErrors = {
   mobile?: string
   organization?: string
   workEmail?: string
-  city?: string
-  state?: string
+  billingAddress?: string
+  billingMobile?: string
+  billingEmployeeId?: string
   terms?: string
   plan?: string
 }
@@ -82,8 +81,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [name, setName] = useState(displayName ?? '')
   const [mobile, setMobile] = useState(username ?? '')
   const [organization, setOrganization] = useState('')
-  const [billingCity, setBillingCity] = useState('')
-  const [billingState, setBillingState] = useState('')
+  const [billingAddress, setBillingAddress] = useState('')
+  const [billingMobile, setBillingMobile] = useState('')
+  const [billingEmployeeId, setBillingEmployeeId] = useState('')
   const [workEmail, setWorkEmail] = useState('')
   const [memberType, setMemberType] = useState<MemberType | null>('corporate')
   const [showCompany, setShowCompany] = useState(false)
@@ -127,11 +127,16 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       setOrganization(profile.organizationName)
       setShowCompany(true)
     }
-    if (profile.billingCity) {
-      setBillingCity(profile.billingCity)
+    if (profile.billingAddress) {
+      setBillingAddress(profile.billingAddress)
     }
-    if (profile.billingState) {
-      setBillingState(profile.billingState)
+    if (profile.billingMobile) {
+      setBillingMobile(profile.billingMobile)
+    } else if (profile.username) {
+      setBillingMobile(profile.username)
+    }
+    if (profile.billingEmployeeId) {
+      setBillingEmployeeId(profile.billingEmployeeId)
     }
     if (profile.workEmail) {
       setWorkEmail(profile.workEmail)
@@ -145,8 +150,14 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     const pinReady = Boolean(profile.hasPin)
     setHasPin(pinReady)
     const hasBilling = Boolean(
-      (payment?.billingCity && payment?.billingState) ||
-        (profile.billingCity && profile.billingState)
+      (payment?.billingAddress &&
+        payment?.billingMobile &&
+        payment?.billingEmployeeId &&
+        payment?.billingOrganization) ||
+        (profile.billingAddress &&
+          profile.billingMobile &&
+          profile.billingEmployeeId &&
+          profile.organizationName)
     )
     setHasBillingDetails(hasBilling)
     if (isPaid) {
@@ -163,10 +174,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         if (current === 'support') {
           return current
         }
-        if (!pinReady) {
-          return 'setPin'
+        if (!hasBilling) {
+          return 'billing'
         }
-        return hasBilling ? 'member' : 'billing'
+        return pinReady ? 'member' : 'setPin'
       })
     }
     const claim = await fetchOwnHeadphoneClaim(supabase)
@@ -301,7 +312,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       await startMembershipCheckout(supabase, memberType)
       setPaid(true)
       setJustPaid(true)
-      setFlow('setPin')
+      setFlow('billing')
       await refreshBillingEntitlements(dispatch)
     } catch (e) {
       const raw = e instanceof Error ? e.message : ''
@@ -498,11 +509,14 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (organization.trim().length < 2) {
       next.organization = C.errors.organization
     }
-    if (!isValidBillingCity(billingCity)) {
-      next.city = C.errors.city
+    if (billingEmployeeId.trim().length < 2) {
+      next.billingEmployeeId = C.errors.employeeId
     }
-    if (!isIndianStateOrUt(billingState)) {
-      next.state = C.errors.state
+    if (billingAddress.trim().length < 8) {
+      next.billingAddress = C.errors.address
+    }
+    if (!isValidIndianMobile(billingMobile)) {
+      next.billingMobile = C.errors.mobile
     }
     setFieldErrors(next)
     if (Object.keys(next).length > 0) {
@@ -516,12 +530,14 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       }
       const saved = await saveBillingDetails(supabase, {
         organizationName: organization.trim(),
-        billingCity: billingCity.trim(),
-        billingState,
+        billingAddress: billingAddress.trim(),
+        billingMobile: billingMobile.trim(),
+        billingEmployeeId: billingEmployeeId.trim(),
       })
       setOrganization(saved.organizationName)
-      setBillingCity(saved.billingCity)
-      setBillingState(saved.billingState)
+      setBillingAddress(saved.billingAddress)
+      setBillingMobile(saved.billingMobile)
+      setBillingEmployeeId(saved.billingEmployeeId)
       setHasBillingDetails(true)
       setFlow(hasPin ? 'member' : 'setPin')
     } catch (e) {
@@ -681,21 +697,31 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             error={fieldErrors.organization}
           />
           <FormField
-            label={C.fields.city}
-            value={billingCity}
-            onChangeText={setBillingCity}
+            label={C.fields.employeeId}
+            value={billingEmployeeId}
+            onChangeText={setBillingEmployeeId}
+            autoCapitalize="characters"
+            required
+            error={fieldErrors.billingEmployeeId}
+          />
+          <FormField
+            label={C.fields.address}
+            value={billingAddress}
+            onChangeText={setBillingAddress}
             autoCapitalize="words"
             required
-            error={fieldErrors.city}
+            error={fieldErrors.billingAddress}
           />
-          <FormSelect
-            label={C.fields.state}
-            value={billingState}
-            options={INDIAN_STATE_OPTIONS}
-            onChange={setBillingState}
-            placeholder={C.statePlaceholder}
+          <FormField
+            label={C.fields.mobile}
+            value={billingMobile}
+            onChangeText={(t) => setBillingMobile(t.replace(/\D/g, '').slice(0, 10))}
+            keyboardType="number-pad"
+            maxLength={10}
+            autoCapitalize="none"
+            required
+            error={fieldErrors.billingMobile}
           />
-          {fieldErrors.state ? <Text style={styles.error}>{fieldErrors.state}</Text> : null}
         </FormSection>
       ) : null}
 

@@ -12,7 +12,6 @@ import {
   normalizeDob,
 } from '../_shared/indianPhone.ts'
 import { hashSecret, syntheticMemberEmail, verifySecret } from '../_shared/pinHash.ts'
-import { isIndianStateOrUt } from '../_shared/indianStates.ts'
 
 function cleanName(raw: unknown): string {
   return String(raw ?? '')
@@ -20,15 +19,18 @@ function cleanName(raw: unknown): string {
     .slice(0, 80)
 }
 
-function cleanCity(raw: unknown): string {
+function cleanAddress(raw: unknown): string {
   return String(raw ?? '')
     .trim()
     .replace(/\s+/g, ' ')
-    .slice(0, 60)
+    .slice(0, 220)
 }
 
-function isValidCity(value: string): boolean {
-  return value.length >= 2 && value.length <= 60 && /^[A-Za-z][A-Za-z .'-]*$/.test(value)
+function cleanEmployeeId(raw: unknown): string {
+  return String(raw ?? '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .slice(0, 80)
 }
 
 function randomPassword(): string {
@@ -266,7 +268,7 @@ Deno.serve(async (req) => {
     const { data } = await admin
       .from('member_accounts')
       .select(
-        'username, full_name, organization_name, member_type, work_email, work_email_verified_at, pin_hash, billing_city, billing_state'
+        'username, full_name, organization_name, member_type, work_email, work_email_verified_at, pin_hash, billing_city, billing_state, billing_address, billing_mobile, billing_employee_id'
       )
       .eq('user_id', user.id)
       .maybeSingle()
@@ -281,6 +283,9 @@ Deno.serve(async (req) => {
       hasPin: Boolean(data?.pin_hash),
       billingCity: data?.billing_city ?? null,
       billingState: data?.billing_state ?? null,
+      billingAddress: data?.billing_address ?? null,
+      billingMobile: data?.billing_mobile ?? null,
+      billingEmployeeId: data?.billing_employee_id ?? null,
     })
   }
 
@@ -782,17 +787,21 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: 'Unauthorized' }, 401)
 
     const organizationName = cleanName(body?.organizationName).slice(0, 160)
-    const billingCity = cleanCity(body?.billingCity)
-    const billingState = String(body?.billingState ?? '').trim()
+    const billingAddress = cleanAddress(body?.billingAddress)
+    const billingMobile = cleanPhone(body?.billingMobile)
+    const billingEmployeeId = cleanEmployeeId(body?.billingEmployeeId)
 
     if (organizationName.length < 2) {
       return json({ error: 'Enter your organization name.' }, 400)
     }
-    if (!isValidCity(billingCity)) {
-      return json({ error: 'Enter a valid city.' }, 400)
+    if (billingEmployeeId.length < 2) {
+      return json({ error: 'Enter employee ID number.' }, 400)
     }
-    if (!isIndianStateOrUt(billingState)) {
-      return json({ error: 'Select a state or union territory.' }, 400)
+    if (billingAddress.length < 8) {
+      return json({ error: 'Enter full address.' }, 400)
+    }
+    if (!isValidIndianMobile(billingMobile)) {
+      return json({ error: 'Enter a valid mobile number.' }, 400)
     }
 
     const now = new Date().toISOString()
@@ -800,8 +809,9 @@ Deno.serve(async (req) => {
       .from('member_accounts')
       .update({
         organization_name: organizationName,
-        billing_city: billingCity,
-        billing_state: billingState,
+        billing_address: billingAddress,
+        billing_mobile: billingMobile,
+        billing_employee_id: billingEmployeeId,
         updated_at: now,
       })
       .eq('user_id', user.id)
@@ -821,8 +831,9 @@ Deno.serve(async (req) => {
         .from('kit_payments')
         .update({
           billing_organization: organizationName,
-          billing_city: billingCity,
-          billing_state: billingState,
+          billing_address: billingAddress,
+          billing_mobile: billingMobile,
+          billing_employee_id: billingEmployeeId,
           updated_at: now,
         })
         .eq('id', payment.id)
@@ -833,8 +844,9 @@ Deno.serve(async (req) => {
     return json({
       ok: true,
       organizationName,
-      billingCity,
-      billingState,
+      billingAddress,
+      billingMobile,
+      billingEmployeeId,
     })
   }
 

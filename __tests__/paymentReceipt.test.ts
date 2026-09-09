@@ -165,7 +165,6 @@ describe('receipt pdf document', () => {
   it('names the corporate plan and financial-year membership period', () => {
     expect(doc).toContain('Corporate Employee Wellness Plan')
     expect(doc).toContain('Praani Annual Wellness Membership')
-    expect(doc).toContain('FY 2026\\22627')
     expect(doc).toContain('01 Apr 2026 \\226 31 Mar 2027')
     expect(doc).toContain('02 Sep 2026')
     expect(doc).not.toContain('01 Sep 2027')
@@ -173,10 +172,10 @@ describe('receipt pdf document', () => {
     expect(doc).not.toContain('12 months')
   })
 
-  it('states that GST is not registered or charged, without calling this a tax invoice', () => {
-    expect(doc).toContain('currently not registered under GST')
-    expect(doc).toContain('GST has not been charged on this receipt')
-    expect(doc).not.toContain('GST tax invoice')
+  it('omits GST registration/charge note text', () => {
+    expect(doc).not.toContain('currently not registered under GST')
+    expect(doc).not.toContain('GST has not been charged on this receipt')
+    expect(doc).not.toContain('GST: Praani')
   })
 
   it('omits Employee ID when it is unavailable', () => {
@@ -185,7 +184,7 @@ describe('receipt pdf document', () => {
 
   it('prints Employee ID only when a value is present', () => {
     const withId = ascii(buildReceiptPdfBytes({ ...FIELDS, employeeId: 'EC-1024' }))
-    expect(withId).toContain('Employee ID')
+    expect(withId).toContain('Employee ID number')
     expect(withId).toContain('EC-1024')
   })
 
@@ -195,9 +194,10 @@ describe('receipt pdf document', () => {
     )
     expect(sparse).not.toContain('undefined')
     expect(sparse).not.toContain('NaN')
-    expect(sparse).toContain('Member')
     expect(sparse).not.toContain('Employee ID')
-    expect(sparse).not.toContain('Organisation')
+    expect(sparse).not.toContain('Organization name')
+    expect(sparse).not.toContain('Address')
+    expect(sparse).not.toContain('Mobile number')
   })
 
   it('does not print billing city or state on the receipt', () => {
@@ -219,7 +219,6 @@ describe('receipt pdf document', () => {
         paidAt: '2027-04-01T00:00:00+05:30',
       })
     )
-    expect(later).toContain('FY 2027\\22628')
     expect(later).toContain('01 Apr 2027 \\226 31 Mar 2028')
     expect(later).toContain('01 Apr 2027')
   })

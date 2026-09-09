@@ -15,6 +15,9 @@ export type MemberProfile = {
   hasPin?: boolean
   billingCity?: string | null
   billingState?: string | null
+  billingAddress?: string | null
+  billingMobile?: string | null
+  billingEmployeeId?: string | null
 }
 
 type AuthPayload = MemberProfile & {
@@ -30,6 +33,9 @@ type AuthPayload = MemberProfile & {
   workEmailVerifiedAt?: string | null
   billingCity?: string | null
   billingState?: string | null
+  billingAddress?: string | null
+  billingMobile?: string | null
+  billingEmployeeId?: string | null
   pinUpdated?: boolean
   signInAgain?: boolean
 }
@@ -76,6 +82,9 @@ function toProfile(data: AuthPayload): MemberProfile {
     hasPin: data.hasPin,
     billingCity: data.billingCity ?? null,
     billingState: data.billingState ?? null,
+    billingAddress: data.billingAddress ?? null,
+    billingMobile: data.billingMobile ?? null,
+    billingEmployeeId: data.billingEmployeeId ?? null,
   }
 }
 
@@ -98,21 +107,33 @@ export async function fetchMemberProfile(supabase: SupabaseClient): Promise<Memb
 
 export async function saveBillingDetails(
   supabase: SupabaseClient,
-  fields: { organizationName: string; billingCity: string; billingState: string }
-): Promise<{ organizationName: string; billingCity: string; billingState: string }> {
+  fields: {
+    organizationName: string
+    billingAddress: string
+    billingMobile: string
+    billingEmployeeId: string
+  }
+): Promise<{
+  organizationName: string
+  billingAddress: string
+  billingMobile: string
+  billingEmployeeId: string
+}> {
   const data = await invokeMemberAuth(supabase, {
     action: 'save-billing-details',
     organizationName: fields.organizationName.trim(),
-    billingCity: fields.billingCity.trim(),
-    billingState: fields.billingState.trim(),
+    billingAddress: fields.billingAddress.trim(),
+    billingMobile: fields.billingMobile.trim(),
+    billingEmployeeId: fields.billingEmployeeId.trim(),
   })
   if (!data.ok) {
     throw new Error(data.error ?? 'Could not save billing details.')
   }
   return {
     organizationName: data.organizationName ?? fields.organizationName.trim(),
-    billingCity: data.billingCity ?? fields.billingCity.trim(),
-    billingState: data.billingState ?? fields.billingState.trim(),
+    billingAddress: data.billingAddress ?? fields.billingAddress.trim(),
+    billingMobile: data.billingMobile ?? fields.billingMobile.trim(),
+    billingEmployeeId: data.billingEmployeeId ?? fields.billingEmployeeId.trim(),
   }
 }
 

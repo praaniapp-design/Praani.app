@@ -141,6 +141,8 @@ function buildReceiptHtml(fields: {
   mobile: string
   organization: string
   employeeId?: string
+  billingAddress?: string
+  billingMobile?: string
   billingCity?: string
   billingState?: string
   amountPaise: number
@@ -154,12 +156,16 @@ function buildReceiptHtml(fields: {
   const plan = planCopy(fields.plan)
   const fy = indianFinancialYearFromDate(new Date(fields.paidAt))
   const usesFinancialYearPeriod = fields.plan === 'annual_corporate'
-  const tablePeriod = usesFinancialYearPeriod ? fy.label : '12 months'
+  // Corporate receipts already show the Indian FY period (01 Apr – 31 Mar). Skip
+  // the extra “FY 2026–27” line.
+  const tablePeriod = usesFinancialYearPeriod ? '' : '12 months'
   const membershipPeriod = usesFinancialYearPeriod
     ? fy.periodLabel
     : `${paidDate} – ${addYear(fields.paidAt)}`
   const org = fields.organization.trim()
   const employeeId = (fields.employeeId ?? '').trim()
+  const billingAddress = String(fields.billingAddress ?? '').trim()
+  const billingMobile = String(fields.billingMobile ?? fields.mobile ?? '').trim()
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -175,7 +181,7 @@ function buildReceiptHtml(fields: {
     --ink: #1A2B25;
     --muted: #556B63;
     --soft: #5F7269;
-    --night: #0B1412;
+    --night: #2E5E4E;
     --primary: #2E5E4E;
     --forest-deep: #1F4C3F;
     --wash: #E8EDE9;
@@ -221,7 +227,7 @@ function buildReceiptHtml(fields: {
     padding: 22px 24px 26px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
     border-bottom: 3px solid var(--primary);
   }
-  .brand-panel { display: flex; align-items: flex-start; gap: 14px; }
+  .brand-panel { display: flex; align-items: center; gap: 14px; }
   .logo {
     width: 48px; height: 48px; border-radius: 12px; overflow: hidden;
     flex-shrink: 0; background: var(--cream);
@@ -242,7 +248,7 @@ function buildReceiptHtml(fields: {
     letter-spacing: -0.03em; margin-top: 4px; text-transform: none;
   }
   .title-panel .status {
-    margin-top: 10px; margin-left: auto; display: inline-block;
+    margin-top: 14px; margin-left: auto; display: inline-block;
     font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
     background: var(--primary); color: #fff; padding: 5px 12px; border-radius: 999px; border: 0;
   }
@@ -349,13 +355,28 @@ function buildReceiptHtml(fields: {
         <div>
           <div class="section-label">Billed to</div>
           <div class="box party-box">
-            <div class="party-row"><span>Employee Name</span> ${escapeHtml(fields.memberName)}</div>
             ${
-              org ? `<div class="party-row"><span>Organisation</span> ${escapeHtml(org)}</div>` : ''
+              org
+                ? `<div class="party-row"><span>Organization Name</span> ${escapeHtml(org)}</div>`
+                : ''
             }
             ${
               employeeId
-                ? `<div class="party-row"><span>Employee ID</span> ${escapeHtml(employeeId)}</div>`
+                ? `<div class="party-row"><span>Employee ID Number</span> ${escapeHtml(
+                    employeeId
+                  )}</div>`
+                : ''
+            }
+            ${
+              billingAddress
+                ? `<div class="party-row"><span>Address</span> ${escapeHtml(billingAddress)}</div>`
+                : ''
+            }
+            ${
+              billingMobile
+                ? `<div class="party-row"><span>Mobile Number</span> ${escapeHtml(
+                    billingMobile
+                  )}</div>`
                 : ''
             }
           </div>
@@ -366,7 +387,11 @@ function buildReceiptHtml(fields: {
             <div class="party-row"><span>Payment Date</span> ${escapeHtml(paidDate)}</div>
             <div class="party-row"><span>Payment Mode</span> Razorpay (Online)</div>
             <div class="party-row"><span>Membership Type</span> ${escapeHtml(plan.type)}</div>
-            <div class="party-row"><span>Financial Year</span> ${escapeHtml(fy.label)}</div>
+            ${
+              usesFinancialYearPeriod
+                ? ''
+                : `<div class="party-row"><span>Financial Year</span> ${escapeHtml(fy.label)}</div>`
+            }
           </div>
         </div>
       </div>
@@ -410,8 +435,8 @@ function buildReceiptHtml(fields: {
             <span class="v">₹${escapeHtml(amount)}</span>
           </div>
           <div class="amount-row">
-            <span class="k">Tax</span>
-            <span class="v">Not applicable</span>
+            <span class="k">(Inclusive of all applicable fees)</span>
+            <span class="v"></span>
           </div>
           <div class="amount-row grand">
             <span class="k">Total paid</span>
@@ -428,7 +453,6 @@ function buildReceiptHtml(fields: {
       <div class="notes">
         <div class="section-label">Terms &amp; notes</div>
         <p>This computer-generated receipt confirms payment for the Praani Annual Wellness Membership stated above. No signature is required.</p>
-        <p>GST: Praani is currently not registered under GST. GST has not been charged on this receipt.</p>
       </div>
     </div>
 
@@ -478,7 +502,7 @@ Deno.serve(async (req) => {
   const { data: payment } = await admin
     .from('kit_payments')
     .select(
-      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_city, billing_state'
+      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_city, billing_state, billing_address, billing_mobile, billing_employee_id'
     )
     .eq('user_id', user.id)
     .eq('status', 'captured')
@@ -504,7 +528,9 @@ Deno.serve(async (req) => {
 
   const { data: member } = await admin
     .from('member_accounts')
-    .select('username, full_name, organization_name, work_email, billing_city, billing_state')
+    .select(
+      'username, full_name, organization_name, work_email, billing_city, billing_state, billing_address, billing_mobile, billing_employee_id'
+    )
     .eq('user_id', user.id)
     .maybeSingle()
 
@@ -523,6 +549,14 @@ Deno.serve(async (req) => {
     ''
   const billingCity = String(payment.billing_city ?? '').trim() || member?.billing_city || ''
   const billingState = String(payment.billing_state ?? '').trim() || member?.billing_state || ''
+  const billingAddress =
+    String(payment.billing_address ?? '').trim() || member?.billing_address || ''
+  const billingMobile =
+    String(payment.billing_mobile ?? '').trim() ||
+    member?.billing_mobile ||
+    member?.username ||
+    user.phone ||
+    ''
   const mobile = member?.username || user.phone || ''
 
   const { data: claim } = await admin
@@ -537,7 +571,10 @@ Deno.serve(async (req) => {
     memberName: String(memberName),
     mobile: String(mobile),
     organization: String(organization),
-    employeeId,
+    employeeId:
+      String(payment.billing_employee_id ?? '').trim() || member?.billing_employee_id || employeeId,
+    billingAddress: String(billingAddress),
+    billingMobile: String(billingMobile),
     billingCity: String(billingCity),
     billingState: String(billingState),
     amountPaise: payment.amount_paise,
@@ -560,6 +597,8 @@ Deno.serve(async (req) => {
     mobile: receiptFields.mobile,
     organization: receiptFields.organization,
     employeeId: receiptFields.employeeId || undefined,
+    billingAddress: receiptFields.billingAddress,
+    billingMobile: receiptFields.billingMobile,
     billingCity: receiptFields.billingCity,
     billingState: receiptFields.billingState,
     plan: receiptFields.plan,
