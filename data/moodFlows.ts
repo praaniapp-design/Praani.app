@@ -44,8 +44,8 @@ export const MOOD_FLOWS: MoodFlow[] = [
       { modality: 'yoga', courseId: 'stress-relief-15', label: 'Stress release' },
       {
         modality: 'listen',
-        soundTrackId: 'legacy-deep-quick-relax',
-        label: 'Deep quick relaxation',
+        soundTrackId: 'essential-breathing-6',
+        label: 'Breathing meditation',
       },
     ],
   },
@@ -110,8 +110,8 @@ export const MOOD_FLOWS: MoodFlow[] = [
       { modality: 'yoga', courseId: 'focus-balance-10', label: 'Balance & focus' },
       {
         modality: 'listen',
-        soundTrackId: 'legacy-deep-breathing',
-        label: 'Deep breathing meditation',
+        soundTrackId: 'essential-breathing-6',
+        label: 'Breathing meditation',
       },
     ],
   },
@@ -156,8 +156,8 @@ export const MOOD_FLOWS: MoodFlow[] = [
       { modality: 'yoga', courseId: 'evening-unwind', label: 'Evening unwind' },
       {
         modality: 'listen',
-        soundTrackId: 'legacy-deep-sleep',
-        label: 'Deep sleep',
+        soundTrackId: 'essential-complete-19',
+        label: 'Complete meditation',
       },
     ],
   },

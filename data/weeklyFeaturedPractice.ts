@@ -126,10 +126,10 @@ export const WEEKLY_FEATURED: WeeklyDayDef[] = [
     shortLabel: 'T',
     day: {
       modality: 'meditate',
-      title: 'Quick focus',
-      subtitle: '5 min · listen · short reset',
+      title: 'Breathing meditation',
+      subtitle: '6 min · listen · guided calm',
       tagline: 'Stay centered',
-      essentialsId: 'legacy-quick-powerful',
+      essentialsId: 'essential-breathing-6',
     },
     evening: {
       modality: 'meditate',
@@ -192,10 +192,10 @@ export const WEEKLY_FEATURED: WeeklyDayDef[] = [
     },
     evening: {
       modality: 'meditate',
-      title: 'Deep sleep',
-      subtitle: '8 min · listen · drift into rest',
+      title: 'Complete meditation',
+      subtitle: '19 min · listen · full body awareness',
       tagline: 'Sunday night rest',
-      essentialsId: 'legacy-deep-sleep',
+      essentialsId: 'essential-complete-19',
     },
   },
 ]

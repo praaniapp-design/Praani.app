@@ -10,12 +10,15 @@ import React, {
 } from 'react'
 import type { ReactNode } from 'react'
 import { Platform } from 'react-native'
+import { AppConfig } from '../constants/AppConfig'
 
+/** Legacy keys — cleared once so old snooze / session gates do not hide the card. */
 const SNOOZE_UNTIL_KEY = '@pwa/install-snooze-until'
 const SESSION_COUNT_KEY = '@pwa/session-count'
-/** Legacy permanent-dismiss key — cleared so old users get re-prompted. */
 const LEGACY_DISMISS_KEY = '@pwa/install-dismissed'
-const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
+
+/** Delay before the Home install card appears so studio content loads first. */
+export const HOME_INSTALL_CARD_DELAY_MS = 3000
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -37,7 +40,8 @@ function writeStashedPrompt(event: BeforeInstallPromptEvent | null) {
   if (typeof window === 'undefined') {
     return
   }
-  ;(window as PwaWindow).__pwaDeferredPrompt = event
+  const w = window as PwaWindow
+  w.__pwaDeferredPrompt = event
 }
 
 export type PwaInstallGuideKind = 'ios' | 'android' | 'in-app'
@@ -59,7 +63,12 @@ export function isIosDevice(): boolean {
   if (Platform.OS !== 'web' || typeof navigator === 'undefined') {
     return false
   }
-  return /iPad|iPhone|iPod/.test(navigator.userAgent)
+  const ua = navigator.userAgent
+  if (/iPad|iPhone|iPod/.test(ua)) {
+    return true
+  }
+  // iPadOS 13+ often reports as Macintosh with touch
+  return /Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1
 }
 
 export function isAndroidDevice(): boolean {
@@ -67,6 +76,51 @@ export function isAndroidDevice(): boolean {
     return false
   }
   return /Android/i.test(navigator.userAgent)
+}
+
+/**
+ * Phone or tablet only — laptops/desktops should not see install nudges.
+ * Exported for unit tests.
+ */
+export function isPhoneOrTablet(): boolean {
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return false
+  }
+
+  const ua = navigator.userAgent
+  const nav = navigator as Navigator & { userAgentData?: { mobile?: boolean } }
+
+  if (/Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
+    return true
+  }
+  if (/iPad/i.test(ua)) {
+    return true
+  }
+  // iPadOS desktop UA
+  if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1) {
+    return true
+  }
+  if (nav.userAgentData?.mobile === true) {
+    return true
+  }
+
+  try {
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    const fine = window.matchMedia('(pointer: fine)').matches
+    const hoverNone = window.matchMedia('(hover: none)').matches
+    // Primary touch device without mouse hover → phone/tablet
+    if (coarse && hoverNone) {
+      return true
+    }
+    // Fine pointer, no coarse → laptop/desktop
+    if (fine && !coarse) {
+      return false
+    }
+  } catch {
+    // matchMedia unavailable
+  }
+
+  return false
 }
 
 function isIosSafari(): boolean {
@@ -88,6 +142,21 @@ export function isInAppBrowser(): boolean {
   return /Instagram|FBAN|FBAV|Line\/|Twitter|LinkedInApp|WhatsApp/i.test(ua)
 }
 
+/** True when opened from WhatsApp / install campaign links (?src=wa or ?install=1). */
+export function isWhatsAppCampaignUrl(search?: string): boolean {
+  if (typeof window === 'undefined' && search == null) {
+    return false
+  }
+  try {
+    const raw = search ?? window.location.search
+    const params = new URLSearchParams(raw.startsWith('?') ? raw.slice(1) : raw)
+    const src = (params.get('src') ?? '').toLowerCase()
+    return src === 'wa' || src === 'whatsapp' || params.get('install') === '1'
+  } catch {
+    return false
+  }
+}
+
 function resolveInstallGuideKind(): PwaInstallGuideKind {
   if (isInAppBrowser()) {
     return 'in-app'
@@ -98,13 +167,31 @@ function resolveInstallGuideKind(): PwaInstallGuideKind {
   return 'android'
 }
 
+function buildChromeIntentUrl(href: string): string {
+  try {
+    const u = new URL(href)
+    const pathAndQuery = `${u.pathname}${u.search}${u.hash}`
+    return `intent://${
+      u.host
+    }${pathAndQuery}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(
+      href
+    )};end`
+  } catch {
+    return href
+  }
+}
+
 type PwaInstallContextValue = {
   isInstalled: boolean
+  /** @deprecated Alias for dismissedThisVisit — kept for callers that still read isSnoozed. */
   isSnoozed: boolean
+  dismissedThisVisit: boolean
   isInAppBrowser: boolean
   isIosSafari: boolean
   isIosDevice: boolean
   isAndroidDevice: boolean
+  isPhoneOrTablet: boolean
+  fromWhatsAppCampaign: boolean
   showInstallBanner: boolean
   showIosCoachmark: boolean
   showInstallGuide: boolean
@@ -113,6 +200,7 @@ type PwaInstallContextValue = {
   dismiss: () => Promise<void>
   closeInstallSheet: () => void
   openInstallGuide: () => void
+  openInSystemBrowser: () => Promise<void>
   requestInstall: () => Promise<void>
   promptInstall: () => Promise<boolean>
   canPromptInstall: boolean
@@ -124,10 +212,12 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
-  const [isSnoozed, setIsSnoozed] = useState(false)
-  const [sessionCount, setSessionCount] = useState(0)
+  const [dismissedThisVisit, setDismissedThisVisit] = useState(false)
+  const [cardDelayReady, setCardDelayReady] = useState(false)
   const [installSheetOpen, setInstallSheetOpen] = useState(false)
   const [installGuideKind, setInstallGuideKind] = useState<PwaInstallGuideKind>('ios')
+  const [phoneOrTablet, setPhoneOrTablet] = useState(false)
+  const [fromWhatsAppCampaign, setFromWhatsAppCampaign] = useState(false)
 
   const stashPrompt = useCallback((event: BeforeInstallPromptEvent | null) => {
     deferredPromptRef.current = event
@@ -140,6 +230,9 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    setPhoneOrTablet(isPhoneOrTablet())
+    setFromWhatsAppCampaign(isWhatsAppCampaignUrl())
+
     const syncInstalled = () => setIsInstalled(isStandaloneDisplay())
     syncInstalled()
 
@@ -149,19 +242,18 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       setDeferredPrompt(already)
     }
 
+    // Clear legacy persistence so prior 7-day snooze / session count cannot hide the card.
     void (async () => {
-      await AsyncStorage.removeItem(LEGACY_DISMISS_KEY)
-      const [snoozeRaw, countRaw] = await Promise.all([
-        AsyncStorage.getItem(SNOOZE_UNTIL_KEY),
-        AsyncStorage.getItem(SESSION_COUNT_KEY),
+      await Promise.all([
+        AsyncStorage.removeItem(LEGACY_DISMISS_KEY),
+        AsyncStorage.removeItem(SNOOZE_UNTIL_KEY),
+        AsyncStorage.removeItem(SESSION_COUNT_KEY),
       ])
-      const snoozeUntil = snoozeRaw ? parseInt(snoozeRaw, 10) : 0
-      setIsSnoozed(Number.isFinite(snoozeUntil) && snoozeUntil > Date.now())
-      const count = countRaw ? parseInt(countRaw, 10) : 0
-      const next = count + 1
-      await AsyncStorage.setItem(SESSION_COUNT_KEY, String(next))
-      setSessionCount(next)
     })()
+
+    const delayTimer = window.setTimeout(() => {
+      setCardDelayReady(true)
+    }, HOME_INSTALL_CARD_DELAY_MS)
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault()
@@ -172,7 +264,6 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       setIsInstalled(true)
       stashPrompt(null)
       setInstallSheetOpen(false)
-      void AsyncStorage.removeItem(SNOOZE_UNTIL_KEY)
     }
 
     const mediaQueries = [
@@ -192,6 +283,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     window.addEventListener('appinstalled', onInstalled)
     return () => {
+      window.clearTimeout(delayTimer)
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
       window.removeEventListener('appinstalled', onInstalled)
       for (const mq of mediaQueries) {
@@ -204,12 +296,10 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     }
   }, [stashPrompt])
 
-  /** Soft dismiss — reappear after 7 days. */
+  /** Hide for this visit only — next WhatsApp tap / reload shows again. */
   const dismiss = useCallback(async () => {
-    const until = Date.now() + SNOOZE_MS
-    setIsSnoozed(true)
+    setDismissedThisVisit(true)
     setInstallSheetOpen(false)
-    await AsyncStorage.setItem(SNOOZE_UNTIL_KEY, String(until))
   }, [])
 
   const closeInstallSheet = useCallback(() => {
@@ -220,6 +310,21 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     setInstallGuideKind(resolveInstallGuideKind())
     setInstallSheetOpen(true)
   }, [])
+
+  const openInSystemBrowser = useCallback(async () => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return
+    }
+    const href = window.location.href || AppConfig.siteUrl
+
+    if (isAndroidDevice()) {
+      window.location.href = buildChromeIntentUrl(href)
+      return
+    }
+
+    // iOS / other in-app: cannot force Safari — show step-by-step sheet.
+    openInstallGuide()
+  }, [openInstallGuide])
 
   const promptInstall = useCallback(async () => {
     const event = deferredPromptRef.current ?? readStashedPrompt()
@@ -245,13 +350,17 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     if (isInstalled) {
       return
     }
+    if (isInAppBrowser()) {
+      await openInSystemBrowser()
+      return
+    }
     const event = deferredPromptRef.current ?? readStashedPrompt()
     if (event?.prompt) {
       await promptInstall()
       return
     }
     openInstallGuide()
-  }, [isInstalled, openInstallGuide, promptInstall])
+  }, [isInstalled, openInSystemBrowser, openInstallGuide, promptInstall])
 
   /** Floating banner retired — always false. Profile / Home / KitJoin CTAs remain. */
   const showInstallBanner = false
@@ -260,18 +369,21 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
   const showInstallGuide = Platform.OS === 'web' && !isInstalled && installSheetOpen
 
-  /** In-flow Home card after a little value; respects snooze. */
+  /** Every visit on phone/tablet until installed; X only hides this visit; ~3s delay. */
   const showHomeInstallCard =
-    Platform.OS === 'web' && !isInstalled && !isSnoozed && sessionCount >= 2
+    Platform.OS === 'web' && phoneOrTablet && !isInstalled && !dismissedThisVisit && cardDelayReady
 
   const value = useMemo<PwaInstallContextValue>(
     () => ({
       isInstalled,
-      isSnoozed,
+      isSnoozed: dismissedThisVisit,
+      dismissedThisVisit,
       isInAppBrowser: isInAppBrowser(),
       isIosSafari: isIosSafari(),
       isIosDevice: isIosDevice(),
       isAndroidDevice: isAndroidDevice(),
+      isPhoneOrTablet: phoneOrTablet,
+      fromWhatsAppCampaign,
       showInstallBanner,
       showIosCoachmark,
       showInstallGuide,
@@ -280,6 +392,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       dismiss,
       closeInstallSheet,
       openInstallGuide,
+      openInSystemBrowser,
       requestInstall,
       promptInstall,
       canPromptInstall: Boolean(deferredPrompt) || Boolean(readStashedPrompt()),
@@ -288,10 +401,13 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       closeInstallSheet,
       deferredPrompt,
       dismiss,
+      dismissedThisVisit,
+      fromWhatsAppCampaign,
       installGuideKind,
       isInstalled,
-      isSnoozed,
+      openInSystemBrowser,
       openInstallGuide,
+      phoneOrTablet,
       promptInstall,
       requestInstall,
       showHomeInstallCard,

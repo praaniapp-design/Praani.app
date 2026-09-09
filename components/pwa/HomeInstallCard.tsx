@@ -8,20 +8,36 @@ import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { PwaAppIcon } from './PwaAppIcon'
 import { Icon } from '../ui/Icon'
 
-/** Quiet in-flow Home card — not a floating notification banner. */
+/** Quiet in-flow Home card — phone/tablet only; every visit until installed. */
 export function HomeInstallCard() {
-  const { showHomeInstallCard, dismiss, requestInstall } = usePwaInstall()
+  const {
+    showHomeInstallCard,
+    dismiss,
+    requestInstall,
+    isInAppBrowser: inApp,
+    isIosDevice: ios,
+    fromWhatsAppCampaign,
+  } = usePwaInstall()
 
   if (Platform.OS !== 'web' || !showHomeInstallCard) {
     return null
   }
 
+  const I = ProductCopy.install
+  const title = inApp ? I.inAppTitle : I.homeTitle
+  const subtitle = inApp
+    ? fromWhatsAppCampaign
+      ? I.inAppWhatsAppSubtitle
+      : I.inAppSubtitle
+    : I.homeSubtitle
+  const actionLabel = inApp ? (ios ? I.openInSafari : I.openInChrome) : I.installApp
+
   return (
     <View style={styles.card}>
       <PwaAppIcon size={40} />
       <View style={styles.copy}>
-        <Text style={styles.title}>{ProductCopy.install.homeTitle}</Text>
-        <Text style={styles.subtitle}>{ProductCopy.install.homeSubtitle}</Text>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
       <Pressable
         style={({ pressed }) => [styles.action, pressed && styles.pressed]}
@@ -29,9 +45,9 @@ export function HomeInstallCard() {
           void requestInstall()
         }}
         accessibilityRole="button"
-        accessibilityLabel={`${ProductCopy.install.installApp} ${AppConfig.appName}`}
+        accessibilityLabel={`${actionLabel} ${AppConfig.appName}`}
       >
-        <Text style={styles.actionText}>{ProductCopy.install.installApp}</Text>
+        <Text style={styles.actionText}>{actionLabel}</Text>
       </Pressable>
       <Pressable
         style={({ pressed }) => [styles.close, pressed && styles.pressed]}

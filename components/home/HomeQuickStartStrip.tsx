@@ -51,7 +51,7 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ navigation }) => {
 
   const handleSleepMeditation = () => {
     const catalog = getBundledEssentialsCatalog()
-    const session = getEssentialSessionById(catalog, 'legacy-deep-sleep')
+    const session = getEssentialSessionById(catalog, 'essential-body-scan-3')
     if (!session) {
       navigation.navigate('MeditoHome')
       return
@@ -76,7 +76,7 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ navigation }) => {
     {
       id: 'sleep-meditation',
       icon: 'moon-outline' as const,
-      label: 'Sleep meditation · 8m',
+      label: 'Body scan · 3m',
       onPress: handleSleepMeditation,
     },
     {

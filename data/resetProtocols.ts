@@ -81,7 +81,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
         label: 'Physiological sigh',
       },
       { modality: 'breathe', techniqueId: 'box', durationSec: 120, label: 'Box breathing' },
-      { modality: 'listen', soundTrackId: 'legacy-yawn-stretch', label: 'Yawn & stretch · 5 min' },
+      { modality: 'listen', soundTrackId: 'essential-body-scan-3', label: 'Body scan · 3 min' },
     ],
   },
   {
@@ -108,8 +108,8 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       { modality: 'yoga', courseId: 'morning-flow', label: 'Morning yoga' },
       {
         modality: 'listen',
-        soundTrackId: 'legacy-quick-powerful',
-        label: 'Focus meditation · 5 min',
+        soundTrackId: 'essential-breathing-6',
+        label: 'Breathing meditation · 6 min',
       },
     ],
   },
@@ -126,8 +126,8 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       { modality: 'yoga', courseId: 'morning-flow', label: 'Morning yoga' },
       {
         modality: 'listen',
-        soundTrackId: 'legacy-candle-relax',
-        label: 'Candle relaxation · 11 min',
+        soundTrackId: 'essential-breathing-6',
+        label: 'Breathing meditation · 6 min',
       },
     ],
   },
@@ -158,7 +158,11 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
     steps: [
       { modality: 'breathe', techniqueId: 'long-exhale', durationSec: 120, label: 'Long exhale' },
       { modality: 'yoga', courseId: 'evening-unwind', label: 'Evening yoga' },
-      { modality: 'listen', soundTrackId: 'legacy-calming', label: 'Calming meditation · 11 min' },
+      {
+        modality: 'listen',
+        soundTrackId: 'essential-breathing-6',
+        label: 'Breathing meditation · 6 min',
+      },
     ],
   },
   {
@@ -178,15 +182,15 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       { modality: 'yoga', courseId: 'energy-quick-8', label: 'Quick energy flow' },
       {
         modality: 'listen',
-        soundTrackId: 'legacy-deep-breathing',
-        label: 'Deep breathing · 5 min',
+        soundTrackId: 'essential-breathing-6',
+        label: 'Breathing meditation · 6 min',
       },
     ],
   },
   {
     id: 'ritual-night-20',
     title: 'Night wind-down',
-    subtitle: 'Long exhale → gentle yoga → sleep audio',
+    subtitle: 'Long exhale → gentle yoga → body awareness',
     totalMinutesLabel: '~20 min',
     bucket: '20',
     phases: ['night'],
@@ -195,8 +199,8 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       { modality: 'yoga', courseId: 'sleep-evening-10', label: 'Bedtime yoga' },
       {
         modality: 'listen',
-        soundTrackId: 'legacy-deep-sleep',
-        label: 'Deep sleep audio · 8 min',
+        soundTrackId: 'essential-complete-19',
+        label: 'Complete meditation · 19 min',
       },
     ],
   },
@@ -225,7 +229,11 @@ export const CUSTOM_FLOW_ID = 'custom'
 export const DEFAULT_CUSTOM_ROUTINE: DailyRoutineStep[] = [
   { modality: 'breathe', techniqueId: 'box', durationSec: 120, label: 'Box breathing' },
   { modality: 'yoga', courseId: 'morning-flow', label: 'Morning yoga' },
-  { modality: 'listen', soundTrackId: 'legacy-quick-powerful', label: 'Focus meditation · 5 min' },
+  {
+    modality: 'listen',
+    soundTrackId: 'essential-breathing-6',
+    label: 'Breathing meditation · 6 min',
+  },
 ]
 
 export function moodAdaptedProtocolForPhase(

@@ -204,4 +204,6 @@ export type MeditoPlayerParams = {
   /** Daily reset stack — advance when playback completes. */
   resetFlowId?: string
   resetStepIndex?: number
+  /** Internal — unique mood-pool fingerprint only; ignored by the player. */
+  recommendKey?: string
 }

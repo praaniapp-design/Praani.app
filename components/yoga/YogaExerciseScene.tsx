@@ -6,6 +6,15 @@ import { contactShadowKindForPose, fitImmersiveCharacterStage } from './yogaExer
 
 const SESSION_ATMOSPHERE = require('../../assets/yoga/session/session-atmosphere.png')
 
+/** Source is square 1254² — cover on tall phones crops hard and looks over-zoomed. */
+const ATMOSPHERE_SRC = 1254
+/**
+ * 0 = contain (full scene, letterbox), 1 = cover (fill screen, heavy crop).
+ * Bias toward contain so the arch and leaf shadows stay visible and sharper.
+ */
+const COVER_BIAS = 0.22
+const ATMOSPHERE_FILL = '#EDE6DA'
+
 function atmosphereUri(): string | undefined {
   const source = SESSION_ATMOSPHERE as unknown
   if (typeof source === 'string') {
@@ -40,40 +49,57 @@ type AtmosphereProps = {
   height: number
 }
 
+function atmosphereLayout(width: number, height: number) {
+  const contain = Math.min(width / ATMOSPHERE_SRC, height / ATMOSPHERE_SRC)
+  const cover = Math.max(width / ATMOSPHERE_SRC, height / ATMOSPHERE_SRC)
+  const scale = contain + (cover - contain) * COVER_BIAS
+  const size = ATMOSPHERE_SRC * scale
+  return {
+    size,
+    left: (width - size) / 2,
+    top: (height - size) / 2,
+  }
+}
+
 /**
- * Full-screen session atmosphere. Cover + centered so the square source
- * keeps the arch in view on portrait phones (crops left/right, not the floor).
+ * Full-screen session atmosphere. Zoomed out from cover so the square
+ * arch scene stays sharp and fully readable on portrait phones.
  */
 export function SessionAtmosphereBackground({ width, height }: AtmosphereProps) {
+  const { size, left, top } = atmosphereLayout(width, height)
+
   if (Platform.OS === 'web') {
     const uri = atmosphereUri()
     if (uri) {
       return (
-        <img
-          src={uri}
-          alt=""
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: 'center center',
-            pointerEvents: 'none',
-          }}
-        />
+        <View style={[styles.atmosphereFill, { width, height }]} pointerEvents="none">
+          <img
+            src={uri}
+            alt=""
+            style={{
+              position: 'absolute',
+              left,
+              top,
+              width: size,
+              height: size,
+              objectFit: 'fill',
+              pointerEvents: 'none',
+            }}
+          />
+        </View>
       )
     }
   }
 
   return (
-    <Image
-      source={SESSION_ATMOSPHERE}
-      style={[styles.atmosphere, { width, height }]}
-      resizeMode="cover"
-      accessibilityIgnoresInvertColors
-    />
+    <View style={[styles.atmosphereFill, { width, height }]} pointerEvents="none">
+      <Image
+        source={SESSION_ATMOSPHERE}
+        style={[styles.atmosphereImage, { width: size, height: size, left, top }]}
+        resizeMode="stretch"
+        accessibilityIgnoresInvertColors
+      />
+    </View>
   )
 }
 
@@ -184,17 +210,15 @@ export function YogaExerciseScene({
 }
 
 const styles = StyleSheet.create({
-  atmosphere: {
+  atmosphereFill: {
     position: 'absolute',
     top: 0,
     left: 0,
-    ...Platform.select({
-      web: {
-        objectFit: 'cover',
-        objectPosition: 'center center',
-      },
-      default: {},
-    }),
+    overflow: 'hidden',
+    backgroundColor: ATMOSPHERE_FILL,
+  },
+  atmosphereImage: {
+    position: 'absolute',
   },
   stage: {
     alignSelf: 'center',

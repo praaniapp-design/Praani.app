@@ -262,9 +262,13 @@ export const ProductCopy = {
   install: {
     addToHomeScreen: 'Add to Home Screen',
     openInSafari: 'Open in Safari',
+    openInChrome: 'Open in Chrome',
     installApp: 'Install app',
     homeTitle: 'Keep Praani on your home screen',
     homeSubtitle: 'Open faster, full screen — like an app.',
+    inAppTitle: 'Install works in your browser',
+    inAppSubtitle: 'Not inside WhatsApp — open Chrome or Safari, then Install.',
+    inAppWhatsAppSubtitle: 'Tap Open in Chrome (Android) or Open in Safari (iPhone), then Install.',
     done: 'Done',
   },
   paywall: {

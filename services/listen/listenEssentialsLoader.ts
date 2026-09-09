@@ -12,18 +12,45 @@ const bundled = bundledCatalog as ListenEssentialsCatalog
 let cachedCatalog: ListenEssentialsCatalog | null = null
 let fetchPromise: Promise<ListenEssentialsCatalog> | null = null
 
+/**
+ * Only keep HTTPS media that is not on the dead Heylinda CDN.
+ * Relative paths resolve against EXPO_PUBLIC_LISTEN_CDN_URL (often heylinda) and fail at play time.
+ */
+export function isPlayableEssentialsAudioUrl(url: string | null | undefined): boolean {
+  const u = (url ?? '').trim()
+  if (!/^https:\/\//i.test(u)) {
+    return false
+  }
+  if (/cdn\.heylinda\.com/i.test(u)) {
+    return false
+  }
+  return true
+}
+
 function normalizeCatalog(raw: ListenEssentialsCatalog): ListenEssentialsCatalog {
-  return {
-    ...raw,
-    sessions: raw.sessions.map((s: ListenEssentialSession) => ({
+  const sessions = raw.sessions
+    .map((s: ListenEssentialSession) => ({
       ...s,
       coverUrl: resolveListenMediaUrl(s.coverUrl),
       audioUrl: resolveListenMediaUrl(s.audioUrl),
-    })),
-    ambient: raw.ambient.map((a: ListenEssentialAmbient) => ({
+    }))
+    .filter((s) => isPlayableEssentialsAudioUrl(s.audioUrl))
+
+  const ambient = raw.ambient
+    .map((a: ListenEssentialAmbient) => ({
       ...a,
       audioUrl: resolveListenMediaUrl(a.audioUrl),
-    })),
+    }))
+    .filter((a) => isPlayableEssentialsAudioUrl(a.audioUrl))
+
+  const present = new Set(sessions.map((s) => s.category))
+  const categories = (raw.categories ?? []).filter((c) => present.has(c))
+
+  return {
+    ...raw,
+    categories: categories.length > 0 ? categories : Array.from(present),
+    sessions,
+    ambient,
   }
 }
 
@@ -56,8 +83,10 @@ export async function loadListenEssentialsCatalog(): Promise<ListenEssentialsCat
   if (!fetchPromise) {
     fetchPromise = (async () => {
       const remote = await fetchRemoteCatalog()
-      const catalog = remote ?? bundled
-      cachedCatalog = normalizeCatalog(catalog)
+      const fromRemote = remote ? normalizeCatalog(remote) : null
+      // Prefer remote only when it still has playable sessions; else bundled Medito URLs.
+      cachedCatalog =
+        fromRemote && fromRemote.sessions.length > 0 ? fromRemote : normalizeCatalog(bundled)
       return cachedCatalog
     })()
   }
@@ -74,9 +103,9 @@ export function getEssentialSessionById(
 export type ListenQuickIntent = 'calm' | 'focus' | 'sleep'
 
 const QUICK_ENTRY_SESSION_IDS: Record<ListenQuickIntent, string> = {
-  calm: 'legacy-calming',
+  calm: 'essential-breathing-6',
   focus: 'essential-breathing-6',
-  sleep: 'legacy-deep-sleep',
+  sleep: 'essential-complete-19',
 }
 
 /** Bundled essentials track for Calm / Focus / Sleep quick-entry cards. */

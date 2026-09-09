@@ -27,7 +27,7 @@ import { displaySessionTitle } from '../../utils/displaySessionText'
 import { Icon } from '../ui/Icon'
 import { useContentAccess } from '../../hooks/useContentAccess'
 
-type ChipId = 'quick' | 'sleep' | 'calm' | 'reset'
+type ChipId = 'quick' | 'calm' | 'reset'
 
 type Chip = {
   id: ChipId
@@ -37,9 +37,8 @@ type Chip = {
 
 const CHIPS: Chip[] = [
   { id: 'quick', label: 'Quick' },
-  { id: 'sleep', label: 'Sleep', category: 'Sleep' },
   { id: 'calm', label: 'Calm', category: 'Stress' },
-  { id: 'reset', label: 'Reset', category: 'QuickReset' },
+  { id: 'reset', label: 'Body', category: 'BodyScan' },
 ]
 
 const ACCENT = ListenSessionTheme.accent
@@ -47,10 +46,6 @@ const CARD_W = 156
 const CARD_H = 210
 
 function defaultChip(): ChipId {
-  const hour = new Date().getHours()
-  if (hour >= 20 || hour < 5) {
-    return 'sleep'
-  }
   return 'quick'
 }
 
@@ -130,7 +125,16 @@ export const ListenSessionBrowser: React.FC<Props> = ({
   const [active, setActive] = useState<ChipId>(defaultChip)
   const { canPlayEssentialsTrack } = useContentAccess()
 
-  const chip = CHIPS.find((c) => c.id === active) ?? CHIPS[0]
+  const visibleChips = useMemo(() => {
+    return CHIPS.filter((c) => {
+      if (c.id === 'quick') {
+        return getShortClipSessions(sessions).length > 0
+      }
+      return sessions.some((s) => s.category === c.category)
+    })
+  }, [sessions])
+
+  const chip = visibleChips.find((c) => c.id === active) ?? visibleChips[0] ?? CHIPS[0]
   const items = useMemo(() => {
     if (chip.id === 'quick') {
       return getShortClipSessions(sessions)
@@ -143,7 +147,7 @@ export const ListenSessionBrowser: React.FC<Props> = ({
 
   const covers = useMemo(() => coversWithoutAdjacentDupes(items.map((s) => s.id)), [items])
 
-  if (sessions.length === 0) {
+  if (sessions.length === 0 || visibleChips.length === 0) {
     return null
   }
 
@@ -157,7 +161,7 @@ export const ListenSessionBrowser: React.FC<Props> = ({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.chipRow}
       >
-        {CHIPS.map((c) => {
+        {visibleChips.map((c) => {
           const on = c.id === active
           return (
             <TouchableOpacity

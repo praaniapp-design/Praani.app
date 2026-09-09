@@ -5,16 +5,6 @@ import type { ImageSourcePropType } from 'react-native'
  * Each session id maps to a distinct asset so carousels never show the same image twice in a row.
  */
 export const ESSENTIALS_LOCAL_COVERS: Record<string, ImageSourcePropType> = {
-  'legacy-power-of-love': require('../assets/images/love.jpg'),
-  'legacy-quick-powerful': require('../assets/images/meditate1.jpg'),
-  'legacy-deep-breathing': require('../assets/images/meditate2.jpg'),
-  'legacy-yawn-stretch': require('../assets/images/meditate5.jpg'),
-  'legacy-deep-quick-relax': require('../assets/images/meditate3.jpg'),
-  'legacy-calming': require('../assets/images/meditate4.jpg'),
-  'legacy-candle-relax': require('../assets/images/rocks.jpg'),
-  'legacy-deep-sleep': require('../assets/images/tea.jpg'),
-  'legacy-short-sleep': require('../assets/images/sleep.jpg'),
-  'legacy-good-sleep': require('../assets/images/sleep2.jpg'),
   'essential-body-scan-3': require('../assets/images/meditate6.jpg'),
   'essential-breathing-6': require('../assets/images/meditate5.jpg'),
   'essential-complete-19': require('../assets/images/rocks.jpg'),

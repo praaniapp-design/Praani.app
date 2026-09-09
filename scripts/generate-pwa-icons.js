@@ -13,8 +13,8 @@ const publicFavicon = path.join(ROOT, 'public/favicon.png')
 const assetsFavicon = path.join(ROOT, 'assets/images/favicon.png')
 const splashOut = path.join(ROOT, 'assets/images/splash.png')
 
-/** Cream canvas for OS icons that require an opaque plate (iOS home screen). */
-const BRAND_CREAM = { r: 255, g: 251, b: 246, alpha: 1 }
+/** Opaque plate for maskable / iOS home icons — brand green, never white. */
+const BRAND_PLATE = { r: 46, g: 94, b: 78, alpha: 1 }
 /** Splash band — theme primary behind the transparent mark. */
 const BRAND_GREEN = { r: 46, g: 94, b: 78, alpha: 1 }
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 }
@@ -47,10 +47,10 @@ async function main() {
   const writeIcon = async (source, size, outPath, flatten) => {
     let pipeline = sharp(source).resize(size, size, {
       fit: 'contain',
-      background: flatten ? BRAND_CREAM : TRANSPARENT,
+      background: flatten ? BRAND_PLATE : TRANSPARENT,
     })
     if (flatten) {
-      pipeline = pipeline.flatten({ background: BRAND_CREAM })
+      pipeline = pipeline.flatten({ background: BRAND_PLATE })
     }
     await pipeline.png().toFile(outPath)
   }

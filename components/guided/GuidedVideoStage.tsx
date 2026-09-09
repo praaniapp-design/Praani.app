@@ -1,7 +1,6 @@
 import React from 'react'
-import { StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { GuidedYoutubePlayer } from './GuidedYoutubePlayer'
 
 type Props = {
@@ -60,10 +59,12 @@ export function GuidedVideoStage({
 const styles = StyleSheet.create({
   centerZone: {
     flex: 1,
+    width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: 12,
     paddingHorizontal: 16,
+    minHeight: 0,
   },
   centerZoneFill: {
     paddingVertical: 0,
@@ -72,11 +73,30 @@ const styles = StyleSheet.create({
   playerHost: {
     borderRadius: GuidedSessionTheme.stageRadius,
     overflow: 'hidden',
-    backgroundColor: PraaniTheme.canvas,
+    backgroundColor: 'rgba(26, 43, 37, 0.88)',
+    maxWidth: '100%',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#1A2B25',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.22,
+        shadowRadius: 24,
+      },
+      android: { elevation: 8 },
+      web: { boxShadow: '0 14px 40px rgba(26, 43, 37, 0.22)' },
+      default: {},
+    }),
   },
   playerHostFill: {
     borderRadius: 0,
     height: '100%',
     maxHeight: '100%',
+    backgroundColor: '#0B1412',
+    ...Platform.select({
+      ios: { shadowOpacity: 0 },
+      android: { elevation: 0 },
+      web: { boxShadow: 'none' },
+      default: {},
+    }),
   },
 })

@@ -61,10 +61,10 @@ export const SEED_JOURNEY: Journey = {
     {
       id: 'seed-b3',
       type: 'listen',
-      activityId: 'legacy-quick-powerful',
-      activityLabel: 'Quick Powerful Meditation',
-      activitySubtitle: 'Focus · 5 min',
-      durationSec: 5 * 60,
+      activityId: 'essential-breathing-6',
+      activityLabel: 'Breathing meditation',
+      activitySubtitle: 'Calm · 6 min',
+      durationSec: 6 * 60,
     },
   ],
 }

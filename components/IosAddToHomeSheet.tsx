@@ -19,7 +19,10 @@ function stepsFor(kind: PwaInstallGuideKind): Step[] {
   const I = ProductCopy.install
   switch (kind) {
     case 'in-app':
-      return [{ icon: 'apps-outline', label: I.openInSafari }]
+      return [
+        { icon: 'apps-outline', label: 'Browser menu' },
+        { icon: 'arrow-forward', label: I.openInSafari },
+      ]
     case 'android':
       return [
         { icon: 'apps-outline', label: 'Menu' },
@@ -35,7 +38,7 @@ function stepsFor(kind: PwaInstallGuideKind): Step[] {
 
 function titleFor(kind: PwaInstallGuideKind): string {
   if (kind === 'in-app') {
-    return ProductCopy.install.openInSafari
+    return ProductCopy.install.inAppTitle
   }
   return ProductCopy.install.addToHomeScreen
 }

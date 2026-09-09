@@ -41,11 +41,11 @@ export const LISTEN_CATEGORY_LABELS: Record<ListenEssentialCategory, string> = {
   BodyScan: 'Body scan',
 }
 
-/** Surface Sleep and Calm categories before others on MeditoHome. */
+/** Surface Calm and Body scan before empty legacy categories. */
 export const LISTEN_CATEGORY_DISPLAY_ORDER: ListenEssentialCategory[] = [
-  'Sleep',
   'Stress',
-  'QuickReset',
-  'Focus',
   'BodyScan',
+  'QuickReset',
+  'Sleep',
+  'Focus',
 ]

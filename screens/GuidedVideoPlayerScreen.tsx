@@ -8,13 +8,13 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { GuidedVideoCrisisDisclaimer } from '../components/guided/GuidedVideoCrisisDisclaimer'
 import { GuidedVideoEndOverlay } from '../components/guided/GuidedVideoEndOverlay'
 import { GuidedVideoStage } from '../components/guided/GuidedVideoStage'
+import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
 import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
@@ -47,6 +47,7 @@ type Props = {
 }
 
 const COURSE_AUTOPLAY_MS = 1800
+const GUIDED_ATMOSPHERE = require('../assets/session/guided-atmosphere.png')
 
 async function lockLandscapeWeb(): Promise<void> {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
@@ -316,11 +317,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   return (
     <View style={[styles.root, landscapeFullscreen && styles.rootLandscape]}>
       <StatusBar hidden={landscapeFullscreen} />
-      <LinearGradient
-        colors={[PraaniTheme.canvas, '#F7F2EB']}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
+      {!landscapeFullscreen ? <PlayerAtmosphereBackground source={GUIDED_ATMOSPHERE} /> : null}
       <SafeAreaView
         style={styles.safe}
         edges={landscapeFullscreen ? [] : ['top', 'left', 'right', 'bottom']}
@@ -423,8 +420,8 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: PraaniTheme.canvas },
-  rootLandscape: { backgroundColor: PraaniTheme.canvas },
+  root: { flex: 1, backgroundColor: '#E8E0D4' },
+  rootLandscape: { backgroundColor: '#0B1412' },
   safe: { flex: 1 },
   topBar: {
     flexDirection: 'row',
@@ -433,6 +430,7 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 10,
     gap: 4,
+    zIndex: 2,
   },
   topCopy: {
     flex: 1,
@@ -466,13 +464,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: GuidedSessionTheme.surfaceBorder,
-    backgroundColor: GuidedSessionTheme.surface,
+    backgroundColor: 'rgba(255,251,246,0.92)',
   },
   durationPill: {
     borderRadius: 999,
     borderWidth: 1,
     borderColor: GuidedSessionTheme.surfaceBorder,
-    backgroundColor: GuidedSessionTheme.surface,
+    backgroundColor: 'rgba(255,251,246,0.92)',
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
@@ -512,9 +510,13 @@ const styles = StyleSheet.create({
   stageWrap: {
     flex: 1,
     position: 'relative',
+    justifyContent: 'center',
+    alignItems: 'stretch',
+    minHeight: 0,
   },
   stageWrapLandscape: {
     ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
   },
   endOverlay: {
     ...StyleSheet.absoluteFillObject,
