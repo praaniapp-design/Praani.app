@@ -146,7 +146,7 @@ export async function registerMember(
     throw new Error('Enter a valid mobile number.')
   }
   if (fields.memberType === 'corporate' && !fields.organizationName?.trim()) {
-    throw new Error('Enter your organization.')
+    throw new Error('Enter your organization name.')
   }
   if (fields.pin && !isValidPin(fields.pin)) {
     throw new Error('PIN must be 4–6 digits.')
@@ -168,6 +168,12 @@ export async function registerMember(
   await applySession(supabase, data)
   if (!data.username) {
     throw new Error(data.error ?? 'Could not start membership.')
+  }
+  const {
+    data: { session },
+  } = await supabase.auth.getSession()
+  if (!session?.access_token) {
+    throw new Error('Could not start a signed-in session. Try again.')
   }
   return toProfile(data)
 }

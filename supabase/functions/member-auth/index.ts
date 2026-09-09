@@ -347,10 +347,10 @@ Deno.serve(async (req) => {
       return json({ error: 'Enter your name.' }, 400)
     }
     if (memberType === 'corporate' && !organizationName) {
-      return json({ error: 'Enter your organization.' }, 400)
+      return json({ error: 'Enter your organization name.' }, 400)
     }
     if (memberType === 'corporate' && !workEmail) {
-      return json({ error: 'Enter your work email for the corporate plan.' }, 400)
+      return json({ error: 'Enter your organization email id for the corporate plan.' }, 400)
     }
     // PIN + DOB optional at signup (frictionless pay). Can be set later via set-pin.
     let pinHash: string | null = null

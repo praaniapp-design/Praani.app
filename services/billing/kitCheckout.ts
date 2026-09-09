@@ -6,6 +6,7 @@ import {
   rupeesForPlan,
 } from '../../constants/MembershipPricing'
 import type { MemberType, MembershipPlan } from '../../constants/MembershipPricing'
+import { edgeFunctionErrorMessage } from './edgeFunctionError'
 import { getOrCreateInstallId } from './installId'
 
 type OrderResponse = {
@@ -80,11 +81,19 @@ export async function startMembershipCheckout(
 
   const plan = planFromMemberType(memberType)
   const installId = await getOrCreateInstallId()
+
+  const {
+    data: { session },
+  } = await supabase.auth.getSession()
+  if (!session?.access_token) {
+    throw new Error('Sign in with your mobile number before paying.')
+  }
+
   const { data, error } = await supabase.functions.invoke<OrderResponse>('create-razorpay-order', {
     body: { installId, memberType: memberType ?? '' },
   })
   if (error) {
-    throw new Error(error.message ?? 'Could not create order')
+    throw new Error(await edgeFunctionErrorMessage(error, data?.error ?? 'Could not create order'))
   }
   if (!data?.orderId || !data.keyId) {
     throw new Error(data?.error ?? 'Invalid order response')
@@ -93,7 +102,7 @@ export async function startMembershipCheckout(
   const chargedPlan = data.plan ?? plan
   await loadRazorpayScript()
   if (!window.Razorpay) {
-    throw new Error('Razorpay checkout unavailable')
+    throw new Error('Checkout could not load. Refresh the page and try again.')
   }
 
   const payment = await new Promise<RazorpaySuccess>((resolve, reject) => {
@@ -129,7 +138,9 @@ export async function startMembershipCheckout(
     }
   )
   if (verifyErr) {
-    throw new Error(verifyErr.message ?? 'Payment verification failed')
+    throw new Error(
+      await edgeFunctionErrorMessage(verifyErr, verified?.error ?? 'Payment verification failed')
+    )
   }
   if (!verified?.ok || !verified.paymentId) {
     throw new Error(verified?.error ?? 'Payment not confirmed')
