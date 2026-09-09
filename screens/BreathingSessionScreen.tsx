@@ -23,6 +23,7 @@ import { openMembershipScreen } from '../services/billing/membershipNav'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
 import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
+import { SessionCountIn } from '../components/session/SessionCountIn'
 import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { store } from '../redux/store'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
@@ -35,14 +36,14 @@ type Scape = { id: string; title: string; url: string | null }
 
 const CURATED_SCAPES: Scape[] = [
   {
-    id: 'peaceful-moment',
-    title: 'Peace',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/peaceful-moment-30024.mp3',
-  },
-  {
     id: 'chimes-and-tones',
     title: 'Chimes',
     url: 'https://cdn.medito.app/mp3/backgroundsounds/chimes-and-tones-60024.mp3',
+  },
+  {
+    id: 'peaceful-moment',
+    title: 'Peace',
+    url: 'https://cdn.medito.app/mp3/backgroundsounds/peaceful-moment-30024.mp3',
   },
   {
     id: 'rain',
@@ -62,6 +63,8 @@ const CURATED_SCAPES: Scape[] = [
   { id: 'off', title: 'Off', url: null },
 ]
 
+const DEFAULT_SCAPE = CURATED_SCAPES[0]
+
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingSession'>
   route: RouteProp<MainStackParamList, 'BreathingSession'>
@@ -79,6 +82,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const [sessionKey, setSessionKey] = useState(0)
   const [studioOpen, setStudioOpen] = useState(false)
   const [completedMinutes, setCompletedMinutes] = useState(1)
+  const [countInStep, setCountInStep] = useState<number | 'done'>(3)
   const sessionLoggedRef = useRef(false)
   const exerciseRef = useRef<BreathingExerciseHandle>(null)
 
@@ -87,13 +91,47 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   }, [])
   useSessionLeaveGuard(stopBreathingSession)
 
+  useEffect(() => {
+    let live = true
+    setCountInStep(3)
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+    ;(async () => {
+      const settings = await getBreatheSettings()
+      if (!live) {
+        return
+      }
+      if (!settings.showSessionCountdown) {
+        setCountInStep('done')
+        return
+      }
+      await wait(1000)
+      for (const step of [2, 1] as const) {
+        if (!live) {
+          return
+        }
+        setCountInStep(step)
+        await wait(1000)
+      }
+      if (live) {
+        setCountInStep('done')
+      }
+    })().catch(() => {
+      if (live) {
+        setCountInStep('done')
+      }
+    })
+    return () => {
+      live = false
+    }
+  }, [sessionKey, route.params.techniqueId])
+
   // ── Sound control ────────────────────────────────────────────────────────
-  const [soundOn, setSoundOn] = useState(false)
-  const [selectedScape, setSelectedScape] = useState<Scape>(CURATED_SCAPES[0])
+  const [soundOn, setSoundOn] = useState(true)
+  const [selectedScape, setSelectedScape] = useState<Scape>(DEFAULT_SCAPE)
   const [scapeMenuOpen, setScapeMenuOpen] = useState(false)
 
   // Animated toggle thumb position (0 = off/left, 1 = on/right)
-  const toggleAnim = useRef(new Animated.Value(0)).current
+  const toggleAnim = useRef(new Animated.Value(1)).current
 
   // Load persisted sound preference on mount
   useEffect(() => {
@@ -108,6 +146,8 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           if (match) {
             setSelectedScape(match)
           }
+        } else {
+          setSelectedScape(DEFAULT_SCAPE)
         }
       })
       .catch(() => {})
@@ -362,6 +402,15 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     )
   }
 
+  if (countInStep !== 'done') {
+    // Exclusive countdown screen — session chrome is not mounted underneath.
+    return (
+      <View style={styles.countInPage}>
+        <SessionCountIn count={typeof countInStep === 'number' ? countInStep : 3} eyebrow="Relax" />
+      </View>
+    )
+  }
+
   return (
     <View style={styles.sessionRoot}>
       <PlayerAtmosphereBackground />
@@ -482,6 +531,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
             muteVoice={muteVoice}
             onTimerComplete={handleTimerComplete}
             onStartSuggested={handleStartSuggested}
+            skipCountIn
             continueLabel={
               hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'
             }
@@ -502,12 +552,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3EEE4',
     overflow: 'hidden',
   },
+  countInPage: {
+    flex: 1,
+    backgroundColor: HomeStudioTheme.cream,
+  },
   safe: {
     flex: 1,
     backgroundColor: 'transparent',
   },
   exerciseFlex: {
     flex: 1,
+    position: 'relative',
+    backgroundColor: 'transparent',
   },
   topBar: {
     paddingHorizontal: 20,

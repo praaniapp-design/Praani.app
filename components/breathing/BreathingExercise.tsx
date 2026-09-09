@@ -16,7 +16,6 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SkiaBreathOrb } from '../skia/SkiaBreathOrb'
 import { advanceStep, resumeStepIndex } from './breathProgress'
-import { BreatheInterlude } from './BreatheInterlude'
 import { BreatheSessionDurationPicker } from './BreatheSessionDurationPicker'
 import { ResetFlowNextButton } from '../reset/ResetFlowNextButton'
 import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
@@ -107,6 +106,11 @@ type Props = {
   /** Daily Flow / reset stack — skip to next modality mid-session. */
   onNextSession?: () => void
   nextSessionLabel?: string
+  /**
+   * Parent already showed Relax 3-2-1. Skip any inner countdown and start
+   * the breath cycle as soon as this session screen mounts.
+   */
+  skipCountIn?: boolean
 }
 
 export const BreathingExercise = forwardRef(function BreathingExercise(
@@ -121,6 +125,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     muteVoice = false,
     onNextSession,
     nextSessionLabel = 'Next session',
+    skipCountIn = false,
   }: Props,
   ref: React.Ref<BreathingExerciseHandle>
 ) {
@@ -133,7 +138,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   const [phaseSecondsLeft, setPhaseSecondsLeft] = useState(0)
   const [completedBreaths, setCompletedBreaths] = useState(0)
   const [audioReady, setAudioReady] = useState(false)
-  const [isSessionActive, setIsSessionActive] = useState(false)
+  const [isSessionActive, setIsSessionActive] = useState(!!skipCountIn)
   const { settings, isLoading: settingsLoading } = useBreatheSettings()
   const exerciseAnimVal = useRef(new Animated.Value(0)).current
   const phaseAnim = useRef(new Animated.Value(0)).current
@@ -182,11 +187,6 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 
   const durationLocked = !isPaused && elapsedTime > 0 && !isComplete
   const phaseDisplay = isComplete ? 'Complete' : currentStep?.label || ''
-
-  const phaseLabelColor = phaseAnim.interpolate({
-    inputRange: [...BreatheSessionTheme.phaseInput],
-    outputRange: [...BreatheSessionTheme.phaseLabel],
-  })
 
   useEffect(() => {
     Animated.timing(mountAnimationValue, {
@@ -270,14 +270,14 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     }
   }, [])
 
+  // Parent owns Relax 3-2-1. When skipCountIn is set, begin breathing immediately
+  // so the session screen never waits for a second Play tap after countdown.
   useEffect(() => {
-    if (settingsLoading) {
-      return
-    }
-    if (!settings.showSessionCountdown) {
+    if (skipCountIn) {
       setIsSessionActive(true)
+      setIsPaused(false)
     }
-  }, [settingsLoading, settings.showSessionCountdown])
+  }, [skipCountIn])
 
   useEffect(() => {
     if (settingsLoading) {
@@ -538,12 +538,20 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       endingBellPlayedRef.current = false
       setElapsedTime(0)
       setIsComplete(false)
-      setIsPaused(false)
       setCompletedBreaths(0)
+      setIsSessionActive(true)
+      setIsPaused(false)
+      return
+    }
+    if (!isSessionActive) {
+      setIsSessionActive(true)
+      setIsPaused(false)
       return
     }
     setIsPaused((p) => !p)
   }
+
+  const showPlayIcon = !isSessionActive || isPaused
 
   const handleDurationChange = (sec: number) => {
     setDurationSec(sec)
@@ -576,14 +584,27 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 
   const breathLabel = completedBreaths === 1 ? '1 breath' : `${completedBreaths} breaths`
 
-  const renderPhaseText = () => (
-    <View style={styles.phaseTextBlock} pointerEvents="none">
-      <Animated.Text style={[styles.phaseLabel, { color: phaseLabelColor }]}>
+  const renderOrbCountdown = () => {
+    if (!isSessionActive) {
+      return null
+    }
+    return (
+      <View style={styles.orbCountdownBlock} pointerEvents="none">
+        <Text style={styles.phaseCountdown}>{phaseSecondsLeft}</Text>
+      </View>
+    )
+  }
+
+  const renderPhaseCaption = () => {
+    if (!isSessionActive || isComplete) {
+      return null
+    }
+    return (
+      <Text style={styles.phaseCaption} pointerEvents="none">
         {phaseDisplay.toUpperCase()}
-      </Animated.Text>
-      <Text style={styles.phaseCountdown}>{phaseSecondsLeft}</Text>
-    </View>
-  )
+      </Text>
+    )
+  }
 
   const renderStage = () => {
     if (isComplete) {
@@ -604,8 +625,9 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     return (
       <View style={styles.stageContent}>
         <SkiaBreathOrb size={ORB_SIZE} animValue={exerciseAnimVal} phaseAnim={phaseAnim}>
-          {renderPhaseText()}
+          {renderOrbCountdown()}
         </SkiaBreathOrb>
+        {renderPhaseCaption()}
       </View>
     )
   }
@@ -661,7 +683,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
           onPress={handlePlayPause}
           onPressIn={animatePlayPressIn}
           onPressOut={animatePlayPressOut}
-          accessibilityLabel={isPaused ? 'Resume' : 'Pause'}
+          accessibilityLabel={!isSessionActive ? 'Start' : isPaused ? 'Resume' : 'Pause'}
           style={styles.playBtnOuter}
         >
           <Animated.View
@@ -674,10 +696,10 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
               style={styles.playBtnInner}
             >
               <Icon
-                name={isPaused ? 'play' : 'pause'}
+                name={showPlayIcon ? 'play' : 'pause'}
                 size={28}
                 color="#FFFFFF"
-                style={isPaused ? styles.playNudge : undefined}
+                style={showPlayIcon ? styles.playNudge : undefined}
               />
             </LinearGradient>
           </Animated.View>
@@ -694,18 +716,8 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     )
   }
 
-  const handleInterludeComplete = () => {
-    setIsSessionActive(true)
-  }
-
-  const showInterlude =
-    !settingsLoading && settings.showSessionCountdown && !isSessionActive && !isComplete
-
   return (
     <Animated.View style={[styles.container, { opacity: mountAnimationValue }]}>
-      {showInterlude ? (
-        <BreatheInterlude onComplete={handleInterludeComplete} backgroundColor="transparent" />
-      ) : null}
       {isComplete ? (
         <View
           style={[StyleSheet.absoluteFill, { backgroundColor: BreatheSessionTheme.bgComplete }]}
@@ -716,8 +728,8 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       <View style={styles.stage}>{renderStage()}</View>
 
       <LinearGradient
-        colors={['transparent', 'rgba(255, 251, 246, 0.18)', 'rgba(255, 251, 246, 0.42)']}
-        locations={[0, 0.5, 1]}
+        colors={['transparent', 'rgba(243, 238, 228, 0.08)', 'rgba(243, 238, 228, 0.22)']}
+        locations={[0, 0.55, 1]}
         style={styles.controlsFade}
         pointerEvents="none"
       />
@@ -807,28 +819,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  phaseTextBlock: {
+  orbCountdownBlock: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  phaseLabel: {
+  phaseCaption: {
+    marginTop: 18,
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    letterSpacing: 3,
-    marginBottom: 2,
+    fontSize: 16,
+    letterSpacing: 2.4,
+    color: BreatheSessionTheme.accentTeal,
+    textAlign: 'center',
   },
   phaseCountdown: {
     fontFamily: NumericFonts.extraBold,
     fontSize: 64,
-    color: BreatheSessionTheme.text,
+    color: '#FFFFFF',
     fontVariant: ['tabular-nums'],
     letterSpacing: -2,
     lineHeight: 68,
     ...Platform.select({
       web: {
-        textShadow: '0 2px 12px rgba(26,43,37,0.18)',
+        textShadow: '0 2px 14px rgba(26,43,37,0.35)',
       },
-      default: {},
+      default: {
+        textShadowColor: 'rgba(26,43,37,0.35)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 10,
+      },
     }),
   },
   playNudge: { marginLeft: 3 },

@@ -135,6 +135,8 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
         }
         return
       }
+      setIsPlaying(!!status.isPlaying)
+      setIsLoadingAudio(false)
       if (status.positionMillis != null) {
         setPositionMillis(status.positionMillis)
       }
@@ -210,6 +212,8 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
         return
       }
       mainSoundRef.current = mainSound
+      // Show the animation layer as soon as the track is ready — do not wait for playAsync.
+      setIsLoadingAudio(false)
 
       if (hasBackgroundSound) {
         const [bgSound, volume] = await Promise.all([
@@ -224,16 +228,20 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
             { uri: bgUri },
             { isLooping: true, volume }
           )
+          if (gen !== loadGeneration.current) {
+            await bg.unloadAsync()
+            return
+          }
           bgSoundRef.current = bg
           await bg.playAsync()
         }
       }
 
-      await mainSound.playAsync()
-      if (gen === loadGeneration.current) {
-        setIsPlaying(true)
-        setIsLoadingAudio(false)
+      if (gen !== loadGeneration.current) {
+        return
       }
+      await mainSound.playAsync()
+      // isPlaying is driven by onPlaybackStatusUpdate so UI matches real playback.
     } catch (e) {
       if (gen === loadGeneration.current) {
         setLoadError(e instanceof Error ? e.message : 'Could not load audio.')
@@ -409,9 +417,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
         </View>
 
         <View style={styles.mainArea}>
-          {isLoadingAudio ? (
-            <ActivityIndicator size="large" color={ListenSessionTheme.playAccent} />
-          ) : loadError ? (
+          {loadError ? (
             <View style={styles.errorBox}>
               <Text style={styles.errorText}>{loadError}</Text>
               <TouchableOpacity style={styles.retryBtn} onPress={loadAudio}>
@@ -419,7 +425,14 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
               </TouchableOpacity>
             </View>
           ) : (
-            <ListenSessionStage isPlaying={isPlaying} />
+            <>
+              <ListenSessionStage isPlaying={isPlaying} />
+              {isLoadingAudio ? (
+                <View style={styles.loadingOverlay} pointerEvents="none">
+                  <ActivityIndicator size="large" color={ListenSessionTheme.playAccent} />
+                </View>
+              ) : null}
+            </>
           )}
         </View>
 
@@ -427,7 +440,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
           <Text style={styles.title} numberOfLines={2}>
             {displayTitle}
           </Text>
-          {!loadError && !isLoadingAudio ? (
+          {!loadError ? (
             <MeditoTransportControls
               isPlaying={isPlaying}
               onPlayPause={isPlaying ? pause : play}
@@ -517,6 +530,11 @@ const styles = StyleSheet.create({
   },
   mainArea: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
     justifyContent: 'center',
     alignItems: 'center',
   },

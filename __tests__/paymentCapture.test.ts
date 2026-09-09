@@ -10,6 +10,7 @@
 import {
   MEMBERSHIP_PERIOD_MS,
   captureCreatedOrder,
+  indianFinancialYearFromDate,
   membershipPeriodEnd,
   planCapture,
 } from '../supabase/functions/_shared/capture'
@@ -238,4 +239,31 @@ describe('planCapture', () => {
   function createdExisting() {
     return { id: 'pay_1', status: 'created', period_end: null }
   }
+})
+
+describe('indianFinancialYearFromDate', () => {
+  it('maps April 2026 to FY 2026–27', () => {
+    const fy = indianFinancialYearFromDate(new Date('2026-04-01T00:00:00+05:30'))
+    expect(fy.label).toBe('FY 2026\u201327')
+    expect(fy.periodStartLabel).toBe('01 Apr 2026')
+    expect(fy.periodEndLabel).toBe('31 Mar 2027')
+  })
+
+  it('maps September 2026 to FY 2026–27', () => {
+    const fy = indianFinancialYearFromDate(new Date('2026-09-02T10:30:00.000Z'))
+    expect(fy.label).toBe('FY 2026\u201327')
+    expect(fy.periodLabel).toBe('01 Apr 2026 \u2013 31 Mar 2027')
+  })
+
+  it('maps March 2027 to FY 2026–27', () => {
+    const fy = indianFinancialYearFromDate(new Date('2027-03-15T06:30:00.000Z'))
+    expect(fy.label).toBe('FY 2026\u201327')
+    expect(fy.periodLabel).toBe('01 Apr 2026 \u2013 31 Mar 2027')
+  })
+
+  it('maps April 2027 to FY 2027–28', () => {
+    const fy = indianFinancialYearFromDate(new Date('2027-04-01T00:00:00+05:30'))
+    expect(fy.label).toBe('FY 2027\u201328')
+    expect(fy.periodLabel).toBe('01 Apr 2027 \u2013 31 Mar 2028')
+  })
 })

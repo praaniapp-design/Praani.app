@@ -25,7 +25,7 @@ import { resolveCourseSchedule } from '../data/yoga-courses'
 import YogaTheme from '../constants/YogaTheme'
 import YogaSessionTheme from '../constants/YogaSessionTheme'
 import { HomeStudioTheme } from '../constants/HomeStudioTheme'
-import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
+import { HomeFonts } from '../constants/HomeTypography'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { useSessionTimer } from '../hooks/useSessionTimer'
 import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
@@ -43,6 +43,7 @@ import { InfoIconButton } from '../components/yoga/InfoIconButton'
 import { SessionHeaderButton } from '../components/yoga/SessionHeaderButton'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
 import { BreatheInterlude } from '../components/breathing/BreatheInterlude'
+import { SessionCountIn } from '../components/session/SessionCountIn'
 import { PoseInfoSheet } from '../components/yoga/PoseInfoSheet'
 import { useDispatch, useSelector } from 'react-redux'
 import { store } from '../redux/store'
@@ -379,10 +380,29 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   }
 
   const isPlaying = state === 'playing' || state === 'rest' || state === 'side_switch'
+  const restCanvas = isResting || interludeOpen
+
+  if (interludeOpen) {
+    return (
+      <View style={styles.countInPage}>
+        <BreatheInterlude
+          sub={firstPose ? `First pose · ${firstPose.english_name}` : undefined}
+          onComplete={() => {
+            setInterludeOpen(false)
+            play()
+          }}
+        />
+      </View>
+    )
+  }
 
   return (
     <View style={styles.sessionRoot}>
-      <SessionAtmosphereBackground width={windowWidth} height={windowHeight} />
+      {restCanvas ? (
+        <View style={styles.restBleed} pointerEvents="none" />
+      ) : (
+        <SessionAtmosphereBackground width={windowWidth} height={windowHeight} />
+      )}
       <SafeAreaView style={styles.safeSession} edges={['top', 'bottom']}>
         <View
           style={[styles.topBar, { paddingTop: insets.top > 0 ? 0 : 8 }]}
@@ -419,7 +439,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
           </View>
         </View>
 
-        <View style={[styles.sessionBody, isResting && styles.sessionBodyRest]}>
+        <View style={styles.sessionBody}>
           <View style={styles.stage} onLayout={onStageLayout}>
             {currentPose && !isResting ? (
               <YogaExerciseScene
@@ -488,25 +508,6 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
 
             <UpNextBanner pose={nextPose} compact />
           </View>
-
-          {isResting && nextPose && !interludeOpen ? (
-            <View style={styles.restOverlay}>
-              <Text style={styles.restEyebrow}>GET READY</Text>
-              <Text style={styles.restCount}>{restTimeRemaining}</Text>
-              <Text style={styles.restNext}>Next · {nextPose.english_name}</Text>
-            </View>
-          ) : null}
-
-          {interludeOpen ? (
-            <BreatheInterlude
-              backgroundColor={YogaTheme.canvas}
-              sub={firstPose ? `First pose · ${firstPose.english_name}` : undefined}
-              onComplete={() => {
-                setInterludeOpen(false)
-                play()
-              }}
-            />
-          ) : null}
         </View>
 
         {resetCtx ? (
@@ -526,6 +527,15 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
           {currentPose ? <PoseDetailModalContent pose={currentPose} /> : null}
         </PoseInfoSheet>
       </SafeAreaView>
+      {isResting && nextPose ? (
+        <View style={styles.countInLayer}>
+          <SessionCountIn
+            count={restTimeRemaining}
+            eyebrow="GET READY"
+            sub={`Next · ${nextPose.english_name}`}
+          />
+        </View>
+      ) : null}
     </View>
   )
 }
@@ -613,33 +623,20 @@ function PoseDetailModalContent({ pose }: { pose: YogaPose }) {
 }
 
 const styles = StyleSheet.create({
-  restOverlay: {
+  restBleed: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: YogaTheme.canvas,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 40,
-    elevation: 40,
+    backgroundColor: HomeStudioTheme.cream,
+    zIndex: 0,
   },
-  restEyebrow: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 16,
-    color: YogaTheme.textMuted,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 12,
+  countInLayer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: HomeStudioTheme.cream,
+    zIndex: 200,
+    elevation: 200,
   },
-  restCount: {
-    fontFamily: NumericFonts.extraBold,
-    fontSize: 72,
-    color: YogaTheme.textPrimary,
-    letterSpacing: -2,
-  },
-  restNext: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: YogaTheme.accent,
-    marginTop: 14,
+  countInPage: {
+    flex: 1,
+    backgroundColor: HomeStudioTheme.cream,
   },
 
   topBar: {
@@ -652,9 +649,7 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
     zIndex: 1,
-  },
-  sessionBodyRest: {
-    backgroundColor: YogaTheme.canvas,
+    backgroundColor: 'transparent',
   },
   topBarRow: {
     flexDirection: 'row',
@@ -664,12 +659,13 @@ const styles = StyleSheet.create({
   sessionRoot: {
     position: 'relative',
     flex: 1,
-    backgroundColor: '#F3EEE4',
+    backgroundColor: YogaTheme.canvas,
     overflow: 'hidden',
   },
   safeSession: {
     flex: 1,
     backgroundColor: 'transparent',
+    zIndex: 1,
   },
   topBarTitle: {
     flex: 1,

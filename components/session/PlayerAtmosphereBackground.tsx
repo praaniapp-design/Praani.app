@@ -4,6 +4,11 @@ import type { ImageSourcePropType } from 'react-native'
 
 const PLAYER_ATMOSPHERE = require('../../assets/session/player-atmosphere.png')
 
+type Props = {
+  /** Defaults to the shared breathe/meditate atmosphere. */
+  source?: ImageSourcePropType
+}
+
 function resolveAtmosphereUri(source: ImageSourcePropType): string | undefined {
   if (typeof source === 'string') {
     return source
@@ -33,14 +38,15 @@ function resolveAtmosphereUri(source: ImageSourcePropType): string | undefined {
 }
 
 /**
- * Full-bleed portrait wellness atmosphere for breathe / meditate players.
- * Cover + center so the arch stays in view across mobile sizes.
+ * Full-bleed portrait wellness atmosphere for session players.
+ * Cover + center so the path/arch stays in view across mobile sizes.
  */
-export function PlayerAtmosphereBackground() {
+export function PlayerAtmosphereBackground({ source = PLAYER_ATMOSPHERE }: Props) {
   const { width, height } = useWindowDimensions()
+  const atmosphere = source
 
   if (Platform.OS === 'web') {
-    const uri = resolveAtmosphereUri(PLAYER_ATMOSPHERE)
+    const uri = resolveAtmosphereUri(atmosphere)
     if (uri) {
       return (
         <img
@@ -63,7 +69,7 @@ export function PlayerAtmosphereBackground() {
 
   return (
     <Image
-      source={PLAYER_ATMOSPHERE}
+      source={atmosphere}
       style={[styles.atmosphere, { width, height }]}
       resizeMode="cover"
       accessibilityIgnoresInvertColors

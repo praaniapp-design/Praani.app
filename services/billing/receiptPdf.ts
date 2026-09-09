@@ -2,13 +2,30 @@
  * Receipt PDF construction. Kept free of React Native imports so the layout
  * can be unit tested and rendered outside the app.
  */
-import { line, rect, text, textCenter, textRight } from './pdfText'
+import {
+  image,
+  line,
+  rect,
+  roundedRect,
+  text,
+  textCenter,
+  textRight,
+  textWidth,
+  type PdfFont,
+} from './pdfText'
+import {
+  RECEIPT_LOGO_JPEG_HEIGHT,
+  RECEIPT_LOGO_JPEG_HEX,
+  RECEIPT_LOGO_JPEG_WIDTH,
+} from './receiptLogoJpeg'
+import { indianFinancialYearFromDate } from '../../supabase/functions/_shared/capture'
 
 export type ReceiptFields = {
   invoiceNumber: string
   memberName: string
   mobile: string
   organization: string
+  employeeId?: string
   billingCity?: string
   billingState?: string
   amountPaise: number
@@ -35,17 +52,40 @@ export function formatMobile(raw: string): string {
   return raw || '-'
 }
 
-function planCopy(plan: string | null | undefined): { name: string; sub: string } {
+function planCopy(plan: string | null | undefined): {
+  type: string
+  description: string
+} {
   if (plan === 'annual_corporate') {
-    return { name: 'Annual Membership', sub: 'Corporate plan' }
+    return {
+      type: 'Corporate Employee Wellness Plan',
+      description: 'Praani Annual Wellness Membership',
+    }
   }
   if (plan === 'annual_test') {
-    return { name: 'Annual Membership', sub: 'Internal plan' }
+    return {
+      type: 'Internal Wellness Plan',
+      description: 'Praani Annual Wellness Membership',
+    }
   }
   if (plan === 'annual_full') {
-    return { name: 'Annual Membership', sub: 'Standard plan' }
+    return {
+      type: 'Individual Wellness Plan',
+      description: 'Praani Annual Wellness Membership',
+    }
   }
-  return { name: 'Annual Membership', sub: 'Membership' }
+  return {
+    type: 'Annual Wellness Plan',
+    description: 'Praani Annual Wellness Membership',
+  }
+}
+
+export function receiptFinancialYear(paidAt: string) {
+  const d = new Date(paidAt)
+  if (Number.isNaN(d.getTime())) {
+    return indianFinancialYearFromDate(new Date())
+  }
+  return indianFinancialYearFromDate(d)
 }
 
 /** Words kept lowercase mid-name, so orgs read "Bank of Baroda". */
@@ -159,149 +199,218 @@ export function formatBillingPlace(city?: string, state?: string): string {
   }
   return c || s
 }
+
+function billedLine(
+  label: string,
+  value: string,
+  y: number,
+  L: number,
+  ink: string,
+  muted: string
+) {
+  return [muted, text('F1', 8, L, y, label), ink, text('F4', 12, L, y - 15, value)]
+}
+
+function wrapLines(value: string, font: PdfFont, size: number, maxWidth: number): string[] {
+  const words = value.split(/\s+/).filter(Boolean)
+  const lines: string[] = []
+  let current = ''
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word
+    if (textWidth(next, font, size) <= maxWidth) {
+      current = next
+    } else {
+      if (current) {
+        lines.push(current)
+      }
+      current = word
+    }
+  }
+  if (current) {
+    lines.push(current)
+  }
+  return lines.length ? lines : ['']
+}
+
 export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   const amount = `INR ${rupeesFromPaise(fields.amountPaise)}`
   const paidDate = formatDate(fields.paidAt)
-  const validTill = addYear(fields.paidAt)
+  const fy = receiptFinancialYear(fields.paidAt)
   const plan = planCopy(fields.plan)
-  const org = titleCase(fields.organization) || '-'
+  const usesFinancialYearPeriod = fields.plan === 'annual_corporate'
+  const tablePeriod = usesFinancialYearPeriod ? fy.label : '12 months'
+  const membershipPeriod = usesFinancialYearPeriod
+    ? fy.periodLabel
+    : `${paidDate} \u2013 ${addYear(fields.paidAt)}`
+  const org = titleCase(fields.organization)
   const member = titleCase(fields.memberName) || 'Member'
-  const place = formatBillingPlace(fields.billingCity, fields.billingState)
+  const employeeId = (fields.employeeId || '').trim()
 
-  // A4 is 595 wide. Content runs edge-to-edge between these margins.
-  const L = 56
-  const R = 539
-  const C1 = 330 // period / label column
-  const C2 = 360 // right-hand label column for meta + totals
-  const INK = '0.10 0.17 0.15 rg'
-  const MUTED = '0.42 0.49 0.46 rg'
-  const RULE = '0.85 0.87 0.86 RG'
+  const L = 48
+  const R = 547
+  const C2 = 318
+  const INK = '0.102 0.169 0.145 rg'
+  const SUB = '0.333 0.420 0.388 rg'
+  const CREAM = '1.000 0.984 0.965 rg'
+  const NIGHT = '0.043 0.078 0.071 rg'
+  const PRIMARY = '0.180 0.369 0.306 rg'
+  const WASH = '0.910 0.929 0.914 rg'
+  const RULE = '0.918 0.925 0.906 RG'
+  const CREAM_TEXT = '0.984 0.965 0.925 rg'
+  const CREAM_MUTED = '0.728 0.714 0.685 rg'
+  const LOGO = 48
+  const LOGO_PAD = 5
+  const LOGO_INNER = LOGO - LOGO_PAD * 2
+
+  const billed: string[] = [SUB, text('F2', 8, L, 652, 'BILLED TO')]
+  let billedY = 632
+  billed.push(...billedLine('Employee name', member, billedY, L, INK, SUB))
+  billedY -= 36
+  if (org) {
+    billed.push(...billedLine('Organisation', org, billedY, L, INK, SUB))
+    billedY -= 36
+  }
+  if (employeeId) {
+    billed.push(...billedLine('Employee ID', employeeId, billedY, L, INK, SUB))
+  }
+
+  const details: string[] = [
+    SUB,
+    text('F2', 8, C2, 652, 'RECEIPT DETAILS'),
+    SUB,
+    text('F1', 8, C2, 632, 'Payment date'),
+    INK,
+    text('F2', 10, C2, 618, paidDate),
+    SUB,
+    text('F1', 8, C2, 596, 'Payment mode'),
+    INK,
+    text('F2', 10, C2, 582, 'Razorpay (Online)'),
+    SUB,
+    text('F1', 8, C2, 560, 'Membership type'),
+  ]
+  const typeLines = wrapLines(plan.type, 'F2', 10, R - C2)
+  let detailY = 546
+  for (const lineText of typeLines) {
+    details.push(INK, text('F2', 10, C2, detailY, lineText))
+    detailY -= 13
+  }
+  details.push(
+    SUB,
+    text('F1', 8, C2, detailY - 6, 'Financial year'),
+    INK,
+    text('F2', 10, C2, detailY - 20, fy.label)
+  )
+
+  const logoX = L
+  // Center the mark against the full brand stack (name + tagline + contact).
+  const logoY = 742
+  const brandX = L + LOGO + 14
+  const pillW = 58
+  const pillH = 22
+  const pillX = R - pillW
+  const pillY = 678
 
   const ops = [
-    // Header band
-    '0.12 0.31 0.25 rg',
-    rect(0, 742, 595, 100),
-    '1 1 1 rg',
-    text('F2', 24, L, 792, 'praani'),
-    text('F1', 9.5, L, 776, 'praani.app'),
-    textRight('F2', 13, R, 792, 'PAYMENT RECEIPT'),
-    textRight('F1', 9.5, R, 776, fields.invoiceNumber),
-
-    // Paid badge
-    '0.16 0.42 0.34 rg',
-    rect(R - 74, 752, 74, 18),
-    '1 1 1 rg',
-    textCenter('F2', 8.5, R - 37, 757.5, 'PAID'),
-
-    // Bill-to column
-    MUTED,
-    text('F2', 8, L, 706, 'BILLED TO'),
+    CREAM,
+    rect(0, 0, 595, 842),
+    NIGHT,
+    rect(0, 698, 595, 144),
+    PRIMARY,
+    rect(0, 698, 595, 3),
+    CREAM,
+    roundedRect(logoX, logoY, LOGO, LOGO, 14),
+    image('Im1', logoX + LOGO_PAD, logoY + LOGO_PAD, LOGO_INNER, LOGO_INNER),
+    CREAM_TEXT,
+    text('F4', 24, brandX, 784, 'Praani'),
+    CREAM_MUTED,
+    text('F1', 8.5, brandX, 766, 'Digital wellness platform'),
+    text('F1', 8, brandX, 752, 'praani.app  \u00B7  support@praani.app'),
+    CREAM_MUTED,
+    textRight('F2', 8, R, 784, 'MEMBERSHIP'),
+    CREAM_TEXT,
+    textRight('F4', 20, R, 762, 'Payment receipt'),
+    CREAM_MUTED,
+    textRight('F1', 9, R, 744, fields.invoiceNumber),
+    PRIMARY,
+    roundedRect(pillX, pillY, pillW, pillH, 11),
+    CREAM_TEXT,
+    textCenter('F2', 8, pillX + pillW / 2, pillY + 7, 'PAID'),
+    ...billed,
+    ...details,
+    WASH,
+    roundedRect(L, 398, R - L, 78, 16),
+    SUB,
+    text('F2', 8, L + 18, 456, 'MEMBERSHIP DETAILS'),
     INK,
-    text('F2', 13, L, 687, member),
-    MUTED,
-    text('F1', 9.5, L, 670, formatMobile(fields.mobile)),
-    text('F1', 9.5, L, 656, org),
-    ...(place ? [MUTED, text('F1', 9.5, L, 642, place)] : []),
-
-    // Meta column, sharing the table's right-hand grid
-    MUTED,
-    text('F2', 8, C2, 706, 'RECEIPT DETAILS'),
-    text('F1', 9.5, C2, 687, 'Receipt date'),
-    text('F1', 9.5, C2, 671, 'Payment mode'),
-    text('F1', 9.5, C2, 655, 'Membership valid till'),
+    text('F4', 13, L + 18, 436, plan.description),
+    SUB,
+    text('F1', 9, L + 18, 420, membershipPeriod),
+    text('F1', 9, L + 18, 406, tablePeriod),
     INK,
-    textRight('F1', 9.5, R, 687, paidDate),
-    textRight('F1', 9.5, R, 671, 'Razorpay (Online)'),
-    textRight('F1', 9.5, R, 655, validTill),
-
-    // Line-item table
-    '0.75 w',
+    textRight('F2', 16, R - 18, 432, amount),
+    SUB,
+    text('F1', 9.5, C2, 376, 'Membership fee'),
+    INK,
+    textRight('F2', 10, R, 376, amount),
+    SUB,
+    text('F1', 9.5, C2, 358, 'Tax'),
+    INK,
+    textRight('F1', 10, R, 358, 'Not applicable'),
+    '0.6 w',
     RULE,
-    line(L, 620, R, 620),
-    MUTED,
-    text('F2', 8, L, 606, 'DESCRIPTION'),
-    text('F2', 8, C1, 606, 'PERIOD'),
-    textRight('F2', 8, R, 606, 'AMOUNT'),
-    RULE,
-    line(L, 598, R, 598),
-
+    line(C2, 346, R, 346),
+    PRIMARY,
+    text('F4', 16, C2, 324, 'Total paid'),
+    textRight('F2', 16, R, 324, amount),
+    WASH,
+    roundedRect(L, 278, R - L, 28, 10),
+    SUB,
+    text('F2', 7.5, L + 14, 296, 'AMOUNT IN WORDS'),
     INK,
-    text('F2', 11, L, 578, plan.name),
-    MUTED,
-    text('F1', 9, L, 564, plan.sub),
+    text('F2', 9.5, L + 14, 284, amountInWords(fields.amountPaise)),
+    SUB,
+    text('F2', 8, L, 252, 'PAYMENT REFERENCE'),
+    text('F1', 8.5, L, 234, 'Payment ID'),
+    text('F1', 8.5, L, 218, 'Order ID'),
     INK,
-    text('F1', 9.5, C1, 578, '12 months'),
-    textRight('F1', 11, R, 578, amount),
-
-    RULE,
-    line(L, 546, R, 546),
-
-    // Totals
-    MUTED,
-    text('F1', 9.5, C2, 528, 'Subtotal'),
-    INK,
-    textRight('F1', 9.5, R, 528, amount),
-    MUTED,
-    text('F1', 9.5, C2, 512, 'Tax'),
-    INK,
-    textRight('F1', 9.5, R, 512, 'Not applicable'),
-    RULE,
-    line(C2, 500, R, 500),
-    INK,
-    text('F2', 12, C2, 482, 'Total paid'),
-    textRight('F2', 12, R, 482, amount),
-
-    // Amount in words, tinted to close the gap under the totals
-    '0.95 0.96 0.95 rg',
-    rect(L, 440, R - L, 26),
-    MUTED,
-    text('F1', 8, L + 12, 455, 'AMOUNT IN WORDS'),
-    INK,
-    text('F2', 9.5, L + 12, 445, amountInWords(fields.amountPaise)),
-
-    // Reference block
-    MUTED,
-    text('F2', 8, L, 408, 'PAYMENT REFERENCE'),
-    text('F1', 9, L, 390, 'Payment ID'),
-    text('F1', 9, L, 376, 'Order ID'),
-    INK,
-    text('F1', 9, 150, 390, fields.paymentId),
-    text('F1', 9, 150, 376, fields.orderId),
-
-    // Terms sit just above the footer so the page reads top-weighted,
-    // rather than trailing off into a void.
-    MUTED,
-    text('F2', 8, L, 176, 'TERMS & NOTES'),
-    text('F1', 8.5, L, 159, 'Computer-generated acknowledgement \u00B7 no signature required.'),
-    text('F1', 8.5, L, 146, 'Confirms payment received in full for the membership shown above.'),
-    text('F1', 8.5, L, 133, 'This is a payment receipt and not a GST tax invoice.'),
+    text('F1', 8.5, 148, 234, fields.paymentId),
+    text('F1', 8.5, 148, 218, fields.orderId),
+    SUB,
+    text('F2', 8, L, 184, 'TERMS & NOTES'),
     text(
       'F1',
       8.5,
       L,
-      120,
-      'Queries \u00B7 support@praani.app \u00B7 quote the receipt number above.'
+      166,
+      'This computer-generated receipt confirms payment for the Praani Annual Wellness'
     ),
-
-    // Footer
+    text('F1', 8.5, L, 153, 'Membership stated above. No signature is required.'),
+    text('F1', 8.5, L, 134, 'GST: Praani is currently not registered under GST.'),
+    text('F1', 8.5, L, 121, 'GST has not been charged on this receipt.'),
+    '0.5 w',
     RULE,
-    line(L, 92, R, 92),
-    MUTED,
-    text('F1', 8, L, 78, 'Retain this receipt for your records.'),
-    textCenter('F1', 8, (L + R) / 2, 78, 'Page 1 of 1'),
-    textRight('F1', 8, R, 78, 'Praani \u00B7 praani.app'),
+    line(L, 96, R, 96),
+    SUB,
+    text('F1', 8, L, 78, 'Queries  \u00B7  support@praani.app'),
+    text('F1', 8, L, 64, 'Website  \u00B7  praani.app'),
+    textRight('F1', 8, R, 78, 'Please retain this receipt for your records.'),
   ]
   const stream = ops.join('\n')
   const enc = new TextEncoder()
   const streamLen = enc.encode(stream).length
+  const imageHex = RECEIPT_LOGO_JPEG_HEX
+  const imageLen = imageHex.length + 1
 
   const objs = [
     '1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n',
     '2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj\n',
-    '3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>endobj\n',
+    '3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R /F4 8 0 R >> /XObject << /Im1 9 0 R >> >> >>endobj\n',
     `4 0 obj<< /Length ${streamLen} >>stream\n${stream}\nendstream\nendobj\n`,
     '5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>endobj\n',
     '6 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>endobj\n',
+    '7 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>endobj\n',
+    '8 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>endobj\n',
+    `9 0 obj<< /Type /XObject /Subtype /Image /Width ${RECEIPT_LOGO_JPEG_WIDTH} /Height ${RECEIPT_LOGO_JPEG_HEIGHT} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [ /ASCIIHexDecode /DCTDecode ] /Length ${imageLen} >>stream\n${imageHex}>\nendstream\nendobj\n`,
   ]
 
   let body = '%PDF-1.4\n'

@@ -1,5 +1,5 @@
 /**
- * Minimal PDF text helpers for the standard Helvetica Type1 fonts.
+ * Minimal PDF text helpers: Helvetica for UI copy, Times for display titles.
  *
  * Two things matter here:
  *
@@ -13,7 +13,7 @@
  *    Adobe AFM width tables for Helvetica and Helvetica-Bold are inlined.
  */
 
-export type PdfFont = 'F1' | 'F2'
+export type PdfFont = 'F1' | 'F2' | 'F3' | 'F4'
 
 /** Unicode -> WinAnsi code point, for the punctuation this document uses. */
 // prettier-ignore
@@ -64,6 +64,41 @@ const HELVETICA_BOLD: Record<string, number> = {
   '\u00B7': 278,
 }
 
+/** Times-Roman — display pairing for Fraunces on the receipt. */
+// prettier-ignore
+const TIMES: Record<string, number> = {
+  ' ': 250, '!': 333, '"': 408, '#': 500, '$': 500, '%': 833, '&': 778, "'": 180,
+  '(': 333, ')': 333, '*': 500, '+': 564, ',': 250, '-': 333, '.': 250, '/': 278,
+  '0': 500, '1': 500, '2': 500, '3': 500, '4': 500, '5': 500, '6': 500, '7': 500,
+  '8': 500, '9': 500, ':': 278, ';': 278, '<': 564, '=': 564, '>': 564, '?': 444,
+  '@': 921, 'A': 722, 'B': 667, 'C': 667, 'D': 722, 'E': 611, 'F': 556, 'G': 722,
+  'H': 722, 'I': 333, 'J': 389, 'K': 722, 'L': 611, 'M': 889, 'N': 722, 'O': 722,
+  'P': 556, 'Q': 722, 'R': 667, 'S': 556, 'T': 611, 'U': 722, 'V': 722, 'W': 944,
+  'X': 722, 'Y': 722, 'Z': 611, '[': 333, '\\': 278, ']': 333, '^': 469, '_': 500,
+  '`': 333, 'a': 444, 'b': 500, 'c': 444, 'd': 500, 'e': 444, 'f': 333, 'g': 500,
+  'h': 500, 'i': 278, 'j': 278, 'k': 500, 'l': 278, 'm': 778, 'n': 500, 'o': 500,
+  'p': 500, 'q': 500, 'r': 333, 's': 389, 't': 278, 'u': 500, 'v': 500, 'w': 722,
+  'x': 500, 'y': 500, 'z': 444, '{': 480, '|': 200, '}': 480, '~': 541,
+  '\u00B7': 250,
+}
+
+// prettier-ignore
+const TIMES_BOLD: Record<string, number> = {
+  ' ': 250, '!': 333, '"': 555, '#': 500, '$': 500, '%': 1000, '&': 833, "'": 278,
+  '(': 333, ')': 333, '*': 500, '+': 570, ',': 250, '-': 333, '.': 250, '/': 278,
+  '0': 500, '1': 500, '2': 500, '3': 500, '4': 500, '5': 500, '6': 500, '7': 500,
+  '8': 500, '9': 500, ':': 333, ';': 333, '<': 570, '=': 570, '>': 570, '?': 500,
+  '@': 930, 'A': 722, 'B': 667, 'C': 722, 'D': 722, 'E': 667, 'F': 611, 'G': 778,
+  'H': 778, 'I': 389, 'J': 500, 'K': 778, 'L': 667, 'M': 944, 'N': 722, 'O': 778,
+  'P': 611, 'Q': 778, 'R': 722, 'S': 556, 'T': 667, 'U': 722, 'V': 722, 'W': 1000,
+  'X': 722, 'Y': 722, 'Z': 667, '[': 333, '\\': 278, ']': 333, '^': 581, '_': 500,
+  '`': 333, 'a': 500, 'b': 556, 'c': 444, 'd': 556, 'e': 444, 'f': 333, 'g': 500,
+  'h': 556, 'i': 278, 'j': 333, 'k': 556, 'l': 278, 'm': 833, 'n': 556, 'o': 500,
+  'p': 556, 'q': 556, 'r': 444, 's': 389, 't': 333, 'u': 556, 'v': 500, 'w': 722,
+  'x': 500, 'y': 500, 'z': 444, '{': 394, '|': 220, '}': 394, '~': 520,
+  '\u00B7': 250,
+}
+
 /** Expand characters that have no WinAnsi slot. */
 function preNormalise(value: string): string {
   let out = ''
@@ -73,8 +108,21 @@ function preNormalise(value: string): string {
   return out
 }
 
+function widthTable(font: PdfFont): Record<string, number> {
+  if (font === 'F2') {
+    return HELVETICA_BOLD
+  }
+  if (font === 'F3') {
+    return TIMES
+  }
+  if (font === 'F4') {
+    return TIMES_BOLD
+  }
+  return HELVETICA
+}
+
 export function textWidth(value: string, font: PdfFont, size: number): number {
-  const table = font === 'F2' ? HELVETICA_BOLD : HELVETICA
+  const table = widthTable(font)
   let units = 0
   for (const ch of preNormalise(value)) {
     units += table[ch] ?? 556
@@ -132,6 +180,38 @@ export function rect(x: number, y: number, w: number, h: number, mode: 'f' | 'S'
   return `${x} ${y} ${w} ${h} re ${mode}`
 }
 
+/** Rounded rect using cubic Bézier quarter-circles. Matches Praani card/pill radii. */
+export function roundedRect(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  mode: 'f' | 'S' = 'f'
+): string {
+  const rr = Math.min(r, w / 2, h / 2)
+  const k = 0.5522847498 * rr
+  const x2 = x + w
+  const y2 = y + h
+  return [
+    `${x + rr} ${y} m`,
+    `${x2 - rr} ${y} l`,
+    `${x2 - rr + k} ${y} ${x2} ${y + rr - k} ${x2} ${y + rr} c`,
+    `${x2} ${y2 - rr} l`,
+    `${x2} ${y2 - rr + k} ${x2 - rr + k} ${y2} ${x2 - rr} ${y2} c`,
+    `${x + rr} ${y2} l`,
+    `${x + rr - k} ${y2} ${x} ${y2 - rr + k} ${x} ${y2 - rr} c`,
+    `${x} ${y + rr} l`,
+    `${x} ${y + rr - k} ${x + rr - k} ${y} ${x + rr} ${y} c`,
+    `h ${mode}`,
+  ].join(' ')
+}
+
 export function line(x1: number, y1: number, x2: number, y2: number): string {
   return `${x1} ${y1} m ${x2} ${y2} l S`
+}
+
+/** Draw an XObject image with lower-left at (x, y). */
+export function image(name: string, x: number, y: number, w: number, h: number): string {
+  return `q ${w} 0 0 ${h} ${x} ${y} cm /${name} Do Q`
 }

@@ -5,6 +5,7 @@ import {
   formatBillingPlace,
   formatDate,
   formatMobile,
+  receiptFinancialYear,
   titleCase,
 } from '../services/billing/receiptPdf'
 
@@ -77,6 +78,25 @@ describe('receipt field formatting', () => {
     expect(formatBillingPlace('', '')).toBe('')
   })
 
+  it('derives the Indian financial year from the payment date, not a rolling year', () => {
+    expect(receiptFinancialYear('2026-04-01T00:00:00+05:30')).toMatchObject({
+      label: 'FY 2026\u201327',
+      periodLabel: '01 Apr 2026 \u2013 31 Mar 2027',
+    })
+    expect(receiptFinancialYear('2026-09-02T10:30:00.000Z')).toMatchObject({
+      label: 'FY 2026\u201327',
+      periodLabel: '01 Apr 2026 \u2013 31 Mar 2027',
+    })
+    expect(receiptFinancialYear('2027-03-15T06:30:00.000Z')).toMatchObject({
+      label: 'FY 2026\u201327',
+      periodLabel: '01 Apr 2026 \u2013 31 Mar 2027',
+    })
+    expect(receiptFinancialYear('2027-04-01T00:00:00+05:30')).toMatchObject({
+      label: 'FY 2027\u201328',
+      periodLabel: '01 Apr 2027 \u2013 31 Mar 2028',
+    })
+  })
+
   it('writes amounts in words using Indian numbering', () => {
     expect(amountInWords(200000)).toBe('Indian Rupees Two Thousand Only')
     expect(amountInWords(100)).toBe('Indian Rupees One Only')
@@ -101,7 +121,7 @@ describe('receipt pdf document', () => {
   })
 
   it('declares WinAnsiEncoding so escaped punctuation resolves', () => {
-    expect(doc.match(/WinAnsiEncoding/g)).toHaveLength(2)
+    expect(doc.match(/WinAnsiEncoding/g)).toHaveLength(4)
   })
 
   it('declares a content stream length matching the real stream', () => {
@@ -126,15 +146,47 @@ describe('receipt pdf document', () => {
     expect(doc.slice(start, start + 4)).toBe('xref')
   })
 
-  it('carries the payment identifiers and total', () => {
+  it('carries the payment identifiers, receipt number and total', () => {
     expect(doc).toContain(FIELDS.paymentId)
     expect(doc).toContain(FIELDS.orderId)
     expect(doc).toContain('INR 2,000.00')
     expect(doc).toContain('PRAANI-2026-000001')
+    expect(doc).toContain('Payment receipt')
+    expect(doc).toContain('Total paid')
   })
 
-  it('states that it is not a tax invoice', () => {
-    expect(doc).toContain('not a GST tax invoice')
+  it('embeds the existing Praani logo as a JPEG XObject', () => {
+    expect(doc).toContain('/XObject << /Im1 9 0 R >>')
+    expect(doc).toContain('/Times-Bold')
+    expect(doc).toContain('/DCTDecode')
+    expect(doc).toContain('/Subtype /Image')
+  })
+
+  it('names the corporate plan and financial-year membership period', () => {
+    expect(doc).toContain('Corporate Employee Wellness Plan')
+    expect(doc).toContain('Praani Annual Wellness Membership')
+    expect(doc).toContain('FY 2026\\22627')
+    expect(doc).toContain('01 Apr 2026 \\226 31 Mar 2027')
+    expect(doc).toContain('02 Sep 2026')
+    expect(doc).not.toContain('01 Sep 2027')
+    expect(doc).not.toContain('02 Sep 2027')
+    expect(doc).not.toContain('12 months')
+  })
+
+  it('states that GST is not registered or charged, without calling this a tax invoice', () => {
+    expect(doc).toContain('currently not registered under GST')
+    expect(doc).toContain('GST has not been charged on this receipt')
+    expect(doc).not.toContain('GST tax invoice')
+  })
+
+  it('omits Employee ID when it is unavailable', () => {
+    expect(doc).not.toContain('Employee ID')
+  })
+
+  it('prints Employee ID only when a value is present', () => {
+    const withId = ascii(buildReceiptPdfBytes({ ...FIELDS, employeeId: 'EC-1024' }))
+    expect(withId).toContain('Employee ID')
+    expect(withId).toContain('EC-1024')
   })
 
   it('survives empty optional fields without emitting "undefined"', () => {
@@ -144,9 +196,11 @@ describe('receipt pdf document', () => {
     expect(sparse).not.toContain('undefined')
     expect(sparse).not.toContain('NaN')
     expect(sparse).toContain('Member')
+    expect(sparse).not.toContain('Employee ID')
+    expect(sparse).not.toContain('Organisation')
   })
 
-  it('prints city and state on the billed-to block', () => {
+  it('does not print billing city or state on the receipt', () => {
     const placed = ascii(
       buildReceiptPdfBytes({
         ...FIELDS,
@@ -154,6 +208,19 @@ describe('receipt pdf document', () => {
         billingState: 'Tamil Nadu',
       })
     )
-    expect(placed).toContain('Chennai, Tamil Nadu')
+    expect(placed).not.toContain('Chennai, Tamil Nadu')
+  })
+
+  it('keeps April 2027 payments on FY 2027-28', () => {
+    const later = ascii(
+      buildReceiptPdfBytes({
+        ...FIELDS,
+        invoiceNumber: 'PRAANI-2027-000002',
+        paidAt: '2027-04-01T00:00:00+05:30',
+      })
+    )
+    expect(later).toContain('FY 2027\\22628')
+    expect(later).toContain('01 Apr 2027 \\226 31 Mar 2028')
+    expect(later).toContain('01 Apr 2027')
   })
 })

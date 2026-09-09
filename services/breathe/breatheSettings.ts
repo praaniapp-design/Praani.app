@@ -21,9 +21,10 @@ export const BREATHE_SETTINGS_DEFAULTS: BreatheSettings = {
   guidedBreathingMode: 'voice',
   vibrationEnabled: true,
   showSessionCountdown: true,
-  selectedSoundscapeId: 'peaceful-moment',
-  selectedSoundscapeUrl: 'https://cdn.medito.app/mp3/backgroundsounds/peaceful-moment-30024.mp3',
-  selectedSoundscapeTitle: 'Peaceful moment',
+  selectedSoundscapeId: 'chimes-and-tones',
+  selectedSoundscapeUrl: 'https://cdn.medito.app/mp3/backgroundsounds/chimes-and-tones-60024.mp3',
+  selectedSoundscapeTitle: 'Chimes',
+  backgroundMusicEnabled: true,
 }
 
 export async function getBreatheSettings(): Promise<BreatheSettings> {
@@ -33,6 +34,16 @@ export async function getBreatheSettings(): Promise<BreatheSettings> {
   }
   try {
     const parsed = JSON.parse(raw) as Partial<BreatheSettings>
+    const savedId =
+      typeof parsed.selectedSoundscapeId === 'string' ? parsed.selectedSoundscapeId : undefined
+    const savedTitle =
+      typeof parsed.selectedSoundscapeTitle === 'string'
+        ? parsed.selectedSoundscapeTitle
+        : undefined
+    // Migrate the previous factory default (Peace / Peaceful moment) to Chimes.
+    // Explicit user picks titled "Peace" are left alone.
+    const isLegacyDefaultScape =
+      savedId === 'peaceful-moment' && (savedTitle == null || savedTitle === 'Peaceful moment')
     return {
       guidedBreathingMode: normalizeGuidedMode(parsed.guidedBreathingMode),
       vibrationEnabled:
@@ -43,14 +54,21 @@ export async function getBreatheSettings(): Promise<BreatheSettings> {
         typeof parsed.showSessionCountdown === 'boolean'
           ? parsed.showSessionCountdown
           : BREATHE_SETTINGS_DEFAULTS.showSessionCountdown,
-      selectedSoundscapeId:
-        typeof parsed.selectedSoundscapeId === 'string' ? parsed.selectedSoundscapeId : undefined,
-      selectedSoundscapeUrl:
-        typeof parsed.selectedSoundscapeUrl === 'string' ? parsed.selectedSoundscapeUrl : undefined,
-      selectedSoundscapeTitle:
-        typeof parsed.selectedSoundscapeTitle === 'string'
-          ? parsed.selectedSoundscapeTitle
-          : undefined,
+      selectedSoundscapeId: isLegacyDefaultScape
+        ? BREATHE_SETTINGS_DEFAULTS.selectedSoundscapeId
+        : savedId ?? BREATHE_SETTINGS_DEFAULTS.selectedSoundscapeId,
+      selectedSoundscapeUrl: isLegacyDefaultScape
+        ? BREATHE_SETTINGS_DEFAULTS.selectedSoundscapeUrl
+        : typeof parsed.selectedSoundscapeUrl === 'string'
+        ? parsed.selectedSoundscapeUrl
+        : BREATHE_SETTINGS_DEFAULTS.selectedSoundscapeUrl,
+      selectedSoundscapeTitle: isLegacyDefaultScape
+        ? BREATHE_SETTINGS_DEFAULTS.selectedSoundscapeTitle
+        : savedTitle ?? BREATHE_SETTINGS_DEFAULTS.selectedSoundscapeTitle,
+      backgroundMusicEnabled:
+        typeof parsed.backgroundMusicEnabled === 'boolean'
+          ? parsed.backgroundMusicEnabled
+          : BREATHE_SETTINGS_DEFAULTS.backgroundMusicEnabled,
     }
   } catch {
     return { ...BREATHE_SETTINGS_DEFAULTS }

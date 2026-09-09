@@ -4,9 +4,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
 import { PRAANI_LOGO_DATA_URI } from '../_shared/praaniLogoDataUri.ts'
+import { indianFinancialYearFromDate } from '../_shared/capture.ts'
 
-const MERCHANT_NAME = Deno.env.get('RECEIPT_MERCHANT_NAME') ?? 'Praani'
-const MERCHANT_TAGLINE = Deno.env.get('RECEIPT_MERCHANT_TAGLINE') ?? 'praani.app'
+const MERCHANT_NAME = Deno.env.get('RECEIPT_MERCHANT_NAME') ?? 'PRAANI'
 
 function rupeesFromPaise(paise: number): string {
   return (paise / 100).toLocaleString('en-IN', {
@@ -15,40 +15,124 @@ function rupeesFromPaise(paise: number): string {
   })
 }
 
-function planLabel(plan: string | null): { name: string; sub: string } {
+function planCopy(plan: string | null): { type: string; description: string } {
   if (plan === 'annual_corporate') {
     return {
-      name: 'Annual membership',
-      sub: 'Corporate plan · 12 months · praani.app',
+      type: 'Corporate Employee Wellness Plan',
+      description: 'Praani Annual Wellness Membership',
     }
   }
   if (plan === 'annual_test') {
     return {
-      name: 'Annual membership',
-      sub: 'Test plan · ₹1 smoke check · praani.app',
+      type: 'Internal Wellness Plan',
+      description: 'Praani Annual Wellness Membership',
     }
   }
   if (plan === 'annual_full') {
     return {
-      name: 'Annual membership',
-      sub: 'Standard plan · 12 months · praani.app',
+      type: 'Individual Wellness Plan',
+      description: 'Praani Annual Wellness Membership',
     }
   }
   return {
-    name: 'Annual membership',
-    sub: '12 months · praani.app',
+    type: 'Annual Wellness Plan',
+    description: 'Praani Annual Wellness Membership',
   }
 }
 
-function formatMobile(raw: string): string {
-  const digits = raw.replace(/\D/g, '')
-  if (digits.length === 10) {
-    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function formatPaidDate(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) {
+    return '—'
   }
-  if (digits.length === 12 && digits.startsWith('91')) {
-    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`
+  const parts = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'numeric',
+    year: 'numeric',
+  }).formatToParts(d)
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? ''
+  const month = MONTHS[Number(get('month')) - 1] ?? ''
+  return `${get('day')} ${month} ${get('year')}`
+}
+
+function addYear(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) {
+    return '—'
   }
-  return raw || '—'
+  d.setFullYear(d.getFullYear() + 1)
+  return formatPaidDate(d.toISOString())
+}
+
+const ONES = [
+  '',
+  'One',
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+  'Six',
+  'Seven',
+  'Eight',
+  'Nine',
+  'Ten',
+  'Eleven',
+  'Twelve',
+  'Thirteen',
+  'Fourteen',
+  'Fifteen',
+  'Sixteen',
+  'Seventeen',
+  'Eighteen',
+  'Nineteen',
+]
+const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
+
+function twoDigits(n: number): string {
+  if (n < 20) {
+    return ONES[n]
+  }
+  const t = TENS[Math.floor(n / 10)]
+  const o = ONES[n % 10]
+  return o ? `${t} ${o}` : t
+}
+
+function numberToWords(n: number): string {
+  if (n === 0) {
+    return 'Zero'
+  }
+  const groups: string[] = []
+  const crore = Math.floor(n / 10000000)
+  const lakh = Math.floor((n % 10000000) / 100000)
+  const thousand = Math.floor((n % 100000) / 1000)
+  const hundred = Math.floor((n % 1000) / 100)
+  const rest = n % 100
+  if (crore) {
+    groups.push(`${numberToWords(crore)} Crore`)
+  }
+  if (lakh) {
+    groups.push(`${twoDigits(lakh)} Lakh`)
+  }
+  if (thousand) {
+    groups.push(`${twoDigits(thousand)} Thousand`)
+  }
+  if (hundred) {
+    groups.push(`${ONES[hundred]} Hundred`)
+  }
+  if (rest) {
+    groups.push(twoDigits(rest))
+  }
+  return groups.join(' ')
+}
+
+function amountInWords(paise: number): string {
+  const rupees = Math.floor(paise / 100)
+  const p = paise % 100
+  const head = `Indian Rupees ${numberToWords(rupees)}`
+  return p ? `${head} and ${twoDigits(p)} Paise Only` : `${head} Only`
 }
 
 function buildReceiptHtml(fields: {
@@ -56,6 +140,7 @@ function buildReceiptHtml(fields: {
   memberName: string
   mobile: string
   organization: string
+  employeeId?: string
   billingCity?: string
   billingState?: string
   amountPaise: number
@@ -64,18 +149,17 @@ function buildReceiptHtml(fields: {
   orderId: string
   paidAt: string
 }): string {
-  const paidDate = new Date(fields.paidAt).toLocaleDateString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
+  const paidDate = formatPaidDate(fields.paidAt)
   const amount = rupeesFromPaise(fields.amountPaise)
-  const plan = planLabel(fields.plan)
-  const org = fields.organization.trim() || '—'
-  const city = (fields.billingCity ?? '').trim()
-  const state = (fields.billingState ?? '').trim()
-  const place = city && state ? `${city}, ${state}` : city || state
+  const plan = planCopy(fields.plan)
+  const fy = indianFinancialYearFromDate(new Date(fields.paidAt))
+  const usesFinancialYearPeriod = fields.plan === 'annual_corporate'
+  const tablePeriod = usesFinancialYearPeriod ? fy.label : '12 months'
+  const membershipPeriod = usesFinancialYearPeriod
+    ? fy.periodLabel
+    : `${paidDate} – ${addYear(fields.paidAt)}`
+  const org = fields.organization.trim()
+  const employeeId = (fields.employeeId ?? '').trim()
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -83,82 +167,84 @@ function buildReceiptHtml(fields: {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Praani — ${escapeHtml(fields.invoiceNumber)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --ink: #14221C;
-    --muted: #5F6F68;
-    --soft: #8A9791;
-    --forest: #1F4F3F;
-    --forest-soft: #E8F0EC;
-    --line: #D5DFD9;
-    --paper: #FFFCFA;
+    --ink: #1A2B25;
+    --muted: #556B63;
+    --soft: #5F7269;
+    --night: #0B1412;
+    --primary: #2E5E4E;
+    --forest-deep: #1F4C3F;
+    --wash: #E8EDE9;
+    --line: #EAECE7;
+    --paper: #FFFBF6;
+    --cream: #FBF6EC;
     --panel: #FFFFFF;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   @page { size: A4; margin: 0; }
   body {
-    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-family: Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
     color: var(--ink);
-    background: #E6EBE8;
+    background: var(--night);
     -webkit-font-smoothing: antialiased;
     font-variant-numeric: tabular-nums;
   }
   .toolbar {
     position: sticky; top: 0; z-index: 10;
     display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-    padding: 12px 16px; background: rgba(31,79,63,0.96); color: #fff;
+    padding: 12px 16px; background: var(--night); color: var(--cream);
   }
   .toolbar button {
     font: inherit; font-size: 13px; font-weight: 600;
-    border: 1px solid rgba(255,255,255,0.4); background: transparent; color: #fff;
-    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    border: 1px solid rgba(251,246,236,0.24); background: transparent; color: var(--cream);
+    padding: 8px 18px; border-radius: 999px; cursor: pointer;
   }
-  .toolbar button.primary { background: #fff; color: var(--forest); border-color: #fff; }
+  .toolbar button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
   .page {
     width: 210mm; min-height: 297mm; margin: 0 auto;
-    background: var(--paper); padding: 16mm 16mm 18mm; position: relative;
+    background: var(--paper); position: relative; overflow: hidden;
   }
   @media screen {
-    .page { margin: 10mm auto; box-shadow: 0 12px 40px rgba(20, 34, 28, 0.12); }
+    .page { margin: 10mm auto; border-radius: 24px; box-shadow: 0 12px 40px rgba(11, 20, 18, 0.28); }
   }
   @media print {
     body { background: white; }
     .toolbar { display: none !important; }
-    .page { box-shadow: none; margin: 0; }
+    .page { box-shadow: none; margin: 0; border-radius: 0; }
   }
-  .frame { border: 1px solid var(--line); background: var(--panel); }
-  .header {
-    display: flex; justify-content: space-between; align-items: stretch;
-    border-bottom: 1px solid var(--line);
+  .hero {
+    background: var(--night); color: var(--cream);
+    padding: 22px 24px 26px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    border-bottom: 3px solid var(--primary);
   }
-  .brand-panel {
-    padding: 18px 20px; flex: 1; display: flex; align-items: center; gap: 14px;
-  }
+  .brand-panel { display: flex; align-items: flex-start; gap: 14px; }
   .logo {
     width: 48px; height: 48px; border-radius: 12px; overflow: hidden;
-    flex-shrink: 0; background: #FFFFFF; border: 1px solid var(--line);
+    flex-shrink: 0; background: var(--cream);
   }
   .logo img { width: 100%; height: 100%; display: block; object-fit: contain; }
   .brand-text h1 {
-    font-size: 22px; font-weight: 700; color: var(--forest);
-    letter-spacing: -0.02em; line-height: 1.1;
+    font-family: Fraunces, Georgia, serif; font-size: 26px; font-weight: 700;
+    color: var(--cream); letter-spacing: -0.03em; line-height: 1.1;
   }
-  .brand-text p { margin-top: 3px; font-size: 11px; color: var(--muted); }
-  .title-panel {
-    width: 210px; background: var(--forest); color: #fff; padding: 18px;
-    display: flex; flex-direction: column; justify-content: center; text-align: right;
-  }
+  .brand-text p { margin-top: 4px; font-size: 11px; color: rgba(251,246,236,0.74); }
+  .title-panel { text-align: right; }
   .title-panel .label {
-    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
-    opacity: 0.8; margin-bottom: 6px;
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: rgba(251,246,236,0.55); font-weight: 600;
   }
   .title-panel .title {
-    font-size: 16px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 700;
+    letter-spacing: -0.03em; margin-top: 4px; text-transform: none;
   }
   .title-panel .status {
-    margin-top: 8px; align-self: flex-end; font-size: 10px; font-weight: 600;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    border: 1px solid rgba(255,255,255,0.45); padding: 3px 8px;
+    margin-top: 10px; margin-left: auto; display: inline-block;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    background: var(--primary); color: #fff; padding: 5px 12px; border-radius: 999px; border: 0;
   }
   .meta-strip {
     display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--line);
@@ -172,10 +258,10 @@ function buildReceiptHtml(fields: {
   .meta-cell .v { font-size: 13px; font-weight: 600; color: var(--ink); }
   .body { padding: 18px 18px 16px; }
   .section-label {
-    font-size: 9.5px; font-weight: 700; color: var(--forest);
+    font-size: 9.5px; font-weight: 700; color: var(--primary);
     text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;
   }
-  .box { border: 1px solid var(--line); background: #FAFCFA; }
+  .box { border: 0; background: var(--wash); border-radius: 16px; }
   .party-box { padding: 14px 16px; margin-bottom: 16px; }
   .party-name { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
   .party-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
@@ -183,7 +269,7 @@ function buildReceiptHtml(fields: {
   .party-row span { color: var(--muted); display: inline-block; min-width: 88px; }
   .items { width: 100%; border-collapse: collapse; border: 1px solid var(--line); }
   .items thead th {
-    background: var(--forest-soft); color: var(--forest); font-size: 9.5px; font-weight: 700;
+    background: var(--wash); color: var(--primary); font-size: 9.5px; font-weight: 700;
     text-transform: uppercase; letter-spacing: 0.08em; text-align: left;
     padding: 10px 14px; border-bottom: 1px solid var(--line);
   }
@@ -211,7 +297,7 @@ function buildReceiptHtml(fields: {
   .amount-row .k { color: var(--muted); }
   .amount-row .v { font-weight: 600; }
   .amount-row.grand {
-    background: var(--forest); color: #fff; padding: 14px 16px; align-items: baseline;
+    background: var(--primary); color: #fff; padding: 14px 16px; align-items: baseline;
   }
   .amount-row.grand .k {
     color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 600;
@@ -232,7 +318,7 @@ function buildReceiptHtml(fields: {
     .page { width: 100%; min-height: auto; padding: 12px; margin: 0; box-shadow: none; }
     .meta-strip, .party-grid, .settle { grid-template-columns: 1fr; }
     .title-panel { width: auto; text-align: left; }
-    .header { flex-direction: column; }
+    .hero { flex-direction: column; }
   }
 </style>
 </head>
@@ -241,64 +327,66 @@ function buildReceiptHtml(fields: {
   <button type="button" class="primary" onclick="window.print()">Print / Save PDF</button>
 </div>
 <div class="page">
-  <div class="frame">
-    <div class="header">
+  <div class="hero">
       <div class="brand-panel">
         <div class="logo"><img src="${PRAANI_LOGO_DATA_URI}" alt="Praani" width="48" height="48" /></div>
         <div class="brand-text">
-          <h1>${escapeHtml(MERCHANT_NAME)}</h1>
-          <p>${escapeHtml(MERCHANT_TAGLINE)}</p>
+          <h1>Praani</h1>
+          <p>Digital wellness platform</p>
+          <p>praani.app · support@praani.app</p>
         </div>
       </div>
       <div class="title-panel">
-        <div class="label">Document</div>
-        <div class="title">Payment Receipt</div>
+        <div class="label">Membership</div>
+        <div class="title">Payment receipt</div>
+        <div class="label" style="margin-top:6px">${escapeHtml(fields.invoiceNumber)}</div>
         <div class="status">Paid</div>
       </div>
     </div>
 
-    <div class="meta-strip">
-      <div class="meta-cell">
-        <span class="k">Receipt No.</span>
-        <span class="v">${escapeHtml(fields.invoiceNumber)}</span>
-      </div>
-      <div class="meta-cell">
-        <span class="k">Date</span>
-        <span class="v">${escapeHtml(paidDate)}</span>
-      </div>
-      <div class="meta-cell">
-        <span class="k">Mode</span>
-        <span class="v">Online · Razorpay</span>
-      </div>
-    </div>
-
     <div class="body">
-      <div class="section-label">Received from</div>
-      <div class="box party-box">
-        <div class="party-name">${escapeHtml(fields.memberName)}</div>
-        <div class="party-grid">
-          <div class="party-row"><span>Mobile</span> ${escapeHtml(
-            formatMobile(fields.mobile)
-          )}</div>
-          <div class="party-row"><span>Organization</span> ${escapeHtml(org)}</div>
-          ${place ? `<div class="party-row"><span>Place</span> ${escapeHtml(place)}</div>` : ''}
+      <div class="settle" style="margin-top:0">
+        <div>
+          <div class="section-label">Billed to</div>
+          <div class="box party-box">
+            <div class="party-row"><span>Employee Name</span> ${escapeHtml(fields.memberName)}</div>
+            ${
+              org ? `<div class="party-row"><span>Organisation</span> ${escapeHtml(org)}</div>` : ''
+            }
+            ${
+              employeeId
+                ? `<div class="party-row"><span>Employee ID</span> ${escapeHtml(employeeId)}</div>`
+                : ''
+            }
+          </div>
+        </div>
+        <div>
+          <div class="section-label">Receipt details</div>
+          <div class="box party-box">
+            <div class="party-row"><span>Payment Date</span> ${escapeHtml(paidDate)}</div>
+            <div class="party-row"><span>Payment Mode</span> Razorpay (Online)</div>
+            <div class="party-row"><span>Membership Type</span> ${escapeHtml(plan.type)}</div>
+            <div class="party-row"><span>Financial Year</span> ${escapeHtml(fy.label)}</div>
+          </div>
         </div>
       </div>
 
-      <div class="section-label">Particulars</div>
+      <div class="section-label">Membership details</div>
       <table class="items">
         <thead>
           <tr>
             <th>Description</th>
-            <th class="r" style="width:28%">Amount (INR)</th>
+            <th>Period</th>
+            <th class="r">Amount</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>
-              <div class="item-name">${escapeHtml(plan.name)}</div>
-              <span class="item-sub">${escapeHtml(plan.sub)}</span>
+              <div class="item-name">${escapeHtml(plan.description)}</div>
+              <span class="item-sub">Membership Period: ${escapeHtml(membershipPeriod)}</span>
             </td>
+            <td>${escapeHtml(tablePeriod)}</td>
             <td class="r">₹${escapeHtml(amount)}</td>
           </tr>
         </tbody>
@@ -318,28 +406,36 @@ function buildReceiptHtml(fields: {
         </div>
         <div class="box amount-box">
           <div class="amount-row">
-            <span class="k">Subtotal</span>
+            <span class="k">Membership Fee</span>
             <span class="v">₹${escapeHtml(amount)}</span>
           </div>
+          <div class="amount-row">
+            <span class="k">Tax</span>
+            <span class="v">Not applicable</span>
+          </div>
           <div class="amount-row grand">
-            <span class="k">Amount paid</span>
+            <span class="k">Total paid</span>
             <span class="v">₹${escapeHtml(amount)}</span>
           </div>
         </div>
       </div>
 
       <div class="notes">
-        <div class="section-label">Note</div>
-        <p>Computer-generated receipt. No signature required.</p>
-        <p>This receipt confirms a completed payment for a Praani Annual Membership. The amount stated above is the complete and final amount paid.</p>
+        <div class="section-label">Amount in words</div>
+        <p>${escapeHtml(amountInWords(fields.amountPaise))}</p>
+      </div>
+
+      <div class="notes">
+        <div class="section-label">Terms &amp; notes</div>
+        <p>This computer-generated receipt confirms payment for the Praani Annual Wellness Membership stated above. No signature is required.</p>
+        <p>GST: Praani is currently not registered under GST. GST has not been charged on this receipt.</p>
       </div>
     </div>
 
     <div class="footer">
-      <div>Retain for your records.</div>
-      <div>Praani · praani.app</div>
+      <div>Queries: support@praani.app<br />Website: praani.app</div>
+      <div>Please retain this receipt for your records.</div>
     </div>
-  </div>
 </div>
 </body>
 </html>`
@@ -429,11 +525,19 @@ Deno.serve(async (req) => {
   const billingState = String(payment.billing_state ?? '').trim() || member?.billing_state || ''
   const mobile = member?.username || user.phone || ''
 
+  const { data: claim } = await admin
+    .from('headphone_claims')
+    .select('ec_no')
+    .eq('payment_id', payment.id)
+    .maybeSingle()
+  const employeeId = String(claim?.ec_no ?? '').trim()
+
   const receiptFields = {
     invoiceNumber,
     memberName: String(memberName),
     mobile: String(mobile),
     organization: String(organization),
+    employeeId,
     billingCity: String(billingCity),
     billingState: String(billingState),
     amountPaise: payment.amount_paise,
@@ -455,6 +559,7 @@ Deno.serve(async (req) => {
     memberName: receiptFields.memberName,
     mobile: receiptFields.mobile,
     organization: receiptFields.organization,
+    employeeId: receiptFields.employeeId || undefined,
     billingCity: receiptFields.billingCity,
     billingState: receiptFields.billingState,
     plan: receiptFields.plan,

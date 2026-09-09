@@ -8,6 +8,7 @@ type ReceiptResponse = {
   memberName?: string
   mobile?: string
   organization?: string
+  employeeId?: string
   billingCity?: string
   billingState?: string
   plan?: string | null
@@ -120,6 +121,7 @@ export async function openPaymentReceipt(
     memberName: data.memberName || 'Member',
     mobile: data.mobile || '',
     organization: data.organization || '',
+    employeeId: data.employeeId || '',
     billingCity: data.billingCity || '',
     billingState: data.billingState || '',
     amountPaise: data.amountPaise,

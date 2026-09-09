@@ -13,6 +13,7 @@ import { ResetFlowNextButton } from '../components/reset/ResetFlowNextButton'
 import { WalkDurationPicker } from '../components/walk/WalkDurationPicker'
 import { WalkFullscreenTimer } from '../components/walk/WalkFullscreenTimer'
 import { WalkSessionControls } from '../components/walk/WalkSessionControls'
+import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
 import { HabitTheme } from '../constants/HabitTheme'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
@@ -62,6 +63,7 @@ const DEFAULT_TARGET_MIN = 10
 const WALK_WARNING_BG = 'rgba(244, 178, 62, 0.14)'
 const WALK_WARNING_BORDER = 'rgba(180, 120, 20, 0.28)'
 const WALK_WARNING_TEXT = '#92400E'
+const WALK_ATMOSPHERE = require('../assets/session/walk-atmosphere.png')
 
 export function WalkSessionScreen({ navigation, route }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
@@ -422,12 +424,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
 
   return (
     <View style={styles.root}>
-      <LinearGradient
-        colors={[PraaniTheme.canvas, '#F6F1EA', PraaniTheme.canvas]}
-        locations={[0, 0.42, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
+      <PlayerAtmosphereBackground source={WALK_ATMOSPHERE} />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
         {!running ? (
           <View style={styles.header}>
@@ -544,7 +541,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
             />
 
             <LinearGradient
-              colors={['transparent', 'rgba(255, 251, 246, 0.72)', PraaniTheme.canvas]}
+              colors={['transparent', 'rgba(255, 251, 246, 0.28)', 'rgba(255, 251, 246, 0.55)']}
               locations={[0, 0.45, 1]}
               style={styles.controlsFade}
               pointerEvents="none"
@@ -682,7 +679,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: PraaniTheme.canvas },
+  root: { flex: 1, backgroundColor: '#E8E0D4' },
   safe: { flex: 1 },
   header: {
     flexDirection: 'row',
