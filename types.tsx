@@ -105,7 +105,7 @@ export type MainStackParamList = {
     resetFlowId?: string
     resetStepIndex?: number
   }
-  KitJoin: undefined
+  KitJoin: { mode?: 'join' | 'signIn' | 'changePin' } | undefined
   HeadphoneClaim: undefined
   VerifyOrgEmail: { token?: string } | undefined
   LegalDocument: { doc: string }

@@ -182,7 +182,7 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     '0.12 0.31 0.25 rg',
     rect(0, 742, 595, 100),
     '1 1 1 rg',
-    text('F2', 24, L, 792, 'Praani'),
+    text('F2', 24, L, 792, 'praani'),
     text('F1', 9.5, L, 776, 'praani.app'),
     textRight('F2', 13, R, 792, 'PAYMENT RECEIPT'),
     textRight('F1', 9.5, R, 776, fields.invoiceNumber),

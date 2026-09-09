@@ -15,6 +15,7 @@ import type { RootState } from '../redux/store'
 import type { LocalProgramDay } from '../data/yoga/local-programs'
 import { startProgram } from '../redux/yogaSlice'
 import { Icon } from '../components/ui/Icon'
+import { requireYogaCourse } from '../services/billing/requireMembershipAccess'
 
 type Props = {
   route: RouteProp<MainStackParamList, 'YogaJourneyDetail'>
@@ -102,7 +103,12 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
         {isToday ? (
           <TouchableOpacity
             style={styles.startDayBtn}
-            onPress={() => navigation.navigate('GuidedSession', { courseId: item.courseId })}
+            onPress={() => {
+              if (!requireYogaCourse(item.courseId)) {
+                return
+              }
+              navigation.navigate('GuidedSession', { courseId: item.courseId })
+            }}
           >
             <Text style={styles.startDayText}>Start</Text>
           </TouchableOpacity>

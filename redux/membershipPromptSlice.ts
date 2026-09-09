@@ -13,6 +13,8 @@ export type MembershipPromptState = {
   pendingFirstCompletion: boolean
   lastFirstCompletionLabel: string | null
   pendingOpenCheckout: boolean
+  /** After onboarding — open membership unlock (mobile + PIN). */
+  pendingOpenSignIn: boolean
 }
 
 export const membershipPromptInitialState: MembershipPromptState = {
@@ -27,6 +29,7 @@ export const membershipPromptInitialState: MembershipPromptState = {
   pendingFirstCompletion: false,
   lastFirstCompletionLabel: null,
   pendingOpenCheckout: false,
+  pendingOpenSignIn: false,
 }
 
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000
@@ -72,9 +75,17 @@ const membershipPromptSlice = createSlice({
     },
     requestOpenCheckout(state) {
       state.pendingOpenCheckout = true
+      state.pendingOpenSignIn = false
     },
     clearOpenCheckout(state) {
       state.pendingOpenCheckout = false
+    },
+    requestOpenSignIn(state) {
+      state.pendingOpenSignIn = true
+      state.pendingOpenCheckout = false
+    },
+    clearOpenSignIn(state) {
+      state.pendingOpenSignIn = false
     },
     resetMembershipPrompts() {
       return membershipPromptInitialState
@@ -91,6 +102,8 @@ export const {
   clearFirstCompletion,
   requestOpenCheckout,
   clearOpenCheckout,
+  requestOpenSignIn,
+  clearOpenSignIn,
   resetMembershipPrompts,
 } = membershipPromptSlice.actions
 

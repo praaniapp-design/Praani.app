@@ -1,7 +1,7 @@
 import { ColorSchemeName, Platform } from 'react-native'
 import Colors from './Colors'
 import { HomeFonts } from './HomeTypography'
-import { PraaniTheme } from './HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from './HomeStudioTheme'
 
 function barShadow(scheme: ColorSchemeName) {
   const shadowColor = PraaniTheme.ink
@@ -69,6 +69,12 @@ export const STUDIO_TAB_PANEL_CONTENT_HEIGHT = 84
 /** Primary accent for the light studio tab bar. */
 export const STUDIO_TAB_ACCENT = PraaniTheme.primary
 export const STUDIO_TAB_INACTIVE = PraaniTheme.sub
+
+/** Center Walk orb — Praani forest gradient (matches theme CTAs). */
+export const WALK_TAB_ORB_COLORS = {
+  gradient: HomeStudioTheme.playGradient,
+  gradientMuted: [PraaniTheme.primaryLight, PraaniTheme.primary] as const,
+} as const
 
 /** @deprecated Prefer STUDIO_TAB_PANEL_CONTENT_HEIGHT */
 export const EVENING_TAB_BAR_HEIGHT = STUDIO_TAB_PANEL_CONTENT_HEIGHT

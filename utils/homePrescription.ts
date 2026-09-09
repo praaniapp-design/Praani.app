@@ -9,6 +9,11 @@ import type { WellnessRecommendation } from './wellnessRecommender'
 import type { OnboardingGoal } from '../redux/moodSlice'
 import { flowStepsSummary } from '../data/resetProtocols'
 import type { MoodFlow } from '../data/moodFlows'
+import {
+  requireBreathingTechnique,
+  requireEssentialsTrack,
+  requireYogaCourse,
+} from '../services/billing/requireMembershipAccess'
 
 export type QuickFeeling = 'wired' | 'flat' | 'ok'
 
@@ -266,15 +271,28 @@ export function navigatePrescription(
   rec: WellnessRecommendation
 ): void {
   if (rec.route === 'BreathingSession' && rec.params) {
-    navigation.navigate('BreathingSession', rec.params as MainStackParamList['BreathingSession'])
+    const params = rec.params as MainStackParamList['BreathingSession']
+    if (!requireBreathingTechnique(params.techniqueId)) {
+      return
+    }
+    navigation.navigate('BreathingSession', params)
     return
   }
   if (rec.route === 'GuidedSession' && rec.params) {
-    navigation.navigate('GuidedSession', rec.params as MainStackParamList['GuidedSession'])
+    const params = rec.params as MainStackParamList['GuidedSession']
+    if ('courseId' in params && params.courseId && !requireYogaCourse(params.courseId)) {
+      return
+    }
+    navigation.navigate('GuidedSession', params)
     return
   }
   if (rec.route === 'MeditoPlayer' && rec.params) {
-    navigation.navigate('MeditoPlayer', rec.params as MainStackParamList['MeditoPlayer'])
+    const params = rec.params as MainStackParamList['MeditoPlayer']
+    const trackId = params?.trackId
+    if (trackId && !requireEssentialsTrack(trackId)) {
+      return
+    }
+    navigation.navigate('MeditoPlayer', params)
     return
   }
   if (rec.route === 'SoundTherapy') {

@@ -5,9 +5,14 @@ import type { RootState } from '../redux/store'
 import {
   canAccessBreathingTechnique,
   canAccessCustomYogaSession,
+  canAccessEssentialsTrack,
+  canAccessGuidedVideo,
   canAccessYogaCourse,
   selectIsPro,
 } from '../services/billing/contentAccess'
+import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
+import { isPlaylistPreviewVideo } from '../data/guidedVideos'
+import { GUIDED_VIDEOS } from '../data/guidedVideos'
 
 jest.mock('../services/billing/billingConfig', () => ({
   isPaywallEnabled: jest.fn(() => true),
@@ -48,6 +53,25 @@ describe('contentAccess entitlement truth table', () => {
       expect(canAccessYogaCourse(guest, lockedYogaId)).toBe(false)
       expect(canAccessBreathingTechnique(guest, lockedBreatheId)).toBe(false)
       expect(canAccessCustomYogaSession(guest)).toBe(false)
+    })
+
+    it('allows free essentials tracks and denies paid essentials', () => {
+      const catalog = getBundledEssentialsCatalog()
+      const free = catalog.sessions.find((s) => s.isFree)
+      const paid = catalog.sessions.find((s) => !s.isFree)
+      expect(free).toBeTruthy()
+      expect(paid).toBeTruthy()
+      expect(canAccessEssentialsTrack(guest, free!.id)).toBe(true)
+      expect(canAccessEssentialsTrack(guest, paid!.id)).toBe(false)
+    })
+
+    it('allows playlist preview videos and denies other library videos', () => {
+      const preview = GUIDED_VIDEOS.find((v) => isPlaylistPreviewVideo(v.id))
+      const locked = GUIDED_VIDEOS.find((v) => !isPlaylistPreviewVideo(v.id))
+      expect(preview).toBeTruthy()
+      expect(locked).toBeTruthy()
+      expect(canAccessGuidedVideo(guest, preview!.id)).toBe(true)
+      expect(canAccessGuidedVideo(guest, locked!.id)).toBe(false)
     })
   })
 

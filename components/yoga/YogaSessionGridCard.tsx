@@ -5,17 +5,19 @@ import { getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import type { YogaCourse } from '../../data/yoga-types'
 import YogaTheme from '../../constants/YogaTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { Icon } from '../ui/Icon'
 
 type Props = {
   course: YogaCourse
   onPress: () => void
+  locked?: boolean
 }
 
 /**
  * Explore 2-column card: photo on top, text in white strip below.
  * Separate component avoids web TouchableOpacity / variant layout bugs.
  */
-export const YogaSessionGridCard: React.FC<Props> = ({ course, onPress }) => {
+export const YogaSessionGridCard: React.FC<Props> = ({ course, onPress, locked }) => {
   const imageSource =
     getYogaCourseCover(course.id) ?? getPoseIllustration(course.thumbnail_pose_slug)
 
@@ -24,7 +26,9 @@ export const YogaSessionGridCard: React.FC<Props> = ({ course, onPress }) => {
       onPress={onPress}
       activeOpacity={0.9}
       accessibilityRole="button"
-      accessibilityLabel={`${course.name}, ${course.duration_minutes} minutes`}
+      accessibilityLabel={`${course.name}, ${course.duration_minutes} minutes${
+        locked ? ', membership required' : ''
+      }`}
       style={styles.pressable}
     >
       <View style={[styles.card, YogaTheme.shadows.card]}>
@@ -35,6 +39,11 @@ export const YogaSessionGridCard: React.FC<Props> = ({ course, onPress }) => {
               {course.level} · {course.duration_minutes} min
             </Text>
           </View>
+          {locked ? (
+            <View style={styles.lockBadge}>
+              <Icon name="lock-closed" size={14} color="#FFFFFF" />
+            </View>
+          ) : null}
         </View>
         <View style={styles.body}>
           <Text style={styles.title} numberOfLines={2}>
@@ -91,6 +100,17 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     color: '#FFFFFF',
+  },
+  lockBadge: {
+    position: 'absolute',
+    right: 10,
+    top: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(11, 20, 18, 0.62)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   body: {
     width: '100%',

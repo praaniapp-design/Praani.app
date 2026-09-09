@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
   // Idempotent path: already captured → return existing row, do not extend period_end.
   const { data: existing } = await admin
     .from('kit_payments')
-    .select('id, status, period_end')
+    .select('id, status, period_end, plan')
     .eq('razorpay_order_id', orderId)
     .eq('user_id', user.id)
     .maybeSingle()
@@ -82,7 +82,12 @@ Deno.serve(async (req) => {
   // Cheap decisions first, so a replay costs no extra query.
   const now = new Date()
   const nowIso = now.toISOString()
-  const pre = planCapture({ existing, activeOther: null, now })
+  const pre = planCapture({
+    existing,
+    activeOther: null,
+    now,
+    membershipPlan: existing?.plan,
+  })
 
   if (pre.kind === 'not_found') {
     return json({ error: 'Payment row not found' }, 404)
@@ -124,7 +129,12 @@ Deno.serve(async (req) => {
     .limit(1)
     .maybeSingle()
 
-  const plan = planCapture({ existing, activeOther: activeOther ?? null, now })
+  const plan = planCapture({
+    existing,
+    activeOther: activeOther ?? null,
+    now,
+    membershipPlan: existing?.plan,
+  })
   if (plan.kind !== 'capture' && plan.kind !== 'duplicate') {
     // Unreachable: status was 'created' above.
     return json({ error: 'Could not complete payment verification. Try again.' }, 409)

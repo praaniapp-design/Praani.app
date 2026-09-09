@@ -11,6 +11,10 @@ import {
   getEssentialSessionById,
 } from '../../services/listen/listenEssentialsLoader'
 import { playEssentialsSession } from '../../services/listen/playEssentialsSession'
+import {
+  requireBreathingTechnique,
+  requireYogaCourse,
+} from '../../services/billing/requireMembershipAccess'
 
 // ─── Exactly three fixed chips — breathe / sleep meditation / yoga ─────────────
 // Props kept for API compatibility (phase, primaryNeed are no longer used)
@@ -31,7 +35,17 @@ const DARK_CHIP = {
 }
 
 export const HomeQuickStartStrip: React.FC<Props> = ({ navigation }) => {
+  const handleMorningYoga = () => {
+    if (!requireYogaCourse('morning-flow')) {
+      return
+    }
+    navigation.navigate('GuidedSession', { courseId: 'morning-flow' })
+  }
+
   const handleBoxBreathe = () => {
+    if (!requireBreathingTechnique('box')) {
+      return
+    }
     navigation.navigate('BreathingSession', { techniqueId: 'box', durationSec: 120 })
   }
 
@@ -44,13 +58,12 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ navigation }) => {
     }
     const result = playEssentialsSession(navigation, session)
     if (!result.ok) {
-      Alert.alert('Unable to play', result.message)
-      navigation.navigate('MeditoHome')
+      // Membership redirect already handled inside playEssentialsSession.
+      if (result.message !== 'Membership required.') {
+        Alert.alert('Unable to play', result.message)
+        navigation.navigate('MeditoHome')
+      }
     }
-  }
-
-  const handleMorningYoga = () => {
-    navigation.navigate('GuidedSession', { courseId: 'morning-flow' })
   }
 
   const CHIPS = [

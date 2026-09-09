@@ -27,6 +27,8 @@ import { HomeStudioTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { useSessionTimer } from '../hooks/useSessionTimer'
+import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
+import { leaveToMainOrBack } from '../utils/navigateToMain'
 import { PoseCard } from '../components/yoga/PoseCard'
 import { UpNextBanner } from '../components/yoga/UpNextBanner'
 import { SessionProgressBar } from '../components/yoga/SessionProgressBar'
@@ -46,8 +48,8 @@ import { getProgramById, nextUnlockedProgramDay } from '../data/yoga-data'
 import { completeProgramDay, completeSession } from '../redux/yogaSlice'
 import type { RootState } from '../redux/store'
 import type { MainStackParamList } from '../types'
-import { canAccessCustomYogaSession } from '../services/billing/contentAccess'
-import { usePaywall } from '../components/billing/BillingPaywallProvider'
+import { canAccessCustomYogaSession, canAccessYogaCourse } from '../services/billing/contentAccess'
+import { openMembershipScreen } from '../services/billing/membershipNav'
 
 type ModTier = 'easier' | 'standard' | 'harder'
 
@@ -71,16 +73,26 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   // Deep link `/yoga/session` may arrive with undefined params — never dereference raw.
   const params = useMemo(() => route.params ?? ({} as NonNullable<typeof route.params>), [route])
   const isCustom = !!params.customSession
-  const { openPaywall } = usePaywall()
   const allowCustom = useSelector((s: RootState) => canAccessCustomYogaSession(s))
+  const allowCourse = useSelector((s: RootState) =>
+    !isCustom && params.courseId ? canAccessYogaCourse(s, params.courseId) : true
+  )
 
   useEffect(() => {
-    if (!isCustom || allowCustom) {
+    if (isCustom) {
+      if (allowCustom) {
+        return
+      }
+      openMembershipScreen()
+      navigation.goBack()
       return
     }
-    openPaywall()
+    if (allowCourse) {
+      return
+    }
+    openMembershipScreen()
     navigation.goBack()
-  }, [isCustom, allowCustom, navigation, openPaywall])
+  }, [isCustom, allowCustom, allowCourse, navigation])
 
   const programId = !isCustom && 'courseId' in params ? params.programId : undefined
   const programStepIndex = !isCustom && 'courseId' in params ? params.programStepIndex : undefined
@@ -157,7 +169,14 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
     next,
     previous,
     restart,
+    dispose,
   } = useSessionTimer(sequence, restBetweenPoses)
+
+  const stopYogaSession = useCallback(() => {
+    pause()
+    dispose()
+  }, [pause, dispose])
+  useSessionLeaveGuard(stopYogaSession)
 
   const fadeAnim = useRef(new Animated.Value(1)).current
 
@@ -206,16 +225,16 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   const resetHasMoreSteps = resetCtx?.canGoNext ?? false
 
   const handleExitSession = useCallback(() => {
-    pause()
+    stopYogaSession()
     if (resetCtx) {
       resetExit()
       return
     }
-    // Always return to Yoga home — goBack() can no-op or land on an intermediate screen.
-    navigation.navigate('YogaHome')
-  }, [navigation, pause, resetCtx, resetExit])
+    leaveToMainOrBack(navigation)
+  }, [navigation, resetCtx, resetExit, stopYogaSession])
 
   const handleExitComplete = useCallback(() => {
+    stopYogaSession()
     if (programId === 'morning' && programStepIndex === 0) {
       const next = MORNING_ROUTINE.steps[1]
       navigation.replace('GuidedSession', {
@@ -234,8 +253,13 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
       advanceResetFlow(dispatch, navigation, store.getState(), resetFlowParams.resetStepIndex)
       return
     }
-    navigation.navigate('YogaHome')
-  }, [navigation, programId, programStepIndex, resetFlowParams, dispatch])
+    leaveToMainOrBack(navigation)
+  }, [navigation, programId, programStepIndex, resetFlowParams, dispatch, stopYogaSession])
+
+  const handleResetNext = useCallback(() => {
+    stopYogaSession()
+    resetNext()
+  }, [resetNext, stopYogaSession])
 
   const handleRestart = useCallback(() => {
     completedDispatch.current = false
@@ -447,7 +471,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
       {resetCtx ? (
         <ResetFlowNextButton
           floating
-          onPress={resetNext}
+          onPress={handleResetNext}
           label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
           style={styles.nextSessionLive}
         />

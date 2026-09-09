@@ -21,6 +21,11 @@ import { moodPillToCheckin } from '../utils/homeMoodPills'
 import type { HomeMoodPillId } from '../utils/homeMoodPills'
 import { startResetFlow } from '../utils/resetFlowNavigation'
 import type { DailyRoutineStep } from '../data/resetProtocols'
+import {
+  requireBreathingTechnique,
+  requireGuidedVideo,
+  requireYogaCourse,
+} from '../services/billing/requireMembershipAccess'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MoodJourney'>
@@ -76,18 +81,27 @@ function navigateFirstStep(
 ): void {
   switch (step.modality) {
     case 'breathe':
+      if (!requireBreathingTechnique(step.techniqueId)) {
+        return
+      }
       navigation.navigate('BreathingSession', {
         techniqueId: step.techniqueId,
         durationSec: step.durationSec,
       })
       return
     case 'yoga':
+      if (!requireYogaCourse(step.courseId)) {
+        return
+      }
       navigation.navigate('GuidedSession', { courseId: step.courseId })
       return
     case 'walk':
       navigation.navigate('WalkSession', { targetMinutes: step.targetMinutes })
       return
     case 'guided_video':
+      if (!requireGuidedVideo(step.videoId)) {
+        return
+      }
       navigation.navigate('GuidedVideoPlayer', { videoId: step.videoId })
       return
     case 'listen':

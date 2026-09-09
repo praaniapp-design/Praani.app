@@ -19,6 +19,7 @@ import { LISTEN_CATEGORY_DISPLAY_ORDER, LISTEN_CATEGORY_LABELS } from '../../typ
 import { playEssentialsSession } from '../../services/listen/playEssentialsSession'
 import { displaySessionTitle } from '../../utils/displaySessionText'
 import { Icon } from '../ui/Icon'
+import { useContentAccess } from '../../hooks/useContentAccess'
 
 type Props = {
   sessions: ListenEssentialSession[]
@@ -33,11 +34,13 @@ const CARD_HEIGHT = 186
 
 function EssentialsCard({
   session,
+  locked,
   onPress,
   onToggleFavorite,
   isFavorite,
 }: {
   session: ListenEssentialSession
+  locked?: boolean
   onPress: () => void
   onToggleFavorite?: () => void
   isFavorite?: boolean
@@ -50,6 +53,11 @@ function EssentialsCard({
           {session.durationLabel}
         </Text>
       </View>
+      {locked ? (
+        <View style={styles.lockBadge}>
+          <Icon name="lock-closed" size={14} color="#FFFFFF" />
+        </View>
+      ) : null}
       {onToggleFavorite ? (
         <TouchableOpacity
           style={styles.heartBtn}
@@ -99,6 +107,8 @@ export const ListenEssentialsSection: React.FC<Props> = ({
   onToggleFavorite,
   isFavorite,
 }) => {
+  const { canPlayEssentialsTrack } = useContentAccess()
+
   if (sessions.length === 0) {
     return null
   }
@@ -125,9 +135,10 @@ export const ListenEssentialsSection: React.FC<Props> = ({
               renderItem={({ item }) => (
                 <EssentialsCard
                   session={item}
+                  locked={!canPlayEssentialsTrack(item.id)}
                   onPress={() => {
                     const result = playEssentialsSession(navigation, item)
-                    if (!result.ok) {
+                    if (!result.ok && result.message !== 'Membership required.') {
                       Alert.alert('Unable to play', result.message)
                     }
                   }}
@@ -210,6 +221,17 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     backgroundColor: HomeStudioTheme.glassSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lockBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(11, 20, 18, 0.62)',
     alignItems: 'center',
     justifyContent: 'center',
   },

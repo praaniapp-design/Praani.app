@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import {
   Animated,
   Dimensions,
@@ -84,6 +84,11 @@ function resolvePhaseTarget(
 const EASE_INHALE = Easing.bezier(0.25, 0.46, 0.45, 0.94)
 const EASE_EXHALE = Easing.bezier(0.55, 0.06, 0.68, 0.19)
 
+export type BreathingExerciseHandle = {
+  /** Hard-stop timers, animation loop, and audio (call before navigating away). */
+  stopSession: () => void
+}
+
 type Props = {
   technique: BreathingTechnique
   initialDurationSec?: number
@@ -104,18 +109,21 @@ type Props = {
   nextSessionLabel?: string
 }
 
-export const BreathingExercise: React.FC<Props> = ({
-  technique,
-  initialDurationSec,
-  onSessionComplete,
-  onStartSuggested,
-  continueLabel,
-  onTimerComplete,
-  backgroundMusicUrl,
-  muteVoice = false,
-  onNextSession,
-  nextSessionLabel = 'Next session',
-}) => {
+export const BreathingExercise = forwardRef(function BreathingExercise(
+  {
+    technique,
+    initialDurationSec,
+    onSessionComplete,
+    onStartSuggested,
+    continueLabel,
+    onTimerComplete,
+    backgroundMusicUrl,
+    muteVoice = false,
+    onNextSession,
+    nextSessionLabel = 'Next session',
+  }: Props,
+  ref: React.Ref<BreathingExerciseHandle>
+) {
   const defaultSec = initialDurationSec ?? technique.defaultDurationSec
   const [durationSec, setDurationSec] = useState(defaultSec)
   const [elapsedTime, setElapsedTime] = useState(0)
@@ -139,6 +147,30 @@ export const BreathingExercise: React.FC<Props> = ({
   const soundsRef = useRef<BreatheSessionSounds>({})
   const endingBellPlayedRef = useRef(false)
   const timerCompleteFiredRef = useRef(false)
+  const elapsedIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const stopSession = React.useCallback(() => {
+    isPausedRef.current = true
+    setIsPaused(true)
+    setIsSessionActive(false)
+    stopLoopRef.current?.()
+    stopLoopRef.current = null
+    if (phaseTickRef.current) {
+      clearInterval(phaseTickRef.current)
+      phaseTickRef.current = null
+    }
+    if (elapsedIntervalRef.current) {
+      clearInterval(elapsedIntervalRef.current)
+      elapsedIntervalRef.current = null
+    }
+    void stopPhaseAudio(soundsRef.current)
+    void stopBackgroundMusic(soundsRef.current)
+    void releaseBreatheSessionAudio(soundsRef.current)
+    soundsRef.current = {}
+    void deactivateKeepAwake()
+  }, [])
+
+  useImperativeHandle(ref, () => ({ stopSession }), [stopSession])
 
   const allSteps = useMemo(
     () => buildStepsMetadata(technique.steps, technique.stepLabels, technique.stepAudioIds),
@@ -171,6 +203,10 @@ export const BreathingExercise: React.FC<Props> = ({
 
   useEffect(() => {
     if (isPaused || isComplete || !isSessionActive) {
+      if (elapsedIntervalRef.current) {
+        clearInterval(elapsedIntervalRef.current)
+        elapsedIntervalRef.current = null
+      }
       return
     }
     const interval = setInterval(() => {
@@ -183,7 +219,13 @@ export const BreathingExercise: React.FC<Props> = ({
         return prev + 1
       })
     }, 1000)
-    return () => clearInterval(interval)
+    elapsedIntervalRef.current = interval
+    return () => {
+      clearInterval(interval)
+      if (elapsedIntervalRef.current === interval) {
+        elapsedIntervalRef.current = null
+      }
+    }
   }, [isPaused, isComplete, isSessionActive, durationSec])
 
   useEffect(() => {
@@ -271,6 +313,16 @@ export const BreathingExercise: React.FC<Props> = ({
       mounted = false
       void releaseBreatheSessionAudio(soundsRef.current)
       soundsRef.current = {}
+      stopLoopRef.current?.()
+      if (phaseTickRef.current) {
+        clearInterval(phaseTickRef.current)
+        phaseTickRef.current = null
+      }
+      if (elapsedIntervalRef.current) {
+        clearInterval(elapsedIntervalRef.current)
+        elapsedIntervalRef.current = null
+      }
+      void stopBackgroundMusic(soundsRef.current)
     }
   }, [settingsLoading])
 
@@ -692,7 +744,7 @@ export const BreathingExercise: React.FC<Props> = ({
       ) : null}
     </Animated.View>
   )
-}
+})
 
 const styles = StyleSheet.create({
   container: {

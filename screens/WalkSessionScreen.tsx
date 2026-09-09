@@ -28,6 +28,8 @@ import {
   resolveDistanceKm,
 } from '../engine/walk/walkMetrics'
 import { useAppDispatch } from '../hooks/useAppDispatch'
+import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
+import { leaveToMainOrBack } from '../utils/navigateToMain'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { completeSession } from '../redux/yogaSlice'
 import { store } from '../redux/store'
@@ -130,6 +132,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   }, [])
 
   useEffect(() => () => stopSensors(), [stopSensors])
+  useSessionLeaveGuard(stopSensors)
 
   const liveElapsed = useCallback(() => {
     if (!startedAtRef.current) {
@@ -296,11 +299,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
     setElapsedMs(0)
     setCadence(0)
     detectorRef.current = null
-    if (navigation.canGoBack()) {
-      navigation.goBack()
-    } else {
-      navigation.navigate('WalkHome')
-    }
+    leaveToMainOrBack(navigation)
   }, [navigation, stopSensors])
 
   const finalizeSave = useCallback(
@@ -348,16 +347,23 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   )
 
   const continueAfterWalk = useCallback(() => {
+    stopSensors()
     if (shouldAdvanceResetFlow(resetParams, store.getState())) {
       advanceResetFlow(dispatch, navigation, store.getState(), resetParams!.resetStepIndex)
       return
     }
-    if (navigation.canGoBack()) {
-      navigation.goBack()
-    } else {
-      navigation.navigate('WalkHome')
-    }
-  }, [dispatch, navigation, resetParams])
+    leaveToMainOrBack(navigation)
+  }, [dispatch, navigation, resetParams, stopSensors])
+
+  const handleResetNext = useCallback(() => {
+    stopSensors()
+    resetNext()
+  }, [resetNext, stopSensors])
+
+  const handleResetExit = useCallback(() => {
+    stopSensors()
+    resetExit()
+  }, [resetExit, stopSensors])
 
   const onEndPress = () => {
     if (Platform.OS !== 'web') {
@@ -378,7 +384,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
 
   const onBackPress = () => {
     if (resetCtx) {
-      resetExit()
+      handleResetExit()
       return
     }
     const isRunning = phase === 'calibrating' || phase === 'active' || phase === 'paused'
@@ -386,11 +392,8 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
       setConfirm('leave')
       return
     }
-    if (navigation.canGoBack()) {
-      navigation.goBack()
-    } else {
-      navigation.navigate('WalkHome')
-    }
+    stopSensors()
+    leaveToMainOrBack(navigation)
   }
 
   useEffect(() => {
@@ -523,7 +526,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
             <Text style={styles.startHint}>Tap to start · {targetMinutes} min goal</Text>
             {resetCtx ? (
               <ResetFlowNextButton
-                onPress={resetNext}
+                onPress={handleResetNext}
                 label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
                 style={styles.nextSessionInline}
               />
@@ -593,7 +596,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
             {resetCtx ? (
               <ResetFlowNextButton
                 floating
-                onPress={resetNext}
+                onPress={handleResetNext}
                 label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
                 style={styles.nextSessionLive}
               />

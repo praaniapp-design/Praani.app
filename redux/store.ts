@@ -71,6 +71,11 @@ const persistConfig = {
     }
     if (!next.membershipPrompt) {
       next.membershipPrompt = membershipPromptInitialState
+    } else {
+      const mp = next.membershipPrompt as Record<string, unknown>
+      if (mp.pendingOpenSignIn == null) {
+        mp.pendingOpenSignIn = false
+      }
     }
     const daily = next.dailyRoutine
     if (daily && typeof daily === 'object') {

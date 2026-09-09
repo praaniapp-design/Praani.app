@@ -6,6 +6,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
+import { PRAANI_LOGO_DATA_URI } from '../_shared/praaniLogoDataUri.ts'
 import {
   isValidOrganizationEmail,
   normalizeOrganizationEmail,
@@ -72,7 +73,8 @@ function page(title: string, bodyHtml: string, status = 200): Response {
 body{margin:0;background:#F4F6F5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;color:#14221C}
 .wrap{max-width:480px;margin:0 auto;padding:32px 20px 48px}
 .card{background:#fff;border:1px solid #E3E7E5;border-radius:16px;padding:28px 24px;box-shadow:0 1px 3px rgba(20,34,28,.06)}
-.brand{font-size:20px;font-weight:700;color:#1F4F3F;letter-spacing:-.2px;margin:0 0 24px}
+.brand{font-size:20px;font-weight:700;color:#2E5E4E;letter-spacing:-.2px;margin:0 0 24px;display:flex;align-items:center;gap:10px}
+.brand img{width:36px;height:36px;border-radius:9px;display:block}
 h1{font-size:19px;line-height:1.35;margin:0 0 10px}
 p{font-size:15px;line-height:1.55;color:#4B5A54;margin:0 0 14px}
 .email{font-weight:600;color:#14221C;word-break:break-all}
@@ -83,7 +85,7 @@ button:active,.btn:active{background:#183D31}
 form{margin:22px 0 0}
 </style></head>
 <body><div class="wrap"><div class="card">
-<p class="brand">Praani</p>
+<p class="brand"><img src="${PRAANI_LOGO_DATA_URI}" alt="" width="36" height="36" />Praani</p>
 ${bodyHtml}
 </div></div></body></html>`
   return new Response(html, {
@@ -327,7 +329,9 @@ Deno.serve(async (req) => {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F6F5;padding:24px 12px;">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;background:#ffffff;border:1px solid #E3E7E5;border-radius:16px;">
-<tr><td style="padding:28px 26px 8px;font:700 20px -apple-system,'Segoe UI',Roboto,sans-serif;color:#1F4F3F;">Praani</td></tr>
+<tr><td style="padding:28px 26px 8px;font:700 20px -apple-system,'Segoe UI',Roboto,sans-serif;color:#2E5E4E;">
+<img src="${siteBaseUrl()}/icons/apple-touch-icon.png" width="36" height="36" alt="" style="vertical-align:middle;border-radius:9px;margin-right:10px;" />Praani
+</td></tr>
 <tr><td style="padding:0 26px;font:600 18px -apple-system,'Segoe UI',Roboto,sans-serif;color:#14221C;">Confirm your work email</td></tr>
 <tr><td style="padding:10px 26px 0;font:400 15px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif;color:#4B5A54;">
 You asked to confirm <strong style="color:#14221C;">${escapeHtml(

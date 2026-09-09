@@ -34,8 +34,9 @@ import {
 } from '../data/guidedVideos'
 import type { MainStackParamList } from '../types'
 import { leaveToMainOrBack } from '../utils/navigateToMain'
+import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
 import { useContentAccess } from '../hooks/useContentAccess'
-import { usePaywall } from '../components/billing/BillingPaywallProvider'
+import { openMembershipScreen } from '../services/billing/membershipNav'
 import { useAppDispatch } from '../hooks/useAppDispatch'
 import { completeSession } from '../redux/yogaSlice'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
@@ -104,7 +105,6 @@ async function unlockPortraitWeb(): Promise<void> {
 
 export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.ReactElement {
   const { tryGuidedVideo, canPlayGuidedVideo } = useContentAccess()
-  const { openPaywall } = usePaywall()
   const dispatch = useAppDispatch()
   const markedCompleteRef = useRef<string | null>(null)
   const [videoId, setVideoId] = useState(route.params?.videoId ?? '')
@@ -149,6 +149,16 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     }
   }, [])
 
+  const [playerMounted, setPlayerMounted] = useState(true)
+
+  const stopVideoSession = useCallback(() => {
+    clearAutoplay()
+    setPlayerMounted(false)
+    void unlockPortraitWeb()
+  }, [clearAutoplay])
+
+  useSessionLeaveGuard(stopVideoSession)
+
   const enterLandscape = useCallback(async () => {
     userForcedLandscapeRef.current = true
     setLandscapeFullscreen(true)
@@ -182,10 +192,10 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
       return
     }
     if (!canPlayGuidedVideo(videoId)) {
-      openPaywall()
+      openMembershipScreen()
       navigation.goBack()
     }
-  }, [videoId, canPlayGuidedVideo, openPaywall, navigation, route.params?.resetFlowId])
+  }, [videoId, canPlayGuidedVideo, navigation, route.params?.resetFlowId])
 
   useEffect(() => {
     return () => {
@@ -272,21 +282,35 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     )
   }
 
-  const leavePlayer = () => {
-    leaveToMainOrBack(navigation)
-  }
-
   const nextTitle = !inDailyFlow && next && next.id !== video.id ? next.title : undefined
   const showChrome = !landscapeFullscreen
-  const onBackPress = inDailyFlow ? (resetCtx?.canGoBack ? resetBack : resetExit) : leavePlayer
-  const onClosePress = inDailyFlow ? resetExit : leavePlayer
+  const onBackPress = () => {
+    stopVideoSession()
+    if (inDailyFlow) {
+      if (resetCtx?.canGoBack) {
+        resetBack()
+      } else {
+        resetExit()
+      }
+      return
+    }
+    leaveToMainOrBack(navigation)
+  }
+  const onClosePress = () => {
+    stopVideoSession()
+    if (inDailyFlow) {
+      resetExit()
+      return
+    }
+    leaveToMainOrBack(navigation)
+  }
   const onDonePress = () => {
-    clearAutoplay()
+    stopVideoSession()
     if (inDailyFlow) {
       resetNext()
       return
     }
-    leavePlayer()
+    leaveToMainOrBack(navigation)
   }
 
   return (
@@ -354,16 +378,18 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
         {showChrome && video.sensitiveDisclaimer ? <GuidedVideoCrisisDisclaimer /> : null}
 
         <View style={[styles.stageWrap, landscapeFullscreen && styles.stageWrapLandscape]}>
-          <GuidedVideoStage
-            youtubeId={video.youtubeId}
-            replayNonce={replayNonce}
-            onEnded={onEnded}
-            showControls={!ended}
-            playbackStartSec={trim?.startSec ?? 0}
-            playbackEndPadSec={trim?.endPadSec ?? 0}
-            playbackEndAtSec={trim?.endAtSec ?? 0}
-            fillScreen={landscapeFullscreen}
-          />
+          {playerMounted ? (
+            <GuidedVideoStage
+              youtubeId={video.youtubeId}
+              replayNonce={replayNonce}
+              onEnded={onEnded}
+              showControls={!ended}
+              playbackStartSec={trim?.startSec ?? 0}
+              playbackEndPadSec={trim?.endPadSec ?? 0}
+              playbackEndAtSec={trim?.endAtSec ?? 0}
+              fillScreen={landscapeFullscreen}
+            />
+          ) : null}
           {ended ? (
             <View style={styles.endOverlay}>
               <GuidedVideoEndOverlay

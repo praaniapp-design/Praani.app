@@ -1,6 +1,8 @@
 /** Yearly membership (INR). Amounts charged as-is — no extra GST line. */
 export const MEMBERSHIP_FULL_RUPEES = 4000
 export const MEMBERSHIP_CORPORATE_RUPEES = 2000
+/** Retail value shown for corporate signup headphones gift (not charged). */
+export const MEMBERSHIP_HEADPHONES_RUPEES = 1200
 
 export const MEMBERSHIP_FULL_PAISE = MEMBERSHIP_FULL_RUPEES * 100
 export const MEMBERSHIP_CORPORATE_PAISE = MEMBERSHIP_CORPORATE_RUPEES * 100

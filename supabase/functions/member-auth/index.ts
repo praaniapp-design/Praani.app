@@ -1,6 +1,6 @@
 /**
- * Membership auth: register (PIN + DOB), unlock (PIN on new device),
- * reset-pin (DOB), support-reset, me, update-profile.
+ * Membership auth: register, unlock (PIN on new device),
+ * reset-pin (DOB), change-pin (current PIN), support-reset, me, update-profile.
  * Session persists in the browser/PWA — PIN is not asked every open.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -97,26 +97,13 @@ async function issueMember(
     .eq('username', fields.phone)
     .maybeSingle()
 
-  // Block re-register when the account already has a PIN (returning member).
-  if (existing?.user_id && existing.pin_hash) {
-    return { error: 'This mobile is already registered. Unlock with your PIN.', status: 409 }
-  }
-
-  // Block re-register when a paid (or pending-paid) membership exists — prevents
-  // takeover of PIN-less accounts that already paid.
+  // Never silent-takeover an existing username — sign in or support instead.
   if (existing?.user_id) {
-    const { data: paid } = await admin
-      .from('kit_payments')
-      .select('id')
-      .eq('user_id', existing.user_id)
-      .in('status', ['captured', 'created'])
-      .limit(1)
-      .maybeSingle()
-    if (paid) {
-      return {
-        error: 'This mobile is already registered. Unlock with your PIN or contact support.',
-        status: 409,
-      }
+    return {
+      error: existing.pin_hash
+        ? 'This mobile is already registered. Please sign in.'
+        : 'This mobile is already registered. Please sign in or contact support.',
+      status: 409,
     }
   }
 
@@ -377,6 +364,24 @@ Deno.serve(async (req) => {
       guest: await currentUser(),
     })
     if ('error' in issued) return json({ error: issued.error }, issued.status)
+
+    // Mark matching free-onboarding lead as converted (best-effort).
+    const { data: convertedMember } = await admin
+      .from('member_accounts')
+      .select('user_id')
+      .eq('username', phone)
+      .maybeSingle()
+    await admin
+      .from('onboarding_leads')
+      .update({
+        status: 'converted',
+        converted_user_id: convertedMember?.user_id ?? null,
+        converted_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('mobile', phone)
+      .in('status', ['new', 'contacted'])
+
     return json(issued.body)
   }
 
@@ -495,8 +500,17 @@ Deno.serve(async (req) => {
       .eq('username', phone)
       .maybeSingle()
 
-    if (!member?.user_id || !member.dob_hash) {
+    if (!member?.user_id) {
       return json({ error: AUTH_FAIL }, 401)
+    }
+    if (!member.dob_hash) {
+      return json(
+        {
+          error:
+            'No date of birth is on file for this account. Use Change PIN with your current PIN, or contact support.',
+        },
+        400
+      )
     }
 
     const lockedUntil = member.pin_locked_until ? new Date(member.pin_locked_until).getTime() : 0
@@ -529,12 +543,16 @@ Deno.serve(async (req) => {
     const pinHash = await hashSecret(newPin)
     const password = randomPassword()
     const email = syntheticMemberEmail(phone)
-    await admin.auth.admin.updateUserById(member.user_id, {
+    const { error: updAuth } = await admin.auth.admin.updateUserById(member.user_id, {
       email,
       password,
       email_confirm: true,
     })
-    await admin
+    if (updAuth) {
+      return json({ error: updAuth.message }, 400)
+    }
+
+    const { error: updMember } = await admin
       .from('member_accounts')
       .update({
         pin_hash: pinHash,
@@ -544,10 +562,108 @@ Deno.serve(async (req) => {
         updated_at: new Date().toISOString(),
       })
       .eq('user_id', member.user_id)
+    if (updMember) {
+      return json({ error: updMember.message }, 500)
+    }
 
     const session = await mintSession(supabaseUrl, supabaseAnon, email, password)
     if (!session) {
       // PIN was saved; session mint failed — ask them to unlock rather than 500.
+      return json({ ok: true, username: phone, pinUpdated: true, signInAgain: true })
+    }
+
+    return json({
+      ok: true,
+      username: phone,
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+    })
+  }
+
+  if (action === 'change-pin') {
+    const MAX_PIN_ATTEMPTS = 5
+    const LOCKOUT_MS = 15 * 60 * 1000
+    const AUTH_FAIL = 'Unable to change PIN with those details.'
+
+    const phone = cleanPhone(body?.phone)
+    const currentPin = String(body?.currentPin ?? '').trim()
+    const newPin = String(body?.newPin ?? '').trim()
+
+    if (!isValidIndianMobile(phone)) {
+      return json({ error: 'Enter a valid mobile number.' }, 400)
+    }
+    if (!isValidPin(currentPin) || !isValidPin(newPin)) {
+      return json({ error: 'PIN must be 4–6 digits.' }, 400)
+    }
+    if (currentPin === newPin) {
+      return json({ error: 'Choose a new PIN that is different from the current one.' }, 400)
+    }
+
+    const { data: member } = await admin
+      .from('member_accounts')
+      .select('user_id, pin_hash, pin_failed_attempts, pin_locked_until')
+      .eq('username', phone)
+      .maybeSingle()
+
+    if (!member?.user_id || !member.pin_hash) {
+      return json({ error: AUTH_FAIL }, 401)
+    }
+
+    const lockedUntil = member.pin_locked_until ? new Date(member.pin_locked_until).getTime() : 0
+    if (lockedUntil > Date.now()) {
+      const mins = Math.ceil((lockedUntil - Date.now()) / 60000)
+      return json(
+        { error: `Too many attempts. Try again in ${mins} minute${mins === 1 ? '' : 's'}.` },
+        429
+      )
+    }
+
+    const ok = await verifySecret(currentPin, member.pin_hash)
+    if (!ok) {
+      const attempts = (member.pin_failed_attempts ?? 0) + 1
+      const patch: Record<string, unknown> = {
+        pin_failed_attempts: attempts,
+        updated_at: new Date().toISOString(),
+      }
+      if (attempts >= MAX_PIN_ATTEMPTS) {
+        patch.pin_locked_until = new Date(Date.now() + LOCKOUT_MS).toISOString()
+        patch.pin_failed_attempts = 0
+      }
+      await admin.from('member_accounts').update(patch).eq('user_id', member.user_id)
+      if (attempts >= MAX_PIN_ATTEMPTS) {
+        return json({ error: 'Too many attempts. Try again in 15 minutes.' }, 429)
+      }
+      return json({ error: AUTH_FAIL }, 401)
+    }
+
+    const pinHash = await hashSecret(newPin)
+    const password = randomPassword()
+    const email = syntheticMemberEmail(phone)
+    const { error: updAuth } = await admin.auth.admin.updateUserById(member.user_id, {
+      email,
+      password,
+      email_confirm: true,
+    })
+    if (updAuth) {
+      return json({ error: updAuth.message }, 400)
+    }
+
+    const { error: updMember } = await admin
+      .from('member_accounts')
+      .update({
+        pin_hash: pinHash,
+        pin_set_at: new Date().toISOString(),
+        pin_failed_attempts: 0,
+        pin_locked_until: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', member.user_id)
+    if (updMember) {
+      return json({ error: updMember.message }, 500)
+    }
+
+    const session = await mintSession(supabaseUrl, supabaseAnon, email, password)
+    if (!session) {
       return json({ ok: true, username: phone, pinUpdated: true, signInAgain: true })
     }
 

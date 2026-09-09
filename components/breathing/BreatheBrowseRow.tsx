@@ -14,20 +14,24 @@ type Props = {
 }
 
 export const BreatheBrowseRow: React.FC<Props> = ({ technique, onPress, locked }) => (
-  <TouchableOpacity style={styles.row} onPress={onPress} activeOpacity={0.7}>
+  <TouchableOpacity
+    style={styles.row}
+    onPress={onPress}
+    activeOpacity={0.7}
+    accessibilityRole="button"
+    accessibilityLabel={technique.name}
+  >
     <Image source={technique.image} style={styles.thumb} resizeMode="cover" />
     <View style={styles.text}>
-      <View style={styles.titleRow}>
-        <Text style={styles.name} numberOfLines={1}>
-          {technique.name}
-        </Text>
+      <Text style={styles.name}>{technique.name}</Text>
+      <View style={styles.metaRow}>
         <View style={styles.pill}>
           <Text style={styles.pillText}>{LEVEL_LABELS[technique.level]}</Text>
         </View>
+        <Text style={styles.benefit} numberOfLines={2}>
+          {technique.benefit}
+        </Text>
       </View>
-      <Text style={styles.benefit} numberOfLines={1}>
-        {technique.benefit}
-      </Text>
     </View>
     {locked ? (
       <Icon name="lock-closed" size={18} color={BreatheTheme.textMuted} />
@@ -52,15 +56,20 @@ const styles = StyleSheet.create({
     borderRadius: BreatheTheme.radius.sm,
     backgroundColor: BreatheTheme.surface,
   },
-  text: { flex: 1, gap: 2 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  text: { flex: 1, minWidth: 0, gap: 4 },
   name: {
-    flex: 1,
     fontFamily: DisplayFonts.semiBold,
     fontSize: 16,
+    lineHeight: 22,
     color: BreatheTheme.textPrimary,
   },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   pill: {
+    flexShrink: 0,
     backgroundColor: BreatheTheme.accentSoft,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -72,8 +81,11 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.leaf,
   },
   benefit: {
+    flex: 1,
+    minWidth: 0,
     fontFamily: HomeFonts.medium,
     fontSize: 13,
+    lineHeight: 18,
     color: BreatheTheme.textSecondary,
   },
 })

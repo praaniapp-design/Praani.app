@@ -29,7 +29,7 @@ export function showLocalNotification(title: string, body: string, tag?: string)
     return
   }
   try {
-    new Notification(title, { body, tag, icon: '/favicon.ico' })
+    new Notification(title, { body, tag, icon: '/favicon.png' })
   } catch {
     /* ignore */
   }

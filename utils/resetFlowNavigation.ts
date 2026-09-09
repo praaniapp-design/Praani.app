@@ -16,6 +16,12 @@ import {
 } from '../redux/dailyRoutineSlice'
 import type { AppDispatch } from '../redux/store'
 import type { MainStackParamList } from '../types'
+import {
+  requireBreathingTechnique,
+  requireEssentialsTrack,
+  requireGuidedVideo,
+  requireYogaCourse,
+} from '../services/billing/requireMembershipAccess'
 
 export type ResetFlowRouteParams = {
   resetFlowId: string
@@ -82,6 +88,9 @@ export function navigateToResetStep(
 
   switch (step.modality) {
     case 'breathe':
+      if (!requireBreathingTechnique(step.techniqueId)) {
+        return
+      }
       replace('BreathingSession', {
         techniqueId: step.techniqueId,
         durationSec: step.durationSec,
@@ -89,6 +98,9 @@ export function navigateToResetStep(
       })
       return
     case 'yoga':
+      if (!requireYogaCourse(step.courseId)) {
+        return
+      }
       replace('GuidedSession', {
         courseId: step.courseId,
         ...flowParams,
@@ -101,6 +113,9 @@ export function navigateToResetStep(
       })
       return
     case 'guided_video':
+      if (!requireGuidedVideo(step.videoId)) {
+        return
+      }
       replace('GuidedVideoPlayer', {
         videoId: step.videoId,
         ...flowParams,
@@ -111,6 +126,9 @@ export function navigateToResetStep(
       const audioUrl = session ? resolveListenMediaUrl(session.audioUrl) : null
       if (!session || !audioUrl) {
         navigation.navigate('MeditoHome')
+        return
+      }
+      if (!requireEssentialsTrack(session.id)) {
         return
       }
       replace('MeditoPlayer', {

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isValidIndianMobile, isValidDob, normalizeDob, normalizeIndianMobile } from './indianPhone'
 import { isValidPin } from './memberUsername'
+import { edgeFunctionErrorMessage } from './edgeFunctionError'
 import type { MemberType } from '../../constants/MembershipPricing'
 
 export type MemberProfile = {
@@ -29,6 +30,8 @@ type AuthPayload = MemberProfile & {
   workEmailVerifiedAt?: string | null
   billingCity?: string | null
   billingState?: string | null
+  pinUpdated?: boolean
+  signInAgain?: boolean
 }
 
 async function invokeMemberAuth(
@@ -40,7 +43,7 @@ async function invokeMemberAuth(
     throw new Error(data.error)
   }
   if (error) {
-    throw new Error(data?.error ?? error.message ?? 'Account request failed')
+    throw new Error(await edgeFunctionErrorMessage(error, data?.error ?? 'Account request failed'))
   }
   if (!data) {
     throw new Error('Empty auth response')
@@ -209,6 +212,28 @@ export async function resetMemberPin(
     action: 'reset-pin',
     phone,
     dob,
+    newPin: fields.newPin.trim(),
+  })
+  await applySession(supabase, data)
+  return toProfile(data)
+}
+
+/** Change PIN when the current PIN is known (does not need date of birth). */
+export async function changeMemberPin(
+  supabase: SupabaseClient,
+  fields: { phone: string; currentPin: string; newPin: string }
+): Promise<MemberProfile> {
+  const phone = normalizeIndianMobile(fields.phone)
+  if (!isValidIndianMobile(phone) || !isValidPin(fields.currentPin) || !isValidPin(fields.newPin)) {
+    throw new Error('Enter mobile, current PIN, and a new PIN.')
+  }
+  if (fields.currentPin.trim() === fields.newPin.trim()) {
+    throw new Error('Choose a new PIN that is different from the current one.')
+  }
+  const data = await invokeMemberAuth(supabase, {
+    action: 'change-pin',
+    phone,
+    currentPin: fields.currentPin.trim(),
     newPin: fields.newPin.trim(),
   })
   await applySession(supabase, data)

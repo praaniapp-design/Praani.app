@@ -11,7 +11,10 @@ const MAIN_TABS: {
   params: { screen: 'HomeScreen' },
 }
 
-/** Leave a session screen when the stack may be empty (deep link). */
+/**
+ * Leave a live session without pushing a hub on top of it.
+ * Pushing YogaHome / WalkHome over a mounted session leaves timers and audio running.
+ */
 export function leaveToMainOrBack(navigation: MainNav): void {
   if (navigation.canGoBack()) {
     navigation.goBack()

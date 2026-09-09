@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
+import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
 import { FormField, FormSection } from '../components/membership/FormPrimitives'
 import { DobPicker, FormSelect } from '../components/membership/FormSelect'
@@ -25,11 +26,13 @@ import {
 } from '../services/billing/indianPhone'
 import { isValidPin } from '../services/billing/memberUsername'
 import {
+  changeMemberPin,
   checkMemberPhone,
   fetchMemberProfile,
   registerMember,
   resetMemberPin,
   saveBillingDetails,
+  setMemberPinWhileLoggedIn,
   submitPinSupportRequest,
   unlockMember,
 } from '../services/billing/memberAuth'
@@ -43,6 +46,7 @@ import { getSupabase } from '../services/billing/supabase'
 import { fetchOwnHeadphoneClaim, startMembershipCheckout } from '../services/billing/kitCheckout'
 import { openPaymentReceipt, fetchLatestCapturedPayment } from '../services/billing/paymentReceipt'
 import type { MainStackParamList } from '../types'
+import { leaveToMainOrBack } from '../utils/navigateToMain'
 import { showUserMessage } from '../utils/showUserMessage'
 import { toUserFacingError } from '../utils/userFacingError'
 
@@ -50,9 +54,10 @@ const C = ProductCopy.membership
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'KitJoin'>
+  route: RouteProp<MainStackParamList, 'KitJoin'>
 }
 
-type Flow = 'join' | 'unlock' | 'reset' | 'support' | 'billing' | 'member'
+type Flow = 'join' | 'unlock' | 'reset' | 'change' | 'support' | 'setPin' | 'billing' | 'member'
 
 type FieldErrors = {
   name?: string
@@ -65,13 +70,15 @@ type FieldErrors = {
   plan?: string
 }
 
-export function KitJoinScreen({ navigation }: Props): React.ReactElement {
+export function KitJoinScreen({ navigation, route }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
   const { isPro, planExpiresAt, username, displayName, installId } = useEntitlements()
   const { isInstalled, requestInstall } = usePwaInstall()
+  const signInMode = route.params?.mode === 'signIn'
+  const changePinMode = route.params?.mode === 'changePin'
   const [busy, setBusy] = useState(false)
   const [receiptBusy, setReceiptBusy] = useState(false)
-  const [flow, setFlow] = useState<Flow>('join')
+  const [flow, setFlow] = useState<Flow>(changePinMode ? 'change' : signInMode ? 'unlock' : 'join')
   const [name, setName] = useState(displayName ?? '')
   const [mobile, setMobile] = useState(username ?? '')
   const [organization, setOrganization] = useState('')
@@ -81,12 +88,15 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
   const [memberType, setMemberType] = useState<MemberType | null>('corporate')
   const [showCompany, setShowCompany] = useState(false)
   const [pin, setPin] = useState('')
+  const [confirmPin, setConfirmPin] = useState('')
   const [dob, setDob] = useState('')
   const [newPin, setNewPin] = useState('')
   const [supportNote, setSupportNote] = useState('')
   const [supportEmail, setSupportEmail] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [paid, setPaid] = useState(isPro)
+  const [hasPin, setHasPin] = useState(false)
+  const [hasBillingDetails, setHasBillingDetails] = useState(false)
   const [claimed, setClaimed] = useState(false)
   const [claimStatus, setClaimStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -132,14 +142,29 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
     const payment = await fetchLatestCapturedPayment(supabase)
     const isPaid = Boolean(payment) || isPro
     setPaid(isPaid)
+    const pinReady = Boolean(profile.hasPin)
+    setHasPin(pinReady)
     const hasBilling = Boolean(
       (payment?.billingCity && payment?.billingState) ||
         (profile.billingCity && profile.billingState)
     )
+    setHasBillingDetails(hasBilling)
     if (isPaid) {
       setFlow((current) => {
-        if (current === 'unlock' || current === 'reset' || current === 'support') {
+        if (
+          changePinMode &&
+          (current === 'change' ||
+            current === 'reset' ||
+            current === 'support' ||
+            current === 'unlock')
+        ) {
           return current
+        }
+        if (current === 'support') {
+          return current
+        }
+        if (!pinReady) {
+          return 'setPin'
         }
         return hasBilling ? 'member' : 'billing'
       })
@@ -148,7 +173,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
     setClaimed(Boolean(claim))
     setClaimStatus(claim?.status ?? null)
     await refreshBillingEntitlements(dispatch)
-  }, [dispatch, isPro])
+  }, [changePinMode, dispatch, isPro])
 
   useEffect(() => {
     void refresh()
@@ -175,14 +200,34 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
     }
   }
 
+  const leaveAfterAuth = () => {
+    if (signInMode || changePinMode) {
+      leaveToMainOrBack(navigation)
+    }
+  }
+
   const goBack = () => {
     setError(null)
     setFieldErrors({})
-    if (flow === 'unlock' || flow === 'reset' || flow === 'support') {
+    if (
+      (signInMode || changePinMode) &&
+      (flow === 'unlock' || flow === 'reset' || flow === 'change' || flow === 'support')
+    ) {
+      leaveToMainOrBack(navigation)
+      return
+    }
+    if (flow === 'setPin') {
+      // PIN is required after pay — back leaves membership, does not skip set-pin.
+      leaveToMainOrBack(navigation)
+      return
+    }
+    if (flow === 'unlock' || flow === 'reset' || flow === 'change' || flow === 'support') {
       setFlow('join')
       return
     }
-    navigation.goBack()
+    // From onboarding, KitJoin can be the only stack screen —
+    // goBack() is a no-op, so fall through to Home.
+    leaveToMainOrBack(navigation)
   }
 
   const validateJoin = (): boolean => {
@@ -232,7 +277,14 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       }
       const check = await checkMemberPhone(supabase, mobile)
       if (check.exists && check.hasPin) {
+        setError(C.errors.alreadyRegistered)
         setFlow('unlock')
+        setBusy(false)
+        return
+      }
+      if (check.exists && !check.hasPin) {
+        setError(C.errors.alreadyRegisteredNoPin)
+        setFlow('support')
         setBusy(false)
         return
       }
@@ -249,19 +301,25 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       await startMembershipCheckout(supabase, memberType)
       setPaid(true)
       setJustPaid(true)
-      setFlow('billing')
+      setFlow('setPin')
       await refreshBillingEntitlements(dispatch)
     } catch (e) {
       const raw = e instanceof Error ? e.message : ''
       if (raw.toLowerCase().includes('already registered')) {
-        setFlow('unlock')
+        setError(
+          raw.toLowerCase().includes('support')
+            ? C.errors.alreadyRegisteredNoPin
+            : C.errors.alreadyRegistered
+        )
+        setFlow(raw.toLowerCase().includes('support') ? 'support' : 'unlock')
+        showUserMessage('Membership', C.errors.alreadyRegistered)
+      } else {
+        const msg = toUserFacingError(e, C.errors.paymentFailed)
+        setError(msg)
+        showUserMessage('Payment', msg)
       }
-      const msg = toUserFacingError(e, C.errors.paymentFailed)
-      setError(msg)
-      showUserMessage('Payment', msg)
     } finally {
       setBusy(false)
-      void refresh()
     }
   }
 
@@ -285,7 +343,9 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       dispatch(setDisplayName(profile.fullName))
       dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
       setPin('')
+      setHasPin(true)
       await refresh()
+      leaveAfterAuth()
     } catch (e) {
       setError(toUserFacingError(e, 'Unlock failed'))
     } finally {
@@ -315,13 +375,89 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       }
       const profile = await resetMemberPin(supabase, { phone: mobile, dob, newPin })
       dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
-      setPin(newPin)
+      setPin('')
       setDob('')
       setNewPin('')
-      setFlow('unlock')
+      setHasPin(true)
       showUserMessage(C.resetTitle, C.resetSuccess)
+      await refresh()
+      leaveAfterAuth()
     } catch (e) {
       setError(toUserFacingError(e, 'Reset failed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onChangePin = async () => {
+    setError(null)
+    if (!isValidIndianMobile(mobile)) {
+      setError(C.errors.mobile)
+      return
+    }
+    if (!isValidPin(pin)) {
+      setError(C.errors.pin)
+      return
+    }
+    if (!isValidPin(newPin)) {
+      setError(C.errors.pin)
+      return
+    }
+    setBusy(true)
+    try {
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error(C.errors.unavailable)
+      }
+      const profile = await changeMemberPin(supabase, {
+        phone: mobile,
+        currentPin: pin,
+        newPin,
+      })
+      dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
+      setPin('')
+      setNewPin('')
+      setHasPin(true)
+      showUserMessage(C.changePinTitle, C.resetSuccess)
+      await refresh()
+      leaveAfterAuth()
+    } catch (e) {
+      setError(toUserFacingError(e, 'Could not change PIN'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onSetPin = async () => {
+    setError(null)
+    if (!isValidPin(pin)) {
+      setError(C.errors.pin)
+      return
+    }
+    if (pin !== confirmPin) {
+      setError(C.errors.confirmPin)
+      return
+    }
+    if (!isValidDob(dob)) {
+      setError(C.errors.dob)
+      return
+    }
+    setBusy(true)
+    try {
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error(C.errors.unavailable)
+      }
+      await setMemberPinWhileLoggedIn(supabase, { pin, dob })
+      setHasPin(true)
+      setPin('')
+      setConfirmPin('')
+      setDob('')
+      showUserMessage(C.setPinTitle, C.resetSuccess)
+      setFlow(hasBillingDetails ? 'member' : 'billing')
+      await refreshBillingEntitlements(dispatch)
+    } catch (e) {
+      setError(toUserFacingError(e, 'Could not save PIN'))
     } finally {
       setBusy(false)
     }
@@ -386,7 +522,8 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       setOrganization(saved.organizationName)
       setBillingCity(saved.billingCity)
       setBillingState(saved.billingState)
-      setFlow('member')
+      setHasBillingDetails(true)
+      setFlow(hasPin ? 'member' : 'setPin')
     } catch (e) {
       setError(toUserFacingError(e, C.errors.unavailable))
     } finally {
@@ -405,16 +542,35 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
 
   const title =
     flow === 'unlock'
-      ? C.unlockTitle
+      ? signInMode
+        ? C.signInTitle
+        : C.unlockTitle
       : flow === 'reset'
       ? C.resetTitle
+      : flow === 'change'
+      ? C.changePinTitle
       : flow === 'support'
       ? C.supportTitle
+      : flow === 'setPin'
+      ? C.setPinTitle
       : flow === 'billing'
       ? C.billingTitle
       : flow === 'member'
       ? C.memberActive
       : C.title
+
+  const subtitle =
+    flow === 'unlock'
+      ? signInMode
+        ? C.signInSubtitle
+        : C.unlockSubtitle
+      : flow === 'setPin'
+      ? C.setPinSubtitle
+      : flow === 'join'
+      ? C.subhead
+      : flow === 'billing'
+      ? C.billingSubtitle
+      : undefined
 
   const footerAction = () => {
     if (busy) {
@@ -426,6 +582,10 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       void onUnlock()
     } else if (flow === 'reset') {
       void onResetPin()
+    } else if (flow === 'change') {
+      void onChangePin()
+    } else if (flow === 'setPin') {
+      void onSetPin()
     } else if (flow === 'support') {
       void onSupport()
     } else if (flow === 'billing') {
@@ -441,10 +601,13 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
       return `${C.pay} · ₹${price.toLocaleString('en-IN')}`
     }
     if (flow === 'unlock') {
-      return C.unlock
+      return signInMode ? C.signIn : C.unlock
     }
-    if (flow === 'reset') {
+    if (flow === 'reset' || flow === 'change') {
       return C.savePin
+    }
+    if (flow === 'setPin') {
+      return C.setPinCta
     }
     if (flow === 'support') {
       return C.supportSubmit
@@ -476,7 +639,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
   return (
     <StudioFormShell
       title={title}
-      subtitle={flow === 'join' ? C.subhead : flow === 'billing' ? C.billingSubtitle : undefined}
+      subtitle={subtitle}
       onBack={goBack}
       keyboardAvoid
       footer={
@@ -495,7 +658,7 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
               <Pressable
                 onPress={() => {
                   setFieldErrors({})
-                  setFlow('member')
+                  setFlow(hasPin ? 'member' : 'setPin')
                 }}
                 style={styles.linkBtn}
                 accessibilityRole="button"
@@ -559,7 +722,14 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
               <StudioActionRow
                 icon="headset-outline"
                 title={C.claimHeadphones}
-                onPress={() => navigation.navigate('HeadphoneClaim')}
+                onPress={() => {
+                  if (!hasPin) {
+                    setError(C.setPinRequired)
+                    setFlow('setPin')
+                    return
+                  }
+                  navigation.navigate('HeadphoneClaim')
+                }}
               />
             )}
             {Platform.OS === 'web' && !isInstalled ? (
@@ -572,11 +742,35 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
           </StudioCard>
           <Button
             label={C.enterStudio}
-            onPress={() => navigation.goBack()}
+            onPress={() => leaveToMainOrBack(navigation)}
             fullWidth
             style={styles.enterBtn}
           />
         </>
+      ) : null}
+
+      {flow === 'setPin' ? (
+        <FormSection>
+          <FormField
+            label={C.fields.pin}
+            value={pin}
+            onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            maxLength={6}
+            secureTextEntry
+            autoCapitalize="none"
+          />
+          <FormField
+            label={C.fields.confirmPin}
+            value={confirmPin}
+            onChangeText={(t) => setConfirmPin(t.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            maxLength={6}
+            secureTextEntry
+            autoCapitalize="none"
+          />
+          <DobPicker label={C.fields.dob} value={dob} onChange={setDob} />
+        </FormSection>
       ) : null}
 
       {flow === 'join' ? (
@@ -584,7 +778,6 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
           <Text style={styles.headline}>{C.headline}</Text>
           <PlanSelector value={memberType} onChange={setMemberType} />
           <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
-          <Text style={styles.legalNote}>{C.gstNote}</Text>
           {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
 
           <FormSection title={C.sectionDetails}>
@@ -688,9 +881,15 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
           </View>
 
           {!paid ? (
-            <Pressable onPress={() => setFlow('unlock')} style={styles.linkBtn}>
-              <Text style={styles.linkText}>{C.alreadyRegistered}</Text>
-            </Pressable>
+            <View style={styles.memberRow}>
+              <Text style={styles.memberPrompt}>{C.alreadyRegistered}</Text>
+              <Button
+                label={C.signIn}
+                onPress={() => setFlow('unlock')}
+                size="md"
+                style={styles.signInBtn}
+              />
+            </View>
           ) : null}
         </>
       ) : null}
@@ -713,11 +912,47 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
             secureTextEntry
             autoCapitalize="none"
           />
+          <Pressable onPress={() => setFlow('change')} style={styles.linkBtn}>
+            <Text style={styles.linkText}>{C.changePin}</Text>
+          </Pressable>
           <Pressable onPress={() => setFlow('reset')} style={styles.linkBtn}>
             <Text style={styles.linkText}>{C.forgotPin}</Text>
           </Pressable>
           <Pressable onPress={() => setFlow('support')} style={styles.linkBtn}>
             <Text style={styles.linkText}>{C.needSupport}</Text>
+          </Pressable>
+        </FormSection>
+      ) : null}
+
+      {flow === 'change' ? (
+        <FormSection>
+          <FormField
+            label={C.fields.mobile}
+            value={mobile}
+            onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
+            keyboardType="number-pad"
+            maxLength={10}
+          />
+          <FormField
+            label={C.fieldsCurrentPin}
+            value={pin}
+            onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            maxLength={6}
+            secureTextEntry
+            autoCapitalize="none"
+          />
+          <FormField
+            label={C.fields.newPin}
+            value={newPin}
+            onChangeText={(t) => setNewPin(t.replace(/\D/g, '').slice(0, 6))}
+            keyboardType="number-pad"
+            maxLength={6}
+            secureTextEntry
+            autoCapitalize="none"
+          />
+          <Pressable onPress={() => setFlow('reset')} style={styles.linkBtn}>
+            <Text style={styles.linkText}>{C.forgotPin}</Text>
           </Pressable>
         </FormSection>
       ) : null}
@@ -741,6 +976,9 @@ export function KitJoinScreen({ navigation }: Props): React.ReactElement {
             secureTextEntry
             autoCapitalize="none"
           />
+          <Pressable onPress={() => setFlow('change')} style={styles.linkBtn}>
+            <Text style={styles.linkText}>{C.changePin}</Text>
+          </Pressable>
           <Pressable onPress={() => setFlow('support')} style={styles.linkBtn}>
             <Text style={styles.linkText}>{C.needSupport}</Text>
           </Pressable>
@@ -892,6 +1130,23 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
     color: PraaniTheme.primary,
+  },
+  memberRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginTop: 8,
+    paddingVertical: 4,
+  },
+  memberPrompt: {
+    flex: 1,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.primary,
+  },
+  signInBtn: {
+    minWidth: 112,
   },
   termsRow: {
     flexDirection: 'row',

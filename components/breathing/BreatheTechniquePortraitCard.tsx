@@ -83,8 +83,8 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
+    lineHeight: 20,
     color: BreatheTheme.text,
-    lineHeight: 18,
   },
   benefit: {
     fontFamily: HomeFonts.medium,

@@ -2,6 +2,7 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import type { ListenEssentialSession } from '../../types/listenEssentials'
 import { resolveListenCoverUrl, resolveListenMediaUrl } from './resolveListenMediaUrl'
 import type { MainStackParamList } from '../../types'
+import { requireEssentialsTrack } from '../billing/requireMembershipAccess'
 
 export type PlayEssentialsResult = { ok: true } | { ok: false; message: string }
 
@@ -9,6 +10,10 @@ export function playEssentialsSession(
   navigation: StackNavigationProp<MainStackParamList>,
   session: ListenEssentialSession
 ): PlayEssentialsResult {
+  if (!requireEssentialsTrack(session.id)) {
+    return { ok: false, message: 'Membership required.' }
+  }
+
   const audioUrl = resolveListenMediaUrl(session.audioUrl)
   if (!audioUrl) {
     return { ok: false, message: 'This session has no audio available.' }

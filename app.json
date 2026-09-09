@@ -30,7 +30,7 @@
       "userInterfaceStyle": "automatic",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#2E5E4E"
+        "backgroundColor": "#FFFFFF"
       },
       "package": "com.praani.app",
       "versionCode": 20

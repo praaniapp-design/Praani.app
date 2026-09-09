@@ -16,6 +16,7 @@ export type PaymentRow = {
   id: string
   status: string
   period_end: string | null
+  plan?: string | null
 }
 
 export type ActiveMembershipRow = {
@@ -39,8 +40,35 @@ export type CaptureDecision =
   /** Normal first capture. */
   | { kind: 'capture'; periodEnd: string }
 
+/**
+ * End of the Indian financial year that contains `now` (Asia/Kolkata):
+ * 31 March 23:59:59.999 IST.
+ * Apr–Dec → 31 Mar next calendar year; Jan–Mar → 31 Mar this calendar year.
+ */
+export function corporateFinancialYearEnd(now: Date): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(now)
+  const y = Number(parts.find((p) => p.type === 'year')?.value)
+  const m = Number(parts.find((p) => p.type === 'month')?.value)
+  if (!Number.isFinite(y) || !Number.isFinite(m)) {
+    return new Date(now.getTime() + MEMBERSHIP_PERIOD_MS).toISOString()
+  }
+  const endYear = m <= 3 ? y : y + 1
+  // 31 Mar 23:59:59.999 IST = 31 Mar 18:29:59.999 UTC
+  return new Date(Date.UTC(endYear, 2, 31, 18, 29, 59, 999)).toISOString()
+}
+
 /** End of a freshly purchased membership period. */
-export function membershipPeriodEnd(now: Date): string {
+export function membershipPeriodEnd(
+  now: Date,
+  plan: string | null | undefined = 'annual_full'
+): string {
+  if (plan === 'annual_corporate') {
+    return corporateFinancialYearEnd(now)
+  }
   return new Date(now.getTime() + MEMBERSHIP_PERIOD_MS).toISOString()
 }
 
@@ -52,8 +80,9 @@ export function planCapture(input: {
   existing: PaymentRow | null
   activeOther: ActiveMembershipRow | null
   now: Date
+  membershipPlan?: string | null
 }): CaptureDecision {
-  const { existing, activeOther, now } = input
+  const { existing, activeOther, now, membershipPlan } = input
 
   if (!existing) {
     return { kind: 'not_found' }
@@ -67,7 +96,8 @@ export function planCapture(input: {
   if (activeOther) {
     return { kind: 'duplicate', periodEnd: now.toISOString(), refundSuggested: true }
   }
-  return { kind: 'capture', periodEnd: membershipPeriodEnd(now) }
+  const plan = membershipPlan ?? existing.plan ?? 'annual_full'
+  return { kind: 'capture', periodEnd: membershipPeriodEnd(now, plan) }
 }
 
 type CaptureResult = {

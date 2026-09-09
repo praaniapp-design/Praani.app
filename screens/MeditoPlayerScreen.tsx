@@ -35,11 +35,12 @@ import { ResetFlowNextButton } from '../components/reset/ResetFlowNextButton'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 import { canAccessEssentialsTrack, canAccessMeditoTrack } from '../services/billing/contentAccess'
-import { usePaywall } from '../components/billing/BillingPaywallProvider'
+import { openMembershipScreen } from '../services/billing/membershipNav'
 import { displaySessionTitle } from '../utils/displaySessionText'
 import { Icon } from '../components/ui/Icon'
 import { completeSession } from '../redux/yogaSlice'
 import { leaveToMainOrBack } from '../utils/navigateToMain'
+import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MeditoPlayer'>
@@ -48,7 +49,6 @@ type Props = {
 
 export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
   const dispatch = useDispatch<AppDispatch>()
-  const { openPaywall } = usePaywall()
   const params = route.params
   const audioUrl = params?.audioUrl ?? ''
   const title = params?.title ?? ''
@@ -85,14 +85,30 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const unloadAll = useCallback(async () => {
     if (mainSoundRef.current) {
+      try {
+        await mainSoundRef.current.stopAsync()
+      } catch {
+        /* already stopped */
+      }
       await mainSoundRef.current.unloadAsync()
       mainSoundRef.current = null
     }
     if (bgSoundRef.current) {
+      try {
+        await bgSoundRef.current.stopAsync()
+      } catch {
+        /* already stopped */
+      }
       await bgSoundRef.current.unloadAsync()
       bgSoundRef.current = null
     }
+    setIsPlaying(false)
   }, [])
+
+  useSessionLeaveGuard(() => {
+    loadGeneration.current += 1
+    return unloadAll()
+  })
 
   const handleResetNext = useCallback(async () => {
     loadGeneration.current += 1
@@ -176,7 +192,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
           ? canAccessEssentialsTrack(store.getState(), trackId)
           : canAccessMeditoTrack(store.getState(), trackId)
       if (!downloaded && !canAccess) {
-        openPaywall()
+        openMembershipScreen()
         setIsLoadingAudio(false)
         navigation.goBack()
         return
@@ -233,7 +249,6 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
     trackId,
     fileId,
     navigation,
-    openPaywall,
     source,
     params?.audioUrl,
   ])
@@ -264,7 +279,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
         ? canAccessEssentialsTrack(store.getState(), trackId)
         : canAccessMeditoTrack(store.getState(), trackId)
     if (!canAccess) {
-      openPaywall()
+      openMembershipScreen()
       return
     }
     setIsDownloading(true)

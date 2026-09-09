@@ -173,6 +173,33 @@ describe('planCapture', () => {
     }
   })
 
+  it('ends corporate membership on 31 March of the current financial year', () => {
+    const midYear = new Date('2026-09-08T12:00:00.000Z')
+    const decision = planCapture({
+      existing: { id: 'pay_1', status: 'created', period_end: null, plan: 'annual_corporate' },
+      activeOther: null,
+      now: midYear,
+    })
+
+    expect(decision.kind).toBe('capture')
+    if (decision.kind === 'capture') {
+      // 31 Mar 2027 23:59:59.999 IST
+      expect(decision.periodEnd).toBe('2027-03-31T18:29:59.999Z')
+    }
+
+    const inQ4 = new Date('2026-02-10T12:00:00.000Z')
+    const q4 = planCapture({
+      existing: { id: 'pay_2', status: 'created', period_end: null, plan: 'annual_corporate' },
+      activeOther: null,
+      now: inQ4,
+    })
+    expect(q4.kind).toBe('capture')
+    if (q4.kind === 'capture') {
+      // Still FY 2025–26 → 31 Mar 2026
+      expect(q4.periodEnd).toBe('2026-03-31T18:29:59.999Z')
+    }
+  })
+
   it('records a duplicate capture without extending the membership', () => {
     const decision = planCapture({ existing: createdExisting(), activeOther, now: NOW })
 

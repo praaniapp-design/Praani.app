@@ -49,6 +49,7 @@ describe('store migration persist v15 expectations', () => {
         pendingFirstCompletion: false,
         lastFirstCompletionLabel: null,
         pendingOpenCheckout: false,
+        pendingOpenSignIn: false,
       })
     )
     expect(Object.keys(membershipPromptInitialState).sort()).toEqual(
@@ -61,6 +62,7 @@ describe('store migration persist v15 expectations', () => {
         'lastShownAt',
         'pendingFirstCompletion',
         'pendingOpenCheckout',
+        'pendingOpenSignIn',
         'shownCount',
         'weekShownCount',
         'weekWindowStart',

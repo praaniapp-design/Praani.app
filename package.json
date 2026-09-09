@@ -12,6 +12,7 @@
     "serve:web": "npx serve dist -l 4173 -s --no-clipboard",
     "serve:web:lan": "npx serve dist -l tcp://0.0.0.0:4173 -s --no-clipboard",
     "generate:pwa-icons": "node scripts/generate-pwa-icons.js",
+    "generate:receipt-logo": "node scripts/write-receipt-logo-uri.js",
     "compress:hub-images": "node scripts/compress-hub-images.js",
     "eject": "node ./node_modules/expo/bin/cli eject",
     "test": "jest --watchAll",

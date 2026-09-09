@@ -17,8 +17,9 @@ import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { setDisplayName, setUsername } from '../../redux/billingSlice'
 import { completeOnboarding } from '../../redux/moodSlice'
-import { requestOpenCheckout } from '../../redux/membershipPromptSlice'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
+import { captureOnboardingLead } from '../../services/billing/captureOnboardingLead'
+import { queueOpenMemberSignIn } from '../../services/billing/queueOpenMemberSignIn'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { Icon } from '../../components/ui/Icon'
 import { Button } from '../../components/ui/Button'
@@ -58,6 +59,10 @@ export default function OnboardingFlow() {
     const digits = normalizeIndianMobile(mobile)
     dispatch(setDisplayName(trimmedName.length ? trimmedName : null))
     dispatch(setUsername(isValidIndianMobile(digits) ? digits : null))
+    void captureOnboardingLead({
+      fullName: trimmedName,
+      mobile: isValidIndianMobile(digits) ? digits : null,
+    })
     dispatch(completeOnboarding())
   }
 
@@ -131,14 +136,6 @@ export default function OnboardingFlow() {
                 >
                   <Text style={styles.ctaText}>Continue</Text>
                 </Pressable>
-                <Pressable
-                  onPress={enterStudio}
-                  style={styles.linkBtn}
-                  accessibilityRole="button"
-                  accessibilityLabel="Skip to Home"
-                >
-                  <Text style={styles.linkText}>Skip to Home</Text>
-                </Pressable>
               </View>
             ) : step === 'membership' ? (
               <View style={styles.step}>
@@ -173,9 +170,9 @@ export default function OnboardingFlow() {
                     fullWidth
                   />
                   <Button
-                    label={ProductCopy.paywall.onboardingSee}
+                    label={ProductCopy.paywall.onboardingSignIn}
                     onPress={() => {
-                      dispatch(requestOpenCheckout())
+                      queueOpenMemberSignIn(dispatch)
                       enterStudio()
                     }}
                     variant="secondary"

@@ -46,7 +46,12 @@ export function StudioHeader({
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]} accessibilityRole="header">
       <View style={styles.topRow}>
-        <PraaniWordmark fontSize={brandSize} color={HomeStudioTheme.ink} style={styles.brand} />
+        <PraaniWordmark
+          fontSize={brandSize}
+          color={HomeStudioTheme.ink}
+          style={styles.brand}
+          showTagline
+        />
 
         <View style={styles.rightCluster}>
           <HomeStreakArc completedSessions={completedSessions} currentStreak={currentStreak} />
@@ -92,6 +97,9 @@ const styles = StyleSheet.create({
   },
   brand: {
     flexShrink: 1,
+    flexGrow: 1,
+    minWidth: 0,
+    marginRight: 8,
   },
   rightCluster: {
     flexDirection: 'row',

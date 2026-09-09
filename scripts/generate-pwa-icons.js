@@ -13,7 +13,9 @@ const publicFavicon = path.join(ROOT, 'public/favicon.png')
 const assetsFavicon = path.join(ROOT, 'assets/images/favicon.png')
 const splashOut = path.join(ROOT, 'assets/images/splash.png')
 
-/** Matches the logo background green. */
+/** Pure white icon plate (matches app mark). */
+const BRAND_WHITE = { r: 255, g: 255, b: 255, alpha: 1 }
+/** Splash band only — theme primary behind the white icon. */
 const BRAND_GREEN = { r: 46, g: 94, b: 78, alpha: 1 }
 
 const pwaSizes = [
@@ -41,9 +43,10 @@ async function main() {
     fs.mkdirSync(outDir, { recursive: true })
   }
 
-  const resizeIcon = (source, size, outPath) =>
+  const resizeIcon = (source, size, outPath, background = BRAND_WHITE) =>
     sharp(source)
-      .resize(size, size, { fit: 'contain', background: BRAND_GREEN })
+      .resize(size, size, { fit: 'contain', background })
+      .flatten({ background })
       .png()
       .toFile(outPath)
 
@@ -53,15 +56,22 @@ async function main() {
       continue
     }
     const outPath = path.join(outDir, name)
-    await resizeIcon(source, size, outPath)
+    await resizeIcon(source, size, outPath, BRAND_WHITE)
     console.log(`Wrote ${outPath}`)
   }
 
   for (const size of [48, 32]) {
     const outPath = size === 48 ? assetsFavicon : publicFavicon
-    await resizeIcon(srcIcon, size, outPath)
+    await resizeIcon(srcIcon, size, outPath, BRAND_WHITE)
     console.log(`Wrote ${outPath}`)
   }
+
+  // Splash: green field with white-plated icon centered (icon itself stays white).
+  const splashIcon = await sharp(srcIcon)
+    .resize(420, 420, { fit: 'contain', background: BRAND_WHITE })
+    .flatten({ background: BRAND_WHITE })
+    .png()
+    .toBuffer()
 
   await sharp({
     create: {
@@ -71,15 +81,7 @@ async function main() {
       background: BRAND_GREEN,
     },
   })
-    .composite([
-      {
-        input: await sharp(srcIcon)
-          .resize(420, 420, { fit: 'contain', background: BRAND_GREEN })
-          .png()
-          .toBuffer(),
-        gravity: 'center',
-      },
-    ])
+    .composite([{ input: splashIcon, gravity: 'center' }])
     .png()
     .toFile(splashOut)
   console.log(`Wrote ${splashOut}`)

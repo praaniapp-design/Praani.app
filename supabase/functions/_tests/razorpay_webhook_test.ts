@@ -74,6 +74,18 @@ Deno.test('first capture grants a full membership period', () => {
   assert(decision.periodEnd === membershipPeriodEnd(now))
 })
 
+Deno.test('corporate capture ends on 31 March of the financial year', () => {
+  const midYear = new Date('2026-09-08T12:00:00.000Z')
+  const decision = planCapture({
+    existing: { id: 'pay_1', status: 'created', period_end: null, plan: 'annual_corporate' },
+    activeOther: null,
+    now: midYear,
+  })
+
+  assert(decision.kind === 'capture', `expected capture, got ${decision.kind}`)
+  assert(decision.periodEnd === '2027-03-31T18:29:59.999Z')
+})
+
 Deno.test('a cancelled order is never captured', () => {
   const decision = planCapture({
     existing: { id: 'pay_1', status: 'cancelled', period_end: null },

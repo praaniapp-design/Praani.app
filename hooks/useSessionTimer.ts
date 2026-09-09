@@ -24,6 +24,8 @@ export interface UseSessionTimerReturn {
   next: () => void
   previous: () => void
   restart: () => void
+  /** Stop the clock hard (leave / daily-flow skip). */
+  dispose: () => void
 }
 
 export function useSessionTimer(
@@ -77,6 +79,7 @@ export function useSessionTimer(
   const next = useCallback(() => clockRef.current!.next(), [])
   const previous = useCallback(() => clockRef.current!.previous(), [])
   const restart = useCallback(() => clockRef.current!.restart(), [])
+  const dispose = useCallback(() => clockRef.current?.dispose(), [])
 
   return {
     state: snapshot.state,
@@ -97,5 +100,6 @@ export function useSessionTimer(
     next,
     previous,
     restart,
+    dispose,
   }
 }

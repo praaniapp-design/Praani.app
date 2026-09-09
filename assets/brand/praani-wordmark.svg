@@ -1,33 +1,29 @@
 <svg width="1080" height="360" viewBox="0 0 1080 360" xmlns="http://www.w3.org/2000/svg">
-  <!-- icon mark -->
-  <g>
-    <rect x="0" y="0" width="360" height="360" rx="80" fill="#1E6B57"/>
-    <mask id="pmask">
-      <rect x="0" y="0" width="360" height="360" fill="white"/>
-      <path d="M 205 118
-               C 260 130 292 176 274 224
-               C 256 272 200 284 164 254
-               C 128 224 125 170 158 134
-               C 170 122 188 116 205 118 Z"
-            fill="black"/>
-    </mask>
-    <g mask="url(#pmask)">
-      <rect x="118" y="98" width="42" height="164" rx="21" fill="#FBF6EC"/>
-      <path d="M 145 98
-               L 168 98
-               C 235 98 264 126 264 172
-               C 264 218 235 246 168 246
-               L 145 246
-               L 145 206
-               L 165 206
-               C 202 206 216 194 216 172
-               C 216 150 202 138 165 138
-               L 145 138
-               Z"
-            fill="#FBF6EC"/>
-    </g>
-  </g>
-
-  <!-- wordmark text -->
-  <text x="420" y="245" font-family="Poppins, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="190" fill="#1E6B57" letter-spacing="-2">Praani</text>
+  <!-- Design companion — raster masters: icon.png + praani-logo-lockup.png -->
+  <rect x="0" y="0" width="360" height="360" rx="72" fill="#FFFFFF"/>
+  <defs>
+    <linearGradient id="leaf" x1="70" y1="300" x2="300" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1F4C3F"/>
+      <stop offset="50%" stop-color="#2E5E4E"/>
+      <stop offset="100%" stop-color="#5A9A82"/>
+    </linearGradient>
+  </defs>
+  <path
+    fill="url(#leaf)"
+    d="M110 72c0-14 10-24 24-24h34c66 0 112 42 112 108s-46 108-112 108h-34v46c0 13-11 24-24 24s-24-11-24-24V72zm48 34v108h9c38 0 60-22 60-54s-22-54-60-54h-9z"
+  />
+  <path
+    fill="#FFFFFF"
+    opacity="0.9"
+    d="M156 110c28 16 46 46 38 82-7 28-30 46-58 54 20-11 36-30 40-54 6-28-3-58-20-82z"
+  />
+  <text
+    x="420"
+    y="235"
+    font-family="Poppins, 'Segoe UI', Arial, sans-serif"
+    font-weight="700"
+    font-size="170"
+    fill="#2E5E4E"
+    letter-spacing="-3"
+  >praani</text>
 </svg>

@@ -21,6 +21,7 @@ import YogaTheme from '../constants/YogaTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { GRID_MAX_WIDTH, useResponsive } from '../constants/responsive'
 import type { MainStackParamList } from '../types'
+import { useContentAccess } from '../hooks/useContentAccess'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'YogaExplore'>
@@ -65,6 +66,7 @@ function parseInitialCategory(raw?: string): string {
 export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
   const insets = useSafeAreaInsets()
   const { gridColumns } = useResponsive()
+  const { canStartYogaCourse } = useContentAccess()
   const [categoryId, setCategoryId] = useState(parseInitialCategory(route.params?.initialFilter))
   const [query, setQuery] = useState('')
 
@@ -143,11 +145,12 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
       <View style={[styles.gridCell, gridColumns === 3 && styles.gridCellThreeUp]}>
         <YogaSessionGridCard
           course={item}
+          locked={!canStartYogaCourse(item.id)}
           onPress={() => navigation.navigate('YogaCourseDetail', { courseId: item.id })}
         />
       </View>
     ),
-    [navigation, gridColumns]
+    [navigation, gridColumns, canStartYogaCourse]
   )
 
   return (
@@ -169,6 +172,7 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
                 >
                   <YogaSessionGridCard
                     course={item}
+                    locked={!canStartYogaCourse(item.id)}
                     onPress={() => navigation.navigate('YogaCourseDetail', { courseId: item.id })}
                   />
                 </View>

@@ -25,6 +25,7 @@ import type { ListenEssentialCategory, ListenEssentialSession } from '../../type
 import { playEssentialsSession } from '../../services/listen/playEssentialsSession'
 import { displaySessionTitle } from '../../utils/displaySessionText'
 import { Icon } from '../ui/Icon'
+import { useContentAccess } from '../../hooks/useContentAccess'
 
 type ChipId = 'quick' | 'sleep' | 'calm' | 'reset'
 
@@ -64,12 +65,14 @@ function SessionCard({
   session,
   cover,
   favorited,
+  locked,
   onPress,
   onToggleFavorite,
 }: {
   session: ListenEssentialSession
   cover: ImageSourcePropType
   favorited: boolean
+  locked?: boolean
   onPress: () => void
   onToggleFavorite?: () => void
 }) {
@@ -92,6 +95,11 @@ function SessionCard({
               color={favorited ? HomeStudioTheme.accent : PraaniTheme.card}
             />
           </TouchableOpacity>
+        ) : null}
+        {locked ? (
+          <View style={styles.lockBadge}>
+            <Icon name="lock-closed" size={14} color="#FFFFFF" />
+          </View>
         ) : null}
         <View style={styles.pill}>
           <Text style={styles.pillText}>{session.durationLabel}</Text>
@@ -120,6 +128,7 @@ export const ListenSessionBrowser: React.FC<Props> = ({
   isFavorite,
 }) => {
   const [active, setActive] = useState<ChipId>(defaultChip)
+  const { canPlayEssentialsTrack } = useContentAccess()
 
   const chip = CHIPS.find((c) => c.id === active) ?? CHIPS[0]
   const items = useMemo(() => {
@@ -181,10 +190,11 @@ export const ListenSessionBrowser: React.FC<Props> = ({
               session={item}
               cover={covers[index] ?? resolveEssentialsCover(item.id)}
               favorited={Boolean(isFavorite?.(item.id))}
+              locked={!canPlayEssentialsTrack(item.id)}
               onToggleFavorite={onToggleFavorite ? () => onToggleFavorite(item) : undefined}
               onPress={() => {
                 const result = playEssentialsSession(navigation, item)
-                if (!result.ok) {
+                if (!result.ok && result.message !== 'Membership required.') {
                   Alert.alert('Unable to play', result.message)
                 }
               }}
@@ -266,6 +276,17 @@ const styles = StyleSheet.create({
     height: 30,
     borderRadius: 15,
     backgroundColor: HomeStudioTheme.glassSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lockBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(11, 20, 18, 0.62)',
     alignItems: 'center',
     justifyContent: 'center',
   },

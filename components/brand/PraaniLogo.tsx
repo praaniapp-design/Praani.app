@@ -9,13 +9,13 @@ type Props = {
   accessibilityLabel?: string
 }
 
-/** Praani app mark — the official P sunburst logo. */
+/** Praani leaf / p mark — official app icon. */
 export function PraaniLogo({
   size = 48,
   style,
   accessibilityLabel = 'Praani',
 }: Props): React.ReactElement {
-  const radius = Math.round(size * 0.22)
+  const radius = Math.round(size * 0.18)
   return (
     <Image
       source={LOGO}

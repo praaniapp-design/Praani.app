@@ -67,7 +67,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Membership',
         paragraphs: [
-          `Membership is a one-time payment for ${MEMBERSHIP_PERIOD_DAYS} days of access to the paid studio library. It does not renew automatically. There is no subscription that bills you again unless you buy another year.`,
+          `Standard membership is a one-time payment for ${MEMBERSHIP_PERIOD_DAYS} days of access to the paid studio library from the date of purchase. Corporate membership runs for the Indian financial year and ends on 31 March (Asia/Kolkata), not one year from payment. Membership does not renew automatically. There is no subscription that bills you again unless you buy another term.`,
           `Standard membership is ₹${MEMBERSHIP_FULL_RUPEES.toLocaleString(
             'en-IN'
           )}. Corporate membership is ₹${MEMBERSHIP_CORPORATE_RUPEES.toLocaleString(

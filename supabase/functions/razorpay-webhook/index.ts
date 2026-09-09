@@ -1,10 +1,3 @@
-/**
- * Razorpay webhook — marks kit_payments captured on payment.captured.
- * Header: X-Razorpay-Signature. Secret: RAZORPAY_WEBHOOK_SECRET
- *
- * Only rows still in status 'created' are captured. Cancelled/superseded
- * open orders must not be revived by a stale Razorpay checkout completing.
- */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { captureCreatedOrder, membershipPeriodEnd } from '../_shared/capture.ts'
@@ -51,11 +44,16 @@ Deno.serve(async (req) => {
     if (orderId && paymentId) {
       const now = new Date()
       const admin = createClient(supabaseUrl, serviceKey)
+      const { data: row } = await admin
+        .from('kit_payments')
+        .select('plan')
+        .eq('razorpay_order_id', orderId)
+        .maybeSingle()
       // Guard lives in _shared/capture.ts — cancelled orders stay cancelled.
       await captureCreatedOrder(admin, {
         orderId,
         paymentId,
-        periodEnd: membershipPeriodEnd(now),
+        periodEnd: membershipPeriodEnd(now, row?.plan),
         now,
         requireNullPeriodEnd: true,
       })

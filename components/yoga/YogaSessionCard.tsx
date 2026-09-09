@@ -12,14 +12,20 @@ type Props = {
   course: YogaCourse
   onPress: () => void
   variant?: 'carousel' | 'grid' | 'premium'
+  locked?: boolean
 }
 
-export const YogaSessionCard: React.FC<Props> = ({ course, onPress, variant = 'carousel' }) => {
+export const YogaSessionCard: React.FC<Props> = ({
+  course,
+  onPress,
+  variant = 'carousel',
+  locked,
+}) => {
   const imageSource =
     getYogaCourseCover(course.id) ?? getPoseIllustration(course.thumbnail_pose_slug)
 
   if (variant === 'grid') {
-    return <YogaSessionGridCard course={course} onPress={onPress} />
+    return <YogaSessionGridCard course={course} onPress={onPress} locked={locked} />
   }
 
   if (variant === 'premium') {

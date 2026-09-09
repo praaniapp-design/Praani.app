@@ -3,6 +3,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
+import { PRAANI_LOGO_DATA_URI } from '../_shared/praaniLogoDataUri.ts'
 
 const MERCHANT_NAME = Deno.env.get('RECEIPT_MERCHANT_NAME') ?? 'Praani'
 const MERCHANT_TAGLINE = Deno.env.get('RECEIPT_MERCHANT_TAGLINE') ?? 'praani.app'
@@ -134,10 +135,10 @@ function buildReceiptHtml(fields: {
     padding: 18px 20px; flex: 1; display: flex; align-items: center; gap: 14px;
   }
   .logo {
-    width: 44px; height: 44px; border: 1.5px solid var(--forest);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: 700; color: var(--forest); flex-shrink: 0;
+    width: 48px; height: 48px; border-radius: 12px; overflow: hidden;
+    flex-shrink: 0; background: #FFFFFF; border: 1px solid var(--line);
   }
+  .logo img { width: 100%; height: 100%; display: block; object-fit: contain; }
   .brand-text h1 {
     font-size: 22px; font-weight: 700; color: var(--forest);
     letter-spacing: -0.02em; line-height: 1.1;
@@ -243,7 +244,7 @@ function buildReceiptHtml(fields: {
   <div class="frame">
     <div class="header">
       <div class="brand-panel">
-        <div class="logo">P</div>
+        <div class="logo"><img src="${PRAANI_LOGO_DATA_URI}" alt="Praani" width="48" height="48" /></div>
         <div class="brand-text">
           <h1>${escapeHtml(MERCHANT_NAME)}</h1>
           <p>${escapeHtml(MERCHANT_TAGLINE)}</p>

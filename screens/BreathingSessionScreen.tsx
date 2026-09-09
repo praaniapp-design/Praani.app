@@ -5,6 +5,7 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useDispatch, useSelector } from 'react-redux'
 import { BreathingExercise } from '../components/breathing/BreathingExercise'
+import type { BreathingExerciseHandle } from '../components/breathing/BreathingExercise'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
@@ -18,7 +19,7 @@ import type { MainStackParamList } from '../types'
 import type { RootState } from '../redux/store'
 import type { AppDispatch } from '../redux/store'
 import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
-import { usePaywall } from '../components/billing/BillingPaywallProvider'
+import { openMembershipScreen } from '../services/billing/membershipNav'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
 import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
@@ -27,6 +28,7 @@ import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 import { leaveToMainOrBack } from '../utils/navigateToMain'
 import { completeSession } from '../redux/yogaSlice'
+import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
 
 type Scape = { id: string; title: string; url: string | null }
 
@@ -67,7 +69,6 @@ type Props = {
 export default function BreathingSessionScreen({ navigation, route }: Props) {
   const dispatch = useDispatch<AppDispatch>()
   const insets = useSafeAreaInsets()
-  const { openPaywall } = usePaywall()
   const { tryBreathingTechnique } = useContentAccess()
   const currentStreak = useSelector((s: RootState) => s.yoga?.currentStreak ?? 0)
   const allowed = useSelector((s: RootState) =>
@@ -78,6 +79,12 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const [studioOpen, setStudioOpen] = useState(false)
   const [completedMinutes, setCompletedMinutes] = useState(1)
   const sessionLoggedRef = useRef(false)
+  const exerciseRef = useRef<BreathingExerciseHandle>(null)
+
+  const stopBreathingSession = useCallback(() => {
+    exerciseRef.current?.stopSession()
+  }, [])
+  useSessionLeaveGuard(stopBreathingSession)
 
   // ── Sound control ────────────────────────────────────────────────────────
   const [soundOn, setSoundOn] = useState(false)
@@ -138,9 +145,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     if (allowed) {
       return
     }
-    openPaywall()
+    openMembershipScreen()
     navigation.goBack()
-  }, [allowed, navigation, openPaywall])
+  }, [allowed, navigation])
 
   const technique = getTechniqueById(route.params.techniqueId)
   const durationSec = route.params.durationSec ?? technique?.defaultDurationSec ?? 120
@@ -245,10 +252,23 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     ? `Daily routine · Step ${resetCtx.stepIndex + 1} of ${resetCtx.totalSteps}`
     : null
   const leaveSession = useCallback(() => {
+    stopBreathingSession()
     leaveToMainOrBack(navigation)
-  }, [navigation])
+  }, [navigation, stopBreathingSession])
 
-  const onClosePress = resetCtx ? resetExit : leaveSession
+  const onClosePress = useCallback(() => {
+    stopBreathingSession()
+    if (resetCtx) {
+      resetExit()
+      return
+    }
+    leaveToMainOrBack(navigation)
+  }, [navigation, resetCtx, resetExit, stopBreathingSession])
+
+  const handleResetNext = useCallback(() => {
+    stopBreathingSession()
+    resetNext()
+  }, [resetNext, stopBreathingSession])
 
   const handleTimerComplete = useCallback(
     (stats: { elapsedSec: number; completedBreaths: number }) => {
@@ -344,16 +364,25 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 4 : 12 }]}>
-        <View style={styles.topBarText}>
-          {resetEyebrow ? <Text style={styles.eyebrow}>{resetEyebrow}</Text> : null}
-          {!resetEyebrow && programEyebrow ? (
-            <Text style={styles.eyebrow}>{programEyebrow}</Text>
-          ) : null}
-          <Text style={styles.title} numberOfLines={1}>
-            {technique.name}
-          </Text>
-          <Text style={styles.pattern}>{technique.timingLabel}</Text>
+        <View style={styles.topBarHeader}>
+          <View style={styles.topBarText}>
+            {resetEyebrow ? <Text style={styles.eyebrow}>{resetEyebrow}</Text> : null}
+            {!resetEyebrow && programEyebrow ? (
+              <Text style={styles.eyebrow}>{programEyebrow}</Text>
+            ) : null}
+            <Text style={styles.title}>{technique.name}</Text>
+            <Text style={styles.pattern}>{technique.timingLabel}</Text>
+          </View>
+          <TouchableOpacity
+            onPress={onClosePress}
+            style={styles.closeBtn}
+            accessibilityLabel="Close session"
+            hitSlop={12}
+          >
+            <Icon name="close" size={22} color={PraaniTheme.ink} />
+          </TouchableOpacity>
         </View>
+
         <View style={styles.topBarActions}>
           {soundOn ? (
             <TouchableOpacity
@@ -362,7 +391,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
               activeOpacity={0.85}
               accessibilityLabel="Choose soundscape"
             >
-              <Text style={styles.soundSelectText}>{selectedScape.title}</Text>
+              <Text style={styles.soundSelectText} numberOfLines={1}>
+                {selectedScape.title}
+              </Text>
               <Icon
                 name={scapeMenuOpen ? 'chevron-up' : 'chevron-down'}
                 size={16}
@@ -415,14 +446,6 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
               />
             </Animated.View>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={onClosePress}
-            style={styles.closeBtn}
-            accessibilityLabel="Close session"
-            hitSlop={12}
-          >
-            <Icon name="close" size={22} color={PraaniTheme.ink} />
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -448,6 +471,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
       <View style={styles.exerciseFlex}>
         <BreathingExercise
+          ref={exerciseRef}
           key={sessionKey}
           technique={technique}
           initialDurationSec={durationSec}
@@ -456,7 +480,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           onTimerComplete={handleTimerComplete}
           onStartSuggested={handleStartSuggested}
           continueLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
-          onNextSession={resetCtx ? resetNext : undefined}
+          onNextSession={resetCtx ? handleResetNext : undefined}
           nextSessionLabel={
             resetCtx?.canGoNext ? 'Next session' : resetCtx ? 'Finish flow' : undefined
           }
@@ -475,17 +499,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   topBar: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingBottom: 12,
     zIndex: 10,
+    gap: 10,
+  },
+  topBarHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
   },
   topBarText: {
     flex: 1,
-    paddingRight: 12,
+    minWidth: 0,
     gap: 2,
+    paddingRight: 4,
   },
   eyebrow: {
     fontFamily: HomeFonts.semiBold,
@@ -497,6 +525,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: DisplayFonts.semiBold,
     fontSize: 22,
+    lineHeight: 28,
     color: BreatheSessionTheme.text,
     letterSpacing: -0.5,
   },
@@ -509,6 +538,7 @@ const styles = StyleSheet.create({
   topBarActions: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 8,
   },
   toggleWrapper: {
