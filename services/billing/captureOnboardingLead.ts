@@ -5,16 +5,22 @@ import { ensureKitAuthSession } from './runBillingSync'
 
 /**
  * Persist free-onboarding name/mobile to Supabase for sales follow-up.
+ * Only stores OTP-verified mobiles (phoneVerified: true).
  * Non-blocking: failures are swallowed so onboarding UX never stalls.
  */
 export async function captureOnboardingLead(fields: {
   fullName?: string | null
   mobile?: string | null
+  /** Required — leads must not use unverified numbers. */
+  phoneVerified?: boolean
 }): Promise<void> {
+  if (!fields.phoneVerified) {
+    return
+  }
   const name = (fields.fullName ?? '').trim()
   const digits = normalizeIndianMobile(fields.mobile ?? '')
   const mobile = isValidIndianMobile(digits) ? digits : ''
-  if (!mobile && name.length < 2) {
+  if (!mobile) {
     return
   }
 
@@ -34,9 +40,10 @@ export async function captureOnboardingLead(fields: {
     await supabase.functions.invoke('capture-onboarding-lead', {
       body: {
         fullName: name || undefined,
-        mobile: mobile || undefined,
+        mobile,
         installId,
         source: 'onboarding',
+        phoneVerified: true,
       },
     })
   } catch (e) {
@@ -44,12 +51,15 @@ export async function captureOnboardingLead(fields: {
   }
 }
 
-/** Same validation gate as the edge function. */
+/** Same validation gate — verified mobile only. */
 export function shouldCaptureOnboardingLead(fields: {
   fullName?: string | null
   mobile?: string | null
+  phoneVerified?: boolean
 }): boolean {
-  const name = (fields.fullName ?? '').trim()
+  if (!fields.phoneVerified) {
+    return false
+  }
   const digits = normalizeIndianMobile(fields.mobile ?? '')
-  return isValidIndianMobile(digits) || name.length >= 2
+  return isValidIndianMobile(digits)
 }

@@ -1,6 +1,8 @@
 import reducer, {
   billingInitialState,
   markDeviceWelcomeComplete,
+  markPhoneOtpSkipped,
+  markPhoneOtpVerified,
   resetBilling,
   setDisplayName,
   setEntitlements,
@@ -66,7 +68,7 @@ describe('billingSlice', () => {
     expect(state.lastSyncError).toBeNull()
   })
 
-  it('resetBilling clears session fields but keeps device welcome completion', () => {
+  it('resetBilling clears session fields and welcome completion', () => {
     let state = reducer(
       billingInitialState,
       setEntitlements({
@@ -83,7 +85,18 @@ describe('billingSlice', () => {
     expect(state.isPro).toBe(false)
     expect(state.username).toBeNull()
     expect(state.lastSyncError).toBeNull()
-    expect(state.deviceWelcomeComplete).toBe(true)
+    expect(state.deviceWelcomeComplete).toBe(false)
     expect(state.bootstrapComplete).toBe(true)
+    expect(state.phoneOtpVerifiedPhone).toBeNull()
+    expect(state.phoneOtpSkipped).toBe(false)
+  })
+
+  it('markPhoneOtpVerified and markPhoneOtpSkipped track OTP gate', () => {
+    let state = reducer(billingInitialState, markPhoneOtpSkipped())
+    expect(state.phoneOtpSkipped).toBe(true)
+    state = reducer(state, markPhoneOtpVerified('9876543210'))
+    expect(state.phoneOtpVerifiedPhone).toBe('9876543210')
+    expect(state.phoneOtpSkipped).toBe(false)
+    expect(state.username).toBe('9876543210')
   })
 })

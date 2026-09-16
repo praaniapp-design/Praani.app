@@ -2,9 +2,15 @@ import { Platform } from 'react-native'
 import {
   isPhoneOrTablet,
   isWhatsAppCampaignUrl,
+  isJoinInstallPath,
+  isInstallCampaignEntry,
   isIosDevice,
   isAndroidDevice,
   isInAppBrowser,
+  markJoinInstallPending,
+  clearJoinInstallPending,
+  readJoinInstallPending,
+  JOIN_INSTALL_PENDING_KEY,
 } from '../usePwaInstall'
 
 type FakeMediaQueryList = {
@@ -34,6 +40,62 @@ describe('isWhatsAppCampaignUrl', () => {
     expect(isWhatsAppCampaignUrl('?src=email')).toBe(false)
     expect(isWhatsAppCampaignUrl('')).toBe(false)
     expect(isWhatsAppCampaignUrl('?install=0')).toBe(false)
+  })
+})
+
+describe('isJoinInstallPath', () => {
+  it('detects /join and trailing slash variants', () => {
+    expect(isJoinInstallPath('/join')).toBe(true)
+    expect(isJoinInstallPath('/join/')).toBe(true)
+    expect(isJoinInstallPath('/JOIN')).toBe(true)
+  })
+
+  it('rejects other paths', () => {
+    expect(isJoinInstallPath('/')).toBe(false)
+    expect(isJoinInstallPath('/membership')).toBe(false)
+    expect(isJoinInstallPath('/join/extra')).toBe(false)
+  })
+})
+
+describe('isInstallCampaignEntry', () => {
+  it('is true for query campaign or /join path', () => {
+    expect(isInstallCampaignEntry('?install=1', '/')).toBe(true)
+    expect(isInstallCampaignEntry('', '/join')).toBe(true)
+    expect(isInstallCampaignEntry('?src=wa', '/join')).toBe(true)
+  })
+
+  it('is false for plain home', () => {
+    expect(isInstallCampaignEntry('', '/')).toBe(false)
+    expect(isInstallCampaignEntry('?src=email', '/home')).toBe(false)
+  })
+})
+
+describe('join install pending session flag', () => {
+  const store: Record<string, string> = {}
+
+  beforeEach(() => {
+    Object.keys(store).forEach((k) => delete store[k])
+    Object.defineProperty(global, 'sessionStorage', {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store[k] ?? null,
+        setItem: (k: string, v: string) => {
+          store[k] = v
+        },
+        removeItem: (k: string) => {
+          delete store[k]
+        },
+      },
+    })
+  })
+
+  it('marks and clears pending flag', () => {
+    expect(readJoinInstallPending()).toBe(false)
+    markJoinInstallPending()
+    expect(store[JOIN_INSTALL_PENDING_KEY]).toBe('1')
+    expect(readJoinInstallPending()).toBe(true)
+    clearJoinInstallPending()
+    expect(readJoinInstallPending()).toBe(false)
   })
 })
 

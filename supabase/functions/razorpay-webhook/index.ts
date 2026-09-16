@@ -46,17 +46,48 @@ Deno.serve(async (req) => {
       const admin = createClient(supabaseUrl, serviceKey)
       const { data: row } = await admin
         .from('kit_payments')
-        .select('plan')
+        .select('id, status, period_end, plan')
         .eq('razorpay_order_id', orderId)
         .maybeSingle()
+
+      if (!row) {
+        // Order row missing — ask Razorpay to retry so we do not silently drop money.
+        console.error('razorpay-webhook: kit_payments row missing', orderId)
+        return new Response(JSON.stringify({ error: 'order not found' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+
+      if (row.status === 'captured') {
+        return new Response(JSON.stringify({ ok: true, replayed: true }), {
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+
       // Guard lives in _shared/capture.ts — cancelled orders stay cancelled.
-      await captureCreatedOrder(admin, {
+      const { data, error } = await captureCreatedOrder(admin, {
         orderId,
         paymentId,
         periodEnd: membershipPeriodEnd(now, row?.plan),
         now,
         requireNullPeriodEnd: true,
       })
+
+      if (error || !data) {
+        // Non-created status (e.g. cancelled) — do not retry forever.
+        if (row.status !== 'created') {
+          console.error('razorpay-webhook: skip non-created', orderId, row.status)
+          return new Response(JSON.stringify({ ok: true, skipped: row.status }), {
+            headers: { 'Content-Type': 'application/json' },
+          })
+        }
+        console.error('razorpay-webhook: capture failed', orderId, error?.message)
+        return new Response(JSON.stringify({ error: 'capture failed' }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
     }
   }
 

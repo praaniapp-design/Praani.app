@@ -32,6 +32,7 @@ export type CapturedPaymentSummary = {
   plan: string | null
   periodEnd: string | null
   paidAt: string
+  invoiceNumber: string | null
   billingOrganization: string | null
   billingAddress: string | null
   billingMobile: string | null
@@ -53,7 +54,7 @@ export async function fetchLatestCapturedPayment(
   const { data } = await supabase
     .from('kit_payments')
     .select(
-      'id, amount_paise, plan, period_end, razorpay_payment_id, razorpay_order_id, created_at, updated_at, billing_organization, billing_address, billing_mobile, billing_employee_id, billing_city, billing_state'
+      'id, amount_paise, plan, period_end, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_address, billing_mobile, billing_employee_id, billing_city, billing_state'
     )
     .eq('user_id', user.id)
     .eq('status', 'captured')
@@ -74,6 +75,7 @@ export async function fetchLatestCapturedPayment(
     plan: data.plan,
     periodEnd: data.period_end ?? null,
     paidAt: data.updated_at ?? data.created_at,
+    invoiceNumber: data.invoice_number ?? null,
     billingOrganization: data.billing_organization ?? null,
     billingAddress: data.billing_address ?? null,
     billingMobile: data.billing_mobile ?? null,
@@ -166,6 +168,58 @@ async function receiptInvokeErrorMessage(
     }
   }
   return error?.message ?? 'Could not load receipt'
+}
+
+/**
+ * Ensure the latest captured payment has an invoice number (allocates via
+ * get-payment-receipt if capture path has not written one yet).
+ */
+export async function ensureLatestInvoiceNumber(
+  supabase: SupabaseClient,
+  fields?: { memberName?: string; organizationName?: string }
+): Promise<CapturedPaymentSummary | null> {
+  const existing = await fetchLatestCapturedPayment(supabase)
+  if (existing?.invoiceNumber) {
+    return existing
+  }
+  const { data, error } = await supabase.functions.invoke<ReceiptResponse>('get-payment-receipt', {
+    body: {
+      format: 'json',
+      memberName: fields?.memberName,
+      organizationName: fields?.organizationName,
+    },
+  })
+  if (error || !data?.ok) {
+    return existing
+  }
+  const refreshed = await fetchLatestCapturedPayment(supabase)
+  if (refreshed) {
+    return {
+      ...refreshed,
+      invoiceNumber: refreshed.invoiceNumber || data.invoiceNumber || null,
+      razorpayPaymentId: refreshed.razorpayPaymentId || data.paymentId || null,
+      amountPaise: refreshed.amountPaise || data.amountPaise || 0,
+    }
+  }
+  if (!data.invoiceNumber) {
+    return existing
+  }
+  return {
+    id: existing?.id ?? '',
+    razorpayPaymentId: data.paymentId ?? existing?.razorpayPaymentId ?? null,
+    razorpayOrderId: data.orderId ?? existing?.razorpayOrderId ?? '',
+    amountPaise: data.amountPaise ?? existing?.amountPaise ?? 0,
+    plan: data.plan ?? existing?.plan ?? null,
+    periodEnd: existing?.periodEnd ?? null,
+    paidAt: data.paidAt ?? existing?.paidAt ?? new Date().toISOString(),
+    invoiceNumber: data.invoiceNumber,
+    billingOrganization: existing?.billingOrganization ?? null,
+    billingAddress: existing?.billingAddress ?? null,
+    billingMobile: existing?.billingMobile ?? null,
+    billingEmployeeId: existing?.billingEmployeeId ?? null,
+    billingCity: existing?.billingCity ?? null,
+    billingState: existing?.billingState ?? null,
+  }
 }
 
 /** Download membership payment receipt as PDF (web/PWA). */

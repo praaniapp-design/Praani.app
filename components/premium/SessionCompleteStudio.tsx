@@ -8,7 +8,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import * as Haptics from 'expo-haptics'
-import AppTheme from '../../constants/AppTheme'
+import { LinearGradient } from 'expo-linear-gradient'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
@@ -76,9 +77,17 @@ export function SessionCompleteStudio({
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <LinearGradient
+        colors={['#F4F8F5', HomeStudioTheme.canvas, HomeStudioTheme.canvas]}
+        locations={[0, 0.4, 1]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
       <View style={styles.glow} />
       <Animated.View style={[styles.heroBlock, heroAnim]}>
-        <Icon name="checkmark-circle" size={64} color={AppTheme.dark.accentTeal} />
+        <View style={styles.checkWrap}>
+          <Icon name="checkmark-circle" size={56} color={HomeStudioTheme.forest} />
+        </View>
         <Text style={styles.eyebrow}>SESSION COMPLETE</Text>
         <Text style={styles.title}>Well done</Text>
         <Text style={styles.sub}>
@@ -89,7 +98,7 @@ export function SessionCompleteStudio({
       <Animated.View style={[styles.body, lateAnim]}>
         {streak > 0 ? (
           <View style={styles.streakCard}>
-            <Icon name="flame" size={18} color={AppTheme.hub.journeyGold} />
+            <Icon name="flame" size={18} color={HomeStudioTheme.forest} />
             <View style={styles.streakTextWrap}>
               <Text style={styles.streakValue}>{streak}-day streak</Text>
               <Text style={styles.streakHint}>
@@ -104,8 +113,20 @@ export function SessionCompleteStudio({
           <Text style={styles.coachText}>{COACH_NOTE[modality]}</Text>
         </View>
 
-        <TouchableOpacity style={styles.primaryBtn} onPress={onExit} accessibilityRole="button">
-          <Text style={styles.primaryText}>{exitLabel}</Text>
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          onPress={onExit}
+          accessibilityRole="button"
+          activeOpacity={0.9}
+        >
+          <LinearGradient
+            colors={HomeStudioTheme.playGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.primaryGradient}
+          >
+            <Text style={styles.primaryText}>{exitLabel}</Text>
+          </LinearGradient>
         </TouchableOpacity>
         <TouchableOpacity onPress={onRestart} style={styles.exitBtn} accessibilityRole="button">
           <Text style={styles.exitText}>Practice again</Text>
@@ -121,37 +142,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 32,
-    backgroundColor: AppTheme.dark.background,
+    backgroundColor: HomeStudioTheme.canvas,
   },
   glow: {
     position: 'absolute',
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: 'rgba(107, 143, 238, 0.15)',
-    top: '18%',
+    backgroundColor: HomeStudioTheme.accentWash,
+    top: '16%',
   },
   heroBlock: {
     alignItems: 'center',
+  },
+  checkWrap: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: HomeStudioTheme.accentWash,
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.accentLine,
   },
   eyebrow: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 2,
-    color: AppTheme.dark.textMuted,
+    color: HomeStudioTheme.textSecondary,
     marginTop: 18,
   },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 38,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.ink,
     letterSpacing: -0.5,
     marginTop: 8,
   },
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: AppTheme.dark.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     marginTop: 8,
   },
   body: {
@@ -163,25 +194,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: HomeStudioTheme.cream,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: HomeStudioTheme.accentLine,
     borderRadius: 18,
     paddingVertical: 14,
     paddingHorizontal: 18,
     marginBottom: 20,
     width: '100%',
+    ...PraaniTheme.shadowCard,
   },
   streakTextWrap: { flex: 1 },
   streakValue: {
     fontFamily: NumericFonts.bold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: HomeStudioTheme.ink,
   },
   streakHint: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: AppTheme.dark.textMuted,
+    color: HomeStudioTheme.textMuted,
     marginTop: 2,
   },
   coachBlock: {
@@ -195,28 +227,32 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.6,
-    color: AppTheme.dark.accentTeal,
+    color: HomeStudioTheme.forest,
     marginBottom: 8,
     textAlign: 'center',
   },
   coachText: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: AppTheme.dark.textSecondary,
+    color: HomeStudioTheme.textSecondary,
     lineHeight: 22,
     textAlign: 'center',
   },
   primaryBtn: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 999,
-    paddingVertical: 16,
     width: '100%',
+    overflow: 'hidden',
+    ...PraaniTheme.shadowCard,
+  },
+  primaryGradient: {
+    paddingVertical: 16,
     alignItems: 'center',
+    borderRadius: 999,
   },
   primaryText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#12241F',
+    color: HomeStudioTheme.cream,
   },
   exitBtn: {
     paddingVertical: 16,
@@ -225,6 +261,6 @@ const styles = StyleSheet.create({
   exitText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: AppTheme.dark.textMuted,
+    color: HomeStudioTheme.textSecondary,
   },
 })

@@ -13,7 +13,7 @@ export type MembershipPromptState = {
   pendingFirstCompletion: boolean
   lastFirstCompletionLabel: string | null
   pendingOpenCheckout: boolean
-  /** After onboarding — open membership unlock (mobile + PIN). */
+  /** After onboarding — open membership sign-in (mobile OTP). */
   pendingOpenSignIn: boolean
 }
 

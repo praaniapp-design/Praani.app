@@ -84,7 +84,29 @@ runtimeCaching.push(
     },
   },
   {
-    urlPattern: ({ request }) => request.destination === 'image',
+    // PWA / favicon must refresh when logo updates — never CacheFirst for a year.
+    urlPattern: ({ url }) =>
+      url.pathname === '/favicon.png' ||
+      url.pathname.startsWith('/icons/') ||
+      url.pathname === '/manifest.json',
+    handler: 'NetworkFirst',
+    options: {
+      cacheName: 'praani-pwa-chrome',
+      networkTimeoutSeconds: 3,
+      expiration: {
+        maxEntries: 32,
+        maxAgeSeconds: 60 * 60 * 24,
+      },
+      cacheableResponse: {
+        statuses: [200],
+      },
+    },
+  },
+  {
+    urlPattern: ({ request, url }) =>
+      request.destination === 'image' &&
+      url.pathname !== '/favicon.png' &&
+      !url.pathname.startsWith('/icons/'),
     handler: 'CacheFirst',
     options: {
       cacheName: 'images',
@@ -100,6 +122,8 @@ runtimeCaching.push(
 module.exports = {
   globDirectory: 'dist',
   globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,json,mp3}'],
+  // Icons / favicon use NetworkFirst + versioned URLs — do not freeze them in precache.
+  globIgnores: ['**/node_modules/**/*', 'icons/**', 'favicon.png'],
   /** AppEntry bundle is ~4 MB; default 2 MB limit skips it and breaks offline + stale-hash 404s. */
   maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
   swDest: 'dist/sw.js',

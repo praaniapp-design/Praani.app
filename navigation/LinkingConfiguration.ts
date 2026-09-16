@@ -105,6 +105,7 @@ const linkingScreens = {
       GuidedVideoHome: 'video',
       GuidedVideoPlayer: 'video/player/:videoId',
       KitJoin: 'membership',
+      JoinInstall: 'join',
       LegalDocument: {
         path: 'legal/:doc',
         parse: {

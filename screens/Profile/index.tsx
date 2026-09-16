@@ -286,21 +286,14 @@ export default function ProfileScreen({ navigation }: Props) {
 
           <Text style={styles.sectionLabel}>{P.app}</Text>
           <HabitGlassCard style={styles.listCard}>
-            {isPro ? (
-              <ProfileRow
-                icon="lock-closed"
-                title={P.changePin}
-                subtitle={P.changePinSubtitle}
-                onPress={() => openMain().navigate('KitJoin', { mode: 'changePin' })}
-              />
-            ) : (
+            {!isPro ? (
               <ProfileRow
                 icon="person-outline"
                 title={P.signIn}
                 subtitle={P.signInSubtitle}
                 onPress={() => openMain().navigate('KitJoin', { mode: 'signIn' })}
               />
-            )}
+            ) : null}
             {showInstall ? (
               <ProfileRow
                 icon="download-outline"

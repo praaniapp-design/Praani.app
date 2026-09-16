@@ -38,7 +38,8 @@ export function ProfileIdentityCard({ onJoinPress }: Props): React.ReactElement 
     )
   }
 
-  const name = displayName?.trim() || (isPro ? 'Member' : 'Guest')
+  // Display name is optional; mobile is the account id. Never invent a fake name.
+  const name = displayName?.trim() || (username || isPro ? 'Member' : 'Guest')
   const expiresLabel =
     planExpiresAt != null
       ? new Date(planExpiresAt).toLocaleDateString(undefined, {

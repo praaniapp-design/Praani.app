@@ -142,6 +142,53 @@ export function isInAppBrowser(): boolean {
   return /Instagram|FBAN|FBAV|Line\/|Twitter|LinkedInApp|WhatsApp/i.test(ua)
 }
 
+/** Session flag: user left /join without installing — boost Home install card. */
+export const JOIN_INSTALL_PENDING_KEY = 'praani_join_install_pending'
+
+export function markJoinInstallPending(): void {
+  if (typeof sessionStorage === 'undefined') {
+    return
+  }
+  try {
+    sessionStorage.setItem(JOIN_INSTALL_PENDING_KEY, '1')
+  } catch {
+    /* private mode */
+  }
+}
+
+export function clearJoinInstallPending(): void {
+  if (typeof sessionStorage === 'undefined') {
+    return
+  }
+  try {
+    sessionStorage.removeItem(JOIN_INSTALL_PENDING_KEY)
+  } catch {
+    /* private mode */
+  }
+}
+
+export function readJoinInstallPending(): boolean {
+  if (typeof sessionStorage === 'undefined') {
+    return false
+  }
+  try {
+    return sessionStorage.getItem(JOIN_INSTALL_PENDING_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** True when the path is the dedicated install gateway `/join`. */
+export function isJoinInstallPath(pathname?: string): boolean {
+  try {
+    const path = pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '')
+    const normalized = (path.replace(/\/+$/, '') || '/').toLowerCase()
+    return normalized === '/join' || normalized.endsWith('/join')
+  } catch {
+    return false
+  }
+}
+
 /** True when opened from WhatsApp / install campaign links (?src=wa or ?install=1). */
 export function isWhatsAppCampaignUrl(search?: string): boolean {
   if (typeof window === 'undefined' && search == null) {
@@ -155,6 +202,11 @@ export function isWhatsAppCampaignUrl(search?: string): boolean {
   } catch {
     return false
   }
+}
+
+/** Campaign entry: query flags and/or `/join` gateway. */
+export function isInstallCampaignEntry(search?: string, pathname?: string): boolean {
+  return isWhatsAppCampaignUrl(search) || isJoinInstallPath(pathname)
 }
 
 function resolveInstallGuideKind(): PwaInstallGuideKind {
@@ -192,6 +244,8 @@ type PwaInstallContextValue = {
   isAndroidDevice: boolean
   isPhoneOrTablet: boolean
   fromWhatsAppCampaign: boolean
+  /** User continued from /join without installing — Home card should show immediately. */
+  fromJoinPending: boolean
   showInstallBanner: boolean
   showIosCoachmark: boolean
   showInstallGuide: boolean
@@ -204,6 +258,8 @@ type PwaInstallContextValue = {
   requestInstall: () => Promise<void>
   promptInstall: () => Promise<boolean>
   canPromptInstall: boolean
+  /** Call when leaving /join without installing so Home keeps the install nudge. */
+  markJoinInstallPending: () => void
 }
 
 const PwaInstallContext = createContext<PwaInstallContextValue | null>(null)
@@ -218,6 +274,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   const [installGuideKind, setInstallGuideKind] = useState<PwaInstallGuideKind>('ios')
   const [phoneOrTablet, setPhoneOrTablet] = useState(false)
   const [fromWhatsAppCampaign, setFromWhatsAppCampaign] = useState(false)
+  const [fromJoinPending, setFromJoinPending] = useState(false)
 
   const stashPrompt = useCallback((event: BeforeInstallPromptEvent | null) => {
     deferredPromptRef.current = event
@@ -231,9 +288,17 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     }
 
     setPhoneOrTablet(isPhoneOrTablet())
-    setFromWhatsAppCampaign(isWhatsAppCampaignUrl())
+    setFromWhatsAppCampaign(isInstallCampaignEntry())
+    setFromJoinPending(readJoinInstallPending())
 
-    const syncInstalled = () => setIsInstalled(isStandaloneDisplay())
+    const syncInstalled = () => {
+      const installed = isStandaloneDisplay()
+      setIsInstalled(installed)
+      if (installed) {
+        clearJoinInstallPending()
+        setFromJoinPending(false)
+      }
+    }
     syncInstalled()
 
     const already = readStashedPrompt()
@@ -259,8 +324,14 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       e.preventDefault()
       const promptEvent = e as BeforeInstallPromptEvent
       stashPrompt(promptEvent)
-      // Campaign links: fire Chrome's install dialog as soon as the browser allows it.
-      if (isWhatsAppCampaignUrl() && !isInAppBrowser() && !isStandaloneDisplay()) {
+      // Query-campaign links only: fire Chrome's install dialog when allowed.
+      // `/join` waits for an explicit Install tap (user gesture).
+      if (
+        isInstallCampaignEntry() &&
+        !isJoinInstallPath() &&
+        !isInAppBrowser() &&
+        !isStandaloneDisplay()
+      ) {
         void (async () => {
           try {
             await promptEvent.prompt()
@@ -269,6 +340,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
             if (choice.outcome === 'accepted') {
               setIsInstalled(true)
               setInstallSheetOpen(false)
+              clearJoinInstallPending()
+              setFromJoinPending(false)
             }
           } catch {
             /* fall through to manual guide via campaign effect */
@@ -281,6 +354,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       setIsInstalled(true)
       stashPrompt(null)
       setInstallSheetOpen(false)
+      clearJoinInstallPending()
+      setFromJoinPending(false)
     }
 
     const mediaQueries = [
@@ -324,10 +399,9 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   }, [stashPrompt])
 
   /**
-   * WhatsApp / ?install=1 links: jump into the install path immediately.
-   * - Android in WhatsApp → open Chrome (only place install can complete)
-   * - Chrome with deferred prompt → native Install dialog
-   * - iOS / no prompt → Add to Home Screen guide
+   * WhatsApp / ?install=1 / /join links.
+   * - `/join`: in-app Android → Chrome Intent only (no auto BIP).
+   * - Query campaigns: may auto-prompt when BIP is ready.
    */
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') {
@@ -349,6 +423,10 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
         window.location.href = buildChromeIntentUrl(window.location.href)
         return
       }
+      // Dedicated gateway: wait for Install button — do not auto-fire BIP.
+      if (isJoinInstallPath()) {
+        return
+      }
       void (async () => {
         const event = deferredPromptRef.current ?? readStashedPrompt()
         if (event?.prompt && !isInAppBrowser()) {
@@ -359,6 +437,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
             if (choice.outcome === 'accepted') {
               setIsInstalled(true)
               setInstallSheetOpen(false)
+              clearJoinInstallPending()
+              setFromJoinPending(false)
               return
             }
           } catch {
@@ -420,6 +500,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       if (choice.outcome === 'accepted') {
         setIsInstalled(true)
         setInstallSheetOpen(false)
+        clearJoinInstallPending()
+        setFromJoinPending(false)
         return true
       }
       return false
@@ -427,6 +509,11 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       return false
     }
   }, [stashPrompt])
+
+  const markJoinPending = useCallback(() => {
+    markJoinInstallPending()
+    setFromJoinPending(true)
+  }, [])
 
   const requestInstall = useCallback(async () => {
     if (isInstalled) {
@@ -456,9 +543,14 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
   const showInstallGuide = Platform.OS === 'web' && !isInstalled && installSheetOpen
 
-  /** Every visit on phone/tablet until installed; X only hides this visit; ~3s delay. */
+  /** Every visit on phone/tablet until installed; X only hides this visit.
+   * Join-pending skips the delay so the card appears immediately after /join. */
   const showHomeInstallCard =
-    Platform.OS === 'web' && phoneOrTablet && !isInstalled && !dismissedThisVisit && cardDelayReady
+    Platform.OS === 'web' &&
+    phoneOrTablet &&
+    !isInstalled &&
+    !dismissedThisVisit &&
+    (cardDelayReady || fromJoinPending)
 
   const value = useMemo<PwaInstallContextValue>(
     () => ({
@@ -471,6 +563,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       isAndroidDevice: isAndroidDevice(),
       isPhoneOrTablet: phoneOrTablet,
       fromWhatsAppCampaign,
+      fromJoinPending,
       showInstallBanner,
       showIosCoachmark,
       showInstallGuide,
@@ -483,15 +576,18 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       requestInstall,
       promptInstall,
       canPromptInstall: Boolean(deferredPrompt) || Boolean(readStashedPrompt()),
+      markJoinInstallPending: markJoinPending,
     }),
     [
       closeInstallSheet,
       deferredPrompt,
       dismiss,
       dismissedThisVisit,
+      fromJoinPending,
       fromWhatsAppCampaign,
       installGuideKind,
       isInstalled,
+      markJoinPending,
       openInSystemBrowser,
       openInstallGuide,
       phoneOrTablet,

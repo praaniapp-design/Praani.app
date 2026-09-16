@@ -24,12 +24,12 @@ const MUST_CLEAR = [
   'habits',
   'journey',
   'sync',
+  'wellnessCoach',
 ] as const
 
 /**
  * Slices that must survive logout practice clearing.
- * `billing.deviceWelcomeComplete` is set true on logout so welcome does not replay;
- * other billing session fields are reset separately by `logoutToWelcome`.
+ * Billing session fields are reset separately by `logoutToWelcome`.
  */
 const MUST_SURVIVE_UNCHANGED = ['membershipPrompt'] as const
 
@@ -76,6 +76,11 @@ function memberAState(): RootState {
       ...PRISTINE.journey,
       activeJourneyId: 'member-a-journey',
     },
+    wellnessCoach: {
+      ...PRISTINE.wellnessCoach,
+      dayCompleteDates: ['2026-09-07'],
+      onboardingPrefsComplete: true,
+    },
   }
 }
 
@@ -91,37 +96,16 @@ describe('clearMemberLocalState', () => {
 
     const state = store.getState()
     for (const slice of MUST_CLEAR) {
-      if (slice === 'mood') {
-        expect(state.mood).toEqual({ ...PRISTINE.mood, onboardingComplete: true })
-        continue
-      }
       expect(state[slice]).toEqual(PRISTINE[slice])
     }
   })
 
-  it('preserves onboardingComplete so Sign out does not replay welcome', () => {
+  it('resets onboarding so Sign out can replay welcome', () => {
     const store = makeStore()
 
     clearMemberLocalState(store.dispatch as AppDispatch)
 
-    expect(store.getState().mood.onboardingComplete).toBe(true)
-    expect(store.getState().billing.deviceWelcomeComplete).toBe(true)
-  })
-
-  it('marks device welcome complete even when mood was incomplete', () => {
-    const store = configureStore({
-      reducer: rootReducer,
-      preloadedState: {
-        ...memberAState(),
-        mood: { ...PRISTINE.mood, onboardingComplete: false },
-        billing: { ...PRISTINE.billing, deviceWelcomeComplete: false },
-      },
-    })
-
-    clearMemberLocalState(store.dispatch as AppDispatch)
-
-    expect(store.getState().mood.onboardingComplete).toBe(true)
-    expect(store.getState().billing.deviceWelcomeComplete).toBe(true)
+    expect(store.getState().mood.onboardingComplete).toBe(false)
   })
 
   it('leaves no trace of the previous member in the cleared slices', () => {
@@ -171,7 +155,6 @@ describe('clearMemberLocalState', () => {
       .filter((slice) => before[slice] !== after[slice])
       .sort()
 
-    // billing may also change when deviceWelcomeComplete flips false→true
-    expect(changed.filter((s) => s !== 'billing').sort()).toEqual([...MUST_CLEAR].sort())
+    expect(changed.sort()).toEqual([...MUST_CLEAR].sort())
   })
 })

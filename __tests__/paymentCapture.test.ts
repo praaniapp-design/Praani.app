@@ -160,6 +160,27 @@ describe('captureCreatedOrder', () => {
     expect(mine.status).toBe('captured')
     expect(other.status).toBe('created')
   })
+  it('allocates an invoice number after a successful capture when rpc is available', async () => {
+    const row = createdRow()
+    const admin = {
+      ...fakeAdmin([row]),
+      rpc: jest.fn(async () => {
+        row.invoice_number = 'PRAANI-2026-000042'
+        return { data: 'PRAANI-2026-000042', error: null }
+      }),
+    }
+
+    const { data } = await captureCreatedOrder(admin, {
+      orderId: ORDER,
+      paymentId: 'rzp_pay_1',
+      periodEnd: membershipPeriodEnd(NOW),
+      now: NOW,
+    })
+
+    expect(data).not.toBeNull()
+    expect(admin.rpc).toHaveBeenCalledWith('allocate_invoice_number', { p_payment_id: 'pay_1' })
+    expect(row.invoice_number).toBe('PRAANI-2026-000042')
+  })
 })
 
 describe('planCapture', () => {

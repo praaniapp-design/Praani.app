@@ -147,13 +147,22 @@ type CaptureResult = {
 /** Minimal shape of the PostgREST builder we use; the real client satisfies it. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // deno-lint-ignore no-explicit-any
-export type CaptureClient = { from: (table: string) => any }
+export type CaptureClient = {
+  from: (table: string) => any
+  rpc?: (
+    fn: string,
+    args: Record<string, unknown>
+  ) => Promise<{ data: unknown; error: { message: string } | null }>
+}
 
 /**
  * Mark an order captured — and *only* if it is still awaiting payment.
  *
  * `status = 'created'` is non-negotiable: without it a cancelled or superseded
  * order can be captured by a stale checkout completing later.
+ *
+ * After a successful capture, allocates `invoice_number` via RPC when available
+ * so the next client screen can show the invoice without waiting for PDF download.
  */
 export async function captureCreatedOrder(
   admin: CaptureClient,
@@ -190,5 +199,20 @@ export async function captureCreatedOrder(
     query = query.is('period_end', null)
   }
 
-  return (await query.select('id, status, period_end').maybeSingle()) as CaptureResult
+  const result = (await query.select('id, status, period_end').maybeSingle()) as CaptureResult
+
+  if (result.data?.id && typeof admin.rpc === 'function') {
+    try {
+      const { error: allocErr } = await admin.rpc('allocate_invoice_number', {
+        p_payment_id: result.data.id,
+      })
+      if (allocErr) {
+        console.error('allocate_invoice_number after capture', allocErr.message)
+      }
+    } catch (e) {
+      console.error('allocate_invoice_number after capture', e)
+    }
+  }
+
+  return result
 }

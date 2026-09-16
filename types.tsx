@@ -105,7 +105,9 @@ export type MainStackParamList = {
     resetFlowId?: string
     resetStepIndex?: number
   }
-  KitJoin: { mode?: 'join' | 'signIn' | 'changePin' | 'previewPostPay' } | undefined
+  KitJoin: { mode?: 'join' | 'signIn' | 'previewPostPay' } | undefined
+  /** Dedicated PWA install gateway — WhatsApp Smart Install Link. */
+  JoinInstall: undefined
   HeadphoneClaim: undefined
   VerifyOrgEmail: { token?: string } | undefined
   LegalDocument: { doc: string }

@@ -8,7 +8,6 @@ import {
   FormSection,
   formatIndianShippingAddress,
 } from '../components/membership/FormPrimitives'
-import { DobPicker } from '../components/membership/FormSelect'
 import {
   PostPayFulfillmentForm,
   type PostPayFulfillmentErrors,
@@ -31,26 +30,25 @@ import {
   setUsername,
   markDeviceWelcomeComplete,
   setEntitlements,
+  markPhoneOtpVerified,
 } from '../redux/billingSlice'
 import { completeOnboarding } from '../redux/moodSlice'
 import { getOrCreateInstallId } from '../services/billing/installId'
+import { isValidIndianMobile, normalizeIndianMobile } from '../services/billing/indianPhone'
 import {
-  isValidDob,
-  isValidIndianMobile,
-  normalizeIndianMobile,
-} from '../services/billing/indianPhone'
-import { isValidPin } from '../services/billing/memberUsername'
-import {
-  changeMemberPin,
   checkMemberPhone,
   fetchMemberProfile,
+  loginMemberWithOtp,
   registerMember,
-  resetMemberPin,
   saveBillingDetails,
-  setMemberPinWhileLoggedIn,
-  submitPinSupportRequest,
-  unlockMember,
 } from '../services/billing/memberAuth'
+import {
+  getPhoneOtpSession,
+  phoneOtpSessionMatches,
+  clearPhoneOtpSession,
+  isMsg91OtpAuthError,
+} from '../services/auth/phoneOtpSession'
+import { MobileOtpPanel } from '../components/auth/MobileOtpPanel'
 import { validateOrganizationEmail } from '../services/billing/organizationEmail'
 import {
   ensureKitAuthSession,
@@ -62,7 +60,12 @@ import {
   startMembershipCheckout,
   submitHeadphoneClaim,
 } from '../services/billing/kitCheckout'
-import { openPaymentReceipt, fetchLatestCapturedPayment } from '../services/billing/paymentReceipt'
+import {
+  openPaymentReceipt,
+  fetchLatestCapturedPayment,
+  ensureLatestInvoiceNumber,
+  type CapturedPaymentSummary,
+} from '../services/billing/paymentReceipt'
 import type { MainStackParamList } from '../types'
 import { leaveToMainOrBack } from '../utils/navigateToMain'
 import { showUserMessage } from '../utils/showUserMessage'
@@ -96,7 +99,7 @@ type Props = {
   route: RouteProp<MainStackParamList, 'KitJoin'>
 }
 
-type Flow = 'join' | 'unlock' | 'reset' | 'change' | 'support' | 'setPin' | 'billing' | 'member'
+type Flow = 'join' | 'otp' | 'signIn' | 'paidConfirm' | 'billing' | 'member'
 
 type FieldErrors = {
   name?: string
@@ -115,12 +118,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const { isPro, planExpiresAt, username, displayName, installId } = useEntitlements()
   const { isInstalled, requestInstall } = usePwaInstall()
   const signInMode = route.params?.mode === 'signIn'
-  const changePinMode = route.params?.mode === 'changePin'
   const previewPostPay = isLocalPostPayPreview(route.params?.mode)
   const [busy, setBusy] = useState(false)
   const [receiptBusy, setReceiptBusy] = useState(false)
   const [flow, setFlow] = useState<Flow>(
-    previewPostPay ? 'billing' : changePinMode ? 'change' : signInMode ? 'unlock' : 'join'
+    previewPostPay ? 'billing' : signInMode ? 'signIn' : 'join'
   )
   const [name, setName] = useState(previewPostPay ? 'Preview Member' : displayName ?? '')
   const [mobile, setMobile] = useState(previewPostPay ? '9999999999' : username ?? '')
@@ -128,39 +130,32 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [workEmail, setWorkEmail] = useState('')
   const [memberType, setMemberType] = useState<MemberType | null>('corporate')
   const [showCompany, setShowCompany] = useState(previewPostPay)
-  const [pin, setPin] = useState('')
-  const [confirmPin, setConfirmPin] = useState('')
-  const [dob, setDob] = useState('')
-  const [newPin, setNewPin] = useState('')
-  const [supportNote, setSupportNote] = useState('')
-  const [supportEmail, setSupportEmail] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [paid, setPaid] = useState(previewPostPay || isPro)
-  const [hasPin, setHasPin] = useState(false)
-  const [hasBillingDetails, setHasBillingDetails] = useState(false)
   const [claimed, setClaimed] = useState(false)
   const [claimStatus, setClaimStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [justPaid, setJustPaid] = useState(previewPostPay)
+  const [paidSummary, setPaidSummary] = useState<CapturedPaymentSummary | null>(null)
   const [fulfillment, setFulfillment] = useState<PostPayFulfillmentValues>({
     organizationName: previewPostPay ? 'Preview Corp' : '',
     workEmail: previewPostPay ? 'member@previewcorp.in' : '',
     employeeId: '',
-    mobile: previewPostPay ? '9999999999' : '',
+    mobile: previewPostPay ? '9999999999' : username ?? '',
     address: '',
     addressLine2: '',
     city: '',
     state: '',
     pincode: '',
     shipSame: true,
-    shipName: previewPostPay ? 'Preview Member' : '',
+    shipName: previewPostPay ? 'Preview Member' : displayName ?? '',
     shipAddress: '',
     shipAddressLine2: '',
     shipCity: '',
     shipState: '',
     shipPincode: '',
-    shipMobile: previewPostPay ? '9999999999' : '',
+    shipMobile: previewPostPay ? '9999999999' : username ?? '',
   })
   const [fulfillmentErrors, setFulfillmentErrors] = useState<PostPayFulfillmentErrors>({})
 
@@ -173,6 +168,20 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
   const plan = planFromMemberType(memberType)
   const price = rupeesForPlan(plan)
+  const isCorporatePlan = memberType === 'corporate'
+
+  // Keep join form aligned with Redux identity (onboarding / prior OTP).
+  useEffect(() => {
+    if (previewPostPay) {
+      return
+    }
+    if (displayName?.trim()) {
+      setName((prev) => (prev.trim() ? prev : displayName.trim()))
+    }
+    if (username) {
+      setMobile(username)
+    }
+  }, [displayName, username, previewPostPay])
 
   useEffect(() => {
     if (!previewPostPay) {
@@ -193,9 +202,23 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     )
     setPaid(true)
     setJustPaid(true)
-    setFlow('billing')
-    setHasPin(false)
-    setHasBillingDetails(false)
+    setPaidSummary({
+      id: 'preview',
+      razorpayPaymentId: 'pay_preview',
+      razorpayOrderId: 'order_preview',
+      amountPaise: 200000,
+      plan: 'annual_corporate',
+      periodEnd: null,
+      paidAt: new Date().toISOString(),
+      invoiceNumber: 'PRAANI-2026-000001',
+      billingOrganization: null,
+      billingAddress: null,
+      billingMobile: null,
+      billingEmployeeId: null,
+      billingCity: null,
+      billingState: null,
+    })
+    setFlow('paidConfirm')
     setClaimed(false)
     setFulfillment((prev) => ({
       ...prev,
@@ -215,7 +238,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     try {
       await ensureKitAuthSession()
     } catch {
-      /* unlock / register creates session */
+      /* register / otp-login creates session */
     }
     const supabase = getSupabase()
     if (!supabase) {
@@ -278,44 +301,42 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     const payment = await fetchLatestCapturedPayment(supabase)
     const isPaid = Boolean(payment) || isPro
     setPaid(isPaid)
-    const pinReady = Boolean(profile.hasPin)
-    setHasPin(pinReady)
-    const hasBilling = Boolean(
-      (payment?.billingAddress &&
-        payment?.billingMobile &&
-        payment?.billingEmployeeId &&
-        payment?.billingOrganization) ||
-        (profile.billingAddress &&
-          profile.billingMobile &&
-          profile.billingEmployeeId &&
-          profile.organizationName)
-    )
-    setHasBillingDetails(hasBilling)
+    if (payment) {
+      setPaidSummary(payment)
+    }
+    const planIsCorporate = (profile.memberType || memberType) === 'corporate'
+    const hasBilling = planIsCorporate
+      ? Boolean(
+          (payment?.billingAddress &&
+            payment?.billingMobile &&
+            payment?.billingEmployeeId &&
+            payment?.billingOrganization) ||
+            (profile.billingAddress &&
+              profile.billingMobile &&
+              profile.billingEmployeeId &&
+              profile.organizationName)
+        )
+      : Boolean(
+          (payment?.billingAddress && payment?.billingMobile) ||
+            (profile.billingAddress && profile.billingMobile)
+        )
     if (isPaid) {
       setFlow((current) => {
-        if (
-          changePinMode &&
-          (current === 'change' ||
-            current === 'reset' ||
-            current === 'support' ||
-            current === 'unlock')
-        ) {
-          return current
-        }
-        if (current === 'support') {
+        // Don't interrupt active OTP / sign-in / first-time confirm.
+        if (current === 'otp' || current === 'signIn' || current === 'paidConfirm') {
           return current
         }
         if (!hasBilling) {
           return 'billing'
         }
-        return pinReady ? 'member' : 'setPin'
+        return 'member'
       })
     }
     const claim = await fetchOwnHeadphoneClaim(supabase)
     setClaimed(Boolean(claim))
     setClaimStatus(claim?.status ?? null)
     await refreshBillingEntitlements(dispatch)
-  }, [changePinMode, dispatch, isPro, previewPostPay])
+  }, [dispatch, isPro, previewPostPay, memberType])
 
   useEffect(() => {
     void refresh()
@@ -347,7 +368,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   }
 
   const leaveAfterAuth = () => {
-    if (signInMode || changePinMode) {
+    if (signInMode) {
       leaveToMainOrBack(navigation)
     }
   }
@@ -355,25 +376,55 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const goBack = () => {
     setError(null)
     setFieldErrors({})
-    if (
-      (signInMode || changePinMode) &&
-      (flow === 'unlock' || flow === 'reset' || flow === 'change' || flow === 'support')
-    ) {
-      leaveToMainOrBack(navigation)
-      return
-    }
-    if (flow === 'setPin') {
-      // PIN is required after pay — back leaves membership, does not skip set-pin.
-      leaveToMainOrBack(navigation)
-      return
-    }
-    if (flow === 'unlock' || flow === 'reset' || flow === 'change' || flow === 'support') {
+    if (flow === 'signIn') {
+      if (signInMode) {
+        leaveToMainOrBack(navigation)
+        return
+      }
       setFlow('join')
+      return
+    }
+    if (flow === 'otp') {
+      setFlow('join')
+      return
+    }
+    if (flow === 'paidConfirm') {
+      // Stay in membership shell — confirmation is required after pay.
+      return
+    }
+    if (flow === 'billing' && justPaid) {
+      setFlow('paidConfirm')
       return
     }
     // From onboarding, KitJoin can be the only stack screen —
     // goBack() is a no-op, so fall through to Home.
     leaveToMainOrBack(navigation)
+  }
+
+  const seedFulfillmentFromJoin = () => {
+    setFulfillment((prev) => ({
+      ...prev,
+      organizationName: organization.trim() || prev.organizationName,
+      workEmail: workEmail.trim() || prev.workEmail,
+      mobile: normalizeIndianMobile(mobile) || prev.mobile,
+      shipName: name.trim() || prev.shipName,
+      shipMobile: normalizeIndianMobile(mobile) || prev.shipMobile,
+    }))
+  }
+
+  const enterPaidConfirm = async (supabase: NonNullable<ReturnType<typeof getSupabase>>) => {
+    setPaid(true)
+    setJustPaid(true)
+    seedFulfillmentFromJoin()
+    const summary = await ensureLatestInvoiceNumber(supabase, {
+      memberName: name.trim(),
+      organizationName: organization.trim(),
+    })
+    if (summary) {
+      setPaidSummary(summary)
+    }
+    setFlow('paidConfirm')
+    await refreshBillingEntitlements(dispatch)
   }
 
   const validateJoin = (): boolean => {
@@ -406,6 +457,20 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     return Object.keys(next).length === 0
   }
 
+  const applyAuthProfile = (
+    profile: {
+      fullName?: string | null
+      username?: string | null
+    },
+    phone: string
+  ) => {
+    dispatch(setDisplayName(profile.fullName || name.trim()))
+    dispatch(setUsername(profile.username || normalizeIndianMobile(phone)))
+    dispatch(markPhoneOtpVerified(normalizeIndianMobile(phone)))
+    dispatch(completeOnboarding())
+    dispatch(markDeviceWelcomeComplete())
+  }
+
   const onPay = async () => {
     setError(null)
     if (!validateJoin() || !memberType) {
@@ -415,52 +480,155 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       setError(C.payOnWeb)
       return
     }
+    const digits = normalizeIndianMobile(mobile)
+    const supabase = getSupabase()
+    if (!supabase) {
+      setError(C.errors.unavailable)
+      return
+    }
+
+    setBusy(true)
+    try {
+      await ensureKitAuthSession()
+      const check = await checkMemberPhone(supabase, digits)
+      const profile = await fetchMemberProfile(supabase)
+      const signedInAsPhone =
+        Boolean(profile.username) && normalizeIndianMobile(profile.username || '') === digits
+
+      // Already authenticated as this member — pay without re-OTP.
+      if (check.exists && signedInAsPhone) {
+        dispatch(markPhoneOtpVerified(digits))
+        setMobile(digits)
+        applyAuthProfile(profile, digits)
+        await refreshBillingEntitlements(dispatch)
+        const payment = await fetchLatestCapturedPayment(supabase)
+        if (payment) {
+          setPaidSummary(payment)
+          setPaid(true)
+          await refresh()
+          const corporate = (profile.memberType || memberType) === 'corporate'
+          const hasBilling = corporate
+            ? Boolean(payment.billingAddress && payment.billingMobile && payment.billingEmployeeId)
+            : Boolean(payment.billingAddress && payment.billingMobile)
+          setFlow(hasBilling ? 'member' : 'billing')
+          return
+        }
+        const type = profile.memberType || memberType
+        if (!type) {
+          throw new Error(C.errors.plan)
+        }
+        await startMembershipCheckout(supabase, type)
+        await enterPaidConfirm(supabase)
+        return
+      }
+
+      const session = getPhoneOtpSession()
+      if (session && phoneOtpSessionMatches(digits)) {
+        // completeJoinPay manages its own busy flag
+        setBusy(false)
+        await completeJoinPay(session.accessToken, digits)
+        return
+      }
+
+      // Need a fresh OTP for register / otp-login — do not clear an unrelated session.
+      setFlow('otp')
+    } catch (e) {
+      const msg = toUserFacingError(e, C.errors.paymentFailed)
+      setError(msg)
+      if (isMsg91OtpAuthError(msg)) {
+        setFlow('otp')
+      } else {
+        showUserMessage('Payment', msg)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const completeJoinPay = async (accessToken: string, verifiedPhone?: string) => {
     setBusy(true)
     try {
       const supabase = getSupabase()
       if (!supabase) {
         throw new Error(C.errors.unavailable)
       }
-      const check = await checkMemberPhone(supabase, mobile)
-      if (check.exists && check.hasPin) {
-        setError(C.errors.alreadyRegistered)
-        setFlow('unlock')
-        setBusy(false)
-        return
+      const phone = normalizeIndianMobile(verifiedPhone || mobile)
+      if (!isValidIndianMobile(phone)) {
+        throw new Error(C.errors.mobile)
       }
-      if (check.exists && !check.hasPin) {
-        setError(C.errors.alreadyRegisteredNoPin)
-        setFlow('support')
-        setBusy(false)
+      setMobile(phone)
+      dispatch(markPhoneOtpVerified(phone))
+      await ensureKitAuthSession()
+      const check = await checkMemberPhone(supabase, phone)
+      if (check.exists) {
+        const existing = await fetchMemberProfile(supabase)
+        const signedInAsPhone =
+          Boolean(existing.username) && normalizeIndianMobile(existing.username || '') === phone
+        const profile = signedInAsPhone
+          ? existing
+          : await loginMemberWithOtp(supabase, {
+              phone,
+              accessToken,
+              installId: await resolveInstallId(),
+            })
+        if (!signedInAsPhone) {
+          clearPhoneOtpSession()
+        }
+        applyAuthProfile(profile, phone)
+        await refreshBillingEntitlements(dispatch)
+        const payment = await fetchLatestCapturedPayment(supabase)
+        if (payment) {
+          setPaidSummary(payment)
+          setPaid(true)
+          await refresh()
+          // Returning paid member: hub if billing done, else activation — never skip.
+          const corporate = (profile.memberType || memberType) === 'corporate'
+          const hasBilling = corporate
+            ? Boolean(payment.billingAddress && payment.billingMobile && payment.billingEmployeeId)
+            : Boolean(payment.billingAddress && payment.billingMobile)
+          setFlow(hasBilling ? 'member' : 'billing')
+          if (signInMode && hasBilling) {
+            leaveAfterAuth()
+          }
+        } else {
+          const type = profile.memberType || memberType
+          if (!type) {
+            throw new Error(C.errors.plan)
+          }
+          await startMembershipCheckout(supabase, type)
+          await enterPaidConfirm(supabase)
+        }
         return
       }
       const profile = await registerMember(supabase, {
         fullName: name.trim(),
-        phone: mobile,
+        phone,
         organizationName: organization.trim() || undefined,
-        memberType,
+        memberType: memberType!,
         workEmail: memberType === 'corporate' ? workEmail.trim() : undefined,
         installId: await resolveInstallId(),
+        accessToken,
       })
-      dispatch(setDisplayName(profile.fullName || name.trim()))
-      dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
-      dispatch(completeOnboarding())
-      dispatch(markDeviceWelcomeComplete())
-      await startMembershipCheckout(supabase, memberType)
-      setPaid(true)
-      setJustPaid(true)
-      setFlow('billing')
-      await refreshBillingEntitlements(dispatch)
+      clearPhoneOtpSession()
+      applyAuthProfile(profile, phone)
+      await startMembershipCheckout(supabase, memberType!)
+      await enterPaidConfirm(supabase)
     } catch (e) {
       const raw = e instanceof Error ? e.message : ''
-      if (raw.toLowerCase().includes('already registered')) {
-        setError(
-          raw.toLowerCase().includes('support')
-            ? C.errors.alreadyRegisteredNoPin
-            : C.errors.alreadyRegistered
-        )
-        setFlow(raw.toLowerCase().includes('support') ? 'support' : 'unlock')
+      const lower = raw.toLowerCase()
+      if (lower.includes('already registered')) {
+        setError(C.errors.alreadyRegistered)
+        setFlow('signIn')
         showUserMessage('Membership', C.errors.alreadyRegistered)
+      } else if (isMsg91OtpAuthError(raw)) {
+        // Inline on the OTP step — no alert that kills the flow.
+        setError(toUserFacingError(e, C.errors.otpRequired))
+        setFlow('otp')
+        clearPhoneOtpSession()
+      } else if (lower.includes('confirming') || lower.includes('bank')) {
+        const msg = toUserFacingError(e, C.errors.paymentConfirming)
+        setError(msg)
+        showUserMessage('Payment', msg)
       } else {
         const msg = toUserFacingError(e, C.errors.paymentFailed)
         setError(msg)
@@ -471,201 +639,80 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
   }
 
-  const onUnlock = async () => {
-    setError(null)
-    if (!isValidIndianMobile(mobile) || !isValidPin(pin)) {
-      setError(C.errors.pin)
-      return
-    }
+  const onSignInVerified = async (phone: string, accessToken: string) => {
     setBusy(true)
+    setError(null)
     try {
       const supabase = getSupabase()
       if (!supabase) {
         throw new Error(C.errors.unavailable)
       }
-      const profile = await unlockMember(supabase, {
-        phone: mobile,
-        pin,
+      const profile = await loginMemberWithOtp(supabase, {
+        phone,
+        accessToken,
         installId: await resolveInstallId(),
       })
-      dispatch(setDisplayName(profile.fullName))
-      dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
-      dispatch(completeOnboarding())
-      dispatch(markDeviceWelcomeComplete())
-      setPin('')
-      setHasPin(true)
-      await refresh()
-      leaveAfterAuth()
-    } catch (e) {
-      setError(toUserFacingError(e, 'Unlock failed'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const onResetPin = async () => {
-    setError(null)
-    if (!isValidIndianMobile(mobile)) {
-      setError(C.errors.mobile)
-      return
-    }
-    if (!isValidDob(dob)) {
-      setError(C.errors.dob)
-      return
-    }
-    if (!isValidPin(newPin)) {
-      setError(C.errors.pin)
-      return
-    }
-    setBusy(true)
-    try {
-      const supabase = getSupabase()
-      if (!supabase) {
-        throw new Error(C.errors.unavailable)
-      }
-      const profile = await resetMemberPin(supabase, { phone: mobile, dob, newPin })
-      dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
-      setPin('')
-      setDob('')
-      setNewPin('')
-      setHasPin(true)
-      showUserMessage(C.resetTitle, C.resetSuccess)
-      await refresh()
-      leaveAfterAuth()
-    } catch (e) {
-      setError(toUserFacingError(e, 'Reset failed'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const onChangePin = async () => {
-    setError(null)
-    if (!isValidIndianMobile(mobile)) {
-      setError(C.errors.mobile)
-      return
-    }
-    if (!isValidPin(pin)) {
-      setError(C.errors.pin)
-      return
-    }
-    if (!isValidPin(newPin)) {
-      setError(C.errors.pin)
-      return
-    }
-    setBusy(true)
-    try {
-      const supabase = getSupabase()
-      if (!supabase) {
-        throw new Error(C.errors.unavailable)
-      }
-      const profile = await changeMemberPin(supabase, {
-        phone: mobile,
-        currentPin: pin,
-        newPin,
-      })
-      dispatch(setUsername(profile.username || normalizeIndianMobile(mobile)))
-      setPin('')
-      setNewPin('')
-      setHasPin(true)
-      showUserMessage(C.changePinTitle, C.resetSuccess)
-      await refresh()
-      leaveAfterAuth()
-    } catch (e) {
-      setError(toUserFacingError(e, 'Could not change PIN'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const onSetPin = async () => {
-    setError(null)
-    if (!isValidPin(pin)) {
-      setError(C.errors.pin)
-      return
-    }
-    if (pin !== confirmPin) {
-      setError(C.errors.confirmPin)
-      return
-    }
-    if (!isValidDob(dob)) {
-      setError(C.errors.dob)
-      return
-    }
-    if (previewPostPay) {
-      setHasPin(true)
-      setPin('')
-      setConfirmPin('')
-      setDob('')
-      showUserMessage(C.setPinTitle, C.resetSuccess)
-      setFlow('member')
-      return
-    }
-    setBusy(true)
-    try {
-      const supabase = getSupabase()
-      if (!supabase) {
-        throw new Error(C.errors.unavailable)
-      }
-      await setMemberPinWhileLoggedIn(supabase, { pin, dob })
-      setHasPin(true)
-      setPin('')
-      setConfirmPin('')
-      setDob('')
-      showUserMessage(C.setPinTitle, C.resetSuccess)
-      setFlow(hasBillingDetails ? 'member' : 'billing')
+      clearPhoneOtpSession()
+      setMobile(phone)
+      applyAuthProfile(profile, phone)
       await refreshBillingEntitlements(dispatch)
+      const payment = await fetchLatestCapturedPayment(supabase)
+      if (!payment) {
+        // Unpaid returning member — continue checkout in join shell.
+        if (profile.memberType) {
+          setMemberType(profile.memberType)
+        }
+        if (profile.fullName) {
+          setName(profile.fullName)
+        }
+        setFlow('join')
+        setPaid(false)
+        return
+      }
+      setPaid(true)
+      setPaidSummary(payment)
+      const corporate = (profile.memberType || memberType) === 'corporate'
+      const hasBilling = corporate
+        ? Boolean(payment.billingAddress && payment.billingMobile && payment.billingEmployeeId)
+        : Boolean(payment.billingAddress && payment.billingMobile)
+      if (!hasBilling) {
+        seedFulfillmentFromJoin()
+        setFlow('billing')
+        return
+      }
+      setFlow('member')
+      if (signInMode) {
+        leaveAfterAuth()
+      }
     } catch (e) {
-      setError(toUserFacingError(e, 'Could not save PIN'))
+      setError(toUserFacingError(e, 'Sign in failed'))
     } finally {
       setBusy(false)
     }
   }
 
-  const onSupport = async () => {
-    setError(null)
-    if (name.trim().length < 2 || !isValidIndianMobile(mobile)) {
-      setError(C.errors.name)
-      return
-    }
-    setBusy(true)
-    try {
-      const supabase = getSupabase()
-      if (!supabase) {
-        throw new Error(C.errors.unavailable)
-      }
-      await submitPinSupportRequest(supabase, {
-        fullName: name.trim(),
-        phone: mobile,
-        organizationName: organization.trim(),
-        organizationEmail: supportEmail.trim(),
-        note: supportNote.trim(),
-      })
-      showUserMessage(C.supportTitle, C.supportSent)
-      setFlow('join')
-      setSupportNote('')
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Request failed')
-    } finally {
-      setBusy(false)
-    }
+  const onContinueFromPaidConfirm = () => {
+    seedFulfillmentFromJoin()
+    setFlow('billing')
   }
 
   const onSaveBilling = async () => {
     setError(null)
     const next: PostPayFulfillmentErrors = {}
-    if (fulfillment.organizationName.trim().length < 2) {
-      next.organizationName = C.errors.organization
-    }
-    const emailErr = validateOrganizationEmail(fulfillment.workEmail)
-    if (emailErr) {
-      next.workEmail =
-        emailErr === ProductCopy.shipping.errors.organizationEmailRequired
-          ? C.errors.workEmail
-          : C.errors.workEmailInvalid
-    }
-    if (fulfillment.employeeId.trim().length < 2) {
-      next.employeeId = C.errors.employeeId
+    if (isCorporatePlan) {
+      if (fulfillment.organizationName.trim().length < 2) {
+        next.organizationName = C.errors.organization
+      }
+      const emailErr = validateOrganizationEmail(fulfillment.workEmail)
+      if (emailErr) {
+        next.workEmail =
+          emailErr === ProductCopy.shipping.errors.organizationEmailRequired
+            ? C.errors.workEmail
+            : C.errors.workEmailInvalid
+      }
+      if (fulfillment.employeeId.trim().length < 2) {
+        next.employeeId = C.errors.employeeId
+      }
     }
     if (!isValidIndianMobile(fulfillment.mobile)) {
       next.mobile = C.errors.mobile
@@ -682,7 +729,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (!/^\d{6}$/.test(fulfillment.pincode.trim())) {
       next.pincode = C.errors.pincode
     }
-    if (!fulfillment.shipSame) {
+    if (isCorporatePlan && !fulfillment.shipSame) {
       if (fulfillment.shipName.trim().length < 2) {
         next.shipName = C.errors.name
       }
@@ -733,10 +780,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (previewPostPay) {
       setOrganization(fulfillment.organizationName.trim())
       setWorkEmail(fulfillment.workEmail.trim())
-      setHasBillingDetails(true)
-      setClaimed(true)
-      setClaimStatus('pending')
-      setFlow(hasPin ? 'member' : 'setPin')
+      if (isCorporatePlan) {
+        setClaimed(true)
+        setClaimStatus('pending')
+      }
+      setFlow('member')
       return
     }
 
@@ -747,36 +795,38 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         throw new Error(C.errors.unavailable)
       }
       const saved = await saveBillingDetails(supabase, {
-        organizationName: fulfillment.organizationName.trim(),
+        organizationName: fulfillment.organizationName.trim() || undefined,
         billingAddress: fulfillment.address.trim(),
         billingAddressLine2: fulfillment.addressLine2.trim(),
         billingCity: fulfillment.city.trim(),
         billingState: fulfillment.state.trim(),
         billingPincode: fulfillment.pincode.trim(),
         billingMobile: fulfillment.mobile.trim(),
-        billingEmployeeId: fulfillment.employeeId.trim(),
-        workEmail: fulfillment.workEmail.trim(),
+        billingEmployeeId: fulfillment.employeeId.trim() || undefined,
+        workEmail: fulfillment.workEmail.trim() || undefined,
       })
       setOrganization(saved.organizationName)
       setWorkEmail(saved.workEmail || fulfillment.workEmail.trim())
-      setHasBillingDetails(true)
 
-      try {
-        await submitHeadphoneClaim(supabase, {
-          fullName: shipName,
-          organizationEmail: fulfillment.workEmail.trim(),
-          ecNo: fulfillment.employeeId.trim(),
-          branchAddress,
-          mobile: shipMobile,
-        })
-        setClaimed(true)
-        setClaimStatus('pending')
-      } catch (claimErr) {
-        // Billing saved — still continue; claim can be retried from Profile.
-        console.warn('[post-pay] headphone claim', claimErr)
+      if (isCorporatePlan) {
+        try {
+          await submitHeadphoneClaim(supabase, {
+            fullName: shipName,
+            organizationEmail: fulfillment.workEmail.trim(),
+            ecNo: fulfillment.employeeId.trim(),
+            branchAddress,
+            mobile: shipMobile,
+          })
+          setClaimed(true)
+          setClaimStatus('pending')
+        } catch (claimErr) {
+          // Billing saved — still continue; claim can be retried from Profile.
+          console.warn('[post-pay] headphone claim', claimErr)
+          showUserMessage(C.claimHeadphones, C.billingClaimPending)
+        }
       }
 
-      setFlow(hasPin ? 'member' : 'setPin')
+      setFlow('member')
     } catch (e) {
       setError(toUserFacingError(e, C.errors.unavailable))
     } finally {
@@ -794,21 +844,17 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       : null
 
   const title =
-    flow === 'unlock'
-      ? signInMode
-        ? C.signInTitle
-        : C.unlockTitle
-      : flow === 'reset'
-      ? C.resetTitle
-      : flow === 'change'
-      ? C.changePinTitle
-      : flow === 'support'
-      ? C.supportTitle
-      : flow === 'setPin'
-      ? C.setPinTitle
+    flow === 'otp'
+      ? ProductCopy.otp.titleRequired
+      : flow === 'signIn'
+      ? C.signInTitle
+      : flow === 'paidConfirm'
+      ? C.paidConfirmTitle
       : flow === 'billing'
       ? previewPostPay
-        ? `${C.billingTitle} (local preview)`
+        ? `${isCorporatePlan ? C.billingTitleCorporate : C.billingTitle} (local preview)`
+        : isCorporatePlan
+        ? C.billingTitleCorporate
         : C.billingTitle
       : flow === 'member'
       ? previewPostPay
@@ -817,16 +863,18 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       : C.title
 
   const subtitle =
-    flow === 'unlock'
-      ? signInMode
-        ? C.signInSubtitle
-        : C.unlockSubtitle
-      : flow === 'setPin'
-      ? C.setPinSubtitle
+    flow === 'otp'
+      ? ProductCopy.otp.subtitleRequired
+      : flow === 'signIn'
+      ? ProductCopy.otp.title
       : flow === 'join'
       ? C.subhead
+      : flow === 'paidConfirm'
+      ? C.paidConfirmSubtitle
       : flow === 'billing'
-      ? C.billingSubtitle
+      ? isCorporatePlan
+        ? C.billingSubtitleCorporate
+        : C.billingSubtitle
       : undefined
 
   const footerAction = () => {
@@ -835,16 +883,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
     if (flow === 'join') {
       void onPay()
-    } else if (flow === 'unlock') {
-      void onUnlock()
-    } else if (flow === 'reset') {
-      void onResetPin()
-    } else if (flow === 'change') {
-      void onChangePin()
-    } else if (flow === 'setPin') {
-      void onSetPin()
-    } else if (flow === 'support') {
-      void onSupport()
+    } else if (flow === 'paidConfirm') {
+      onContinueFromPaidConfirm()
     } else if (flow === 'billing') {
       void onSaveBilling()
     }
@@ -857,20 +897,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (flow === 'join') {
       return `${C.pay} · ₹${price.toLocaleString('en-IN')}`
     }
-    if (flow === 'unlock') {
-      return signInMode ? C.signIn : C.unlock
-    }
-    if (flow === 'reset' || flow === 'change') {
-      return C.savePin
-    }
-    if (flow === 'setPin') {
-      return C.setPinCta
-    }
-    if (flow === 'support') {
-      return C.supportSubmit
+    if (flow === 'paidConfirm') {
+      return C.paidConfirmContinue
     }
     if (flow === 'billing') {
-      return C.billingSave
+      return isCorporatePlan ? C.billingSaveCorporate : C.billingSave
     }
     return C.continue
   })()
@@ -893,6 +924,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
   const payDisabled = flow === 'join' && !acceptedTerms
 
+  const amountLabel = paidSummary
+    ? `₹${Math.round(paidSummary.amountPaise / 100).toLocaleString('en-IN')}`
+    : `₹${price.toLocaleString('en-IN')}`
+
   return (
     <StudioFormShell
       title={title}
@@ -900,7 +935,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       onBack={goBack}
       keyboardAvoid
       footer={
-        flow !== 'member' ? (
+        flow !== 'member' && flow !== 'otp' && flow !== 'signIn' ? (
           <View style={styles.footer}>
             {error ? <Text style={styles.error}>{error}</Text> : null}
             {fieldErrors.terms ? <Text style={styles.error}>{fieldErrors.terms}</Text> : null}
@@ -915,7 +950,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               <Pressable
                 onPress={() => {
                   setFieldErrors({})
-                  setFlow(hasPin ? 'member' : 'setPin')
+                  setFlow('member')
                 }}
                 style={styles.linkBtn}
                 accessibilityRole="button"
@@ -927,11 +962,29 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         ) : undefined
       }
     >
+      {flow === 'paidConfirm' ? (
+        <StudioCard>
+          <View style={styles.confirmBlock}>
+            <Text style={styles.confirmAmount}>{amountLabel}</Text>
+            <Text style={styles.confirmMeta}>
+              {C.paidConfirmInvoice}:{' '}
+              {paidSummary?.invoiceNumber?.trim() || C.paidConfirmInvoicePending}
+            </Text>
+            {paidSummary?.razorpayPaymentId ? (
+              <Text style={styles.confirmMeta}>
+                {C.paidConfirmPaymentId}: {paidSummary.razorpayPaymentId}
+              </Text>
+            ) : null}
+          </View>
+        </StudioCard>
+      ) : null}
+
       {flow === 'billing' ? (
         <PostPayFulfillmentForm
           values={fulfillment}
           errors={fulfillmentErrors}
           onChange={setFulfillmentField}
+          corporate={isCorporatePlan}
         />
       ) : null}
 
@@ -949,25 +1002,20 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               }}
               disabled={receiptBusy}
             />
-            {claimed ? (
-              <View style={styles.claimedRow}>
-                <Text style={styles.claimedLabel}>{C.headphones}</Text>
-                <Text style={styles.claimedValue}>{claimLabel}</Text>
-              </View>
-            ) : (
-              <StudioActionRow
-                icon="headset-outline"
-                title={C.claimHeadphones}
-                onPress={() => {
-                  if (!hasPin) {
-                    setError(C.setPinRequired)
-                    setFlow('setPin')
-                    return
-                  }
-                  navigation.navigate('HeadphoneClaim')
-                }}
-              />
-            )}
+            {isCorporatePlan ? (
+              claimed ? (
+                <View style={styles.claimedRow}>
+                  <Text style={styles.claimedLabel}>{C.headphones}</Text>
+                  <Text style={styles.claimedValue}>{claimLabel}</Text>
+                </View>
+              ) : (
+                <StudioActionRow
+                  icon="headset-outline"
+                  title={C.claimHeadphones}
+                  onPress={() => navigation.navigate('HeadphoneClaim')}
+                />
+              )
+            ) : null}
             {Platform.OS === 'web' && !isInstalled ? (
               <StudioActionRow
                 icon="download-outline"
@@ -985,28 +1033,45 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         </>
       ) : null}
 
-      {flow === 'setPin' ? (
-        <FormSection>
-          <FormField
-            label={C.fields.pin}
-            value={pin}
-            onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 6))}
-            keyboardType="number-pad"
-            maxLength={6}
-            secureTextEntry
-            autoCapitalize="none"
+      {flow === 'otp' ? (
+        <StudioCard>
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <MobileOtpPanel
+            initialPhone={mobile}
+            allowEditPhone={false}
+            allowSkip={false}
+            title=""
+            subtitle=""
+            onVerified={({ phone, accessToken }) => {
+              setMobile(phone)
+              dispatch(markPhoneOtpVerified(phone))
+              setError(null)
+              return completeJoinPay(accessToken, phone)
+            }}
           />
-          <FormField
-            label={C.fields.confirmPin}
-            value={confirmPin}
-            onChangeText={(t) => setConfirmPin(t.replace(/\D/g, '').slice(0, 6))}
-            keyboardType="number-pad"
-            maxLength={6}
-            secureTextEntry
-            autoCapitalize="none"
+        </StudioCard>
+      ) : null}
+
+      {flow === 'signIn' ? (
+        <StudioCard>
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <MobileOtpPanel
+            initialPhone={mobile}
+            allowEditPhone
+            allowSkip={false}
+            requireExistingMember
+            title=""
+            subtitle=""
+            onNotRegistered={(phone) => {
+              setMobile(phone)
+              setError(ProductCopy.otp.notRegistered)
+              setFlow('join')
+            }}
+            onVerified={({ phone, accessToken }) => {
+              void onSignInVerified(phone, accessToken)
+            }}
           />
-          <DobPicker label={C.fields.dob} value={dob} onChange={setDob} />
-        </FormSection>
+        </StudioCard>
       ) : null}
 
       {flow === 'join' ? (
@@ -1085,6 +1150,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               }}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: acceptedTerms }}
+              accessibilityLabel={C.acceptTerms}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 8 }}
               style={styles.checkboxHit}
             >
               <View style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}>
@@ -1121,141 +1188,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               <Text style={styles.memberPrompt}>{C.alreadyRegistered}</Text>
               <Button
                 label={C.signIn}
-                onPress={() => setFlow('unlock')}
+                onPress={() => setFlow('signIn')}
                 size="md"
                 style={styles.signInBtn}
               />
             </View>
           ) : null}
         </>
-      ) : null}
-
-      {flow === 'unlock' ? (
-        <FormSection>
-          <FormField
-            label={C.fields.mobile}
-            value={mobile}
-            onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
-            keyboardType="number-pad"
-            maxLength={10}
-          />
-          <FormField
-            label={C.fields.pin}
-            value={pin}
-            onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 6))}
-            keyboardType="number-pad"
-            maxLength={6}
-            secureTextEntry
-            autoCapitalize="none"
-          />
-          <Pressable onPress={() => setFlow('change')} style={styles.linkBtn}>
-            <Text style={styles.linkText}>{C.changePin}</Text>
-          </Pressable>
-          <Pressable onPress={() => setFlow('reset')} style={styles.linkBtn}>
-            <Text style={styles.linkText}>{C.forgotPin}</Text>
-          </Pressable>
-          <Pressable onPress={() => setFlow('support')} style={styles.linkBtn}>
-            <Text style={styles.linkText}>{C.needSupport}</Text>
-          </Pressable>
-        </FormSection>
-      ) : null}
-
-      {flow === 'change' ? (
-        <FormSection>
-          <FormField
-            label={C.fields.mobile}
-            value={mobile}
-            onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
-            keyboardType="number-pad"
-            maxLength={10}
-          />
-          <FormField
-            label={C.fieldsCurrentPin}
-            value={pin}
-            onChangeText={(t) => setPin(t.replace(/\D/g, '').slice(0, 6))}
-            keyboardType="number-pad"
-            maxLength={6}
-            secureTextEntry
-            autoCapitalize="none"
-          />
-          <FormField
-            label={C.fields.newPin}
-            value={newPin}
-            onChangeText={(t) => setNewPin(t.replace(/\D/g, '').slice(0, 6))}
-            keyboardType="number-pad"
-            maxLength={6}
-            secureTextEntry
-            autoCapitalize="none"
-          />
-          <Pressable onPress={() => setFlow('reset')} style={styles.linkBtn}>
-            <Text style={styles.linkText}>{C.forgotPin}</Text>
-          </Pressable>
-        </FormSection>
-      ) : null}
-
-      {flow === 'reset' ? (
-        <FormSection>
-          <FormField
-            label={C.fields.mobile}
-            value={mobile}
-            onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
-            keyboardType="number-pad"
-            maxLength={10}
-          />
-          <DobPicker label={C.fields.dob} value={dob} onChange={setDob} />
-          <FormField
-            label={C.fields.newPin}
-            value={newPin}
-            onChangeText={(t) => setNewPin(t.replace(/\D/g, '').slice(0, 6))}
-            keyboardType="number-pad"
-            maxLength={6}
-            secureTextEntry
-            autoCapitalize="none"
-          />
-          <Pressable onPress={() => setFlow('change')} style={styles.linkBtn}>
-            <Text style={styles.linkText}>{C.changePin}</Text>
-          </Pressable>
-          <Pressable onPress={() => setFlow('support')} style={styles.linkBtn}>
-            <Text style={styles.linkText}>{C.needSupport}</Text>
-          </Pressable>
-        </FormSection>
-      ) : null}
-
-      {flow === 'support' ? (
-        <FormSection>
-          <FormField
-            label={C.fields.name}
-            value={name}
-            onChangeText={setName}
-            autoCapitalize="words"
-          />
-          <FormField
-            label={C.fields.mobile}
-            value={mobile}
-            onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
-            keyboardType="number-pad"
-            maxLength={10}
-          />
-          <FormField
-            label={C.fields.organization}
-            value={organization}
-            onChangeText={setOrganization}
-            autoCapitalize="words"
-          />
-          <FormField
-            label={C.fields.workEmail}
-            value={supportEmail}
-            onChangeText={setSupportEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-          />
-          <FormField
-            label={C.supportNote}
-            value={supportNote}
-            onChangeText={setSupportNote}
-            multiline
-          />
-        </FormSection>
       ) : null}
     </StudioFormShell>
   )
@@ -1297,6 +1236,23 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: PraaniTheme.danger,
     textAlign: 'center',
+  },
+  confirmBlock: {
+    gap: 8,
+    paddingVertical: 8,
+  },
+  confirmAmount: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: 28,
+    lineHeight: 34,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.4,
+  },
+  confirmMeta: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.sub,
   },
   headline: {
     fontFamily: DisplayFonts.bold,
@@ -1387,15 +1343,16 @@ const styles = StyleSheet.create({
   termsRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
+    gap: 10,
     marginBottom: 8,
+    marginTop: 4,
   },
   checkboxHit: {
-    minWidth: 44,
-    minHeight: 44,
+    width: 44,
+    height: 44,
     alignItems: 'center',
-    justifyContent: 'flex-start',
-    paddingTop: 2,
+    justifyContent: 'center',
+    flexShrink: 0,
   },
   legalNote: {
     fontFamily: HomeFonts.medium,
@@ -1406,26 +1363,27 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   checkbox: {
-    width: 22,
-    height: 22,
+    width: 24,
+    height: 24,
     borderRadius: 6,
-    borderWidth: 1.5,
-    borderColor: PraaniTheme.border,
+    borderWidth: 2,
+    borderColor: PraaniTheme.ink,
+    backgroundColor: PraaniTheme.card,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 1,
   },
   checkboxOn: {
     backgroundColor: PraaniTheme.primary,
     borderColor: PraaniTheme.primary,
   },
-  checkMark: { color: '#fff', fontSize: 13, fontFamily: HomeFonts.bold },
+  checkMark: { color: '#fff', fontSize: 14, fontFamily: HomeFonts.bold, lineHeight: 16 },
   termsText: {
     flex: 1,
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     lineHeight: 20,
     color: PraaniTheme.sub,
+    paddingTop: 12,
   },
   termsLink: {
     color: PraaniTheme.primary,

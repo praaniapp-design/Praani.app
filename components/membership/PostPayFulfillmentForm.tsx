@@ -38,38 +38,49 @@ type Props = {
     key: K,
     value: PostPayFulfillmentValues[K]
   ) => void
+  /** Corporate plans collect org/email/employee + headphone shipping. */
+  corporate?: boolean
 }
 
-/** One post-pay page: receipt identity + headphone shipping (same or different). */
-export function PostPayFulfillmentForm({ values, errors, onChange }: Props): React.ReactElement {
+/** Post-pay: receipt identity; corporate also claims headphones. */
+export function PostPayFulfillmentForm({
+  values,
+  errors,
+  onChange,
+  corporate = false,
+}: Props): React.ReactElement {
   return (
     <View>
       <FormSection title={C.postPayReceiptSection}>
-        <FormField
-          label={C.fields.organizationName}
-          value={values.organizationName}
-          onChangeText={(t) => onChange('organizationName', t)}
-          autoCapitalize="words"
-          required
-          error={errors.organizationName}
-        />
-        <FormField
-          label={C.fields.workEmail}
-          value={values.workEmail}
-          onChangeText={(t) => onChange('workEmail', t)}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          required
-          error={errors.workEmail}
-        />
-        <FormField
-          label={C.fields.employeeId}
-          value={values.employeeId}
-          onChangeText={(t) => onChange('employeeId', t)}
-          autoCapitalize="characters"
-          required
-          error={errors.employeeId}
-        />
+        {corporate ? (
+          <>
+            <FormField
+              label={C.fields.organizationName}
+              value={values.organizationName}
+              onChangeText={(t) => onChange('organizationName', t)}
+              autoCapitalize="words"
+              required
+              error={errors.organizationName}
+            />
+            <FormField
+              label={C.fields.workEmail}
+              value={values.workEmail}
+              onChangeText={(t) => onChange('workEmail', t)}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              required
+              error={errors.workEmail}
+            />
+            <FormField
+              label={C.fields.employeeId}
+              value={values.employeeId}
+              onChangeText={(t) => onChange('employeeId', t)}
+              autoCapitalize="characters"
+              required
+              error={errors.employeeId}
+            />
+          </>
+        ) : null}
         <FormField
           label={C.fields.mobile}
           value={values.mobile}
@@ -119,80 +130,82 @@ export function PostPayFulfillmentForm({ values, errors, onChange }: Props): Rea
         />
       </FormSection>
 
-      <FormSection title={C.postPayShipSection}>
-        <Text style={styles.shipHint}>{C.postPayShipHint}</Text>
-        <View style={styles.shipToggle}>
-          <ShipChoice
-            label={C.postPayShipSame}
-            selected={values.shipSame}
-            onPress={() => onChange('shipSame', true)}
-          />
-          <ShipChoice
-            label={C.postPayShipDifferent}
-            selected={!values.shipSame}
-            onPress={() => onChange('shipSame', false)}
-          />
-        </View>
-
-        {!values.shipSame ? (
-          <View style={styles.shipFields}>
-            <FormField
-              label={C.fields.fullName}
-              value={values.shipName}
-              onChangeText={(t) => onChange('shipName', t)}
-              autoCapitalize="words"
-              required
-              error={errors.shipName}
+      {corporate ? (
+        <FormSection title={C.postPayShipSection}>
+          <Text style={styles.shipHint}>{C.postPayShipHint}</Text>
+          <View style={styles.shipToggle}>
+            <ShipChoice
+              label={C.postPayShipSame}
+              selected={values.shipSame}
+              onPress={() => onChange('shipSame', true)}
             />
-            <FormField
-              label={C.fields.address}
-              value={values.shipAddress}
-              onChangeText={(t) => onChange('shipAddress', t)}
-              multiline
-              required
-              error={errors.shipAddress}
-            />
-            <FormField
-              label={C.fields.addressLine2}
-              value={values.shipAddressLine2}
-              onChangeText={(t) => onChange('shipAddressLine2', t)}
-            />
-            <FormField
-              label={C.fields.city}
-              value={values.shipCity}
-              onChangeText={(t) => onChange('shipCity', t)}
-              autoCapitalize="words"
-              required
-              error={errors.shipCity}
-            />
-            <FormSelect
-              label={C.fields.state}
-              value={values.shipState}
-              options={INDIAN_STATE_OPTIONS}
-              onChange={(v) => onChange('shipState', v)}
-              placeholder={C.statePlaceholder}
-              searchable
-            />
-            {errors.shipState ? <Text style={styles.fieldError}>{errors.shipState}</Text> : null}
-            <FormField
-              label={C.fields.pincode}
-              value={values.shipPincode}
-              onChangeText={(t) => onChange('shipPincode', t.replace(/\D/g, '').slice(0, 6))}
-              keyboardType="number-pad"
-              required
-              error={errors.shipPincode}
-            />
-            <FormField
-              label={C.fields.mobile}
-              value={values.shipMobile}
-              onChangeText={(t) => onChange('shipMobile', t)}
-              keyboardType="phone-pad"
-              required
-              error={errors.shipMobile}
+            <ShipChoice
+              label={C.postPayShipDifferent}
+              selected={!values.shipSame}
+              onPress={() => onChange('shipSame', false)}
             />
           </View>
-        ) : null}
-      </FormSection>
+
+          {!values.shipSame ? (
+            <View style={styles.shipFields}>
+              <FormField
+                label={C.fields.fullName}
+                value={values.shipName}
+                onChangeText={(t) => onChange('shipName', t)}
+                autoCapitalize="words"
+                required
+                error={errors.shipName}
+              />
+              <FormField
+                label={C.fields.address}
+                value={values.shipAddress}
+                onChangeText={(t) => onChange('shipAddress', t)}
+                multiline
+                required
+                error={errors.shipAddress}
+              />
+              <FormField
+                label={C.fields.addressLine2}
+                value={values.shipAddressLine2}
+                onChangeText={(t) => onChange('shipAddressLine2', t)}
+              />
+              <FormField
+                label={C.fields.city}
+                value={values.shipCity}
+                onChangeText={(t) => onChange('shipCity', t)}
+                autoCapitalize="words"
+                required
+                error={errors.shipCity}
+              />
+              <FormSelect
+                label={C.fields.state}
+                value={values.shipState}
+                options={INDIAN_STATE_OPTIONS}
+                onChange={(v) => onChange('shipState', v)}
+                placeholder={C.statePlaceholder}
+                searchable
+              />
+              {errors.shipState ? <Text style={styles.fieldError}>{errors.shipState}</Text> : null}
+              <FormField
+                label={C.fields.pincode}
+                value={values.shipPincode}
+                onChangeText={(t) => onChange('shipPincode', t.replace(/\D/g, '').slice(0, 6))}
+                keyboardType="number-pad"
+                required
+                error={errors.shipPincode}
+              />
+              <FormField
+                label={C.fields.mobile}
+                value={values.shipMobile}
+                onChangeText={(t) => onChange('shipMobile', t)}
+                keyboardType="phone-pad"
+                required
+                error={errors.shipMobile}
+              />
+            </View>
+          ) : null}
+        </FormSection>
+      ) : null}
     </View>
   )
 }

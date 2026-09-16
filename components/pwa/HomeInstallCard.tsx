@@ -17,6 +17,7 @@ export function HomeInstallCard() {
     isInAppBrowser: inApp,
     isIosDevice: ios,
     fromWhatsAppCampaign,
+    fromJoinPending,
   } = usePwaInstall()
 
   if (Platform.OS !== 'web' || !showHomeInstallCard) {
@@ -24,11 +25,13 @@ export function HomeInstallCard() {
   }
 
   const I = ProductCopy.install
-  const title = inApp ? I.inAppTitle : I.homeTitle
+  const title = inApp ? I.inAppTitle : fromJoinPending ? I.homeTitleJoinPending : I.homeTitle
   const subtitle = inApp
     ? fromWhatsAppCampaign
       ? I.inAppWhatsAppSubtitle
       : I.inAppSubtitle
+    : fromJoinPending
+    ? I.homeSubtitleJoinPending
     : I.homeSubtitle
   const actionLabel = inApp ? (ios ? I.openInSafari : I.openInChrome) : I.installApp
 

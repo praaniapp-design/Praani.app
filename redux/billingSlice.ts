@@ -7,16 +7,17 @@ export interface BillingState {
   planExpiresAt: number | null
   lastSyncedAt: number | null
   bootstrapComplete: boolean
-  /**
-   * Device-local: welcome wizard finished on this install.
-   * Survives Sign out so members are not bounced back into onboarding.
-   */
+  /** Device-local: welcome wizard finished on this install. */
   deviceWelcomeComplete: boolean
   linkedEmail: string | null
   username: string | null
   displayName: string | null
   installId: string | null
   lastSyncError: string | null
+  /** Last mobile that completed MSG91 OTP (10 digits). */
+  phoneOtpVerifiedPhone: string | null
+  /** User skipped OTP during onboarding — must verify at subscription. */
+  phoneOtpSkipped: boolean
 }
 
 const initialState: BillingState = {
@@ -30,6 +31,8 @@ const initialState: BillingState = {
   displayName: null,
   installId: null,
   lastSyncError: null,
+  phoneOtpVerifiedPhone: null,
+  phoneOtpSkipped: false,
 }
 
 const billingSlice = createSlice({
@@ -67,12 +70,29 @@ const billingSlice = createSlice({
     markDeviceWelcomeComplete(state) {
       state.deviceWelcomeComplete = true
     },
-    /** Clears membership session flags; keeps install welcome completion. */
+    markPhoneOtpVerified(state, action: PayloadAction<string>) {
+      const phone = String(action.payload ?? '')
+        .replace(/\D/g, '')
+        .slice(-10)
+      state.phoneOtpVerifiedPhone = phone || null
+      state.phoneOtpSkipped = false
+      if (phone) {
+        state.username = phone
+      }
+    },
+    markPhoneOtpSkipped(state) {
+      state.phoneOtpSkipped = true
+    },
+    clearPhoneOtpFlags(state) {
+      state.phoneOtpVerifiedPhone = null
+      state.phoneOtpSkipped = false
+    },
+    /** Clears membership session flags; replays welcome on sign out. */
     resetBilling(state) {
       return {
         ...initialState,
-        deviceWelcomeComplete: state.deviceWelcomeComplete,
         bootstrapComplete: true,
+        installId: state.installId,
       }
     },
   },
@@ -86,6 +106,9 @@ export const {
   setUsername,
   setSyncError,
   markDeviceWelcomeComplete,
+  markPhoneOtpVerified,
+  markPhoneOtpSkipped,
+  clearPhoneOtpFlags,
   resetBilling,
 } = billingSlice.actions
 

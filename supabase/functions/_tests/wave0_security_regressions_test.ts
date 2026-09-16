@@ -65,17 +65,24 @@ Deno.test('verify-razorpay-payment: idempotent when existing.status === captured
   assertStringIncludes(src, "existing.status === 'captured'")
 })
 
-Deno.test('member-auth: PIN lockout + paid re-register block', () => {
+Deno.test('member-auth: PIN actions retired — OTP only', () => {
   const src = readSibling('../member-auth/index.ts')
-  assertStringIncludes(src, 'MAX_PIN_ATTEMPTS')
-  assertStringIncludes(src, 'pin_locked_until')
-  assertStringIncludes(src, 'kit_payments')
+  assertStringIncludes(src, 'PIN sign-in is retired')
+  assertStringIncludes(src, "action === 'otp-login'")
+  assertStringIncludes(src, 'verifyMsg91AccessToken')
+  assert(
+    !src.includes('Unable to sign in with those details.'),
+    'legacy PIN unlock AUTH_FAIL must be removed'
+  )
 })
 
-Deno.test('member-auth: reset-pin reuses lockout; unlock errors are uniform', () => {
+Deno.test('member-auth: MSG91 verifyAccessToken on verify-otp-token + otp-login', () => {
   const src = readSibling('../member-auth/index.ts')
-  assertStringIncludes(src, "action === 'reset-pin'")
-  assertStringIncludes(src, 'Unable to sign in with those details.')
-  assertStringIncludes(src, 'Unable to reset PIN with those details.')
-  assertStringIncludes(src, 'phone:${phone}')
+  assertStringIncludes(src, "action === 'verify-otp-token'")
+  assertStringIncludes(src, "action === 'otp-login'")
+  assertStringIncludes(src, 'verifyMsg91AccessToken')
+  assertStringIncludes(src, 'msg91PhoneMatches')
+  const helper = readSibling('../_shared/msg91Widget.ts')
+  assertStringIncludes(helper, 'verifyAccessToken')
+  assertStringIncludes(helper, 'MSG91_AUTH_KEY')
 })

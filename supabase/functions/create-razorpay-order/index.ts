@@ -113,6 +113,8 @@ Deno.serve(async (req) => {
     return json({ error: 'Could not start checkout. Try again.' }, 502)
   }
 
+  // Persist the order row before the client opens Razorpay so verify + webhook
+  // always have a `created` row to capture (never invent entitlement later).
   const { error: insertErr } = await admin.from('kit_payments').insert({
     user_id: user.id,
     install_id: installId ?? null,
@@ -126,7 +128,7 @@ Deno.serve(async (req) => {
   })
 
   if (insertErr) {
-    console.error('create-razorpay-order: insert failed', insertErr.message)
+    console.error('create-razorpay-order: insert failed', insertErr.message, rzJson.id)
     return json({ error: 'Could not start checkout. Try again.' }, 500)
   }
 

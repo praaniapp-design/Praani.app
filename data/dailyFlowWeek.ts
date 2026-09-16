@@ -40,13 +40,13 @@ export function dailyWorkoutVideoIdForWeekday(weekdayIndex: number): string {
 
 /**
  * Curated Mon–Sun daily flow (7 days).
- * Sequence (per day): Breathe -> weekday workout video -> Walk.
+ * Sequence (per day): Breathe -> Yoga -> weekday workout video -> Walk.
  */
 export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 0,
     title: 'Monday Reset',
-    subtitle: 'Breathe · Workout · Walk',
+    subtitle: 'Breathe · Yoga · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
@@ -54,6 +54,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(0),
@@ -66,7 +67,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 1,
     title: 'Tuesday Lift',
-    subtitle: 'Breathe · Workout · Walk',
+    subtitle: 'Breathe · Yoga · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
@@ -74,6 +75,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(1),
@@ -86,7 +88,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 2,
     title: 'Wednesday Open',
-    subtitle: 'Breathe · Workout · Walk',
+    subtitle: 'Breathe · Yoga · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
@@ -94,6 +96,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(2),
@@ -106,7 +109,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 3,
     title: 'Thursday Focus',
-    subtitle: 'Breathe · Workout · Walk',
+    subtitle: 'Breathe · Yoga · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
@@ -114,6 +117,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(3),
@@ -126,7 +130,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 4,
     title: 'Friday Strength',
-    subtitle: 'Breathe · Workout · Walk',
+    subtitle: 'Breathe · Yoga · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
@@ -134,6 +138,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(4),
@@ -146,7 +151,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 5,
     title: 'Saturday Full',
-    subtitle: 'Breathe · Workout · Walk',
+    subtitle: 'Breathe · Yoga · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
@@ -154,6 +159,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(5),
@@ -166,7 +172,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 6,
     title: 'Sunday Ease',
-    subtitle: 'Breathe · Workout · Walk',
+    subtitle: 'Breathe · Yoga · Workout · Walk',
     steps: [
       {
         modality: 'breathe',
@@ -174,6 +180,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(6),

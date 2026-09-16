@@ -147,9 +147,13 @@ export async function startMembershipCheckout(
   }
 
   // R-008: Poll until the captured row is readable by the current user's
-  // RLS context. This eliminates the stale-read race where the UI shows
-  // "payment done" but billing sync still returns isPro=false.
-  await pollForCapturedPayment(supabase, payment.razorpay_order_id)
+  // RLS context. Do not advance UI to "paid" until this succeeds.
+  const captured = await pollForCapturedPayment(supabase, payment.razorpay_order_id)
+  if (!captured) {
+    throw new Error(
+      'Payment received — confirming with the bank. Wait a moment, then try again from Membership.'
+    )
+  }
 
   return { paymentRowId: verified.paymentId, plan: chargedPlan }
 }
