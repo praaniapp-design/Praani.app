@@ -21,16 +21,22 @@ These are **required at build time** (Expo bakes `EXPO_PUBLIC_*` into the JS bun
 | `EXPO_PUBLIC_BILLING_DISABLED` | No | Must be `false` or unset for checkout |
 | `EXPO_PUBLIC_RAZORPAY_KEY_ID` | Recommended | Public Razorpay key id (secret stays on Edge Functions) |
 | `EXPO_PUBLIC_SITE_URL` | Recommended | Canonical site URL (`https://praani.app`) |
+| `EXPO_PUBLIC_MSG91_WIDGET_ID` | **Yes** (for SMS OTP) | MSG91 widget id (`SecureOTPWidgetN7WJ`) |
+| `EXPO_PUBLIC_MSG91_WIDGET_TOKEN` | **Yes** (for SMS OTP) | MSG91 widget **tokenAuth** (not AuthKey) |
 | `EXPO_PUBLIC_LISTEN_CDN_URL` | For Listen audio | R2 public CDN URL |
 | `MEDITO_APP_KEY` | Extended library | Tier 2 Listen |
 | `MEDITO_CONTENT_BASE_URL` | Extended library | Listen API |
 | `MEDITO_AUTH_URL` | Extended library | Listen auth |
+
+If `EXPO_PUBLIC_MSG91_WIDGET_ID` / `EXPO_PUBLIC_MSG91_WIDGET_TOKEN` are missing from the Pages build, OTP shows **“SMS verification is not configured yet.”** Local `.env` is not uploaded with git — copy the same values into Cloudflare, then **Redeploy**.
 
 If Supabase URL/anon key are missing from the Pages build, Pay shows **“Membership service is unavailable”** because `getSupabase()` returns null. Local `.env` is not uploaded with git — copy the same values into Cloudflare.
 
 Also set **Supabase Edge Function secrets** (Dashboard → Edge Functions → Secrets), not Pages:
 
 - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+- `MSG91_AUTH_KEY` — account AuthKey from MSG91 widget **Server-Side Integration** dropdown
+- `MSG91_REQUIRE_OTP=true`
 
 ## R2 bucket layout
 

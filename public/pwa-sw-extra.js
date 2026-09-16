@@ -17,8 +17,8 @@ self.addEventListener('push', function (event) {
   event.waitUntil(
     self.registration.showNotification(data.title || 'Praani', {
       body: data.body || '',
-      icon: '/icons/icon-192.png?v=bebfaab9cf',
-      badge: '/icons/icon-192.png?v=bebfaab9cf',
+      icon: '/icons/icon-192.png?v=8ec9f6543f',
+      badge: '/icons/icon-192.png?v=8ec9f6543f',
       tag: data.tag || 'praani',
       data: data.url ? { url: data.url } : undefined,
     })

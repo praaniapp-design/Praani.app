@@ -27,6 +27,8 @@ const KEYS = [
   'EXPO_PUBLIC_RAZORPAY_KEY_ID',
   'EXPO_PUBLIC_SITE_URL',
   'EXPO_PUBLIC_LISTEN_CDN_URL',
+  'EXPO_PUBLIC_MSG91_WIDGET_ID',
+  'EXPO_PUBLIC_MSG91_WIDGET_TOKEN',
 ]
 
 async function cf(method, url, body) {
