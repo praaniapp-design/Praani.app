@@ -18,6 +18,17 @@ import { habitsInitialState } from './habitsSlice'
 import { syncInitialState } from './syncSlice'
 import { membershipPromptInitialState } from './membershipPromptSlice'
 import { DEFAULT_CUSTOM_DAILY_FLOW } from '../data/dailyFlowWeek'
+import type { WellnessCoachState } from './wellnessCoachSlice'
+
+const wellnessCoachInitialState: WellnessCoachState = {
+  availableMinutes: 5,
+  preferredSlot: 'workday',
+  onboardingPrefsComplete: false,
+  activeChallengeId: null,
+  challengeProgress: {},
+  dayCompleteDates: [],
+  lastActivityDate: null,
+}
 
 /** Drop entitlement flags from the persisted blob so cold start always re-fetches. */
 function stripPersistedEntitlements(raw: string): string {
@@ -46,7 +57,7 @@ const entitlementSafeStorage = {
 
 const persistConfig = {
   key: 'root',
-  version: 16,
+  version: 17,
   storage: entitlementSafeStorage,
   migrate: async (state: unknown) => {
     if (!state || typeof state !== 'object') {
@@ -82,6 +93,34 @@ const persistConfig = {
         mp.pendingOpenSignIn = false
       }
     }
+    // v17: add wellnessCoach slice
+    if (!next.wellnessCoach) {
+      next.wellnessCoach = wellnessCoachInitialState
+    } else {
+      const wc = next.wellnessCoach as Record<string, unknown>
+      if (wc.availableMinutes == null) {
+        wc.availableMinutes = 5
+      }
+      if (wc.preferredSlot == null) {
+        wc.preferredSlot = 'workday'
+      }
+      if (wc.onboardingPrefsComplete == null) {
+        wc.onboardingPrefsComplete = false
+      }
+      if (wc.activeChallengeId === undefined) {
+        wc.activeChallengeId = null
+      }
+      if (!wc.challengeProgress || typeof wc.challengeProgress !== 'object') {
+        wc.challengeProgress = {}
+      }
+      if (!Array.isArray(wc.dayCompleteDates)) {
+        wc.dayCompleteDates = []
+      }
+      if (wc.lastActivityDate === undefined) {
+        wc.lastActivityDate = null
+      }
+    }
+
     const daily = next.dailyRoutine
     if (daily && typeof daily === 'object') {
       const dr = daily as Record<string, unknown>

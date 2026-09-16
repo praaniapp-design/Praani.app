@@ -14,6 +14,9 @@ import { StudioTodayBlock } from '../../../components/home/studio/StudioTodayBlo
 import { MembershipGuestStrip } from '../../../components/billing/MembershipGuestStrip'
 import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
 import { HomeInstallCard } from '../../../components/pwa/HomeInstallCard'
+import { CoachStrip } from '../../../components/home/coach/CoachStrip'
+import { QuickStartRow } from '../../../components/home/coach/QuickStartRow'
+import { deriveWellnessStage } from '../../../hooks/useWellnessCoach'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
 import { getDailyFlowForWeekday } from '../../../data/dailyFlowWeek'
@@ -47,6 +50,8 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   const { dayPhase, currentStreak, minutesToday, daysThisWeek, todayCheckin, completedSessions } =
     useHomeConceptState()
   const compact = windowHeight < 700
+  const wellnessDayCompleteDates = useAppSelector((s) => s.wellnessCoach.dayCompleteDates)
+  const wellnessStage = deriveWellnessStage(wellnessDayCompleteDates.length)
 
   const scrollY = useSharedValue(0)
 
@@ -131,6 +136,12 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
         <MembershipGuestStrip />
         <BillingSyncErrorStrip />
         <HomeInstallCard />
+
+        {/* ── Wellness Coach layer ── */}
+        <CoachStrip navigateMain={navigateMain} compact={compact} />
+        {wellnessStage !== 'foundation' ? (
+          <QuickStartRow navigateMain={navigateMain} compact={compact} />
+        ) : null}
 
         <StudioStatsBar
           minutesToday={minutesToday}

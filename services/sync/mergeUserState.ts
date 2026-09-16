@@ -3,6 +3,7 @@ import type { HabitsState } from '../../redux/habitsSlice'
 import type { Journey, JourneyState } from '../../redux/journeySlice'
 import type { MoodState } from '../../redux/moodSlice'
 import type { YogaState } from '../../redux/yogaSlice'
+import type { WellnessCoachState, ChallengeProgressEntry } from '../../redux/wellnessCoachSlice'
 
 function sessionKey(s: CompletedSession): string {
   return `${s.completedAt}|${s.courseId}|${s.modality ?? 'yoga'}|${s.durationMinutes}`
@@ -170,8 +171,52 @@ export function mergeSliceState(
       >
     case 'meditation':
       return mergeMeditation(local as Record<string, unknown>, cloud)
+    case 'wellnessCoach':
+      return mergeWellnessCoach(
+        local as WellnessCoachState,
+        cloud as Partial<WellnessCoachState>
+      ) as unknown as Record<string, unknown>
     default:
       // dailyRoutine / homePrefs: still last-write-wins (no append-only lists)
       return cloud
+  }
+}
+
+function mergeWellnessCoach(
+  local: WellnessCoachState,
+  cloud: Partial<WellnessCoachState>
+): WellnessCoachState {
+  // dayCompleteDates: union of both sides (append-only, never lose local sessions)
+  const allDates = [
+    ...new Set([...(local.dayCompleteDates ?? []), ...(cloud.dayCompleteDates ?? [])]),
+  ]
+    .sort()
+    .slice(-365)
+
+  // challengeProgress: merge per-challenge, unioning completedDayNumbers
+  const mergedProgress: Record<string, ChallengeProgressEntry> = {
+    ...(local.challengeProgress ?? {}),
+  }
+  for (const [id, entry] of Object.entries(cloud.challengeProgress ?? {})) {
+    const existing = mergedProgress[id]
+    if (!existing) {
+      mergedProgress[id] = entry
+    } else {
+      mergedProgress[id] = {
+        startedOn: existing.startedOn < entry.startedOn ? existing.startedOn : entry.startedOn,
+        completedDayNumbers: [
+          ...new Set([...existing.completedDayNumbers, ...entry.completedDayNumbers]),
+        ],
+      }
+    }
+  }
+
+  return {
+    ...local,
+    ...cloud,
+    dayCompleteDates: allDates,
+    challengeProgress: mergedProgress,
+    // Prefer local activeChallengeId if set (user just started something offline)
+    activeChallengeId: local.activeChallengeId ?? cloud.activeChallengeId ?? null,
   }
 }

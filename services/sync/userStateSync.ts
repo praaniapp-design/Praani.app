@@ -8,6 +8,7 @@ import { hydrateJourney } from '../../redux/journeySlice'
 import { hydrateMeditation } from '../../redux/meditationSlice'
 import { hydrateMood } from '../../redux/moodSlice'
 import { hydrateYoga } from '../../redux/yogaSlice'
+import { hydrateWellnessCoach } from '../../redux/wellnessCoachSlice'
 import {
   markPulled,
   markPushed,
@@ -29,6 +30,7 @@ export const SYNC_SLICES = [
   'meditation',
   'habits',
   'journey',
+  'wellnessCoach',
 ] as const
 export type SyncSliceName = (typeof SYNC_SLICES)[number]
 
@@ -65,6 +67,9 @@ function hydrateSlice(
       return
     case 'journey':
       dispatch(hydrateJourney(payload))
+      return
+    case 'wellnessCoach':
+      dispatch(hydrateWellnessCoach(payload as never))
       return
   }
 }

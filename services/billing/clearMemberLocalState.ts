@@ -8,6 +8,7 @@ import { reset as resetMeditation } from '../../redux/meditationSlice'
 import { resetHabits } from '../../redux/habitsSlice'
 import { resetJourneys } from '../../redux/journeySlice'
 import { resetSync } from '../../redux/syncSlice'
+import { resetWellnessCoach } from '../../redux/wellnessCoachSlice'
 
 /**
  * Clear cloud-backed member practice state from this device.
@@ -26,4 +27,5 @@ export function clearMemberLocalState(dispatch: AppDispatch): void {
   dispatch(resetHabits())
   dispatch(resetJourneys())
   dispatch(resetSync())
+  dispatch(resetWellnessCoach())
 }

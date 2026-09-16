@@ -16,7 +16,9 @@ import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { markDeviceWelcomeComplete, setDisplayName, setUsername } from '../../redux/billingSlice'
-import { completeOnboarding } from '../../redux/moodSlice'
+import { completeOnboarding, setOnboardingGoal } from '../../redux/moodSlice'
+import { setWellnessPrefs } from '../../redux/wellnessCoachSlice'
+import type { AvailableMinutes } from '../../redux/wellnessCoachSlice'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
 import { captureOnboardingLead } from '../../services/billing/captureOnboardingLead'
 import { queueOpenMemberSignIn } from '../../services/billing/queueOpenMemberSignIn'
@@ -25,7 +27,30 @@ import { Icon } from '../../components/ui/Icon'
 import { Button } from '../../components/ui/Button'
 import { ProductCopy } from '../../constants/ProductCopy'
 
-type Step = 'welcome' | 'guide' | 'membership' | 'details'
+type Step = 'welcome' | 'guide' | 'wellness-prefs' | 'membership' | 'details'
+
+// ─── Wellness prefs step data ─────────────────────────────────────────────────
+
+type GoalOption = {
+  id: 'stress' | 'focus' | 'sleep' | 'anxiety' | 'general'
+  label: string
+  icon: 'body-outline' | 'moon-outline' | 'bulb-outline' | 'heart-outline' | 'leaf-outline'
+}
+
+const GOAL_OPTIONS: GoalOption[] = [
+  { id: 'stress', label: 'Reduce stress', icon: 'body-outline' },
+  { id: 'general', label: 'Move more', icon: 'body-outline' },
+  { id: 'sleep', label: 'Sleep better', icon: 'moon-outline' },
+  { id: 'focus', label: 'Build focus', icon: 'bulb-outline' },
+  { id: 'anxiety', label: 'Find calm', icon: 'heart-outline' },
+]
+
+const TIME_OPTIONS: { minutes: AvailableMinutes; label: string; sub: string }[] = [
+  { minutes: 2, label: '2 min', sub: 'Very quick' },
+  { minutes: 5, label: '5 min', sub: 'Short break' },
+  { minutes: 10, label: '10 min', sub: 'Focused time' },
+  { minutes: 20, label: '20 min', sub: 'Deep session' },
+]
 
 const CTA_FILL = PraaniTheme.primary
 
@@ -53,6 +78,9 @@ export default function OnboardingFlow() {
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // Wellness prefs step state
+  const [selectedGoal, setSelectedGoal] = useState<GoalOption['id'] | null>(null)
+  const [selectedMinutes, setSelectedMinutes] = useState<AvailableMinutes | null>(null)
 
   const enterStudio = () => {
     const trimmedName = name.trim()
@@ -131,11 +159,111 @@ export default function OnboardingFlow() {
                 </View>
                 <Pressable
                   style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-                  onPress={() => setStep('membership')}
+                  onPress={() => setStep('wellness-prefs')}
                   accessibilityRole="button"
                   accessibilityLabel="Continue"
                 >
                   <Text style={styles.ctaText}>Continue</Text>
+                </Pressable>
+              </View>
+            ) : step === 'wellness-prefs' ? (
+              <View style={styles.step}>
+                <Text style={styles.eyebrow}>PERSONALISE</Text>
+                <Text style={styles.title}>What would you like to work on?</Text>
+                <View style={styles.pillGrid}>
+                  {GOAL_OPTIONS.map((g) => (
+                    <Pressable
+                      key={g.id}
+                      style={({ pressed }) => [
+                        styles.goalPill,
+                        selectedGoal === g.id && styles.goalPillSelected,
+                        pressed && styles.pressed,
+                      ]}
+                      onPress={() => setSelectedGoal(g.id)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selectedGoal === g.id }}
+                      accessibilityLabel={g.label}
+                    >
+                      <Icon
+                        name={g.icon}
+                        size={18}
+                        color={selectedGoal === g.id ? '#FFFFFF' : PraaniTheme.primary}
+                      />
+                      <Text
+                        style={[
+                          styles.goalPillText,
+                          selectedGoal === g.id && styles.goalPillTextSelected,
+                        ]}
+                      >
+                        {g.label}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+
+                <Text style={[styles.title, styles.titleSpacedTop]}>
+                  How much time can you spare?
+                </Text>
+                <View style={styles.timeRow}>
+                  {TIME_OPTIONS.map((t) => (
+                    <Pressable
+                      key={t.minutes}
+                      style={({ pressed }) => [
+                        styles.timePill,
+                        selectedMinutes === t.minutes && styles.timePillSelected,
+                        pressed && styles.pressed,
+                      ]}
+                      onPress={() => setSelectedMinutes(t.minutes)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selectedMinutes === t.minutes }}
+                      accessibilityLabel={`${t.label} ${t.sub}`}
+                    >
+                      <Text
+                        style={[
+                          styles.timePillLabel,
+                          selectedMinutes === t.minutes && styles.timePillLabelSelected,
+                        ]}
+                      >
+                        {t.label}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.timePillSub,
+                          selectedMinutes === t.minutes && styles.timePillSubSelected,
+                        ]}
+                      >
+                        {t.sub}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+
+                <Pressable
+                  style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
+                  onPress={() => {
+                    if (selectedGoal) {
+                      dispatch(setOnboardingGoal(selectedGoal))
+                    }
+                    dispatch(
+                      setWellnessPrefs({
+                        availableMinutes: selectedMinutes ?? 5,
+                        preferredSlot: 'workday',
+                      })
+                    )
+                    setStep('membership')
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Continue"
+                >
+                  <Text style={styles.ctaText}>Continue</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setStep('membership')}
+                  style={styles.linkBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Skip this step"
+                >
+                  <Text style={styles.linkText}>Skip</Text>
                 </Pressable>
               </View>
             ) : step === 'membership' ? (
@@ -391,6 +519,79 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.sub,
   },
+  titleSpacedTop: {
+    marginTop: 24,
+  },
+  // ── Wellness prefs step ──────────────────────────────────────
+  pillGrid: {
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginBottom: 4,
+    justifyContent: 'center',
+  },
+  goalPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingHorizontal: 18,
+    paddingVertical: 13,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: PraaniTheme.primary,
+    backgroundColor: PraaniTheme.card,
+  },
+  goalPillSelected: {
+    backgroundColor: PraaniTheme.primary,
+    borderColor: PraaniTheme.primary,
+  },
+  goalPillText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    color: PraaniTheme.primary,
+  },
+  goalPillTextSelected: {
+    color: HomeStudioTheme.cream,
+  },
+  timeRow: {
+    width: '100%',
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 28,
+  },
+  timePill: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+  },
+  timePillSelected: {
+    backgroundColor: PraaniTheme.primary,
+    borderColor: PraaniTheme.primary,
+  },
+  timePillLabel: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+    lineHeight: 20,
+  },
+  timePillLabelSelected: {
+    color: HomeStudioTheme.cream,
+  },
+  timePillSub: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 10,
+    color: PraaniTheme.sub,
+    lineHeight: 14,
+  },
+  timePillSubSelected: {
+    color: HomeStudioTheme.glassSurface,
+  },
+  // ─────────────────────────────────────────────────────────────
   error: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
