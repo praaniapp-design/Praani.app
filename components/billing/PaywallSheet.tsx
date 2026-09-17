@@ -3,7 +3,8 @@ import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { ProductCopy } from '../../constants/ProductCopy'
-import { openMembershipScreen } from '../../services/billing/membershipNav'
+import { openMembershipScreen, openOtpVerifyScreen } from '../../services/billing/membershipNav'
+import { useAppSelector } from '../../hooks/useAppSelector'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 
@@ -20,12 +21,28 @@ type Props = {
 const P = ProductCopy.paywall
 
 export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Props) {
+  const isPhoneVerified = useAppSelector(
+    (s) => (s.billing as any)?.isPhoneVerified ?? false
+  ) as boolean
+  const phoneOtpVerifiedPhone = useAppSelector(
+    (s) => (s.billing as any)?.phoneOtpVerifiedPhone ?? null
+  ) as string | null
+
+  // Verified = either new flag or legacy OTP session
+  const phoneKnown = isPhoneVerified || Boolean(phoneOtpVerifiedPhone)
+
   const onContinue = () => {
     onClose()
-    openMembershipScreen()
+    if (!phoneKnown) {
+      // Phone unknown → verify first, OtpVerify will route to KitJoin on success
+      openOtpVerifyScreen({ reason: 'payment-gate' })
+    } else {
+      openMembershipScreen()
+    }
   }
 
   const title = lockedLabel ? `Unlock ${lockedLabel}` : P.title
+  const ctaLabel = !phoneKnown ? 'Verify mobile to join' : P.cta
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -48,11 +65,20 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
               </View>
             ))}
 
+            {!phoneKnown ? (
+              <View style={styles.phoneHint}>
+                <Icon name="phone-portrait-outline" size={16} color={PraaniTheme.primary} />
+                <Text style={styles.phoneHintText}>
+                  A quick one-time mobile verification is needed before checkout.
+                </Text>
+              </View>
+            ) : null}
+
             <View style={styles.plans}>
               <Text style={styles.planNote}>{P.planNote}</Text>
             </View>
 
-            <Button label={P.cta} onPress={onContinue} fullWidth />
+            <Button label={ctaLabel} onPress={onContinue} fullWidth />
             <Button label={P.dismiss} onPress={onClose} variant="ghost" fullWidth />
           </ScrollView>
         </View>
@@ -110,6 +136,22 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     color: PraaniTheme.ink,
+  },
+  phoneHint: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    backgroundColor: PraaniTheme.primaryLight,
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 8,
+  },
+  phoneHintText: {
+    flex: 1,
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: PraaniTheme.primary,
   },
   plans: { marginTop: 12, marginBottom: 8 },
   planNote: {

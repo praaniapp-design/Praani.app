@@ -11,7 +11,12 @@ import {
   assertStringIncludes,
 } from 'https://deno.land/std@0.224.0/assert/mod.ts'
 import { dirname, fromFileUrl, join } from 'https://deno.land/std@0.224.0/path/mod.ts'
-import { FULL_PAISE, planFromMemberType } from '../_shared/pricing.ts'
+import {
+  FULL_PAISE,
+  CORPORATE_PAISE,
+  planFromMemberType,
+  applyCheckoutPaiseOverride,
+} from '../_shared/pricing.ts'
 
 const here = dirname(fromFileUrl(import.meta.url))
 
@@ -29,10 +34,28 @@ Deno.test('pricing: planFromMemberType("test") charges full price (no TEST_PAISE
 })
 
 Deno.test('pricing: corporate and other remain distinct and non-test', () => {
-  assertEquals(planFromMemberType('corporate').amountPaise, 200000)
+  assertEquals(planFromMemberType('corporate').amountPaise, 199900)
   assertEquals(planFromMemberType('other').amountPaise, FULL_PAISE)
   assertEquals(planFromMemberType(undefined).amountPaise, FULL_PAISE)
   assertEquals(planFromMemberType(null).amountPaise, FULL_PAISE)
+})
+
+Deno.test('pricing: applyCheckoutPaiseOverride only from numeric secret (≥100 paise)', () => {
+  assertEquals(applyCheckoutPaiseOverride(FULL_PAISE, undefined), FULL_PAISE)
+  assertEquals(applyCheckoutPaiseOverride(FULL_PAISE, ''), FULL_PAISE)
+  assertEquals(applyCheckoutPaiseOverride(FULL_PAISE, '99'), FULL_PAISE)
+  assertEquals(applyCheckoutPaiseOverride(FULL_PAISE, '200'), 200)
+  assertEquals(applyCheckoutPaiseOverride(CORPORATE_PAISE, '200'), 200)
+})
+
+Deno.test('create-razorpay-order: uses applyCheckoutPaiseOverride (not body amount)', () => {
+  const src = Deno.readTextFileSync(join(here, '../create-razorpay-order/index.ts'))
+  assertStringIncludes(src, 'applyCheckoutPaiseOverride')
+  assertStringIncludes(src, 'MEMBERSHIP_CHECKOUT_PAISE')
+  assert(
+    !src.includes('body.amount') && !src.includes('body?.amount'),
+    'must not take amount from request body'
+  )
 })
 
 Deno.test('create-razorpay-order: ignores body.memberType (server derives price from DB)', () => {
@@ -62,7 +85,9 @@ Deno.test('send-web-push: fail-closed when PUSH_SEND_SECRET unset', () => {
 
 Deno.test('verify-razorpay-payment: idempotent when existing.status === captured', () => {
   const src = readSibling('../verify-razorpay-payment/index.ts')
-  assertStringIncludes(src, "existing.status === 'captured'")
+  assertStringIncludes(src, 'planCapture')
+  assertStringIncludes(src, "pre.kind === 'replayed'")
+  assertStringIncludes(src, 'replayed: true')
 })
 
 Deno.test('member-auth: PIN actions retired — OTP only', () => {
@@ -89,4 +114,27 @@ Deno.test('member-auth: MSG91 verifyAccessToken on verify-otp-token + otp-login'
   const helper = readSibling('../_shared/msg91Widget.ts')
   assertStringIncludes(helper, 'verifyAccessToken')
   assertStringIncludes(helper, 'MSG91_AUTH_KEY')
+  assertStringIncludes(helper, 'application/x-www-form-urlencoded')
+})
+
+Deno.test('member-auth: register OTP fail-closed unless MSG91_REQUIRE_OTP=false', () => {
+  const src = readSibling('../member-auth/index.ts')
+  assertStringIncludes(src, 'function msg91OtpRequired')
+  assertStringIncludes(src, "raw !== 'false'")
+  assert(
+    !src.includes("?? '').toLowerCase() === 'true'"),
+    'must not default-off OTP with === true opt-in'
+  )
+  assertStringIncludes(src, 'msg91OtpRequired()')
+})
+
+Deno.test('capture-onboarding-lead: never rebinds install_id on existing mobile', () => {
+  const src = readSibling('../capture-onboarding-lead/index.ts')
+  assertStringIncludes(src, 'never steal OTP attestation')
+  assertStringIncludes(src, 'safeUpdate')
+  assert(
+    !/update\(row\)/.test(src),
+    'must not update entire row including install_id on existing mobile'
+  )
+  assertStringIncludes(src, 'phone_verified_at')
 })

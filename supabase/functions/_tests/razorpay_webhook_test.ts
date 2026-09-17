@@ -28,6 +28,14 @@ Deno.test('capture handlers use the shared guarded helper', () => {
   }
 })
 
+Deno.test('razorpay-webhook: duplicate-active uses planCapture like verify', () => {
+  const src = handlerSource('razorpay-webhook')
+  assertStringIncludes(src, 'planCapture')
+  assertStringIncludes(src, 'activeOther')
+  assertStringIncludes(src, 'refundSuggested')
+  assertStringIncludes(src, 'duplicate capture')
+})
+
 Deno.test('no handler writes a capture inline (the guard must not be duplicated)', () => {
   for (const name of CAPTURE_HANDLERS) {
     const src = handlerSource(name)

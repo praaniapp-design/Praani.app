@@ -7,10 +7,12 @@ import { HomeFonts } from '../../constants/HomeTypography'
 
 type Props = {
   children: React.ReactNode
+  /** Inner padding for form-style content (OTP, etc.). */
+  padded?: boolean
 }
 
-export function StudioCard({ children }: Props): React.ReactElement {
-  return <View style={styles.card}>{children}</View>
+export function StudioCard({ children, padded = false }: Props): React.ReactElement {
+  return <View style={[styles.card, padded && styles.cardPadded]}>{children}</View>
 }
 
 type RowProps = {
@@ -43,12 +45,16 @@ export function StudioActionRow({ icon, title, onPress, disabled }: RowProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: PraaniTheme.card,
-    borderRadius: 16,
+    borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: PraaniTheme.border,
     overflow: 'hidden',
     marginBottom: 16,
     ...PraaniTheme.shadowCard,
+  },
+  cardPadded: {
+    paddingHorizontal: 18,
+    paddingVertical: 20,
   },
   row: {
     flexDirection: 'row',

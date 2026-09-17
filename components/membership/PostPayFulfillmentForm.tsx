@@ -1,11 +1,12 @@
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { FormField, FormSection } from './FormPrimitives'
 import { FormSelect } from './FormSelect'
 import { INDIAN_STATE_OPTIONS } from '../../constants/IndianStates'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { formatIndianMobile } from '../../services/billing/indianPhone'
 
 const C = ProductCopy.membership
 
@@ -31,6 +32,13 @@ export type PostPayFulfillmentValues = {
 
 export type PostPayFulfillmentErrors = Partial<Record<keyof PostPayFulfillmentValues, string>>
 
+export type PostPayIdentity = {
+  fullName: string
+  mobile: string
+  organizationName?: string
+  workEmail?: string
+}
+
 type Props = {
   values: PostPayFulfillmentValues
   errors: PostPayFulfillmentErrors
@@ -38,57 +46,44 @@ type Props = {
     key: K,
     value: PostPayFulfillmentValues[K]
   ) => void
-  /** Corporate plans collect org/email/employee + headphone shipping. */
+  /** Known from join / profile — shown read-only; only address is collected. */
+  identity: PostPayIdentity
   corporate?: boolean
 }
 
-/** Post-pay: receipt identity; corporate also claims Welcome Gift shipping. */
+/** Post-pay: address only. Identity (name, mobile, org, email) is already known. */
 export function PostPayFulfillmentForm({
   values,
   errors,
   onChange,
+  identity,
   corporate = false,
 }: Props): React.ReactElement {
   return (
     <View>
-      <FormSection title={C.postPayReceiptSection}>
-        {corporate ? (
-          <>
-            <FormField
+      <FormSection title={C.postPayAccountSection}>
+        <View style={styles.identityCard}>
+          {identity.fullName.trim() ? (
+            <IdentityRow label={C.fields.name} value={identity.fullName.trim()} />
+          ) : null}
+          <IdentityRow
+            label={C.fields.verifiedMobile}
+            value={formatIndianMobile(identity.mobile)}
+          />
+          {corporate && identity.organizationName?.trim() ? (
+            <IdentityRow
               label={C.fields.organizationName}
-              value={values.organizationName}
-              onChangeText={(t) => onChange('organizationName', t)}
-              autoCapitalize="words"
-              required
-              error={errors.organizationName}
+              value={identity.organizationName.trim()}
             />
-            <FormField
-              label={C.fields.workEmail}
-              value={values.workEmail}
-              onChangeText={(t) => onChange('workEmail', t)}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              required
-              error={errors.workEmail}
-            />
-            <FormField
-              label={C.fields.employeeId}
-              value={values.employeeId}
-              onChangeText={(t) => onChange('employeeId', t)}
-              autoCapitalize="characters"
-              required
-              error={errors.employeeId}
-            />
-          </>
-        ) : null}
-        <FormField
-          label={C.fields.mobile}
-          value={values.mobile}
-          onChangeText={(t) => onChange('mobile', t)}
-          keyboardType="phone-pad"
-          required
-          error={errors.mobile}
-        />
+          ) : null}
+          {corporate && identity.workEmail?.trim() ? (
+            <IdentityRow label={C.fields.workEmail} value={identity.workEmail.trim()} />
+          ) : null}
+        </View>
+      </FormSection>
+
+      <FormSection title={C.postPayReceiptSection}>
+        <Text style={styles.addressHint}>{C.postPayAddressHint}</Text>
         <FormField
           label={C.fields.address}
           value={values.address}
@@ -129,159 +124,43 @@ export function PostPayFulfillmentForm({
           error={errors.pincode}
         />
       </FormSection>
-
-      {corporate ? (
-        <FormSection title={C.postPayShipSection}>
-          <Text style={styles.shipHint}>{C.postPayShipHint}</Text>
-          <View style={styles.shipToggle}>
-            <ShipChoice
-              label={C.postPayShipSame}
-              selected={values.shipSame}
-              onPress={() => onChange('shipSame', true)}
-            />
-            <ShipChoice
-              label={C.postPayShipDifferent}
-              selected={!values.shipSame}
-              onPress={() => onChange('shipSame', false)}
-            />
-          </View>
-
-          {!values.shipSame ? (
-            <View style={styles.shipFields}>
-              <FormField
-                label={C.fields.fullName}
-                value={values.shipName}
-                onChangeText={(t) => onChange('shipName', t)}
-                autoCapitalize="words"
-                required
-                error={errors.shipName}
-              />
-              <FormField
-                label={C.fields.address}
-                value={values.shipAddress}
-                onChangeText={(t) => onChange('shipAddress', t)}
-                multiline
-                required
-                error={errors.shipAddress}
-              />
-              <FormField
-                label={C.fields.addressLine2}
-                value={values.shipAddressLine2}
-                onChangeText={(t) => onChange('shipAddressLine2', t)}
-              />
-              <FormField
-                label={C.fields.city}
-                value={values.shipCity}
-                onChangeText={(t) => onChange('shipCity', t)}
-                autoCapitalize="words"
-                required
-                error={errors.shipCity}
-              />
-              <FormSelect
-                label={C.fields.state}
-                value={values.shipState}
-                options={INDIAN_STATE_OPTIONS}
-                onChange={(v) => onChange('shipState', v)}
-                placeholder={C.statePlaceholder}
-                searchable
-              />
-              {errors.shipState ? <Text style={styles.fieldError}>{errors.shipState}</Text> : null}
-              <FormField
-                label={C.fields.pincode}
-                value={values.shipPincode}
-                onChangeText={(t) => onChange('shipPincode', t.replace(/\D/g, '').slice(0, 6))}
-                keyboardType="number-pad"
-                required
-                error={errors.shipPincode}
-              />
-              <FormField
-                label={C.fields.mobile}
-                value={values.shipMobile}
-                onChangeText={(t) => onChange('shipMobile', t.replace(/\D/g, '').slice(0, 10))}
-                keyboardType="phone-pad"
-                required
-                error={errors.shipMobile}
-                helper={C.postPayShipMobileHint}
-              />
-            </View>
-          ) : null}
-        </FormSection>
-      ) : null}
     </View>
   )
 }
 
-function ShipChoice({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string
-  selected: boolean
-  onPress: () => void
-}): React.ReactElement {
+function IdentityRow({ label, value }: { label: string; value: string }): React.ReactElement {
   return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.choice, selected && styles.choiceOn]}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-    >
-      <View style={[styles.radio, selected && styles.radioOn]} />
-      <Text style={[styles.choiceText, selected && styles.choiceTextOn]}>{label}</Text>
-    </Pressable>
+    <View style={styles.identityRow}>
+      <Text style={styles.identityLabel}>{label}</Text>
+      <Text style={styles.identityValue}>{value}</Text>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  shipHint: {
+  identityCard: {
+    gap: 12,
+    paddingVertical: 4,
+  },
+  identityRow: { gap: 2 },
+  identityLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: PraaniTheme.sub,
-    marginBottom: 12,
+    fontSize: 11,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+    color: PraaniTheme.muted,
   },
-  shipToggle: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  choice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
-  },
-  choiceOn: {
-    borderColor: PraaniTheme.primary,
-    backgroundColor: 'rgba(46, 94, 78, 0.06)',
-  },
-  radio: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    borderColor: PraaniTheme.muted,
-  },
-  radioOn: {
-    borderColor: PraaniTheme.primary,
-    backgroundColor: PraaniTheme.primary,
-  },
-  choiceText: {
-    flex: 1,
-    fontFamily: HomeFonts.medium,
+  identityValue: {
+    fontFamily: HomeFonts.semiBold,
     fontSize: 15,
     color: PraaniTheme.ink,
   },
-  choiceTextOn: {
-    fontFamily: HomeFonts.bold,
-  },
-  shipFields: {
-    marginTop: 8,
+  addressHint: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: PraaniTheme.sub,
+    marginBottom: 10,
   },
   fieldError: {
     fontFamily: HomeFonts.medium,

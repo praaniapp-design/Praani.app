@@ -1,10 +1,20 @@
-import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
+import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useEntitlements } from '../../hooks/useEntitlements'
-import { formatIndianMobile } from '../../services/billing/indianPhone'
+import { setDisplayName, setUsername } from '../../redux/billingSlice'
+import { refreshBillingEntitlements } from '../../services/billing/runBillingSync'
+import {
+  formatIndianMobile,
+  isValidIndianMobile,
+  normalizeIndianMobile,
+} from '../../services/billing/indianPhone'
+import { getSupabase } from '../../services/billing/supabase'
+import { updateMemberName } from '../../services/billing/memberAuth'
+import { openOtpVerifyScreen } from '../../services/billing/membershipNav'
 
 function initialsFromName(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -16,19 +26,96 @@ function initialsFromName(name: string): string {
 
 type Props = {
   onJoinPress?: () => void
+  /** Opens OTP verify for an unverified (or newly entered) mobile. */
+  onVerifyMobilePress?: () => void
 }
 
 /** Page identity header — not a card. */
-export function ProfileIdentityCard({ onJoinPress }: Props): React.ReactElement {
+export function ProfileIdentityCard({
+  onJoinPress,
+  onVerifyMobilePress,
+}: Props): React.ReactElement {
+  const dispatch = useAppDispatch()
   const {
     isConfigured,
     isPro,
     username,
     displayName,
-    planExpiresAt,
     lastSyncError,
     bootstrapComplete,
+    phoneOtpVerifiedPhone,
+    isPhoneVerified,
+    verifiedPhone,
   } = useEntitlements()
+
+  // Prefer verifiedPhone (true member session) over OTP session phone
+  const phoneDigits = normalizeIndianMobile(
+    verifiedPhone || username || phoneOtpVerifiedPhone || ''
+  )
+  const hasPhone = isValidIndianMobile(phoneDigits)
+  // True verified = either isPhoneVerified (new flag) or legacy phoneOtpVerifiedPhone match
+  const isMobileVerified =
+    isPhoneVerified ||
+    (Boolean(phoneOtpVerifiedPhone) &&
+      normalizeIndianMobile(phoneOtpVerifiedPhone || '') === phoneDigits)
+
+  /** Add-mobile only — never a bypass for unverified numbers already on file. */
+  const [addingMobile, setAddingMobile] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [mobileError, setMobileError] = useState<string | null>(null)
+
+  /** Inline name edit state */
+  const [editingName, setEditingName] = useState(false)
+  const [nameDraft, setNameDraft] = useState('')
+  const [nameSaving, setNameSaving] = useState(false)
+
+  /** Auto-sync: pull full_name from Supabase once on mount for Pro users missing a name */
+  const syncedRef = useRef(false)
+  useEffect(() => {
+    if (syncedRef.current || !bootstrapComplete || !isConfigured || !isPro || displayName) {
+      return
+    }
+    syncedRef.current = true
+    void refreshBillingEntitlements(dispatch)
+  }, [bootstrapComplete, isConfigured, isPro, displayName, dispatch])
+
+  useEffect(() => {
+    if (!addingMobile) {
+      setDraft('')
+      setMobileError(null)
+    }
+  }, [addingMobile])
+
+  const startEditName = (currentName: string) => {
+    setNameDraft(currentName === 'Member' || currentName === 'Guest' ? '' : currentName)
+    setEditingName(true)
+  }
+
+  const saveNameEdit = async () => {
+    const next = nameDraft.trim()
+    if (!next || next === displayName) {
+      setEditingName(false)
+      return
+    }
+    setNameSaving(true)
+    dispatch(setDisplayName(next))
+    try {
+      const supabase = getSupabase()
+      if (supabase && isPro) {
+        await updateMemberName(supabase, next)
+      }
+    } catch {
+      // non-fatal — Redux already updated locally
+    } finally {
+      setNameSaving(false)
+      setEditingName(false)
+    }
+  }
+
+  const cancelNameEdit = () => {
+    setEditingName(false)
+    setNameDraft('')
+  }
 
   if (isConfigured && !bootstrapComplete) {
     return (
@@ -38,16 +125,32 @@ export function ProfileIdentityCard({ onJoinPress }: Props): React.ReactElement 
     )
   }
 
-  // Display name is optional; mobile is the account id. Never invent a fake name.
   const name = displayName?.trim() || (username || isPro ? 'Member' : 'Guest')
-  const expiresLabel =
-    planExpiresAt != null
-      ? new Date(planExpiresAt).toLocaleDateString(undefined, {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        })
-      : null
+  const P = ProductCopy.profile
+
+  const startVerifyWithDraft = () => {
+    const next = normalizeIndianMobile(draft)
+    if (!isValidIndianMobile(next)) {
+      setMobileError(P.mobileInvalid)
+      return
+    }
+    setMobileError(null)
+    dispatch(setUsername(next))
+    setAddingMobile(false)
+    // Open central OTP screen — handles signup + session creation
+    const opened = openOtpVerifyScreen({ phone: next, reason: 'signup' })
+    if (!opened) {
+      // Fallback if nav not yet registered
+      onVerifyMobilePress?.()
+    }
+  }
+
+  const goToVerifyExisting = () => {
+    const opened = openOtpVerifyScreen({ phone: phoneDigits || undefined, reason: 'signin' })
+    if (!opened) {
+      onVerifyMobilePress?.()
+    }
+  }
 
   return (
     <View style={styles.wrap}>
@@ -56,29 +159,127 @@ export function ProfileIdentityCard({ onJoinPress }: Props): React.ReactElement 
           <Text style={styles.avatarText}>{initialsFromName(name)}</Text>
         </View>
         <View style={styles.textCol}>
-          <Text style={styles.name}>{name}</Text>
-          {username ? (
-            <Text style={styles.meta}>{formatIndianMobile(username)}</Text>
+          {editingName ? (
+            <View style={styles.nameEditBlock}>
+              <TextInput
+                style={styles.nameInput}
+                value={nameDraft}
+                onChangeText={setNameDraft}
+                placeholder="Your name"
+                placeholderTextColor={PraaniTheme.muted}
+                autoCapitalize="words"
+                autoFocus
+                editable={!nameSaving}
+              />
+              <View style={styles.editActions}>
+                <Pressable
+                  onPress={() => {
+                    void saveNameEdit()
+                  }}
+                  accessibilityRole="button"
+                  disabled={nameSaving}
+                >
+                  <Text style={styles.editLink}>{nameSaving ? 'Saving…' : 'Save'}</Text>
+                </Pressable>
+                <Pressable
+                  onPress={cancelNameEdit}
+                  accessibilityRole="button"
+                  disabled={nameSaving}
+                >
+                  <Text style={styles.editMuted}>Cancel</Text>
+                </Pressable>
+              </View>
+            </View>
           ) : (
-            <Text style={styles.meta}>{ProductCopy.profile.guestHint}</Text>
+            <View style={styles.nameRow}>
+              <Text style={styles.name}>{name}</Text>
+              {isPro || isMobileVerified ? (
+                <Pressable
+                  onPress={() => startEditName(name)}
+                  accessibilityRole="button"
+                  style={styles.editNameBtn}
+                >
+                  <Text style={styles.editLink}>Edit</Text>
+                </Pressable>
+              ) : null}
+            </View>
           )}
-          {isPro ? (
-            <Text style={styles.status}>
-              {expiresLabel
-                ? `${ProductCopy.profile.membershipStatus} · ${ProductCopy.profile.membershipExpiry} ${expiresLabel}`
-                : ProductCopy.profile.membershipStatus}
-            </Text>
-          ) : onJoinPress ? (
+
+          {addingMobile ? (
+            <View style={styles.editBlock}>
+              <View style={styles.phoneRow}>
+                <Text style={styles.prefix}>+91</Text>
+                <TextInput
+                  style={styles.phoneInput}
+                  value={draft}
+                  onChangeText={(t) => {
+                    setDraft(t.replace(/\D/g, '').slice(0, 10))
+                    setMobileError(null)
+                  }}
+                  keyboardType="number-pad"
+                  maxLength={10}
+                  placeholder="10-digit number"
+                  placeholderTextColor={PraaniTheme.muted}
+                  autoFocus
+                />
+              </View>
+              {mobileError ? <Text style={styles.mobileErr}>{mobileError}</Text> : null}
+              <View style={styles.editActions}>
+                <Pressable onPress={startVerifyWithDraft} accessibilityRole="button">
+                  <Text style={styles.editLink}>{P.mobileVerifyCta}</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => {
+                    setAddingMobile(false)
+                    setDraft('')
+                    setMobileError(null)
+                  }}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.editMuted}>{P.mobileCancel}</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : hasPhone ? (
+            <View style={styles.mobileBlock}>
+              <Text style={styles.mobileLabel}>
+                {isMobileVerified ? P.verifiedMobile : P.mobileLabel}
+              </Text>
+              <View style={styles.mobileValueRow}>
+                <Text style={styles.meta}>{formatIndianMobile(phoneDigits)}</Text>
+                {isMobileVerified ? <Text style={styles.verifiedPill}>Verified</Text> : null}
+              </View>
+              {!isMobileVerified ? (
+                <>
+                  <Text style={styles.unverifiedHint}>{P.mobileUnverifiedHint}</Text>
+                  <Pressable onPress={goToVerifyExisting} accessibilityRole="button">
+                    <Text style={styles.verifyCta}>{P.mobileVerifyCta}</Text>
+                  </Pressable>
+                </>
+              ) : null}
+            </View>
+          ) : (
+            <View style={styles.mobileBlock}>
+              <Text style={styles.meta}>{P.guestHint}</Text>
+              {onVerifyMobilePress ? (
+                <Pressable onPress={() => setAddingMobile(true)} accessibilityRole="button">
+                  <Text style={styles.editLink}>{P.mobileAdd}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          )}
+
+          {/* Membership CTA only for non-Pro; expiry lives in Membership section. */}
+          {!isPro && onJoinPress && (isMobileVerified || !hasPhone) ? (
             <Pressable onPress={onJoinPress} accessibilityRole="button">
-              <Text style={styles.joinLink}>{ProductCopy.profile.joinBenefit}</Text>
+              <Text style={styles.joinLink}>{P.joinBenefit}</Text>
             </Pressable>
-          ) : (
-            <Text style={styles.status}>{ProductCopy.profile.guestHint}</Text>
-          )}
+          ) : null}
+          {isPro ? <Text style={styles.status}>{P.membershipStatus}</Text> : null}
         </View>
         <View style={[styles.badge, isPro ? styles.badgePro : styles.badgeGuest]}>
           <Text style={[styles.badgeText, isPro ? styles.badgeTextPro : styles.badgeTextGuest]}>
-            {isPro ? ProductCopy.profile.memberBadge : ProductCopy.profile.guestBadge}
+            {isPro ? P.memberBadge : P.guestBadge}
           </Text>
         </View>
       </View>
@@ -93,7 +294,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: PraaniTheme.spacing.md,
   },
   avatar: {
@@ -113,6 +314,18 @@ const styles = StyleSheet.create({
     color: PraaniTheme.primary,
   },
   textCol: { flex: 1, gap: 2 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  nameEditBlock: { gap: 8, marginBottom: 4 },
+  nameInput: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 16,
+    color: PraaniTheme.ink,
+    backgroundColor: PraaniTheme.primaryLight,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  editNameBtn: { paddingVertical: 2 },
   name: {
     fontFamily: DisplayFonts.bold,
     fontSize: PraaniTheme.type.heading.fontSize,
@@ -120,11 +333,80 @@ const styles = StyleSheet.create({
     color: PraaniTheme.ink,
     letterSpacing: -0.2,
   },
+  mobileBlock: { gap: 2, marginTop: 2 },
+  mobileLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 11,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+    color: PraaniTheme.muted,
+  },
+  mobileValueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flexWrap: 'wrap',
+  },
   meta: {
     fontFamily: HomeFonts.medium,
     fontSize: PraaniTheme.type.label.fontSize,
     lineHeight: PraaniTheme.type.label.lineHeight,
     color: PraaniTheme.sub,
+  },
+  verifiedPill: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 11,
+    color: PraaniTheme.primary,
+  },
+  unverifiedHint: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 12,
+    color: PraaniTheme.muted,
+    marginTop: 2,
+  },
+  verifyCta: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: PraaniTheme.primary,
+    marginTop: 4,
+  },
+  editBlock: { marginTop: 4, gap: 8 },
+  phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  prefix: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    backgroundColor: PraaniTheme.primaryLight,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  phoneInput: {
+    flex: 1,
+    fontFamily: HomeFonts.regular,
+    fontSize: 16,
+    color: PraaniTheme.ink,
+    backgroundColor: PraaniTheme.primaryLight,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  editActions: { flexDirection: 'row', gap: 16 },
+  editLink: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: PraaniTheme.primary,
+  },
+  editMuted: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: PraaniTheme.muted,
+  },
+  mobileErr: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 12,
+    color: PraaniTheme.danger,
   },
   status: {
     fontFamily: HomeFonts.medium,
@@ -145,6 +427,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
+    marginTop: 4,
   },
   badgePro: {
     backgroundColor: PraaniTheme.primaryLight,

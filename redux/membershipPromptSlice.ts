@@ -15,6 +15,13 @@ export type MembershipPromptState = {
   pendingOpenCheckout: boolean
   /** After onboarding — open membership sign-in (mobile OTP). */
   pendingOpenSignIn: boolean
+  /**
+   * Mobile verification nudge strip — shown periodically for unverified users.
+   * Tracks the last time the nudge strip was dismissed.
+   */
+  mobileNudgeDismissedUntil: number | null
+  /** How many times the mobile nudge has been shown total (controls escalation text). */
+  mobileNudgeShownCount: number
 }
 
 export const membershipPromptInitialState: MembershipPromptState = {
@@ -30,6 +37,8 @@ export const membershipPromptInitialState: MembershipPromptState = {
   lastFirstCompletionLabel: null,
   pendingOpenCheckout: false,
   pendingOpenSignIn: false,
+  mobileNudgeDismissedUntil: null,
+  mobileNudgeShownCount: 0,
 }
 
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000
@@ -87,6 +96,11 @@ const membershipPromptSlice = createSlice({
     clearOpenSignIn(state) {
       state.pendingOpenSignIn = false
     },
+    dismissMobileNudge(state, action: PayloadAction<{ hours?: number } | undefined>) {
+      const hours = action.payload?.hours ?? 24
+      state.mobileNudgeDismissedUntil = Date.now() + hours * 60 * 60 * 1000
+      state.mobileNudgeShownCount += 1
+    },
     resetMembershipPrompts() {
       return membershipPromptInitialState
     },
@@ -104,6 +118,7 @@ export const {
   clearOpenCheckout,
   requestOpenSignIn,
   clearOpenSignIn,
+  dismissMobileNudge,
   resetMembershipPrompts,
 } = membershipPromptSlice.actions
 
@@ -135,6 +150,36 @@ export function selectShowHomeStrip(state: {
     return false
   }
   if (p.homeStripDismissedUntil != null && Date.now() < p.homeStripDismissedUntil) {
+    return false
+  }
+  return true
+}
+
+/**
+ * Show mobile verify nudge strip when:
+ *   - Not Pro
+ *   - Phone is NOT verified (isPhoneVerified = false)
+ *   - Either never dismissed OR dismissal has expired
+ *   - At least 1 app open (user has had a chance to onboard)
+ */
+export function selectShowMobileNudge(state: {
+  membershipPrompt: MembershipPromptState
+  billing: { isPro: boolean; isPhoneVerified?: boolean; phoneOtpVerifiedPhone?: string | null }
+}): boolean {
+  if (state.billing.isPro) {
+    return false
+  }
+  if (state.billing.isPhoneVerified) {
+    return false
+  }
+  if (state.billing.phoneOtpVerifiedPhone) {
+    return false
+  } // legacy verified
+  const p = state.membershipPrompt
+  if (p.appOpenCount < 1) {
+    return false
+  }
+  if (p.mobileNudgeDismissedUntil != null && Date.now() < p.mobileNudgeDismissedUntil) {
     return false
   }
   return true

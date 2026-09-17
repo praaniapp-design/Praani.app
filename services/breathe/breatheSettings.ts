@@ -46,14 +46,9 @@ export async function getBreatheSettings(): Promise<BreatheSettings> {
       savedId === 'peaceful-moment' && (savedTitle == null || savedTitle === 'Peaceful moment')
     return {
       guidedBreathingMode: normalizeGuidedMode(parsed.guidedBreathingMode),
-      vibrationEnabled:
-        typeof parsed.vibrationEnabled === 'boolean'
-          ? parsed.vibrationEnabled
-          : BREATHE_SETTINGS_DEFAULTS.vibrationEnabled,
-      showSessionCountdown:
-        typeof parsed.showSessionCountdown === 'boolean'
-          ? parsed.showSessionCountdown
-          : BREATHE_SETTINGS_DEFAULTS.showSessionCountdown,
+      // Always on — no Profile toggles; ignore any stored off values.
+      vibrationEnabled: true,
+      showSessionCountdown: true,
       selectedSoundscapeId: isLegacyDefaultScape
         ? BREATHE_SETTINGS_DEFAULTS.selectedSoundscapeId
         : savedId ?? BREATHE_SETTINGS_DEFAULTS.selectedSoundscapeId,
@@ -79,7 +74,13 @@ export async function saveBreatheSettings(
   patch: Partial<BreatheSettings>
 ): Promise<BreatheSettings> {
   const current = await getBreatheSettings()
-  const next = { ...current, ...patch }
+  const next = {
+    ...current,
+    ...patch,
+    // Keep phase vibration + session countdown permanently on.
+    vibrationEnabled: true,
+    showSessionCountdown: true,
+  }
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   return next
 }

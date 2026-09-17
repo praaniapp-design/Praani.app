@@ -15,6 +15,12 @@ export function useEntitlements() {
     await refreshBillingEntitlements(dispatch)
   }, [dispatch])
 
+  const phoneOtpVerifiedPhone = billing.phoneOtpVerifiedPhone ?? null
+  const isIdentified = Boolean(billing.username || billing.phoneOtpVerifiedPhone)
+  const isPhoneVerified = billing.isPhoneVerified ?? false
+  const verifiedPhone = billing.verifiedPhone ?? null
+  const sessionNeedsRecovery = billing.sessionNeedsRecovery ?? false
+
   return useMemo(
     () => ({
       isConfigured: configured,
@@ -27,6 +33,11 @@ export function useEntitlements() {
       lastSyncError: billing.lastSyncError,
       installId: billing.installId,
       displayName: billing.displayName,
+      phoneOtpVerifiedPhone,
+      isIdentified,
+      isPhoneVerified,
+      verifiedPhone,
+      sessionNeedsRecovery,
       refreshEntitlements,
     }),
     [
@@ -40,6 +51,11 @@ export function useEntitlements() {
       billing.lastSyncError,
       billing.installId,
       billing.displayName,
+      phoneOtpVerifiedPhone,
+      isIdentified,
+      isPhoneVerified,
+      verifiedPhone,
+      sessionNeedsRecovery,
       refreshEntitlements,
     ]
   )

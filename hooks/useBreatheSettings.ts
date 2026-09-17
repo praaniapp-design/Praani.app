@@ -35,23 +35,11 @@ export function useBreatheSettings() {
     [update]
   )
 
-  const setVibrationEnabled = useCallback(
-    (vibrationEnabled: boolean) => update({ vibrationEnabled }),
-    [update]
-  )
-
-  const setShowSessionCountdown = useCallback(
-    (showSessionCountdown: boolean) => update({ showSessionCountdown }),
-    [update]
-  )
-
   return {
     settings,
     isLoading,
     reload,
     update,
     setGuidedMode,
-    setVibrationEnabled,
-    setShowSessionCountdown,
   }
 }

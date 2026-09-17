@@ -341,12 +341,15 @@ export function extractAccessToken(data: unknown): string {
   const candidates = [
     o.accessToken,
     o['access-token'],
+    o.access_token,
     o.token,
     nestedMessage?.accessToken,
     nestedMessage?.['access-token'],
+    nestedMessage?.access_token,
     nestedMessage?.token,
     nestedData?.accessToken,
     nestedData?.['access-token'],
+    nestedData?.access_token,
     nestedData?.token,
     // JWT often returned as message string on success (must look like JWT, not reqId)
     typeof o.message === 'string' && o.message.split('.').length === 3 ? o.message : null,

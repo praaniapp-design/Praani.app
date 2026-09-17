@@ -1,13 +1,14 @@
 /**
  * Create Razorpay order for yearly membership.
- * ₹4000 full / ₹2000 corporate.
+ * ₹3999 full / ₹1999 corporate (catalog).
+ * Optional secret MEMBERSHIP_CHECKOUT_PAISE overrides charged amount (e.g. 200 = ₹2 smoke test).
  * Price is always derived from the server-side member_accounts.member_type —
  * never from the request body.
- * Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
+ * Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, MEMBERSHIP_CHECKOUT_PAISE (optional)
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
-import { planFromMemberType } from '../_shared/pricing.ts'
+import { applyCheckoutPaiseOverride, planFromMemberType } from '../_shared/pricing.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -76,8 +77,19 @@ Deno.serve(async (req) => {
   }
 
   const priced = planFromMemberType(member.member_type)
-  if (priced.amountPaise < 100) {
+  const amountPaise = applyCheckoutPaiseOverride(
+    priced.amountPaise,
+    Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE')
+  )
+  if (amountPaise < 100) {
     return json({ error: 'Amount must be at least 100 paise' }, 400)
+  }
+  if (amountPaise !== priced.amountPaise) {
+    console.warn('create-razorpay-order: MEMBERSHIP_CHECKOUT_PAISE override active', {
+      catalogPaise: priced.amountPaise,
+      chargedPaise: amountPaise,
+      plan: priced.plan,
+    })
   }
   const receipt = `mem_${user.id.slice(0, 8)}_${Date.now()}`
   const auth = btoa(`${keyId}:${keySecret}`)
@@ -88,7 +100,7 @@ Deno.serve(async (req) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      amount: priced.amountPaise,
+      amount: amountPaise,
       currency: 'INR',
       receipt,
       notes: {
@@ -97,6 +109,7 @@ Deno.serve(async (req) => {
         user_id: user.id,
         username: member.username,
         member_type: priced.memberType,
+        checkout_override: amountPaise !== priced.amountPaise ? '1' : '0',
       },
     }),
   })
@@ -119,8 +132,8 @@ Deno.serve(async (req) => {
     user_id: user.id,
     install_id: installId ?? null,
     razorpay_order_id: rzJson.id,
-    amount_paise: priced.amountPaise,
-    base_amount_paise: priced.amountPaise,
+    amount_paise: amountPaise,
+    base_amount_paise: amountPaise,
     gst_amount_paise: 0,
     currency: 'INR',
     status: 'created',
@@ -134,7 +147,7 @@ Deno.serve(async (req) => {
 
   return json({
     orderId: rzJson.id,
-    amount: priced.amountPaise,
+    amount: amountPaise,
     currency: 'INR',
     keyId,
     plan: priced.plan,

@@ -105,7 +105,21 @@ export type MainStackParamList = {
     resetFlowId?: string
     resetStepIndex?: number
   }
-  KitJoin: { mode?: 'join' | 'signIn' | 'previewPostPay' } | undefined
+  KitJoin: { mode?: 'join' | 'signIn' | 'verifyMobile' | 'previewPostPay' } | undefined
+  /**
+   * Central OTP verification screen.
+   * reason='signup'       — new user: creates member session, goes to returnTo or Home
+   * reason='signin'       — existing member: loginMemberWithOtp, goes to returnTo or Home
+   * reason='payment-gate' — verify before pay: on success goes to KitJoin
+   */
+  OtpVerify:
+    | {
+        phone?: string
+        reason: 'signup' | 'signin' | 'payment-gate'
+        /** Screen to navigate to after successful verification. Defaults to Home. */
+        returnTo?: keyof MainStackParamList
+      }
+    | undefined
   /** Dedicated PWA install gateway — WhatsApp Smart Install Link. */
   JoinInstall: undefined
   HeadphoneClaim: undefined

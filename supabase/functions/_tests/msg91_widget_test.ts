@@ -50,3 +50,11 @@ Deno.test('decodeMsg91AccessTokenPayload reads claims', () => {
   const payload = decodeMsg91AccessTokenPayload(token)
   assertEquals(payload?.identifier, '919900001111')
 })
+
+Deno.test('success message containing "successful" is not treated as auth failure', () => {
+  const message = 'Mobile no. verification is successful.'
+  assertEquals(
+    /authenticationfailure|invalid\s*otp|otp\s*expired|token\s*expired/i.test(message),
+    false
+  )
+})

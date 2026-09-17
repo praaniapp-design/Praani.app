@@ -5,7 +5,7 @@ Deno.test('planFromMemberType maps corporate to corporate paise', () => {
   const priced = planFromMemberType('corporate')
   assertEquals(priced.plan, 'annual_corporate')
   assertEquals(priced.amountPaise, CORPORATE_PAISE)
-  assertEquals(priced.amountPaise, 200000)
+  assertEquals(priced.amountPaise, 199900)
   assertEquals(priced.memberType, 'corporate')
 })
 
@@ -14,7 +14,7 @@ Deno.test('planFromMemberType maps other/null/test to full paise (not ₹1)', ()
     const priced = planFromMemberType(type)
     assertEquals(priced.plan, 'annual_full')
     assertEquals(priced.amountPaise, FULL_PAISE)
-    assertEquals(priced.amountPaise, 400000)
+    assertEquals(priced.amountPaise, 399900)
     assertEquals(priced.memberType, 'other')
   }
 })

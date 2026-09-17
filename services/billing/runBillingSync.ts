@@ -4,6 +4,7 @@ import {
   setEntitlements,
   setInstallId,
   setSyncError,
+  setSessionNeedsRecovery,
 } from '../../redux/billingSlice'
 import { isBillingConfigured } from './billingConfig'
 import { fetchEntitlements } from './entitlementSync'
@@ -47,9 +48,14 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
     if (!session) {
       const { error } = await supabase.auth.signInAnonymously()
       if (error && !error.message?.toLowerCase().includes('anonymous')) {
+        // Could not establish any session — mark for recovery prompt
+        dispatch(setSessionNeedsRecovery(true))
         throw new Error(error.message)
       }
     }
+
+    // Clear any prior recovery flag if we now have a valid session
+    dispatch(setSessionNeedsRecovery(false))
 
     const snap = await fetchEntitlements(supabase)
     dispatch(setEntitlements(snap))

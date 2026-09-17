@@ -3,6 +3,10 @@
  * Does NOT create member_accounts or a paid session.
  *
  * Body: { fullName?: string, mobile?: string, installId?: string, source?: string }
+ *
+ * Security: never rebind install_id / phone_verified_at on an existing mobile
+ * row. OTP attestation is written only by member-auth verify-otp-token.
+ * Allowing anonymous install_id updates would enable attestation hijack.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
@@ -91,14 +95,6 @@ Deno.serve(async (req) => {
 
   const admin = createClient(supabaseUrl, serviceKey)
   const nowIso = new Date().toISOString()
-  const row = {
-    full_name: fullName.length >= 2 ? fullName : null,
-    mobile,
-    install_id: installId,
-    user_id: userId,
-    source,
-    updated_at: nowIso,
-  }
 
   let error: { message: string } | null = null
   let id: string | null = null
@@ -106,22 +102,42 @@ Deno.serve(async (req) => {
   if (mobile) {
     const { data: existing } = await admin
       .from('onboarding_leads')
-      .select('id')
+      .select('id, install_id, phone_verified_at')
       .eq('mobile', mobile)
       .maybeSingle()
     if (existing?.id) {
+      // Name/source/user only — never steal OTP attestation by rebinding install_id.
+      const safeUpdate: Record<string, unknown> = {
+        updated_at: nowIso,
+        source,
+      }
+      if (fullName.length >= 2) {
+        safeUpdate.full_name = fullName
+      }
+      if (userId) {
+        safeUpdate.user_id = userId
+      }
       const { data, error: updErr } = await admin
         .from('onboarding_leads')
-        .update(row)
+        .update(safeUpdate)
         .eq('id', existing.id)
         .select('id')
         .maybeSingle()
       error = updErr
       id = data?.id ?? existing.id
     } else {
+      // New lead: may store install_id for sales follow-up, but phone_verified_at
+      // stays null until member-auth verify-otp-token.
       const { data, error: insErr } = await admin
         .from('onboarding_leads')
-        .insert(row)
+        .insert({
+          full_name: fullName.length >= 2 ? fullName : null,
+          mobile,
+          install_id: installId,
+          user_id: userId,
+          source,
+          updated_at: nowIso,
+        })
         .select('id')
         .maybeSingle()
       error = insErr
@@ -135,9 +151,19 @@ Deno.serve(async (req) => {
       .is('mobile', null)
       .maybeSingle()
     if (existing?.id) {
+      const safeUpdate: Record<string, unknown> = {
+        updated_at: nowIso,
+        source,
+      }
+      if (fullName.length >= 2) {
+        safeUpdate.full_name = fullName
+      }
+      if (userId) {
+        safeUpdate.user_id = userId
+      }
       const { data, error: updErr } = await admin
         .from('onboarding_leads')
-        .update(row)
+        .update(safeUpdate)
         .eq('id', existing.id)
         .select('id')
         .maybeSingle()
@@ -146,7 +172,14 @@ Deno.serve(async (req) => {
     } else {
       const { data, error: insErr } = await admin
         .from('onboarding_leads')
-        .insert(row)
+        .insert({
+          full_name: fullName.length >= 2 ? fullName : null,
+          mobile: null,
+          install_id: installId,
+          user_id: userId,
+          source,
+          updated_at: nowIso,
+        })
         .select('id')
         .maybeSingle()
       error = insErr
@@ -155,7 +188,14 @@ Deno.serve(async (req) => {
   } else {
     const { data, error: insErr } = await admin
       .from('onboarding_leads')
-      .insert(row)
+      .insert({
+        full_name: fullName.length >= 2 ? fullName : null,
+        mobile: null,
+        install_id: null,
+        user_id: userId,
+        source,
+        updated_at: nowIso,
+      })
       .select('id')
       .maybeSingle()
     error = insErr

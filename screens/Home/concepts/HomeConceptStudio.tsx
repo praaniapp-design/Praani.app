@@ -12,6 +12,7 @@ import { StudioMoodCheckIn } from '../../../components/home/studio/StudioMoodChe
 import { StudioStatsBar } from '../../../components/home/studio/StudioStatsBar'
 import { StudioTodayBlock } from '../../../components/home/studio/StudioTodayBlock'
 import { MembershipGuestStrip } from '../../../components/billing/MembershipGuestStrip'
+import { MobileVerifyNudgeStrip } from '../../../components/billing/MobileVerifyNudgeStrip'
 import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
 import { HomeInstallCard } from '../../../components/pwa/HomeInstallCard'
 import { CoachStrip } from '../../../components/home/coach/CoachStrip'
@@ -129,6 +130,7 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           compact={compact}
         />
 
+        <MobileVerifyNudgeStrip />
         <MembershipGuestStrip />
         <BillingSyncErrorStrip />
         <HomeInstallCard />

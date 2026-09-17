@@ -18,6 +18,22 @@ export interface BillingState {
   phoneOtpVerifiedPhone: string | null
   /** User skipped OTP during onboarding — must verify at subscription. */
   phoneOtpSkipped: boolean
+  /**
+   * True when a real Supabase member session has been created (loginMemberWithOtp / registerMember).
+   * Persists via redux-persist/AsyncStorage until explicit sign-out.
+   * Once true — OTP is never asked again on this device.
+   */
+  isPhoneVerified: boolean
+  /**
+   * The verified 10-digit phone number tied to the active member session.
+   * Survives restarts; cleared only on resetBilling (sign-out).
+   */
+  verifiedPhone: string | null
+  /**
+   * Set true when bootstrap fails to establish any Supabase session.
+   * Triggers a recovery prompt to re-verify mobile.
+   */
+  sessionNeedsRecovery: boolean
 }
 
 const initialState: BillingState = {
@@ -33,6 +49,9 @@ const initialState: BillingState = {
   lastSyncError: null,
   phoneOtpVerifiedPhone: null,
   phoneOtpSkipped: false,
+  isPhoneVerified: false,
+  verifiedPhone: null,
+  sessionNeedsRecovery: false,
 }
 
 const billingSlice = createSlice({
@@ -80,6 +99,48 @@ const billingSlice = createSlice({
         state.username = phone
       }
     },
+    /**
+     * Atomic identity write after OTP — username + verified phone + clear skip.
+     * Prefer this over separate setUsername + markPhoneOtpVerified.
+     */
+    setVerifiedIdentity(state, action: PayloadAction<{ phone: string; name?: string | null }>) {
+      const phone = String(action.payload.phone ?? '')
+        .replace(/\D/g, '')
+        .slice(-10)
+      state.phoneOtpVerifiedPhone = phone || null
+      state.phoneOtpSkipped = false
+      if (phone) {
+        state.username = phone
+      }
+      const name = action.payload.name
+      if (name != null && String(name).trim()) {
+        state.displayName = String(name).trim()
+      }
+    },
+    /**
+     * Called after loginMemberWithOtp or registerMember succeeds.
+     * Marks a real Supabase member session as active — OTP never required again on this device.
+     */
+    setMemberSessionActive(state, action: PayloadAction<{ phone: string; name?: string | null }>) {
+      const phone = String(action.payload.phone ?? '')
+        .replace(/\D/g, '')
+        .slice(-10)
+      state.isPhoneVerified = true
+      state.verifiedPhone = phone || null
+      state.phoneOtpVerifiedPhone = phone || null
+      state.phoneOtpSkipped = false
+      state.sessionNeedsRecovery = false
+      if (phone) {
+        state.username = phone
+      }
+      const name = action.payload.name
+      if (name != null && String(name).trim()) {
+        state.displayName = String(name).trim()
+      }
+    },
+    setSessionNeedsRecovery(state, action: PayloadAction<boolean>) {
+      state.sessionNeedsRecovery = action.payload
+    },
     markPhoneOtpSkipped(state) {
       state.phoneOtpSkipped = true
       state.phoneOtpVerifiedPhone = null
@@ -96,6 +157,24 @@ const billingSlice = createSlice({
         installId: state.installId,
       }
     },
+    // Legacy alias kept for back-compat with old persist snapshots
+    markMemberSessionActive(state, action: PayloadAction<{ phone: string; name?: string | null }>) {
+      const phone = String(action.payload.phone ?? '')
+        .replace(/\D/g, '')
+        .slice(-10)
+      state.isPhoneVerified = true
+      state.verifiedPhone = phone || null
+      state.phoneOtpVerifiedPhone = phone || null
+      state.phoneOtpSkipped = false
+      state.sessionNeedsRecovery = false
+      if (phone) {
+        state.username = phone
+      }
+      const name = action.payload.name
+      if (name != null && String(name).trim()) {
+        state.displayName = String(name).trim()
+      }
+    },
   },
 })
 
@@ -108,6 +187,10 @@ export const {
   setSyncError,
   markDeviceWelcomeComplete,
   markPhoneOtpVerified,
+  setVerifiedIdentity,
+  setMemberSessionActive,
+  markMemberSessionActive,
+  setSessionNeedsRecovery,
   markPhoneOtpSkipped,
   clearPhoneOtpFlags,
   resetBilling,

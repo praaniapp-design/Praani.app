@@ -40,6 +40,7 @@ import { WalkSessionScreen } from '../screens/WalkSessionScreen'
 import { GuidedVideoHomeScreen } from '../screens/GuidedVideoHomeScreen'
 import { GuidedVideoPlayerScreen } from '../screens/GuidedVideoPlayerScreen'
 import { KitJoinScreen } from '../screens/KitJoinScreen'
+import { OtpVerifyScreen } from '../screens/OtpVerifyScreen'
 import JoinInstallScreen from '../screens/JoinInstallScreen'
 import { HeadphoneClaimScreen } from '../screens/HeadphoneClaimScreen'
 import { VerifyOrgEmailScreen } from '../screens/VerifyOrgEmailScreen'
@@ -255,6 +256,11 @@ export default function MainNavigator() {
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen name="KitJoin" component={KitJoinScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="OtpVerify"
+        component={OtpVerifyScreen}
+        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
       <Stack.Screen
         name="JoinInstall"
         component={JoinInstallScreen}

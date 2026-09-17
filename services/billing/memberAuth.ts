@@ -287,6 +287,18 @@ export async function updateMemberProfile(
   return toProfile(data)
 }
 
+/** Convenience: update only the member's display name on member_accounts. */
+export async function updateMemberName(supabase: SupabaseClient, fullName: string): Promise<void> {
+  const trimmed = fullName.trim()
+  if (trimmed.length < 1) {
+    return
+  }
+  await invokeMemberAuth(supabase, {
+    action: 'update-profile',
+    fullName: trimmed,
+  })
+}
+
 export async function logoutMember(supabase: SupabaseClient): Promise<void> {
   await supabase.auth.signOut()
 }

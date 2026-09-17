@@ -1,13 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
-import {
-  FormField,
-  FormSection,
-  formatIndianShippingAddress,
-} from '../components/membership/FormPrimitives'
+import { FormField, FormSection } from '../components/membership/FormPrimitives'
 import {
   PostPayFulfillmentForm,
   type PostPayFulfillmentErrors,
@@ -16,6 +12,7 @@ import {
 import { PlanSelector } from '../components/membership/PlanSelector'
 import { StudioActionRow, StudioCard } from '../components/membership/StudioCard'
 import { StudioFormShell } from '../components/membership/StudioFormShell'
+import { CheckoutPreparingOverlay } from '../components/membership/CheckoutPreparingOverlay'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { ProductCopy } from '../constants/ProductCopy'
@@ -31,7 +28,8 @@ import {
   setUsername,
   markDeviceWelcomeComplete,
   setEntitlements,
-  markPhoneOtpVerified,
+  setVerifiedIdentity,
+  setMemberSessionActive,
 } from '../redux/billingSlice'
 import { completeOnboarding } from '../redux/moodSlice'
 import { getOrCreateInstallId } from '../services/billing/installId'
@@ -42,6 +40,7 @@ import {
   loginMemberWithOtp,
   registerMember,
   saveBillingDetails,
+  verifyMemberOtpToken,
 } from '../services/billing/memberAuth'
 import {
   getPhoneOtpSession,
@@ -58,8 +57,8 @@ import {
 import { getSupabase } from '../services/billing/supabase'
 import {
   fetchOwnHeadphoneClaim,
+  preloadRazorpayCheckout,
   startMembershipCheckout,
-  submitHeadphoneClaim,
 } from '../services/billing/kitCheckout'
 import {
   openPaymentReceipt,
@@ -68,7 +67,7 @@ import {
   type CapturedPaymentSummary,
 } from '../services/billing/paymentReceipt'
 import type { MainStackParamList } from '../types'
-import { leaveToMainOrBack } from '../utils/navigateToMain'
+import { leaveToMainOrBack, resetToMainHome } from '../utils/navigateToMain'
 import { showUserMessage } from '../utils/showUserMessage'
 import { toUserFacingError } from '../utils/userFacingError'
 
@@ -121,11 +120,34 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const phoneOtpSkipped = useAppSelector((s) => s.billing?.phoneOtpSkipped ?? false)
   const { isInstalled, requestInstall } = usePwaInstall()
   const signInMode = route.params?.mode === 'signIn'
+  const verifyMobileMode = route.params?.mode === 'verifyMobile'
   const previewPostPay = isLocalPostPayPreview(route.params?.mode)
+
+  // ── Redirect sign-in / verify-mobile to central OtpVerifyScreen ──────────
+  // We do this in a layout effect so the stack is already mounted before we navigate.
+  useEffect(() => {
+    if (signInMode) {
+      // Replace so user can't "back" into KitJoin signIn and be stuck there.
+      navigation.replace('OtpVerify', {
+        phone: username ?? undefined,
+        reason: 'signin',
+      })
+      return
+    }
+    if (verifyMobileMode) {
+      navigation.replace('OtpVerify', {
+        phone: username ?? undefined,
+        reason: 'payment-gate',
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const [busy, setBusy] = useState(false)
+  const [checkoutStatus, setCheckoutStatus] = useState<string | null>(null)
   const [receiptBusy, setReceiptBusy] = useState(false)
   const [flow, setFlow] = useState<Flow>(
-    previewPostPay ? 'billing' : signInMode ? 'signIn' : 'plan'
+    previewPostPay ? 'billing' : signInMode || verifyMobileMode ? 'signIn' : 'plan'
   )
   const [name, setName] = useState(previewPostPay ? 'Preview Member' : displayName ?? '')
   const [mobile, setMobile] = useState(previewPostPay ? '9999999999' : username ?? '')
@@ -143,6 +165,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [justPaid, setJustPaid] = useState(previewPostPay)
   const [paidSummary, setPaidSummary] = useState<CapturedPaymentSummary | null>(null)
+  /** Hide OTP UI while restoring a device-verified member session. */
+  const [silentSignIn, setSilentSignIn] = useState(false)
+  const silentSignInAttemptedRef = useRef(false)
   const [fulfillment, setFulfillment] = useState<PostPayFulfillmentValues>({
     organizationName: previewPostPay ? 'Preview Corp' : '',
     workEmail: previewPostPay ? 'member@previewcorp.in' : '',
@@ -171,6 +196,18 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setFulfillment((prev) => ({ ...prev, [key]: value }))
   }
 
+  useEffect(() => {
+    if (!checkoutStatus || Platform.OS !== 'web' || typeof window === 'undefined') {
+      return undefined
+    }
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [checkoutStatus])
+
   const plan = planFromMemberType(memberType)
   const price = rupeesForPlan(plan)
   const isCorporatePlan = memberType === 'corporate'
@@ -187,6 +224,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       setMobile(username)
     }
   }, [displayName, username, previewPostPay])
+
+  // Warm Razorpay while the user fills details — Pay feels faster.
+  useEffect(() => {
+    if (flow === 'details' || flow === 'plan') {
+      preloadRazorpayCheckout()
+    }
+  }, [flow])
 
   useEffect(() => {
     if (!previewPostPay) {
@@ -211,7 +255,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       id: 'preview',
       razorpayPaymentId: 'pay_preview',
       razorpayOrderId: 'order_preview',
-      amountPaise: 200000,
+      amountPaise: 199900,
       plan: 'annual_corporate',
       periodEnd: null,
       paidAt: new Date().toISOString(),
@@ -309,22 +353,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (payment) {
       setPaidSummary(payment)
     }
-    const planIsCorporate = (profile.memberType || memberType) === 'corporate'
-    const hasBilling = planIsCorporate
-      ? Boolean(
-          (payment?.billingAddress &&
-            payment?.billingMobile &&
-            payment?.billingEmployeeId &&
-            payment?.billingOrganization) ||
-            (profile.billingAddress &&
-              profile.billingMobile &&
-              profile.billingEmployeeId &&
-              profile.organizationName)
-        )
-      : Boolean(
-          (payment?.billingAddress && payment?.billingMobile) ||
-            (profile.billingAddress && profile.billingMobile)
-        )
+    const hasBilling = Boolean(
+      (payment?.billingAddress && payment?.billingMobile) ||
+        (profile.billingAddress && profile.billingMobile)
+    )
     if (isPaid) {
       setFlow((current) => {
         // Don't interrupt active OTP / sign-in / first-time confirm.
@@ -341,7 +373,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setClaimed(Boolean(claim))
     setClaimStatus(claim?.status ?? null)
     await refreshBillingEntitlements(dispatch)
-  }, [dispatch, isPro, previewPostPay, memberType])
+  }, [dispatch, isPro, previewPostPay])
 
   useEffect(() => {
     void refresh()
@@ -373,16 +405,19 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   }
 
   const leaveAfterAuth = () => {
-    if (signInMode) {
-      leaveToMainOrBack(navigation)
+    if (signInMode || verifyMobileMode) {
+      resetToMainHome(navigation)
     }
   }
 
   const goBack = () => {
+    if (busy || checkoutStatus) {
+      return
+    }
     setError(null)
     setFieldErrors({})
     if (flow === 'signIn') {
-      if (signInMode) {
+      if (signInMode || verifyMobileMode) {
         leaveToMainOrBack(navigation)
         return
       }
@@ -410,6 +445,26 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     leaveToMainOrBack(navigation)
   }
 
+  const runCheckout = async (
+    supabase: NonNullable<ReturnType<typeof getSupabase>>,
+    type: MemberType
+  ) => {
+    setCheckoutStatus(C.checkoutPreparingBody)
+    try {
+      await startMembershipCheckout(supabase, type, {
+        onCheckoutReady: () => {
+          setCheckoutStatus(C.checkoutOpeningStatus)
+          // Drop overlay so Razorpay’s modal isn’t covered.
+          setTimeout(() => setCheckoutStatus(null), 120)
+        },
+      })
+      setCheckoutStatus(C.checkoutConfirmingStatus)
+      await enterPaidConfirm(supabase)
+    } finally {
+      setCheckoutStatus(null)
+    }
+  }
+
   const seedFulfillmentFromJoin = () => {
     setFulfillment((prev) => ({
       ...prev,
@@ -432,8 +487,28 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (summary) {
       setPaidSummary(summary)
     }
-    setFlow('paidConfirm')
     await refreshBillingEntitlements(dispatch)
+    const profile = await fetchMemberProfile(supabase)
+    const hasBilling = Boolean(
+      (summary?.billingAddress && summary?.billingMobile) ||
+        (profile.billingAddress && profile.billingMobile)
+    )
+    if (hasBilling) {
+      if (profile.billingAddress) {
+        setFulfillment((prev) => ({
+          ...prev,
+          address: profile.billingAddress || prev.address,
+          addressLine2: profile.billingAddressLine2 || prev.addressLine2,
+          city: profile.billingCity || prev.city,
+          state: profile.billingState || prev.state,
+          pincode: profile.billingPincode || prev.pincode,
+          mobile: profile.billingMobile || prev.mobile,
+        }))
+      }
+      setFlow('member')
+      return
+    }
+    setFlow('paidConfirm')
   }
 
   const validateJoin = (): boolean => {
@@ -473,9 +548,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     },
     phone: string
   ) => {
-    dispatch(setDisplayName(profile.fullName || name.trim()))
-    dispatch(setUsername(profile.username || normalizeIndianMobile(phone)))
-    dispatch(markPhoneOtpVerified(normalizeIndianMobile(phone)))
+    const resolvedPhone = profile.username || normalizeIndianMobile(phone)
+    const resolvedName = profile.fullName || name.trim() || null
+    // setMemberSessionActive upgrades identity: marks isPhoneVerified = true, a real session exists.
+    dispatch(setMemberSessionActive({ phone: resolvedPhone, name: resolvedName }))
     dispatch(completeOnboarding())
     dispatch(markDeviceWelcomeComplete())
   }
@@ -483,15 +559,18 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const onPay = async () => {
     setError(null)
     if (!validateJoin() || !memberType) {
+      setCheckoutStatus(null)
       return
     }
     if (Platform.OS !== 'web') {
+      setCheckoutStatus(null)
       setError(C.payOnWeb)
       return
     }
     const digits = normalizeIndianMobile(mobile)
     const supabase = getSupabase()
     if (!supabase) {
+      setCheckoutStatus(null)
       setError(C.errors.unavailable)
       return
     }
@@ -505,24 +584,25 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         Boolean(profile.username) && normalizeIndianMobile(profile.username || '') === digits
 
       // Redux identity from onboarding OTP or member sign-in on this device.
+      // Once MSG91 verified on this install, never ask again for the same mobile.
+      const verifiedDigits = normalizeIndianMobile(phoneOtpVerifiedPhone || '')
+      const verifiedOnDevice = isValidIndianMobile(verifiedDigits) && verifiedDigits === digits
       const trustedLocalPhone = normalizeIndianMobile(phoneOtpVerifiedPhone || username || '')
       const deviceAlreadyVerified =
-        !phoneOtpSkipped && isValidIndianMobile(trustedLocalPhone) && trustedLocalPhone === digits
+        verifiedOnDevice ||
+        (!phoneOtpSkipped && isValidIndianMobile(trustedLocalPhone) && trustedLocalPhone === digits)
 
       const proceedWithoutOtp = async (authProfile: typeof profile) => {
-        dispatch(markPhoneOtpVerified(digits))
         setMobile(digits)
         applyAuthProfile(authProfile, digits)
         await refreshBillingEntitlements(dispatch)
         const payment = await fetchLatestCapturedPayment(supabase)
         if (payment) {
+          setCheckoutStatus(null)
           setPaidSummary(payment)
           setPaid(true)
           await refresh()
-          const corporate = (authProfile.memberType || memberType) === 'corporate'
-          const hasBilling = corporate
-            ? Boolean(payment.billingAddress && payment.billingMobile && payment.billingEmployeeId)
-            : Boolean(payment.billingAddress && payment.billingMobile)
+          const hasBilling = Boolean(payment.billingAddress && payment.billingMobile)
           setFlow(hasBilling ? 'member' : 'billing')
           return
         }
@@ -530,8 +610,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         if (!type) {
           throw new Error(C.errors.plan)
         }
-        await startMembershipCheckout(supabase, type)
-        await enterPaidConfirm(supabase)
+        await runCheckout(supabase, type)
       }
 
       // Active Supabase session is already this member — never re-OTP.
@@ -540,31 +619,41 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         return
       }
 
-      // Signed-in / onboarding-verified on this device (Redux), even if `me` briefly lags.
-      if (check.exists && deviceAlreadyVerified) {
-        let authProfile = profile
-        if (!signedInAsPhone) {
-          // Re-bind session using install trust (no second SMS).
-          authProfile = await loginMemberWithOtp(supabase, {
-            phone: digits,
-            accessToken: '',
-            installId: await resolveInstallId(),
-          })
+      // Device-verified for this mobile (onboarding / prior OTP) — never re-OTP.
+      if (deviceAlreadyVerified) {
+        if (check.exists) {
+          let authProfile = profile
+          if (!signedInAsPhone) {
+            authProfile = await loginMemberWithOtp(supabase, {
+              phone: digits,
+              accessToken: '',
+              installId: await resolveInstallId(),
+            })
+          }
+          await proceedWithoutOtp(authProfile)
+          return
         }
-        await proceedWithoutOtp(authProfile)
+        // New member, phone already attested on this install — register without SMS.
+        await completeJoinPay('', digits)
         return
       }
 
       const session = getPhoneOtpSession()
-      if (deviceAlreadyVerified || (session && phoneOtpSessionMatches(digits))) {
-        setBusy(false)
-        await completeJoinPay(session?.accessToken ?? '', digits)
+      // Prefer a fresh widget JWT from this screen; otherwise rely on onboarding
+      // install attestation (empty token) — never invent a blank JWT when Redux
+      // alone says verified (that caused AuthenticationFailure / otpRequired).
+      if (session && phoneOtpSessionMatches(digits)) {
+        await completeJoinPay(session.accessToken, digits)
         return
       }
 
       // No prior mobile verification on this device — OTP required before pay.
+      setCheckoutStatus(null)
+      setBusy(false)
+      setError(C.errors.otpGateNotice)
       setFlow('otp')
     } catch (e) {
+      setCheckoutStatus(null)
       const msg = toUserFacingError(e, C.errors.paymentFailed)
       setError(msg)
       if (isMsg91OtpAuthError(msg)) {
@@ -589,8 +678,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         throw new Error(C.errors.mobile)
       }
       setMobile(phone)
-      dispatch(markPhoneOtpVerified(phone))
+      dispatch(setVerifiedIdentity({ phone, name: name.trim() || null }))
       await ensureKitAuthSession()
+      // Will be upgraded to setMemberSessionActive after successful registerMember/loginMemberWithOtp below.
       const check = await checkMemberPhone(supabase, phone)
       if (check.exists) {
         const existing = await fetchMemberProfile(supabase)
@@ -614,10 +704,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           setPaid(true)
           await refresh()
           // Returning paid member: hub if billing done, else activation — never skip.
-          const corporate = (profile.memberType || memberType) === 'corporate'
-          const hasBilling = corporate
-            ? Boolean(payment.billingAddress && payment.billingMobile && payment.billingEmployeeId)
-            : Boolean(payment.billingAddress && payment.billingMobile)
+          const hasBilling = Boolean(payment.billingAddress && payment.billingMobile)
           setFlow(hasBilling ? 'member' : 'billing')
           if (signInMode && hasBilling) {
             leaveAfterAuth()
@@ -627,25 +714,67 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           if (!type) {
             throw new Error(C.errors.plan)
           }
-          await startMembershipCheckout(supabase, type)
-          await enterPaidConfirm(supabase)
+          await runCheckout(supabase, type)
         }
         return
       }
-      const profile = await registerMember(supabase, {
-        fullName: name.trim(),
-        phone,
-        organizationName: organization.trim() || undefined,
-        memberType: memberType!,
-        workEmail: memberType === 'corporate' ? workEmail.trim() : undefined,
-        installId: await resolveInstallId(),
-        accessToken,
-      })
-      clearPhoneOtpSession()
-      applyAuthProfile(profile, phone)
-      await startMembershipCheckout(supabase, memberType!)
-      await enterPaidConfirm(supabase)
+      try {
+        const profile = await registerMember(supabase, {
+          fullName: name.trim(),
+          phone,
+          organizationName: organization.trim() || undefined,
+          memberType: memberType!,
+          workEmail: memberType === 'corporate' ? workEmail.trim() : undefined,
+          installId: await resolveInstallId(),
+          accessToken,
+        })
+        clearPhoneOtpSession()
+        applyAuthProfile(profile, phone)
+        await runCheckout(supabase, memberType!)
+      } catch (regErr) {
+        const raw = regErr instanceof Error ? regErr.message : ''
+        if (!raw.toLowerCase().includes('already registered')) {
+          throw regErr
+        }
+        // Token may already be burned by verify-otp-token — login via install attestation.
+        try {
+          const profile = await loginMemberWithOtp(supabase, {
+            phone,
+            accessToken: accessToken || '',
+            installId: await resolveInstallId(),
+          })
+          clearPhoneOtpSession()
+          applyAuthProfile(profile, phone)
+          await refreshBillingEntitlements(dispatch)
+          const payment = await fetchLatestCapturedPayment(supabase)
+          if (payment) {
+            setPaidSummary(payment)
+            setPaid(true)
+            await refresh()
+            const hasBilling = Boolean(payment.billingAddress && payment.billingMobile)
+            setFlow(hasBilling ? 'member' : 'billing')
+            if (signInMode && hasBilling) {
+              leaveAfterAuth()
+            }
+            return
+          }
+          const type = profile.memberType || memberType
+          if (!type) {
+            setError(C.choosePlanToContinue)
+            setFlow('plan')
+            setPaid(false)
+            return
+          }
+          setMemberType(type)
+          await runCheckout(supabase, type)
+        } catch {
+          setError(C.errors.alreadyRegistered)
+          setFlow('signIn')
+          showUserMessage('Membership', C.errors.alreadyRegistered)
+        }
+      }
     } catch (e) {
+      setCheckoutStatus(null)
       const raw = e instanceof Error ? e.message : ''
       const lower = raw.toLowerCase()
       if (lower.includes('already registered')) {
@@ -661,11 +790,55 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         const msg = toUserFacingError(e, C.errors.paymentConfirming)
         setError(msg)
         showUserMessage('Payment', msg)
+      } else if (lower.includes('cancelled') || lower.includes('canceled')) {
+        setError(null)
       } else {
         const msg = toUserFacingError(e, C.errors.paymentFailed)
         setError(msg)
         showUserMessage('Payment', msg)
       }
+    } finally {
+      setBusy(false)
+      setCheckoutStatus(null)
+    }
+  }
+
+  const onVerifyMobileDone = async (phone: string, accessToken: string) => {
+    setBusy(true)
+    setError(null)
+    try {
+      const digits = normalizeIndianMobile(phone)
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error(C.errors.unavailable)
+      }
+      if (!accessToken.trim()) {
+        throw new Error(ProductCopy.otp.verifyFailed)
+      }
+      await ensureKitAuthSession()
+      const installId = await resolveInstallId()
+      const result = await verifyMemberOtpToken(supabase, {
+        phone: digits,
+        accessToken,
+        installId,
+      })
+      clearPhoneOtpSession()
+      dispatch(setVerifiedIdentity({ phone: digits }))
+      setMobile(digits)
+
+      if (result.exists) {
+        const profile = await loginMemberWithOtp(supabase, {
+          phone: digits,
+          accessToken: '',
+          installId,
+        })
+        applyAuthProfile(profile, digits)
+        await refreshBillingEntitlements(dispatch)
+      }
+
+      leaveAfterAuth()
+    } catch (e) {
+      setError(toUserFacingError(e, ProductCopy.otp.verifyFailed))
     } finally {
       setBusy(false)
     }
@@ -674,39 +847,55 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const onSignInVerified = async (phone: string, accessToken: string) => {
     setBusy(true)
     setError(null)
+    setSilentSignIn(true)
+    setCheckoutStatus(C.signingInStatus)
     try {
       const supabase = getSupabase()
       if (!supabase) {
         throw new Error(C.errors.unavailable)
       }
+      const digits = normalizeIndianMobile(phone)
+      if (!isValidIndianMobile(digits)) {
+        throw new Error(C.errors.mobile)
+      }
+      const installId = await resolveInstallId()
+      // Fresh MSG91 JWT — burn once, then login on install attestation.
+      // Empty token — device already verified this mobile (skip OTP UI).
+      if (accessToken.trim()) {
+        await verifyMemberOtpToken(supabase, {
+          phone: digits,
+          accessToken: accessToken.trim(),
+          installId,
+        })
+        clearPhoneOtpSession()
+      }
       const profile = await loginMemberWithOtp(supabase, {
-        phone,
-        accessToken,
-        installId: await resolveInstallId(),
+        phone: digits,
+        accessToken: '',
+        installId,
       })
-      clearPhoneOtpSession()
-      setMobile(phone)
-      applyAuthProfile(profile, phone)
+      setMobile(digits)
+      applyAuthProfile(profile, digits)
       await refreshBillingEntitlements(dispatch)
       const payment = await fetchLatestCapturedPayment(supabase)
       if (!payment) {
         // Unpaid returning member — continue checkout in join shell.
-        if (profile.memberType) {
-          setMemberType(profile.memberType)
-        }
         if (profile.fullName) {
           setName(profile.fullName)
         }
-        setFlow('details')
+        if (profile.memberType) {
+          setMemberType(profile.memberType)
+          setFlow('details')
+        } else {
+          setError(C.choosePlanToContinue)
+          setFlow('plan')
+        }
         setPaid(false)
         return
       }
       setPaid(true)
       setPaidSummary(payment)
-      const corporate = (profile.memberType || memberType) === 'corporate'
-      const hasBilling = corporate
-        ? Boolean(payment.billingAddress && payment.billingMobile && payment.billingEmployeeId)
-        : Boolean(payment.billingAddress && payment.billingMobile)
+      const hasBilling = Boolean(payment.billingAddress && payment.billingMobile)
       if (!hasBilling) {
         seedFulfillmentFromJoin()
         setFlow('billing')
@@ -718,10 +907,56 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       }
     } catch (e) {
       setError(toUserFacingError(e, 'Sign in failed'))
+      setSilentSignIn(false)
     } finally {
       setBusy(false)
+      setCheckoutStatus(null)
+      setSilentSignIn(false)
     }
   }
+
+  // Existing member + phone already verified on this device → skip OTP screen.
+  useEffect(() => {
+    if (flow !== 'signIn' || verifyMobileMode || previewPostPay) {
+      if (flow !== 'signIn') {
+        silentSignInAttemptedRef.current = false
+      }
+      return
+    }
+    if (silentSignInAttemptedRef.current || busy || silentSignIn) {
+      return
+    }
+
+    const digits = normalizeIndianMobile(mobile || username || phoneOtpVerifiedPhone || '')
+    if (!isValidIndianMobile(digits)) {
+      return
+    }
+
+    const verifiedDigits = normalizeIndianMobile(phoneOtpVerifiedPhone || '')
+    const deviceVerified =
+      isValidIndianMobile(verifiedDigits) && verifiedDigits === digits && !phoneOtpSkipped
+    const sessionReady = phoneOtpSessionMatches(digits)
+
+    if (!deviceVerified && !sessionReady) {
+      return
+    }
+
+    silentSignInAttemptedRef.current = true
+    setSilentSignIn(true)
+    const session = getPhoneOtpSession()
+    const token = sessionReady && session ? session.accessToken : ''
+    void onSignInVerified(digits, token)
+    // Intentionally once per visit to signIn with a known verified phone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    flow,
+    verifyMobileMode,
+    previewPostPay,
+    mobile,
+    username,
+    phoneOtpVerifiedPhone,
+    phoneOtpSkipped,
+  ])
 
   const onContinueFromPaidConfirm = () => {
     seedFulfillmentFromJoin()
@@ -730,25 +965,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
   const onSaveBilling = async () => {
     setError(null)
+    const billingMobile = normalizeIndianMobile(fulfillment.mobile || mobile)
     const next: PostPayFulfillmentErrors = {}
-    if (isCorporatePlan) {
-      if (fulfillment.organizationName.trim().length < 2) {
-        next.organizationName = C.errors.organization
-      }
-      const emailErr = validateOrganizationEmail(fulfillment.workEmail)
-      if (emailErr) {
-        next.workEmail =
-          emailErr === ProductCopy.shipping.errors.organizationEmailRequired
-            ? C.errors.workEmail
-            : C.errors.workEmailInvalid
-      }
-      if (fulfillment.employeeId.trim().length < 2) {
-        next.employeeId = C.errors.employeeId
-      }
-    }
-    if (!isValidIndianMobile(fulfillment.mobile)) {
-      next.mobile = C.errors.mobile
-    }
     if (fulfillment.address.trim().length < 8) {
       next.address = C.errors.address
     }
@@ -761,61 +979,17 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (!/^\d{6}$/.test(fulfillment.pincode.trim())) {
       next.pincode = C.errors.pincode
     }
-    if (isCorporatePlan && !fulfillment.shipSame) {
-      if (fulfillment.shipName.trim().length < 2) {
-        next.shipName = C.errors.name
-      }
-      if (fulfillment.shipAddress.trim().length < 8) {
-        next.shipAddress = C.errors.address
-      }
-      if (fulfillment.shipCity.trim().length < 2) {
-        next.shipCity = C.errors.city
-      }
-      if (!isIndianStateOrUt(fulfillment.shipState)) {
-        next.shipState = C.errors.state
-      }
-      if (!/^\d{6}$/.test(fulfillment.shipPincode.trim())) {
-        next.shipPincode = C.errors.pincode
-      }
-      if (!isValidIndianMobile(fulfillment.shipMobile)) {
-        next.shipMobile = C.errors.mobile
-      }
+    if (!isValidIndianMobile(billingMobile)) {
+      next.mobile = C.errors.mobile
     }
     setFulfillmentErrors(next)
     if (Object.keys(next).length > 0) {
       return
     }
 
-    const shipParts = fulfillment.shipSame
-      ? {
-          street: fulfillment.address.trim(),
-          line2: fulfillment.addressLine2.trim(),
-          city: fulfillment.city.trim(),
-          state: fulfillment.state.trim(),
-          pin: fulfillment.pincode.trim(),
-        }
-      : {
-          street: fulfillment.shipAddress.trim(),
-          line2: fulfillment.shipAddressLine2.trim(),
-          city: fulfillment.shipCity.trim(),
-          state: fulfillment.shipState.trim(),
-          pin: fulfillment.shipPincode.trim(),
-        }
-    const branchAddress = formatIndianShippingAddress(shipParts)
-    const shipMobile = fulfillment.shipSame
-      ? fulfillment.mobile.trim()
-      : fulfillment.shipMobile.trim()
-    const shipName = fulfillment.shipSame
-      ? name.trim() || fulfillment.shipName.trim() || 'Member'
-      : fulfillment.shipName.trim()
-
     if (previewPostPay) {
-      setOrganization(fulfillment.organizationName.trim())
-      setWorkEmail(fulfillment.workEmail.trim())
-      if (isCorporatePlan) {
-        setClaimed(true)
-        setClaimStatus('pending')
-      }
+      setOrganization(fulfillment.organizationName.trim() || organization.trim())
+      setWorkEmail(fulfillment.workEmail.trim() || workEmail.trim())
       setFlow('member')
       return
     }
@@ -827,37 +1001,19 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         throw new Error(C.errors.unavailable)
       }
       const saved = await saveBillingDetails(supabase, {
-        organizationName: fulfillment.organizationName.trim() || undefined,
+        organizationName: fulfillment.organizationName.trim() || organization.trim() || undefined,
         billingAddress: fulfillment.address.trim(),
         billingAddressLine2: fulfillment.addressLine2.trim(),
         billingCity: fulfillment.city.trim(),
         billingState: fulfillment.state.trim(),
         billingPincode: fulfillment.pincode.trim(),
-        billingMobile: fulfillment.mobile.trim(),
+        billingMobile,
         billingEmployeeId: fulfillment.employeeId.trim() || undefined,
-        workEmail: fulfillment.workEmail.trim() || undefined,
+        workEmail: fulfillment.workEmail.trim() || workEmail.trim() || undefined,
       })
-      setOrganization(saved.organizationName)
-      setWorkEmail(saved.workEmail || fulfillment.workEmail.trim())
-
-      if (isCorporatePlan) {
-        try {
-          await submitHeadphoneClaim(supabase, {
-            fullName: shipName,
-            organizationEmail: fulfillment.workEmail.trim(),
-            ecNo: fulfillment.employeeId.trim(),
-            branchAddress,
-            mobile: shipMobile,
-          })
-          setClaimed(true)
-          setClaimStatus('pending')
-        } catch (claimErr) {
-          // Billing saved — still continue; claim can be retried from Profile.
-          console.warn('[post-pay] headphone claim', claimErr)
-          showUserMessage(C.claimHeadphones, C.billingClaimPending)
-        }
-      }
-
+      setOrganization(saved.organizationName || organization)
+      setWorkEmail(saved.workEmail || workEmail)
+      // Welcome Kit is claimed on a dedicated next step — not here.
       setFlow('member')
     } catch (e) {
       setError(toUserFacingError(e, C.errors.unavailable))
@@ -879,7 +1035,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     flow === 'otp'
       ? ProductCopy.otp.titleRequired
       : flow === 'signIn'
-      ? C.signInTitle
+      ? silentSignIn
+        ? C.signingInTitle
+        : verifyMobileMode
+        ? ProductCopy.otp.title
+        : C.signInTitle
       : flow === 'plan'
       ? C.headline
       : flow === 'details'
@@ -902,7 +1062,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     flow === 'otp'
       ? ProductCopy.otp.subtitleRequired
       : flow === 'signIn'
-      ? ProductCopy.otp.title
+      ? silentSignIn
+        ? C.signingInStatus
+        : verifyMobileMode
+        ? ProductCopy.otp.subtitleRequired
+        : C.signInSubtitle
       : flow === 'plan'
       ? C.subhead
       : flow === 'details'
@@ -928,12 +1092,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   }
 
   const footerAction = () => {
-    if (busy) {
+    if (busy || checkoutStatus) {
       return
     }
     if (flow === 'plan') {
       onNextFromPlan()
     } else if (flow === 'details') {
+      setCheckoutStatus(C.checkoutPreparingBody)
       void onPay()
     } else if (flow === 'paidConfirm') {
       onContinueFromPaidConfirm()
@@ -943,7 +1108,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   }
 
   const footerLabel = (() => {
-    if (busy) {
+    if (checkoutStatus || busy) {
       return C.processing
     }
     if (flow === 'plan') {
@@ -985,284 +1150,336 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     : `₹${price.toLocaleString('en-IN')}`
 
   return (
-    <StudioFormShell
-      title={title}
-      subtitle={subtitle}
-      onBack={goBack}
-      keyboardAvoid
-      footer={
-        flow !== 'member' && flow !== 'otp' && flow !== 'signIn' ? (
-          <View style={styles.footer}>
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            {fieldErrors.terms ? <Text style={styles.error}>{fieldErrors.terms}</Text> : null}
-            <Button
-              label={footerLabel}
-              onPress={footerAction}
-              fullWidth
-              loading={busy}
-              disabled={payDisabled || planDisabled}
-            />
-            {flow === 'billing' && !justPaid && !previewPostPay ? (
-              <Pressable
-                onPress={() => {
-                  setFieldErrors({})
-                  setFlow('member')
-                }}
-                style={styles.linkBtn}
-                accessibilityRole="button"
-              >
-                <Text style={styles.linkText}>{C.billingSkip}</Text>
-              </Pressable>
-            ) : null}
-          </View>
-        ) : undefined
-      }
-    >
-      {flow === 'paidConfirm' ? (
-        <StudioCard>
-          <View style={styles.confirmBlock}>
-            <Text style={styles.confirmAmount}>{amountLabel}</Text>
-            <Text style={styles.confirmMeta}>
-              {C.paidConfirmInvoice}:{' '}
-              {paidSummary?.invoiceNumber?.trim() || C.paidConfirmInvoicePending}
-            </Text>
-            {paidSummary?.razorpayPaymentId ? (
-              <Text style={styles.confirmMeta}>
-                {C.paidConfirmPaymentId}: {paidSummary.razorpayPaymentId}
-              </Text>
-            ) : null}
-          </View>
-        </StudioCard>
-      ) : null}
-
-      {flow === 'billing' ? (
-        <PostPayFulfillmentForm
-          values={fulfillment}
-          errors={fulfillmentErrors}
-          onChange={setFulfillmentField}
-          corporate={isCorporatePlan}
-        />
-      ) : null}
-
-      {flow === 'member' ? (
-        <>
-          <WelcomeHeader justPaid={justPaid} expiresLabel={expiresLabel} planLabel={planTitle} />
+    <View style={{ flex: 1 }}>
+      <StudioFormShell
+        title={title}
+        subtitle={subtitle}
+        onBack={goBack}
+        keyboardAvoid
+        footer={
+          flow !== 'member' && flow !== 'otp' && flow !== 'signIn' ? (
+            <View style={styles.footer}>
+              {error ? <Text style={styles.error}>{error}</Text> : null}
+              {fieldErrors.terms ? <Text style={styles.error}>{fieldErrors.terms}</Text> : null}
+              <Button
+                label={footerLabel}
+                onPress={footerAction}
+                fullWidth
+                loading={busy && !checkoutStatus}
+                disabled={payDisabled || planDisabled || Boolean(checkoutStatus)}
+              />
+              {flow === 'billing' && !justPaid && !previewPostPay ? (
+                <Pressable
+                  onPress={() => {
+                    setFieldErrors({})
+                    setFlow('member')
+                  }}
+                  style={styles.linkBtn}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.linkText}>{C.billingSkip}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : undefined
+        }
+      >
+        {flow === 'paidConfirm' ? (
           <StudioCard>
-            <StudioActionRow
-              icon="download-outline"
-              title={receiptBusy ? C.opening : C.receipt}
-              onPress={() => {
-                if (!receiptBusy) {
-                  void onDownloadReceipt()
-                }
-              }}
-              disabled={receiptBusy}
-            />
-            {isCorporatePlan ? (
-              claimed ? (
-                <View style={styles.claimedRow}>
-                  <Text style={styles.claimedLabel}>{C.welcomeGift}</Text>
-                  <Text style={styles.claimedValue}>{claimLabel}</Text>
-                </View>
-              ) : (
-                <StudioActionRow
-                  icon="headset-outline"
-                  title={C.claimHeadphones}
-                  onPress={() => navigation.navigate('HeadphoneClaim')}
-                />
-              )
-            ) : null}
-            {Platform.OS === 'web' && !isInstalled ? (
+            <View style={styles.confirmBlock}>
+              <Text style={styles.confirmAmount}>{amountLabel}</Text>
+              <Text style={styles.confirmMeta}>
+                {C.paidConfirmInvoice}:{' '}
+                {paidSummary?.invoiceNumber?.trim() || C.paidConfirmInvoicePending}
+              </Text>
+              {paidSummary?.razorpayPaymentId ? (
+                <Text style={styles.confirmMeta}>
+                  {C.paidConfirmPaymentId}: {paidSummary.razorpayPaymentId}
+                </Text>
+              ) : null}
+            </View>
+          </StudioCard>
+        ) : null}
+
+        {flow === 'billing' ? (
+          <PostPayFulfillmentForm
+            values={fulfillment}
+            errors={fulfillmentErrors}
+            onChange={setFulfillmentField}
+            corporate={isCorporatePlan}
+            identity={{
+              fullName: name.trim() || displayName || '',
+              mobile: normalizeIndianMobile(fulfillment.mobile || mobile || username || ''),
+              organizationName: organization.trim() || fulfillment.organizationName,
+              workEmail: workEmail.trim() || fulfillment.workEmail,
+            }}
+          />
+        ) : null}
+
+        {flow === 'member' ? (
+          <>
+            <WelcomeHeader justPaid={justPaid} expiresLabel={expiresLabel} planLabel={planTitle} />
+            <StudioCard>
               <StudioActionRow
                 icon="download-outline"
-                title={C.installApp}
-                onPress={() => void requestInstall()}
+                title={receiptBusy ? C.opening : C.receipt}
+                onPress={() => {
+                  if (!receiptBusy) {
+                    void onDownloadReceipt()
+                  }
+                }}
+                disabled={receiptBusy}
               />
-            ) : null}
+              {isCorporatePlan ? (
+                claimed ? (
+                  <View style={styles.claimedRow}>
+                    <Text style={styles.claimedLabel}>{C.welcomeGift}</Text>
+                    <Text style={styles.claimedValue}>{claimLabel}</Text>
+                  </View>
+                ) : (
+                  <StudioActionRow
+                    icon="headset-outline"
+                    title={C.claimHeadphones}
+                    onPress={() => navigation.navigate('HeadphoneClaim')}
+                  />
+                )
+              ) : null}
+              {Platform.OS === 'web' && !isInstalled ? (
+                <StudioActionRow
+                  icon="download-outline"
+                  title={C.installApp}
+                  onPress={() => void requestInstall()}
+                />
+              ) : null}
+            </StudioCard>
+            <Button
+              label={C.enterStudio}
+              onPress={() => leaveToMainOrBack(navigation)}
+              fullWidth
+              style={styles.enterBtn}
+            />
+          </>
+        ) : null}
+
+        {flow === 'otp' ? (
+          <StudioCard padded>
+            <MobileOtpPanel
+              initialPhone={mobile}
+              allowEditPhone={false}
+              allowSkip={false}
+              autoSend={false}
+              title=""
+              subtitle=""
+              notice={error}
+              onChangeNumber={() => {
+                setError(null)
+                setFlow('details')
+              }}
+              onVerified={async ({ phone, accessToken }) => {
+                setMobile(phone)
+                setError(null)
+                const supabase = getSupabase()
+                if (!supabase) {
+                  throw new Error(C.errors.unavailable)
+                }
+                const installId = await resolveInstallId()
+                // Client widget already verified the SMS. Burn the one-shot JWT once
+                // on the server, then pay/register with install attestation (empty token).
+                await verifyMemberOtpToken(supabase, { phone, accessToken, installId })
+                clearPhoneOtpSession()
+                dispatch(setVerifiedIdentity({ phone, name: name.trim() || null }))
+                await completeJoinPay('', phone)
+              }}
+            />
           </StudioCard>
-          <Button
-            label={C.enterStudio}
-            onPress={() => leaveToMainOrBack(navigation)}
-            fullWidth
-            style={styles.enterBtn}
-          />
-        </>
-      ) : null}
+        ) : null}
 
-      {flow === 'otp' ? (
-        <StudioCard>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          <MobileOtpPanel
-            initialPhone={mobile}
-            allowEditPhone={false}
-            allowSkip={false}
-            title=""
-            subtitle=""
-            onVerified={({ phone, accessToken }) => {
-              setMobile(phone)
-              dispatch(markPhoneOtpVerified(phone))
-              setError(null)
-              return completeJoinPay(accessToken, phone)
-            }}
-          />
-        </StudioCard>
-      ) : null}
+        {flow === 'signIn' && !silentSignIn ? (
+          <StudioCard padded>
+            <MobileOtpPanel
+              initialPhone={mobile}
+              allowEditPhone
+              allowSkip={false}
+              requireExistingMember={!verifyMobileMode}
+              title=""
+              subtitle=""
+              notice={error}
+              onPhoneChange={(p) => setMobile(p)}
+              onNotRegistered={
+                verifyMobileMode
+                  ? undefined
+                  : (phone) => {
+                      setMobile(phone)
+                      setError(ProductCopy.otp.notRegistered)
+                      setFlow('details')
+                    }
+              }
+              onReuseDeviceVerification={
+                verifyMobileMode
+                  ? undefined
+                  : (phone) => {
+                      void onSignInVerified(phone, '')
+                    }
+              }
+              onVerified={({ phone, accessToken }) => {
+                if (verifyMobileMode) {
+                  void onVerifyMobileDone(phone, accessToken)
+                  return
+                }
+                void onSignInVerified(phone, accessToken)
+              }}
+            />
+          </StudioCard>
+        ) : null}
 
-      {flow === 'signIn' ? (
-        <StudioCard>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          <MobileOtpPanel
-            initialPhone={mobile}
-            allowEditPhone
-            allowSkip={false}
-            requireExistingMember
-            title=""
-            subtitle=""
-            onNotRegistered={(phone) => {
-              setMobile(phone)
-              setError(ProductCopy.otp.notRegistered)
-              setFlow('details')
-            }}
-            onVerified={({ phone, accessToken }) => {
-              void onSignInVerified(phone, accessToken)
-            }}
-          />
-        </StudioCard>
-      ) : null}
-
-      {flow === 'plan' ? (
-        <>
-          <StepRail active="plan" />
-          <PlanSelector value={memberType} onChange={setMemberType} />
-          <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
-          {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
-          {!paid ? (
-            <View style={styles.memberRow}>
-              <Text style={styles.memberPrompt}>{C.alreadyRegistered}</Text>
-              <Button
-                label={C.signIn}
-                onPress={() => setFlow('signIn')}
-                size="md"
-                style={styles.signInBtn}
-              />
+        {flow === 'signIn' && silentSignIn ? (
+          <StudioCard padded>
+            <View style={styles.silentSignIn}>
+              <Text style={styles.silentSignInTitle}>{C.signingInTitle}</Text>
+              <Text style={styles.silentSignInBody}>{C.signingInStatus}</Text>
+              <Text style={styles.silentSignInHint}>{C.signingInHint}</Text>
             </View>
-          ) : null}
-        </>
-      ) : null}
+          </StudioCard>
+        ) : null}
 
-      {flow === 'details' ? (
-        <>
-          <StepRail active="details" />
-          <View style={styles.orderChip}>
-            <Text style={styles.orderChipPlan}>{planTitle}</Text>
-            <Text style={styles.orderChipPrice}>₹{price.toLocaleString('en-IN')}</Text>
-          </View>
+        {flow === 'plan' ? (
+          <>
+            <StepRail active="plan" />
+            <PlanSelector value={memberType} onChange={setMemberType} />
+            <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
+            {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
+            {!paid && !phoneOtpVerifiedPhone ? (
+              <View style={styles.memberRow}>
+                <Text style={styles.memberPrompt}>{C.alreadyRegistered}</Text>
+                <Button
+                  label={C.signIn}
+                  onPress={() => setFlow('signIn')}
+                  size="md"
+                  style={styles.signInBtn}
+                />
+              </View>
+            ) : null}
+          </>
+        ) : null}
 
-          <FormSection title={C.sectionIdentity}>
-            <FormField
-              label={C.fields.name}
-              value={name}
-              onChangeText={setName}
-              autoCapitalize="words"
-              required
-              error={fieldErrors.name}
-            />
-            <FormField
-              label={C.fields.mobile}
-              value={mobile}
-              onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
-              keyboardType="number-pad"
-              maxLength={10}
-              readOnly={Boolean(username || phoneOtpVerifiedPhone)}
-              required
-              error={fieldErrors.mobile}
-              helper={username || phoneOtpVerifiedPhone ? C.mobileReadOnlyHint : C.mobileVerifyHint}
-            />
-          </FormSection>
+        {flow === 'details' ? (
+          <>
+            <StepRail active="details" />
+            <View style={styles.orderChip}>
+              <Text style={styles.orderChipPlan}>{planTitle}</Text>
+              <Text style={styles.orderChipPrice}>₹{price.toLocaleString('en-IN')}</Text>
+            </View>
 
-          {memberType === 'corporate' ? (
-            <FormSection title={C.sectionOrganization}>
+            <FormSection title={C.sectionIdentity}>
               <FormField
-                label={C.fields.organization}
-                value={organization}
-                onChangeText={setOrganization}
+                label={C.fields.name}
+                value={name}
+                onChangeText={setName}
                 autoCapitalize="words"
                 required
-                error={fieldErrors.organization}
+                error={fieldErrors.name}
               />
               <FormField
-                label={C.fields.workEmail}
-                value={workEmail}
-                onChangeText={setWorkEmail}
-                autoCapitalize="none"
-                keyboardType="email-address"
+                label={phoneOtpVerifiedPhone || isPro ? C.fields.verifiedMobile : C.fields.mobile}
+                value={mobile}
+                onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
+                keyboardType="number-pad"
+                maxLength={10}
+                readOnly={Boolean(phoneOtpVerifiedPhone) || isPro}
                 required
-                error={fieldErrors.workEmail}
+                error={fieldErrors.mobile}
+                helper={phoneOtpVerifiedPhone || isPro ? C.mobileReadOnlyHint : C.mobileVerifyHint}
               />
             </FormSection>
-          ) : (
-            <>
-              <Pressable
-                onPress={() => setShowCompany((v) => !v)}
-                style={styles.linkBtn}
-                accessibilityRole="button"
-              >
-                <Text style={styles.linkText}>{showCompany ? C.hideCompany : C.showCompany}</Text>
-              </Pressable>
-              {showCompany ? (
+
+            {memberType === 'corporate' ? (
+              <FormSection title={C.sectionOrganization}>
                 <FormField
-                  label={C.fields.organizationOptional}
+                  label={C.fields.organization}
                   value={organization}
                   onChangeText={setOrganization}
                   autoCapitalize="words"
+                  required
+                  error={fieldErrors.organization}
                 />
-              ) : null}
-            </>
-          )}
+                <FormField
+                  label={C.fields.workEmail}
+                  value={workEmail}
+                  onChangeText={setWorkEmail}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  required
+                  error={fieldErrors.workEmail}
+                />
+              </FormSection>
+            ) : (
+              <>
+                <Pressable
+                  onPress={() => setShowCompany((v) => !v)}
+                  style={styles.linkBtn}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.linkText}>{showCompany ? C.hideCompany : C.showCompany}</Text>
+                </Pressable>
+                {showCompany ? (
+                  <FormField
+                    label={C.fields.organizationOptional}
+                    value={organization}
+                    onChangeText={setOrganization}
+                    autoCapitalize="words"
+                  />
+                ) : null}
+              </>
+            )}
 
-          <View style={styles.termsRow}>
-            <Pressable
-              onPress={() => {
-                setAcceptedTerms((v) => !v)
-                setFieldErrors((prev) => ({ ...prev, terms: undefined }))
-              }}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: acceptedTerms }}
-              accessibilityLabel={C.acceptTerms}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 8 }}
-              style={styles.checkboxHit}
-            >
-              <View style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}>
-                {acceptedTerms ? <Text style={styles.checkMark}>✓</Text> : null}
-              </View>
-            </Pressable>
-            <Text style={styles.termsText}>
-              {C.acceptTerms}{' '}
-              <Text
-                style={styles.termsLink}
-                onPress={() => navigation.navigate('LegalDocument', { doc: 'terms' })}
+            <View style={styles.termsRow}>
+              <Pressable
+                onPress={() => {
+                  setAcceptedTerms((v) => !v)
+                  setFieldErrors((prev) => ({ ...prev, terms: undefined }))
+                }}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: acceptedTerms }}
+                accessibilityLabel={C.acceptTerms}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 8 }}
+                style={styles.checkboxHit}
               >
-                {C.termsLink}
+                <View style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}>
+                  {acceptedTerms ? <Text style={styles.checkMark}>✓</Text> : null}
+                </View>
+              </Pressable>
+              <Text style={styles.termsText}>
+                {C.acceptTerms}{' '}
+                <Text
+                  style={styles.termsLink}
+                  onPress={() => navigation.navigate('LegalDocument', { doc: 'terms' })}
+                >
+                  {C.termsLink}
+                </Text>
+                {', '}
+                <Text
+                  style={styles.termsLink}
+                  onPress={() => navigation.navigate('LegalDocument', { doc: 'privacy' })}
+                >
+                  {C.privacyLink}
+                </Text>
+                {' · '}
+                <Text
+                  style={styles.termsLink}
+                  onPress={() => navigation.navigate('LegalDocument', { doc: 'refund' })}
+                >
+                  {C.refundLink}
+                </Text>
               </Text>
-              {', '}
-              <Text
-                style={styles.termsLink}
-                onPress={() => navigation.navigate('LegalDocument', { doc: 'privacy' })}
-              >
-                {C.privacyLink}
-              </Text>
-              {' · '}
-              <Text
-                style={styles.termsLink}
-                onPress={() => navigation.navigate('LegalDocument', { doc: 'refund' })}
-              >
-                {C.refundLink}
-              </Text>
-            </Text>
-          </View>
-        </>
-      ) : null}
-    </StudioFormShell>
+            </View>
+          </>
+        ) : null}
+      </StudioFormShell>
+      <CheckoutPreparingOverlay
+        visible={Boolean(checkoutStatus)}
+        status={checkoutStatus ?? undefined}
+      />
+    </View>
   )
 }
 
@@ -1496,6 +1713,35 @@ const styles = StyleSheet.create({
   },
   signInBtn: {
     minWidth: 112,
+  },
+  silentSignIn: {
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 28,
+    paddingHorizontal: 12,
+  },
+  silentSignInTitle: {
+    fontFamily: DisplayFonts.semiBold,
+    fontSize: 22,
+    lineHeight: 28,
+    color: PraaniTheme.ink,
+    textAlign: 'center',
+    letterSpacing: -0.3,
+  },
+  silentSignInBody: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
+  },
+  silentSignInHint: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: PraaniTheme.muted,
+    textAlign: 'center',
+    marginTop: 4,
   },
   termsRow: {
     flexDirection: 'row',

@@ -24,3 +24,14 @@ Deno.test('Wave 0 migration: adds pin_failed_attempts and pin_locked_until', () 
   assertStringIncludes(sql, 'pin_failed_attempts')
   assertStringIncludes(sql, 'pin_locked_until')
 })
+
+Deno.test('leads open view: revoke from anon/authenticated', () => {
+  const sql = Deno.readTextFileSync(
+    join(here, '../../migrations/20260917153000_revoke_onboarding_leads_open_view.sql')
+  )
+  assertStringIncludes(sql, 'v_onboarding_leads_open')
+  assert(
+    /revoke\s+all\s+on\s+public\.v_onboarding_leads_open/i.test(sql),
+    'must revoke v_onboarding_leads_open from API roles'
+  )
+})

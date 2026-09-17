@@ -8,6 +8,7 @@ import reducer, {
   setEntitlements,
   setSyncError,
   setUsername,
+  setVerifiedIdentity,
 } from '../redux/billingSlice'
 import type { EntitlementSnapshot } from '../services/billing/entitlementSync'
 
@@ -88,6 +89,15 @@ describe('billingSlice', () => {
     expect(state.deviceWelcomeComplete).toBe(false)
     expect(state.bootstrapComplete).toBe(true)
     expect(state.phoneOtpVerifiedPhone).toBeNull()
+    expect(state.phoneOtpSkipped).toBe(false)
+  })
+
+  it('setVerifiedIdentity atomically sets phone, username, and optional name', () => {
+    let state = reducer(billingInitialState, markPhoneOtpSkipped())
+    state = reducer(state, setVerifiedIdentity({ phone: '9876543210', name: 'Ada' }))
+    expect(state.phoneOtpVerifiedPhone).toBe('9876543210')
+    expect(state.username).toBe('9876543210')
+    expect(state.displayName).toBe('Ada')
     expect(state.phoneOtpSkipped).toBe(false)
   })
 

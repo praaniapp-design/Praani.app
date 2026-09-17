@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { captureCreatedOrder, membershipPeriodEnd } from '../_shared/capture.ts'
+import { captureCreatedOrder, membershipPeriodEnd, planCapture } from '../_shared/capture.ts'
 
 function signaturesMatch(expected: string, actual: string): boolean {
   const a = Buffer.from(expected)
@@ -43,10 +43,11 @@ Deno.serve(async (req) => {
     const paymentId = payment?.id
     if (orderId && paymentId) {
       const now = new Date()
+      const nowIso = now.toISOString()
       const admin = createClient(supabaseUrl, serviceKey)
       const { data: row } = await admin
         .from('kit_payments')
-        .select('id, status, period_end, plan')
+        .select('id, status, period_end, plan, user_id')
         .eq('razorpay_order_id', orderId)
         .maybeSingle()
 
@@ -65,17 +66,73 @@ Deno.serve(async (req) => {
         })
       }
 
-      // Guard lives in _shared/capture.ts — cancelled orders stay cancelled.
+      // Align with verify-razorpay-payment: if another order already unlocked Pro,
+      // record this capture but do not extend period_end (ops refund).
+      let activeOther: { id: string; period_end: string | null } | null = null
+      if (row.user_id) {
+        const { data } = await admin
+          .from('kit_payments')
+          .select('id, period_end')
+          .eq('user_id', row.user_id)
+          .eq('status', 'captured')
+          .neq('razorpay_order_id', orderId)
+          .or(`period_end.gt.${nowIso},period_end.is.null`)
+          .limit(1)
+          .maybeSingle()
+        activeOther = data ?? null
+      }
+
+      const plan = planCapture({
+        existing: row,
+        activeOther,
+        now,
+        membershipPlan: row.plan,
+      })
+
+      if (plan.kind === 'processing') {
+        console.error('razorpay-webhook: skip non-created', orderId, row.status)
+        return new Response(JSON.stringify({ ok: true, skipped: row.status }), {
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+
+      if (plan.kind !== 'capture' && plan.kind !== 'duplicate') {
+        return new Response(JSON.stringify({ ok: true, skipped: plan.kind }), {
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+
+      const periodEnd =
+        plan.kind === 'duplicate'
+          ? plan.periodEnd
+          : plan.periodEnd || membershipPeriodEnd(now, row.plan)
+
       const { data, error } = await captureCreatedOrder(admin, {
         orderId,
         paymentId,
-        periodEnd: membershipPeriodEnd(now, row?.plan),
+        periodEnd,
         now,
         requireNullPeriodEnd: true,
       })
 
+      if (plan.kind === 'duplicate') {
+        console.error('razorpay-webhook: duplicate capture — refund needed', {
+          userId: row.user_id,
+          orderId,
+          paymentId,
+          existingActive: activeOther?.id,
+          recorded: data?.id,
+          error: error?.message,
+        })
+        if (data) {
+          return new Response(
+            JSON.stringify({ ok: true, duplicate: true, refundSuggested: true }),
+            { headers: { 'Content-Type': 'application/json' } }
+          )
+        }
+      }
+
       if (error || !data) {
-        // Non-created status (e.g. cancelled) — do not retry forever.
         if (row.status !== 'created') {
           console.error('razorpay-webhook: skip non-created', orderId, row.status)
           return new Response(JSON.stringify({ ok: true, skipped: row.status }), {

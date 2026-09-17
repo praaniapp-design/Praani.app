@@ -23,7 +23,7 @@ from public.kit_payments kp
 left join public.member_accounts ma on ma.user_id = kp.user_id
 where kp.status = 'captured'
   and kp.plan = 'annual_corporate'
-  and kp.amount_paise = 200000
+  and kp.amount_paise = 199900
   and (ma.work_email_verified_at is null)
 order by kp.created_at desc;
 
@@ -31,10 +31,10 @@ order by kp.created_at desc;
 select
   count(*)::int as unverified_corporate_captures,
   coalesce(sum(kp.amount_paise), 0)::bigint as total_paise_collected,
-  coalesce(sum(400000 - kp.amount_paise), 0)::bigint as estimated_discount_paise
+  coalesce(sum(399900 - kp.amount_paise), 0)::bigint as estimated_discount_paise
 from public.kit_payments kp
 left join public.member_accounts ma on ma.user_id = kp.user_id
 where kp.status = 'captured'
   and kp.plan = 'annual_corporate'
-  and kp.amount_paise = 200000
+  and kp.amount_paise = 199900
   and (ma.work_email_verified_at is null);

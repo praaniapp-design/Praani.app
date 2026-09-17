@@ -1,4 +1,11 @@
-import { planFromMemberType, rupeesForPlan, paiseForPlan } from '../constants/MembershipPricing'
+import {
+  planFromMemberType,
+  rupeesForPlan,
+  paiseForPlan,
+  catalogRupeesForPlan,
+  corporateCompareAtRupees,
+  corporateSavingsRupees,
+} from '../constants/MembershipPricing'
 import {
   formatIndianMobile,
   isValidIndianMobile,
@@ -55,22 +62,28 @@ describe('organization email', () => {
 })
 
 describe('membership plans', () => {
-  it('applies 50% for corporate employees', () => {
+  it('prices corporate membership at ₹1,999', () => {
     expect(planFromMemberType('corporate')).toBe('annual_corporate')
-    expect(rupeesForPlan('annual_corporate')).toBe(2000)
-    expect(paiseForPlan('annual_corporate')).toBe(200000)
+    expect(rupeesForPlan('annual_corporate')).toBe(1999)
+    expect(paiseForPlan('annual_corporate')).toBe(199900)
+  })
+
+  it('shows catalog compare-at pricing for corporate', () => {
+    expect(catalogRupeesForPlan('annual_corporate')).toBe(1999)
+    expect(corporateCompareAtRupees()).toBe(3999)
+    expect(corporateSavingsRupees()).toBe(2000)
   })
 
   it('keeps the full price for other', () => {
     expect(planFromMemberType('other')).toBe('annual_full')
     expect(planFromMemberType(null)).toBe('annual_full')
-    expect(rupeesForPlan('annual_full')).toBe(4000)
+    expect(rupeesForPlan('annual_full')).toBe(3999)
   })
 
   it('maps unknown and legacy test types to full price', () => {
     expect(planFromMemberType(null)).toBe('annual_full')
     expect(planFromMemberType('test')).toBe('annual_full')
-    expect(rupeesForPlan('annual_full')).toBe(4000)
-    expect(rupeesForPlan('annual_test')).toBe(4000)
+    expect(rupeesForPlan('annual_full')).toBe(3999)
+    expect(rupeesForPlan('annual_test')).toBe(3999)
   })
 })

@@ -7,7 +7,6 @@ import { StackNavigationProp } from '@react-navigation/stack'
 import { AccountSection } from '../../components/billing/AccountSection'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { Button } from '../../components/ui/Button'
-import { BreatheSettingsSection } from '../../components/profile/BreatheSettingsSection'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
 import type { IconName } from '../../components/ui/Icon'
@@ -18,7 +17,7 @@ import { ProductCopy } from '../../constants/ProductCopy'
 import { webMaxWidth } from '../../constants/responsive'
 import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
 import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
-import { useAppDispatch } from '../../hooks'
+import { useAppDispatch, useAppSelector } from '../../hooks'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { fetchOwnHeadphoneClaim } from '../../services/billing/kitCheckout'
@@ -157,7 +156,13 @@ export default function ProfileScreen({ navigation }: Props) {
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const dispatch = useAppDispatch()
   const { isInstalled, requestInstall } = usePwaInstall()
-  const { isPro, planExpiresAt } = useEntitlements()
+  const { isPro, planExpiresAt, username } = useEntitlements()
+  const phoneOtpVerifiedPhone = useAppSelector((s) => s.billing?.phoneOtpVerifiedPhone ?? null)
+  /** OTP-verified on this device (member or onboarding) — not the same as Pro. */
+  const isSignedIn = Boolean(
+    (username && username.replace(/\D/g, '').length === 10) ||
+      (phoneOtpVerifiedPhone && phoneOtpVerifiedPhone.replace(/\D/g, '').length === 10)
+  )
   const rootNav = useNavigation()
   const [claimStatus, setClaimStatus] = React.useState<string | null>(null)
   const [hasReceipt, setHasReceipt] = React.useState(false)
@@ -265,7 +270,14 @@ export default function ProfileScreen({ navigation }: Props) {
           <Text style={styles.title}>{P.title}</Text>
           <Text style={styles.subtitle}>{P.subtitle}</Text>
 
-          <AccountSection onJoinPress={isPro ? undefined : openMembership} />
+          <AccountSection
+            onJoinPress={isPro ? undefined : openMembership}
+            onVerifyMobilePress={
+              !phoneOtpVerifiedPhone
+                ? () => openMain().navigate('KitJoin', { mode: 'verifyMobile' })
+                : undefined
+            }
+          />
 
           <Text style={styles.sectionLabel}>{P.membership}</Text>
           {isPro ? (
@@ -282,11 +294,9 @@ export default function ProfileScreen({ navigation }: Props) {
             <MembershipPitchCard onJoin={openMembership} />
           )}
 
-          <BreatheSettingsSection />
-
           <Text style={styles.sectionLabel}>{P.app}</Text>
           <HabitGlassCard style={styles.listCard}>
-            {!isPro ? (
+            {!isPro && !username && !phoneOtpVerifiedPhone ? (
               <ProfileRow
                 icon="person-outline"
                 title={P.signIn}
@@ -321,13 +331,16 @@ export default function ProfileScreen({ navigation }: Props) {
               title={P.manageData}
               subtitle={P.manageDataSubtitle}
               onPress={() => navigation.navigate('ManageDataScreen')}
+              isLast={!isSignedIn}
             />
-            <ProfileRow
-              icon="log-out-outline"
-              title={P.signOut}
-              onPress={() => setSignOutOpen(true)}
-              isLast
-            />
+            {isSignedIn ? (
+              <ProfileRow
+                icon="log-out-outline"
+                title={P.signOut}
+                onPress={() => setSignOutOpen(true)}
+                isLast
+              />
+            ) : null}
           </HabitGlassCard>
         </ScrollView>
       </SafeAreaView>

@@ -14,7 +14,7 @@ const FIELDS = {
   memberName: 'bala',
   mobile: '9994276939',
   organization: 'bob',
-  amountPaise: 200000,
+  amountPaise: 199900,
   plan: 'annual_corporate',
   paymentId: 'pay_TXFhPNfU5y9yUT',
   orderId: 'order_TXFg6efDHLy2EB',
@@ -98,7 +98,7 @@ describe('receipt field formatting', () => {
   })
 
   it('writes amounts in words using Indian numbering', () => {
-    expect(amountInWords(200000)).toBe('Indian Rupees Two Thousand Only')
+    expect(amountInWords(199900)).toBe('Indian Rupees One Thousand Nine Hundred Ninety Nine Only')
     expect(amountInWords(100)).toBe('Indian Rupees One Only')
     expect(amountInWords(12345678900)).toContain('Crore')
     expect(amountInWords(250050)).toBe(
@@ -149,7 +149,7 @@ describe('receipt pdf document', () => {
   it('carries the payment identifiers, receipt number and total', () => {
     expect(doc).toContain(FIELDS.paymentId)
     expect(doc).toContain(FIELDS.orderId)
-    expect(doc).toContain('INR 2,000.00')
+    expect(doc).toContain('INR 1,999.00')
     expect(doc).toContain('PRAANI-2026-000001')
     expect(doc).toContain('Payment receipt')
     expect(doc).toContain('Total paid')

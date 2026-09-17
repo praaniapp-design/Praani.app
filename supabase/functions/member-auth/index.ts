@@ -28,6 +28,15 @@ function cleanEmployeeId(raw: unknown): string {
     .slice(0, 80)
 }
 
+/**
+ * Fail-closed: OTP/attestation required unless explicitly disabled for local demos.
+ * Accepts false / 0 / no (case-insensitive). Missing or any other value → require.
+ */
+function msg91OtpRequired(): boolean {
+  const raw = (Deno.env.get('MSG91_REQUIRE_OTP') ?? 'true').toLowerCase().trim()
+  return raw !== 'false' && raw !== '0' && raw !== 'no'
+}
+
 function randomPassword(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(24))
   let s = ''
@@ -128,7 +137,7 @@ async function requireMsg91OrInstallAttestation(
 ): Promise<{ ok: true } | { ok: false; error: string; status: number }> {
   const token = fields.accessToken.trim()
   if (token) {
-    const verified = await verifyMsg91AccessToken(token)
+    const verified = await verifyMsg91AccessToken(token, undefined, fields.phone)
     if (!verified.ok) {
       return { ok: false, error: verified.error, status: verified.status }
     }
@@ -457,7 +466,7 @@ Deno.serve(async (req) => {
       return json({ error: 'Too many requests. Try again shortly.' }, 429)
     }
 
-    const verified = await verifyMsg91AccessToken(accessToken)
+    const verified = await verifyMsg91AccessToken(accessToken, undefined, phone)
     if (!verified.ok) {
       return json({ error: verified.error }, verified.status)
     }
@@ -570,7 +579,7 @@ Deno.serve(async (req) => {
       .trim()
       .slice(0, 64)
     const accessToken = String(body?.accessToken ?? body?.['access-token'] ?? '').trim()
-    const requireMsg91Otp = (Deno.env.get('MSG91_REQUIRE_OTP') ?? '').toLowerCase() === 'true'
+    const requireMsg91Otp = msg91OtpRequired()
 
     if (!isValidIndianMobile(phone)) {
       return json({ error: 'Enter a valid mobile number.' }, 400)

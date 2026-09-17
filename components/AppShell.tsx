@@ -9,6 +9,7 @@ import useSetNavigationBarColor from '../hooks/useSetNavigationBarColor'
 import Navigation from '../navigation'
 import { BillingBootstrapRunner } from './billing/BillingBootstrapRunner'
 import { BillingPaywallProvider } from './billing/BillingPaywallProvider'
+import { SessionRecoveryModal } from './billing/SessionRecoveryModal'
 import { IosAddToHomeSheet } from './IosAddToHomeSheet'
 import { OfflineBanner } from './OfflineBanner'
 import { PwaUpdateBanner } from './PwaUpdateBanner'
@@ -36,6 +37,7 @@ export function AppShell() {
               <OfflineBanner />
               <Navigation colorScheme={colorScheme} />
               <IosAddToHomeSheet />
+              <SessionRecoveryModal />
             </PwaInstallProvider>
             <StatusBar style="light" />
           </PaperProvider>

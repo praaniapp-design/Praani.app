@@ -1,8 +1,8 @@
 # Yearly membership (Razorpay + username/PIN)
 
 ## Price
-- ₹4000 / year
-- ₹2000 / year with a work email (honor system: `@bankofbaroda.co.in`, `.com`, `.bank.in`, or any non-Gmail/Yahoo domain)
+- ₹3,999 / year
+- ₹1,999 / year with a work email (honor system: `@bankofbaroda.co.in`, `.com`, `.bank.in`, or any non-Gmail/Yahoo domain)
 - Charged as those amounts — no extra GST line in checkout
 
 ## Account
@@ -18,7 +18,7 @@
 
 ## Funnel
 1. Create username + PIN (or sign in)
-2. Optional work email → ₹2000
+2. Optional work email → ₹1,999
 3. Pay Razorpay
 4. Library unlocks
 5. Optional: add to Home Screen, then request headphones

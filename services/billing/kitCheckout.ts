@@ -71,9 +71,20 @@ function loadRazorpayScript(): Promise<void> {
   })
 }
 
+/** Warm the Razorpay script before Pay — shrinks wait after “Pay now”. */
+export function preloadRazorpayCheckout(): void {
+  if (Platform.OS !== 'web') {
+    return
+  }
+  void loadRazorpayScript().catch(() => {
+    /* best-effort */
+  })
+}
+
 export async function startMembershipCheckout(
   supabase: SupabaseClient,
-  memberType?: MemberType
+  memberType?: MemberType,
+  options?: { onCheckoutReady?: () => void }
 ): Promise<{ paymentRowId: string; plan: MembershipPlan }> {
   if (Platform.OS !== 'web') {
     throw new Error('Payment is available in the web / installed app')
@@ -89,6 +100,9 @@ export async function startMembershipCheckout(
     throw new Error('Sign in with your mobile number before paying.')
   }
 
+  // Load script in parallel with order creation.
+  const scriptReady = loadRazorpayScript()
+
   const { data, error } = await supabase.functions.invoke<OrderResponse>('create-razorpay-order', {
     body: { installId, memberType: memberType ?? '' },
   })
@@ -100,10 +114,12 @@ export async function startMembershipCheckout(
   }
 
   const chargedPlan = data.plan ?? plan
-  await loadRazorpayScript()
+  await scriptReady
   if (!window.Razorpay) {
     throw new Error('Checkout could not load. Refresh the page and try again.')
   }
+
+  options?.onCheckoutReady?.()
 
   const payment = await new Promise<RazorpaySuccess>((resolve, reject) => {
     const rzp = new window.Razorpay!({
