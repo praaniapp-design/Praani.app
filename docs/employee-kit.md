@@ -33,7 +33,7 @@
    - `create-razorpay-order`
    - `verify-razorpay-payment`
    - `razorpay-webhook`
-   - `submit-headphone-claim`
+   - `submit-welcome-kit-claim`
    - `get-payment-receipt`
    - `save-push-subscription`
    - `send-web-push`

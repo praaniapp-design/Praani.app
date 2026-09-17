@@ -574,7 +574,7 @@ Deno.serve(async (req) => {
   const organizationEmail = String(member?.work_email ?? '').trim()
 
   const { data: claim } = await admin
-    .from('headphone_claims')
+    .from('welcome_kit_claims')
     .select('ec_no')
     .eq('payment_id', payment.id)
     .maybeSingle()

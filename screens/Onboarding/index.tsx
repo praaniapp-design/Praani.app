@@ -1,14 +1,14 @@
 /**
  * OnboardingFlow — 3-step enterprise-quality app onboarding.
  *
- *   splash  →  goal  →  phone (inline OTP)  →  studio
+ *   splash  →  goal  →  profile (name + optional mobile + inline OTP)  →  studio
  *
  * Design principles:
  *  - One idea per screen. No sales decks during onboarding.
- *  - Every step is optional except the first CTA.
- *  - Name is never asked. Mobile is captured on last step, verified inline.
+ *  - Name is soft-captured for greeting + sales lead follow-up.
+ *  - Mobile is optional; OTP verifies when provided.
+ *  - Soft leads (name and/or mobile) sync to Supabase even before OTP.
  *  - "Sign in" is a text link — not a competing primary action.
- *  - Once verified the user enters the studio. No install gate during onboarding.
  */
 
 import React, { useRef, useState } from 'react'
@@ -27,11 +27,13 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { HabitTheme } from '../../constants/HabitTheme'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { ProductCopy } from '../../constants/ProductCopy'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
 import {
   markDeviceWelcomeComplete,
   markPhoneOtpSkipped,
+  setDisplayName,
   setMemberSessionActive,
   setVerifiedIdentity,
   setUsername,
@@ -51,8 +53,11 @@ import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { Icon } from '../../components/ui/Icon'
 import { Button } from '../../components/ui/Button'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
+import { reportError } from '../../services/monitoring/reportError'
 
 type Step = 'splash' | 'goal' | 'phone'
+
+const OB = ProductCopy.onboarding
 
 // ─── Goal options (kept identical for Redux compatibility) ────────────────────
 
@@ -70,31 +75,72 @@ const GOAL_OPTIONS: GoalOption[] = [
   { id: 'general', label: 'Move more', icon: 'leaf-outline' },
 ]
 
-// ─── Default wellness prefs ───────────────────────────────────────────────────
-
 const DEFAULT_MINUTES: AvailableMinutes = 5
 
 export default function OnboardingFlow() {
   const dispatch = useAppDispatch()
   const otpVerifiedPhone = useAppSelector((s) => s.billing?.phoneOtpVerifiedPhone ?? null)
+  const existingDisplayName = useAppSelector((s) => s.billing?.displayName ?? null)
 
   const [step, setStep] = useState<Step>('splash')
   const [selectedGoal, setSelectedGoal] = useState<GoalOption['id'] | null>(null)
+  const [name, setName] = useState(existingDisplayName?.trim() ?? '')
   const [mobile, setMobile] = useState('')
   const [mobileError, setMobileError] = useState<string | null>(null)
   const [showOtp, setShowOtp] = useState(false)
 
-  /** Ref so OTP callback can reference the verified phone without stale state. */
+  /** Refs so async OTP callback sees latest values. */
   const verifiedPhoneRef = useRef<string | null>(null)
+  const nameRef = useRef(name)
+  nameRef.current = name
+
+  const persistLocalIdentity = (opts?: { phone?: string | null; verified?: boolean }) => {
+    const trimmedName = nameRef.current.trim()
+    if (trimmedName.length >= 2) {
+      dispatch(setDisplayName(trimmedName))
+    }
+    const phone = opts?.phone ? normalizeIndianMobile(opts.phone) : ''
+    if (isValidIndianMobile(phone)) {
+      if (opts?.verified) {
+        dispatch(setVerifiedIdentity({ phone, name: trimmedName || null }))
+      } else {
+        dispatch(setUsername(phone))
+      }
+    }
+  }
+
+  const saveLead = (opts?: { phone?: string | null; phoneVerified?: boolean }) => {
+    const trimmedName = nameRef.current.trim()
+    const phone = opts?.phone ? normalizeIndianMobile(opts.phone) : normalizeIndianMobile(mobile)
+    void captureOnboardingLead({
+      fullName: trimmedName.length >= 2 ? trimmedName : null,
+      mobile: isValidIndianMobile(phone) ? phone : null,
+      phoneVerified: Boolean(opts?.phoneVerified),
+    })
+  }
 
   // ─── Enter studio ────────────────────────────────────────────────────────
 
-  const enterStudio = (verifiedOverride?: string | null) => {
-    const verified = verifiedOverride ?? verifiedPhoneRef.current ?? otpVerifiedPhone ?? null
+  const enterStudio = (opts?: {
+    verifiedPhone?: string | null
+    phoneVerified?: boolean
+    skipLead?: boolean
+  }) => {
+    const verified = opts?.verifiedPhone ?? verifiedPhoneRef.current ?? otpVerifiedPhone ?? null
     const verifiedDigits = verified ? normalizeIndianMobile(verified) : ''
+    const phoneVerified =
+      opts?.phoneVerified ?? (isValidIndianMobile(verifiedDigits) && Boolean(verified))
 
-    if (isValidIndianMobile(verifiedDigits)) {
-      void captureOnboardingLead({ mobile: verifiedDigits, phoneVerified: true })
+    persistLocalIdentity({
+      phone: isValidIndianMobile(verifiedDigits) ? verifiedDigits : mobile,
+      verified: phoneVerified && isValidIndianMobile(verifiedDigits),
+    })
+
+    if (!opts?.skipLead) {
+      saveLead({
+        phone: isValidIndianMobile(verifiedDigits) ? verifiedDigits : mobile,
+        phoneVerified: phoneVerified && isValidIndianMobile(verifiedDigits),
+      })
     }
 
     dispatch(completeOnboarding())
@@ -107,84 +153,104 @@ export default function OnboardingFlow() {
     if (selectedGoal) {
       dispatch(setOnboardingGoal(selectedGoal))
     }
-    // Set default wellness prefs (adapts after usage; user never asked about time)
     dispatch(setWellnessPrefs({ availableMinutes: DEFAULT_MINUTES, preferredSlot: 'workday' }))
     setStep('phone')
   }
 
-  // ─── Phone step ──────────────────────────────────────────────────────────
+  // ─── Phone / profile step ────────────────────────────────────────────────
 
   const onPhoneContinue = () => {
+    const typedName = name.trim()
+    if (typedName.length >= 2) {
+      dispatch(setDisplayName(typedName))
+    }
+
     const typed = mobile.trim()
     if (!typed) {
-      // blank → skip mobile entirely
-      enterStudio(null)
+      // Name-only or blank — enter studio; still capture soft lead if name present
+      enterStudio({ verifiedPhone: null, phoneVerified: false })
       return
     }
     if (!isValidIndianMobile(typed)) {
-      setMobileError('Enter a valid 10-digit mobile number.')
+      setMobileError(OB.mobileInvalid)
       return
     }
     setMobileError(null)
     const digits = normalizeIndianMobile(typed)
 
     // Already verified this session — skip a second OTP
-    if (phoneOtpSessionMatches(digits)) {
+    if (phoneOtpSessionMatches(digits) || otpVerifiedPhone === digits) {
       verifiedPhoneRef.current = digits
-      dispatch(setVerifiedIdentity({ phone: digits }))
-      enterStudio(digits)
+      dispatch(setVerifiedIdentity({ phone: digits, name: typedName || null }))
+      enterStudio({ verifiedPhone: digits, phoneVerified: true })
       return
     }
 
-    dispatch(setUsername(digits)) // optimistic — locked in once OTP verified
+    dispatch(setUsername(digits))
+    // Soft lead before OTP — sales can follow up even if they abandon verify
+    saveLead({ phone: digits, phoneVerified: false })
     setShowOtp(true)
   }
 
   const onOtpVerified = async (payload: { phone: string; accessToken: string }) => {
     const phone = normalizeIndianMobile(payload.phone)
     verifiedPhoneRef.current = phone
-    const supabase = getSupabase()
-    if (!supabase) {
-      throw new Error('Membership is temporarily unavailable.')
-    }
-
-    await ensureKitAuthSession()
-
-    // Try to create a real member session (login first as the most common case)
-    let fullName: string | null = null
+    const localName = nameRef.current.trim()
     try {
-      const result = await loginMemberWithOtp(supabase, {
-        phone,
-        accessToken: payload.accessToken,
-      })
-      fullName = result?.fullName ?? null
-    } catch {
-      // Member might not exist yet — just verify identity locally via verifyMemberOtpToken
-      const installId = await getOrCreateInstallId()
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error('Membership is temporarily unavailable.')
+      }
+
+      await ensureKitAuthSession()
+
+      let fullName: string | null = localName.length >= 2 ? localName : null
       try {
-        await verifyMemberOtpToken(supabase, {
+        const result = await loginMemberWithOtp(supabase, {
           phone,
           accessToken: payload.accessToken,
-          installId,
         })
+        // Prefer typed onboarding name; fall back to existing member profile
+        fullName = localName.length >= 2 ? localName : result?.fullName ?? null
       } catch {
-        // ignore — OTP still valid locally
+        const installId = await getOrCreateInstallId()
+        try {
+          await verifyMemberOtpToken(supabase, {
+            phone,
+            accessToken: payload.accessToken,
+            installId,
+          })
+        } catch {
+          // Attestation optional — local OTP success still counts for device identity
+        }
       }
-    }
 
-    clearPhoneOtpSession()
-    dispatch(setMemberSessionActive({ phone, name: fullName }))
-    void captureOnboardingLead({ mobile: phone, phoneVerified: true })
-    enterStudio(phone)
+      clearPhoneOtpSession()
+      dispatch(setMemberSessionActive({ phone, name: fullName }))
+      void captureOnboardingLead({
+        fullName,
+        mobile: phone,
+        phoneVerified: true,
+      })
+      enterStudio({ verifiedPhone: phone, phoneVerified: true, skipLead: true })
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Verification failed. Please try again.'
+      setMobileError(msg)
+      setShowOtp(false)
+      void reportError({
+        errorType: 'otp',
+        message: msg,
+        context: { screen: 'Onboarding', step: 'onOtpVerified', phone },
+      })
+    }
   }
 
   const onOtpSkip = () => {
     verifiedPhoneRef.current = null
     dispatch(markPhoneOtpSkipped())
-    enterStudio(null)
+    // Keep mobile as soft lead (unverified) + name
+    enterStudio({ verifiedPhone: null, phoneVerified: false })
   }
-
-  // ─── Sign in (member who skipped earlier) ────────────────────────────────
 
   const onSignIn = () => {
     queueOpenMemberSignIn(dispatch)
@@ -192,7 +258,7 @@ export default function OnboardingFlow() {
     dispatch(markDeviceWelcomeComplete())
   }
 
-  // ─── Render ──────────────────────────────────────────────────────────────
+  const primaryCtaLabel = mobile.length === 10 ? OB.verifyCta : OB.enterStudioCta
 
   return (
     <View style={styles.root}>
@@ -212,7 +278,6 @@ export default function OnboardingFlow() {
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            {/* ── Screen 1: Splash ── */}
             {step === 'splash' ? (
               <View style={styles.step}>
                 <PraaniLogo size={80} style={styles.logo} />
@@ -233,7 +298,6 @@ export default function OnboardingFlow() {
                 </View>
               </View>
             ) : step === 'goal' ? (
-              /* ── Screen 2: One goal ── */
               <View style={styles.step}>
                 <Text style={styles.eyebrow}>QUICK QUESTION</Text>
                 <Text style={styles.title}>What brings you here?</Text>
@@ -278,17 +342,26 @@ export default function OnboardingFlow() {
                 </View>
               </View>
             ) : (
-              /* ── Screen 3: Phone + inline OTP ── */
               <View style={styles.step}>
                 {!showOtp ? (
                   <>
                     <PraaniLogo size={56} style={styles.logoSmall} />
-                    <Text style={styles.eyebrow}>ONE-TAP SIGN-IN</Text>
-                    <Text style={styles.title}>Save your progress</Text>
-                    <Text style={styles.sub}>
-                      Add your mobile to sign in from any device.{'\n'}Completely optional.
-                    </Text>
+                    <Text style={styles.eyebrow}>{OB.profileEyebrow}</Text>
+                    <Text style={styles.title}>{OB.profileTitle}</Text>
+                    <Text style={styles.sub}>{OB.profileSub}</Text>
+
                     <View style={styles.phoneBlock}>
+                      <TextInput
+                        style={styles.nameInput}
+                        value={name}
+                        onChangeText={(t) => setName(t.slice(0, 60))}
+                        placeholder={OB.namePlaceholder}
+                        placeholderTextColor={PraaniTheme.muted}
+                        autoCapitalize="words"
+                        autoCorrect={false}
+                        returnKeyType="next"
+                      />
+
                       <View style={styles.phoneRow}>
                         <View style={styles.prefix}>
                           <Text style={styles.prefixText}>+91</Text>
@@ -300,7 +373,7 @@ export default function OnboardingFlow() {
                             setMobile(t.replace(/\D/g, '').slice(0, 10))
                             setMobileError(null)
                           }}
-                          placeholder="10-digit number"
+                          placeholder={OB.mobilePlaceholder}
                           placeholderTextColor={PraaniTheme.muted}
                           keyboardType="number-pad"
                           maxLength={10}
@@ -308,23 +381,20 @@ export default function OnboardingFlow() {
                         />
                       </View>
                       {otpVerifiedPhone ? (
-                        <Text style={styles.verifiedHint}>✓ Verified on this device</Text>
+                        <Text style={styles.verifiedHint}>{OB.verifiedHint}</Text>
                       ) : null}
                       {mobileError ? <Text style={styles.errorText}>{mobileError}</Text> : null}
                     </View>
+
                     <View style={styles.ctaStack}>
-                      <Button
-                        label={mobile.length === 10 ? 'Verify with OTP' : 'Enter studio'}
-                        onPress={onPhoneContinue}
-                        fullWidth
-                      />
+                      <Button label={primaryCtaLabel} onPress={onPhoneContinue} fullWidth />
                       <Pressable
-                        onPress={() => enterStudio(null)}
+                        onPress={() => enterStudio({ verifiedPhone: null, phoneVerified: false })}
                         style={styles.skipLink}
                         accessibilityRole="button"
-                        accessibilityLabel="Skip for now"
+                        accessibilityLabel={OB.skip}
                       >
-                        <Text style={styles.skipText}>Skip for now</Text>
+                        <Text style={styles.skipText}>{OB.skip}</Text>
                       </Pressable>
                     </View>
                   </>
@@ -362,8 +432,6 @@ export default function OnboardingFlow() {
     </View>
   )
 }
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
@@ -428,7 +496,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.muted,
   },
-  // ── Goal pills ──
   pillGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -461,8 +528,17 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   pressed: { opacity: 0.7 },
-  // ── Phone block ──
-  phoneBlock: { width: '100%', gap: 8, marginBottom: 8 },
+  phoneBlock: { width: '100%', gap: 10, marginBottom: 8 },
+  nameInput: {
+    width: '100%',
+    fontFamily: HomeFonts.regular,
+    fontSize: 18,
+    color: PraaniTheme.ink,
+    backgroundColor: PraaniTheme.primaryLight,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
   phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   prefix: {
     backgroundColor: PraaniTheme.primaryLight,

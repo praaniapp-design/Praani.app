@@ -64,7 +64,8 @@ Praani has **no in-app admin UI**. Maintenance = these surfaces:
 |--------------|---------|
 | `member_accounts` | Mobile (`username`), name, org, PIN hash, work email, billing fields |
 | `kit_payments` | Orders/payments, invoice numbers, membership period |
-| `headphone_claims` | Shipping claims after corporate membership |
+| `welcome_kit_claims` | Shipping claims after corporate membership (renamed from headphone_claims) |
+| `app_error_logs` | Client crash/API reports for solo-maintainer debugging |
 | `onboarding_leads` | Free name/mobile before pay |
 | `support_pin_resets` | Forgot-PIN support queue |
 | `member_practice_daily` | Practice minutes/sessions rollup |
@@ -80,7 +81,8 @@ Praani has **no in-app admin UI**. Maintenance = these surfaces:
 | `verify-razorpay-payment` | Confirm payment from client |
 | `razorpay-webhook` | Server-side capture safety net |
 | `get-payment-receipt` | Receipt JSON/HTML for PDF |
-| `submit-headphone-claim` | Claim headphones |
+| `submit-welcome-kit-claim` | Claim Welcome Kit |
+| `log-client-error` | Store client crash/API errors in app_error_logs |
 | `verify-org-email` | Work-email magic link |
 | `capture-onboarding-lead` | Free onboarding lead capture |
 
@@ -155,9 +157,9 @@ where status = 'captured'
 ### C. Ops queues (10 min)
 
 ```sql
--- Pending headphone claims
+-- Pending Welcome Kit claims
 select id, full_name, mobile, ec_no, organization_email, status, created_at
-from public.headphone_claims
+from public.welcome_kit_claims
 where status = 'pending'
 order by created_at asc;
 ```
@@ -189,7 +191,7 @@ In Supabase → Edge Functions → Logs, scan last 24h for errors in:
 3. `verify-razorpay-payment`
 4. `razorpay-webhook`
 5. `get-payment-receipt`
-6. `submit-headphone-claim`
+6. `submit-welcome-kit-claim`
 7. `verify-org-email`
 
 Known risk to watch: webhook misconfig (`RAZORPAY_WEBHOOK_SECRET`) — see `docs/qa/risk-register.md`.
@@ -277,7 +279,7 @@ order by created_at desc;
 ### 4.2 Headphone claim status update (after real shipping)
 
 ```sql
-update public.headphone_claims
+update public.welcome_kit_claims
 set status = 'shipped',  -- or delivered
     updated_at = now()
 where id = 'CLAIM_UUID';
@@ -317,7 +319,8 @@ npx supabase functions deploy member-auth
 npx supabase functions deploy create-razorpay-order
 npx supabase functions deploy verify-razorpay-payment
 npx supabase functions deploy get-payment-receipt
-npx supabase functions deploy submit-headphone-claim
+npx supabase functions deploy submit-welcome-kit-claim
+npx supabase functions deploy log-client-error
 npx supabase functions deploy razorpay-webhook
 ```
 
@@ -400,7 +403,7 @@ Typical flow:
 1. Membership `captured` + active `period_end`.
 2. Work email verified (`work_email_verified_at`).
 3. No existing claim for that `payment_id`.
-4. Check `submit-headphone-claim` logs.
+4. Check `submit-welcome-kit-claim` logs.
 
 ---
 

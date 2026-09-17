@@ -54,14 +54,16 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
       }
     }
 
-    // Clear any prior recovery flag if we now have a valid session
-    dispatch(setSessionNeedsRecovery(false))
-
     const snap = await fetchEntitlements(supabase)
     dispatch(setEntitlements(snap))
     dispatch(setSyncError(null))
+    // Only clear recovery after a full successful bootstrap
+    dispatch(setSessionNeedsRecovery(false))
   } catch (e) {
     dispatch(setSyncError(e instanceof Error ? e.message : String(e)))
+    // Keep sessionNeedsRecovery true if it was set; also flag when entitlements
+    // fail after we already had a session (caller may have been Pro on device).
+    // Do not force-clear here — recovery modal uses billing.isPro + flag.
   } finally {
     dispatch(setBootstrapComplete(true))
   }

@@ -235,7 +235,7 @@ export async function fetchOwnHeadphoneClaim(
     return null
   }
   const { data } = await supabase
-    .from('headphone_claims')
+    .from('welcome_kit_claims')
     .select('id, status')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
@@ -258,7 +258,7 @@ export async function submitHeadphoneClaim(
     ok?: boolean
     claimId?: string
     error?: string
-  }>('submit-headphone-claim', { body: fields })
+  }>('submit-welcome-kit-claim', { body: fields })
   if (error) {
     const msg =
       data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'

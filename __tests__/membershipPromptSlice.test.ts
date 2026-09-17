@@ -1,5 +1,6 @@
 import reducer, {
   dismissHomeStrip,
+  dismissMobileNudge,
   dismissPaywall,
   membershipPromptInitialState,
   recordAppOpen,
@@ -7,6 +8,7 @@ import reducer, {
   resetMembershipPrompts,
   selectCanShowPaywall,
   selectShowHomeStrip,
+  selectShowMobileNudge,
 } from '../redux/membershipPromptSlice'
 import type { MembershipPromptState } from '../redux/membershipPromptSlice'
 
@@ -128,5 +130,53 @@ describe('membershipPromptSlice', () => {
     state = reducer(state, dismissPaywall({ hours: 12 }))
     state = reducer(state, resetMembershipPrompts())
     expect(state).toEqual(membershipPromptInitialState)
+  })
+
+  describe('dismissMobileNudge + selectShowMobileNudge', () => {
+    it('increments shown count and hides until dismiss window expires', () => {
+      const state = reducer(membershipPromptInitialState, dismissMobileNudge({ hours: 24 }))
+      expect(state.mobileNudgeShownCount).toBe(1)
+      expect(state.mobileNudgeDismissedUntil).toBeGreaterThan(Date.now())
+
+      expect(
+        selectShowMobileNudge({
+          billing: { isPro: false, isPhoneVerified: false, phoneOtpVerifiedPhone: null },
+          membershipPrompt: { ...state, appOpenCount: 2 },
+        })
+      ).toBe(false)
+    })
+
+    it('hides when Pro or already phone-verified', () => {
+      const base = {
+        membershipPrompt: { ...membershipPromptInitialState, appOpenCount: 2 },
+      }
+      expect(
+        selectShowMobileNudge({
+          ...base,
+          billing: { isPro: true, isPhoneVerified: false },
+        })
+      ).toBe(false)
+      expect(
+        selectShowMobileNudge({
+          ...base,
+          billing: { isPro: false, isPhoneVerified: true },
+        })
+      ).toBe(false)
+      expect(
+        selectShowMobileNudge({
+          ...base,
+          billing: { isPro: false, isPhoneVerified: false, phoneOtpVerifiedPhone: '9876543210' },
+        })
+      ).toBe(false)
+    })
+
+    it('shows for unverified guests after first open when not dismissed', () => {
+      expect(
+        selectShowMobileNudge({
+          billing: { isPro: false, isPhoneVerified: false, phoneOtpVerifiedPhone: null },
+          membershipPrompt: { ...membershipPromptInitialState, appOpenCount: 1 },
+        })
+      ).toBe(true)
+    })
   })
 })

@@ -1,22 +1,26 @@
 import { shouldCaptureOnboardingLead } from '../captureOnboardingLead'
 
 describe('shouldCaptureOnboardingLead', () => {
-  it('captures only when phoneVerified and mobile is valid', () => {
+  it('captures verified or unverified valid mobile', () => {
     expect(shouldCaptureOnboardingLead({ mobile: '9812345678', phoneVerified: true })).toBe(true)
+    expect(shouldCaptureOnboardingLead({ mobile: '9812345678', phoneVerified: false })).toBe(true)
+    expect(shouldCaptureOnboardingLead({ mobile: '9812345678' })).toBe(true)
   })
 
-  it('rejects unverified mobile even when valid', () => {
-    expect(shouldCaptureOnboardingLead({ mobile: '9812345678' })).toBe(false)
-    expect(shouldCaptureOnboardingLead({ mobile: '9812345678', phoneVerified: false })).toBe(false)
+  it('captures name-only soft leads for follow-up', () => {
+    expect(shouldCaptureOnboardingLead({ fullName: 'Ada' })).toBe(true)
+    expect(shouldCaptureOnboardingLead({ fullName: 'Ada', mobile: '' })).toBe(true)
   })
 
-  it('rejects name-only and invalid mobile', () => {
-    expect(shouldCaptureOnboardingLead({ fullName: 'Ada', phoneVerified: true })).toBe(false)
-    expect(shouldCaptureOnboardingLead({ fullName: '', mobile: '', phoneVerified: true })).toBe(
-      false
-    )
-    expect(shouldCaptureOnboardingLead({ fullName: 'A', mobile: '123', phoneVerified: true })).toBe(
-      false
-    )
+  it('captures name + mobile together', () => {
+    expect(
+      shouldCaptureOnboardingLead({ fullName: 'Ada', mobile: '9812345678', phoneVerified: false })
+    ).toBe(true)
+  })
+
+  it('rejects empty / invalid contact', () => {
+    expect(shouldCaptureOnboardingLead({ fullName: '', mobile: '' })).toBe(false)
+    expect(shouldCaptureOnboardingLead({ fullName: 'A', mobile: '123' })).toBe(false)
+    expect(shouldCaptureOnboardingLead({})).toBe(false)
   })
 })

@@ -1,6 +1,8 @@
-﻿/**
- * Submit headphone claim after captured payment.
+/**
+ * Submit Welcome Kit claim after captured corporate payment.
  * Body: { fullName, organizationEmail, ecNo, branchAddress, mobile }
+ *
+ * Writes to public.welcome_kit_claims (renamed from headphone_claims).
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import {
@@ -128,18 +130,15 @@ Deno.serve(async (req) => {
   }
 
   const { data: existing } = await admin
-    .from('headphone_claims')
+    .from('welcome_kit_claims')
     .select('id')
     .eq('payment_id', payment.id)
     .maybeSingle()
   if (existing) {
-    return new Response(
-      JSON.stringify({ error: 'Welcome Gift already claimed for this payment' }),
-      {
-        status: 409,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    )
+    return new Response(JSON.stringify({ error: 'Welcome Kit already claimed for this payment' }), {
+      status: 409,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
   }
 
   await admin
@@ -148,7 +147,7 @@ Deno.serve(async (req) => {
     .eq('user_id', user.id)
 
   const { data: claim, error: claimErr } = await admin
-    .from('headphone_claims')
+    .from('welcome_kit_claims')
     .insert({
       user_id: user.id,
       payment_id: payment.id,
@@ -164,11 +163,11 @@ Deno.serve(async (req) => {
     .single()
 
   if (claimErr) {
-    console.error('submit-headphone-claim: insert failed', claimErr.message)
+    console.error('submit-welcome-kit-claim: insert failed', claimErr.message)
     return new Response(
       JSON.stringify({
         error:
-          'This claim could not be submitted. If you already claimed the Welcome Gift, check Profile for status.',
+          'This claim could not be submitted. If you already claimed the Welcome Kit, check Profile for status.',
       }),
       {
         status: 409,
@@ -188,7 +187,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           from: 'claims@praani.app',
           to: [opsEmail],
-          subject: `Headphone claim: ${claimName} (${ecNo})`,
+          subject: `Welcome Kit claim: ${claimName} (${ecNo})`,
           text: `${claimName}\n${organizationEmail}\n${organizationName}\nEmployee number: ${ecNo}\nMobile: ${claimMobile}\n\n${branchAddress}\n\nClaim ${claim.id}`,
         }),
       })

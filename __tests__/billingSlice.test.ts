@@ -6,6 +6,8 @@ import reducer, {
   resetBilling,
   setDisplayName,
   setEntitlements,
+  setMemberSessionActive,
+  setSessionNeedsRecovery,
   setSyncError,
   setUsername,
   setVerifiedIdentity,
@@ -112,5 +114,37 @@ describe('billingSlice', () => {
     state = reducer(state, markPhoneOtpSkipped())
     expect(state.phoneOtpSkipped).toBe(true)
     expect(state.phoneOtpVerifiedPhone).toBeNull()
+  })
+
+  it('setMemberSessionActive marks phone verified and clears recovery', () => {
+    let state = reducer(billingInitialState, setSessionNeedsRecovery(true))
+    state = reducer(state, markPhoneOtpSkipped())
+    state = reducer(state, setMemberSessionActive({ phone: '9876543210', name: 'Priya' }))
+    expect(state.isPhoneVerified).toBe(true)
+    expect(state.verifiedPhone).toBe('9876543210')
+    expect(state.phoneOtpVerifiedPhone).toBe('9876543210')
+    expect(state.username).toBe('9876543210')
+    expect(state.displayName).toBe('Priya')
+    expect(state.phoneOtpSkipped).toBe(false)
+    expect(state.sessionNeedsRecovery).toBe(false)
+  })
+
+  it('setSessionNeedsRecovery toggles recovery flag', () => {
+    let state = reducer(billingInitialState, setSessionNeedsRecovery(true))
+    expect(state.sessionNeedsRecovery).toBe(true)
+    state = reducer(state, setSessionNeedsRecovery(false))
+    expect(state.sessionNeedsRecovery).toBe(false)
+  })
+
+  it('resetBilling clears member session identity flags', () => {
+    let state = reducer(
+      billingInitialState,
+      setMemberSessionActive({ phone: '9876543210', name: 'Priya' })
+    )
+    state = reducer(state, setSessionNeedsRecovery(true))
+    state = reducer(state, resetBilling())
+    expect(state.isPhoneVerified).toBe(false)
+    expect(state.verifiedPhone).toBeNull()
+    expect(state.sessionNeedsRecovery).toBe(false)
   })
 })

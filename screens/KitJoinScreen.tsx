@@ -70,6 +70,7 @@ import type { MainStackParamList } from '../types'
 import { leaveToMainOrBack, resetToMainHome } from '../utils/navigateToMain'
 import { showUserMessage } from '../utils/showUserMessage'
 import { toUserFacingError } from '../utils/userFacingError'
+import { reportError } from '../services/monitoring/reportError'
 
 const C = ProductCopy.membership
 
@@ -376,7 +377,19 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   }, [dispatch, isPro, previewPostPay])
 
   useEffect(() => {
-    void refresh()
+    void (async () => {
+      try {
+        await refresh()
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e)
+        setError(toUserFacingError(e, C.errors.unavailable))
+        void reportError({
+          errorType: 'api',
+          message: msg,
+          context: { screen: 'KitJoin', step: 'refresh' },
+        })
+      }
+    })()
   }, [refresh])
 
   const resolveInstallId = async () => installId || (await getOrCreateInstallId())
@@ -834,9 +847,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         })
         applyAuthProfile(profile, digits)
         await refreshBillingEntitlements(dispatch)
+        leaveAfterAuth()
+      } else {
+        // OTP succeeded but this mobile is not a registered member yet.
+        showUserMessage(
+          'Mobile verified',
+          'No membership account for this number yet. You can join from Membership.'
+        )
+        setError('No account for this mobile. Enter your name to join, or try a different number.')
       }
-
-      leaveAfterAuth()
     } catch (e) {
       setError(toUserFacingError(e, ProductCopy.otp.verifyFailed))
     } finally {

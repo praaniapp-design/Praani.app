@@ -3,6 +3,7 @@ import type { ErrorInfo, ReactNode } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../constants/HomeTypography'
 import YogaTheme from '../constants/YogaTheme'
+import { reportError } from '../services/monitoring/reportError'
 
 type Props = {
   children: ReactNode
@@ -23,6 +24,14 @@ export class AppErrorBoundary extends Component<Props, State> {
     if (__DEV__) {
       console.error('[AppErrorBoundary]', error, info.componentStack)
     }
+    void reportError({
+      errorType: 'crash',
+      message: error?.message || String(error),
+      context: {
+        componentStack: info.componentStack?.slice(0, 1500) ?? null,
+        name: error?.name ?? null,
+      },
+    })
   }
 
   private handleReset = () => {

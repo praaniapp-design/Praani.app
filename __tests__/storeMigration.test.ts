@@ -2,10 +2,10 @@ import { billingInitialState } from '../redux/billingSlice'
 import { membershipPromptInitialState } from '../redux/membershipPromptSlice'
 
 /**
- * Persist config is version 16 in redux/store.ts.
+ * Persist config is version 17 in redux/store.ts.
  * Migration seeds missing keys and clears persisted entitlement flags.
  */
-describe('store migration persist v16 expectations', () => {
+describe('store migration persist v17 expectations', () => {
   it('billingInitialState has the expected entitlement keys', () => {
     expect(billingInitialState).toEqual(
       expect.objectContaining({
@@ -19,6 +19,11 @@ describe('store migration persist v16 expectations', () => {
         displayName: null,
         installId: null,
         lastSyncError: null,
+        phoneOtpVerifiedPhone: null,
+        phoneOtpSkipped: false,
+        isPhoneVerified: false,
+        verifiedPhone: null,
+        sessionNeedsRecovery: false,
       })
     )
     expect(Object.keys(billingInitialState).sort()).toEqual(
@@ -27,12 +32,17 @@ describe('store migration persist v16 expectations', () => {
         'deviceWelcomeComplete',
         'displayName',
         'installId',
+        'isPhoneVerified',
         'isPro',
         'lastSyncError',
         'lastSyncedAt',
         'linkedEmail',
+        'phoneOtpSkipped',
+        'phoneOtpVerifiedPhone',
         'planExpiresAt',
+        'sessionNeedsRecovery',
         'username',
+        'verifiedPhone',
       ].sort()
     )
   })
@@ -52,6 +62,8 @@ describe('store migration persist v16 expectations', () => {
         lastFirstCompletionLabel: null,
         pendingOpenCheckout: false,
         pendingOpenSignIn: false,
+        mobileNudgeDismissedUntil: null,
+        mobileNudgeShownCount: 0,
       })
     )
     expect(Object.keys(membershipPromptInitialState).sort()).toEqual(
@@ -62,6 +74,8 @@ describe('store migration persist v16 expectations', () => {
         'homeStripDismissedUntil',
         'lastFirstCompletionLabel',
         'lastShownAt',
+        'mobileNudgeDismissedUntil',
+        'mobileNudgeShownCount',
         'pendingFirstCompletion',
         'pendingOpenCheckout',
         'pendingOpenSignIn',

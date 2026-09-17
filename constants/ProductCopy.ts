@@ -434,4 +434,16 @@ export const ProductCopy = {
     onboardingStart: 'Start free',
     onboardingSignIn: 'Sign in',
   },
+  onboarding: {
+    profileEyebrow: 'A QUICK INTRO',
+    profileTitle: 'What should we call you?',
+    profileSub: 'So we can greet you by name. Mobile is optional.',
+    namePlaceholder: 'Your first name',
+    mobilePlaceholder: '10-digit number',
+    verifyCta: 'Verify with OTP',
+    enterStudioCta: 'Enter studio',
+    skip: 'Skip for now',
+    verifiedHint: '✓ Verified on this device',
+    mobileInvalid: 'Enter a valid 10-digit mobile number.',
+  },
 } as const

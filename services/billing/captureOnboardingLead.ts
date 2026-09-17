@@ -5,24 +5,26 @@ import { ensureKitAuthSession } from './runBillingSync'
 
 /**
  * Persist free-onboarding name/mobile to Supabase for sales follow-up.
- * Only stores OTP-verified mobiles (phoneVerified: true).
+ *
+ * Soft leads are welcome: name and/or mobile may be saved before OTP.
+ * OTP verification is tracked separately (phoneVerified) and does not
+ * gate lead capture — conversion follow-up needs early contact data.
  * Non-blocking: failures are swallowed so onboarding UX never stalls.
  */
 export async function captureOnboardingLead(fields: {
   fullName?: string | null
   mobile?: string | null
-  /** Required — leads must not use unverified numbers. */
+  /** True only after MSG91 OTP succeeded on this device. */
   phoneVerified?: boolean
 }): Promise<void> {
-  if (!fields.phoneVerified) {
+  if (!shouldCaptureOnboardingLead(fields)) {
     return
   }
+
   const name = (fields.fullName ?? '').trim()
   const digits = normalizeIndianMobile(fields.mobile ?? '')
   const mobile = isValidIndianMobile(digits) ? digits : ''
-  if (!mobile) {
-    return
-  }
+  const phoneVerified = Boolean(fields.phoneVerified)
 
   try {
     await ensureKitAuthSession()
@@ -39,11 +41,11 @@ export async function captureOnboardingLead(fields: {
     const installId = await getOrCreateInstallId()
     await supabase.functions.invoke('capture-onboarding-lead', {
       body: {
-        fullName: name || undefined,
-        mobile,
+        fullName: name.length >= 2 ? name : undefined,
+        mobile: mobile || undefined,
         installId,
         source: 'onboarding',
-        phoneVerified: true,
+        phoneVerified,
       },
     })
   } catch (e) {
@@ -51,15 +53,18 @@ export async function captureOnboardingLead(fields: {
   }
 }
 
-/** Same validation gate — verified mobile only. */
+/**
+ * Capture when we have a valid mobile and/or a usable name (≥2 chars).
+ * Verified flag is optional — unverified leads are valid for follow-up.
+ */
 export function shouldCaptureOnboardingLead(fields: {
   fullName?: string | null
   mobile?: string | null
   phoneVerified?: boolean
 }): boolean {
-  if (!fields.phoneVerified) {
-    return false
-  }
+  const name = (fields.fullName ?? '').trim()
   const digits = normalizeIndianMobile(fields.mobile ?? '')
-  return isValidIndianMobile(digits)
+  const hasName = name.length >= 2
+  const hasMobile = isValidIndianMobile(digits)
+  return hasName || hasMobile
 }
