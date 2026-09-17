@@ -498,47 +498,65 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       const signedInAsPhone =
         Boolean(profile.username) && normalizeIndianMobile(profile.username || '') === digits
 
-      // Already authenticated as this member — pay without re-OTP.
-      if (check.exists && signedInAsPhone) {
+      // Redux identity from onboarding OTP or member sign-in on this device.
+      const trustedLocalPhone = normalizeIndianMobile(phoneOtpVerifiedPhone || username || '')
+      const deviceAlreadyVerified =
+        !phoneOtpSkipped && isValidIndianMobile(trustedLocalPhone) && trustedLocalPhone === digits
+
+      const proceedWithoutOtp = async (authProfile: typeof profile) => {
         dispatch(markPhoneOtpVerified(digits))
         setMobile(digits)
-        applyAuthProfile(profile, digits)
+        applyAuthProfile(authProfile, digits)
         await refreshBillingEntitlements(dispatch)
         const payment = await fetchLatestCapturedPayment(supabase)
         if (payment) {
           setPaidSummary(payment)
           setPaid(true)
           await refresh()
-          const corporate = (profile.memberType || memberType) === 'corporate'
+          const corporate = (authProfile.memberType || memberType) === 'corporate'
           const hasBilling = corporate
             ? Boolean(payment.billingAddress && payment.billingMobile && payment.billingEmployeeId)
             : Boolean(payment.billingAddress && payment.billingMobile)
           setFlow(hasBilling ? 'member' : 'billing')
           return
         }
-        const type = profile.memberType || memberType
+        const type = authProfile.memberType || memberType
         if (!type) {
           throw new Error(C.errors.plan)
         }
         await startMembershipCheckout(supabase, type)
         await enterPaidConfirm(supabase)
+      }
+
+      // Active Supabase session is already this member — never re-OTP.
+      if (check.exists && signedInAsPhone) {
+        await proceedWithoutOtp(profile)
+        return
+      }
+
+      // Signed-in / onboarding-verified on this device (Redux), even if `me` briefly lags.
+      if (check.exists && deviceAlreadyVerified) {
+        let authProfile = profile
+        if (!signedInAsPhone) {
+          // Re-bind session using install trust (no second SMS).
+          authProfile = await loginMemberWithOtp(supabase, {
+            phone: digits,
+            accessToken: '',
+            installId: await resolveInstallId(),
+          })
+        }
+        await proceedWithoutOtp(authProfile)
         return
       }
 
       const session = getPhoneOtpSession()
-      const deviceVerified =
-        !phoneOtpSkipped &&
-        Boolean(phoneOtpVerifiedPhone) &&
-        normalizeIndianMobile(phoneOtpVerifiedPhone || '') === digits
-
-      // Onboarding (or earlier) OTP already done on this device for this number.
-      if (deviceVerified || (session && phoneOtpSessionMatches(digits))) {
+      if (deviceAlreadyVerified || (session && phoneOtpSessionMatches(digits))) {
         setBusy(false)
         await completeJoinPay(session?.accessToken ?? '', digits)
         return
       }
 
-      // Skipped onboarding OTP (or different number) — verify before pay.
+      // No prior mobile verification on this device — OTP required before pay.
       setFlow('otp')
     } catch (e) {
       const msg = toUserFacingError(e, C.errors.paymentFailed)

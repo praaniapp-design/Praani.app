@@ -85,6 +85,7 @@ Deno.test('member-auth: MSG91 verifyAccessToken on verify-otp-token + otp-login'
   assertStringIncludes(src, 'requireMsg91OrInstallAttestation')
   assertStringIncludes(src, 'recordPhoneOtpAttestation')
   assertStringIncludes(src, 'phone_verified_at')
+  assertStringIncludes(src, 'last_install_id')
   const helper = readSibling('../_shared/msg91Widget.ts')
   assertStringIncludes(helper, 'verifyAccessToken')
   assertStringIncludes(helper, 'MSG91_AUTH_KEY')

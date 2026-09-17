@@ -57,23 +57,32 @@ async function recordPhoneOtpAttestation(
     updated_at: nowIso,
     source: 'onboarding_otp',
   }
-  const { data: existing } = await admin
+  const { data: existing, error: findErr } = await admin
     .from('onboarding_leads')
     .select('id')
     .eq('mobile', phone)
     .maybeSingle()
+  if (findErr) {
+    console.error('recordPhoneOtpAttestation: find failed', findErr.message)
+  }
   if (existing?.id) {
-    await admin.from('onboarding_leads').update(row).eq('id', existing.id)
+    const { error: updErr } = await admin.from('onboarding_leads').update(row).eq('id', existing.id)
+    if (updErr) {
+      console.error('recordPhoneOtpAttestation: update failed', updErr.message)
+    }
     return
   }
-  await admin.from('onboarding_leads').insert({
+  const { error: insErr } = await admin.from('onboarding_leads').insert({
     ...row,
     full_name: null,
     status: 'new',
   })
+  if (insErr) {
+    console.error('recordPhoneOtpAttestation: insert failed', insErr.message)
+  }
 }
 
-/** True when this install already completed MSG91 OTP for the phone recently. */
+/** True when this install already proved the phone via OTP (lead or member). */
 async function hasRecentPhoneOtpAttestation(
   admin: Admin,
   phone: string,
@@ -81,6 +90,17 @@ async function hasRecentPhoneOtpAttestation(
 ): Promise<boolean> {
   const id = String(installId ?? '').trim()
   if (!id || id.length < 8) return false
+
+  // Returning member who OTP-signed-in on this install — do not demand a second SMS.
+  const { data: member } = await admin
+    .from('member_accounts')
+    .select('last_install_id')
+    .eq('username', phone)
+    .maybeSingle()
+  if (member && String(member.last_install_id ?? '') === id) {
+    return true
+  }
+
   const { data } = await admin
     .from('onboarding_leads')
     .select('phone_verified_at, install_id')
