@@ -35,6 +35,105 @@ function randomPassword(): string {
   return s
 }
 
+type Admin = ReturnType<typeof createClient>
+
+/** How long an onboarding OTP on this install can cover membership register/login. */
+const OTP_ATTESTATION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
+
+/**
+ * Record MSG91-verified phone on the onboarding lead for this install.
+ * MSG91 access-tokens are one-shot — attestation lets Pay Now skip a second SMS.
+ */
+async function recordPhoneOtpAttestation(
+  admin: Admin,
+  phone: string,
+  installId: string | null
+): Promise<void> {
+  const nowIso = new Date().toISOString()
+  const row = {
+    mobile: phone,
+    install_id: installId,
+    phone_verified_at: nowIso,
+    updated_at: nowIso,
+    source: 'onboarding_otp',
+  }
+  const { data: existing } = await admin
+    .from('onboarding_leads')
+    .select('id')
+    .eq('mobile', phone)
+    .maybeSingle()
+  if (existing?.id) {
+    await admin.from('onboarding_leads').update(row).eq('id', existing.id)
+    return
+  }
+  await admin.from('onboarding_leads').insert({
+    ...row,
+    full_name: null,
+    status: 'new',
+  })
+}
+
+/** True when this install already completed MSG91 OTP for the phone recently. */
+async function hasRecentPhoneOtpAttestation(
+  admin: Admin,
+  phone: string,
+  installId: string
+): Promise<boolean> {
+  const id = String(installId ?? '').trim()
+  if (!id || id.length < 8) return false
+  const { data } = await admin
+    .from('onboarding_leads')
+    .select('phone_verified_at, install_id')
+    .eq('mobile', phone)
+    .maybeSingle()
+  if (!data?.phone_verified_at || !data.install_id) return false
+  if (String(data.install_id) !== id) return false
+  const verifiedAt = Date.parse(String(data.phone_verified_at))
+  if (!Number.isFinite(verifiedAt)) return false
+  return Date.now() - verifiedAt <= OTP_ATTESTATION_MAX_AGE_MS
+}
+
+/**
+ * Require a fresh MSG91 JWT, or a recent same-install onboarding attestation.
+ * Returns an error response body when verification fails.
+ */
+async function requireMsg91OrInstallAttestation(
+  admin: Admin,
+  fields: {
+    phone: string
+    accessToken: string
+    installId: string
+    requireMsg91Otp: boolean
+  }
+): Promise<{ ok: true } | { ok: false; error: string; status: number }> {
+  const token = fields.accessToken.trim()
+  if (token) {
+    const verified = await verifyMsg91AccessToken(token)
+    if (!verified.ok) {
+      return { ok: false, error: verified.error, status: verified.status }
+    }
+    if (!msg91PhoneMatches(fields.phone, verified)) {
+      return { ok: false, error: 'Verified number does not match.', status: 401 }
+    }
+    await recordPhoneOtpAttestation(admin, fields.phone, fields.installId || null)
+    return { ok: true }
+  }
+  if (
+    fields.requireMsg91Otp &&
+    (await hasRecentPhoneOtpAttestation(admin, fields.phone, fields.installId))
+  ) {
+    return { ok: true }
+  }
+  if (fields.requireMsg91Otp || token) {
+    return {
+      ok: false,
+      error: 'Verify your mobile with OTP before continuing.',
+      status: 400,
+    }
+  }
+  return { ok: true }
+}
+
 async function mintSession(
   supabaseUrl: string,
   anonKey: string,
@@ -53,8 +152,6 @@ async function mintSession(
   if (!res.ok || !body?.access_token || !body?.refresh_token) return null
   return { access_token: body.access_token, refresh_token: body.refresh_token }
 }
-
-type Admin = ReturnType<typeof createClient>
 
 async function issueMember(
   admin: Admin,
@@ -322,6 +419,9 @@ Deno.serve(async (req) => {
   if (action === 'verify-otp-token') {
     const phone = cleanPhone(body?.phone)
     const accessToken = String(body?.accessToken ?? body?.['access-token'] ?? '').trim()
+    const installId = String(body?.installId ?? '')
+      .trim()
+      .slice(0, 64)
     const clientIp =
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
       req.headers.get('cf-connecting-ip') ??
@@ -345,6 +445,9 @@ Deno.serve(async (req) => {
       return json({ error: 'Verified number does not match.' }, 401)
     }
 
+    // Bind this install so Pay Now can skip a second SMS (JWT is one-shot).
+    await recordPhoneOtpAttestation(admin, phone, installId || null)
+
     const { data: member } = await admin
       .from('member_accounts')
       .select('pin_hash')
@@ -357,6 +460,7 @@ Deno.serve(async (req) => {
       phone,
       exists: Boolean(member),
       hasPin: Boolean(member?.pin_hash),
+      attested: Boolean(installId),
     })
   }
 
@@ -375,19 +479,19 @@ Deno.serve(async (req) => {
     if (!isValidIndianMobile(phone)) {
       return json({ error: 'Enter a valid mobile number.' }, 400)
     }
-    if (!accessToken) {
-      return json({ error: 'Missing OTP verification token.' }, 400)
-    }
     if (!checkRateLimit(`otp-login:${phone}`) || !checkRateLimit(`otp-login-ip:${clientIp}`)) {
       return json({ error: 'Too many requests. Try again shortly.' }, 429)
     }
 
-    const verified = await verifyMsg91AccessToken(accessToken)
-    if (!verified.ok) {
-      return json({ error: verified.error }, verified.status)
-    }
-    if (!msg91PhoneMatches(phone, verified)) {
-      return json({ error: 'Verified number does not match.' }, 401)
+    const gate = await requireMsg91OrInstallAttestation(admin, {
+      phone,
+      accessToken,
+      installId,
+      // Sign-in always needs MSG91 or same-install onboarding attestation.
+      requireMsg91Otp: true,
+    })
+    if (!gate.ok) {
+      return json({ error: gate.error }, gate.status)
     }
 
     const { data: member } = await admin
@@ -451,17 +555,14 @@ Deno.serve(async (req) => {
     if (!isValidIndianMobile(phone)) {
       return json({ error: 'Enter a valid mobile number.' }, 400)
     }
-    if (requireMsg91Otp || accessToken) {
-      if (!accessToken) {
-        return json({ error: 'Verify your mobile with OTP before continuing.' }, 400)
-      }
-      const verified = await verifyMsg91AccessToken(accessToken)
-      if (!verified.ok) {
-        return json({ error: verified.error }, verified.status)
-      }
-      if (!msg91PhoneMatches(phone, verified)) {
-        return json({ error: 'Verified number does not match.' }, 401)
-      }
+    const gate = await requireMsg91OrInstallAttestation(admin, {
+      phone,
+      accessToken,
+      installId,
+      requireMsg91Otp,
+    })
+    if (!gate.ok) {
+      return json({ error: gate.error }, gate.status)
     }
     if (!fullName || fullName.length < 2) {
       return json({ error: 'Enter your name.' }, 400)

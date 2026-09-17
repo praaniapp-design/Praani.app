@@ -82,6 +82,7 @@ const billingSlice = createSlice({
     },
     markPhoneOtpSkipped(state) {
       state.phoneOtpSkipped = true
+      state.phoneOtpVerifiedPhone = null
     },
     clearPhoneOtpFlags(state) {
       state.phoneOtpVerifiedPhone = null

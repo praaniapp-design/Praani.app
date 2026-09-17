@@ -23,6 +23,7 @@ import { planFromMemberType, rupeesForPlan } from '../constants/MembershipPricin
 import type { MemberType } from '../constants/MembershipPricing'
 import { isIndianStateOrUt } from '../constants/IndianStates'
 import { useAppDispatch } from '../hooks/useAppDispatch'
+import { useAppSelector } from '../hooks/useAppSelector'
 import { useEntitlements } from '../hooks/useEntitlements'
 import { usePwaInstall } from '../hooks/usePwaInstall'
 import {
@@ -116,6 +117,8 @@ type FieldErrors = {
 export function KitJoinScreen({ navigation, route }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
   const { isPro, planExpiresAt, username, displayName, installId } = useEntitlements()
+  const phoneOtpVerifiedPhone = useAppSelector((s) => s.billing?.phoneOtpVerifiedPhone ?? null)
+  const phoneOtpSkipped = useAppSelector((s) => s.billing?.phoneOtpSkipped ?? false)
   const { isInstalled, requestInstall } = usePwaInstall()
   const signInMode = route.params?.mode === 'signIn'
   const previewPostPay = isLocalPostPayPreview(route.params?.mode)
@@ -523,14 +526,19 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       }
 
       const session = getPhoneOtpSession()
-      if (session && phoneOtpSessionMatches(digits)) {
-        // completeJoinPay manages its own busy flag
+      const deviceVerified =
+        !phoneOtpSkipped &&
+        Boolean(phoneOtpVerifiedPhone) &&
+        normalizeIndianMobile(phoneOtpVerifiedPhone || '') === digits
+
+      // Onboarding (or earlier) OTP already done on this device for this number.
+      if (deviceVerified || (session && phoneOtpSessionMatches(digits))) {
         setBusy(false)
-        await completeJoinPay(session.accessToken, digits)
+        await completeJoinPay(session?.accessToken ?? '', digits)
         return
       }
 
-      // Need a fresh OTP for register / otp-login — do not clear an unrelated session.
+      // Skipped onboarding OTP (or different number) — verify before pay.
       setFlow('otp')
     } catch (e) {
       const msg = toUserFacingError(e, C.errors.paymentFailed)

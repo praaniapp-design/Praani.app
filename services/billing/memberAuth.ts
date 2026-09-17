@@ -183,10 +183,10 @@ export async function checkMemberPhone(
   return { exists: Boolean(data.exists), hasPin: Boolean(data.hasPin) }
 }
 
-/** Server-side MSG91 verifyAccessToken — binds widget JWT to phone. */
+/** Server-side MSG91 verifyAccessToken — binds widget JWT to phone + install. */
 export async function verifyMemberOtpToken(
   supabase: SupabaseClient,
-  fields: { phone: string; accessToken: string }
+  fields: { phone: string; accessToken: string; installId?: string }
 ): Promise<{ phoneVerified: boolean; exists: boolean; hasPin: boolean; phone: string }> {
   const phone = normalizeIndianMobile(fields.phone)
   if (!isValidIndianMobile(phone)) {
@@ -199,6 +199,7 @@ export async function verifyMemberOtpToken(
     action: 'verify-otp-token',
     phone,
     accessToken: fields.accessToken.trim(),
+    installId: fields.installId ?? '',
   })
   return {
     phoneVerified: Boolean(data.ok),
@@ -208,22 +209,19 @@ export async function verifyMemberOtpToken(
   }
 }
 
-/** Sign in with MSG91-verified OTP (existing members). */
+/** Sign in with MSG91-verified OTP, or same-install onboarding attestation. */
 export async function loginMemberWithOtp(
   supabase: SupabaseClient,
-  fields: { phone: string; accessToken: string; installId?: string }
+  fields: { phone: string; accessToken?: string; installId?: string }
 ): Promise<MemberProfile> {
   const phone = normalizeIndianMobile(fields.phone)
   if (!isValidIndianMobile(phone)) {
     throw new Error('Enter a valid mobile number.')
   }
-  if (!fields.accessToken?.trim()) {
-    throw new Error('Missing OTP verification token.')
-  }
   const data = await invokeMemberAuth(supabase, {
     action: 'otp-login',
     phone,
-    accessToken: fields.accessToken.trim(),
+    accessToken: fields.accessToken?.trim() ?? '',
     installId: fields.installId ?? '',
   })
   await applySession(supabase, data)

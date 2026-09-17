@@ -94,9 +94,13 @@ describe('billingSlice', () => {
   it('markPhoneOtpVerified and markPhoneOtpSkipped track OTP gate', () => {
     let state = reducer(billingInitialState, markPhoneOtpSkipped())
     expect(state.phoneOtpSkipped).toBe(true)
+    expect(state.phoneOtpVerifiedPhone).toBeNull()
     state = reducer(state, markPhoneOtpVerified('9876543210'))
     expect(state.phoneOtpVerifiedPhone).toBe('9876543210')
     expect(state.phoneOtpSkipped).toBe(false)
     expect(state.username).toBe('9876543210')
+    state = reducer(state, markPhoneOtpSkipped())
+    expect(state.phoneOtpSkipped).toBe(true)
+    expect(state.phoneOtpVerifiedPhone).toBeNull()
   })
 })

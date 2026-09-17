@@ -28,8 +28,12 @@ import { setWellnessPrefs } from '../../redux/wellnessCoachSlice'
 import type { AvailableMinutes } from '../../redux/wellnessCoachSlice'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
 import { captureOnboardingLead } from '../../services/billing/captureOnboardingLead'
+import { getOrCreateInstallId } from '../../services/billing/installId'
+import { verifyMemberOtpToken } from '../../services/billing/memberAuth'
+import { ensureKitAuthSession } from '../../services/billing/runBillingSync'
+import { getSupabase } from '../../services/billing/supabase'
 import { queueOpenMemberSignIn } from '../../services/billing/queueOpenMemberSignIn'
-import { phoneOtpSessionMatches } from '../../services/auth/phoneOtpSession'
+import { clearPhoneOtpSession, phoneOtpSessionMatches } from '../../services/auth/phoneOtpSession'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { Icon } from '../../components/ui/Icon'
 import { Button } from '../../components/ui/Button'
@@ -151,11 +155,28 @@ export default function OnboardingFlow() {
     goAfterSetup(null)
   }
 
-  const onOtpVerified = (payload: { phone: string }) => {
+  const onOtpVerified = async (payload: { phone: string; accessToken: string }) => {
     const phone = normalizeIndianMobile(payload.phone)
     verifiedPhoneRef.current = phone
     setMobile(phone)
     dispatch(markPhoneOtpVerified(phone))
+    // Bind MSG91 JWT server-side once so Pay Now can skip a second SMS on this install.
+    try {
+      const supabase = getSupabase()
+      if (supabase && payload.accessToken?.trim()) {
+        await ensureKitAuthSession()
+        await verifyMemberOtpToken(supabase, {
+          phone,
+          accessToken: payload.accessToken.trim(),
+          installId: await getOrCreateInstallId(),
+        })
+        // Token is one-shot after server verify — attestation covers membership.
+        clearPhoneOtpSession()
+      }
+    } catch (e) {
+      // Keep client JWT session as Pay Now fallback if attest fails.
+      console.warn('[onboarding] OTP server attest failed; Pay Now may use widget token', e)
+    }
     void captureOnboardingLead({
       fullName: name.trim(),
       mobile: phone,
