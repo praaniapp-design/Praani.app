@@ -62,6 +62,7 @@ export default function About(): React.ReactElement {
             .
           </Text>
 
+          <Text style={styles.heading}>{A.policies}</Text>
           <Pressable onPress={() => openLegal('terms')} accessibilityRole="button">
             <Text style={styles.link}>{P.terms}</Text>
           </Pressable>
@@ -70,6 +71,12 @@ export default function About(): React.ReactElement {
           </Pressable>
           <Pressable onPress={() => openLegal('health')} accessibilityRole="button">
             <Text style={styles.link}>{P.health}</Text>
+          </Pressable>
+          <Pressable onPress={() => openLegal('refund')} accessibilityRole="button">
+            <Text style={styles.link}>{P.refund}</Text>
+          </Pressable>
+          <Pressable onPress={() => openLegal('shipping')} accessibilityRole="button">
+            <Text style={styles.link}>{P.shipping}</Text>
           </Pressable>
         </ScrollView>
       </View>

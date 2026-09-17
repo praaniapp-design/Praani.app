@@ -282,7 +282,6 @@ export const ProductCopy = {
     refund: 'Refund policy',
     shipping: 'Shipping',
     health: 'Health disclaimer',
-    legal: 'Legal',
     support: 'Email support',
     about: 'About',
   },
@@ -295,6 +294,7 @@ export const ProductCopy = {
     build: 'Build',
     support: 'Support',
     supportBody: 'Questions, refunds, and account requests go to',
+    policies: 'Policies',
   },
   install: {
     addToHomeScreen: 'Add to Home Screen',

@@ -315,36 +315,6 @@ export default function ProfileScreen({ navigation }: Props) {
             />
           </HabitGlassCard>
 
-          <Text style={styles.sectionLabel}>{P.legal}</Text>
-          <HabitGlassCard style={styles.listCard}>
-            <ProfileRow
-              icon="book-outline"
-              title={P.terms}
-              onPress={() => openMain().navigate('LegalDocument', { doc: 'terms' })}
-            />
-            <ProfileRow
-              icon="shield-checkmark-outline"
-              title={P.privacy}
-              onPress={() => openMain().navigate('LegalDocument', { doc: 'privacy' })}
-            />
-            <ProfileRow
-              icon="refresh"
-              title={P.refund}
-              onPress={() => openMain().navigate('LegalDocument', { doc: 'refund' })}
-            />
-            <ProfileRow
-              icon="download-outline"
-              title={P.shipping}
-              onPress={() => openMain().navigate('LegalDocument', { doc: 'shipping' })}
-            />
-            <ProfileRow
-              icon="heart-outline"
-              title={P.health}
-              onPress={() => openMain().navigate('LegalDocument', { doc: 'health' })}
-              isLast
-            />
-          </HabitGlassCard>
-
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="trash-outline"
