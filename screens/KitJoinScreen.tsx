@@ -100,7 +100,7 @@ type Props = {
   route: RouteProp<MainStackParamList, 'KitJoin'>
 }
 
-type Flow = 'join' | 'otp' | 'signIn' | 'paidConfirm' | 'billing' | 'member'
+type Flow = 'plan' | 'details' | 'otp' | 'signIn' | 'paidConfirm' | 'billing' | 'member'
 
 type FieldErrors = {
   name?: string
@@ -125,13 +125,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [busy, setBusy] = useState(false)
   const [receiptBusy, setReceiptBusy] = useState(false)
   const [flow, setFlow] = useState<Flow>(
-    previewPostPay ? 'billing' : signInMode ? 'signIn' : 'join'
+    previewPostPay ? 'billing' : signInMode ? 'signIn' : 'plan'
   )
   const [name, setName] = useState(previewPostPay ? 'Preview Member' : displayName ?? '')
   const [mobile, setMobile] = useState(previewPostPay ? '9999999999' : username ?? '')
   const [organization, setOrganization] = useState(previewPostPay ? 'Preview Corp' : '')
   const [workEmail, setWorkEmail] = useState('')
-  const [memberType, setMemberType] = useState<MemberType | null>('corporate')
+  const [memberType, setMemberType] = useState<MemberType | null>(
+    previewPostPay ? 'corporate' : null
+  )
   const [showCompany, setShowCompany] = useState(previewPostPay)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [paid, setPaid] = useState(previewPostPay || isPro)
@@ -384,11 +386,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         leaveToMainOrBack(navigation)
         return
       }
-      setFlow('join')
+      setFlow('details')
       return
     }
     if (flow === 'otp') {
-      setFlow('join')
+      setFlow('details')
+      return
+    }
+    if (flow === 'details') {
+      setFlow('plan')
       return
     }
     if (flow === 'paidConfirm') {
@@ -691,7 +697,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         if (profile.fullName) {
           setName(profile.fullName)
         }
-        setFlow('join')
+        setFlow('details')
         setPaid(false)
         return
       }
@@ -874,6 +880,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       ? ProductCopy.otp.titleRequired
       : flow === 'signIn'
       ? C.signInTitle
+      : flow === 'plan'
+      ? C.headline
+      : flow === 'details'
+      ? C.detailsHeadline
       : flow === 'paidConfirm'
       ? C.paidConfirmTitle
       : flow === 'billing'
@@ -893,8 +903,12 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       ? ProductCopy.otp.subtitleRequired
       : flow === 'signIn'
       ? ProductCopy.otp.title
-      : flow === 'join'
+      : flow === 'plan'
       ? C.subhead
+      : flow === 'details'
+      ? isCorporatePlan
+        ? C.detailsSubheadCorporate
+        : C.detailsSubheadPublic
       : flow === 'paidConfirm'
       ? C.paidConfirmSubtitle
       : flow === 'billing'
@@ -903,11 +917,23 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         : C.billingSubtitle
       : undefined
 
+  const onNextFromPlan = () => {
+    setError(null)
+    if (!memberType) {
+      setFieldErrors({ plan: C.errors.plan })
+      return
+    }
+    setFieldErrors({})
+    setFlow('details')
+  }
+
   const footerAction = () => {
     if (busy) {
       return
     }
-    if (flow === 'join') {
+    if (flow === 'plan') {
+      onNextFromPlan()
+    } else if (flow === 'details') {
       void onPay()
     } else if (flow === 'paidConfirm') {
       onContinueFromPaidConfirm()
@@ -920,7 +946,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (busy) {
       return C.processing
     }
-    if (flow === 'join') {
+    if (flow === 'plan') {
+      return C.next
+    }
+    if (flow === 'details') {
       return `${C.pay} · ₹${price.toLocaleString('en-IN')}`
     }
     if (flow === 'paidConfirm') {
@@ -948,7 +977,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       ? C.planTest
       : C.planStandard
 
-  const payDisabled = flow === 'join' && !acceptedTerms
+  const payDisabled = flow === 'details' && !acceptedTerms
+  const planDisabled = flow === 'plan' && !memberType
 
   const amountLabel = paidSummary
     ? `₹${Math.round(paidSummary.amountPaise / 100).toLocaleString('en-IN')}`
@@ -970,7 +1000,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               onPress={footerAction}
               fullWidth
               loading={busy}
-              disabled={payDisabled}
+              disabled={payDisabled || planDisabled}
             />
             {flow === 'billing' && !justPaid && !previewPostPay ? (
               <Pressable
@@ -1031,7 +1061,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             {isCorporatePlan ? (
               claimed ? (
                 <View style={styles.claimedRow}>
-                  <Text style={styles.claimedLabel}>{C.headphones}</Text>
+                  <Text style={styles.claimedLabel}>{C.welcomeGift}</Text>
                   <Text style={styles.claimedValue}>{claimLabel}</Text>
                 </View>
               ) : (
@@ -1091,7 +1121,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             onNotRegistered={(phone) => {
               setMobile(phone)
               setError(ProductCopy.otp.notRegistered)
-              setFlow('join')
+              setFlow('details')
             }}
             onVerified={({ phone, accessToken }) => {
               void onSignInVerified(phone, accessToken)
@@ -1100,14 +1130,35 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         </StudioCard>
       ) : null}
 
-      {flow === 'join' ? (
+      {flow === 'plan' ? (
         <>
-          <Text style={styles.headline}>{C.headline}</Text>
+          <StepRail active="plan" />
           <PlanSelector value={memberType} onChange={setMemberType} />
           <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
           {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
+          {!paid ? (
+            <View style={styles.memberRow}>
+              <Text style={styles.memberPrompt}>{C.alreadyRegistered}</Text>
+              <Button
+                label={C.signIn}
+                onPress={() => setFlow('signIn')}
+                size="md"
+                style={styles.signInBtn}
+              />
+            </View>
+          ) : null}
+        </>
+      ) : null}
 
-          <FormSection title={C.sectionDetails}>
+      {flow === 'details' ? (
+        <>
+          <StepRail active="details" />
+          <View style={styles.orderChip}>
+            <Text style={styles.orderChipPlan}>{planTitle}</Text>
+            <Text style={styles.orderChipPrice}>₹{price.toLocaleString('en-IN')}</Text>
+          </View>
+
+          <FormSection title={C.sectionIdentity}>
             <FormField
               label={C.fields.name}
               value={name}
@@ -1122,51 +1173,52 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
               keyboardType="number-pad"
               maxLength={10}
-              readOnly={Boolean(username)}
+              readOnly={Boolean(username || phoneOtpVerifiedPhone)}
               required
               error={fieldErrors.mobile}
-              helper={username ? C.mobileReadOnlyHint : null}
+              helper={username || phoneOtpVerifiedPhone ? C.mobileReadOnlyHint : C.mobileVerifyHint}
             />
-            {memberType === 'corporate' ? (
-              <>
+          </FormSection>
+
+          {memberType === 'corporate' ? (
+            <FormSection title={C.sectionOrganization}>
+              <FormField
+                label={C.fields.organization}
+                value={organization}
+                onChangeText={setOrganization}
+                autoCapitalize="words"
+                required
+                error={fieldErrors.organization}
+              />
+              <FormField
+                label={C.fields.workEmail}
+                value={workEmail}
+                onChangeText={setWorkEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+                required
+                error={fieldErrors.workEmail}
+              />
+            </FormSection>
+          ) : (
+            <>
+              <Pressable
+                onPress={() => setShowCompany((v) => !v)}
+                style={styles.linkBtn}
+                accessibilityRole="button"
+              >
+                <Text style={styles.linkText}>{showCompany ? C.hideCompany : C.showCompany}</Text>
+              </Pressable>
+              {showCompany ? (
                 <FormField
-                  label={C.fields.organization}
+                  label={C.fields.organizationOptional}
                   value={organization}
                   onChangeText={setOrganization}
                   autoCapitalize="words"
-                  required
-                  error={fieldErrors.organization}
                 />
-                <FormField
-                  label={C.fields.workEmail}
-                  value={workEmail}
-                  onChangeText={setWorkEmail}
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  required
-                  error={fieldErrors.workEmail}
-                />
-              </>
-            ) : (
-              <>
-                <Pressable
-                  onPress={() => setShowCompany((v) => !v)}
-                  style={styles.linkBtn}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.linkText}>{showCompany ? C.hideCompany : C.showCompany}</Text>
-                </Pressable>
-                {showCompany ? (
-                  <FormField
-                    label={C.fields.organizationOptional}
-                    value={organization}
-                    onChangeText={setOrganization}
-                    autoCapitalize="words"
-                  />
-                ) : null}
-              </>
-            )}
-          </FormSection>
+              ) : null}
+            </>
+          )}
 
           <View style={styles.termsRow}>
             <Pressable
@@ -1208,21 +1260,36 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               </Text>
             </Text>
           </View>
-
-          {!paid ? (
-            <View style={styles.memberRow}>
-              <Text style={styles.memberPrompt}>{C.alreadyRegistered}</Text>
-              <Button
-                label={C.signIn}
-                onPress={() => setFlow('signIn')}
-                size="md"
-                style={styles.signInBtn}
-              />
-            </View>
-          ) : null}
         </>
       ) : null}
     </StudioFormShell>
+  )
+}
+
+function StepRail({ active }: { active: 'plan' | 'details' | 'pay' }): React.ReactElement {
+  const steps: Array<{ id: 'plan' | 'details' | 'pay'; label: string }> = [
+    { id: 'plan', label: C.steps.plan },
+    { id: 'details', label: C.steps.details },
+    { id: 'pay', label: C.steps.pay },
+  ]
+  const activeIndex = steps.findIndex((s) => s.id === active)
+  return (
+    <View style={styles.stepRail} accessibilityRole="text">
+      {steps.map((step, index) => {
+        const on = index <= activeIndex
+        return (
+          <View key={step.id} style={styles.stepItem}>
+            <View style={[styles.stepDot, on && styles.stepDotOn]}>
+              <Text style={[styles.stepDotText, on && styles.stepDotTextOn]}>{index + 1}</Text>
+            </View>
+            <Text style={[styles.stepLabel, on && styles.stepLabelOn]}>{step.label}</Text>
+            {index < steps.length - 1 ? (
+              <View style={[styles.stepLine, index < activeIndex && styles.stepLineOn]} />
+            ) : null}
+          </View>
+        )
+      })}
+    </View>
   )
 }
 
@@ -1263,6 +1330,79 @@ const styles = StyleSheet.create({
     color: PraaniTheme.danger,
     textAlign: 'center',
   },
+  stepRail: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 22,
+    paddingHorizontal: 4,
+  },
+  stepItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  stepDot: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: PraaniTheme.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: PraaniTheme.card,
+  },
+  stepDotOn: {
+    borderColor: PraaniTheme.primary,
+    backgroundColor: PraaniTheme.primary,
+  },
+  stepDotText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    color: PraaniTheme.muted,
+  },
+  stepDotTextOn: { color: '#fff' },
+  stepLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: PraaniTheme.muted,
+  },
+  stepLabelOn: {
+    color: PraaniTheme.ink,
+    fontFamily: HomeFonts.semiBold,
+  },
+  stepLine: {
+    flex: 1,
+    height: 2,
+    marginHorizontal: 6,
+    backgroundColor: PraaniTheme.border,
+    borderRadius: 1,
+  },
+  stepLineOn: { backgroundColor: PraaniTheme.primary },
+  orderChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    backgroundColor: PraaniTheme.primaryLight,
+    borderWidth: 1,
+    borderColor: `${PraaniTheme.primary}33`,
+  },
+  orderChipPlan: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+  },
+  orderChipPrice: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: 22,
+    color: PraaniTheme.primary,
+    letterSpacing: -0.3,
+  },
   confirmBlock: {
     gap: 8,
     paddingVertical: 8,
@@ -1279,15 +1419,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: PraaniTheme.sub,
-  },
-  headline: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: PraaniTheme.type.title.fontSize,
-    lineHeight: PraaniTheme.type.title.lineHeight,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.4,
-    marginTop: -8,
-    marginBottom: PraaniTheme.spacing.lg,
   },
   welcome: {
     marginTop: -8,

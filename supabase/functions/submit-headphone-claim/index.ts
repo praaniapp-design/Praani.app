@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Submit headphone claim after captured payment.
  * Body: { fullName, organizationEmail, ecNo, branchAddress, mobile }
  */
@@ -133,10 +133,13 @@ Deno.serve(async (req) => {
     .eq('payment_id', payment.id)
     .maybeSingle()
   if (existing) {
-    return new Response(JSON.stringify({ error: 'Headphones already claimed for this payment' }), {
-      status: 409,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
+    return new Response(
+      JSON.stringify({ error: 'Welcome Gift already claimed for this payment' }),
+      {
+        status: 409,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    )
   }
 
   await admin
@@ -165,7 +168,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         error:
-          'This claim could not be submitted. If you already claimed headphones, check Profile for status.',
+          'This claim could not be submitted. If you already claimed the Welcome Gift, check Profile for status.',
       }),
       {
         status: 409,

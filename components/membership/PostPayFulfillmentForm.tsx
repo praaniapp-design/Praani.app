@@ -42,7 +42,7 @@ type Props = {
   corporate?: boolean
 }
 
-/** Post-pay: receipt identity; corporate also claims headphones. */
+/** Post-pay: receipt identity; corporate also claims Welcome Gift shipping. */
 export function PostPayFulfillmentForm({
   values,
   errors,
@@ -197,10 +197,11 @@ export function PostPayFulfillmentForm({
               <FormField
                 label={C.fields.mobile}
                 value={values.shipMobile}
-                onChangeText={(t) => onChange('shipMobile', t)}
+                onChangeText={(t) => onChange('shipMobile', t.replace(/\D/g, '').slice(0, 10))}
                 keyboardType="phone-pad"
                 required
                 error={errors.shipMobile}
+                helper={C.postPayShipMobileHint}
               />
             </View>
           ) : null}

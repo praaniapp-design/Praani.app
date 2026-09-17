@@ -23,7 +23,7 @@ import {
 } from '../services/billing/orgEmailVerify'
 import { ensureKitAuthSession } from '../services/billing/runBillingSync'
 import { getSupabase } from '../services/billing/supabase'
-import { submitHeadphoneClaim } from '../services/billing/kitCheckout'
+import { fetchOwnHeadphoneClaim, submitHeadphoneClaim } from '../services/billing/kitCheckout'
 import { validateOrganizationEmail } from '../services/billing/organizationEmail'
 import type { MainStackParamList } from '../types'
 import { showUserMessage } from '../utils/showUserMessage'
@@ -55,6 +55,8 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   const [linkSent, setLinkSent] = useState(false)
   const [statusReady, setStatusReady] = useState(false)
   const [claimSuccess, setClaimSuccess] = useState(false)
+  const [alreadyClaimed, setAlreadyClaimed] = useState(false)
+  const [existingClaimStatus, setExistingClaimStatus] = useState<string | null>(null)
 
   const refreshVerifyStatus = useCallback(async () => {
     try {
@@ -63,6 +65,14 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       if (!supabase) {
         return
       }
+      const existing = await fetchOwnHeadphoneClaim(supabase)
+      if (existing) {
+        setAlreadyClaimed(true)
+        setExistingClaimStatus(existing.status ?? 'pending')
+        setStatusReady(true)
+        return
+      }
+      setAlreadyClaimed(false)
       const profile = await fetchMemberProfile(supabase)
       if (profile.fullName) {
         setFullName(profile.fullName)
@@ -112,6 +122,30 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
           <Text style={styles.gateTitle}>{C.payFirstTitle}</Text>
           <Text style={styles.gateBody}>{C.payFirstBody}</Text>
           <Button label={C.payFirstCta} onPress={() => navigation.replace('KitJoin')} fullWidth />
+        </View>
+      </StudioFormShell>
+    )
+  }
+
+  if (statusReady && alreadyClaimed) {
+    const statusLabel =
+      existingClaimStatus === 'shipped'
+        ? ProductCopy.membership.claimStatusShipped
+        : existingClaimStatus === 'delivered'
+        ? ProductCopy.membership.claimStatusDelivered
+        : ProductCopy.membership.claimStatusPending
+    return (
+      <StudioFormShell title={C.title} onBack={() => navigation.goBack()}>
+        <View style={styles.gate}>
+          <Icon name="headset-outline" size={36} color={PraaniTheme.primary} />
+          <Text style={styles.gateTitle}>{C.alreadyClaimedTitle}</Text>
+          <Text style={styles.gateBody}>{C.alreadyClaimedBody}</Text>
+          <Text style={styles.claimedStatus}>{statusLabel}</Text>
+          <Button
+            label={C.claimSuccessCta}
+            onPress={() => navigation.navigate('Profile')}
+            fullWidth
+          />
         </View>
       </StudioFormShell>
     )
@@ -339,9 +373,8 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
               onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
               keyboardType="number-pad"
               maxLength={10}
-              readOnly={Boolean(username)}
+              helper={C.mobileDifferentHint}
             />
-            {username ? <Text style={styles.mobileHint}>{C.mobileReadOnly}</Text> : null}
           </FormSection>
 
           <FormSection title={C.sections.organization}>
@@ -378,6 +411,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 12,
     lineHeight: 20,
+  },
+  claimedStatus: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.primary,
+    marginBottom: 8,
   },
   product: {
     flexDirection: 'row',
@@ -440,13 +479,6 @@ const styles = StyleSheet.create({
     color: PraaniTheme.sub,
     marginTop: 4,
     lineHeight: 18,
-  },
-  mobileHint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: PraaniTheme.muted,
-    marginTop: -4,
-    marginBottom: 4,
   },
   footer: { gap: 8 },
   formError: {

@@ -126,11 +126,12 @@ const styles = StyleSheet.create({
     marginBottom: PraaniTheme.spacing.xxl,
   },
   sectionTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: PraaniTheme.type.label.fontSize,
-    lineHeight: PraaniTheme.type.label.lineHeight,
-    color: PraaniTheme.ink,
-    letterSpacing: 0.2,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: PraaniTheme.muted,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
     marginBottom: PraaniTheme.spacing.md,
   },
   sectionBody: {
