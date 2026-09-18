@@ -1,14 +1,8 @@
 /**
- * OnboardingFlow — 3-step enterprise-quality app onboarding.
+ * OnboardingFlow — splash → goal → profile, or splash → member sign-in OTP.
  *
- *   splash  →  goal  →  profile (name + optional mobile + inline OTP)  →  studio
- *
- * Design principles:
- *  - One idea per screen. No sales decks during onboarding.
- *  - Name is soft-captured for greeting + sales lead follow-up.
- *  - Mobile is optional; OTP verifies when provided.
- *  - Soft leads (name and/or mobile) sync to Supabase even before OTP.
- *  - "Sign in" is a text link — not a competing primary action.
+ * "Already a member? Sign in" stays inside onboarding until OTP succeeds —
+ * never completes onboarding first (that raced Home and skipped OTP).
  */
 
 import React, { useRef, useState } from 'react'
@@ -44,7 +38,6 @@ import type { AvailableMinutes } from '../../redux/wellnessCoachSlice'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
 import { captureOnboardingLead } from '../../services/billing/captureOnboardingLead'
 import { getOrCreateInstallId } from '../../services/billing/installId'
-import { queueOpenMemberSignIn } from '../../services/billing/queueOpenMemberSignIn'
 import { getSupabase } from '../../services/billing/supabase'
 import { loginMemberWithOtp, verifyMemberOtpToken } from '../../services/billing/memberAuth'
 import { ensureKitAuthSession } from '../../services/billing/runBillingSync'
@@ -54,8 +47,9 @@ import { Icon } from '../../components/ui/Icon'
 import { Button } from '../../components/ui/Button'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
 import { reportError } from '../../services/monitoring/reportError'
+import { toUserFacingError } from '../../utils/userFacingError'
 
-type Step = 'splash' | 'goal' | 'phone'
+type Step = 'splash' | 'goal' | 'phone' | 'signIn'
 
 const OB = ProductCopy.onboarding
 
@@ -253,9 +247,48 @@ export default function OnboardingFlow() {
   }
 
   const onSignIn = () => {
-    queueOpenMemberSignIn(dispatch)
-    dispatch(completeOnboarding())
-    dispatch(markDeviceWelcomeComplete())
+    // Stay in onboarding until OTP succeeds — do not flip OnboardingGate yet.
+    setMobileError(null)
+    setStep('signIn')
+  }
+
+  const onMemberSignInVerified = async (payload: { phone: string; accessToken: string }) => {
+    const phone = normalizeIndianMobile(payload.phone)
+    verifiedPhoneRef.current = phone
+    try {
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error('Membership is temporarily unavailable.')
+      }
+      await ensureKitAuthSession()
+      const installId = await getOrCreateInstallId()
+      const profile = await loginMemberWithOtp(supabase, {
+        phone,
+        accessToken: payload.accessToken,
+        installId,
+      })
+      clearPhoneOtpSession()
+      dispatch(
+        setMemberSessionActive({
+          phone,
+          name: profile?.fullName || nameRef.current.trim() || null,
+        })
+      )
+      void captureOnboardingLead({
+        fullName: profile?.fullName || nameRef.current.trim() || null,
+        mobile: phone,
+        phoneVerified: true,
+      })
+      enterStudio({ verifiedPhone: phone, phoneVerified: true, skipLead: true })
+    } catch (e) {
+      const msg = toUserFacingError(e, 'Could not sign in. Check the number and try again.')
+      setMobileError(msg)
+      void reportError({
+        errorType: 'auth',
+        message: msg,
+        context: { screen: 'Onboarding', step: 'memberSignIn', phone },
+      })
+    }
   }
 
   const primaryCtaLabel = mobile.length === 10 ? OB.verifyCta : OB.enterStudioCta
@@ -341,6 +374,43 @@ export default function OnboardingFlow() {
                   </Pressable>
                 </View>
               </View>
+            ) : step === 'signIn' ? (
+              <View style={styles.step}>
+                <PraaniLogo size={56} style={styles.logoSmall} />
+                <Text style={styles.eyebrow}>{OB.signInEyebrow}</Text>
+                <Text style={styles.title}>{OB.signInTitle}</Text>
+                <Text style={styles.sub}>{OB.signInSub}</Text>
+                {mobileError ? <Text style={styles.errorText}>{mobileError}</Text> : null}
+                <View style={styles.phoneBlock}>
+                  <MobileOtpPanel
+                    allowEditPhone
+                    allowSkip={false}
+                    requireExistingMember
+                    autoSend={false}
+                    onVerified={(payload) => {
+                      void onMemberSignInVerified(payload)
+                    }}
+                    onNotRegistered={() => {
+                      setMobileError(OB.signInNotRegistered)
+                    }}
+                    onPhoneChange={(p) => {
+                      setMobile(p)
+                      setMobileError(null)
+                    }}
+                  />
+                </View>
+                <Pressable
+                  onPress={() => {
+                    setMobileError(null)
+                    setStep('splash')
+                  }}
+                  style={styles.skipLink}
+                  accessibilityRole="button"
+                  accessibilityLabel="Back"
+                >
+                  <Text style={styles.skipText}>{OB.signInBack}</Text>
+                </Pressable>
+              </View>
             ) : (
               <View style={styles.step}>
                 {!showOtp ? (
@@ -402,7 +472,7 @@ export default function OnboardingFlow() {
                   <>
                     <PraaniLogo size={56} style={styles.logoSmall} />
                     <Text style={styles.eyebrow}>VERIFY</Text>
-                    <Text style={styles.title}>Enter the OTP</Text>
+                    <Text style={styles.title}>Confirm mobile</Text>
                     <MobileOtpPanel
                       initialPhone={mobile}
                       allowEditPhone={false}

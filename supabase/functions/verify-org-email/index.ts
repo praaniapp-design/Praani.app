@@ -1,8 +1,13 @@
 /**
- * Org/work email magic-link verify (headphones claim only).
+ * Org/work email verification for Welcome Kit claim.
  * Does NOT change Supabase Auth login email ({mobile}@members.local).
+ * Does NOT touch mobile MSG91 OTP (onboarding / signup).
  *
- * Actions: send (auth), confirm (public token), status (auth)
+ * Actions:
+ *   status (auth)
+ *   send-otp / resend-otp (auth) — MSG91 email OTP for claim
+ *   verify-otp (auth) — MSG91 email OTP for claim
+ *   send / confirm — legacy magic-link (kept; claim UI no longer uses send)
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
@@ -11,8 +16,74 @@ import {
   isValidOrganizationEmail,
   normalizeOrganizationEmail,
 } from '../_shared/organizationEmail.ts'
+import { msg91ClaimEmailVerifyAccessToken } from '../_shared/msg91ClaimEmailOtp.ts'
 
-const TOKEN_TTL_MS = 60 * 60 * 1000 // 1 hour
+const TOKEN_TTL_MS = 60 * 60 * 1000 // 1 hour (magic link)
+const OTP_REQ_TTL_MS = 15 * 60 * 1000 // MSG91 OTP window
+
+// In-memory rate limits (per isolate) — claim email OTP only
+const otpBuckets = new Map<string, { count: number; resetAt: number }>()
+
+function checkOtpRateLimit(key: string, limit: number, windowMs: number): boolean {
+  const now = Date.now()
+  const row = otpBuckets.get(key)
+  if (!row || row.resetAt <= now) {
+    otpBuckets.set(key, { count: 1, resetAt: now + windowMs })
+    return true
+  }
+  if (row.count >= limit) return false
+  row.count += 1
+  return true
+}
+
+function clientIp(req: Request): string {
+  return (
+    req.headers.get('cf-connecting-ip') ||
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'unknown'
+  )
+}
+
+function maskEmail(email: string): string {
+  const e = normalizeOrganizationEmail(email)
+  const at = e.indexOf('@')
+  if (at < 1) return '***'
+  const local = e.slice(0, at)
+  const domain = e.slice(at + 1)
+  const head = local.slice(0, 1) || '*'
+  return `${head}***@${domain}`
+}
+
+async function assertClaimEligible(
+  admin: ReturnType<typeof createClient>,
+  userId: string
+): Promise<{ ok: true } | { ok: false; error: string; status: number }> {
+  const nowIso = new Date().toISOString()
+  const { data: payment } = await admin
+    .from('kit_payments')
+    .select('id, status, period_end')
+    .eq('user_id', userId)
+    .eq('status', 'captured')
+    .or(`period_end.is.null,period_end.gt.${nowIso}`)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (!payment) {
+    return { ok: false, error: 'Active membership required to verify email.', status: 402 }
+  }
+
+  const { data: existing } = await admin
+    .from('welcome_kit_claims')
+    .select('id')
+    .eq('payment_id', payment.id)
+    .maybeSingle()
+  if (existing) {
+    return { ok: false, error: 'Welcome Kit already claimed for this membership.', status: 409 }
+  }
+
+  return { ok: true }
+}
 
 function clean(value: unknown, max = 200): string {
   return String(value ?? '')
@@ -235,14 +306,166 @@ Deno.serve(async (req) => {
 
     const email = member?.work_email ? normalizeOrganizationEmail(member.work_email) : null
     const verifiedAt = member?.work_email_verified_at ?? null
+    const pendingEmail = member?.work_email_pending
+      ? normalizeOrganizationEmail(member.work_email_pending)
+      : null
     return json({
       ok: true,
       email,
-      pendingEmail: member?.work_email_pending
-        ? normalizeOrganizationEmail(member.work_email_pending)
-        : null,
+      pendingEmail,
       verified: Boolean(verifiedAt && email),
       verifiedAt,
+      maskedPendingEmail: pendingEmail ? maskEmail(pendingEmail) : null,
+      maskedEmail: email ? maskEmail(email) : null,
+    })
+  }
+
+  // ─── MSG91 email OTP (Welcome Kit claim) ─────────────────────────────────
+  // Send/verify of the OTP digits happen in the browser claim-email widget
+  // (same as MSG91 demo). Server only prepares the session and binds the JWT.
+  if (action === 'send-otp' || action === 'resend-otp') {
+    const email = normalizeOrganizationEmail(clean(body?.email, 160))
+    if (!isValidOrganizationEmail(email)) {
+      return json({ error: 'Use your organization email address.' }, 400)
+    }
+
+    const ip = clientIp(req)
+    const isResend = action === 'resend-otp'
+    if (!checkOtpRateLimit(`claim-otp-send:${user.id}`, isResend ? 4 : 5, 15 * 60 * 1000)) {
+      console.warn('verify-org-email: rate-limit send', { userId: user.id, action })
+      return json({ error: 'Too many attempts. Try again in a few minutes.' }, 429)
+    }
+    if (!checkOtpRateLimit(`claim-otp-send-ip:${ip}`, 20, 15 * 60 * 1000)) {
+      console.warn('verify-org-email: rate-limit send-ip', { action })
+      return json({ error: 'Too many attempts. Try again in a few minutes.' }, 429)
+    }
+    if (!checkOtpRateLimit(`claim-otp-email:${email}`, 8, 15 * 60 * 1000)) {
+      console.warn('verify-org-email: rate-limit send-email', { action })
+      return json({ error: 'Too many attempts for this email. Try again later.' }, 429)
+    }
+
+    const eligible = await assertClaimEligible(admin, user.id)
+    if (!eligible.ok) {
+      return json({ error: eligible.error }, eligible.status)
+    }
+
+    const nowIso = new Date().toISOString()
+    // Park pending so verify-otp can bind this email to this user only.
+    // Do not clear work_email_verified_at here — that would strip a prior verify
+    // if MSG91 client send fails after this prepare.
+    await admin
+      .from('member_accounts')
+      .update({
+        work_email_pending: email,
+        updated_at: nowIso,
+      })
+      .eq('user_id', user.id)
+
+    console.log('verify-org-email: OTP prepare ok (client widget sends)', {
+      action,
+      userId: user.id,
+      domain: email.split('@')[1] ?? '',
+    })
+
+    return json({
+      ok: true,
+      sent: true,
+      prepared: true,
+      email,
+      maskedEmail: maskEmail(email),
+      expiresInSec: Math.floor(OTP_REQ_TTL_MS / 1000),
+      resendAfterSec: 30,
+    })
+  }
+
+  if (action === 'verify-otp') {
+    const email = normalizeOrganizationEmail(clean(body?.email, 160))
+    const accessToken = clean(body?.accessToken, 4096)
+    if (!isValidOrganizationEmail(email)) {
+      return json({ error: 'Use your organization email address.' }, 400)
+    }
+    if (!accessToken || accessToken.split('.').length !== 3) {
+      return json({ error: 'Enter the 4-digit verification code and tap Verify.' }, 400)
+    }
+
+    const ip = clientIp(req)
+    if (!checkOtpRateLimit(`claim-otp-verify:${user.id}`, 12, 15 * 60 * 1000)) {
+      console.warn('verify-org-email: rate-limit verify', { userId: user.id })
+      return json({ error: 'Too many attempts. Request a new code.' }, 429)
+    }
+    if (!checkOtpRateLimit(`claim-otp-verify-ip:${ip}`, 40, 15 * 60 * 1000)) {
+      return json({ error: 'Too many attempts. Try again later.' }, 429)
+    }
+
+    const eligible = await assertClaimEligible(admin, user.id)
+    if (!eligible.ok) {
+      return json({ error: eligible.error }, eligible.status)
+    }
+
+    const { data: member } = await admin
+      .from('member_accounts')
+      .select('work_email, work_email_verified_at, work_email_pending')
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    // Idempotent: already verified for this email
+    if (
+      member?.work_email_verified_at &&
+      member?.work_email &&
+      normalizeOrganizationEmail(member.work_email) === email
+    ) {
+      return json({
+        ok: true,
+        verified: true,
+        email,
+        maskedEmail: maskEmail(email),
+      })
+    }
+
+    const pending = member?.work_email_pending
+      ? normalizeOrganizationEmail(member.work_email_pending)
+      : ''
+    if (!pending) {
+      return json({ error: 'Send a verification code first.' }, 400)
+    }
+    if (pending !== email) {
+      return json(
+        { error: 'Email changed. Send a new code to the address you want to verify.' },
+        400
+      )
+    }
+
+    // Bind JWT from claim-email widget to this user + pending email
+    const accessCheck = await msg91ClaimEmailVerifyAccessToken(accessToken, email)
+    if (!accessCheck.ok) {
+      console.warn('verify-org-email: access-token bind failure', { userId: user.id })
+      return json(
+        { error: accessCheck.error ?? 'Could not confirm email verification.' },
+        accessCheck.status && accessCheck.status >= 400 ? accessCheck.status : 401
+      )
+    }
+
+    const nowIso = new Date().toISOString()
+    await admin
+      .from('member_accounts')
+      .update({
+        work_email: email,
+        work_email_pending: null,
+        work_email_verified_at: nowIso,
+        updated_at: nowIso,
+      })
+      .eq('user_id', user.id)
+
+    console.log('verify-org-email: OTP verification success', {
+      userId: user.id,
+      domain: email.split('@')[1] ?? '',
+    })
+
+    return json({
+      ok: true,
+      verified: true,
+      email,
+      maskedEmail: maskEmail(email),
     })
   }
 

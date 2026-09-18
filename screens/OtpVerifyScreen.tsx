@@ -51,9 +51,7 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
       : 'Confirm your mobile'
 
   const subtitleText =
-    reason === 'payment-gate'
-      ? 'One-time verification to protect your membership.'
-      : "We'll send a 4-digit code to your mobile."
+    reason === 'payment-gate' ? 'Enter your mobile to continue.' : 'Enter your mobile to continue.'
 
   const handleVerified = useCallback(
     async (payload: { phone: string; accessToken: string }) => {
@@ -105,11 +103,9 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
   )
 
   const handleClose = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack()
-    } else {
-      resetToMainHome(navigation)
-    }
+    // Deep link / replace stack can make canGoBack() lie or goBack() no-op on web.
+    // Always hard-exit to Home so Sign in cannot trap the user.
+    resetToMainHome(navigation)
   }
 
   return (
@@ -120,7 +116,13 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Pressable onPress={handleClose} hitSlop={12} style={styles.backBtn}>
+          <Pressable
+            onPress={handleClose}
+            hitSlop={12}
+            style={styles.backBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
             <Text style={styles.backIcon}>{'←'}</Text>
           </Pressable>
           <Text style={styles.headerTitle}>{titleText}</Text>

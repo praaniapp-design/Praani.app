@@ -5,8 +5,10 @@ Use this before every production release. Tick each box only after you verify it
 Deploy prerequisites (once per release):
 
 - [ ] Apply migration `20260918100000_welcome_kit_and_error_logs.sql`
-- [ ] Deploy edge functions: `log-client-error`, `submit-welcome-kit-claim`, `capture-onboarding-lead`, `member-auth`, `create-razorpay-order`, `verify-razorpay-payment`, `razorpay-webhook`, `get-payment-receipt`
+- [ ] Deploy edge functions: `log-client-error`, `submit-welcome-kit-claim`, `capture-onboarding-lead`, `member-auth`, `create-razorpay-order`, `verify-razorpay-payment`, `razorpay-webhook`, `get-payment-receipt`, `verify-org-email`
 - [ ] Confirm Razorpay webhook URL points at `razorpay-webhook` and secret matches env
+- [ ] Confirm MSG91 **claim email** widget ID/token are set and distinct from mobile OTP widget
+- [ ] Run phased go-live command: [go-live-test-command.md](./go-live-test-command.md)
 
 ---
 
@@ -35,6 +37,10 @@ Deploy prerequisites (once per release):
 ## Welcome Kit
 
 - [ ] Post-pay → fill billing → Welcome Kit claim form for corporate
+- [ ] Org email → Send OTP (no auto-send) → Verify click (no auto-verify on 4 digits)
+- [ ] Success **Back to Home** lands on Home (`/`), does not snap back to `/membership/headphones`
+- [ ] Non-Pro on claim URL → pay-first gate; Back → Home
+- [ ] Already claimed → status + Back to Home
 - [ ] `welcome_kit_claims` row inserted (not `headphone_claims`)
 - [ ] Re-open app → claim status shows on Profile / member hub
 

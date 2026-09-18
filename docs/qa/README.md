@@ -1,12 +1,22 @@
 # Praani pre-production QA program
 
+## Launch now
+
+**Start here for go-live:** [go-live-test-command.md](./go-live-test-command.md)  
+Phased command (0–7) covering stuck/exit, premium wording, navigation, money, Welcome Kit claim, deep links, and SHIP / NO-GO.  
+Paste the agent block from that file into Cursor Agent to run a phase.
+
+**Also tick:** [launch-test-checklist.md](./launch-test-checklist.md) (onboarding → payment → Supabase rows)
+
+---
+
 **Master strategy:** [test-strategy.md](./test-strategy.md) (layers L0–L8, CI gates, entry/exit, ownership)  
 **Risk register:** [risk-register.md](./risk-register.md) · **Traceability:** [traceability.md](./traceability.md)
 
 **Product:** Praani (`praani.app`)  
 **Codebase:** `wellness-main`  
 **Payments:** Razorpay / membership checkout **are in scope** for security and correctness (price, auth, idempotency, RLS). Use Razorpay test mode and edge-function contract tests — not a server ₹1 shortcut.  
-**Also in scope:** Functionality, navigation/back, media lifecycle, content routing, session chains, persistence, platforms, chaos, structured UX study  
+**Also in scope:** Functionality, navigation/back, media lifecycle, content routing, session chains, persistence, platforms, chaos, structured UX study, **premium copy / no-stuck UX**  
 **Out of scope:** Visual design polish as a ship blocker; native store builds (see [release-review/deferred-native.md](./release-review/deferred-native.md))
 
 **Rule:** Prefer finding defects. Never rubber-stamp “ready for production” without Phase 7 evidence.
@@ -99,6 +109,9 @@ Ghost audio; broken custom Daily Flow Start; crash on common library open; Home 
 ---
 
 ## Related files
+- **[Go-live test command](./go-live-test-command.md)** ← launch from here  
+- **[Go-live run 2026-09-18](./go-live-run-status-2026-09-18.md)** — SHIP WITH WAIVERS  
+- **[Launch checklist](./launch-test-checklist.md)** (payment + Supabase verify)  
 - **[Test strategy](./test-strategy.md)** (L0–L8, gates, ownership)  
 - [Risk register](./risk-register.md) · [Traceability](./traceability.md)  
 - [Phase 0 baseline](./phase-0-baseline.md)  

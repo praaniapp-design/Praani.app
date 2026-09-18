@@ -51,13 +51,13 @@ export function MembershipNavBinder(): null {
     }
   }, [navigation])
 
-  // Sign-in from onboarding — open KitJoin signIn before first paint of Home.
+  // Sign-in from queued flag — open central OTP (not KitJoin) so mobile is collected.
   useLayoutEffect(() => {
     if (!pendingSignIn) {
       return
     }
     try {
-      openMembership(navigation, 'signIn')
+      openOtpVerify(navigation, { reason: 'signin' })
       dispatch(clearOpenSignIn())
     } catch {
       // fall through to retry effect below
@@ -73,33 +73,28 @@ export function MembershipNavBinder(): null {
 
     let attempts = 0
     const MAX_ATTEMPTS = 10
-    const mode = pendingSignIn ? 'signIn' : 'join'
 
     const attempt = () => {
       attempts += 1
       try {
-        openMembership(navigation, mode)
-        // Clear regardless of mode
         if (pendingSignIn) {
+          openOtpVerify(navigation, { reason: 'signin' })
           dispatch(clearOpenSignIn())
         } else {
+          openMembership(navigation, 'join')
           dispatch(clearOpenCheckout())
         }
       } catch {
         if (attempts < MAX_ATTEMPTS) {
           retryRef.current = setTimeout(attempt, 60 * attempts)
+        } else if (pendingSignIn) {
+          dispatch(clearOpenSignIn())
         } else {
-          // Give up — clear flag so it doesn't loop forever on next mount
-          if (pendingSignIn) {
-            dispatch(clearOpenSignIn())
-          } else {
-            dispatch(clearOpenCheckout())
-          }
+          dispatch(clearOpenCheckout())
         }
       }
     }
 
-    // Use rAF + short timeout so the stack has definitely mounted
     const rafId = requestAnimationFrame(() => {
       retryRef.current = setTimeout(attempt, 0)
     })

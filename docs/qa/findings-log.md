@@ -4,6 +4,70 @@ Append-only. Newest at top.
 
 ---
 
+## F-029 — Go-live audit 2026-09-18 (local web `fca46d2` + uncommitted nav/claim fixes)
+
+**Build:** `http://localhost:8081` · git `fca46d2` + local changes (claim Back Home, OTP Back Home, go-live docs)  
+**Razorpay client key mode:** **LIVE** (`rzp_live_…`) — do not complete real pay in automated QA without owner approval  
+**MSG91:** mobile widget ≠ claim-email widget (verified distinct)  
+**Edge functions ACTIVE:** member-auth, create/verify-razorpay, razorpay-webhook, verify-org-email, submit-welcome-kit-claim, capture-onboarding-lead, get-payment-receipt, log-client-error (+ legacy submit-headphone-claim still ACTIVE)
+
+### Phase gates (this run)
+
+| Phase | Result | Notes |
+|-------|--------|-------|
+| 0 Env | **Pass** | Widgets distinct; functions live; Expo 200; **LIVE Razorpay flagged** |
+| 1 First 90s | **Pass** | Skip → Home; claim Back → `/`; membership Back → `/` |
+| 2 Libraries | **Pass w/ notes** | Yoga/Listen/Habits/Video/Clear-head/Breathe open; session Close works |
+| 3 OTP UI | **Pass after fix** | Sign-in OTP Back stuck → fixed |
+| 4 Money | **Waived (owner)** | No live OTP / no live charge this run |
+| 5 Claim full | **Waived (owner)** | Non-Pro pay-first + Back Home **Pass** |
+| 6 Links/PWA | **Pass w/ notes** | Deep links; NotFound; Join → Home |
+| 7 Ship | **SHIP WITH WAIVERS** | W1–W3 deferred by owner 2026-09-18 |
+
+### Findings
+
+#### F-029a — OTP Sign-in Back stuck (Blocker → Fixed this run)
+- **Sev:** P0
+- **Status:** Fixed in `OtpVerifyScreen.tsx` + `navigateToMain.ts`
+- **Steps:** Profile → Sign in → ← Back
+- **Expected:** Leave OTP
+- **Actual:** Stayed on `/OtpVerify?reason=signin` (`goBack` no-op / URL not cleared)
+- **Fix:** Always `resetToMainHome`; clear **any** web path to `/` on reset; a11y label on back
+
+#### F-029b — Hub “Back to home” leaves deep URL (Major → Mitigated)
+- **Sev:** P1
+- **Status:** Mitigated — `navigateToMain` now clears web path to `/`
+- **Steps:** Home → Breathe → Back to home
+- **Expected:** URL `/`
+- **Actual (before):** Home UI with URL still `/breathe`
+- **Fix:** `clearWebPathToHome()` inside `navigateToMain`
+
+#### F-029c — Sign-in OTP copy over-explains (Major polish / premium)
+- **Sev:** P2
+- **Status:** Open
+- **Copy:** “We'll send a 4-digit code…” + “Optional — verify with a one-time OTP” on **Sign in** feels redundant / mechanism-y vs ProductCopy voice rules
+
+#### F-029d — Breathing session Close missing from a11y tree until DOM probe (Minor)
+- **Sev:** P3
+- **Status:** Open
+- **Note:** Close has `aria-label="Close session"` but not always in accessibility snapshot; works via DOM
+
+#### F-029e — LIVE Razorpay on local `.env` (Release risk)
+- **Sev:** P0 process
+- **Status:** Open — owner waived live pay test this run; keep key-mode awareness
+- **Note:** Prefer `rzp_test_` for QA to avoid accidental live charges
+
+### Pass highlights
+- Onboarding skip → Home (not claim)
+- `/membership` plan UI premium; Back → Home
+- `/membership/headphones` non-Pro gate; Back → Home (claim URL clear works)
+- `/join` → Open Praani → Home
+- Unknown path → Oops → Return home
+- `/legal/terms` loads with Go back
+- Corporate/Public pricing visible ₹1,999 / ₹3,999
+
+---
+
 ## F-028 — Wave 0 payment/auth ship blockers (production test program)
 - **Sev:** P0
 - **Module:** billing / member-auth / push / RLS

@@ -2,7 +2,7 @@
 
 export const MEMBERSHIP_FULL_RUPEES = 3999
 export const MEMBERSHIP_CORPORATE_RUPEES = 1999
-/** Retail value shown for corporate signup headphones gift (not charged). */
+/** Retail value shown for corporate signup Welcome Kit (not charged). */
 export const MEMBERSHIP_HEADPHONES_RUPEES = 1500
 
 export const MEMBERSHIP_FULL_PAISE = MEMBERSHIP_FULL_RUPEES * 100

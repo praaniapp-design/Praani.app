@@ -1238,6 +1238,14 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         {flow === 'member' ? (
           <>
             <WelcomeHeader justPaid={justPaid} expiresLabel={expiresLabel} planLabel={planTitle} />
+            {isCorporatePlan && !claimed ? (
+              <Button
+                label={C.claimHeadphones}
+                onPress={() => navigation.navigate('HeadphoneClaim')}
+                fullWidth
+                style={styles.claimKitBtn}
+              />
+            ) : null}
             <StudioCard>
               <StudioActionRow
                 icon="download-outline"
@@ -1249,19 +1257,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 }}
                 disabled={receiptBusy}
               />
-              {isCorporatePlan ? (
-                claimed ? (
-                  <View style={styles.claimedRow}>
-                    <Text style={styles.claimedLabel}>{C.welcomeGift}</Text>
-                    <Text style={styles.claimedValue}>{claimLabel}</Text>
-                  </View>
-                ) : (
-                  <StudioActionRow
-                    icon="headset-outline"
-                    title={C.claimHeadphones}
-                    onPress={() => navigation.navigate('HeadphoneClaim')}
-                  />
-                )
+              {isCorporatePlan && claimed ? (
+                <View style={styles.claimedRow}>
+                  <Text style={styles.claimedLabel}>{C.welcomeGift}</Text>
+                  <Text style={styles.claimedValue}>{claimLabel}</Text>
+                </View>
               ) : null}
               {Platform.OS === 'web' && !isInstalled ? (
                 <StudioActionRow
@@ -1694,6 +1694,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   enterBtn: { marginTop: PraaniTheme.spacing.lg },
+  claimKitBtn: { marginBottom: PraaniTheme.spacing.md },
   claimedRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
