@@ -41,6 +41,27 @@ export type CapturedPaymentSummary = {
   billingState: string | null
 }
 
+const PLACEHOLDER_NAMES = new Set(['member', 'guest', 'user', 'test', 'preview member'])
+
+/** Receipt name must be a real person name — never a placeholder. */
+export function resolveReceiptMemberName(
+  ...candidates: Array<string | null | undefined>
+): string | null {
+  for (const raw of candidates) {
+    const name = String(raw ?? '')
+      .trim()
+      .replace(/\s+/g, ' ')
+    if (name.length < 2) {
+      continue
+    }
+    if (PLACEHOLDER_NAMES.has(name.toLowerCase())) {
+      continue
+    }
+    return name
+  }
+  return null
+}
+
 export async function fetchLatestCapturedPayment(
   supabase: SupabaseClient
 ): Promise<CapturedPaymentSummary | null> {
@@ -97,14 +118,73 @@ function isLikelyMobileWeb(): boolean {
   return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
 }
 
+function isIosWeb(): boolean {
+  if (typeof navigator === 'undefined') {
+    return false
+  }
+  const ua = navigator.userAgent || ''
+  if (/iPad|iPhone|iPod/i.test(ua)) {
+    return true
+  }
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
+}
+
+type SaveFilePickerWindow = Window & {
+  showSaveFilePicker?: (options: {
+    suggestedName?: string
+    types?: Array<{ description: string; accept: Record<string, string[]> }>
+  }) => Promise<{
+    createWritable: () => Promise<{
+      write: (data: Blob) => Promise<void>
+      close: () => Promise<void>
+    }>
+  }>
+}
+
+/**
+ * Save the PDF onto the device.
+ * Prefer a real download / save dialog; fall back to iOS Share → Save to Files.
+ */
 async function deliverPdfBytes(bytes: Uint8Array, invoiceNumber: string): Promise<void> {
   const filename = `Praani-${invoiceNumber}.pdf`
   const copy = new Uint8Array(bytes.byteLength)
   copy.set(bytes)
   const blob = new Blob([copy.buffer], { type: 'application/pdf' })
 
-  // iOS / Android PWA: <a download> is unreliable — prefer Share sheet.
-  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+  // Chrome / Edge: native save picker when available.
+  const w = window as SaveFilePickerWindow
+  if (typeof w.showSaveFilePicker === 'function') {
+    try {
+      const handle = await w.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }],
+      })
+      const writable = await handle.createWritable()
+      await writable.write(blob)
+      await writable.close()
+      return
+    } catch (e) {
+      if (e instanceof Error && e.name === 'AbortError') {
+        return
+      }
+      // Fall through to <a download> / share.
+    }
+  }
+
+  const url = URL.createObjectURL(blob)
+
+  // Android Chrome + desktop: <a download> saves into Downloads.
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.rel = 'noopener'
+  a.style.display = 'none'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+
+  // iOS ignores download= — offer Share so the user can Save to Files / Files app.
+  if (isIosWeb() && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       const file = new File([blob], filename, { type: 'application/pdf' })
       const canShare =
@@ -115,38 +195,19 @@ async function deliverPdfBytes(bytes: Uint8Array, invoiceNumber: string): Promis
           title: 'Praani payment receipt',
           text: filename,
         })
+        setTimeout(() => URL.revokeObjectURL(url), 30_000)
         return
       }
     } catch (e) {
-      // User cancel should not fall through as failure noise.
       if (e instanceof Error && /AbortError|canceled|cancelled/i.test(e.name + e.message)) {
+        setTimeout(() => URL.revokeObjectURL(url), 30_000)
         return
       }
     }
   }
 
-  const url = URL.createObjectURL(blob)
-
-  // Mobile browsers often ignore download= — open the PDF so Save/Share works.
-  if (isLikelyMobileWeb()) {
-    const tab = window.open(url, '_blank', 'noopener,noreferrer')
-    if (!tab) {
-      // Popup blocked: navigate this tab (user can use browser share/save).
-      window.location.assign(url)
-    } else {
-      setTimeout(() => URL.revokeObjectURL(url), 60_000)
-    }
-    return
-  }
-
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.rel = 'noopener'
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 30_000)
+  // Android already got the download click; keep the blob URL alive briefly.
+  setTimeout(() => URL.revokeObjectURL(url), isLikelyMobileWeb() ? 60_000 : 30_000)
 }
 
 async function receiptInvokeErrorMessage(
@@ -182,10 +243,11 @@ export async function ensureLatestInvoiceNumber(
   if (existing?.invoiceNumber) {
     return existing
   }
+  const memberName = resolveReceiptMemberName(fields?.memberName)
   const { data, error } = await supabase.functions.invoke<ReceiptResponse>('get-payment-receipt', {
     body: {
       format: 'json',
-      memberName: fields?.memberName,
+      memberName: memberName ?? undefined,
       organizationName: fields?.organizationName,
     },
   })
@@ -231,10 +293,12 @@ export async function openPaymentReceipt(
     throw new Error('Receipt download is available on web')
   }
 
+  const requestedName = resolveReceiptMemberName(fields?.memberName)
+
   const { data, error } = await supabase.functions.invoke<ReceiptResponse>('get-payment-receipt', {
     body: {
       format: 'json',
-      memberName: fields?.memberName,
+      memberName: requestedName ?? undefined,
       organizationName: fields?.organizationName,
     },
   })
@@ -246,9 +310,14 @@ export async function openPaymentReceipt(
     throw new Error(data.error ?? 'Receipt unavailable')
   }
 
+  const memberName = resolveReceiptMemberName(data.memberName, requestedName)
+  if (!memberName) {
+    throw new Error('Add your full name on Profile before downloading the receipt.')
+  }
+
   const bytes = buildReceiptPdfBytes({
     invoiceNumber: data.invoiceNumber,
-    memberName: data.memberName || 'Member',
+    memberName,
     mobile: data.mobile || '',
     organization: data.organization || '',
     employeeId: data.employeeId || '',

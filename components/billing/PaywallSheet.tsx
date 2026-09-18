@@ -4,6 +4,7 @@ import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { openMembershipScreen, openOtpVerifyScreen } from '../../services/billing/membershipNav'
+import { selectPhoneTrust } from '../../services/billing/phoneTrust'
 import { useAppSelector } from '../../hooks/useAppSelector'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
@@ -21,20 +22,11 @@ type Props = {
 const P = ProductCopy.paywall
 
 export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Props) {
-  const isPhoneVerified = useAppSelector(
-    (s) => (s.billing as any)?.isPhoneVerified ?? false
-  ) as boolean
-  const phoneOtpVerifiedPhone = useAppSelector(
-    (s) => (s.billing as any)?.phoneOtpVerifiedPhone ?? null
-  ) as string | null
-
-  // Verified = either new flag or legacy OTP session
-  const phoneKnown = isPhoneVerified || Boolean(phoneOtpVerifiedPhone)
+  const { isTrustedOnThisInstall: phoneKnown } = useAppSelector(selectPhoneTrust)
 
   const onContinue = () => {
     onClose()
     if (!phoneKnown) {
-      // Phone unknown → verify first, OtpVerify will route to KitJoin on success
       openOtpVerifyScreen({ reason: 'payment-gate' })
     } else {
       openMembershipScreen()

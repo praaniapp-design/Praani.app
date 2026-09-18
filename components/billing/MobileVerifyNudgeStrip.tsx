@@ -16,9 +16,9 @@ import { openOtpVerifyScreen } from '../../services/billing/membershipNav'
 import { Icon } from '../ui/Icon'
 
 const MESSAGES = [
-  'Add your mobile to sign in from any device.',
-  'Verify your mobile to unlock membership.',
-  'Your sessions need a verified mobile to continue.',
+  'Add your mobile once — then you’re set on this phone.',
+  'A quick mobile check unlocks membership checkout.',
+  'Verify once to keep your practice synced.',
 ]
 
 /** Soft mobile-verify strip — guests from first app open onwards. */

@@ -34,6 +34,7 @@ import {
 import { completeOnboarding } from '../redux/moodSlice'
 import { getOrCreateInstallId } from '../services/billing/installId'
 import { isValidIndianMobile, normalizeIndianMobile } from '../services/billing/indianPhone'
+import { isTrustedPhoneMatch, selectPhoneTrust } from '../services/billing/phoneTrust'
 import {
   checkMemberPhone,
   fetchMemberProfile,
@@ -117,6 +118,7 @@ type FieldErrors = {
 export function KitJoinScreen({ navigation, route }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
   const { isPro, planExpiresAt, username, displayName, installId } = useEntitlements()
+  const phoneTrust = useAppSelector(selectPhoneTrust)
   const phoneOtpVerifiedPhone = useAppSelector((s) => s.billing?.phoneOtpVerifiedPhone ?? null)
   const phoneOtpSkipped = useAppSelector((s) => s.billing?.phoneOtpSkipped ?? false)
   const { isInstalled, requestInstall } = usePwaInstall()
@@ -125,20 +127,43 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const previewPostPay = isLocalPostPayPreview(route.params?.mode)
 
   // ── Redirect sign-in / verify-mobile to central OtpVerifyScreen ──────────
-  // We do this in a layout effect so the stack is already mounted before we navigate.
+  // Trusted install: silent restore via empty-token login (same as Pay Now).
   useEffect(() => {
-    if (signInMode) {
-      // Replace so user can't "back" into KitJoin signIn and be stuck there.
+    if (signInMode || verifyMobileMode) {
+      if (phoneTrust.isTrustedOnThisInstall && phoneTrust.verifiedPhone) {
+        void (async () => {
+          try {
+            const supabase = getSupabase()
+            if (supabase) {
+              await ensureKitAuthSession()
+              const profile = await loginMemberWithOtp(supabase, {
+                phone: phoneTrust.verifiedPhone!,
+                accessToken: '',
+                installId: await getOrCreateInstallId(),
+              })
+              dispatch(
+                setMemberSessionActive({
+                  phone: phoneTrust.verifiedPhone!,
+                  name: profile?.fullName || phoneTrust.displayName,
+                })
+              )
+              await refreshBillingEntitlements(dispatch)
+            }
+          } catch {
+            /* fall through to OTP only if silent restore fails */
+            navigation.replace('OtpVerify', {
+              phone: phoneTrust.verifiedPhone ?? username ?? undefined,
+              reason: signInMode ? 'signin' : 'payment-gate',
+            })
+            return
+          }
+          leaveToMainOrBack(navigation)
+        })()
+        return
+      }
       navigation.replace('OtpVerify', {
         phone: username ?? undefined,
-        reason: 'signin',
-      })
-      return
-    }
-    if (verifyMobileMode) {
-      navigation.replace('OtpVerify', {
-        phone: username ?? undefined,
-        reason: 'payment-gate',
+        reason: signInMode ? 'signin' : 'payment-gate',
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -405,8 +430,12 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       if (!supabase) {
         throw new Error(C.errors.unavailable)
       }
+      const memberName = (name.trim() || displayName?.trim() || '').trim()
+      if (memberName.length < 2) {
+        throw new Error(C.errors.receiptNameRequired)
+      }
       await openPaymentReceipt(supabase, {
-        memberName: name.trim(),
+        memberName,
         organizationName: organization.trim(),
       })
       showUserMessage(C.receipt, C.receiptSaved)
@@ -464,10 +493,19 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   ) => {
     setCheckoutStatus(C.checkoutPreparingTitle)
     try {
+      const contact =
+        normalizeIndianMobile(mobile) ||
+        phoneTrust.verifiedPhone ||
+        normalizeIndianMobile(username || '') ||
+        undefined
       await startMembershipCheckout(supabase, type, {
         onCheckoutReady: () => {
           // Drop overlay before Razorpay mounts so first open is clickable.
           setCheckoutStatus(null)
+        },
+        prefill: {
+          contact: contact && isValidIndianMobile(contact) ? contact : undefined,
+          name: name.trim() || phoneTrust.displayName || displayName || undefined,
         },
       })
       setCheckoutStatus(C.checkoutConfirmingStatus)
@@ -597,12 +635,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
       // Redux identity from onboarding OTP or member sign-in on this device.
       // Once MSG91 verified on this install, never ask again for the same mobile.
-      const verifiedDigits = normalizeIndianMobile(phoneOtpVerifiedPhone || '')
-      const verifiedOnDevice = isValidIndianMobile(verifiedDigits) && verifiedDigits === digits
-      const trustedLocalPhone = normalizeIndianMobile(phoneOtpVerifiedPhone || username || '')
-      const deviceAlreadyVerified =
-        verifiedOnDevice ||
-        (!phoneOtpSkipped && isValidIndianMobile(trustedLocalPhone) && trustedLocalPhone === digits)
+      const deviceAlreadyVerified = isTrustedPhoneMatch(phoneTrust, digits)
 
       const proceedWithoutOtp = async (authProfile: typeof profile) => {
         setMobile(digits)
@@ -660,9 +693,12 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       }
 
       // No prior mobile verification on this device — OTP required before pay.
+      // Skip otpGateNotice when already trusted (different number only path above).
       setCheckoutStatus(null)
       setBusy(false)
-      setError(C.errors.otpGateNotice)
+      if (!phoneTrust.isTrustedOnThisInstall) {
+        setError(C.errors.otpGateNotice)
+      }
       setFlow('otp')
     } catch (e) {
       setCheckoutStatus(null)

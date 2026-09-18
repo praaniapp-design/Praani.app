@@ -159,13 +159,18 @@ describe('membershipPromptSlice', () => {
       expect(
         selectShowMobileNudge({
           ...base,
-          billing: { isPro: false, isPhoneVerified: true },
+          billing: {
+            isPro: false,
+            isPhoneVerified: true,
+            verifiedPhone: '9812345678',
+            username: '9812345678',
+          },
         })
       ).toBe(false)
       expect(
         selectShowMobileNudge({
           ...base,
-          billing: { isPro: false, isPhoneVerified: false, phoneOtpVerifiedPhone: '9876543210' },
+          billing: { isPro: false, isPhoneVerified: false, phoneOtpVerifiedPhone: '9812345678' },
         })
       ).toBe(false)
     })

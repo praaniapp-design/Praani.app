@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { AppConfig } from '../constants/AppConfig'
 import { ProductCopy } from '../constants/ProductCopy'
@@ -17,31 +17,44 @@ type Step = {
   detail: string
 }
 
+/** Share glyph doubles as copy-link affordance (no dedicated copy icon in set). */
+const COPY_ICON = 'share-outline' as IconName
+
 function stepsFor(kind: PwaInstallGuideKind): Step[] {
   const I = ProductCopy.install
   switch (kind) {
-    case 'in-app':
+    case 'ios-safari':
       return [
-        {
-          n: '1',
-          icon: 'apps-outline',
-          label: I.stepOpenBrowser,
-          detail: I.stepOpenBrowserDetail,
-        },
+        { n: '1', icon: 'share-outline', label: I.stepShare, detail: I.stepShareDetail },
+        { n: '2', icon: 'add', label: I.addToHomeScreen, detail: I.stepAddDetail },
+      ]
+    case 'ios-chrome':
+      return [
+        { n: '1', icon: COPY_ICON, label: I.stepCopyLink, detail: I.stepCopyLinkDetail },
         {
           n: '2',
-          icon: 'download-outline',
-          label: I.installApp,
-          detail: I.stepThenInstallDetail,
+          icon: 'share-outline',
+          label: I.stepOpenSafariShare,
+          detail: I.stepOpenSafariShareDetail,
         },
       ]
-    case 'android':
+    case 'ios-inapp':
       return [
         {
           n: '1',
           icon: 'apps-outline',
-          label: I.stepMenu,
-          detail: I.stepMenuDetail,
+          label: I.stepWhatsAppSafari,
+          detail: I.stepWhatsAppSafariDetail,
+        },
+        { n: '2', icon: 'add', label: I.addToHomeScreen, detail: I.stepAddDetail },
+      ]
+    case 'android-inapp':
+      return [
+        {
+          n: '1',
+          icon: 'apps-outline',
+          label: I.openInChrome,
+          detail: I.androidInAppSubtitle,
         },
         {
           n: '2',
@@ -50,53 +63,90 @@ function stepsFor(kind: PwaInstallGuideKind): Step[] {
           detail: I.stepInstallDetail,
         },
       ]
-    default:
+    case 'android':
+    case 'native':
       return [
-        {
-          n: '1',
-          icon: 'share-outline',
-          label: I.stepShare,
-          detail: I.stepShareDetail,
-        },
+        { n: '1', icon: 'apps-outline', label: I.stepMenu, detail: I.stepMenuDetail },
         {
           n: '2',
-          icon: 'add',
-          label: I.addToHomeScreen,
-          detail: I.stepAddDetail,
+          icon: 'download-outline',
+          label: I.installApp,
+          detail: I.stepInstallDetail,
         },
       ]
+    default:
+      return []
   }
 }
 
 function titleFor(kind: PwaInstallGuideKind): string {
-  if (kind === 'in-app') {
-    return ProductCopy.install.inAppTitle
+  const I = ProductCopy.install
+  switch (kind) {
+    case 'ios-safari':
+      return I.iosSafariTitle
+    case 'ios-chrome':
+      return I.iosChromeTitle
+    case 'ios-inapp':
+      return I.iosInAppTitle
+    case 'android-inapp':
+      return I.androidInAppTitle
+    case 'android':
+    case 'native':
+      return I.androidGuideTitle
+    default:
+      return I.iosGuideTitle
   }
-  if (kind === 'android') {
-    return ProductCopy.install.androidGuideTitle
-  }
-  return ProductCopy.install.iosGuideTitle
 }
 
 function subtitleFor(kind: PwaInstallGuideKind): string {
-  if (kind === 'in-app') {
-    return ProductCopy.install.inAppSubtitle
+  const I = ProductCopy.install
+  switch (kind) {
+    case 'ios-safari':
+      return I.iosSafariSubtitle
+    case 'ios-chrome':
+      return I.iosChromeSubtitle
+    case 'ios-inapp':
+      return I.iosInAppSubtitle
+    case 'android-inapp':
+      return I.androidInAppSubtitle
+    case 'android':
+    case 'native':
+      return I.androidGuideSubtitle
+    default:
+      return I.iosGuideSubtitle
   }
-  if (kind === 'android') {
-    return ProductCopy.install.androidGuideSubtitle
-  }
-  return ProductCopy.install.iosGuideSubtitle
+}
+
+function needsCopyLink(kind: PwaInstallGuideKind): boolean {
+  return kind === 'ios-chrome' || kind === 'ios-inapp'
 }
 
 export function IosAddToHomeSheet() {
-  const { showInstallGuide, installGuideKind, closeInstallSheet, dismiss } = usePwaInstall()
+  const {
+    showInstallGuide,
+    installGuideKind,
+    closeInstallSheet,
+    dismiss,
+    copyInstallLink,
+    openInSystemBrowser,
+  } = usePwaInstall()
+  const [copied, setCopied] = useState(false)
 
-  if (Platform.OS !== 'web' || !showInstallGuide) {
+  if (Platform.OS !== 'web' || !showInstallGuide || installGuideKind === 'hidden') {
     return null
   }
 
   const steps = stepsFor(installGuideKind)
   const I = ProductCopy.install
+  const showCopy = needsCopyLink(installGuideKind)
+
+  const onCopy = async () => {
+    const ok = await copyInstallLink()
+    if (ok) {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    }
+  }
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
@@ -130,14 +180,38 @@ export function IosAddToHomeSheet() {
           ))}
         </View>
 
-        <Pressable
-          style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
-          onPress={closeInstallSheet}
-          accessibilityRole="button"
-          accessibilityLabel={I.gotIt}
-        >
-          <Text style={styles.btnText}>{I.gotIt}</Text>
-        </Pressable>
+        {showCopy ? (
+          <Pressable
+            style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+            onPress={() => {
+              void onCopy()
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={I.copyLink}
+          >
+            <Text style={styles.btnText}>{copied ? I.linkCopied : I.copyLink}</Text>
+          </Pressable>
+        ) : installGuideKind === 'android-inapp' ? (
+          <Pressable
+            style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+            onPress={() => {
+              void openInSystemBrowser()
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={I.openInChrome}
+          >
+            <Text style={styles.btnText}>{I.openInChrome}</Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+            onPress={closeInstallSheet}
+            accessibilityRole="button"
+            accessibilityLabel={I.gotIt}
+          >
+            <Text style={styles.btnText}>{I.gotIt}</Text>
+          </Pressable>
+        )}
         <Pressable
           style={({ pressed }) => [styles.linkBtn, pressed && styles.btnPressed]}
           onPress={() => {

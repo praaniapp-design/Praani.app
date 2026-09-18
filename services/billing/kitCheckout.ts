@@ -84,7 +84,11 @@ export function preloadRazorpayCheckout(): void {
 export async function startMembershipCheckout(
   supabase: SupabaseClient,
   memberType?: MemberType,
-  options?: { onCheckoutReady?: () => void }
+  options?: {
+    onCheckoutReady?: () => void
+    /** Trusted phone / name so Razorpay never re-asks for contact. */
+    prefill?: { contact?: string; name?: string }
+  }
 ): Promise<{ paymentRowId: string; plan: MembershipPlan }> {
   if (Platform.OS !== 'web') {
     throw new Error('Payment is available in the web / installed app')
@@ -133,6 +137,12 @@ export async function startMembershipCheckout(
     }
   })
 
+  const contactDigits = String(options?.prefill?.contact ?? '')
+    .replace(/\D/g, '')
+    .slice(-10)
+  const prefillName = options?.prefill?.name?.trim() || undefined
+  const hasTrustedContact = contactDigits.length === 10
+
   const payment = await new Promise<RazorpaySuccess>((resolve, reject) => {
     const rzp = new window.Razorpay!({
       key: data.keyId,
@@ -142,6 +152,20 @@ export async function startMembershipCheckout(
       description: `Membership · ₹${rupeesForPlan(chargedPlan)}`,
       order_id: data.orderId,
       theme: { color: '#2E5E4E' },
+      ...(hasTrustedContact || prefillName
+        ? {
+            prefill: {
+              ...(hasTrustedContact ? { contact: contactDigits } : {}),
+              ...(prefillName ? { name: prefillName } : {}),
+            },
+          }
+        : {}),
+      ...(hasTrustedContact
+        ? {
+            readonly: { contact: true },
+            hidden: { contact: true },
+          }
+        : {}),
       handler: (response: RazorpaySuccess) => resolve(response),
       modal: {
         ondismiss: () => reject(new Error('Payment cancelled')),

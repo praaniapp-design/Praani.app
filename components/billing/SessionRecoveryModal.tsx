@@ -1,19 +1,24 @@
 /**
  * SessionRecoveryModal — shown when bootstrap fails to create a Supabase session.
  *
- * Offers the user two options:
- *  1. Re-verify mobile → opens OtpVerifyScreen (signin reason)
- *  2. Continue as guest → clears the recovery flag
- *
- * This protects returning Pro users from silently losing their session.
+ * Trusted install → silent restore (empty-token login + installId).
+ * Otherwise: re-verify mobile or continue as guest.
  */
 
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Modal, StyleSheet, Text, View } from 'react-native'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
-import { setSessionNeedsRecovery } from '../../redux/billingSlice'
+import { setMemberSessionActive, setSessionNeedsRecovery } from '../../redux/billingSlice'
 import { openOtpVerifyScreen } from '../../services/billing/membershipNav'
+import { selectPhoneTrust } from '../../services/billing/phoneTrust'
+import { getOrCreateInstallId } from '../../services/billing/installId'
+import { loginMemberWithOtp } from '../../services/billing/memberAuth'
+import {
+  ensureKitAuthSession,
+  refreshBillingEntitlements,
+} from '../../services/billing/runBillingSync'
+import { getSupabase } from '../../services/billing/supabase'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { Button } from '../ui/Button'
@@ -25,20 +30,101 @@ export function SessionRecoveryModal(): React.ReactElement | null {
   ) as boolean
   const bootstrapComplete = useAppSelector((s) => s.billing?.bootstrapComplete ?? false)
   const isPro = useAppSelector((s) => s.billing?.isPro ?? false)
+  const phoneTrust = useAppSelector(selectPhoneTrust)
+  const [silentBusy, setSilentBusy] = useState(false)
+  const silentTried = useRef(false)
+
+  // Trusted install: try silent restore once, never SMS.
+  useEffect(() => {
+    if (!bootstrapComplete || !sessionNeedsRecovery || !isPro) {
+      return
+    }
+    if (!phoneTrust.isTrustedOnThisInstall || !phoneTrust.verifiedPhone) {
+      return
+    }
+    if (silentTried.current) {
+      return
+    }
+    silentTried.current = true
+    setSilentBusy(true)
+    void (async () => {
+      try {
+        const supabase = getSupabase()
+        if (!supabase) {
+          throw new Error('unavailable')
+        }
+        await ensureKitAuthSession()
+        const profile = await loginMemberWithOtp(supabase, {
+          phone: phoneTrust.verifiedPhone!,
+          accessToken: '',
+          installId: await getOrCreateInstallId(),
+        })
+        dispatch(
+          setMemberSessionActive({
+            phone: phoneTrust.verifiedPhone!,
+            name: profile?.fullName || phoneTrust.displayName,
+          })
+        )
+        await refreshBillingEntitlements(dispatch)
+        dispatch(setSessionNeedsRecovery(false))
+      } catch {
+        // Keep modal for manual verify / guest — do not auto-open OTP.
+      } finally {
+        setSilentBusy(false)
+      }
+    })()
+  }, [
+    bootstrapComplete,
+    sessionNeedsRecovery,
+    isPro,
+    phoneTrust.isTrustedOnThisInstall,
+    phoneTrust.verifiedPhone,
+    phoneTrust.displayName,
+    dispatch,
+  ])
 
   // Only show if bootstrap is done, session is broken, AND user was previously Pro
-  // (non-Pro guests have nothing to recover)
   if (!bootstrapComplete || !sessionNeedsRecovery || !isPro) {
+    return null
+  }
+
+  // While silent restore runs (or after success clears the flag), hide the modal.
+  if (phoneTrust.isTrustedOnThisInstall && (silentBusy || !silentTried.current)) {
     return null
   }
 
   const onRecover = () => {
     dispatch(setSessionNeedsRecovery(false))
+    if (phoneTrust.isTrustedOnThisInstall) {
+      // Guest continue path already cleared; trusted users should not SMS.
+      return
+    }
     openOtpVerifyScreen({ reason: 'signin' })
   }
 
   const onDismiss = () => {
     dispatch(setSessionNeedsRecovery(false))
+  }
+
+  // Trusted but silent restore failed → guest continue only (no SMS).
+  if (phoneTrust.isTrustedOnThisInstall) {
+    return (
+      <Modal visible animationType="fade" transparent onRequestClose={onDismiss}>
+        <View style={styles.backdrop}>
+          <View style={styles.card}>
+            <Text style={styles.emoji}>🔐</Text>
+            <Text style={styles.title}>Session expired</Text>
+            <Text style={styles.body}>
+              We couldn&apos;t restore your membership session automatically. Continue as guest —
+              your verified mobile stays on this device.
+            </Text>
+            <View style={styles.actions}>
+              <Button label="Continue as guest" onPress={onDismiss} fullWidth />
+            </View>
+          </View>
+        </View>
+      </Modal>
+    )
   }
 
   return (
@@ -48,7 +134,7 @@ export function SessionRecoveryModal(): React.ReactElement | null {
           <Text style={styles.emoji}>🔐</Text>
           <Text style={styles.title}>Session expired</Text>
           <Text style={styles.body}>
-            Your membership session has expired or couldn't be restored. Verify your mobile to
+            Your membership session has expired or couldn&apos;t be restored. Verify your mobile to
             continue as a member.
           </Text>
 

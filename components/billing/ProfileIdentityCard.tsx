@@ -4,7 +4,9 @@ import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
+import { useAppSelector } from '../../hooks/useAppSelector'
 import { useEntitlements } from '../../hooks/useEntitlements'
+import { selectPhoneTrust } from '../../services/billing/phoneTrust'
 import { setDisplayName, setUsername } from '../../redux/billingSlice'
 import { refreshBillingEntitlements } from '../../services/billing/runBillingSync'
 import {
@@ -36,28 +38,14 @@ export function ProfileIdentityCard({
   onVerifyMobilePress,
 }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
-  const {
-    isConfigured,
-    isPro,
-    username,
-    displayName,
-    lastSyncError,
-    bootstrapComplete,
-    phoneOtpVerifiedPhone,
-    isPhoneVerified,
-    verifiedPhone,
-  } = useEntitlements()
+  const { isConfigured, isPro, username, displayName, lastSyncError, bootstrapComplete } =
+    useEntitlements()
+  const phoneTrust = useAppSelector(selectPhoneTrust)
 
-  // Prefer verifiedPhone (true member session) over OTP session phone
-  const phoneDigits = normalizeIndianMobile(
-    verifiedPhone || username || phoneOtpVerifiedPhone || ''
-  )
+  const phoneDigits = phoneTrust.verifiedPhone || normalizeIndianMobile(username || '')
   const hasPhone = isValidIndianMobile(phoneDigits)
-  // True verified = either isPhoneVerified (new flag) or legacy phoneOtpVerifiedPhone match
   const isMobileVerified =
-    isPhoneVerified ||
-    (Boolean(phoneOtpVerifiedPhone) &&
-      normalizeIndianMobile(phoneOtpVerifiedPhone || '') === phoneDigits)
+    phoneTrust.isTrustedOnThisInstall && phoneTrust.verifiedPhone === phoneDigits
 
   /** Add-mobile only — never a bypass for unverified numbers already on file. */
   const [addingMobile, setAddingMobile] = useState(false)

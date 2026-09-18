@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { AppConfig } from '../../constants/AppConfig'
 import { ProductCopy } from '../../constants/ProductCopy'
@@ -14,26 +14,57 @@ export function HomeInstallCard() {
     showHomeInstallCard,
     dismiss,
     requestInstall,
-    isInAppBrowser: inApp,
-    isIosDevice: ios,
-    fromWhatsAppCampaign,
+    installGuideKind,
     fromJoinPending,
+    copyInstallLink,
   } = usePwaInstall()
+  const [copied, setCopied] = useState(false)
 
   if (Platform.OS !== 'web' || !showHomeInstallCard) {
     return null
   }
 
   const I = ProductCopy.install
-  const title = inApp ? I.inAppTitle : fromJoinPending ? I.homeTitleJoinPending : I.homeTitle
-  const subtitle = inApp
-    ? fromWhatsAppCampaign
-      ? I.inAppWhatsAppSubtitle
-      : I.inAppSubtitle
-    : fromJoinPending
-    ? I.homeSubtitleJoinPending
-    : I.homeSubtitle
-  const actionLabel = inApp ? (ios ? I.openInSafari : I.openInChrome) : I.installApp
+  const needsSafari = installGuideKind === 'ios-chrome' || installGuideKind === 'ios-inapp'
+  const isInApp = installGuideKind === 'ios-inapp' || installGuideKind === 'android-inapp'
+
+  let title: string = fromJoinPending ? I.homeTitleJoinPending : I.homeTitle
+  let subtitle: string = fromJoinPending ? I.homeSubtitleJoinPending : I.homeSubtitle
+  let actionLabel: string = I.installApp
+
+  if (installGuideKind === 'ios-chrome') {
+    title = I.homeTitleSafariRequired
+    subtitle = I.homeSubtitleSafariRequired
+    actionLabel = I.copyLink
+  } else if (installGuideKind === 'ios-inapp') {
+    title = I.homeTitleIosInApp
+    subtitle = I.homeSubtitleIosInApp
+    actionLabel = I.copyLink
+  } else if (installGuideKind === 'ios-safari') {
+    subtitle = I.iosSafariSubtitle
+    actionLabel = I.addToHomeScreen
+  } else if (installGuideKind === 'android-inapp') {
+    title = I.androidInAppTitle
+    subtitle = I.androidInAppSubtitle
+    actionLabel = I.openInChrome
+  } else if (isInApp) {
+    title = I.inAppTitle
+    subtitle = I.inAppSubtitle
+    actionLabel = I.openInChrome
+  }
+
+  const onAction = async () => {
+    if (needsSafari) {
+      const ok = await copyInstallLink()
+      if (ok) {
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 2000)
+      }
+      void requestInstall()
+      return
+    }
+    await requestInstall()
+  }
 
   return (
     <View style={styles.card}>
@@ -62,13 +93,13 @@ export function HomeInstallCard() {
       <Pressable
         style={({ pressed }) => [styles.action, pressed && styles.pressed]}
         onPress={() => {
-          void requestInstall()
+          void onAction()
         }}
         accessibilityRole="button"
-        accessibilityLabel={`${actionLabel} ${AppConfig.appName}`}
+        accessibilityLabel={`${copied ? I.linkCopied : actionLabel} ${AppConfig.appName}`}
       >
-        <Icon name="download-outline" size={18} color="#FFFFFF" />
-        <Text style={styles.actionText}>{actionLabel}</Text>
+        <Icon name={needsSafari ? 'share-outline' : 'download-outline'} size={18} color="#FFFFFF" />
+        <Text style={styles.actionText}>{copied ? I.linkCopied : actionLabel}</Text>
       </Pressable>
     </View>
   )

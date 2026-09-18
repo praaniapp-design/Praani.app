@@ -550,11 +550,42 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}))
   const format = String(body?.format ?? 'json')
 
-  const memberName =
-    (typeof body?.memberName === 'string' && body.memberName.trim()) ||
-    member?.full_name ||
-    user.user_metadata?.full_name ||
-    'Member'
+  const placeholderNames = new Set(['member', 'guest', 'user', 'test', 'preview member'])
+  const pickName = (...candidates: Array<unknown>): string | null => {
+    for (const raw of candidates) {
+      const name = String(raw ?? '')
+        .trim()
+        .replace(/\s+/g, ' ')
+      if (name.length < 2) {
+        continue
+      }
+      if (placeholderNames.has(name.toLowerCase())) {
+        continue
+      }
+      return name
+    }
+    return null
+  }
+
+  const memberName = pickName(body?.memberName, member?.full_name, user.user_metadata?.full_name)
+  if (!memberName) {
+    return json(
+      {
+        error:
+          'Your name is required on the receipt. Add your full name on Profile, then download again.',
+      },
+      400
+    )
+  }
+
+  // Persist name if the member profile is still empty — keeps future receipts correct.
+  if (!String(member?.full_name ?? '').trim()) {
+    await admin
+      .from('member_accounts')
+      .update({ full_name: memberName, updated_at: new Date().toISOString() })
+      .eq('user_id', user.id)
+  }
+
   const organization =
     String(payment.billing_organization ?? '').trim() ||
     (typeof body?.organizationName === 'string' && body.organizationName.trim()) ||
@@ -582,7 +613,7 @@ Deno.serve(async (req) => {
 
   const receiptFields = {
     invoiceNumber,
-    memberName: String(memberName),
+    memberName,
     mobile: String(mobile),
     organization: String(organization),
     employeeId:

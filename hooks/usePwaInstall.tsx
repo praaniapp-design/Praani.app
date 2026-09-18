@@ -44,7 +44,14 @@ function writeStashedPrompt(event: BeforeInstallPromptEvent | null) {
   w.__pwaDeferredPrompt = event
 }
 
-export type PwaInstallGuideKind = 'ios' | 'android' | 'in-app'
+export type PwaInstallGuideKind =
+  | 'hidden'
+  | 'native'
+  | 'ios-safari'
+  | 'ios-chrome'
+  | 'ios-inapp'
+  | 'android'
+  | 'android-inapp'
 
 function isStandaloneDisplay(): boolean {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
@@ -134,6 +141,17 @@ function isIosSafari(): boolean {
   return isIos && isSafari
 }
 
+/** Chrome / Firefox / Edge on iOS — cannot Add to Home Screen natively. */
+export function isIosAlternateBrowser(): boolean {
+  if (Platform.OS !== 'web' || typeof navigator === 'undefined') {
+    return false
+  }
+  if (!isIosDevice() || isInAppBrowser()) {
+    return false
+  }
+  return /CriOS|FxiOS|EdgiOS|OPiOS|mercury/i.test(navigator.userAgent)
+}
+
 export function isInAppBrowser(): boolean {
   if (Platform.OS !== 'web' || typeof navigator === 'undefined') {
     return false
@@ -209,12 +227,35 @@ export function isInstallCampaignEntry(search?: string, pathname?: string): bool
   return isWhatsAppCampaignUrl(search) || isJoinInstallPath(pathname)
 }
 
-function resolveInstallGuideKind(): PwaInstallGuideKind {
+/**
+ * Context-aware install guide — never tell Chrome iOS users to “tap Share in Safari”
+ * while they are still in Chrome.
+ */
+export function resolveInstallGuideKind(options?: {
+  canPromptInstall?: boolean
+  standalone?: boolean
+}): PwaInstallGuideKind {
+  if (options?.standalone ?? isStandaloneDisplay()) {
+    return 'hidden'
+  }
   if (isInAppBrowser()) {
-    return 'in-app'
+    return isIosDevice() ? 'ios-inapp' : 'android-inapp'
   }
   if (isIosDevice()) {
-    return 'ios'
+    if (isIosSafari()) {
+      return 'ios-safari'
+    }
+    if (isIosAlternateBrowser()) {
+      return 'ios-chrome'
+    }
+    // Unknown iOS browser — treat like Chrome (Safari required).
+    return 'ios-chrome'
+  }
+  if (isAndroidDevice()) {
+    if (options?.canPromptInstall) {
+      return 'native'
+    }
+    return 'android'
   }
   return 'android'
 }
@@ -258,6 +299,8 @@ type PwaInstallContextValue = {
   requestInstall: () => Promise<void>
   promptInstall: () => Promise<boolean>
   canPromptInstall: boolean
+  /** Copy current URL (or install URL) for paste-into-Safari flows. */
+  copyInstallLink: () => Promise<boolean>
   /** Call when leaving /join without installing so Home keeps the install nudge. */
   markJoinInstallPending: () => void
 }
@@ -271,7 +314,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   const [dismissedThisVisit, setDismissedThisVisit] = useState(false)
   const [cardDelayReady, setCardDelayReady] = useState(false)
   const [installSheetOpen, setInstallSheetOpen] = useState(false)
-  const [installGuideKind, setInstallGuideKind] = useState<PwaInstallGuideKind>('ios')
+  const [installGuideKind, setInstallGuideKind] = useState<PwaInstallGuideKind>('ios-safari')
   const [phoneOrTablet, setPhoneOrTablet] = useState(false)
   const [fromWhatsAppCampaign, setFromWhatsAppCampaign] = useState(false)
   const [fromJoinPending, setFromJoinPending] = useState(false)
@@ -446,7 +489,11 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
           }
         }
         if (!cancelled) {
-          setInstallGuideKind(resolveInstallGuideKind())
+          setInstallGuideKind(
+            resolveInstallGuideKind({
+              canPromptInstall: Boolean(deferredPromptRef.current ?? readStashedPrompt()),
+            })
+          )
           setInstallSheetOpen(true)
         }
       })()
@@ -469,8 +516,41 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const openInstallGuide = useCallback(() => {
-    setInstallGuideKind(resolveInstallGuideKind())
+    setInstallGuideKind(
+      resolveInstallGuideKind({
+        canPromptInstall: Boolean(deferredPromptRef.current ?? readStashedPrompt()),
+      })
+    )
     setInstallSheetOpen(true)
+  }, [])
+
+  const copyInstallLink = useCallback(async (): Promise<boolean> => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return false
+    }
+    const href = window.location.href || AppConfig.siteUrl || AppConfig.installUrl
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(href)
+        return true
+      }
+    } catch {
+      /* fall through */
+    }
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = href
+      ta.setAttribute('readonly', '')
+      ta.style.position = 'absolute'
+      ta.style.left = '-9999px'
+      document.body.appendChild(ta)
+      ta.select()
+      const ok = document.execCommand('copy')
+      document.body.removeChild(ta)
+      return ok
+    } catch {
+      return false
+    }
   }, [])
 
   const openInSystemBrowser = useCallback(async () => {
@@ -484,7 +564,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // iOS / other in-app: cannot force Safari — show step-by-step sheet.
+    // iOS in-app / Chrome: cannot force Safari — show correct steps + copy link.
     openInstallGuide()
   }, [openInstallGuide])
 
@@ -552,6 +632,11 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     !dismissedThisVisit &&
     (cardDelayReady || fromJoinPending)
 
+  const liveGuideKind = resolveInstallGuideKind({
+    canPromptInstall: Boolean(deferredPrompt) || Boolean(readStashedPrompt()),
+    standalone: isInstalled,
+  })
+
   const value = useMemo<PwaInstallContextValue>(
     () => ({
       isInstalled,
@@ -568,7 +653,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       showIosCoachmark,
       showInstallGuide,
       showHomeInstallCard,
-      installGuideKind,
+      // Prefer sheet-open kind when sheet is visible; otherwise live detection for cards.
+      installGuideKind: showInstallGuide ? installGuideKind : liveGuideKind,
       dismiss,
       closeInstallSheet,
       openInstallGuide,
@@ -576,10 +662,12 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       requestInstall,
       promptInstall,
       canPromptInstall: Boolean(deferredPrompt) || Boolean(readStashedPrompt()),
+      copyInstallLink,
       markJoinInstallPending: markJoinPending,
     }),
     [
       closeInstallSheet,
+      copyInstallLink,
       deferredPrompt,
       dismiss,
       dismissedThisVisit,
@@ -587,6 +675,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       fromWhatsAppCampaign,
       installGuideKind,
       isInstalled,
+      liveGuideKind,
       markJoinPending,
       openInSystemBrowser,
       openInstallGuide,

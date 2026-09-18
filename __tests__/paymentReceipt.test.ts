@@ -8,6 +8,7 @@ import {
   receiptFinancialYear,
   titleCase,
 } from '../services/billing/receiptPdf'
+import { resolveReceiptMemberName } from '../services/billing/paymentReceipt'
 
 const FIELDS = {
   invoiceNumber: 'PRAANI-2026-000001',
@@ -222,5 +223,18 @@ describe('receipt pdf document', () => {
     )
     expect(later).toContain('01 Apr 2027 \\226 31 Mar 2028')
     expect(later).toContain('01 Apr 2027')
+  })
+})
+
+describe('resolveReceiptMemberName', () => {
+  it('accepts a real name', () => {
+    expect(resolveReceiptMemberName('  Priya  Sharma ')).toBe('Priya Sharma')
+  })
+
+  it('rejects placeholders and empty', () => {
+    expect(resolveReceiptMemberName('Member')).toBeNull()
+    expect(resolveReceiptMemberName('Guest')).toBeNull()
+    expect(resolveReceiptMemberName('')).toBeNull()
+    expect(resolveReceiptMemberName(null, undefined, 'Member', 'Asha')).toBe('Asha')
   })
 })

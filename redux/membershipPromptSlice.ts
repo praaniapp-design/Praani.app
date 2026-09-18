@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { resolvePhoneTrust } from '../services/billing/phoneTrust'
 
 export type MembershipPromptState = {
   lastShownAt: number | null
@@ -164,17 +165,22 @@ export function selectShowHomeStrip(state: {
  */
 export function selectShowMobileNudge(state: {
   membershipPrompt: MembershipPromptState
-  billing: { isPro: boolean; isPhoneVerified?: boolean; phoneOtpVerifiedPhone?: string | null }
+  billing: {
+    isPro: boolean
+    isPhoneVerified?: boolean
+    phoneOtpVerifiedPhone?: string | null
+    verifiedPhone?: string | null
+    username?: string | null
+    phoneOtpSkipped?: boolean | null
+  }
 }): boolean {
   if (state.billing.isPro) {
     return false
   }
-  if (state.billing.isPhoneVerified) {
+  // Same trust rule as Pay / content gates — never nudge once this install is trusted.
+  if (resolvePhoneTrust(state.billing).isTrustedOnThisInstall) {
     return false
   }
-  if (state.billing.phoneOtpVerifiedPhone) {
-    return false
-  } // legacy verified
   const p = state.membershipPrompt
   if (p.appOpenCount < 1) {
     return false

@@ -25,6 +25,9 @@ import { useAppSelector } from '../../../hooks/useAppSelector'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
+import { usePwaInstall } from '../../../hooks/usePwaInstall'
+import { selectShowHomeStrip, selectShowMobileNudge } from '../../../redux/membershipPromptSlice'
+import { selectPhoneTrust } from '../../../services/billing/phoneTrust'
 import { store } from '../../../redux/store'
 import type { HomeParamList, MainStackParamList } from '../../../types'
 import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
@@ -105,6 +108,20 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
     }
   }, [navigation])
 
+  const { showHomeInstallCard } = usePwaInstall()
+  const phoneTrust = useAppSelector(selectPhoneTrust)
+  const showMobileNudge = useAppSelector(selectShowMobileNudge)
+  const showMembershipStrip = useAppSelector(selectShowHomeStrip)
+
+  // At most one Home nudge: install → verify → membership.
+  const homeNudge: 'install' | 'verify' | 'membership' | null = showHomeInstallCard
+    ? 'install'
+    : showMobileNudge && !phoneTrust.isTrustedOnThisInstall
+    ? 'verify'
+    : showMembershipStrip
+    ? 'membership'
+    : null
+
   return (
     <View style={styles.root}>
       <HomeConceptShell
@@ -131,10 +148,10 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           compact={compact}
         />
 
-        <MobileVerifyNudgeStrip />
-        <MembershipGuestStrip />
+        {homeNudge === 'install' ? <HomeInstallCard /> : null}
+        {homeNudge === 'verify' ? <MobileVerifyNudgeStrip /> : null}
+        {homeNudge === 'membership' ? <MembershipGuestStrip /> : null}
         <BillingSyncErrorStrip />
-        <HomeInstallCard />
 
         {/* 7-day challenge under Daily Flow — Accept/Try, then Complete today */}
         <CoachStrip navigateMain={navigateMain} compact={compact} />

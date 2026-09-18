@@ -7,9 +7,10 @@
  *
  * After success, dispatches setMemberSessionActive so isPhoneVerified flips true
  * across the entire app — no other screen ever needs to ask again.
+ * If already trusted on this install, silently restores and exits (no SMS).
  */
 
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -21,14 +22,20 @@ import {
 } from 'react-native'
 import type { StackScreenProps } from '@react-navigation/stack'
 import { useAppDispatch } from '../hooks/useAppDispatch'
+import { useAppSelector } from '../hooks/useAppSelector'
 import { MobileOtpPanel } from '../components/auth/MobileOtpPanel'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { ProductCopy } from '../constants/ProductCopy'
 import { setMemberSessionActive } from '../redux/billingSlice'
 import { loginMemberWithOtp } from '../services/billing/memberAuth'
+import { selectPhoneTrust } from '../services/billing/phoneTrust'
+import { getOrCreateInstallId } from '../services/billing/installId'
 import { getSupabase } from '../services/billing/supabase'
-import { ensureKitAuthSession } from '../services/billing/runBillingSync'
+import {
+  ensureKitAuthSession,
+  refreshBillingEntitlements,
+} from '../services/billing/runBillingSync'
 import { resetToMainHome } from '../utils/navigateToMain'
 import type { MainStackParamList } from '../types'
 import { toUserFacingError } from '../utils/userFacingError'
@@ -40,8 +47,71 @@ type Props = StackScreenProps<MainStackParamList, 'OtpVerify'>
 export function OtpVerifyScreen({ route, navigation }: Props) {
   const { phone, reason, returnTo } = route.params ?? {}
   const dispatch = useAppDispatch()
+  const phoneTrust = useAppSelector(selectPhoneTrust)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [skipping, setSkipping] = useState(false)
+
+  // Already trusted on this install → never show OTP again (same phone).
+  useEffect(() => {
+    if (!phoneTrust.isTrustedOnThisInstall || !phoneTrust.verifiedPhone) {
+      return
+    }
+    if (phone && phone.replace(/\D/g, '').slice(-10) !== phoneTrust.verifiedPhone) {
+      return
+    }
+    let cancelled = false
+    setSkipping(true)
+    void (async () => {
+      try {
+        const supabase = getSupabase()
+        if (supabase) {
+          await ensureKitAuthSession()
+          try {
+            const profile = await loginMemberWithOtp(supabase, {
+              phone: phoneTrust.verifiedPhone!,
+              accessToken: '',
+              installId: await getOrCreateInstallId(),
+            })
+            if (!cancelled) {
+              dispatch(
+                setMemberSessionActive({
+                  phone: phoneTrust.verifiedPhone!,
+                  name: profile?.fullName || phoneTrust.displayName,
+                })
+              )
+              await refreshBillingEntitlements(dispatch)
+            }
+          } catch {
+            /* still trusted locally */
+          }
+        }
+      } finally {
+        if (cancelled) {
+          return
+        }
+        if (reason === 'payment-gate') {
+          navigation.replace('KitJoin', { mode: 'join' })
+        } else if (returnTo) {
+          navigation.replace(returnTo as keyof MainStackParamList as any)
+        } else {
+          resetToMainHome(navigation)
+        }
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [
+    phoneTrust.isTrustedOnThisInstall,
+    phoneTrust.verifiedPhone,
+    phoneTrust.displayName,
+    phone,
+    reason,
+    returnTo,
+    navigation,
+    dispatch,
+  ])
 
   const titleText =
     reason === 'signin'
@@ -65,7 +135,6 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
         let fullName: string | null = null
 
         if (reason === 'signin' || reason === 'payment-gate') {
-          // Try to login existing member
           setStatusMsg(CM.signingInStatus)
           try {
             const result = await loginMemberWithOtp(supabase, {
@@ -77,13 +146,10 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
             // Not yet a member — that's fine for payment-gate; they'll register in KitJoin
           }
         }
-        // reason='signup': we just capture the OTP result and mark verified.
-        // The actual registerMember call happens in KitJoin after plan selection.
 
         dispatch(setMemberSessionActive({ phone: verifiedPhone, name: fullName }))
         setStatusMsg(null)
 
-        // Navigate onward
         if (reason === 'payment-gate') {
           navigation.replace('KitJoin', { mode: 'join' })
         } else if (returnTo) {
@@ -100,9 +166,17 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
   )
 
   const handleClose = () => {
-    // Deep link / replace stack can make canGoBack() lie or goBack() no-op on web.
-    // Always hard-exit to Home so Sign in cannot trap the user.
     resetToMainHome(navigation)
+  }
+
+  if (skipping) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={[styles.body, { justifyContent: 'center' }]}>
+          <Text style={styles.statusText}>Opening…</Text>
+        </View>
+      </SafeAreaView>
+    )
   }
 
   return (
@@ -111,7 +185,6 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {/* Header */}
         <View style={styles.header}>
           <Pressable
             onPress={handleClose}
@@ -126,7 +199,6 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
           <View style={styles.backBtn} />
         </View>
 
-        {/* Body */}
         <View style={styles.body}>
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
           {statusMsg ? <Text style={styles.statusText}>{statusMsg}</Text> : null}
@@ -141,7 +213,6 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
             subtitle=""
             onVerified={handleVerified}
             onNotRegistered={(p) => {
-              // For signin: user not found → switch to signup reason
               navigation.replace('OtpVerify', { phone: p, reason: 'signup', returnTo })
             }}
           />

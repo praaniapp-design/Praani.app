@@ -9,23 +9,18 @@ import {
   canAccessYogaCourse,
 } from '../services/billing/contentAccess'
 import { openMembershipScreen, openOtpVerifyScreen } from '../services/billing/membershipNav'
+import { selectPhoneTrust } from '../services/billing/phoneTrust'
 
 /**
  * Deny access when user is NOT a Pro member.
  *
- * Two-phase gate (per plan):
- *   Phase 1 — If phone is NOT verified:
- *     → Open OtpVerifyScreen with reason='payment-gate'
- *       On success, OtpVerify navigates to KitJoin.
- *   Phase 2 — Phone verified but not Pro:
- *     → Open Membership (KitJoin join mode) directly.
+ * Phase 1 — Phone not trusted on this install → OTP payment-gate → KitJoin.
+ * Phase 2 — Trusted but not Pro → Membership (KitJoin) directly.
  */
-function denyToMembership(isPhoneVerified: boolean): false {
-  if (!isPhoneVerified) {
-    // Must verify phone before proceeding to payment
+function denyToMembership(isTrustedOnThisInstall: boolean): false {
+  if (!isTrustedOnThisInstall) {
     const opened = openOtpVerifyScreen({ reason: 'payment-gate' })
     if (!opened) {
-      // Fallback: open membership directly (e.g. nav not yet registered)
       openMembershipScreen()
     }
   } else {
@@ -36,11 +31,12 @@ function denyToMembership(isPhoneVerified: boolean): false {
 
 export function useContentAccess() {
   const state = useAppSelector((s) => s)
-  const isPhoneVerified = useAppSelector(
-    (s) => (s.billing as any)?.isPhoneVerified ?? false
-  ) as boolean
+  const { isTrustedOnThisInstall } = useAppSelector(selectPhoneTrust)
 
-  const deny = useCallback((): false => denyToMembership(isPhoneVerified), [isPhoneVerified])
+  const deny = useCallback(
+    (): false => denyToMembership(isTrustedOnThisInstall),
+    [isTrustedOnThisInstall]
+  )
 
   const tryMeditoTrack = useCallback(
     (trackId: string, _title?: string): boolean => {

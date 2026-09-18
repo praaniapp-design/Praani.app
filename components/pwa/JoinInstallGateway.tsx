@@ -1,7 +1,7 @@
 /**
  * Dedicated install gateway UI for /join (WhatsApp Smart Install Link).
  */
-import React from 'react'
+import React, { useState } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -22,33 +22,70 @@ type Props = {
 
 type Step = { n: string; icon: IconName; label: string; detail: string }
 
-function iosSteps(): Step[] {
+function stepsForKind(kind: string): Step[] {
   const I = ProductCopy.install
-  return [
-    { n: '1', icon: 'share-outline', label: I.stepShare, detail: I.stepShareDetail },
-    { n: '2', icon: 'add', label: I.addToHomeScreen, detail: I.stepAddDetail },
-  ]
+  if (kind === 'ios-safari') {
+    return [
+      { n: '1', icon: 'share-outline', label: I.stepShare, detail: I.stepShareDetail },
+      { n: '2', icon: 'add', label: I.addToHomeScreen, detail: I.stepAddDetail },
+    ]
+  }
+  if (kind === 'ios-chrome') {
+    return [
+      { n: '1', icon: 'share-outline', label: I.stepCopyLink, detail: I.stepCopyLinkDetail },
+      {
+        n: '2',
+        icon: 'share-outline',
+        label: I.stepOpenSafariShare,
+        detail: I.stepOpenSafariShareDetail,
+      },
+    ]
+  }
+  if (kind === 'ios-inapp') {
+    return [
+      {
+        n: '1',
+        icon: 'apps-outline',
+        label: I.stepWhatsAppSafari,
+        detail: I.stepWhatsAppSafariDetail,
+      },
+      { n: '2', icon: 'add', label: I.addToHomeScreen, detail: I.stepAddDetail },
+    ]
+  }
+  return []
 }
 
 export function JoinInstallGateway({ onContinue, onInstalled }: Props): React.ReactElement {
   const {
-    isIosDevice: ios,
-    isAndroidDevice: android,
     isPhoneOrTablet,
-    isInAppBrowser: inApp,
+    installGuideKind,
     canPromptInstall,
     requestInstall,
     openInSystemBrowser,
     promptInstall,
+    copyInstallLink,
   } = usePwaInstall()
+  const [copied, setCopied] = useState(false)
 
   const I = ProductCopy.install
   const desktop = Platform.OS === 'web' && !isPhoneOrTablet
+  const kind = installGuideKind
+  const needsCopy = kind === 'ios-chrome' || kind === 'ios-inapp'
+  const steps = stepsForKind(kind)
 
   const onPrimary = async () => {
     void logEvent('join_install_tap')
-    if (inApp) {
+    if (kind === 'android-inapp') {
       await openInSystemBrowser()
+      return
+    }
+    if (needsCopy) {
+      const ok = await copyInstallLink()
+      if (ok) {
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 2000)
+      }
+      await requestInstall()
       return
     }
     if (canPromptInstall) {
@@ -58,30 +95,35 @@ export function JoinInstallGateway({ onContinue, onInstalled }: Props): React.Re
         return
       }
       void logEvent('join_install_dismissed')
-      // Dismissed native dialog — continue with Home install card.
       onContinue()
       return
     }
     await requestInstall()
   }
 
-  const primaryLabel = inApp
-    ? ios
-      ? I.openInSafari
-      : I.openInChrome
-    : desktop
-    ? I.joinOpenApp
-    : I.installPraani
+  let primaryLabel: string = I.installPraani
+  if (desktop) {
+    primaryLabel = I.joinOpenApp
+  } else if (kind === 'android-inapp') {
+    primaryLabel = I.openInChrome
+  } else if (needsCopy) {
+    primaryLabel = copied ? I.linkCopied : I.copyLink
+  }
 
-  const subtitle = inApp
-    ? I.joinInAppHint
-    : desktop
-    ? I.joinDesktopHint
-    : ios
-    ? I.joinIosHint
-    : canPromptInstall
-    ? I.joinSubtitle
-    : `${I.joinSubtitle} ${I.joinPreparing}`
+  let subtitle: string = I.joinSubtitle
+  if (desktop) {
+    subtitle = I.joinDesktopHint
+  } else if (kind === 'ios-safari') {
+    subtitle = I.joinIosHint
+  } else if (kind === 'ios-chrome') {
+    subtitle = I.joinIosChromeHint
+  } else if (kind === 'ios-inapp') {
+    subtitle = I.joinIosInAppHint
+  } else if (kind === 'android-inapp') {
+    subtitle = I.joinInAppHint
+  } else if (!canPromptInstall) {
+    subtitle = `${I.joinSubtitle} ${I.joinPreparing}`
+  }
 
   return (
     <View style={styles.root}>
@@ -100,9 +142,9 @@ export function JoinInstallGateway({ onContinue, onInstalled }: Props): React.Re
           <Text style={styles.title}>{I.joinTitle}</Text>
           <Text style={styles.sub}>{subtitle}</Text>
 
-          {ios && !inApp && !desktop ? (
+          {steps.length > 0 && !desktop ? (
             <View style={styles.steps}>
-              {iosSteps().map((s) => (
+              {steps.map((s) => (
                 <View key={s.n} style={styles.stepRow}>
                   <View style={styles.stepBadge}>
                     <Text style={styles.stepN}>{s.n}</Text>
@@ -135,7 +177,7 @@ export function JoinInstallGateway({ onContinue, onInstalled }: Props): React.Re
                 style={styles.primaryGradient}
               >
                 <Icon
-                  name={inApp ? 'apps-outline' : 'download-outline'}
+                  name={needsCopy || kind === 'android-inapp' ? 'apps-outline' : 'download-outline'}
                   size={18}
                   color={HomeStudioTheme.cream}
                 />
@@ -171,7 +213,7 @@ export function JoinInstallGateway({ onContinue, onInstalled }: Props): React.Re
             </Pressable>
           ) : null}
 
-          {android && !inApp && !canPromptInstall && !desktop ? (
+          {kind === 'android' && !canPromptInstall && !desktop ? (
             <Text style={styles.hint}>{I.androidGuideSubtitle}</Text>
           ) : null}
 

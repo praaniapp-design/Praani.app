@@ -22,6 +22,7 @@ import { useEntitlements } from '../../hooks/useEntitlements'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { fetchOwnHeadphoneClaim } from '../../services/billing/kitCheckout'
 import { fetchMemberProfile } from '../../services/billing/memberAuth'
+import { selectPhoneTrust } from '../../services/billing/phoneTrust'
 import {
   formatMembershipValidUntil,
   planLabelFromPaymentPlan,
@@ -156,13 +157,12 @@ export default function ProfileScreen({ navigation }: Props) {
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const dispatch = useAppDispatch()
   const { isInstalled, requestInstall } = usePwaInstall()
-  const { isPro, planExpiresAt, username } = useEntitlements()
-  const phoneOtpVerifiedPhone = useAppSelector((s) => s.billing?.phoneOtpVerifiedPhone ?? null)
+  const { isPro, planExpiresAt, username, displayName } = useEntitlements()
+  const phoneTrust = useAppSelector(selectPhoneTrust)
   /** OTP-verified on this device (member or onboarding) — not the same as Pro. */
-  const isSignedIn = Boolean(
-    (username && username.replace(/\D/g, '').length === 10) ||
-      (phoneOtpVerifiedPhone && phoneOtpVerifiedPhone.replace(/\D/g, '').length === 10)
-  )
+  const isSignedIn =
+    phoneTrust.isTrustedOnThisInstall ||
+    Boolean(username && username.replace(/\D/g, '').length === 10)
   const rootNav = useNavigation()
   const [claimStatus, setClaimStatus] = React.useState<string | null>(null)
   const [hasReceipt, setHasReceipt] = React.useState(false)
@@ -239,7 +239,11 @@ export default function ProfileScreen({ navigation }: Props) {
       if (!supabase) {
         throw new Error(M.errors.unavailable)
       }
-      await openPaymentReceipt(supabase)
+      const memberName = displayName?.trim()
+      if (!memberName || memberName.length < 2) {
+        throw new Error(M.errors.receiptNameRequired)
+      }
+      await openPaymentReceipt(supabase, { memberName })
       showUserMessage(P.paymentReceipt, P.receiptSaved)
     } catch (e) {
       showUserMessage(P.paymentReceipt, e instanceof Error ? e.message : M.errors.receiptFailed)
@@ -273,7 +277,7 @@ export default function ProfileScreen({ navigation }: Props) {
           <AccountSection
             onJoinPress={isPro ? undefined : openMembership}
             onVerifyMobilePress={
-              !phoneOtpVerifiedPhone
+              !phoneTrust.isTrustedOnThisInstall
                 ? () => openMain().navigate('KitJoin', { mode: 'verifyMobile' })
                 : undefined
             }
@@ -296,7 +300,7 @@ export default function ProfileScreen({ navigation }: Props) {
 
           <Text style={styles.sectionLabel}>{P.app}</Text>
           <HabitGlassCard style={styles.listCard}>
-            {!isPro && !username && !phoneOtpVerifiedPhone ? (
+            {!isPro && !isSignedIn ? (
               <ProfileRow
                 icon="person-outline"
                 title={P.signIn}

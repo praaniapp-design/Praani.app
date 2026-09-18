@@ -7,6 +7,8 @@ import {
   isIosDevice,
   isAndroidDevice,
   isInAppBrowser,
+  isIosAlternateBrowser,
+  resolveInstallGuideKind,
   markJoinInstallPending,
   clearJoinInstallPending,
   readJoinInstallPending,
@@ -187,5 +189,89 @@ describe('device helpers (web)', () => {
   it('detects WhatsApp in-app browser', () => {
     userAgent = 'Mozilla/5.0 ... WhatsApp/2.24.0'
     expect(isInAppBrowser()).toBe(true)
+  })
+})
+
+describe('resolveInstallGuideKind', () => {
+  const originalPlatform = Platform.OS
+  let userAgent = ''
+
+  beforeAll(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => 'web' })
+  })
+
+  afterAll(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => originalPlatform })
+  })
+
+  beforeEach(() => {
+    userAgent = ''
+    Object.defineProperty(global, 'navigator', {
+      configurable: true,
+      value: {
+        get userAgent() {
+          return userAgent
+        },
+        maxTouchPoints: 5,
+      },
+    })
+    Object.defineProperty(global, 'window', {
+      configurable: true,
+      value: {
+        matchMedia: () => ({
+          matches: false,
+          media: '',
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          addListener: () => undefined,
+          removeListener: () => undefined,
+          dispatchEvent: () => false,
+          onchange: null,
+        }),
+        navigator: global.navigator,
+      },
+    })
+  })
+
+  it('returns hidden when already standalone', () => {
+    userAgent =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15'
+    expect(resolveInstallGuideKind({ standalone: true })).toBe('hidden')
+  })
+
+  it('returns ios-safari for Safari on iPhone', () => {
+    userAgent =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+    expect(resolveInstallGuideKind({ standalone: false })).toBe('ios-safari')
+  })
+
+  it('returns ios-chrome for Chrome on iPhone (never fake Safari Share)', () => {
+    userAgent =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0.0.0 Mobile/15E148 Safari/604.1'
+    expect(isIosAlternateBrowser()).toBe(true)
+    expect(resolveInstallGuideKind({ standalone: false })).toBe('ios-chrome')
+  })
+
+  it('returns ios-inapp for WhatsApp on iPhone', () => {
+    userAgent =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 WhatsApp/2.24.0'
+    expect(resolveInstallGuideKind({ standalone: false })).toBe('ios-inapp')
+  })
+
+  it('returns android-inapp for WhatsApp on Android', () => {
+    userAgent = 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 WhatsApp/2.24.0'
+    expect(resolveInstallGuideKind({ standalone: false })).toBe('android-inapp')
+  })
+
+  it('returns native when Android can prompt install', () => {
+    userAgent =
+      'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile'
+    expect(resolveInstallGuideKind({ standalone: false, canPromptInstall: true })).toBe('native')
+  })
+
+  it('returns android menu guide when no BIP', () => {
+    userAgent =
+      'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile'
+    expect(resolveInstallGuideKind({ standalone: false, canPromptInstall: false })).toBe('android')
   })
 })
