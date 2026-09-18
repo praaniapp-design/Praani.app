@@ -54,7 +54,7 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
             onPress={() => dispatch(startProgram(programId))}
             activeOpacity={0.88}
           >
-            <Text style={styles.enrollText}>Enroll in journey</Text>
+            <Text style={styles.enrollText}>Start day 1</Text>
           </TouchableOpacity>
         ) : null}
       </View>

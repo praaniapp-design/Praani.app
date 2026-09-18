@@ -5,7 +5,6 @@ import { ScreenScrollView } from '../components/ScreenScrollView'
 import { useSelector } from 'react-redux'
 import {
   getProgramById,
-  getProgramAverageMinutes,
   getYogaCourseById,
   getYogaCourseCover,
   nextUnlockedProgramDay,
@@ -104,7 +103,6 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
       program,
       completedDays: isActive ? activeProgram.completedDays : [],
       isActive,
-      avgMinutes: getProgramAverageMinutes(YOGA_HUB_PROGRAM_ID),
     }
   }, [activeProgram])
 
@@ -130,9 +128,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.headerSpacer} />
         </View>
 
-        <Text style={styles.intro}>
-          Morning yoga at home. Tap a class to start — no experience needed.
-        </Text>
+        <Text style={styles.intro}>A class for today.</Text>
 
         {hero ? (
           <TouchableOpacity
@@ -192,9 +188,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
         <YogaStreakBar streak={streak} totalMinutes={totalMinutes} doneToday={doneToday} />
 
         <Text style={[styles.sectionLabel, styles.sectionSpaced]}>New to yoga?</Text>
-        <Text style={styles.sectionHint}>
-          Three gentle classes at home. Tap play — we guide you pose by pose.
-        </Text>
+        <Text style={styles.sectionHint}>Three gentle classes.</Text>
         <View style={styles.classList}>
           {beginnerPicks.map((row, i) => (
             <TouchableOpacity
@@ -230,7 +224,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
             </Text>
             <Text style={styles.sectionHint}>
               {programCard.isActive
-                ? `Continue your ${programCard.program.totalDays}-day path — about ${programCard.avgMinutes} min per class`
+                ? `Day ${programCard.completedDays.length + 1} of ${programCard.program.totalDays}`
                 : YOGA_HUB_PROGRAM_COPY.line}
             </Text>
             <View style={styles.programWrap}>

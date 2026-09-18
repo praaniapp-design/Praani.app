@@ -57,10 +57,7 @@ export const SAFETY_SCREENS: Record<SafetyKind, SafetyScreen> = {
 }
 
 /** Shown once on the hub, small and tappable — not a wall of legal text. */
-export const DISCLAIMER_SHORT = 'Self-help guidance, not therapy or medical advice.'
+export const DISCLAIMER_SHORT = 'Guidance, not therapy.'
 
 export const DISCLAIMER_FULL =
-  'Praani’s guidance is adapted from established self-help frameworks including CBT, ' +
-  'problem-solving therapy, and behavioural activation. It is written for everyday stress ' +
-  'and is not a diagnosis, treatment, or a substitute for professional care. ' +
-  'If you are in crisis, contact a helpline or emergency services.'
+  'This is a short next step for everyday stress. It is not a diagnosis, treatment, or a substitute for professional care. If you are in crisis, contact a helpline or emergency services.'

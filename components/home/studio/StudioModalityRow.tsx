@@ -199,7 +199,7 @@ export function StudioModalityRow({
               <Icon name="bulb-outline" size={22} color={HomeStudioTheme.leaf} />
             </View>
             <View style={styles.videoLinkBody}>
-              <Text style={styles.mindEyebrow}>SITUATION GUIDE</Text>
+              <Text style={styles.mindEyebrow}>CLEAR YOUR HEAD</Text>
               <Text style={styles.videoLinkTitle}>{HomeStudioTheme.copy.mindToolsTitle}</Text>
               <Text style={styles.videoLinkSub}>{HomeStudioTheme.copy.mindToolsSub}</Text>
             </View>

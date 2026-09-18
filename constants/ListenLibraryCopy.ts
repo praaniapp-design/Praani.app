@@ -2,16 +2,15 @@
 export const ListenLibraryCopy = {
   wordmark: 'Meditate',
   hubTitle: 'Meditate',
-  hubSubtitle: 'Guided audio for calm, focus, and sleep. Tap a session to play.',
-  hubGreetingSub: 'Tap a session to begin.',
+  hubSubtitle: 'Calm, focus, and sleep.',
+  hubGreetingSub: 'Pick a session.',
 
   /** Start here — essentials browser */
   browseTitle: 'Start here',
-  browseHint: 'Short guided sessions · tap to play',
-
+  browseHint: 'Short guided sessions.',
   /** Quick tools — emergency, timer, saved packs */
   toolsTitle: 'Quick tools',
-  toolsHint: 'Emergency calm, timer, downloads, and favorites',
+  toolsHint: 'Timer, downloads, and favorites.',
 
   savedTitle: 'Saved',
   featured: 'Featured',

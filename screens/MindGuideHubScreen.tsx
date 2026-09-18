@@ -12,6 +12,7 @@ import { DOMAIN_LABEL } from '../data/mindGuide/types'
 import type { GuideDomain } from '../data/mindGuide/types'
 import { DISCLAIMER_FULL, DISCLAIMER_SHORT } from '../data/mindGuide/safety'
 import type { MainStackParamList } from '../types'
+import { navigateToMain } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MindGuideHub'>
@@ -36,7 +37,7 @@ export function MindGuideHubScreen({ navigation }: Props): React.ReactElement {
     <View style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+          <HeaderBackButton onPress={() => navigateToMain(navigation)} color={PraaniTheme.ink} />
           <Pressable
             onPress={() => setShowDisclaimer((v) => !v)}
             style={styles.infoBtn}
@@ -51,7 +52,8 @@ export function MindGuideHubScreen({ navigation }: Props): React.ReactElement {
           contentContainerStyle={[styles.scroll, webMaxWidth()]}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.title}>What’s going on?</Text>
+          <Text style={styles.title}>Clear your head</Text>
+          <Text style={styles.lede}>Pick what is true.</Text>
 
           {showDisclaimer ? (
             <View style={styles.disclaimerBox}>
@@ -144,7 +146,13 @@ const styles = StyleSheet.create({
     letterSpacing: -0.6,
     lineHeight: 36,
     marginTop: 4,
-    marginBottom: 16,
+    marginBottom: 8,
+  },
+  lede: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 16,
+    color: PraaniTheme.sub,
+    marginBottom: 18,
   },
   disclaimerBox: {
     backgroundColor: HomeStudioTheme.accentWash,

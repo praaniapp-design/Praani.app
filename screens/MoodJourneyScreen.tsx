@@ -172,7 +172,7 @@ export function MoodJourneyScreen({ navigation, route }: Props): React.ReactElem
           <Text style={styles.lead}>{feeling.intent}</Text>
 
           <View style={styles.heroCard}>
-            <Text style={styles.heroEyebrow}>RECOMMENDED FOR YOU</Text>
+            <Text style={styles.heroEyebrow}>FOR YOU</Text>
             <Text style={styles.heroTitle}>{flow.title}</Text>
             <Text style={styles.heroPath}>{pathLine}</Text>
             <Text style={styles.heroSub}>{flow.subtitle}</Text>
@@ -218,7 +218,7 @@ export function MoodJourneyScreen({ navigation, route }: Props): React.ReactElem
               accessibilityLabel={`Start only ${stepDisplayName(flow.steps[0]!)}`}
             >
               <Text style={styles.secondaryText}>
-                Just the first step · {stepDisplayName(flow.steps[0]!)}
+                First step only · {stepDisplayName(flow.steps[0]!)}
               </Text>
             </TouchableOpacity>
           </View>

@@ -5,11 +5,7 @@ import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
-const BULLETS = [
-  'Follow the ring — it grows on inhale and softens on exhale.',
-  'Breathe through your nose when comfortable; slow down if you feel dizzy.',
-  'Stop anytime. Short sessions still help.',
-]
+const BULLETS = ['Follow the circle. In as it grows. Out as it softens.', 'Stop whenever you want.']
 
 export const BreatheHowItWorks: React.FC = () => {
   const [open, setOpen] = useState(false)
@@ -21,7 +17,7 @@ export const BreatheHowItWorks: React.FC = () => {
         onPress={() => setOpen((o) => !o)}
         activeOpacity={0.8}
       >
-        <Text style={styles.headerText}>How it works</Text>
+        <Text style={styles.headerText}>If you are new</Text>
         <Icon
           name={open ? 'chevron-up' : 'chevron-down'}
           size={20}

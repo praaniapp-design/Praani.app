@@ -165,20 +165,20 @@ export const QUICK_START_PRESETS: QuickStartPreset[] = [
 export const MORNING_ROUTINE = {
   id: 'morning' as const,
   title: 'Morning reset',
-  subtitle: '2 steps · about 4 minutes before your first meeting',
+  subtitle: '2 steps · about 4 minutes',
   image: BREATHE_IMAGES.programMorning,
   steps: [
     {
       order: 1,
       techniqueId: 'box',
       durationSec: 120,
-      label: 'Step 1 — steady your breath (2 min)',
+      label: 'Box breathing · 2 min',
     },
     {
       order: 2,
       techniqueId: 'coherent',
       durationSec: 120,
-      label: 'Step 2 — even rhythm for calm focus (2 min)',
+      label: 'Coherent breath · 2 min',
     },
   ] as MorningRoutineStep[],
 }

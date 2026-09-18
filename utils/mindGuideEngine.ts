@@ -63,7 +63,11 @@ function rankSlot(
 }
 
 /** Fallback so a `now` card is always produced, even on an odd axis vector. */
-function fallbackNow(pool: GuideCard[]): GuideCard | undefined {
+function fallbackNow(pool: GuideCard[], leadId?: string): GuideCard | undefined {
+  const lead = leadId ? pool.find((c) => c.id === leadId && c.slot === 'now') : undefined
+  if (lead) {
+    return lead
+  }
   return pool.filter((c) => c.slot === 'now').sort((a, b) => b.weight - a.weight)[0]
 }
 
@@ -75,7 +79,7 @@ export function resolveGuide(situationId: string, axis: AxisState): GuideResult 
   const pool = situation.cardPool.map(getGuideCard).filter((c): c is GuideCard => c != null)
 
   const boost = situation.boost ?? {}
-  const now = rankSlot('now', pool, axis, boost) ?? fallbackNow(pool)
+  const now = rankSlot('now', pool, axis, boost) ?? fallbackNow(pool, situation.lead)
   if (!now) {
     return null
   }

@@ -151,7 +151,6 @@ export default function CheckInScreen({ navigation }: Props) {
           {stepId === 'mood' && (
             <View style={styles.body}>
               <Text style={styles.title}>How do you feel?</Text>
-              <Text style={styles.hint}>Your overall mood right now</Text>
               <View style={styles.chipRow}>
                 {MOODS.map((m) => (
                   <TouchableOpacity
@@ -175,7 +174,6 @@ export default function CheckInScreen({ navigation }: Props) {
           {stepId === 'energy' && (
             <View style={styles.body}>
               <Text style={styles.title}>Energy level?</Text>
-              <Text style={styles.hint}>Separate from mood — how fueled do you feel?</Text>
               <View style={styles.chipRow}>
                 {ENERGIES.map((e) => (
                   <TouchableOpacity
@@ -239,7 +237,7 @@ export default function CheckInScreen({ navigation }: Props) {
           {stepId === 'reasons' && (
             <View style={styles.body}>
               <Text style={styles.title}>What’s weighing on you?</Text>
-              <Text style={styles.hint}>Optional — pick any that fit</Text>
+              <Text style={styles.hint}>Optional</Text>
               <View style={styles.chipRow}>
                 {REASONS.map((r) => {
                   const on = reasons.includes(r.id)
@@ -257,7 +255,7 @@ export default function CheckInScreen({ navigation }: Props) {
                   )
                 })}
               </View>
-              <HomeLeafButton label="See my flow" onPress={goNext} showPlay={false} fullWidth />
+              <HomeLeafButton label="Continue" onPress={goNext} showPlay={false} fullWidth />
             </View>
           )}
 
@@ -279,9 +277,9 @@ export default function CheckInScreen({ navigation }: Props) {
               </View>
 
               <HomeLeafButton
-                label="Start mood flow"
+                label="Start"
                 onPress={startFlow}
-                accessibilityLabel="Start mood flow"
+                accessibilityLabel="Start"
                 fullWidth
               />
 

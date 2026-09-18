@@ -42,6 +42,13 @@ describe('mind guide content integrity', () => {
     }
   })
 
+  it('every situation lead is in its pool', () => {
+    for (const s of SITUATIONS) {
+      expect(s.cardPool).toContain(s.lead)
+      expect(getGuideCard(s.lead)?.slot).toBe('now')
+    }
+  })
+
   it('every situation pool contains at least one now card', () => {
     for (const s of SITUATIONS) {
       const hasNow = s.cardPool.some((id) => getGuideCard(id)?.slot === 'now')
@@ -151,6 +158,18 @@ describe('resolver always answers', () => {
         }
       }
     }
+  })
+
+  it('hard feedback offers the feedback lead, not a generic task card', () => {
+    const axis: AxisState = { control: 'act_now', intensity: 'steady', target: 'person' }
+    const result = resolveGuide('hard-feedback', axis)
+    expect(result?.now.id).toBe('lead-feedback')
+  })
+
+  it('putting it off starts with opening the work', () => {
+    const axis: AxisState = { control: 'act_now', intensity: 'steady', target: 'task' }
+    const result = resolveGuide('putting-it-off', axis)
+    expect(result?.now.id).toBe('lead-put-off')
   })
 
   it('regulates first when the person is flooded', () => {

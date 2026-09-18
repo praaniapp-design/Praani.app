@@ -90,6 +90,8 @@ export type Situation = {
   cardPool: string[]
   /** Extra weight for specific cards in this situation. */
   boost?: Record<string, number>
+  /** Default next-step card when nothing more specific matches. */
+  lead: string
 }
 
 export type GuideResult = {

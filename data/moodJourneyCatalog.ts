@@ -32,7 +32,7 @@ export const MOOD_JOURNEY_FEELINGS: MoodJourneyFeelingMeta[] = [
   {
     pillId: 'anxious',
     title: 'Feeling stressed',
-    intent: 'Quiet a spiked nervous system — start with breath, then release the body.',
+    intent: 'Start with breath, let the body follow.',
     axis: 'stress_relief',
     modalities: [
       {
@@ -64,7 +64,7 @@ export const MOOD_JOURNEY_FEELINGS: MoodJourneyFeelingMeta[] = [
   {
     pillId: 'tired',
     title: 'Low energy',
-    intent: 'Raise energy softly — no HIIT, no wind-down.',
+    intent: 'Gentle lift — breath, movement, a short walk.',
     axis: 'energy',
     modalities: [
       {
@@ -96,7 +96,7 @@ export const MOOD_JOURNEY_FEELINGS: MoodJourneyFeelingMeta[] = [
   {
     pillId: 'focused',
     title: 'Need focus',
-    intent: 'Train attention without overstimulating the system.',
+    intent: 'Steady breath, balance, then focused audio.',
     axis: 'focus',
     modalities: [
       {
@@ -122,7 +122,7 @@ export const MOOD_JOURNEY_FEELINGS: MoodJourneyFeelingMeta[] = [
   {
     pillId: 'calm',
     title: 'Feeling okay',
-    intent: 'Deepen regulation when you already feel steady.',
+    intent: 'Deepen what is already working.',
     axis: 'calm',
     modalities: [
       {
@@ -148,7 +148,7 @@ export const MOOD_JOURNEY_FEELINGS: MoodJourneyFeelingMeta[] = [
   {
     pillId: 'sleepy',
     title: 'Ready for sleep',
-    intent: 'Parasympathetic close — no walk, no activating work.',
+    intent: 'A quiet close — exhale, gentle floor, sleep audio.',
     axis: 'rest',
     modalities: [
       {

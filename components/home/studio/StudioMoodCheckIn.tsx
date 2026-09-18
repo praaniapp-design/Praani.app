@@ -56,9 +56,8 @@ export function StudioMoodCheckIn({
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <View style={styles.titleRow}>
-        <Text style={styles.title}>How are you feeling?</Text>
+        <Text style={styles.title}>How are you today?</Text>
         <View style={styles.titleMeta}>
-          <Text style={styles.hint}>Pick one — we will suggest a path</Text>
           {onOpenFullCheckIn ? (
             <Pressable
               onPress={onOpenFullCheckIn}

@@ -105,12 +105,12 @@ export function MindGuideSessionScreen({ navigation, route }: Props): React.Reac
         <View style={styles.topBar}>
           <HeaderBackButton onPress={onBack} color={PraaniTheme.ink} />
           {!result && !safety ? (
-            <View style={styles.dots}>
-              {questions.map((q, i) => (
-                <View key={q.id} style={[styles.dot, i <= index && styles.dotOn]} />
-              ))}
-            </View>
-          ) : null}
+            <Text style={styles.progressLabel}>
+              {index + 1} of {questions.length}
+            </Text>
+          ) : (
+            <View style={styles.topSpacer} />
+          )}
           <View style={styles.topSpacer} />
         </View>
 
@@ -122,6 +122,7 @@ export function MindGuideSessionScreen({ navigation, route }: Props): React.Reac
 
           {!safety && !result && question ? (
             <>
+              <Text style={styles.situationEyebrow}>{situation.title}</Text>
               <Text style={styles.prompt}>{question.prompt}</Text>
               <View style={styles.options}>
                 {question.options.map((opt) => (
@@ -141,6 +142,7 @@ export function MindGuideSessionScreen({ navigation, route }: Props): React.Reac
 
           {!safety && result ? (
             <ResultView
+              situationTitle={situation.title}
               result={result}
               onDone={() => navigateToMain(navigation)}
               onRestart={restart}
@@ -153,20 +155,25 @@ export function MindGuideSessionScreen({ navigation, route }: Props): React.Reac
 }
 
 function ResultView({
+  situationTitle,
   result,
   onDone,
   onRestart,
 }: {
+  situationTitle: string
   result: GuideResult
   onDone: () => void
   onRestart: () => void
 }): React.ReactElement {
   const [openSay, setOpenSay] = useState(false)
   const [openLater, setOpenLater] = useState(false)
+  const minutes = totalMinutes(result)
 
   return (
     <>
-      <Text style={styles.resultEyebrow}>DO THIS NOW · {totalMinutes(result)} MIN</Text>
+      <Text style={styles.situationEyebrow}>{situationTitle}</Text>
+      <Text style={styles.resultKicker}>Your next step</Text>
+      {minutes ? <Text style={styles.resultTime}>About {minutes} minutes</Text> : null}
 
       <View style={styles.hero}>
         <Text style={styles.heroTitle}>{result.now.title}</Text>
@@ -187,7 +194,7 @@ function ResultView({
 
       {result.say ? (
         <Accordion
-          label="What to say"
+          label="If you need words"
           open={openSay}
           onToggle={() => setOpenSay((v) => !v)}
           card={result.say}
@@ -196,7 +203,7 @@ function ResultView({
 
       {result.later ? (
         <Accordion
-          label="If it comes back"
+          label="Later today"
           open={openLater}
           onToggle={() => setOpenLater((v) => !v)}
           card={result.later}
@@ -206,7 +213,7 @@ function ResultView({
       <View style={styles.doneBlock}>
         <HomeLeafButton label="Done" onPress={onDone} accessibilityLabel="Done" fullWidth />
         <Pressable style={styles.again} onPress={onRestart} accessibilityRole="button">
-          <Text style={styles.againText}>Answer again</Text>
+          <Text style={styles.againText}>Start over</Text>
         </Pressable>
       </View>
     </>
@@ -297,14 +304,22 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   topSpacer: { width: 44 },
-  dots: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 6 },
-  dot: {
-    width: 22,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: HomeStudioTheme.muted,
+  progressLabel: {
+    flex: 1,
+    textAlign: 'center',
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: PraaniTheme.muted,
+    letterSpacing: 0.3,
   },
-  dotOn: { backgroundColor: HomeStudioTheme.leaf },
+  situationEyebrow: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: HomeStudioTheme.leaf,
+    letterSpacing: 0.2,
+    marginTop: 8,
+    marginBottom: 8,
+  },
   scroll: { paddingHorizontal: 20, paddingBottom: 40 },
   prompt: {
     fontFamily: DisplayFonts.bold,
@@ -331,13 +346,19 @@ const styles = StyleSheet.create({
     color: PraaniTheme.ink,
   },
 
-  resultEyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.3,
-    color: HomeStudioTheme.leaf,
-    marginTop: 16,
-    marginBottom: 10,
+  resultKicker: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: 28,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.5,
+    lineHeight: 34,
+    marginBottom: 6,
+  },
+  resultTime: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    color: PraaniTheme.muted,
+    marginBottom: 18,
   },
   hero: {
     backgroundColor: PraaniTheme.card,

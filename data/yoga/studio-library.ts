@@ -505,8 +505,8 @@ export const YOGA_BEGINNER_PICKS = [
 export const YOGA_HUB_PROGRAM_ID = 'starter-5' as const
 
 export const YOGA_HUB_PROGRAM_COPY = {
-  eyebrow: 'BUILD A HABIT',
-  line: 'Five gentle classes — breath, standing, floor work, and rest (about 10 min each)',
+  eyebrow: 'A FIVE-DAY PATH',
+  line: 'Day 1 to day 5. About 10 minutes each.',
 } as const
 
 /** @deprecated Use course.name directly — kept for gradual migration */

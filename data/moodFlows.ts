@@ -31,7 +31,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
     pillId: 'anxious',
     title: 'Stress reset',
     subtitle: 'Downshift → release → settle',
-    intent: 'Quiet a spiked nervous system before any activating work.',
+    intent: 'Start with breath — let the body settle first.',
     totalMinutesLabel: '~20 min',
     bucket: '20',
     steps: [
@@ -54,7 +54,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
     pillId: 'high-stress',
     title: 'Acute calm',
     subtitle: 'Breathe first — then gentle floor work',
-    intent: 'When stress is 8+, always downshift with breath before yoga or walk.',
+    intent: 'When it is acute — start slow, let the body lead.',
     totalMinutesLabel: '~18 min',
     bucket: '20',
     steps: [
@@ -83,7 +83,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
     pillId: 'tired',
     title: 'Gentle lift',
     subtitle: 'Breath → soft movement → short walk',
-    intent: 'Raise energy softly — no HIIT, no wind-down.',
+    intent: 'Gentle lift — no push, just movement.',
     totalMinutesLabel: '~20 min',
     bucket: '20',
     steps: [
@@ -102,7 +102,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
     pillId: 'focused',
     title: 'Clear focus',
     subtitle: 'Steady breath → balance → focus audio',
-    intent: 'Train attention without overstimulating the system.',
+    intent: 'Steady the breath, then guide the focus.',
     totalMinutesLabel: '~18 min',
     bucket: '20',
     steps: [
@@ -120,7 +120,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
     pillId: 'calm',
     title: 'Stay steady',
     subtitle: 'Breath → calm yoga → body scan',
-    intent: 'Deepen regulation when you already feel okay.',
+    intent: 'Deepen what is working while you are steady.',
     totalMinutesLabel: '~18 min',
     bucket: '20',
     steps: [
@@ -143,7 +143,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
     pillId: 'sleepy',
     title: 'Wind down',
     subtitle: 'Long exhale → evening yoga → sleep audio',
-    intent: 'Parasympathetic close — no walk, no activating shapes.',
+    intent: 'A quiet close — exhale, floor, sleep audio.',
     totalMinutesLabel: '~22 min',
     bucket: '20',
     steps: [

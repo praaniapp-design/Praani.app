@@ -87,7 +87,7 @@ export default function BreathingScreen({ navigation }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.sectionLabel}>Quick start</Text>
-        <Text style={styles.sectionHint}>Tap to begin — eyes closed, phone in hand</Text>
+        <Text style={styles.sectionHint}>One minute. Start here.</Text>
         <BreatheQuickStartRow presets={quickStarts} onPressPreset={handleQuickStart} />
 
         <BreatheGuidedVideosDoor
@@ -102,7 +102,7 @@ export default function BreathingScreen({ navigation }: Props) {
 
         {/* Curated multi-step programs */}
         <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Breath programs</Text>
-        <Text style={styles.sectionHint}>Guided multi-step sessions — just press play</Text>
+        <Text style={styles.sectionHint}>A few breaths, in a row.</Text>
         <FlatList
           horizontal
           data={programs}
@@ -116,7 +116,7 @@ export default function BreathingScreen({ navigation }: Props) {
 
         {/* Full technique list — tap to open detail & start */}
         <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Choose a technique</Text>
-        <Text style={styles.sectionHint}>Tap any technique to see how it works and start</Text>
+        <Text style={styles.sectionHint}>Or pick a technique.</Text>
         <View style={styles.browseCard}>
           {all.map((t) => (
             <BreatheBrowseRow

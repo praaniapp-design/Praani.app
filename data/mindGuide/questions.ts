@@ -9,44 +9,52 @@ import type { GuideQuestion } from './types'
 export const GUIDE_QUESTIONS: GuideQuestion[] = [
   {
     id: 'q-intensity',
-    prompt: 'How is it sitting in your body right now?',
+    prompt: 'How do you feel right now?',
     options: [
-      { id: 'ok', label: 'I am okay, just thinking', set: { intensity: 'steady' } },
+      { id: 'ok', label: 'Steady', set: { intensity: 'steady' } },
       { id: 'wound', label: 'Wound up', set: { intensity: 'activated' } },
       { id: 'flooded', label: 'Overwhelmed', set: { intensity: 'flooded' } },
     ],
   },
   {
     id: 'q-control',
-    prompt: 'Can you actually do something about it?',
+    prompt: 'Can you change it today?',
     options: [
       { id: 'now', label: 'Yes, today', set: { control: 'act_now' } },
-      { id: 'later', label: 'Yes, but not yet', set: { control: 'act_later' } },
-      { id: 'no', label: 'It is out of my hands', set: { control: 'no_control' } },
+      { id: 'later', label: 'Not yet', set: { control: 'act_later' } },
+      { id: 'no', label: 'It is not mine', set: { control: 'no_control' } },
     ],
   },
   {
     id: 'q-target',
-    prompt: 'What is this mostly about?',
+    prompt: 'What is this about?',
     options: [
-      { id: 'task', label: 'A task or decision', set: { target: 'task' } },
+      { id: 'task', label: 'A task', set: { target: 'task' } },
       { id: 'person', label: 'Someone else', set: { target: 'person' } },
       { id: 'self', label: 'How I see myself', set: { target: 'self' } },
     ],
   },
   {
     id: 'q-person-need',
-    prompt: 'What do you need from them?',
+    prompt: 'What would help?',
     options: [
-      { id: 'clarity', label: 'To understand what they meant', set: { control: 'act_now' } },
-      { id: 'change', label: 'Something to change', set: { control: 'act_now' } },
-      { id: 'space', label: 'Space for now', set: { control: 'act_later' } },
-      { id: 'nothing', label: 'Nothing — it is done', set: { control: 'no_control' } },
+      {
+        id: 'clarity',
+        label: 'To understand them',
+        set: { control: 'act_now', target: 'person' },
+      },
+      { id: 'change', label: 'Something to change', set: { control: 'act_now', target: 'person' } },
+      { id: 'space', label: 'Space for now', set: { control: 'act_later', target: 'person' } },
+      {
+        id: 'nothing',
+        label: 'Nothing — it is done',
+        set: { control: 'no_control', target: 'person' },
+      },
     ],
   },
   {
     id: 'q-blocker',
-    prompt: 'What is actually stopping you?',
+    prompt: 'What is stopping you?',
     options: [
       {
         id: 'unclear',
@@ -60,26 +68,26 @@ export const GUIDE_QUESTIONS: GuideQuestion[] = [
   },
   {
     id: 'q-real-problem',
-    prompt: 'Is there a real problem underneath this?',
+    prompt: 'Is there something real under this?',
     options: [
       { id: 'yes', label: 'Yes, something concrete', set: { target: 'task' } },
       { id: 'fuzzy', label: 'It is fuzzy', set: { target: 'unknown' } },
       {
         id: 'whatif',
-        label: 'Mostly "what if"',
+        label: 'Mostly “what if”',
         set: { target: 'unknown', control: 'no_control' },
       },
     ],
   },
   {
     id: 'q-self-voice',
-    prompt: 'What is the voice telling you?',
+    prompt: 'What is the voice saying?',
     options: [
-      { id: 'notgood', label: 'I am not good enough', set: { target: 'self' } },
+      { id: 'notgood', label: 'I am not enough', set: { target: 'self' } },
       { id: 'fraud', label: 'They will find me out', set: { target: 'self' } },
       {
         id: 'behind',
-        label: 'Everyone is ahead of me',
+        label: 'Everyone is ahead',
         set: { target: 'self', control: 'no_control' },
       },
       { id: 'failed', label: 'I ruined it', set: { target: 'self', control: 'no_control' } },
@@ -87,11 +95,11 @@ export const GUIDE_QUESTIONS: GuideQuestion[] = [
   },
   {
     id: 'q-timing',
-    prompt: 'When does this need an answer?',
+    prompt: 'When does this need you?',
     options: [
       { id: 'today', label: 'Today', set: { control: 'act_now' } },
       { id: 'week', label: 'This week', set: { control: 'act_later' } },
-      { id: 'never', label: 'There is no deadline', set: { control: 'no_control' } },
+      { id: 'never', label: 'No deadline', set: { control: 'no_control' } },
     ],
   },
   {
@@ -125,7 +133,7 @@ export const GUIDE_QUESTIONS: GuideQuestion[] = [
   },
   {
     id: 'q-health-gate',
-    prompt: 'Is this a body symptom you are worried about?',
+    prompt: 'Is this a body symptom?',
     options: [
       {
         id: 'urgent',
@@ -135,12 +143,12 @@ export const GUIDE_QUESTIONS: GuideQuestion[] = [
       },
       {
         id: 'check',
-        label: 'Yes, but I can wait',
+        label: 'Yes, I can wait',
         set: { target: 'task', control: 'act_later' },
       },
       {
         id: 'thoughts',
-        label: 'Mostly thoughts, not symptoms',
+        label: 'Mostly thoughts',
         set: { target: 'unknown', control: 'no_control' },
       },
     ],
