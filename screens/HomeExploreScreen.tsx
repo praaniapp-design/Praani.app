@@ -10,6 +10,7 @@ import { HomeFonts } from '../constants/HomeTypography'
 import { HOME_FEATURE_ROW } from '../data/homeFeatures'
 import type { MainStackParamList } from '../types'
 import { Icon } from '../components/ui/Icon'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'HomeExplore'>
@@ -23,7 +24,7 @@ export function HomeExploreScreen({ navigation, route }: Props): React.ReactElem
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPress={() => goBackOrHome(navigation)}
           style={styles.back}
           accessibilityRole="button"
           accessibilityLabel="Back"

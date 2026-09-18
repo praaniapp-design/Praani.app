@@ -1,11 +1,11 @@
 /**
- * OnboardingFlow — splash → goal → profile, or splash → member sign-in OTP.
+ * OnboardingFlow — splash → goal → profile → install, or splash → member sign-in → install.
  *
  * "Already a member? Sign in" stays inside onboarding until OTP succeeds —
  * never completes onboarding first (that raced Home and skipped OTP).
  */
 
-import React, { useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -46,10 +46,11 @@ import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { Icon } from '../../components/ui/Icon'
 import { Button } from '../../components/ui/Button'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
+import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
 import { reportError } from '../../services/monitoring/reportError'
 import { toUserFacingError } from '../../utils/userFacingError'
 
-type Step = 'splash' | 'goal' | 'phone' | 'signIn'
+type Step = 'splash' | 'goal' | 'phone' | 'signIn' | 'install'
 
 const OB = ProductCopy.onboarding
 
@@ -113,8 +114,13 @@ export default function OnboardingFlow() {
     })
   }
 
-  // ─── Enter studio ────────────────────────────────────────────────────────
+  const finishOnboarding = useCallback(() => {
+    dispatch(completeOnboarding())
+    dispatch(markDeviceWelcomeComplete())
+  }, [dispatch])
 
+  // Persist identity, then Add to Home Screen — do not complete onboarding yet
+  // or OnboardingGate unmounts this flow before the install step can show.
   const enterStudio = (opts?: {
     verifiedPhone?: string | null
     phoneVerified?: boolean
@@ -137,8 +143,7 @@ export default function OnboardingFlow() {
       })
     }
 
-    dispatch(completeOnboarding())
-    dispatch(markDeviceWelcomeComplete())
+    setStep('install')
   }
 
   // ─── Goal step ───────────────────────────────────────────────────────────
@@ -374,6 +379,8 @@ export default function OnboardingFlow() {
                   </Pressable>
                 </View>
               </View>
+            ) : step === 'install' ? (
+              <OnboardingInstallStep onDone={finishOnboarding} />
             ) : step === 'signIn' ? (
               <View style={styles.step}>
                 <PraaniLogo size={56} style={styles.logoSmall} />
@@ -387,6 +394,8 @@ export default function OnboardingFlow() {
                     allowSkip={false}
                     requireExistingMember
                     autoSend={false}
+                    title=""
+                    subtitle=""
                     onVerified={(payload) => {
                       void onMemberSignInVerified(payload)
                     }}
@@ -471,13 +480,14 @@ export default function OnboardingFlow() {
                 ) : (
                   <>
                     <PraaniLogo size={56} style={styles.logoSmall} />
-                    <Text style={styles.eyebrow}>VERIFY</Text>
                     <Text style={styles.title}>Confirm mobile</Text>
                     <MobileOtpPanel
                       initialPhone={mobile}
                       allowEditPhone={false}
                       allowSkip
                       autoSend
+                      title=""
+                      subtitle=""
                       onVerified={(payload) => {
                         void onOtpVerified(payload)
                       }}

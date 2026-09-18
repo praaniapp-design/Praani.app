@@ -20,7 +20,7 @@ import {
   totalMinutes,
 } from '../utils/mindGuideEngine'
 import type { MainStackParamList } from '../types'
-import { navigateToMain } from '../utils/navigateToMain'
+import { navigateToMain, goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MindGuideSession'>
@@ -56,7 +56,7 @@ export function MindGuideSessionScreen({ navigation, route }: Props): React.Reac
   if (!situation) {
     return (
       <SafeAreaView style={styles.safe}>
-        <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={PraaniTheme.ink} />
         <Text style={styles.missing}>That guide is no longer available.</Text>
       </SafeAreaView>
     )
@@ -73,7 +73,7 @@ export function MindGuideSessionScreen({ navigation, route }: Props): React.Reac
       setIndex((i) => i - 1)
       return
     }
-    navigation.goBack()
+    goBackOrHome(navigation)
   }
 
   const onPick = (set: Partial<AxisState>, safetyKind?: SafetyKind) => {

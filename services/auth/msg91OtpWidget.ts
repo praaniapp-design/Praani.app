@@ -230,12 +230,21 @@ function callWithCallbacks<T>(
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     let settled = false
+    const timer = setTimeout(() => {
+      if (settled) {
+        return
+      }
+      settled = true
+      reject(new Error('Could not send the code. Try again.'))
+    }, 20000)
+    const finish = () => clearTimeout(timer)
     run(
       (data) => {
         if (settled) {
           return
         }
         settled = true
+        finish()
         try {
           assertMsg91Ok(data, 'OTP request failed.')
           resolve(data)
@@ -248,6 +257,7 @@ function callWithCallbacks<T>(
           return
         }
         settled = true
+        finish()
         reject(new Error(msg91ErrorMessage(error)))
       }
     )

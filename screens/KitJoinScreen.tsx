@@ -462,13 +462,12 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     supabase: NonNullable<ReturnType<typeof getSupabase>>,
     type: MemberType
   ) => {
-    setCheckoutStatus(C.checkoutPreparingBody)
+    setCheckoutStatus(C.checkoutPreparingTitle)
     try {
       await startMembershipCheckout(supabase, type, {
         onCheckoutReady: () => {
-          setCheckoutStatus(C.checkoutOpeningStatus)
-          // Drop overlay so Razorpay’s modal isn’t covered.
-          setTimeout(() => setCheckoutStatus(null), 120)
+          // Drop overlay before Razorpay mounts so first open is clickable.
+          setCheckoutStatus(null)
         },
       })
       setCheckoutStatus(C.checkoutConfirmingStatus)
@@ -1117,7 +1116,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (flow === 'plan') {
       onNextFromPlan()
     } else if (flow === 'details') {
-      setCheckoutStatus(C.checkoutPreparingBody)
+      setCheckoutStatus(C.checkoutPreparingTitle)
       void onPay()
     } else if (flow === 'paidConfirm') {
       onContinueFromPaidConfirm()

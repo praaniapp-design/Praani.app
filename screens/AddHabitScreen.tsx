@@ -26,6 +26,7 @@ import { useAppSelector } from '../hooks/useAppSelector'
 import { addHabit } from '../redux/habitsSlice'
 import type { HabitColorKey, HabitIconId } from '../redux/habitsSlice'
 import type { MainStackParamList } from '../types'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'AddHabit'>
@@ -72,7 +73,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
         presetId: preset.id,
       })
     )
-    navigation.goBack()
+    goBackOrHome(navigation)
   }
 
   const createCustom = () => {
@@ -85,7 +86,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     }
     dispatch(addHabit({ title: trimmed, icon, colorKey }))
-    navigation.goBack()
+    goBackOrHome(navigation)
   }
 
   return (
@@ -103,8 +104,12 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
           keyboardVerticalOffset={insets.top}
         >
           <View style={styles.topBar}>
-            <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
-            <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={styles.closeChip}>
+            <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={HabitTheme.text} />
+            <Pressable
+              onPress={() => goBackOrHome(navigation)}
+              hitSlop={10}
+              style={styles.closeChip}
+            >
               <Text style={styles.closeText}>Close</Text>
             </Pressable>
           </View>

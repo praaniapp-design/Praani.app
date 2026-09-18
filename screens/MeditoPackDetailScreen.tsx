@@ -25,6 +25,7 @@ import {
   navigateMeditoPackItem,
 } from '../utils/meditoNavigationHandler'
 import { playMeditoTrack } from '../utils/meditoPlayTrack'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MeditoPackDetail'>
@@ -32,7 +33,7 @@ type Props = {
 }
 
 export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) => {
-  const { packId } = route.params
+  const packId = route.params?.packId ?? ''
   const { isReady, isLoading: authLoading, error: authError, retry } = useMeditoAuth()
   const { tryMeditoTrack } = useContentAccess()
   const { data: pack, isLoading, error, reload } = useMeditoPack(packId, isReady)
@@ -79,7 +80,7 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
         <>
           <View style={styles.topBar}>
             <TouchableOpacity
-              onPress={() => navigation.goBack()}
+              onPress={() => goBackOrHome(navigation)}
               style={styles.closeBtn}
               accessibilityRole="button"
               accessibilityLabel="Close"
@@ -141,7 +142,7 @@ export const MeditoPackDetailScreen: React.FC<Props> = ({ navigation, route }) =
       {!pack && !isLoading && !authLoading && !error && !authError && (
         <View style={styles.fallback}>
           <Text style={styles.empty}>Collection not found</Text>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtnInline}>
+          <TouchableOpacity onPress={() => goBackOrHome(navigation)} style={styles.closeBtnInline}>
             <Text style={styles.closeTextInline}>Go back</Text>
           </TouchableOpacity>
         </View>

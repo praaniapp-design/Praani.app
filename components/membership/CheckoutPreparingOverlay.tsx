@@ -1,18 +1,18 @@
 import React, { useEffect } from 'react'
 import { ActivityIndicator, BackHandler, Platform, StyleSheet, Text, View } from 'react-native'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { DisplayFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
 
 type Props = {
   visible: boolean
-  /** Short status under the title. */
+  /** Short status — used only to pick the single line of copy. */
   status?: string
 }
 
 /**
- * Full-bleed wait state while Razorpay order is created / checkout opens.
- * Blocks interaction so users don’t refresh or tap back mid-pay.
+ * Full-bleed wait while the order is created.
+ * Hidden before Razorpay opens so checkout stays clickable.
  */
 export function CheckoutPreparingOverlay({ visible, status }: Props): React.ReactElement | null {
   useEffect(() => {
@@ -30,29 +30,25 @@ export function CheckoutPreparingOverlay({ visible, status }: Props): React.Reac
   const C = ProductCopy.membership
   const confirming = Boolean(status && /confirming|received/i.test(status))
   const signingIn = Boolean(status && /signing|welcome back|restoring/i.test(status))
-  const title = confirming
+  const line = confirming
     ? C.checkoutConfirmingTitle
     : signingIn
     ? C.signingInTitle
     : C.checkoutPreparingTitle
-  const body = status || C.checkoutPreparingBody
-  const hint = signingIn ? C.signingInHint : C.checkoutPreparingHint
 
   return (
     <View
       style={styles.backdrop}
       accessibilityViewIsModal
       accessibilityLiveRegion="polite"
-      accessibilityLabel={title}
+      accessibilityLabel={line}
       pointerEvents="auto"
     >
       <View style={styles.card}>
         <View style={styles.spinnerWrap}>
           <ActivityIndicator size="large" color={PraaniTheme.primary} />
         </View>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.body}>{body}</Text>
-        <Text style={styles.hint}>{hint}</Text>
+        <Text style={styles.title}>{line}</Text>
       </View>
     </View>
   )
@@ -95,20 +91,5 @@ const styles = StyleSheet.create({
     color: PraaniTheme.ink,
     textAlign: 'center',
     letterSpacing: -0.3,
-  },
-  body: {
-    fontFamily: HomeFonts.regular,
-    fontSize: 15,
-    lineHeight: 22,
-    color: PraaniTheme.sub,
-    textAlign: 'center',
-  },
-  hint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: PraaniTheme.muted,
-    textAlign: 'center',
-    marginTop: 6,
   },
 })

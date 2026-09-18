@@ -41,6 +41,7 @@ import type { GuidedLibraryId, GuidedPlaylistId, GuidedVideo } from '../data/gui
 import { useAppSelector } from '../hooks/useAppSelector'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'GuidedVideoHome'>
@@ -146,7 +147,7 @@ function PlaylistView({
   if (!playlist) {
     return (
       <SafeAreaView style={styles.safe}>
-        <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={HabitTheme.text} />
         <Text style={styles.missing}>This collection is unavailable.</Text>
       </SafeAreaView>
     )
@@ -165,7 +166,7 @@ function PlaylistView({
   return (
     <>
       <View style={styles.header}>
-        <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={HabitTheme.text} />
       </View>
 
       <ScrollView
@@ -452,7 +453,7 @@ function HubView({
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={HabitTheme.text} />
       </View>
 
       <View style={styles.hubHeroCard}>

@@ -59,6 +59,10 @@ const SafeMeditoExplore = withSessionErrorBoundary(MeditoExploreScreen)
 const SafeMeditoPackDetail = withSessionErrorBoundary(MeditoPackDetailScreen)
 const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
 const SafeGuidedVideoPlayer = withSessionErrorBoundary(GuidedVideoPlayerScreen)
+const SafeYogaJourneyDetail = withSessionErrorBoundary(YogaJourneyDetailScreen)
+const SafeYogaCourseDetail = withSessionErrorBoundary(YogaCourseDetailScreen)
+const SafeMindGuideSession = withSessionErrorBoundary(MindGuideSessionScreen)
+const SafeMoodJourney = withSessionErrorBoundary(MoodJourneyScreen)
 
 export default function MainNavigator() {
   return (
@@ -100,12 +104,12 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="YogaJourneyDetail"
-        component={YogaJourneyDetailScreen}
+        component={SafeYogaJourneyDetail}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="YogaCourseDetail"
-        component={YogaCourseDetailScreen}
+        component={SafeYogaCourseDetail}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -176,7 +180,7 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="MoodJourney"
-        component={MoodJourneyScreen}
+        component={SafeMoodJourney}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -186,7 +190,7 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="MindGuideSession"
-        component={MindGuideSessionScreen}
+        component={SafeMindGuideSession}
         options={{ headerShown: false }}
       />
       <Stack.Screen

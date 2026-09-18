@@ -48,10 +48,7 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
       ? CM.signingInTitle
       : reason === 'payment-gate'
       ? 'Verify your mobile'
-      : 'Confirm your mobile'
-
-  const subtitleText =
-    reason === 'payment-gate' ? 'Enter your mobile to continue.' : 'Enter your mobile to continue.'
+      : 'Confirm mobile'
 
   const handleVerified = useCallback(
     async (payload: { phone: string; accessToken: string }) => {
@@ -131,7 +128,6 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
 
         {/* Body */}
         <View style={styles.body}>
-          <Text style={styles.subtitle}>{subtitleText}</Text>
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
           {statusMsg ? <Text style={styles.statusText}>{statusMsg}</Text> : null}
 
@@ -141,6 +137,8 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
             allowSkip={false}
             requireExistingMember={reason === 'signin'}
             autoSend={!phone}
+            title=""
+            subtitle=""
             onVerified={handleVerified}
             onNotRegistered={(p) => {
               // For signin: user not found → switch to signup reason
@@ -187,12 +185,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: PraaniTheme.spacing.xl,
     gap: PraaniTheme.spacing.md,
-  },
-  subtitle: {
-    fontFamily: HomeFonts.medium,
-    fontSize: PraaniTheme.type.body.fontSize,
-    color: PraaniTheme.sub,
-    marginBottom: PraaniTheme.spacing.sm,
   },
   errorText: {
     fontFamily: HomeFonts.medium,

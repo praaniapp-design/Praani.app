@@ -23,6 +23,7 @@ import { HomeFonts } from '../constants/HomeTypography'
 import type { MainStackParamList } from '../types'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   route: RouteProp<MainStackParamList, 'YogaCourseDetail'>
@@ -31,14 +32,14 @@ type Props = {
 
 export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const { tryYogaCourse, canStartYogaCourse } = useContentAccess()
-  const { courseId } = route.params
-  const course = getYogaCourseById(courseId)
+  const courseId = route.params?.courseId
+  const course = courseId ? getYogaCourseById(courseId) : undefined
   const [sequenceExpanded, setSequenceExpanded] = useState(false)
 
   if (!course) {
     return (
       <SafeAreaView style={styles.safe}>
-        <HeaderBackButton onPress={() => navigation.navigate('YogaHome')} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation)} />
         <Text style={styles.title}>Session not found</Text>
       </SafeAreaView>
     )
@@ -70,10 +71,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
           </View>
         </LinearGradient>
         <View style={styles.heroBack}>
-          <HeaderBackButton
-            onPress={() => navigation.navigate('YogaHome')}
-            color={PraaniTheme.card}
-          />
+          <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={PraaniTheme.card} />
         </View>
       </View>
 

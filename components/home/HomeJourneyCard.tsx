@@ -20,6 +20,7 @@ import { useAppSelector } from '../../hooks/useAppSelector'
 import { journeyTotalMinutes } from '../../redux/journeySlice'
 import type { JourneyBlock, JourneyBlockType, Journey } from '../../redux/journeySlice'
 import type { DailyRoutineStep } from '../../data/resetProtocols'
+import { resolveMainStackNavigation } from '../../utils/navigateToMain'
 import { startResetFlow } from '../../utils/resetFlowNavigation'
 import type { MainStackParamList } from '../../types'
 import type { RootState } from '../../redux/store'
@@ -80,7 +81,12 @@ export function HomeJourneyCard(): React.ReactElement {
       return
     }
     haptic('medium')
-    startResetFlow(dispatch, nav, journey.id, journeyBlocksToSteps(journey.blocks))
+    startResetFlow(
+      dispatch,
+      resolveMainStackNavigation(nav),
+      journey.id,
+      journeyBlocksToSteps(journey.blocks)
+    )
   }
 
   const handleEdit = () => {

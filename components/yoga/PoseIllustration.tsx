@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { View, Text, Image, Platform, StyleSheet } from 'react-native'
+import { View, Text, Image, Platform, StyleSheet, type ImageStyle } from 'react-native'
 import { DEFAULT_POSE_ILLUSTRATION, getPoseIllustration } from '../../data/yoga-pose-illustrations'
 import YogaTheme from '../../constants/YogaTheme'
 
@@ -32,9 +32,9 @@ export const PoseIllustration: React.FC<PoseIllustrationProps> = ({
     )
   }
 
-  const groundStyle =
+  const groundStyle: ImageStyle | null =
     contentPosition === 'bottom' && Platform.OS === 'web'
-      ? ({ objectPosition: 'center bottom' } as const)
+      ? ({ objectPosition: 'center bottom' } as ImageStyle)
       : null
 
   return (

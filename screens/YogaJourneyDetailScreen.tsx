@@ -16,6 +16,7 @@ import type { LocalProgramDay } from '../data/yoga/local-programs'
 import { startProgram } from '../redux/yogaSlice'
 import { Icon } from '../components/ui/Icon'
 import { requireYogaCourse } from '../services/billing/requireMembershipAccess'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   route: RouteProp<MainStackParamList, 'YogaJourneyDetail'>
@@ -23,10 +24,10 @@ type Props = {
 }
 
 export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) => {
-  const { programId } = route.params
+  const programId = route.params?.programId
   const dispatch = useDispatch()
   const insets = useSafeAreaInsets()
-  const program = getProgramById(programId)
+  const program = programId ? getProgramById(programId) : undefined
   const activeProgram = useSelector((s: RootState) => s.yoga?.activeProgram ?? null)
 
   const isEnrolled = activeProgram?.id === programId
@@ -51,7 +52,12 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
         {!isEnrolled ? (
           <TouchableOpacity
             style={styles.enrollBtn}
-            onPress={() => dispatch(startProgram(programId))}
+            onPress={() => {
+              if (!programId) {
+                return
+              }
+              dispatch(startProgram(programId))
+            }}
             activeOpacity={0.88}
           >
             <Text style={styles.enrollText}>Start day 1</Text>
@@ -64,7 +70,7 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
   if (!program) {
     return (
       <SafeAreaView style={styles.safe}>
-        <HeaderBackButton onPress={() => navigation.goBack()} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation)} />
         <Text style={styles.title}>Journey not found</Text>
       </SafeAreaView>
     )
@@ -128,7 +134,7 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.topBar}>
-        <HeaderBackButton onPress={() => navigation.goBack()} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation)} />
       </View>
       {Platform.OS === 'web' ? (
         <ScreenScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>

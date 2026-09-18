@@ -1,6 +1,9 @@
 import React from 'react'
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
+import { HabitTheme } from '../../constants/HabitTheme'
+import { HomeFonts } from '../../constants/HomeTypography'
+import { Icon } from '../ui/Icon'
 import { GuidedYoutubePlayer } from './GuidedYoutubePlayer'
 
 type Props = {
@@ -14,6 +17,7 @@ type Props = {
   playbackEndAtSec?: number
   /** Landscape fullscreen — edge-to-edge player. */
   fillScreen?: boolean
+  onFullscreen?: () => void
 }
 
 export function GuidedVideoStage({
@@ -25,6 +29,7 @@ export function GuidedVideoStage({
   playbackEndPadSec = 0,
   playbackEndAtSec = 0,
   fillScreen = false,
+  onFullscreen,
 }: Props): React.ReactElement {
   const { width: screenW, height: screenH } = useWindowDimensions()
   const playerWidth = fillScreen
@@ -33,24 +38,36 @@ export function GuidedVideoStage({
 
   return (
     <View style={[styles.centerZone, fillScreen && styles.centerZoneFill]}>
-      <View
-        style={[
-          styles.playerHost,
-          { width: playerWidth },
-          fillScreen && styles.playerHostFill,
-          fillScreen && { height: screenH },
-        ]}
-      >
-        <GuidedYoutubePlayer
-          youtubeId={youtubeId}
-          replayNonce={replayNonce}
-          onEnded={onEnded}
-          showControls={showControls}
-          playbackStartSec={playbackStartSec}
-          playbackEndPadSec={playbackEndPadSec}
-          playbackEndAtSec={playbackEndAtSec}
-          fillScreen={fillScreen}
-        />
+      <View style={[styles.column, { width: playerWidth }, fillScreen && styles.columnFill]}>
+        {onFullscreen && !fillScreen ? (
+          <Pressable
+            onPress={onFullscreen}
+            accessibilityRole="button"
+            accessibilityLabel="Fullscreen"
+            style={styles.fullscreenBtn}
+          >
+            <Icon name="expand-outline" size={16} color={HabitTheme.text} />
+            <Text style={styles.fullscreenBtnText}>Fullscreen</Text>
+          </Pressable>
+        ) : null}
+        <View
+          style={[
+            styles.playerHost,
+            fillScreen && styles.playerHostFill,
+            fillScreen && { height: screenH },
+          ]}
+        >
+          <GuidedYoutubePlayer
+            youtubeId={youtubeId}
+            replayNonce={replayNonce}
+            onEnded={onEnded}
+            showControls={showControls}
+            playbackStartSec={playbackStartSec}
+            playbackEndPadSec={playbackEndPadSec}
+            playbackEndAtSec={playbackEndAtSec}
+            fillScreen={fillScreen}
+          />
+        </View>
       </View>
     </View>
   )
@@ -70,7 +87,33 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     paddingHorizontal: 0,
   },
+  column: {
+    alignItems: 'flex-end',
+    maxWidth: '100%',
+  },
+  columnFill: {
+    flex: 1,
+    alignItems: 'stretch',
+  },
+  fullscreenBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginBottom: 8,
+    backgroundColor: 'rgba(255,251,246,0.92)',
+    borderWidth: 1,
+    borderColor: GuidedSessionTheme.surfaceBorder,
+  },
+  fullscreenBtnText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: HabitTheme.text,
+  },
   playerHost: {
+    width: '100%',
     borderRadius: GuidedSessionTheme.stageRadius,
     overflow: 'hidden',
     backgroundColor: 'rgba(26, 43, 37, 0.88)',

@@ -29,6 +29,7 @@ import { useAppSelector } from '../hooks/useAppSelector'
 import { toggleCompletionToday } from '../redux/habitsSlice'
 import type { MainStackParamList } from '../types'
 import { formatHomeDate } from '../utils/homeMoodPills'
+import { navigateToMain } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'HabitsHome'>
@@ -171,7 +172,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
       />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <View style={styles.header}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+          <HeaderBackButton onPress={() => navigateToMain(navigation)} color={HabitTheme.text} />
           <Pressable
             onPress={() => navigation.navigate('HabitsDashboard')}
             style={({ pressed }) => [pressed && styles.pressed]}

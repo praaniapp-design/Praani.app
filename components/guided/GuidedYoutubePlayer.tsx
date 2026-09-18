@@ -559,6 +559,16 @@ export function GuidedYoutubePlayer({
       }
       playerRef.current = null
       try {
+        player?.stopVideo()
+      } catch {
+        // ignore
+      }
+      try {
+        player?.mute()
+      } catch {
+        // ignore
+      }
+      try {
         player?.destroy()
       } catch {
         // ignore

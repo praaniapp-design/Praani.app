@@ -196,7 +196,7 @@ export const MeditoPlayerScreen: React.FC<Props> = ({ navigation, route }) => {
       if (!downloaded && !canAccess) {
         openMembershipScreen()
         setIsLoadingAudio(false)
-        navigation.goBack()
+        leaveToMainOrBack(navigation)
         return
       }
 

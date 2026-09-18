@@ -18,6 +18,7 @@ import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypograp
 import { useAppSelector } from '../hooks/useAppSelector'
 import type { MainStackParamList } from '../types'
 import { formatHomeDate } from '../utils/homeMoodPills'
+import { navigateToMain } from '../utils/navigateToMain'
 import { practiceDayKey } from '../utils/practiceDayKey'
 import { isoDay } from '../engine/streakEngine'
 import { formatElapsed } from '../engine/walk/walkMetrics'
@@ -75,7 +76,7 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
       />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <View style={styles.header}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+          <HeaderBackButton onPress={() => navigateToMain(navigation)} color={HabitTheme.text} />
         </View>
 
         <ScreenScrollView contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}>

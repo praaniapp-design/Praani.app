@@ -23,6 +23,7 @@ import { AppErrorBoundary } from './components/AppErrorBoundary'
 import { AppShell } from './components/AppShell'
 import useCachedResources from './hooks/useCachedResources'
 import { persistor, store } from './redux/store'
+import { resetToMainHome } from './utils/navigateToMain'
 
 const App = () => {
   const isLoadingComplete = useCachedResources()
@@ -32,7 +33,7 @@ const App = () => {
   }
 
   return (
-    <AppErrorBoundary>
+    <AppErrorBoundary onLeave={() => resetToMainHome()} leaveLabel="Back to Home">
       <Provider store={store}>
         <PersistGate loading={<AppBootstrapScreen />} persistor={persistor}>
           <AppShell />

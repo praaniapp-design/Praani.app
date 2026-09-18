@@ -10,6 +10,7 @@ import { PoseIllustration } from '../components/yoga/PoseIllustration'
 import YogaTheme from '../constants/YogaTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import type { MainStackParamList } from '../types'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   route: RouteProp<MainStackParamList, 'PoseDetail'>
@@ -17,12 +18,12 @@ type Props = {
 }
 
 export const PoseDetailScreen: React.FC<Props> = ({ route, navigation }) => {
-  const pose = POSE_MAP[route.params.poseSlug]
+  const pose = route.params?.poseSlug ? POSE_MAP[route.params.poseSlug] : undefined
   if (!pose) {
     return (
       <SafeAreaView style={styles.safe}>
         <Text style={styles.title}>Pose not found</Text>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => goBackOrHome(navigation)}>
           <Text style={styles.back}>Go back</Text>
         </TouchableOpacity>
       </SafeAreaView>
@@ -45,7 +46,7 @@ export const PoseDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         contentContainerStyle={[styles.scroll, webMaxWidth()]}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => goBackOrHome(navigation)} style={styles.backBtn}>
           <Text style={styles.back}>← Back</Text>
         </TouchableOpacity>
 

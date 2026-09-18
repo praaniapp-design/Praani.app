@@ -2,31 +2,37 @@ import { useEffect, useRef } from 'react'
 import { useNavigation } from '@react-navigation/native'
 
 /**
- * Stop timers / audio / sensors before this screen is removed
- * (back button, close, daily-flow replace, deep-link leave).
+ * Stop timers / audio / sensors when this screen is leaving
+ * (back, close, daily-flow replace, deep-link leave).
+ *
+ * Do not preventDefault + re-dispatch — that races React Navigation replace,
+ * drops the user on Home, and can leave audio running under the tabs.
  */
 export function useSessionLeaveGuard(stopSession: () => void | Promise<void>): void {
   const navigation = useNavigation()
   const stopRef = useRef(stopSession)
   stopRef.current = stopSession
-  const allowingRef = useRef(false)
+  const stoppedRef = useRef(false)
 
   useEffect(() => {
-    const unsub = navigation.addListener('beforeRemove', (e) => {
-      if (allowingRef.current) {
+    stoppedRef.current = false
+    const runStop = () => {
+      if (stoppedRef.current) {
         return
       }
-      e.preventDefault()
-      allowingRef.current = true
-      Promise.resolve()
-        .then(() => stopRef.current())
-        .catch(() => {
-          /* still leave — never trap the user */
+      stoppedRef.current = true
+      try {
+        void Promise.resolve(stopRef.current()).catch(() => {
+          /* still leave */
         })
-        .finally(() => {
-          navigation.dispatch(e.data.action)
-        })
-    })
-    return unsub
+      } catch {
+        /* still leave */
+      }
+    }
+
+    const unsub = navigation.addListener('beforeRemove', runStop)
+    return () => {
+      unsub()
+    }
   }, [navigation])
 }

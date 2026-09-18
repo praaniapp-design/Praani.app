@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
@@ -9,11 +9,11 @@ import {
   registerOtpVerifyOpener,
 } from '../../services/billing/membershipNav'
 import type { MainStackParamList } from '../../types'
+import { resolveMainStackNavigation } from '../../utils/navigateToMain'
 
 function useMainStackNavigation(): StackNavigationProp<MainStackParamList> {
   const navigation = useNavigation<StackNavigationProp<MainStackParamList>>()
-  const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
-  return parent ?? navigation
+  return resolveMainStackNavigation(navigation)
 }
 
 function openMembership(
@@ -37,7 +37,6 @@ export function MembershipNavBinder(): null {
   const pendingCheckout = useAppSelector((s) => s.membershipPrompt.pendingOpenCheckout)
   const pendingSignIn = useAppSelector((s) => s.membershipPrompt.pendingOpenSignIn)
 
-  // Register membership and OTP-verify openers for imperative callers (useContentAccess etc.)
   useEffect(() => {
     registerMembershipOpener(() => {
       openMembership(navigation, 'join')
@@ -51,61 +50,18 @@ export function MembershipNavBinder(): null {
     }
   }, [navigation])
 
-  // Sign-in from queued flag — open central OTP (not KitJoin) so mobile is collected.
+  // One shot — a retry loop here opened OTP / membership twice (visible flicker).
   useLayoutEffect(() => {
-    if (!pendingSignIn) {
-      return
-    }
-    try {
+    if (pendingSignIn) {
       openOtpVerify(navigation, { reason: 'signin' })
       dispatch(clearOpenSignIn())
-    } catch {
-      // fall through to retry effect below
-    }
-  }, [pendingSignIn, dispatch, navigation])
-
-  // Retry loop for checkout/signIn flags that couldn't fire in layout effect.
-  const retryRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => {
-    if (!pendingCheckout && !pendingSignIn) {
       return
     }
-
-    let attempts = 0
-    const MAX_ATTEMPTS = 10
-
-    const attempt = () => {
-      attempts += 1
-      try {
-        if (pendingSignIn) {
-          openOtpVerify(navigation, { reason: 'signin' })
-          dispatch(clearOpenSignIn())
-        } else {
-          openMembership(navigation, 'join')
-          dispatch(clearOpenCheckout())
-        }
-      } catch {
-        if (attempts < MAX_ATTEMPTS) {
-          retryRef.current = setTimeout(attempt, 60 * attempts)
-        } else if (pendingSignIn) {
-          dispatch(clearOpenSignIn())
-        } else {
-          dispatch(clearOpenCheckout())
-        }
-      }
+    if (pendingCheckout) {
+      openMembership(navigation, 'join')
+      dispatch(clearOpenCheckout())
     }
-
-    const rafId = requestAnimationFrame(() => {
-      retryRef.current = setTimeout(attempt, 0)
-    })
-
-    return () => {
-      cancelAnimationFrame(rafId)
-      if (retryRef.current != null) {
-        clearTimeout(retryRef.current)
-      }
-    }
-  }, [pendingCheckout, pendingSignIn, dispatch, navigation])
+  }, [pendingSignIn, pendingCheckout, dispatch, navigation])
 
   return null
 }

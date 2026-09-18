@@ -86,20 +86,23 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   )
 
   useEffect(() => {
+    if ('resetFlowId' in params && params.resetFlowId) {
+      return
+    }
     if (isCustom) {
       if (allowCustom) {
         return
       }
       openMembershipScreen()
-      navigation.goBack()
+      leaveToMainOrBack(navigation)
       return
     }
     if (allowCourse) {
       return
     }
     openMembershipScreen()
-    navigation.goBack()
-  }, [isCustom, allowCustom, allowCourse, navigation])
+    leaveToMainOrBack(navigation)
+  }, [isCustom, allowCustom, allowCourse, navigation, params])
 
   const programId = !isCustom && 'courseId' in params ? params.programId : undefined
   const programStepIndex = !isCustom && 'courseId' in params ? params.programStepIndex : undefined
@@ -208,9 +211,10 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   const fadeAnim = useRef(new Animated.Value(1)).current
 
   useEffect(() => {
+    fadeAnim.setValue(1)
     Animated.sequence([
-      Animated.timing(fadeAnim, { toValue: 0, duration: 200, useNativeDriver: true }),
-      Animated.timing(fadeAnim, { toValue: 1, duration: 300, useNativeDriver: true }),
+      Animated.timing(fadeAnim, { toValue: 0.92, duration: 80, useNativeDriver: true }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 120, useNativeDriver: true }),
     ]).start()
   }, [currentPoseIndex, fadeAnim])
 
@@ -351,7 +355,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
         {resetCtx ? (
           <ResetFlowNextButton
             floating
-            onPress={resetNext}
+            onPress={handleResetNext}
             label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
           />
         ) : null}

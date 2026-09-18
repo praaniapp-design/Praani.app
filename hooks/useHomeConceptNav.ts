@@ -5,11 +5,14 @@ import type { HomeModalityId } from '../components/home/concepts/homeConceptData
 import { HOME_MODALITIES } from '../components/home/concepts/homeConceptData'
 import type { MainStackParamList } from '../types'
 import { navigatePrescription } from '../utils/homePrescription'
+import { resolveMainStackNavigation } from '../utils/navigateToMain'
 import type { WellnessRecommendation } from '../utils/wellnessRecommender'
 
 export function useHomeConceptNav() {
   const navigation = useNavigation()
-  const mainNav = navigation.getParent<StackNavigationProp<MainStackParamList>>()
+  const mainNav = resolveMainStackNavigation(
+    navigation as unknown as StackNavigationProp<MainStackParamList>
+  )
 
   const navigateMain = useCallback(
     <T extends keyof MainStackParamList>(name: T, params?: MainStackParamList[T]) => {

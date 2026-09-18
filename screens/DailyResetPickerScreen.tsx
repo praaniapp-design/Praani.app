@@ -23,6 +23,7 @@ import type { AppDispatch } from '../redux/store'
 import type { MainStackParamList } from '../types'
 import { getDayPhase, DAY_PHASE_LABEL } from '../utils/homeTheme'
 import { startResetFlow } from '../utils/resetFlowNavigation'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'DailyResetPicker'>
@@ -50,7 +51,7 @@ export default function DailyResetPickerScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <HeaderBackButton onPress={() => navigation.goBack()} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation)} />
         <Text style={styles.headerTitle}>Choose your reset</Text>
         <View style={styles.headerSpacer} />
       </View>

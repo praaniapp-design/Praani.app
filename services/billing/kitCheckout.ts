@@ -120,6 +120,18 @@ export async function startMembershipCheckout(
   }
 
   options?.onCheckoutReady?.()
+  // Let React unmount the preparing overlay before Razorpay's iframe mounts.
+  // Opening checkout under a covering layer blocks the first tap and looks frozen.
+  await new Promise<void>((resolve) => {
+    const done = () => resolve()
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setTimeout(done, 40))
+      })
+    } else {
+      setTimeout(done, 80)
+    }
+  })
 
   const payment = await new Promise<RazorpaySuccess>((resolve, reject) => {
     const rzp = new window.Razorpay!({

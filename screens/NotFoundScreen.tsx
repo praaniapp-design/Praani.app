@@ -1,21 +1,14 @@
-import { useNavigation, NavigationProp } from '@react-navigation/native'
 import * as React from 'react'
 import { StyleSheet, Text, TouchableOpacity } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { HomeFonts } from '../constants/HomeTypography'
 import YogaTheme from '../constants/YogaTheme'
-import { RootStackParamList } from '../types'
+import { resetToMainHome } from '../utils/navigateToMain'
 
 export default function NotFoundScreen() {
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>()
-
   const goHome = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack()
-    } else {
-      navigation.navigate('Root')
-    }
+    resetToMainHome()
   }
 
   return (

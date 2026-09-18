@@ -20,6 +20,7 @@ import type { MainStackParamList } from '../types'
 import { moodPillToCheckin } from '../utils/homeMoodPills'
 import type { HomeMoodPillId } from '../utils/homeMoodPills'
 import { startResetFlow } from '../utils/resetFlowNavigation'
+import { goBackOrHome } from '../utils/navigateToMain'
 import type { DailyRoutineStep } from '../data/resetProtocols'
 import {
   requireBreathingTechnique,
@@ -161,7 +162,7 @@ export function MoodJourneyScreen({ navigation, route }: Props): React.ReactElem
       />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+          <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={PraaniTheme.ink} />
         </View>
 
         <ScrollView

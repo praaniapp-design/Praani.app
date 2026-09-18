@@ -36,7 +36,7 @@ import {
   suggestOrderedSteps,
 } from '../utils/dailyFlowTotals'
 import { startResetFlow } from '../utils/resetFlowNavigation'
-import { leaveToMainOrBack } from '../utils/navigateToMain'
+import { goBackOrHome, leaveToMainOrBack } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'DailyFlowComposer'>
@@ -186,7 +186,7 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
   const usePraaniWeek = useCallback(() => {
     dispatch(setDailyFlowMode('suggested'))
     setTemplatesOpen(false)
-    navigation.goBack()
+    goBackOrHome(navigation)
   }, [dispatch, navigation])
 
   const fixOrder = useCallback(() => {
@@ -212,7 +212,7 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <View style={styles.topBar}>
-            <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+            <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={PraaniTheme.ink} />
             <Text style={styles.topTitle}>Daily flow</Text>
             <TouchableOpacity
               onPress={onSave}

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef } from 'react'
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
@@ -20,11 +20,21 @@ export function ResetFlowNavBar({
   onBack,
   onNext,
 }: Props): React.ReactElement {
+  const lockUntil = useRef(0)
+  const guarded = (fn: () => void) => {
+    const now = Date.now()
+    if (now < lockUntil.current) {
+      return
+    }
+    lockUntil.current = now + 650
+    fn()
+  }
+
   return (
     <View style={styles.wrap}>
       <TouchableOpacity
         style={[styles.backBtn, !canGoBack && styles.btnDisabled]}
-        onPress={onBack}
+        onPress={() => guarded(onBack)}
         disabled={!canGoBack}
         accessibilityLabel="Previous session"
         accessibilityRole="button"
@@ -40,7 +50,7 @@ export function ResetFlowNavBar({
       </TouchableOpacity>
       <TouchableOpacity
         style={styles.nextBtn}
-        onPress={onNext}
+        onPress={() => guarded(onNext)}
         accessibilityLabel={canGoNext ? 'Next session' : 'Finish flow'}
         accessibilityRole="button"
       >

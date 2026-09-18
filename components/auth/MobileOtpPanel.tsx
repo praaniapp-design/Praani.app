@@ -111,12 +111,12 @@ export function MobileOtpPanel({
   }, [cooldown])
 
   useEffect(() => {
-    if (sent && !busy) {
-      const t = setTimeout(() => otpRef.current?.focus(), 180)
-      return () => clearTimeout(t)
+    if (!sent) {
+      return undefined
     }
-    return undefined
-  }, [sent, busy])
+    const t = setTimeout(() => otpRef.current?.focus(), 180)
+    return () => clearTimeout(t)
+  }, [sent])
 
   const sendOtp = useCallback(async () => {
     setError(null)
@@ -223,7 +223,11 @@ export function MobileOtpPanel({
     }
   }, [busy, cooldown, onReuseDeviceVerification, phone])
 
+  const verifyInFlight = useRef(false)
   const verify = useCallback(async () => {
+    if (verifyInFlight.current) {
+      return
+    }
     setError(null)
     const digits = normalizeIndianMobile(phone)
     const otpDigits = otp.replace(/\D/g, '')
@@ -235,6 +239,7 @@ export function MobileOtpPanel({
       setError(C.invalidOtp)
       return
     }
+    verifyInFlight.current = true
     setBusy(true)
     try {
       const { accessToken } = await msg91VerifyOtp(otpDigits)
@@ -260,22 +265,10 @@ export function MobileOtpPanel({
       setOtp('')
       otpRef.current?.focus()
     } finally {
+      verifyInFlight.current = false
       setBusy(false)
     }
   }, [onReuseDeviceVerification, onVerified, otp, phone])
-
-  const verifyRef = useRef(verify)
-  verifyRef.current = verify
-
-  useEffect(() => {
-    if (otp.length !== OTP_LEN || busy || !sent) {
-      return
-    }
-    const t = setTimeout(() => {
-      void verifyRef.current()
-    }, 120)
-    return () => clearTimeout(t)
-  }, [otp, busy, sent])
 
   const phoneValid = isValidIndianMobile(normalizeIndianMobile(phone))
   const showChange = Boolean(onChangeNumber) || allowEditPhone
@@ -341,7 +334,7 @@ export function MobileOtpPanel({
   )
 
   return (
-    <View style={[styles.root, busy && styles.rootBusy]} pointerEvents={busy ? 'box-none' : 'auto'}>
+    <View style={styles.root} pointerEvents={busy ? 'box-none' : 'auto'}>
       {title ? <Text style={styles.title}>{title}</Text> : null}
       {subtitle ? <Text style={styles.sub}>{subtitle}</Text> : null}
 
@@ -421,11 +414,11 @@ export function MobileOtpPanel({
               loading={busy}
               fullWidth
             />
-            {busy ? (
+            {busy && C.verifyingHint ? (
               <View style={styles.busyCard} accessibilityLiveRegion="polite">
                 <Text style={styles.busyHint}>{C.verifyingHint}</Text>
               </View>
-            ) : (
+            ) : busy ? null : (
               <Pressable
                 onPress={() => void resend()}
                 disabled={cooldown > 0}
@@ -441,7 +434,7 @@ export function MobileOtpPanel({
           </>
         )}
 
-        {!busy && allowSkip && onSkip ? (
+        {allowSkip && onSkip ? (
           <Pressable
             onPress={onSkip}
             style={styles.linkBtn}
@@ -458,7 +451,6 @@ export function MobileOtpPanel({
 
 const styles = StyleSheet.create({
   root: { width: '100%', gap: 16, alignItems: 'stretch' },
-  rootBusy: { opacity: 0.92 },
   title: {
     fontFamily: DisplayFonts.semiBold,
     fontSize: 28,

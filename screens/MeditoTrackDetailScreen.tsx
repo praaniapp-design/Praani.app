@@ -18,6 +18,7 @@ import { getDurationPreference, getGuidePreference } from '../services/medito/me
 import type { MainStackParamList } from '../types'
 import { playMeditoTrack } from '../utils/meditoPlayTrack'
 import { formatDurationMinutes } from '../utils/meditoTrackSelection'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'MeditoTrackDetail'>
@@ -25,7 +26,7 @@ type Props = {
 }
 
 export const MeditoTrackDetailScreen: React.FC<Props> = ({ navigation, route }) => {
-  const { trackId } = route.params
+  const trackId = route.params?.trackId ?? ''
   const { isReady, isLoading: authLoading, error: authError, retry } = useMeditoAuth()
   const { tryMeditoTrack } = useContentAccess()
   const { data: track, isLoading, error, reload } = useMeditoTrack(trackId, isReady)
@@ -103,7 +104,7 @@ export const MeditoTrackDetailScreen: React.FC<Props> = ({ navigation, route }) 
 
   return (
     <SafeAreaView style={styles.safe}>
-      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+      <TouchableOpacity onPress={() => goBackOrHome(navigation)} style={styles.backBtn}>
         <Text style={styles.backText}>← Back</Text>
       </TouchableOpacity>
 

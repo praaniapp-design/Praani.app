@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef } from 'react'
 import { Platform, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -25,6 +25,7 @@ export function ResetFlowNextButton({
   style,
 }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
+  const lockUntil = useRef(0)
 
   return (
     <TouchableOpacity
@@ -33,7 +34,14 @@ export function ResetFlowNextButton({
         floating && [styles.floating, { bottom: Math.max(insets.bottom, 12) + 8, right: 16 }],
         style,
       ]}
-      onPress={onPress}
+      onPress={() => {
+        const now = Date.now()
+        if (now < lockUntil.current) {
+          return
+        }
+        lockUntil.current = now + 650
+        onPress()
+      }}
       activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={label}

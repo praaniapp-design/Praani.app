@@ -21,6 +21,7 @@ import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
 import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
 import { Icon } from '../components/ui/Icon'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingTechniqueDetail'>
@@ -28,7 +29,7 @@ type Props = {
 }
 
 export default function BreathingTechniqueDetailScreen({ navigation, route }: Props) {
-  const technique = getTechniqueById(route.params.techniqueId)
+  const technique = getTechniqueById(route.params?.techniqueId ?? '')
   const { tryBreathingTechnique, canStartBreathing } = useContentAccess()
   const { isFavorite, toggle } = useBreatheFavorites()
   const [durationSec, setDurationSec] = useState(technique?.defaultDurationSec ?? 120)
@@ -36,7 +37,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
   if (!technique) {
     return (
       <SafeAreaView style={styles.safe}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => goBackOrHome(navigation)} style={styles.backBtn}>
           <Text style={styles.backText}>← Back</Text>
         </TouchableOpacity>
         <Text style={styles.error}>Technique not found</Text>
@@ -59,7 +60,7 @@ export default function BreathingTechniqueDetailScreen({ navigation, route }: Pr
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
       <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => goBackOrHome(navigation)} style={styles.backBtn}>
           <Icon name="chevron-back" size={24} color={BreatheTheme.text} />
         </TouchableOpacity>
         <TouchableOpacity

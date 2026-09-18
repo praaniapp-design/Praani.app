@@ -13,6 +13,7 @@ import { logDailyCheckin } from '../../redux/moodSlice'
 import type { CheckinReason, PrimaryNeed } from '../../redux/moodSlice'
 import { getMoodPrescription } from '../../utils/moodFlowEngine'
 import { startResetFlow } from '../../utils/resetFlowNavigation'
+import { goBackOrHome } from '../../utils/navigateToMain'
 import type { MainStackParamList } from '../../types'
 import { navigatePrescription } from '../../utils/homePrescription'
 
@@ -110,7 +111,6 @@ export default function CheckInScreen({ navigation }: Props) {
 
   const startQuick = () => {
     persistCheckin(prescription.flow.id)
-    navigation.goBack()
     navigatePrescription(navigation, prescription.quick)
   }
 
@@ -134,7 +134,7 @@ export default function CheckInScreen({ navigation }: Props) {
             {step + 1} / {STEPS.length}
           </Text>
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
+            onPress={() => goBackOrHome(navigation)}
             style={styles.closeBtn}
             accessibilityRole="button"
             accessibilityLabel="Close check-in"

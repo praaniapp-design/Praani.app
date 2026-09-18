@@ -28,6 +28,7 @@ import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
 import { store } from '../../../redux/store'
 import type { HomeParamList, MainStackParamList } from '../../../types'
 import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
+import { resolveMainStackNavigation } from '../../../utils/navigateToMain'
 import { getTodayFlowSteps, startResetFlow } from '../../../utils/resetFlowNavigation'
 
 type Props = {
@@ -55,9 +56,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   const onStartDailyFlow = useCallback(
     (weekdayIndex: number) => {
       const todayIdx = mondayBasedWeekdayIndex()
-      const mainNav =
-        (navigation.getParent() as StackNavigationProp<MainStackParamList> | undefined) ??
-        (navigation as unknown as StackNavigationProp<MainStackParamList>)
+      const mainNav = resolveMainStackNavigation(
+        navigation as unknown as StackNavigationProp<MainStackParamList>
+      )
 
       if (dailyFlowMode === 'custom' && weekdayIndex === todayIdx) {
         const steps = getTodayFlowSteps(store.getState())

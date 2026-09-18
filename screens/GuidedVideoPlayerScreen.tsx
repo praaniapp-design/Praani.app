@@ -23,7 +23,6 @@ import { store } from '../redux/store'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
-import { PraaniTheme } from '../constants/HomeStudioTheme'
 import {
   getGuidedPlaylist,
   getGuidedVideoById,
@@ -48,34 +47,6 @@ type Props = {
 
 const COURSE_AUTOPLAY_MS = 1800
 const GUIDED_ATMOSPHERE = require('../assets/session/guided-atmosphere.png')
-
-async function lockLandscapeWeb(): Promise<void> {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') {
-    return
-  }
-  const doc = window.document
-  const el = doc.documentElement as HTMLElement & {
-    requestFullscreen?: () => Promise<void>
-    webkitRequestFullscreen?: () => Promise<void>
-  }
-  try {
-    if (!doc.fullscreenElement) {
-      await (el.requestFullscreen?.() ?? el.webkitRequestFullscreen?.())
-    }
-  } catch {
-    // Fullscreen may be blocked — layout still goes landscape.
-  }
-  try {
-    const orientation = (
-      window.screen as Screen & {
-        orientation?: { lock?: (mode: string) => Promise<void> }
-      }
-    ).orientation
-    await orientation?.lock?.('landscape')
-  } catch {
-    // Orientation lock unsupported on many desktops.
-  }
-}
 
 async function unlockPortraitWeb(): Promise<void> {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
@@ -163,7 +134,8 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   const enterLandscape = useCallback(async () => {
     userForcedLandscapeRef.current = true
     setLandscapeFullscreen(true)
-    await lockLandscapeWeb()
+    // In-app fill only — document.requestFullscreen shows “praani.app is full screen”.
+    await unlockPortraitWeb()
   }, [])
 
   const exitLandscape = useCallback(async () => {
@@ -194,9 +166,22 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     }
     if (!canPlayGuidedVideo(videoId)) {
       openMembershipScreen()
-      navigation.goBack()
+      leaveToMainOrBack(navigation)
     }
   }, [videoId, canPlayGuidedVideo, navigation, route.params?.resetFlowId])
+
+  useEffect(() => {
+    if (!landscapeFullscreen || Platform.OS !== 'web' || typeof window === 'undefined') {
+      return undefined
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        void exitLandscape()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [landscapeFullscreen, exitLandscape])
 
   useEffect(() => {
     return () => {
@@ -243,6 +228,11 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
             resetStepIndex: route.params.resetStepIndex,
           }
         : undefined
+    if (route.params?.resetFlowId) {
+      // Daily flow: stay on this step until Next session. Premature YouTube
+      // "ended" was skipping the workout and dumping people on Home.
+      return
+    }
     if (
       shouldAdvanceResetFlow(flowParams, store.getState()) &&
       flowParams?.resetStepIndex != null
@@ -339,17 +329,6 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
               </Text>
             </View>
             <View style={styles.topRight}>
-              <Pressable
-                onPress={() => {
-                  void enterLandscape()
-                }}
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel="Rotate to landscape fullscreen"
-                style={styles.iconBtn}
-              >
-                <Icon name="phone-landscape" size={20} color={HabitTheme.text} />
-              </Pressable>
               <View style={styles.durationPill}>
                 <Text style={styles.durationText}>{video.durationLabel}</Text>
               </View>
@@ -358,19 +337,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
               </Pressable>
             </View>
           </View>
-        ) : (
-          <Pressable
-            onPress={() => {
-              void exitLandscape()
-            }}
-            style={styles.exitLandscapeBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Exit landscape fullscreen"
-          >
-            <Icon name="contract-outline" size={18} color={PraaniTheme.ink} />
-            <Text style={styles.exitLandscapeText}>Exit</Text>
-          </Pressable>
-        )}
+        ) : null}
 
         {showChrome && video.sensitiveDisclaimer ? <GuidedVideoCrisisDisclaimer /> : null}
 
@@ -385,7 +352,27 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
               playbackEndPadSec={trim?.endPadSec ?? 0}
               playbackEndAtSec={trim?.endAtSec ?? 0}
               fillScreen={landscapeFullscreen}
+              onFullscreen={
+                landscapeFullscreen
+                  ? undefined
+                  : () => {
+                      void enterLandscape()
+                    }
+              }
             />
+          ) : null}
+          {landscapeFullscreen ? (
+            <Pressable
+              onPress={() => {
+                void exitLandscape()
+              }}
+              style={styles.exitLandscapeBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Exit fullscreen"
+            >
+              <Icon name="contract-outline" size={16} color="#FFFFFF" />
+              <Text style={styles.exitLandscapeText}>Exit fullscreen</Text>
+            </Pressable>
           ) : null}
           {ended ? (
             <View style={styles.endOverlay}>
@@ -401,16 +388,19 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
             </View>
           ) : null}
         </View>
-        {resetCtx ? (
-          <View
-            style={[styles.resetFlowDock, landscapeFullscreen && styles.resetFlowDockLandscape]}
-            pointerEvents="box-none"
-          >
+        {resetCtx && !landscapeFullscreen ? (
+          <View style={styles.resetFlowDock} pointerEvents="box-none">
             <ResetFlowNavBar
               canGoBack={resetCtx.canGoBack}
               canGoNext={resetCtx.canGoNext}
-              onBack={resetBack}
-              onNext={resetNext}
+              onBack={() => {
+                stopVideoSession()
+                resetBack()
+              }}
+              onNext={() => {
+                stopVideoSession()
+                resetNext()
+              }}
             />
           </View>
         ) : null}
@@ -456,16 +446,6 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingTop: 4,
   },
-  iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: GuidedSessionTheme.surfaceBorder,
-    backgroundColor: 'rgba(255,251,246,0.92)',
-  },
   durationPill: {
     borderRadius: 999,
     borderWidth: 1,
@@ -489,23 +469,21 @@ const styles = StyleSheet.create({
   },
   exitLandscapeBtn: {
     position: 'absolute',
-    top: Platform.OS === 'web' ? 16 : 48,
-    right: 16,
+    top: Platform.OS === 'web' ? 12 : 40,
+    right: 12,
     zIndex: 40,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: 'rgba(11, 20, 18, 0.55)',
   },
   exitLandscapeText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: PraaniTheme.ink,
+    fontSize: 12,
+    color: '#FFFFFF',
   },
   stageWrap: {
     flex: 1,
@@ -524,13 +502,6 @@ const styles = StyleSheet.create({
   },
   resetFlowDock: {
     zIndex: 40,
-  },
-  resetFlowDockLandscape: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 50,
   },
   missing: {
     fontFamily: HomeFonts.medium,

@@ -30,16 +30,25 @@ export function OnboardingInstallStep({ onDone }: Props): React.ReactElement {
   } = usePwaInstall()
 
   const I = ProductCopy.install
+  const finishedRef = React.useRef(false)
+
+  const finish = React.useCallback(() => {
+    if (finishedRef.current) {
+      return
+    }
+    finishedRef.current = true
+    onDone()
+  }, [onDone])
 
   React.useEffect(() => {
     if (isInstalled) {
-      onDone()
+      finish()
     }
-  }, [isInstalled, onDone])
+  }, [isInstalled, finish])
 
   const finishWithoutInstall = () => {
     markJoinInstallPending()
-    onDone()
+    finish()
   }
 
   const onAdd = async () => {
@@ -50,7 +59,7 @@ export function OnboardingInstallStep({ onDone }: Props): React.ReactElement {
     if (canPromptInstall) {
       const accepted = await promptInstall()
       if (accepted) {
-        onDone()
+        finish()
         return
       }
       finishWithoutInstall()

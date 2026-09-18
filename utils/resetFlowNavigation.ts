@@ -16,12 +16,10 @@ import {
 } from '../redux/dailyRoutineSlice'
 import type { AppDispatch } from '../redux/store'
 import type { MainStackParamList } from '../types'
-import {
-  requireBreathingTechnique,
-  requireEssentialsTrack,
-  requireGuidedVideo,
-  requireYogaCourse,
-} from '../services/billing/requireMembershipAccess'
+import { getTechniqueById } from '../data/breathingTechniques'
+import { getGuidedVideoById } from '../data/guidedVideos'
+import { getYogaCourseById } from '../data/yoga-data'
+import { resetToMainHome, resolveMainStackNavigation } from './navigateToMain'
 
 export type ResetFlowRouteParams = {
   resetFlowId: string
@@ -63,8 +61,44 @@ export function beginResetFlow(
 }
 
 function goHome(navigation: StackNavigationProp<MainStackParamList>): void {
-  const nav = navigation.navigate as unknown as (name: string) => void
-  nav('Main')
+  // Reset the stack so the previous session unmounts — navigate('Main') leaves
+  // breathe/yoga/video mounted and audio keeps running under Home.
+  resetToMainHome(navigation)
+}
+
+function isResetStepOpenable(step: DailyRoutineStep | undefined): boolean {
+  if (!step) {
+    return false
+  }
+  switch (step.modality) {
+    case 'breathe':
+      return Boolean(step.techniqueId && getTechniqueById(step.techniqueId))
+    case 'yoga':
+      return Boolean(step.courseId && getYogaCourseById(step.courseId))
+    case 'walk':
+      return true
+    case 'guided_video':
+      return Boolean(step.videoId && getGuidedVideoById(step.videoId))
+    case 'listen': {
+      const session = getBundledEssentialsCatalog().sessions.find((t) => t.id === step.soundTrackId)
+      const audioUrl = session ? resolveListenMediaUrl(session.audioUrl) : null
+      return Boolean(session && audioUrl)
+    }
+    default:
+      return false
+  }
+}
+
+/** Ignore double-taps / complete+next races while a replace is in flight. */
+let flowNavBusyUntil = 0
+
+function beginFlowNav(): boolean {
+  const now = Date.now()
+  if (now < flowNavBusyUntil) {
+    return false
+  }
+  flowNavBusyUntil = now + 600
+  return true
 }
 
 export function navigateToResetStep(
@@ -72,64 +106,51 @@ export function navigateToResetStep(
   flowId: string,
   stepIndex: number,
   steps: DailyRoutineStep[]
-): void {
+): boolean {
   const step = steps[stepIndex]
-  if (!step) {
-    goHome(navigation)
-    return
+  if (!step || !isResetStepOpenable(step)) {
+    return false
   }
 
   const flowParams: ResetFlowRouteParams = { resetFlowId: flowId, resetStepIndex: stepIndex }
+  const stack = resolveMainStackNavigation(navigation)
 
-  const replace = navigation.replace as unknown as (
+  const replace = stack.replace as unknown as (
     name: keyof MainStackParamList,
     params?: object
   ) => void
 
   switch (step.modality) {
     case 'breathe':
-      if (!requireBreathingTechnique(step.techniqueId)) {
-        return
-      }
       replace('BreathingSession', {
         techniqueId: step.techniqueId,
         durationSec: step.durationSec,
         ...flowParams,
       })
-      return
+      return true
     case 'yoga':
-      if (!requireYogaCourse(step.courseId)) {
-        return
-      }
       replace('GuidedSession', {
         courseId: step.courseId,
         ...flowParams,
       })
-      return
+      return true
     case 'walk':
       replace('WalkSession', {
         targetMinutes: step.targetMinutes,
         ...flowParams,
       })
-      return
+      return true
     case 'guided_video':
-      if (!requireGuidedVideo(step.videoId)) {
-        return
-      }
       replace('GuidedVideoPlayer', {
         videoId: step.videoId,
         ...flowParams,
       })
-      return
+      return true
     case 'listen': {
       const session = getBundledEssentialsCatalog().sessions.find((t) => t.id === step.soundTrackId)
       const audioUrl = session ? resolveListenMediaUrl(session.audioUrl) : null
       if (!session || !audioUrl) {
-        navigation.navigate('MeditoHome')
-        return
-      }
-      if (!requireEssentialsTrack(session.id)) {
-        return
+        return false
       }
       replace('MeditoPlayer', {
         audioUrl,
@@ -143,10 +164,10 @@ export function navigateToResetStep(
         guideName: session.guideName ?? undefined,
         ...flowParams,
       })
-      return
+      return true
     }
     default:
-      goHome(navigation)
+      return false
   }
 }
 
@@ -156,8 +177,26 @@ export function startResetFlow(
   flowId: string,
   steps: DailyRoutineStep[]
 ): void {
+  if (!beginFlowNav()) {
+    return
+  }
   beginResetFlow(dispatch, flowId, steps)
-  navigateToResetStep(navigation, flowId, 0, steps)
+  let first = 0
+  while (first < steps.length && !isResetStepOpenable(steps[first])) {
+    first += 1
+  }
+  if (first >= steps.length) {
+    dispatch(clearActiveFlow())
+    goHome(navigation)
+    return
+  }
+  if (first > 0) {
+    dispatch(setActiveFlowStepIndex(first))
+  }
+  if (!navigateToResetStep(navigation, flowId, first, steps)) {
+    dispatch(clearActiveFlow())
+    goHome(navigation)
+  }
 }
 
 /** After a step finishes (and any in-step program chain is done). */
@@ -173,7 +212,18 @@ export function advanceResetFlow(
     return
   }
 
-  const nextIndex = completedStepIndex + 1
+  // Complete + Next on the same step, or a stale next after we already moved on.
+  if (completedStepIndex < active.stepIndex) {
+    return
+  }
+  if (!beginFlowNav()) {
+    return
+  }
+
+  let nextIndex = completedStepIndex + 1
+  while (nextIndex < active.steps.length && !isResetStepOpenable(active.steps[nextIndex])) {
+    nextIndex += 1
+  }
   if (nextIndex >= active.steps.length) {
     dispatch(clearActiveFlow())
     goHome(navigation)
@@ -181,7 +231,10 @@ export function advanceResetFlow(
   }
 
   dispatch(setActiveFlowStepIndex(nextIndex))
-  navigateToResetStep(navigation, active.flowId, nextIndex, active.steps)
+  if (!navigateToResetStep(navigation, active.flowId, nextIndex, active.steps)) {
+    dispatch(clearActiveFlow())
+    goHome(navigation)
+  }
 }
 
 export function shouldAdvanceResetFlow(
@@ -254,12 +307,26 @@ export function goBackResetFlow(
   }
   if (currentStepIndex <= 0) {
     dispatch(clearActiveFlow())
-    navigation.goBack()
+    goHome(navigation)
     return
   }
-  const prevIndex = currentStepIndex - 1
+  if (!beginFlowNav()) {
+    return
+  }
+  let prevIndex = currentStepIndex - 1
+  while (prevIndex >= 0 && !isResetStepOpenable(active.steps[prevIndex])) {
+    prevIndex -= 1
+  }
+  if (prevIndex < 0) {
+    dispatch(clearActiveFlow())
+    goHome(navigation)
+    return
+  }
   dispatch(setActiveFlowStepIndex(prevIndex))
-  navigateToResetStep(navigation, active.flowId, prevIndex, active.steps)
+  if (!navigateToResetStep(navigation, active.flowId, prevIndex, active.steps)) {
+    dispatch(clearActiveFlow())
+    goHome(navigation)
+  }
 }
 
 /** Skip current step and continue the daily routine stack. */

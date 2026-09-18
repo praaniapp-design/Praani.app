@@ -71,12 +71,13 @@ type Props = {
 }
 
 export default function BreathingSessionScreen({ navigation, route }: Props) {
+  const params = route.params ?? ({} as NonNullable<typeof route.params>)
   const dispatch = useDispatch<AppDispatch>()
   const insets = useSafeAreaInsets()
   const { tryBreathingTechnique } = useContentAccess()
   const currentStreak = useSelector((s: RootState) => s.yoga?.currentStreak ?? 0)
   const allowed = useSelector((s: RootState) =>
-    canAccessBreathingTechnique(s, route.params.techniqueId)
+    canAccessBreathingTechnique(s, params.techniqueId ?? '')
   )
 
   const [sessionKey, setSessionKey] = useState(0)
@@ -123,7 +124,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     return () => {
       live = false
     }
-  }, [sessionKey, route.params.techniqueId])
+  }, [sessionKey, params.techniqueId])
 
   // ── Sound control ────────────────────────────────────────────────────────
   const [soundOn, setSoundOn] = useState(true)
@@ -183,18 +184,24 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const muteVoice = soundOn && selectedScape.id === 'off'
 
   useEffect(() => {
+    if (params.resetFlowId) {
+      return
+    }
+    if (!params.techniqueId || !getTechniqueById(params.techniqueId)) {
+      return
+    }
     if (allowed) {
       return
     }
     openMembershipScreen()
-    navigation.goBack()
-  }, [allowed, navigation])
+    leaveToMainOrBack(navigation)
+  }, [allowed, navigation, params.resetFlowId, params.techniqueId])
 
-  const technique = getTechniqueById(route.params.techniqueId)
-  const durationSec = route.params.durationSec ?? technique?.defaultDurationSec ?? 120
+  const technique = params.techniqueId ? getTechniqueById(params.techniqueId) : undefined
+  const durationSec = params.durationSec ?? technique?.defaultDurationSec ?? 120
 
-  const programStepIndex = route.params.programStepIndex
-  const programId = route.params.programId
+  const programStepIndex = params.programStepIndex
+  const programId = params.programId
   const breathProgram = programId ? getBreathProgramById(programId) : undefined
 
   const programEyebrow = useMemo(() => {
@@ -213,7 +220,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     if (programId === 'morning' && programStepIndex === 0) {
       const next = MORNING_ROUTINE.steps[1]
       if (!tryBreathingTechnique(next.techniqueId)) {
-        navigation.goBack()
+        leaveToMainOrBack(navigation)
         return
       }
       navigation.replace('BreathingSession', {
@@ -230,7 +237,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
       const next = breathProgram.steps[nextIndex]
       if (next) {
         if (!tryBreathingTechnique(next.techniqueId)) {
-          navigation.goBack()
+          leaveToMainOrBack(navigation)
           return
         }
         navigation.replace('BreathingSession', {
@@ -244,18 +251,18 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     }
 
     const resetParams =
-      route.params.resetFlowId != null && route.params.resetStepIndex != null
+      params.resetFlowId != null && params.resetStepIndex != null
         ? {
-            resetFlowId: route.params.resetFlowId,
-            resetStepIndex: route.params.resetStepIndex,
+            resetFlowId: params.resetFlowId,
+            resetStepIndex: params.resetStepIndex,
           }
         : undefined
     if (shouldAdvanceResetFlow(resetParams, store.getState())) {
-      advanceResetFlow(dispatch, navigation, store.getState(), route.params.resetStepIndex!)
+      advanceResetFlow(dispatch, navigation, store.getState(), params.resetStepIndex!)
       return
     }
 
-    navigation.goBack()
+    leaveToMainOrBack(navigation)
   }, [
     navigation,
     programId,
@@ -263,8 +270,8 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     breathProgram,
     tryBreathingTechnique,
     dispatch,
-    route.params.resetFlowId,
-    route.params.resetStepIndex,
+    params.resetFlowId,
+    params.resetStepIndex,
   ])
 
   const hasNextProgramStep = useMemo(() => {
@@ -278,10 +285,10 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   }, [programId, programStepIndex, breathProgram])
 
   const resetFlowParams =
-    route.params.resetFlowId != null && route.params.resetStepIndex != null
+    params.resetFlowId != null && params.resetStepIndex != null
       ? {
-          resetFlowId: route.params.resetFlowId,
-          resetStepIndex: route.params.resetStepIndex,
+          resetFlowId: params.resetFlowId,
+          resetStepIndex: params.resetStepIndex,
         }
       : undefined
   const { ctx: resetCtx, onNext: resetNext, onExit: resetExit } = useResetFlowNav(resetFlowParams)
@@ -325,7 +332,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
       dispatch(
         completeSession({
-          courseId: route.params.techniqueId,
+          courseId: params.techniqueId,
           completedAt: new Date().toISOString(),
           durationMinutes,
           uniquePoseSlugs: 0,
@@ -336,7 +343,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
       setStudioOpen(true)
     },
-    [dispatch, route.params.techniqueId, hasNextProgramStep, programId, breathProgram]
+    [dispatch, params.techniqueId, hasNextProgramStep, programId, breathProgram]
   )
 
   const handleStudioRestart = useCallback(() => {
@@ -367,23 +374,23 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     [navigation, tryBreathingTechnique]
   )
 
-  if (!allowed) {
+  if (!technique) {
     return (
       <SafeAreaView style={styles.safe}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn}>
+        <TouchableOpacity onPress={() => leaveToMainOrBack(navigation)} style={styles.closeBtn}>
           <Icon name="close" size={22} color={PraaniTheme.ink} />
         </TouchableOpacity>
+        <Text style={styles.error}>Technique not found</Text>
       </SafeAreaView>
     )
   }
 
-  if (!technique) {
+  if (!allowed) {
     return (
       <SafeAreaView style={styles.safe}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn}>
+        <TouchableOpacity onPress={() => leaveToMainOrBack(navigation)} style={styles.closeBtn}>
           <Icon name="close" size={22} color={PraaniTheme.ink} />
         </TouchableOpacity>
-        <Text style={styles.error}>Technique not found</Text>
       </SafeAreaView>
     )
   }
