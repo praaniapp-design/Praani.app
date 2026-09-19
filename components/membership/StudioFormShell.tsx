@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: {
     flexGrow: 1,
-    paddingBottom: 16,
+    paddingBottom: 36,
   },
   title: {
     fontFamily: DisplayFonts.bold,
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingTop: 12,
-    paddingBottom: 8,
+    paddingBottom: Platform.OS === 'ios' ? 16 : 12,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: PraaniTheme.border,
     backgroundColor: HomeStudioTheme.canvas,

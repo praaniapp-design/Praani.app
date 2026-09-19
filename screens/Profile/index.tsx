@@ -93,11 +93,25 @@ function headphoneSubtitle(claimStatus: string | null): string {
 function MembershipPitchCard({ onJoin }: { onJoin: () => void }): React.ReactElement {
   return (
     <View style={styles.pitchCard}>
-      <View style={styles.pitchIconWrap}>
-        <Icon name="headset-outline" size={26} color={PraaniTheme.primary} />
+      <View style={styles.pitchHeaderRow}>
+        <View style={styles.pitchIconWrap}>
+          <Icon name="headset-outline" size={26} color={PraaniTheme.primary} />
+        </View>
+        <View style={styles.pitchBadge}>
+          <Text style={styles.pitchBadgeText}>1-Year Studio Pass</Text>
+        </View>
       </View>
       <Text style={styles.pitchTitle}>{P.pitchTitle}</Text>
       <Text style={styles.pitchBody}>{P.pitchBody}</Text>
+
+      <View style={styles.pitchBenefits}>
+        <Text style={styles.pitchBenefitItem}>
+          ✓ Full Studio Library (Yoga, Breathe, Meditate, Walk)
+        </Text>
+        <Text style={styles.pitchBenefitItem}>✓ Free ANC Studio Headphones (Corporate Pass)</Text>
+        <Text style={styles.pitchBenefitItem}>✓ Unlimited 12-Month Access</Text>
+      </View>
+
       <Button label={P.joinCta} onPress={onJoin} fullWidth />
     </View>
   )
@@ -121,7 +135,7 @@ function MembershipStatusCard({
   onReceipt: () => void
 }): React.ReactElement {
   return (
-    <HabitGlassCard style={styles.listCard}>
+    <View style={styles.statusHeroCard}>
       <View style={styles.statusHeader}>
         <View style={styles.planPill}>
           <Text style={styles.planPillText}>{planLabel}</Text>
@@ -132,23 +146,42 @@ function MembershipStatusCard({
             : P.membershipStatus}
         </Text>
       </View>
-      <ProfileRow
-        icon="headset-outline"
-        title={P.memberHeadphones}
-        subtitle={headphoneSubtitle(claimStatus)}
-        onPress={onHeadphones}
-        isLast={!hasReceipt}
-      />
-      {hasReceipt ? (
-        <ProfileRow
-          icon="download-outline"
-          title={receiptBusy ? M.opening : P.paymentReceipt}
-          subtitle={P.receiptDownload}
-          onPress={onReceipt}
-          isLast
-        />
-      ) : null}
-    </HabitGlassCard>
+
+      <View style={styles.heroActionGrid}>
+        {hasReceipt ? (
+          <Pressable
+            style={styles.heroActionButton}
+            onPress={onReceipt}
+            disabled={receiptBusy}
+            accessibilityRole="button"
+          >
+            <View style={styles.heroActionIconCircle}>
+              <Icon name="download-outline" size={20} color={PraaniTheme.primary} />
+            </View>
+            <View style={styles.heroActionTextWrap}>
+              <Text style={styles.heroActionBtnTitle}>
+                {receiptBusy ? M.opening : P.paymentReceipt}
+              </Text>
+              <Text style={styles.heroActionBtnSub}>Tax Invoice (PDF)</Text>
+            </View>
+          </Pressable>
+        ) : null}
+
+        <Pressable
+          style={styles.heroActionButton}
+          onPress={onHeadphones}
+          accessibilityRole="button"
+        >
+          <View style={styles.heroActionIconCircle}>
+            <Icon name="headset-outline" size={20} color={PraaniTheme.primary} />
+          </View>
+          <View style={styles.heroActionTextWrap}>
+            <Text style={styles.heroActionBtnTitle}>{P.memberHeadphones}</Text>
+            <Text style={styles.heroActionBtnSub}>{headphoneSubtitle(claimStatus)}</Text>
+          </View>
+        </Pressable>
+      </View>
+    </View>
   )
 }
 
@@ -408,6 +441,22 @@ const styles = StyleSheet.create({
     gap: PraaniTheme.spacing.md,
     ...PraaniTheme.shadowCard,
   },
+  pitchHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  pitchBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: PraaniTheme.primaryLight,
+  },
+  pitchBadgeText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 12,
+    color: PraaniTheme.primary,
+  },
   pitchIconWrap: {
     width: 48,
     height: 48,
@@ -428,11 +477,64 @@ const styles = StyleSheet.create({
     lineHeight: PraaniTheme.type.body.lineHeight,
     color: PraaniTheme.sub,
   },
+  pitchBenefits: {
+    gap: 6,
+    paddingVertical: 4,
+  },
+  pitchBenefitItem: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: PraaniTheme.ink,
+    lineHeight: 18,
+  },
+  statusHeroCard: {
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    padding: PraaniTheme.spacing.md,
+    marginBottom: 18,
+    gap: PraaniTheme.spacing.md,
+    ...PraaniTheme.shadowCard,
+  },
   statusHeader: {
-    paddingHorizontal: 12,
-    paddingTop: 12,
-    paddingBottom: 8,
-    gap: 8,
+    paddingHorizontal: 4,
+    gap: 6,
+  },
+  heroActionGrid: {
+    gap: 10,
+  },
+  heroActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: PraaniTheme.primaryLight,
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+  },
+  heroActionIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: PraaniTheme.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroActionTextWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  heroActionBtnTitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    color: PraaniTheme.ink,
+  },
+  heroActionBtnSub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: PraaniTheme.sub,
   },
   planPill: {
     alignSelf: 'flex-start',

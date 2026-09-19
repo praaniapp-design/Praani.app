@@ -27,7 +27,7 @@ import { MobileOtpPanel } from '../components/auth/MobileOtpPanel'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { ProductCopy } from '../constants/ProductCopy'
-import { setMemberSessionActive } from '../redux/billingSlice'
+import { setDisplayName, setMemberSessionActive, setVerifiedIdentity } from '../redux/billingSlice'
 import { loginMemberWithOtp } from '../services/billing/memberAuth'
 import { selectPhoneTrust } from '../services/billing/phoneTrust'
 import { getOrCreateInstallId } from '../services/billing/installId'
@@ -48,6 +48,7 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
   const { phone, reason, returnTo } = route.params ?? {}
   const dispatch = useAppDispatch()
   const phoneTrust = useAppSelector(selectPhoneTrust)
+  const displayName = useAppSelector((s) => s.billing?.displayName ?? null)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [skipping, setSkipping] = useState(false)
@@ -74,10 +75,14 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
               installId: await getOrCreateInstallId(),
             })
             if (!cancelled) {
+              const restoredName = profile?.fullName || phoneTrust.displayName || displayName
+              if (restoredName) {
+                dispatch(setDisplayName(restoredName))
+              }
               dispatch(
                 setMemberSessionActive({
                   phone: phoneTrust.verifiedPhone!,
-                  name: profile?.fullName || phoneTrust.displayName,
+                  name: restoredName || null,
                 })
               )
               await refreshBillingEntitlements(dispatch)
@@ -106,6 +111,7 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
     phoneTrust.isTrustedOnThisInstall,
     phoneTrust.verifiedPhone,
     phoneTrust.displayName,
+    displayName,
     phone,
     reason,
     returnTo,
@@ -121,8 +127,8 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
       : 'Confirm mobile'
 
   const handleVerified = useCallback(
-    async (payload: { phone: string; accessToken: string }) => {
-      const { phone: verifiedPhone, accessToken } = payload
+    async (payload: { phone: string; accessToken: string; name?: string }) => {
+      const { phone: verifiedPhone, accessToken, name: enteredName } = payload
       setError(null)
       try {
         const supabase = getSupabase()
@@ -132,7 +138,7 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
 
         await ensureKitAuthSession()
 
-        let fullName: string | null = null
+        let fullName: string | null = enteredName?.trim() || displayName || null
 
         if (reason === 'signin' || reason === 'payment-gate') {
           setStatusMsg(CM.signingInStatus)
@@ -141,12 +147,16 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
               phone: verifiedPhone,
               accessToken,
             })
-            fullName = result?.fullName ?? null
+            fullName = result?.fullName || fullName
           } catch {
             // Not yet a member — that's fine for payment-gate; they'll register in KitJoin
           }
         }
 
+        if (fullName) {
+          dispatch(setDisplayName(fullName))
+        }
+        dispatch(setVerifiedIdentity({ phone: verifiedPhone, name: fullName }))
         dispatch(setMemberSessionActive({ phone: verifiedPhone, name: fullName }))
         setStatusMsg(null)
 
@@ -162,7 +172,7 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
         setStatusMsg(null)
       }
     },
-    [reason, returnTo, navigation, dispatch]
+    [reason, returnTo, navigation, dispatch, displayName]
   )
 
   const handleClose = () => {
@@ -200,22 +210,27 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
         </View>
 
         <View style={styles.body}>
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
-          {statusMsg ? <Text style={styles.statusText}>{statusMsg}</Text> : null}
+          <View style={styles.otpCard}>
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
+            {statusMsg ? <Text style={styles.statusText}>{statusMsg}</Text> : null}
 
-          <MobileOtpPanel
-            initialPhone={phone}
-            allowEditPhone={!phone}
-            allowSkip={false}
-            requireExistingMember={reason === 'signin'}
-            autoSend={!phone}
-            title=""
-            subtitle=""
-            onVerified={handleVerified}
-            onNotRegistered={(p) => {
-              navigation.replace('OtpVerify', { phone: p, reason: 'signup', returnTo })
-            }}
-          />
+            <MobileOtpPanel
+              initialPhone={phone}
+              initialName={displayName ?? ''}
+              allowEditPhone={!phone}
+              allowEditName
+              requireName={!displayName || reason === 'signup'}
+              allowSkip={false}
+              requireExistingMember={reason === 'signin'}
+              autoSend={!phone}
+              title=""
+              subtitle=""
+              onVerified={handleVerified}
+              onNotRegistered={(p) => {
+                navigation.replace('OtpVerify', { phone: p, reason: 'signup', returnTo })
+              }}
+            />
+          </View>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -254,8 +269,17 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
-    padding: PraaniTheme.spacing.xl,
+    padding: PraaniTheme.spacing.lg,
+    justifyContent: 'center',
+  },
+  otpCard: {
+    padding: PraaniTheme.spacing.lg,
+    borderRadius: 20,
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
     gap: PraaniTheme.spacing.md,
+    ...PraaniTheme.shadowCard,
   },
   errorText: {
     fontFamily: HomeFonts.medium,

@@ -34,7 +34,7 @@ type Props = {
 
 /** Page identity header — not a card. */
 export function ProfileIdentityCard({
-  onJoinPress,
+  onJoinPress: _onJoinPress,
   onVerifyMobilePress,
 }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
@@ -141,7 +141,7 @@ export function ProfileIdentityCard({
   }
 
   return (
-    <View style={styles.wrap}>
+    <View style={styles.identityCard}>
       <View style={styles.row}>
         <View style={[styles.avatar, isPro && styles.avatarPro]}>
           <Text style={styles.avatarText}>{initialsFromName(name)}</Text>
@@ -181,15 +181,13 @@ export function ProfileIdentityCard({
           ) : (
             <View style={styles.nameRow}>
               <Text style={styles.name}>{name}</Text>
-              {isPro || isMobileVerified ? (
-                <Pressable
-                  onPress={() => startEditName(name)}
-                  accessibilityRole="button"
-                  style={styles.editNameBtn}
-                >
-                  <Text style={styles.editLink}>Edit</Text>
-                </Pressable>
-              ) : null}
+              <Pressable
+                onPress={() => startEditName(name)}
+                accessibilityRole="button"
+                style={styles.editNameBtn}
+              >
+                <Text style={styles.editLink}>Edit</Text>
+              </Pressable>
             </View>
           )}
 
@@ -235,15 +233,20 @@ export function ProfileIdentityCard({
               </Text>
               <View style={styles.mobileValueRow}>
                 <Text style={styles.meta}>{formatIndianMobile(phoneDigits)}</Text>
-                {isMobileVerified ? <Text style={styles.verifiedPill}>Verified</Text> : null}
+                {isMobileVerified ? (
+                  <View style={styles.verifiedBadge}>
+                    <Text style={styles.verifiedBadgeText}>✓ Verified</Text>
+                  </View>
+                ) : null}
               </View>
               {!isMobileVerified ? (
-                <>
-                  <Text style={styles.unverifiedHint}>{P.mobileUnverifiedHint}</Text>
-                  <Pressable onPress={goToVerifyExisting} accessibilityRole="button">
-                    <Text style={styles.verifyCta}>{P.mobileVerifyCta}</Text>
-                  </Pressable>
-                </>
+                <Pressable
+                  style={styles.verifyPillButton}
+                  onPress={goToVerifyExisting}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.verifyPillButtonText}>Verify Mobile</Text>
+                </Pressable>
               ) : null}
             </View>
           ) : (
@@ -256,14 +259,6 @@ export function ProfileIdentityCard({
               ) : null}
             </View>
           )}
-
-          {/* Membership CTA only for non-Pro; expiry lives in Membership section. */}
-          {!isPro && onJoinPress && (isMobileVerified || !hasPhone) ? (
-            <Pressable onPress={onJoinPress} accessibilityRole="button">
-              <Text style={styles.joinLink}>{P.joinBenefit}</Text>
-            </Pressable>
-          ) : null}
-          {isPro ? <Text style={styles.status}>{P.membershipStatus}</Text> : null}
         </View>
         <View style={[styles.badge, isPro ? styles.badgePro : styles.badgeGuest]}>
           <Text style={[styles.badgeText, isPro ? styles.badgeTextPro : styles.badgeTextGuest]}>
@@ -277,6 +272,15 @@ export function ProfileIdentityCard({
 }
 
 const styles = StyleSheet.create({
+  identityCard: {
+    backgroundColor: PraaniTheme.card,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    padding: 16,
+    marginBottom: PraaniTheme.spacing.xl,
+    ...PraaniTheme.shadowCard,
+  },
   wrap: {
     marginBottom: PraaniTheme.spacing.xl,
   },
@@ -321,7 +325,7 @@ const styles = StyleSheet.create({
     color: PraaniTheme.ink,
     letterSpacing: -0.2,
   },
-  mobileBlock: { gap: 2, marginTop: 2 },
+  mobileBlock: { gap: 4, marginTop: 4 },
   mobileLabel: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
@@ -341,10 +345,29 @@ const styles = StyleSheet.create({
     lineHeight: PraaniTheme.type.label.lineHeight,
     color: PraaniTheme.sub,
   },
-  verifiedPill: {
-    fontFamily: HomeFonts.semiBold,
+  verifiedBadge: {
+    backgroundColor: PraaniTheme.primaryLight,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  verifiedBadgeText: {
+    fontFamily: HomeFonts.bold,
     fontSize: 11,
     color: PraaniTheme.primary,
+  },
+  verifyPillButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: PraaniTheme.primary,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    marginTop: 6,
+  },
+  verifyPillButtonText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 12,
+    color: '#FFFFFF',
   },
   unverifiedHint: {
     fontFamily: HomeFonts.regular,

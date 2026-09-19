@@ -179,9 +179,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [mobile, setMobile] = useState(previewPostPay ? '9999999999' : username ?? '')
   const [organization, setOrganization] = useState(previewPostPay ? 'Preview Corp' : '')
   const [workEmail, setWorkEmail] = useState('')
-  const [memberType, setMemberType] = useState<MemberType | null>(
-    previewPostPay ? 'corporate' : null
-  )
+  const [memberType, setMemberType] = useState<MemberType | null>('corporate')
   const [showCompany, setShowCompany] = useState(previewPostPay)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [paid, setPaid] = useState(previewPostPay || isPro)
@@ -246,10 +244,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (displayName?.trim()) {
       setName((prev) => (prev.trim() ? prev : displayName.trim()))
     }
-    if (username) {
-      setMobile(username)
+    const trusted = phoneTrust.verifiedPhone || username
+    if (trusted) {
+      setMobile((prev) => (prev ? prev : trusted))
     }
-  }, [displayName, username, previewPostPay])
+  }, [displayName, username, phoneTrust.verifiedPhone, previewPostPay])
 
   // Warm Razorpay while the user fills details — Pay feels faster.
   useEffect(() => {
@@ -634,12 +633,17 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         Boolean(profile.username) && normalizeIndianMobile(profile.username || '') === digits
 
       // Redux identity from onboarding OTP or member sign-in on this device.
-      // Once MSG91 verified on this install, never ask again for the same mobile.
-      const deviceAlreadyVerified = isTrustedPhoneMatch(phoneTrust, digits)
+      // Once verified on this install, never ask for OTP again on this device.
+      const resolvedDigits =
+        phoneTrust.isTrustedOnThisInstall && phoneTrust.verifiedPhone
+          ? phoneTrust.verifiedPhone
+          : digits
+      const deviceAlreadyVerified =
+        phoneTrust.isTrustedOnThisInstall || isTrustedPhoneMatch(phoneTrust, digits)
 
       const proceedWithoutOtp = async (authProfile: typeof profile) => {
-        setMobile(digits)
-        applyAuthProfile(authProfile, digits)
+        setMobile(resolvedDigits)
+        applyAuthProfile(authProfile, resolvedDigits)
         await refreshBillingEntitlements(dispatch)
         const payment = await fetchLatestCapturedPayment(supabase)
         if (payment) {
@@ -670,7 +674,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           let authProfile = profile
           if (!signedInAsPhone) {
             authProfile = await loginMemberWithOtp(supabase, {
-              phone: digits,
+              phone: resolvedDigits,
               accessToken: '',
               installId: await resolveInstallId(),
             })
@@ -679,7 +683,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           return
         }
         // New member, phone already attested on this install — register without SMS.
-        await completeJoinPay('', digits)
+        await completeJoinPay('', resolvedDigits)
         return
       }
 
@@ -1273,39 +1277,76 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         {flow === 'member' ? (
           <>
             <WelcomeHeader justPaid={justPaid} expiresLabel={expiresLabel} planLabel={planTitle} />
-            {isCorporatePlan && !claimed ? (
+
+            {/* Prominent Invoice & Billing Hero */}
+            <StudioCard padded style={styles.heroActionCard}>
+              <View style={styles.heroActionHeader}>
+                <View style={styles.heroActionIconWrap}>
+                  <Text style={styles.heroActionEmoji}>📄</Text>
+                </View>
+                <View style={styles.heroActionCopy}>
+                  <Text style={styles.heroActionTitle}>Payment Receipt</Text>
+                  <Text style={styles.heroActionSub}>
+                    {paidSummary?.invoiceNumber
+                      ? `Receipt #${paidSummary.invoiceNumber}`
+                      : 'Download official PDF payment receipt'}
+                  </Text>
+                </View>
+              </View>
               <Button
-                label={C.claimHeadphones}
-                onPress={() => navigation.navigate('HeadphoneClaim')}
-                fullWidth
-                style={styles.claimKitBtn}
-              />
-            ) : null}
-            <StudioCard>
-              <StudioActionRow
-                icon="download-outline"
-                title={receiptBusy ? C.opening : C.receipt}
+                label={receiptBusy ? C.opening : C.receipt}
                 onPress={() => {
                   if (!receiptBusy) {
                     void onDownloadReceipt()
                   }
                 }}
                 disabled={receiptBusy}
+                fullWidth
               />
-              {isCorporatePlan && claimed ? (
-                <View style={styles.claimedRow}>
-                  <Text style={styles.claimedLabel}>{C.welcomeGift}</Text>
-                  <Text style={styles.claimedValue}>{claimLabel}</Text>
+            </StudioCard>
+
+            {/* Prominent Welcome Kit Claim Hero */}
+            <StudioCard padded style={styles.heroActionCard}>
+              <View style={styles.heroActionHeader}>
+                <View style={styles.heroActionIconWrap}>
+                  <Text style={styles.heroActionEmoji}>🎧</Text>
                 </View>
-              ) : null}
-              {Platform.OS === 'web' && !isInstalled ? (
+                <View style={styles.heroActionCopy}>
+                  <Text style={styles.heroActionTitle}>Studio Headphones Kit</Text>
+                  <Text style={styles.heroActionSub}>
+                    {claimed
+                      ? `Status: ${claimLabel}`
+                      : 'Complimentary ANC studio headphones included with your membership'}
+                  </Text>
+                </View>
+              </View>
+              {!claimed ? (
+                <Button
+                  label={C.claimHeadphones}
+                  onPress={() => navigation.navigate('HeadphoneClaim')}
+                  fullWidth
+                  style={styles.claimKitBtn}
+                />
+              ) : (
+                <View style={styles.claimedBadgeRow}>
+                  <Text style={styles.claimedBadgeLabel}>Claim Status:</Text>
+                  <View style={styles.claimedBadgePill}>
+                    <Text style={styles.claimedBadgeText}>{claimLabel}</Text>
+                  </View>
+                </View>
+              )}
+            </StudioCard>
+
+            {Platform.OS === 'web' && !isInstalled ? (
+              <StudioCard>
                 <StudioActionRow
                   icon="download-outline"
                   title={C.installApp}
                   onPress={() => void requestInstall()}
                 />
-              ) : null}
-            </StudioCard>
+              </StudioCard>
+            ) : null}
+
             <Button
               label={C.enterStudio}
               onPress={() => leaveToMainOrBack(navigation)}
@@ -1319,18 +1360,26 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           <StudioCard padded>
             <MobileOtpPanel
               initialPhone={mobile}
+              initialName={name || displayName || ''}
               allowEditPhone={false}
+              allowEditName
               allowSkip={false}
               autoSend={false}
               title=""
               subtitle=""
               notice={error}
+              onNameChange={(n) => setName(n)}
               onChangeNumber={() => {
                 setError(null)
                 setFlow('details')
               }}
-              onVerified={async ({ phone, accessToken }) => {
+              onVerified={async ({ phone, accessToken, name: verifiedName }) => {
                 setMobile(phone)
+                const resolvedName = verifiedName || name.trim() || displayName || ''
+                if (resolvedName) {
+                  setName(resolvedName)
+                  dispatch(setDisplayName(resolvedName))
+                }
                 setError(null)
                 const supabase = getSupabase()
                 if (!supabase) {
@@ -1341,7 +1390,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 // on the server, then pay/register with install attestation (empty token).
                 await verifyMemberOtpToken(supabase, { phone, accessToken, installId })
                 clearPhoneOtpSession()
-                dispatch(setVerifiedIdentity({ phone, name: name.trim() || null }))
+                dispatch(setVerifiedIdentity({ phone, name: resolvedName || null }))
                 await completeJoinPay('', phone)
               }}
             />
@@ -1352,12 +1401,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           <StudioCard padded>
             <MobileOtpPanel
               initialPhone={mobile}
+              initialName={name || displayName || ''}
               allowEditPhone
+              allowEditName
               allowSkip={false}
               requireExistingMember={!verifyMobileMode}
               title=""
               subtitle=""
               notice={error}
+              onNameChange={(n) => setName(n)}
               onPhoneChange={(p) => setMobile(p)}
               onNotRegistered={
                 verifyMobileMode
@@ -1375,7 +1427,12 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                       void onSignInVerified(phone, '')
                     }
               }
-              onVerified={({ phone, accessToken }) => {
+              onVerified={({ phone, accessToken, name: verifiedName }) => {
+                const resolvedName = verifiedName || name.trim() || displayName || ''
+                if (resolvedName) {
+                  setName(resolvedName)
+                  dispatch(setDisplayName(resolvedName))
+                }
                 if (verifyMobileMode) {
                   void onVerifyMobileDone(phone, accessToken)
                   return
@@ -1403,12 +1460,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
             {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
             {!paid && !phoneOtpVerifiedPhone ? (
-              <View style={styles.memberRow}>
+              <View style={styles.memberCard}>
                 <Text style={styles.memberPrompt}>{C.alreadyRegistered}</Text>
                 <Button
                   label={C.signIn}
                   onPress={() => setFlow('signIn')}
                   size="md"
+                  variant="secondary"
                   style={styles.signInBtn}
                 />
               </View>
@@ -1746,28 +1804,91 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.sub,
   },
+  heroActionCard: {
+    marginBottom: 16,
+    gap: 14,
+  },
+  heroActionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  heroActionIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: PraaniTheme.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroActionEmoji: {
+    fontSize: 22,
+  },
+  heroActionCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  heroActionTitle: {
+    fontFamily: DisplayFonts.semiBold,
+    fontSize: 16,
+    color: PraaniTheme.ink,
+  },
+  heroActionSub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: PraaniTheme.sub,
+    lineHeight: 18,
+  },
+  claimedBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 4,
+  },
+  claimedBadgeLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    color: PraaniTheme.sub,
+  },
+  claimedBadgePill: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: PraaniTheme.primaryLight,
+  },
+  claimedBadgeText: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 13,
+    color: PraaniTheme.primary,
+  },
   linkBtn: { paddingVertical: 10 },
   linkText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
     color: PraaniTheme.primary,
   },
-  memberRow: {
+  memberCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    marginTop: 8,
-    paddingVertical: 4,
+    marginTop: 14,
+    marginBottom: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
   },
   memberPrompt: {
     flex: 1,
     fontFamily: HomeFonts.semiBold,
-    fontSize: 15,
-    color: PraaniTheme.primary,
+    fontSize: 14,
+    color: PraaniTheme.ink,
   },
   signInBtn: {
-    minWidth: 112,
+    minWidth: 96,
   },
   silentSignIn: {
     alignItems: 'center',

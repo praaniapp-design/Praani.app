@@ -403,6 +403,40 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
           </View>
           <Text style={styles.gateTitle}>{C.claimSuccessTitle}</Text>
           <Text style={styles.gateBody}>{successBody}</Text>
+
+          {/* Interactive Order Timeline Tracker */}
+          <View style={styles.timelineCard}>
+            <Text style={styles.timelineCardTitle}>Fulfillment Status</Text>
+            <View style={styles.timelineRow}>
+              <View style={styles.timelineNode}>
+                <View style={[styles.timelineDot, styles.timelineDotActive]}>
+                  <Text style={styles.timelineCheck}>✓</Text>
+                </View>
+                <Text style={styles.timelineNodeLabel}>Claimed</Text>
+              </View>
+              <View style={styles.timelineLine} />
+              <View style={styles.timelineNode}>
+                <View style={[styles.timelineDot, styles.timelineDotActive]}>
+                  <Text style={styles.timelineCheck}>✓</Text>
+                </View>
+                <Text style={styles.timelineNodeLabel}>Processing</Text>
+              </View>
+              <View style={styles.timelineLine} />
+              <View style={styles.timelineNode}>
+                <View style={styles.timelineDot}>
+                  <Text style={styles.timelineDotNum}>3</Text>
+                </View>
+                <Text style={styles.timelineNodeLabel}>Dispatch</Text>
+              </View>
+              <View style={styles.timelineLine} />
+              <View style={styles.timelineNode}>
+                <View style={styles.timelineDot}>
+                  <Text style={styles.timelineDotNum}>4</Text>
+                </View>
+                <Text style={styles.timelineNodeLabel}>Delivered</Text>
+              </View>
+            </View>
+          </View>
         </View>
       </StudioFormShell>
     )
@@ -838,5 +872,69 @@ const styles = StyleSheet.create({
   },
   resendDisabled: {
     color: PraaniTheme.muted,
+  },
+  timelineCard: {
+    width: '100%',
+    marginTop: 18,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    alignItems: 'center',
+    gap: 12,
+  },
+  timelineCardTitle: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 12,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: PraaniTheme.muted,
+  },
+  timelineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    paddingHorizontal: 4,
+  },
+  timelineNode: {
+    alignItems: 'center',
+    gap: 4,
+  },
+  timelineDot: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: PraaniTheme.primaryLight,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  timelineDotActive: {
+    backgroundColor: PraaniTheme.primary,
+    borderColor: PraaniTheme.primary,
+  },
+  timelineCheck: {
+    color: PraaniTheme.card,
+    fontFamily: HomeFonts.bold,
+    fontSize: 14,
+  },
+  timelineDotNum: {
+    color: PraaniTheme.sub,
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+  },
+  timelineNodeLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 11,
+    color: PraaniTheme.sub,
+  },
+  timelineLine: {
+    flex: 1,
+    height: 2,
+    backgroundColor: PraaniTheme.border,
+    marginBottom: 16,
   },
 })

@@ -42,7 +42,7 @@ export function HomeInstallCard() {
     actionLabel = I.copyLink
   } else if (installGuideKind === 'ios-safari') {
     subtitle = I.iosSafariSubtitle
-    actionLabel = I.addToHomeScreen
+    actionLabel = I.installPraani
   } else if (installGuideKind === 'android-inapp') {
     title = I.androidInAppTitle
     subtitle = I.androidInAppSubtitle
@@ -74,7 +74,7 @@ export function HomeInstallCard() {
           <PwaAppIcon size={56} />
         </View>
         <View style={styles.copy}>
-          <Text style={styles.eyebrow}>HOME SCREEN</Text>
+          <Text style={styles.eyebrow}>ON YOUR PHONE</Text>
           <Text style={styles.title}>{title}</Text>
           {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>

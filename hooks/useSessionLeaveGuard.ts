@@ -33,6 +33,7 @@ export function useSessionLeaveGuard(stopSession: () => void | Promise<void>): v
     const unsub = navigation.addListener('beforeRemove', runStop)
     return () => {
       unsub()
+      runStop()
     }
   }, [navigation])
 }

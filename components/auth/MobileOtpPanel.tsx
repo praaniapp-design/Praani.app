@@ -35,7 +35,11 @@ const RESEND_SECONDS = 30
 type Props = {
   /** Prefill 10-digit mobile; editable when allowEditPhone. */
   initialPhone?: string
+  /** Prefill full name; editable when allowEditName. */
+  initialName?: string
   allowEditPhone?: boolean
+  allowEditName?: boolean
+  requireName?: boolean
   /** Show Skip — onboarding only. Subscription must omit. */
   allowSkip?: boolean
   /**
@@ -43,10 +47,12 @@ type Props = {
    * If missing, call onNotRegistered instead of sending.
    */
   requireExistingMember?: boolean
-  onVerified: (payload: { phone: string; accessToken: string }) => void
+  onVerified: (payload: { phone: string; accessToken: string; name?: string }) => void
   onSkip?: () => void
   /** Fired when the user edits the mobile field (so parents can stay in sync). */
   onPhoneChange?: (phone: string) => void
+  /** Fired when the user edits the name field. */
+  onNameChange?: (name: string) => void
   /** Parent-driven “change number” (e.g. back to membership details). */
   onChangeNumber?: () => void
   /** Soft notice from parent (e.g. pay gate) — not a hard field error. */
@@ -69,12 +75,16 @@ type Props = {
 
 export function MobileOtpPanel({
   initialPhone = '',
+  initialName = '',
   allowEditPhone = true,
+  allowEditName = true,
+  requireName = false,
   allowSkip = false,
   requireExistingMember = false,
   onVerified,
   onSkip,
   onPhoneChange,
+  onNameChange,
   onChangeNumber,
   notice = null,
   onNotRegistered,
@@ -84,6 +94,7 @@ export function MobileOtpPanel({
   subtitle = C.subtitle,
 }: Props): React.ReactElement {
   const [phone, setPhone] = useState(() => normalizeIndianMobile(initialPhone).slice(0, 10))
+  const [name, setName] = useState(() => initialName.trim())
   const [otp, setOtp] = useState('')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -94,13 +105,16 @@ export function MobileOtpPanel({
   const autoSentRef = useRef(false)
 
   useEffect(() => {
-    const next = normalizeIndianMobile(initialPhone).slice(0, 10)
-    if (next && next !== phone) {
-      setPhone(next)
+    const nextPhone = normalizeIndianMobile(initialPhone).slice(0, 10)
+    if (nextPhone && nextPhone !== phone) {
+      setPhone(nextPhone)
+    }
+    if (initialName && !name) {
+      setName(initialName.trim())
     }
     // Only sync when parent prefill changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialPhone])
+  }, [initialPhone, initialName])
 
   useEffect(() => {
     if (cooldown <= 0) {
@@ -128,6 +142,11 @@ export function MobileOtpPanel({
       setError(C.notConfigured)
       return
     }
+    const trimmedName = name.trim()
+    if (allowEditName && requireName && !trimmedName) {
+      setError('Please enter your full name')
+      return
+    }
     const digits = normalizeIndianMobile(phone)
     if (!isValidIndianMobile(digits)) {
       setError(C.invalidMobile)
@@ -153,7 +172,13 @@ export function MobileOtpPanel({
       // Fresh widget JWT still in session — skip a second SMS.
       const existing = getPhoneOtpSession()
       if (existing && existing.phone === digits) {
-        await Promise.resolve(onVerified({ phone: digits, accessToken: existing.accessToken }))
+        await Promise.resolve(
+          onVerified({
+            phone: digits,
+            accessToken: existing.accessToken,
+            name: trimmedName || undefined,
+          })
+        )
         return
       }
 
@@ -167,7 +192,13 @@ export function MobileOtpPanel({
       if (/already\s*verif/i.test(msg)) {
         const existing = getPhoneOtpSession()
         if (existing && existing.phone === digits) {
-          await Promise.resolve(onVerified({ phone: digits, accessToken: existing.accessToken }))
+          await Promise.resolve(
+            onVerified({
+              phone: digits,
+              accessToken: existing.accessToken,
+              name: trimmedName || undefined,
+            })
+          )
           return
         }
         if (onReuseDeviceVerification) {
@@ -180,7 +211,16 @@ export function MobileOtpPanel({
     } finally {
       setBusy(false)
     }
-  }, [onNotRegistered, onReuseDeviceVerification, onVerified, phone, requireExistingMember])
+  }, [
+    allowEditName,
+    name,
+    onNotRegistered,
+    onReuseDeviceVerification,
+    onVerified,
+    phone,
+    requireExistingMember,
+    requireName,
+  ])
 
   // Locked phone (payment confirm): optionally send code immediately.
   useEffect(() => {
@@ -246,14 +286,23 @@ export function MobileOtpPanel({
       if (!accessToken || accessToken.split('.').length !== 3) {
         throw new Error(C.verifyFailed)
       }
+      const trimmedName = name.trim()
       setPhoneOtpSession(digits, accessToken)
-      await Promise.resolve(onVerified({ phone: digits, accessToken }))
+      await Promise.resolve(
+        onVerified({ phone: digits, accessToken, name: trimmedName || undefined })
+      )
     } catch (e) {
       const msg = toUserFacingError(e, C.verifyFailed)
       if (/already\s*verif/i.test(msg)) {
         const existing = getPhoneOtpSession()
         if (existing && existing.phone === digits) {
-          await Promise.resolve(onVerified({ phone: digits, accessToken: existing.accessToken }))
+          await Promise.resolve(
+            onVerified({
+              phone: digits,
+              accessToken: existing.accessToken,
+              name: name.trim() || undefined,
+            })
+          )
           return
         }
         if (onReuseDeviceVerification) {
@@ -268,13 +317,12 @@ export function MobileOtpPanel({
       verifyInFlight.current = false
       setBusy(false)
     }
-  }, [onReuseDeviceVerification, onVerified, otp, phone])
+  }, [name, onReuseDeviceVerification, onVerified, otp, phone])
 
   const phoneValid = isValidIndianMobile(normalizeIndianMobile(phone))
   const showChange = Boolean(onChangeNumber) || allowEditPhone
   const noticeIsSoft =
-    Boolean(notice) &&
-    /confirm this mobile|one-time code to continue|verify your mobile/i.test(String(notice))
+    Boolean(notice) && /confirm|one-time code|verify|mobile once/i.test(String(notice))
   const softNotice = noticeIsSoft && !error ? notice : null
   const hardError = error || (!noticeIsSoft ? notice : null)
 
@@ -308,27 +356,50 @@ export function MobileOtpPanel({
   )
 
   const renderPhoneEditable = () => (
-    <View style={styles.fieldBlock}>
-      <Text style={styles.label}>{C.mobileLabel}</Text>
-      <View style={styles.phoneRow}>
-        <Text style={styles.prefix}>+91</Text>
-        <TextInput
-          style={[styles.input, styles.phoneInput]}
-          value={phone}
-          onChangeText={(t) => {
-            const next = t.replace(/\D/g, '').slice(0, 10)
-            setPhone(next)
-            onPhoneChange?.(next)
-            setError(null)
-            setSent(false)
-            setOtp('')
-          }}
-          placeholder={C.mobilePlaceholder}
-          placeholderTextColor={PraaniTheme.muted}
-          keyboardType="number-pad"
-          maxLength={10}
-          editable={!busy}
-        />
+    <View style={styles.fieldsContainer}>
+      {allowEditName ? (
+        <View style={styles.fieldBlock}>
+          <Text style={styles.label}>FULL NAME</Text>
+          <TextInput
+            style={[styles.input, styles.nameInput]}
+            value={name}
+            onChangeText={(t) => {
+              setName(t)
+              onNameChange?.(t)
+              setError(null)
+            }}
+            placeholder="Enter your full name"
+            placeholderTextColor={PraaniTheme.muted}
+            autoCapitalize="words"
+            autoComplete="name"
+            textContentType="name"
+            editable={!busy}
+          />
+        </View>
+      ) : null}
+
+      <View style={styles.fieldBlock}>
+        <Text style={styles.label}>{C.mobileLabel}</Text>
+        <View style={styles.phoneRow}>
+          <Text style={styles.prefix}>+91</Text>
+          <TextInput
+            style={[styles.input, styles.phoneInput]}
+            value={phone}
+            onChangeText={(t) => {
+              const next = t.replace(/\D/g, '').slice(0, 10)
+              setPhone(next)
+              onPhoneChange?.(next)
+              setError(null)
+              setSent(false)
+              setOtp('')
+            }}
+            placeholder={C.mobilePlaceholder}
+            placeholderTextColor={PraaniTheme.muted}
+            keyboardType="number-pad"
+            maxLength={10}
+            editable={!busy}
+          />
+        </View>
       </View>
     </View>
   )
@@ -390,10 +461,16 @@ export function MobileOtpPanel({
             caretHidden
             importantForAutofill="yes"
           />
-          {hardError ? <Text style={styles.errorText}>{hardError}</Text> : null}
+          {hardError ? (
+            <View style={styles.errorBanner}>
+              <Text style={styles.errorBannerText}>{hardError}</Text>
+            </View>
+          ) : null}
         </View>
       ) : hardError ? (
-        <Text style={styles.errorText}>{hardError}</Text>
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorBannerText}>{hardError}</Text>
+        </View>
       ) : null}
 
       <View style={styles.actions}>
@@ -483,7 +560,9 @@ const styles = StyleSheet.create({
     color: PraaniTheme.primary,
     textAlign: 'center',
   },
+  fieldsContainer: { gap: 14, width: '100%' },
   fieldBlock: { gap: 8, width: '100%' },
+  nameInput: { letterSpacing: 0.2 },
   label: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
@@ -634,6 +713,22 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: PraaniTheme.danger,
     marginTop: 4,
+    textAlign: 'center',
+  },
+  errorBanner: {
+    marginTop: 6,
+    backgroundColor: PraaniTheme.dangerSoft,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+  },
+  errorBannerText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: PraaniTheme.danger,
     textAlign: 'center',
   },
 })

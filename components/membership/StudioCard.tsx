@@ -1,5 +1,5 @@
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Icon } from '../ui/Icon'
 import type { IconName } from '../ui/Icon'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
@@ -9,10 +9,11 @@ type Props = {
   children: React.ReactNode
   /** Inner padding for form-style content (OTP, etc.). */
   padded?: boolean
+  style?: StyleProp<ViewStyle>
 }
 
-export function StudioCard({ children, padded = false }: Props): React.ReactElement {
-  return <View style={[styles.card, padded && styles.cardPadded]}>{children}</View>
+export function StudioCard({ children, padded = false, style }: Props): React.ReactElement {
+  return <View style={[styles.card, padded && styles.cardPadded, style]}>{children}</View>
 }
 
 type RowProps = {

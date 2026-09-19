@@ -141,7 +141,7 @@ function isIosSafari(): boolean {
   return isIos && isSafari
 }
 
-/** Chrome / Firefox / Edge on iOS — cannot Add to Home Screen natively. */
+/** Chrome / Firefox / Edge on iOS — cannot install to Home Screen natively. */
 export function isIosAlternateBrowser(): boolean {
   if (Platform.OS !== 'web' || typeof navigator === 'undefined') {
     return false

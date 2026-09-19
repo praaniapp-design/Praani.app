@@ -10,7 +10,7 @@ describe('WEEKLY_DAILY_FLOW content integrity', () => {
     expect(WEEKLY_DAILY_FLOW.map((d) => d.weekdayIndex)).toEqual([0, 1, 2, 3, 4, 5, 6])
   })
 
-  it('each day is breathe → workout video → walk', () => {
+  it('each day is breathe → yoga → workout video → walk', () => {
     const ids = [
       'daily_workout_monday',
       'daily_workout_tuesday',
@@ -21,10 +21,11 @@ describe('WEEKLY_DAILY_FLOW content integrity', () => {
       'daily_workout_sunday',
     ]
     WEEKLY_DAILY_FLOW.forEach((day, index) => {
-      expect(day.steps).toHaveLength(3)
+      expect(day.steps).toHaveLength(4)
       expect(day.steps[0]?.modality).toBe('breathe')
-      expect(day.steps[1]).toMatchObject({ modality: 'guided_video', videoId: ids[index] })
-      expect(day.steps[2]?.modality).toBe('walk')
+      expect(day.steps[1]?.modality).toBe('yoga')
+      expect(day.steps[2]).toMatchObject({ modality: 'guided_video', videoId: ids[index] })
+      expect(day.steps[3]?.modality).toBe('walk')
       expect(day.title.length).toBeGreaterThan(0)
       expect(day.subtitle.length).toBeGreaterThan(0)
     })
@@ -58,6 +59,6 @@ describe('WEEKLY_DAILY_FLOW content integrity', () => {
     expect(getDailyFlowForWeekday(6).weekdayIndex).toBe(6)
     expect(getDailyFlowForWeekday(7).weekdayIndex).toBe(0)
     const today = getTodayDailyFlow()
-    expect(today.steps).toHaveLength(3)
+    expect(today.steps).toHaveLength(4)
   })
 })

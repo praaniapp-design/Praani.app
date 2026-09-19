@@ -1,5 +1,5 @@
 /**
- * Last onboarding step — add to Home Screen.
+ * Last onboarding step — install Praani on the phone.
  * Copy is short on purpose (low cognitive load, one action, soft continue).
  */
 import React from 'react'
