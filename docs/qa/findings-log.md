@@ -4,6 +4,45 @@ Append-only. Newest at top.
 
 ---
 
+## F-030 — Go-live audit 2026-09-24 (production https://praani.app)
+
+**Build:** https://praani.app · repo at run `b0709f0`; URL fix pushed `f5f6eb4` (await Pages deploy)  
+**Razorpay client key mode:** **LIVE** (`rzp_live_TYoTUrtgxDQZYy`) — checkout abandoned policy; no completed charge  
+**Status doc:** [go-live-run-status-2026-09-24.md](./go-live-run-status-2026-09-24.md)
+
+### Phase gates (this run)
+
+| Phase | Result | Notes |
+|-------|--------|-------|
+| 0 Env | **Pass** | LIVE Razorpay; billing on; Cloudflare |
+| 1 First 90s | **Pass** | Skip → Home |
+| 2 Libraries | **Pass w/ notes** | Breathe leave OK; yoga/listen Start inconclusive in automation |
+| 3 OTP UI | **Pass** | Back → `/`; invalid mobile disables Send; no auto-send |
+| 4 Money | **Pass w/ waivers** | Pay → Confirm mobile gate; no SMS / no Razorpay abandon |
+| 5 Claim gate | **Pass** | Non-Pro headphones → Back `/` |
+| 6 Links | **Pass** | join, legal, NotFound, habits, video, clear-head |
+| 7 Ship | **SHIP WITH WAIVERS** | W1–W5 owner |
+
+### Findings
+
+#### F-030a — Daily Flow Customize leave leaves URL `/daily-flow` (Major → Fixed in repo)
+- **Sev:** P1
+- **Status:** Fixed `f5f6eb4` — `DailyFlowComposerScreen` uses `goToMainHome` for header / week reset
+- **Steps:** Home → Customize daily flow → Go back
+- **Expected:** Home with URL `/`
+- **Actual (live `b0709f0`):** Home UI with URL still `/daily-flow`
+- **Note:** Not live on praani.app until Cloudflare deploys `f5f6eb4`
+
+#### F-030b — Yoga Start / Listen Play inconclusive under automation (Open)
+- **Sev:** P2 / investigate
+- **Status:** Open — manual device tap recommended
+- **Note:** `aria-label` click did not navigate; no paywall surfaced. May be RN-web automation, not product.
+
+### Automated
+- typecheck / lint 0 errors; Jest 118 Pass; Deno edge 25 Pass; copy:lint pre-existing fail on verify/recovery strips
+
+---
+
 ## F-029 — Go-live audit 2026-09-18 (local web `fca46d2` + uncommitted nav/claim fixes)
 
 **Build:** `http://localhost:8081` · git `fca46d2` + local changes (claim Back Home, OTP Back Home, go-live docs)  
