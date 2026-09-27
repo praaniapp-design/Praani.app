@@ -28,9 +28,12 @@ export function CheckoutPreparingOverlay({ visible, status }: Props): React.Reac
   }
 
   const C = ProductCopy.membership
+  const recovering = Boolean(status && /don't pay|already been received/i.test(status))
   const confirming = Boolean(status && /confirming|received/i.test(status))
   const signingIn = Boolean(status && /signing|welcome back|restoring/i.test(status))
-  const line = confirming
+  const line = recovering
+    ? C.paymentConfirmingTitle
+    : confirming
     ? C.checkoutConfirmingTitle
     : signingIn
     ? C.signingInTitle
@@ -49,6 +52,7 @@ export function CheckoutPreparingOverlay({ visible, status }: Props): React.Reac
           <ActivityIndicator size="large" color={PraaniTheme.primary} />
         </View>
         <Text style={styles.title}>{line}</Text>
+        {recovering ? <Text style={styles.body}>{C.paymentConfirmingBody}</Text> : null}
       </View>
     </View>
   )
@@ -91,5 +95,11 @@ const styles = StyleSheet.create({
     color: PraaniTheme.ink,
     textAlign: 'center',
     letterSpacing: -0.3,
+  },
+  body: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: PraaniTheme.ink,
+    textAlign: 'center',
   },
 })

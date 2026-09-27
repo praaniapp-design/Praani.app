@@ -49,17 +49,17 @@ export function resolveMembershipValidUntil(opts: {
   const paidOk = Boolean(paidAt && Number.isFinite(paidAt.getTime()))
   const computed = paidOk ? planPeriodEnd(opts.plan, paidAt!) : null
 
-  if (opts.periodEnd) {
-    const stored = new Date(opts.periodEnd)
-    if (Number.isFinite(stored.getTime())) {
-      if (opts.plan === 'annual_corporate' && computed) {
-        return stored.getTime() < computed.getTime() ? stored : computed
-      }
-      return stored
-    }
+  if (!opts.periodEnd) {
+    return null
   }
-
-  return computed
+  const stored = new Date(opts.periodEnd)
+  if (!Number.isFinite(stored.getTime())) {
+    return null
+  }
+  if (opts.plan === 'annual_corporate' && computed && stored.getTime() > computed.getTime()) {
+    return computed
+  }
+  return stored
 }
 
 export function planLabelFromPaymentPlan(

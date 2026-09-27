@@ -53,6 +53,11 @@ export type PwaInstallGuideKind =
   | 'android'
   | 'android-inapp'
 
+/** True when Praani is already running as an installed app (not a browser tab). */
+export function isInstalledPwa(): boolean {
+  return isStandaloneDisplay()
+}
+
 function isStandaloneDisplay(): boolean {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
     return false

@@ -1,7 +1,7 @@
 {
   "name": "Praani",
   "short_name": "Praani",
-  "description": "Praani — yoga, breath, and guided sessions",
+  "description": "Praani — your wellness studio",
   "start_url": "/?source=pwa",
   "id": "/",
   "scope": "/",

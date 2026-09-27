@@ -17,6 +17,8 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { useDispatch, useSelector } from 'react-redux'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
+import { Icon } from '../components/ui/Icon'
+import { PraaniLogo } from '../components/brand/PraaniLogo'
 import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
 import { PathTimeline } from '../components/dailyFlow/PathTimeline'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
@@ -208,7 +210,7 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
       />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <KeyboardAvoidingView
-          style={styles.flex}
+          style={[styles.flex, webMaxWidth()]}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <View style={styles.topBar}>
@@ -219,8 +221,9 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Save daily flow"
+              style={styles.savePill}
             >
-              <Text style={styles.saveLink}>Save</Text>
+              <Text style={styles.savePillText}>Save</Text>
             </TouchableOpacity>
           </View>
 
@@ -228,26 +231,39 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
             contentContainerStyle={[styles.scroll, webMaxWidth()]}
             showsVerticalScrollIndicator={false}
           >
-            <TextInput
-              value={pathName}
-              onChangeText={setPathName}
-              style={styles.pathName}
-              placeholder="Path name"
-              placeholderTextColor={HomeStudioTheme.textSecondary}
-              accessibilityLabel="Path name"
-            />
-            <Text style={styles.metaLine}>
-              {steps.length} session{steps.length === 1 ? '' : 's'}
-              {total.label ? ` · ${total.label}` : ''}
-              {mode === 'custom' ? '' : ' · editing draft'}
-            </Text>
+            <View style={styles.hero}>
+              <TextInput
+                value={pathName}
+                onChangeText={setPathName}
+                style={styles.pathName}
+                placeholder="Path name"
+                placeholderTextColor={HomeStudioTheme.textSecondary}
+                accessibilityLabel="Path name"
+              />
+              <Text style={styles.metaLine}>
+                {steps.length} session{steps.length === 1 ? '' : 's'}
+                {total.label ? ` · ${total.label}` : ''}
+                {mode === 'custom' ? '' : ' · editing draft'}
+              </Text>
+              <View style={styles.leafDecor} pointerEvents="none">
+                <PraaniLogo size={92} style={styles.leafDecorMark} />
+              </View>
+            </View>
 
             <TouchableOpacity
               onPress={() => setTemplatesOpen(true)}
-              style={styles.templatesBtn}
+              style={styles.pathBanner}
               accessibilityRole="button"
+              accessibilityLabel="Start from a Praani path"
             >
-              <Text style={styles.templatesBtnText}>Start from a Praani path</Text>
+              <View style={styles.pathBannerIcon}>
+                <Icon name="leaf-outline" size={18} color={HomeStudioTheme.leaf} />
+              </View>
+              <View style={styles.pathBannerCopy}>
+                <Text style={styles.pathBannerTitle}>Start from a Praani path</Text>
+                <Text style={styles.pathBannerSub}>Use a ready-made flow or create your own.</Text>
+              </View>
+              <Icon name="chevron-forward" size={18} color={PraaniTheme.sub} />
             </TouchableOpacity>
 
             {coachBanner ? (
@@ -345,38 +361,77 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: PraaniTheme.ink,
   },
-  saveLink: {
+  savePill: {
+    backgroundColor: HomeStudioTheme.leaf,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  savePillText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
-    color: HomeStudioTheme.leaf,
-    paddingHorizontal: 8,
+    fontSize: 14,
+    color: '#FFFFFF',
   },
   scroll: {
     paddingHorizontal: 20,
     paddingBottom: 40,
   },
+  hero: {
+    position: 'relative',
+    paddingRight: 72,
+  },
+  leafDecor: {
+    position: 'absolute',
+    right: -12,
+    top: -6,
+  },
+  leafDecorMark: { opacity: 0.22 },
   pathName: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 28,
+    fontSize: 32,
     color: PraaniTheme.ink,
-    letterSpacing: -0.5,
-    paddingVertical: 4,
+    letterSpacing: -0.6,
+    paddingVertical: 0,
   },
   metaLine: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     color: HomeStudioTheme.textSecondary,
-    marginBottom: 14,
+    marginTop: 4,
+    marginBottom: 16,
   },
-  templatesBtn: {
-    alignSelf: 'flex-start',
-    paddingVertical: 8,
-    marginBottom: 12,
+  pathBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: HomeStudioTheme.accentWash,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.accentLine,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    marginBottom: 18,
   },
-  templatesBtnText: {
+  pathBannerIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  pathBannerCopy: { flex: 1 },
+  pathBannerTitle: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: HomeStudioTheme.leaf,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+  },
+  pathBannerSub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.textSecondary,
+    marginTop: 2,
+    lineHeight: 16,
   },
   coach: {
     backgroundColor: HomeStudioTheme.accentWash,

@@ -135,6 +135,50 @@ function amountInWords(paise: number): string {
   return p ? `${head} and ${twoDigits(p)} Paise Only` : `${head} Only`
 }
 
+function titleCaseReceipt(raw: string): string {
+  const particles = new Set(['of', 'and', 'the', 'for', 'at', 'in', 'on', 'to'])
+  return raw
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word, index) => {
+      if (word.length <= 4 && word === word.toUpperCase() && /[A-Z]/.test(word)) {
+        return word
+      }
+      const lower = word.toLowerCase()
+      if (index > 0 && particles.has(lower)) {
+        return lower
+      }
+      return lower[0].toUpperCase() + lower.slice(1)
+    })
+    .join(' ')
+}
+
+function receiptAddressLines(fields: {
+  billingAddress?: string
+  billingAddressLine2?: string
+  billingCity?: string
+  billingState?: string
+  billingPincode?: string
+}): string[] {
+  const raw = String(fields.billingAddress ?? '').trim()
+  if (raw.includes('\n')) {
+    return raw
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+  }
+  const line2 = String(fields.billingAddressLine2 ?? '').trim()
+  const place = [
+    titleCaseReceipt(fields.billingCity ?? ''),
+    String(fields.billingState ?? '').trim(),
+    String(fields.billingPincode ?? '').trim(),
+  ]
+    .filter(Boolean)
+    .join(', ')
+  return [raw, line2, place].filter(Boolean)
+}
+
 function buildReceiptHtml(fields: {
   invoiceNumber: string
   memberName: string
@@ -167,8 +211,9 @@ function buildReceiptHtml(fields: {
     : `${paidDate} – ${addYear(fields.paidAt)}`
   const org = fields.organization.trim()
   const employeeId = (fields.employeeId ?? '').trim()
-  const billingAddress = String(fields.billingAddress ?? '').trim()
+  const billingAddress = receiptAddressLines(fields).join('\n')
   const billingMobile = String(fields.billingMobile ?? fields.mobile ?? '').trim()
+  const person = titleCaseReceipt(fields.memberName)
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -275,7 +320,7 @@ function buildReceiptHtml(fields: {
   .party-name { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
   .party-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
   .party-row { font-size: 12px; line-height: 1.45; }
-  .party-row span { color: var(--muted); display: inline-block; min-width: 88px; }
+  .party-row span { color: var(--muted); display: inline-block; min-width: 148px; }
   .items { width: 100%; border-collapse: collapse; border: 1px solid var(--line); }
   .items thead th {
     background: var(--wash); color: var(--primary); font-size: 9.5px; font-weight: 700;
@@ -358,6 +403,22 @@ function buildReceiptHtml(fields: {
         <div>
           <div class="section-label">Billed to</div>
           <div class="box party-box">
+            ${person ? `<div class="party-row"><span>Name</span> ${escapeHtml(person)}</div>` : ''}
+            ${
+              billingMobile
+                ? `<div class="party-row"><span>Mobile Number</span> ${escapeHtml(
+                    billingMobile
+                  )}</div>`
+                : ''
+            }
+            ${
+              billingAddress
+                ? `<div class="party-row"><span>Address</span> ${escapeHtml(billingAddress).replace(
+                    /\n/g,
+                    '<br/>'
+                  )}</div>`
+                : ''
+            }
             ${
               org
                 ? `<div class="party-row"><span>Organization Name</span> ${escapeHtml(org)}</div>`
@@ -374,21 +435,6 @@ function buildReceiptHtml(fields: {
               employeeId
                 ? `<div class="party-row"><span>Employee ID Number</span> ${escapeHtml(
                     employeeId
-                  )}</div>`
-                : ''
-            }
-            ${
-              billingAddress
-                ? `<div class="party-row"><span>Address</span> ${escapeHtml(billingAddress).replace(
-                    /\n/g,
-                    '<br/>'
-                  )}</div>`
-                : ''
-            }
-            ${
-              billingMobile
-                ? `<div class="party-row"><span>Mobile Number</span> ${escapeHtml(
-                    billingMobile
                   )}</div>`
                 : ''
             }
@@ -542,7 +588,7 @@ Deno.serve(async (req) => {
   const { data: member } = await admin
     .from('member_accounts')
     .select(
-      'username, full_name, organization_name, work_email, billing_city, billing_state, billing_address, billing_mobile, billing_employee_id'
+      'username, full_name, organization_name, work_email, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id'
     )
     .eq('user_id', user.id)
     .maybeSingle()
@@ -619,11 +665,14 @@ Deno.serve(async (req) => {
     employeeId:
       String(payment.billing_employee_id ?? '').trim() || member?.billing_employee_id || employeeId,
     billingAddress: String(billingAddress),
-    billingAddressLine2: String(payment.billing_address_line2 ?? '').trim(),
+    billingAddressLine2:
+      String(payment.billing_address_line2 ?? '').trim() ||
+      String(member?.billing_address_line2 ?? '').trim(),
     billingMobile: String(billingMobile),
     billingCity: String(billingCity),
     billingState: String(billingState),
-    billingPincode: String(payment.billing_pincode ?? '').trim(),
+    billingPincode:
+      String(payment.billing_pincode ?? '').trim() || String(member?.billing_pincode ?? '').trim(),
     organizationEmail,
     amountPaise: payment.amount_paise,
     plan: payment.plan,

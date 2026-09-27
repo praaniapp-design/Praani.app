@@ -11,7 +11,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { corsHeaders, json } from '../_shared/cors.ts'
-import { captureCreatedOrder, planCapture } from '../_shared/capture.ts'
+import { applyPaidMemberType, captureCreatedOrder, planCapture } from '../_shared/capture.ts'
+import { alertDuplicatePayment } from '../_shared/opsDuplicateAlert.ts'
 
 function signaturesMatch(expected: string, actual: string): boolean {
   const a = Buffer.from(expected)
@@ -125,7 +126,7 @@ Deno.serve(async (req) => {
     .eq('user_id', user.id)
     .eq('status', 'captured')
     .neq('razorpay_order_id', orderId)
-    .or(`period_end.gt.${nowIso},period_end.is.null`)
+    .gt('period_end', nowIso)
     .limit(1)
     .maybeSingle()
 
@@ -146,6 +147,7 @@ Deno.serve(async (req) => {
     periodEnd: plan.periodEnd,
     now,
     userId: user.id,
+    markDuplicate: plan.kind === 'duplicate',
   })
 
   if (plan.kind === 'duplicate') {
@@ -157,6 +159,7 @@ Deno.serve(async (req) => {
       recorded: data?.id,
       error: error?.message,
     })
+    await alertDuplicatePayment({ userId: user.id, orderId, paymentId })
 
     if (data) {
       return json({
@@ -183,5 +186,6 @@ Deno.serve(async (req) => {
     return json({ error: 'Could not complete payment verification. Try again.' }, 404)
   }
 
+  await applyPaidMemberType(admin, user.id, existing?.plan, now)
   return json({ ok: true, paymentId: data.id, status: data.status })
 })

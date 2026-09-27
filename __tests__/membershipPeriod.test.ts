@@ -39,13 +39,13 @@ describe('membershipPeriod', () => {
     expect(end?.toISOString()).toBe(new Date(periodEnd).toISOString())
   })
 
-  it('public falls back to paidAt + 365d when period_end missing', () => {
+  it('missing period_end is not an open-ended membership', () => {
     const paidAt = '2026-04-15T08:00:00.000Z'
     const end = resolveMembershipValidUntil({
       plan: 'annual_full',
       periodEnd: null,
       paidAt,
     })
-    expect(end?.getTime()).toBe(new Date(paidAt).getTime() + 365 * 24 * 60 * 60 * 1000)
+    expect(end).toBeNull()
   })
 })

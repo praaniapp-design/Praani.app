@@ -9,6 +9,8 @@ import {
   type TextInput as TextInputType,
 } from 'react-native'
 import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
+import { PraaniLogo } from '../brand/PraaniLogo'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
@@ -71,6 +73,8 @@ type Props = {
   autoSend?: boolean
   title?: string
   subtitle?: string
+  /** Brand header: logo, title, and progress — for the first details step. */
+  showBrand?: boolean
 }
 
 export function MobileOtpPanel({
@@ -92,6 +96,7 @@ export function MobileOtpPanel({
   autoSend = true,
   title = C.title,
   subtitle = C.subtitle,
+  showBrand = false,
 }: Props): React.ReactElement {
   const [phone, setPhone] = useState(() => normalizeIndianMobile(initialPhone).slice(0, 10))
   const [name, setName] = useState(() => initialName.trim())
@@ -381,7 +386,9 @@ export function MobileOtpPanel({
       <View style={styles.fieldBlock}>
         <Text style={styles.label}>{C.mobileLabel}</Text>
         <View style={styles.phoneRow}>
-          <Text style={styles.prefix}>+91</Text>
+          <View style={styles.prefixPill}>
+            <Text style={styles.prefix}>+91</Text>
+          </View>
           <TextInput
             style={[styles.input, styles.phoneInput]}
             value={phone}
@@ -406,8 +413,27 @@ export function MobileOtpPanel({
 
   return (
     <View style={styles.root} pointerEvents={busy ? 'box-none' : 'auto'}>
-      {title ? <Text style={styles.title}>{title}</Text> : null}
-      {subtitle ? <Text style={styles.sub}>{subtitle}</Text> : null}
+      {showBrand && !sent ? (
+        <View style={styles.hero}>
+          <View style={styles.brandRow}>
+            <PraaniLogo size={40} />
+            <View>
+              <Text style={styles.brandName}>Praani</Text>
+              <Text style={styles.brandTag}>{ProductCopy.brand.companion}</Text>
+            </View>
+          </View>
+          <Text style={styles.heroTitle}>{C.startTitle}</Text>
+          <Text style={styles.heroSub}>{C.startSub}</Text>
+          <View style={styles.progressTrack}>
+            <View style={styles.progressFill} />
+          </View>
+          <View style={styles.leafMark} pointerEvents="none">
+            <PraaniLogo size={108} style={styles.leafLogo} />
+          </View>
+        </View>
+      ) : null}
+      {title && !(showBrand && !sent) ? <Text style={styles.title}>{title}</Text> : null}
+      {subtitle && !(showBrand && !sent) ? <Text style={styles.sub}>{subtitle}</Text> : null}
 
       {softNotice ? (
         <View style={styles.notice} accessibilityLiveRegion="polite">
@@ -475,13 +501,20 @@ export function MobileOtpPanel({
 
       <View style={styles.actions}>
         {!sent ? (
-          <Button
-            label={busy ? C.sending : C.send}
-            onPress={() => void sendOtp()}
-            disabled={busy || !phoneValid}
-            loading={busy}
-            fullWidth
-          />
+          <>
+            <Button
+              label={busy ? C.sending : C.send}
+              onPress={() => void sendOtp()}
+              disabled={busy || !phoneValid}
+              loading={busy}
+              fullWidth
+              style={styles.sendBtn}
+            />
+            <View style={styles.reassure}>
+              <Icon name="lock-closed" size={13} color={PraaniTheme.muted} />
+              <Text style={styles.reassureText}>{C.startNote}</Text>
+            </View>
+          </>
         ) : (
           <>
             <Button
@@ -564,12 +597,12 @@ const styles = StyleSheet.create({
   fieldBlock: { gap: 8, width: '100%' },
   nameInput: { letterSpacing: 0.2 },
   label: {
-    fontFamily: HomeFonts.medium,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    letterSpacing: 0.8,
+    letterSpacing: 1.1,
     textTransform: 'uppercase',
-    color: PraaniTheme.muted,
-    textAlign: 'center',
+    color: PraaniTheme.sub,
+    textAlign: 'left',
   },
   phoneCard: {
     backgroundColor: '#FFFFFF',
@@ -606,18 +639,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.primary,
   },
-  phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  prefixPill: {
+    backgroundColor: '#E7F3EC',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 15,
+  },
   prefix: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 16,
-    color: PraaniTheme.ink,
-    paddingHorizontal: 14,
-    paddingVertical: 15,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: PraaniTheme.border,
-    overflow: 'hidden',
+    color: PraaniTheme.primary,
   },
   input: {
     fontFamily: HomeFonts.regular,
@@ -625,8 +657,8 @@ const styles = StyleSheet.create({
     color: PraaniTheme.ink,
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: PraaniTheme.border,
+    borderWidth: 1.5,
+    borderColor: '#D7E6DE',
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
@@ -679,6 +711,64 @@ const styles = StyleSheet.create({
     width: 1,
   },
   actions: { gap: 6, marginTop: 8, width: '100%' },
+  sendBtn: { opacity: 1 },
+  reassure: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 8,
+  },
+  reassureText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: PraaniTheme.sub,
+  },
+  hero: { width: '100%', marginBottom: 8, position: 'relative' },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  brandName: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: 22,
+    color: PraaniTheme.primary,
+  },
+  brandTag: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: PraaniTheme.sub,
+  },
+  heroTitle: {
+    marginTop: 22,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 32,
+    lineHeight: 38,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.5,
+  },
+  heroSub: {
+    marginTop: 6,
+    fontFamily: HomeFonts.medium,
+    fontSize: 16,
+    color: PraaniTheme.sub,
+  },
+  progressTrack: {
+    marginTop: 14,
+    height: 4,
+    width: 72,
+    borderRadius: 4,
+    backgroundColor: '#E6E1D8',
+    overflow: 'hidden',
+  },
+  progressFill: {
+    width: '55%',
+    height: '100%',
+    backgroundColor: PraaniTheme.primary,
+  },
+  leafMark: {
+    position: 'absolute',
+    right: -8,
+    top: 28,
+  },
+  leafLogo: { opacity: 0.14 },
   linkBtn: { alignItems: 'center', paddingVertical: 10 },
   linkText: {
     fontFamily: HomeFonts.semiBold,

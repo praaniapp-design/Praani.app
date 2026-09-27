@@ -110,17 +110,29 @@ Deno.serve(async (req) => {
   const nowIso = new Date().toISOString()
   const { data: payment, error: payErr } = await admin
     .from('kit_payments')
-    .select('id, status, period_end')
+    .select('id, status, period_end, plan')
     .eq('user_id', user.id)
     .eq('status', 'captured')
-    .or(`period_end.is.null,period_end.gt.${nowIso}`)
+    .eq('plan', 'annual_corporate')
+    .gt('period_end', nowIso)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
 
   if (payErr || !payment) {
-    return new Response(JSON.stringify({ error: 'Active membership required.' }), {
-      status: 402,
+    const { data: otherActive } = await admin
+      .from('kit_payments')
+      .select('id, plan')
+      .eq('user_id', user.id)
+      .eq('status', 'captured')
+      .gt('period_end', nowIso)
+      .limit(1)
+      .maybeSingle()
+    const message = otherActive
+      ? 'Welcome Kit is included with Corporate membership only.'
+      : 'Active membership required.'
+    return new Response(JSON.stringify({ error: message }), {
+      status: otherActive ? 403 : 402,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }

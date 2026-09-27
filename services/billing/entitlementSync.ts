@@ -1,5 +1,4 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { MEMBERSHIP_PERIOD_MS } from '../../supabase/functions/_shared/capture'
 import { resolveMembershipValidUntil } from './membershipPeriod'
 
 const PRO_STATUSES = new Set(['active', 'trialing'])
@@ -47,8 +46,8 @@ export async function fetchEntitlements(supabase: SupabaseClient): Promise<Entit
       paidAt: row.updated_at ?? row.created_at,
     })
     const end = endDate?.getTime() ?? null
+    // A missing period_end is not an open-ended membership.
     if (end == null) {
-      membershipEnd = membershipEnd == null ? now + MEMBERSHIP_PERIOD_MS : membershipEnd
       continue
     }
     if (end > now && (membershipEnd == null || end > membershipEnd)) {
@@ -86,6 +85,10 @@ export async function fetchEntitlements(supabase: SupabaseClient): Promise<Entit
     if (maxEnd == null || t > maxEnd) {
       maxEnd = t
     }
+  }
+
+  if (maxEnd == null || maxEnd <= now) {
+    return { isPro: false, planExpiresAt: null, linkedEmail, username, fullName }
   }
 
   return {

@@ -1,14 +1,14 @@
 /**
  * Create Razorpay order for yearly membership.
  * ₹3999 full / ₹1999 corporate (catalog).
- * Optional secret MEMBERSHIP_CHECKOUT_PAISE overrides charged amount (e.g. 200 = ₹2 smoke test).
- * Price is always derived from the server-side member_accounts.member_type —
- * never from the request body.
- * Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, MEMBERSHIP_CHECKOUT_PAISE (optional)
+ * The client sends plan = annual_corporate | annual_full. Amount, discount,
+ * member_type, and period_end in the body are ignored.
+ * MEMBERSHIP_CHECKOUT_PAISE applies only when MEMBERSHIP_CHECKOUT_PAISE_ALLOW=true.
+ * Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
-import { applyCheckoutPaiseOverride, planFromMemberType } from '../_shared/pricing.ts'
+import { applyCheckoutPaiseOverride, priceForPlan } from '../_shared/pricing.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -41,45 +41,38 @@ Deno.serve(async (req) => {
   const admin = createClient(supabaseUrl, serviceKey)
   const { data: member } = await admin
     .from('member_accounts')
-    .select('username, member_type, organization_name')
+    .select('username')
     .eq('user_id', user.id)
     .maybeSingle()
   if (!member) {
     return json({ error: 'Sign in with your mobile number before paying.' }, 403)
   }
 
+  const body = await req.json().catch(() => ({}))
+  // Client amount, memberType, discount, and period end are intentionally ignored.
+  // priceForPlan is the only price authority.
+  const priced = priceForPlan(typeof body?.plan === 'string' ? body.plan : '')
+  if (!priced) {
+    return json({ error: 'Choose Corporate or Public membership.' }, 400)
+  }
+
+  const nowIso = new Date().toISOString()
   const { data: active } = await admin
     .from('kit_payments')
     .select('id, period_end')
     .eq('user_id', user.id)
     .eq('status', 'captured')
-    .or(`period_end.gt.${new Date().toISOString()},period_end.is.null`)
+    .gt('period_end', nowIso)
     .limit(1)
     .maybeSingle()
   if (active) {
     return json({ error: 'Membership is already active on this account.' }, 409)
   }
 
-  // Cancel any leftover open orders so the user cannot pay twice.
-  await admin
-    .from('kit_payments')
-    .update({ status: 'cancelled', updated_at: new Date().toISOString() })
-    .eq('user_id', user.id)
-    .eq('status', 'created')
-
-  let installId: string | undefined
-  try {
-    const body = await req.json().catch(() => ({}))
-    if (typeof body?.installId === 'string') installId = body.installId
-    // body.memberType is intentionally ignored — price comes from DB only.
-  } catch {
-    /* ignore */
-  }
-
-  const priced = planFromMemberType(member.member_type)
+  const allowPriceOverride = Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE_ALLOW') === 'true'
   const amountPaise = applyCheckoutPaiseOverride(
     priced.amountPaise,
-    Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE')
+    allowPriceOverride ? Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE') : null
   )
   if (amountPaise < 100) {
     return json({ error: 'Amount must be at least 100 paise' }, 400)
@@ -91,6 +84,38 @@ Deno.serve(async (req) => {
       plan: priced.plan,
     })
   }
+  const installId = typeof body?.installId === 'string' ? body.installId.slice(0, 64) : undefined
+  const idempotencyKey =
+    typeof body?.idempotencyKey === 'string' ? body.idempotencyKey.trim().slice(0, 80) : ''
+
+  const { data: openRows } = await admin
+    .from('kit_payments')
+    .select('id, razorpay_order_id, amount_paise, plan, idempotency_key')
+    .eq('user_id', user.id)
+    .eq('status', 'created')
+
+  const reusable = (openRows ?? []).find(
+    (row) => row.plan === priced.plan && row.amount_paise === amountPaise
+  )
+  if (reusable?.razorpay_order_id) {
+    return json({
+      orderId: reusable.razorpay_order_id,
+      amount: reusable.amount_paise,
+      currency: 'INR',
+      keyId,
+      plan: priced.plan,
+      reused: true,
+    })
+  }
+
+  if (openRows?.length) {
+    await admin
+      .from('kit_payments')
+      .update({ status: 'cancelled', updated_at: nowIso })
+      .eq('user_id', user.id)
+      .eq('status', 'created')
+  }
+
   const receipt = `mem_${user.id.slice(0, 8)}_${Date.now()}`
   const auth = btoa(`${keyId}:${keySecret}`)
   const rzRes = await fetch('https://api.razorpay.com/v1/orders', {
@@ -138,9 +163,28 @@ Deno.serve(async (req) => {
     currency: 'INR',
     status: 'created',
     plan: priced.plan,
+    idempotency_key: idempotencyKey || null,
   })
 
   if (insertErr) {
+    // Another tab won the one-open-checkout unique index. Return that order.
+    const { data: raced } = await admin
+      .from('kit_payments')
+      .select('razorpay_order_id, amount_paise, plan')
+      .eq('user_id', user.id)
+      .eq('status', 'created')
+      .limit(1)
+      .maybeSingle()
+    if (raced?.razorpay_order_id) {
+      return json({
+        orderId: raced.razorpay_order_id,
+        amount: raced.amount_paise,
+        currency: 'INR',
+        keyId,
+        plan: raced.plan,
+        reused: true,
+      })
+    }
     console.error('create-razorpay-order: insert failed', insertErr.message, rzJson.id)
     return json({ error: 'Could not start checkout. Try again.' }, 500)
   }

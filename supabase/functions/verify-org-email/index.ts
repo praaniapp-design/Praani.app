@@ -61,15 +61,31 @@ async function assertClaimEligible(
   const nowIso = new Date().toISOString()
   const { data: payment } = await admin
     .from('kit_payments')
-    .select('id, status, period_end')
+    .select('id, status, period_end, plan')
     .eq('user_id', userId)
     .eq('status', 'captured')
-    .or(`period_end.is.null,period_end.gt.${nowIso}`)
+    .eq('plan', 'annual_corporate')
+    .gt('period_end', nowIso)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
 
   if (!payment) {
+    const { data: otherActive } = await admin
+      .from('kit_payments')
+      .select('id, plan')
+      .eq('user_id', userId)
+      .eq('status', 'captured')
+      .gt('period_end', nowIso)
+      .limit(1)
+      .maybeSingle()
+    if (otherActive) {
+      return {
+        ok: false,
+        error: 'Welcome Kit is included with Corporate membership only.',
+        status: 403,
+      }
+    }
     return { ok: false, error: 'Active membership required to verify email.', status: 402 }
   }
 

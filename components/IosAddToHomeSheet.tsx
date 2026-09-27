@@ -79,42 +79,12 @@ function stepsFor(kind: PwaInstallGuideKind): Step[] {
   }
 }
 
-function titleFor(kind: PwaInstallGuideKind): string {
-  const I = ProductCopy.install
-  switch (kind) {
-    case 'ios-safari':
-      return I.iosSafariTitle
-    case 'ios-chrome':
-      return I.iosChromeTitle
-    case 'ios-inapp':
-      return I.iosInAppTitle
-    case 'android-inapp':
-      return I.androidInAppTitle
-    case 'android':
-    case 'native':
-      return I.androidGuideTitle
-    default:
-      return I.iosGuideTitle
-  }
+function titleFor(_kind: PwaInstallGuideKind): string {
+  return ProductCopy.install.installPraani
 }
 
-function subtitleFor(kind: PwaInstallGuideKind): string {
-  const I = ProductCopy.install
-  switch (kind) {
-    case 'ios-safari':
-      return I.iosSafariSubtitle
-    case 'ios-chrome':
-      return I.iosChromeSubtitle
-    case 'ios-inapp':
-      return I.iosInAppSubtitle
-    case 'android-inapp':
-      return I.androidInAppSubtitle
-    case 'android':
-    case 'native':
-      return I.androidGuideSubtitle
-    default:
-      return I.iosGuideSubtitle
-  }
+function subtitleFor(_kind: PwaInstallGuideKind): string {
+  return ProductCopy.install.onboardingInstallFallback
 }
 
 function needsCopyLink(kind: PwaInstallGuideKind): boolean {

@@ -15,6 +15,7 @@ import { MembershipGuestStrip } from '../../../components/billing/MembershipGues
 import { MobileVerifyNudgeStrip } from '../../../components/billing/MobileVerifyNudgeStrip'
 import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
 import { HomeInstallCard } from '../../../components/pwa/HomeInstallCard'
+import { CorporateOfferAd } from '../../../components/marketing/CorporateOfferAd'
 import { CoachStrip } from '../../../components/home/coach/CoachStrip'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
@@ -48,7 +49,7 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   const navigation = useNavigation()
   const dailyFlowMode = useAppSelector((s) => s.dailyRoutine.dailyFlowMode)
   const { height: windowHeight } = useWindowDimensions()
-  const { displayName } = useEntitlements()
+  const { displayName, isPro, bootstrapComplete } = useEntitlements()
   const { navigateMain, openModality } = useHomeConceptNav()
   const { dayPhase, currentStreak, minutesToday, daysThisWeek, todayCheckin, completedSessions } =
     useHomeConceptState()
@@ -177,6 +178,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           compact={compact}
         />
       </HomeConceptShell>
+      {bootstrapComplete && !isPro ? (
+        <CorporateOfferAd onJoin={() => navigateMain('KitJoin')} />
+      ) : null}
     </View>
   )
 }

@@ -79,7 +79,7 @@ export async function fetchLatestCapturedPayment(
     )
     .eq('user_id', user.id)
     .eq('status', 'captured')
-    .or(`period_end.is.null,period_end.gte.${nowIso}`)
+    .gt('period_end', nowIso)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()

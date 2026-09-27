@@ -1,6 +1,5 @@
 /**
- * OnboardingFlow — one welcome screen (name + mobile optional).
- * Install is never a gate; Home / sheets handle install-on-phone.
+ * OnboardingFlow — uninstalled phones see Install Praani first, then name + mobile.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
@@ -42,13 +41,15 @@ import { ensureKitAuthSession } from '../../services/billing/runBillingSync'
 import { clearPhoneOtpSession, phoneOtpSessionMatches } from '../../services/auth/phoneOtpSession'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { Button } from '../../components/ui/Button'
-import { Icon } from '../../components/ui/Icon'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
-import { usePwaInstall } from '../../hooks/usePwaInstall'
+import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
+import { isInstalledPwa, isPhoneOrTablet as detectPhoneOrTablet } from '../../hooks/usePwaInstall'
 import { reportError } from '../../services/monitoring/reportError'
 import { toUserFacingError } from '../../utils/userFacingError'
 
-type Step = 'welcome' | 'signIn' | 'otp'
+type Step = 'welcome' | 'install' | 'signIn' | 'otp'
+
+const leadWithInstall = Platform.OS === 'web' && detectPhoneOrTablet() && !isInstalledPwa()
 
 const OB = ProductCopy.onboarding
 const DEFAULT_MINUTES: AvailableMinutes = 5
@@ -57,9 +58,8 @@ export default function OnboardingFlow() {
   const dispatch = useAppDispatch()
   const phoneTrust = useAppSelector(selectPhoneTrust)
   const existingDisplayName = useAppSelector((s) => s.billing?.displayName ?? null)
-  const { isInstalled, requestInstall, isPhoneOrTablet } = usePwaInstall()
 
-  const [step, setStep] = useState<Step>('welcome')
+  const [step, setStep] = useState<Step>(leadWithInstall ? 'install' : 'welcome')
   const [name, setName] = useState(existingDisplayName?.trim() ?? '')
   const [mobile, setMobile] = useState(phoneTrust.verifiedPhone ?? '')
   const [mobileError, setMobileError] = useState<string | null>(null)
@@ -99,6 +99,9 @@ export default function OnboardingFlow() {
 
   // Already trusted on this install → silent Home (member restore when possible).
   useEffect(() => {
+    if (step === 'install') {
+      return
+    }
     if (!phoneTrust.isTrustedOnThisInstall || !phoneTrust.verifiedPhone) {
       return
     }
@@ -152,6 +155,7 @@ export default function OnboardingFlow() {
     phoneTrust.displayName,
     dispatch,
     finishOnboarding,
+    step,
   ])
 
   const enterAsGuest = (opts?: { skipLead?: boolean }) => {
@@ -160,6 +164,10 @@ export default function OnboardingFlow() {
       saveLead({ phone: mobile || null, phoneVerified: false })
     }
     finishOnboarding()
+  }
+
+  const onInstallDone = () => {
+    setStep('welcome')
   }
 
   const onStart = () => {
@@ -375,15 +383,17 @@ export default function OnboardingFlow() {
       />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         {/* Onboarding Header Step Bar */}
-        <View style={styles.stepBarContainer}>
-          <View style={styles.stepBarRow}>
-            <View style={[styles.stepBarPill, currentStepNum >= 1 && styles.stepBarPillActive]} />
-            <View style={[styles.stepBarPill, currentStepNum >= 2 && styles.stepBarPillActive]} />
+        {step !== 'install' && step !== 'signIn' ? (
+          <View style={styles.stepBarContainer}>
+            <View style={styles.stepBarRow}>
+              <View style={[styles.stepBarPill, currentStepNum >= 1 && styles.stepBarPillActive]} />
+              <View style={[styles.stepBarPill, currentStepNum >= 2 && styles.stepBarPillActive]} />
+            </View>
+            <Text style={styles.stepIndicatorText}>
+              Step {currentStepNum} of {totalSteps}
+            </Text>
           </View>
-          <Text style={styles.stepIndicatorText}>
-            Step {currentStepNum} of {totalSteps}
-          </Text>
-        </View>
+        ) : null}
 
         <KeyboardAvoidingView
           style={styles.flex}
@@ -395,32 +405,27 @@ export default function OnboardingFlow() {
             showsVerticalScrollIndicator={false}
           >
             {step === 'signIn' ? (
-              <View style={styles.stepCard}>
-                <PraaniLogo size={56} style={styles.logoSmall} />
-                <Text style={styles.eyebrow}>{OB.signInEyebrow}</Text>
-                <Text style={styles.title}>{OB.signInTitle}</Text>
-                <Text style={styles.sub}>{OB.signInSub}</Text>
+              <View style={styles.stepPlain}>
+                <MobileOtpPanel
+                  showBrand
+                  allowEditPhone
+                  allowSkip={false}
+                  requireExistingMember
+                  autoSend={false}
+                  title=""
+                  subtitle=""
+                  onVerified={(payload) => {
+                    void onMemberSignInVerified(payload)
+                  }}
+                  onNotRegistered={() => {
+                    setMobileError(OB.signInNotRegistered)
+                  }}
+                  onPhoneChange={(p) => {
+                    setMobile(p)
+                    setMobileError(null)
+                  }}
+                />
                 {mobileError ? <Text style={styles.errorText}>{mobileError}</Text> : null}
-                <View style={styles.phoneBlock}>
-                  <MobileOtpPanel
-                    allowEditPhone
-                    allowSkip={false}
-                    requireExistingMember
-                    autoSend={false}
-                    title=""
-                    subtitle=""
-                    onVerified={(payload) => {
-                      void onMemberSignInVerified(payload)
-                    }}
-                    onNotRegistered={() => {
-                      setMobileError(OB.signInNotRegistered)
-                    }}
-                    onPhoneChange={(p) => {
-                      setMobile(p)
-                      setMobileError(null)
-                    }}
-                  />
-                </View>
                 <Pressable
                   onPress={() => {
                     setMobileError(null)
@@ -432,6 +437,10 @@ export default function OnboardingFlow() {
                 >
                   <Text style={styles.skipText}>{OB.signInBack}</Text>
                 </Pressable>
+              </View>
+            ) : step === 'install' ? (
+              <View style={styles.stepCard}>
+                <OnboardingInstallStep onDone={onInstallDone} />
               </View>
             ) : step === 'otp' ? (
               <View style={styles.stepCard}>
@@ -501,28 +510,6 @@ export default function OnboardingFlow() {
                   ) : null}
                   {mobileError ? <Text style={styles.errorText}>{mobileError}</Text> : null}
                 </View>
-
-                {Platform.OS === 'web' && isPhoneOrTablet && !isInstalled ? (
-                  <Pressable
-                    style={styles.pwaInstallCard}
-                    onPress={() => void requestInstall()}
-                    accessibilityRole="button"
-                    accessibilityLabel={ProductCopy.install.installApp}
-                  >
-                    <View style={styles.pwaInstallIconWrap}>
-                      <Icon name="download-outline" size={20} color={PraaniTheme.primary} />
-                    </View>
-                    <View style={styles.pwaInstallCopy}>
-                      <Text style={styles.pwaInstallTitle}>Add Praani App</Text>
-                      <Text style={styles.pwaInstallSub}>
-                        Instant 1-tap launch from Home Screen
-                      </Text>
-                    </View>
-                    <View style={styles.pwaInstallBadge}>
-                      <Text style={styles.pwaInstallBadgeText}>Install</Text>
-                    </View>
-                  </Pressable>
-                ) : null}
 
                 <View style={styles.ctaStack}>
                   <Button
@@ -613,6 +600,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: PraaniTheme.border,
     ...PraaniTheme.shadowCard,
+  },
+  stepPlain: {
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
+    paddingVertical: 8,
   },
   logo: { marginBottom: 20 },
   logoSmall: { marginBottom: 16 },
@@ -711,50 +704,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: PraaniTheme.danger,
     marginTop: 2,
-  },
-  pwaInstallCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    width: '100%',
-    padding: 12,
-    borderRadius: 16,
-    backgroundColor: PraaniTheme.primaryLight,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    marginBottom: 14,
-  },
-  pwaInstallIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: PraaniTheme.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pwaInstallCopy: {
-    flex: 1,
-    gap: 2,
-  },
-  pwaInstallTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: PraaniTheme.ink,
-  },
-  pwaInstallSub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
-    color: PraaniTheme.sub,
-  },
-  pwaInstallBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: PraaniTheme.primary,
-  },
-  pwaInstallBadgeText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: '#FFFFFF',
   },
 })

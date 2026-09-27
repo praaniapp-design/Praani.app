@@ -71,6 +71,11 @@ export function estimateFlowTotal(steps: DailyRoutineStep[]): SoftTotal {
   return { knownMin, hasUnknown: false, label: `About ${knownMin} min` }
 }
 
+export function resolveStepDurationLabel(step: DailyRoutineStep): string | null {
+  const mins = stepMinutes(step)
+  return mins == null ? null : `${mins} min`
+}
+
 export function modalityLabel(modality: DailyRoutineStep['modality']): string {
   switch (modality) {
     case 'breathe':

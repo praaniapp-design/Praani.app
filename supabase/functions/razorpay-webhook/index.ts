@@ -1,6 +1,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { captureCreatedOrder, membershipPeriodEnd, planCapture } from '../_shared/capture.ts'
+import {
+  applyPaidMemberType,
+  captureCreatedOrder,
+  membershipPeriodEnd,
+  planCapture,
+} from '../_shared/capture.ts'
+import { alertDuplicatePayment } from '../_shared/opsDuplicateAlert.ts'
 
 function signaturesMatch(expected: string, actual: string): boolean {
   const a = Buffer.from(expected)
@@ -76,7 +82,7 @@ Deno.serve(async (req) => {
           .eq('user_id', row.user_id)
           .eq('status', 'captured')
           .neq('razorpay_order_id', orderId)
-          .or(`period_end.gt.${nowIso},period_end.is.null`)
+          .gt('period_end', nowIso)
           .limit(1)
           .maybeSingle()
         activeOther = data ?? null
@@ -113,6 +119,7 @@ Deno.serve(async (req) => {
         periodEnd,
         now,
         requireNullPeriodEnd: true,
+        markDuplicate: plan.kind === 'duplicate',
       })
 
       if (plan.kind === 'duplicate') {
@@ -123,6 +130,11 @@ Deno.serve(async (req) => {
           existingActive: activeOther?.id,
           recorded: data?.id,
           error: error?.message,
+        })
+        await alertDuplicatePayment({
+          userId: row.user_id ?? null,
+          orderId,
+          paymentId,
         })
         if (data) {
           return new Response(
@@ -144,6 +156,10 @@ Deno.serve(async (req) => {
           status: 500,
           headers: { 'Content-Type': 'application/json' },
         })
+      }
+
+      if (plan.kind === 'capture' && row.user_id) {
+        await applyPaidMemberType(admin, row.user_id, row.plan, now)
       }
     }
   }

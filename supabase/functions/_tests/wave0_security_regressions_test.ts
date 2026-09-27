@@ -58,20 +58,20 @@ Deno.test('create-razorpay-order: uses applyCheckoutPaiseOverride (not body amou
   )
 })
 
-Deno.test('create-razorpay-order: ignores body.memberType (server derives price from DB)', () => {
-  // Relative path as documented — resolved from this test file, not process CWD.
+Deno.test('create-razorpay-order: prices from catalog plan, not body amount or member_type', () => {
   const src = Deno.readTextFileSync(join(here, '../create-razorpay-order/index.ts'))
 
   assert(
-    !src.includes('planFromMemberType(memberType ||'),
-    'must not price from body memberType via planFromMemberType(memberType || …)'
+    !src.includes('planFromMemberType(member.member_type)'),
+    'must not price from the stored member_type'
   )
+  assert(!src.includes('body.amount') && !src.includes('body?.amount'), 'must not read body.amount')
+  assertStringIncludes(src, 'priceForPlan')
+  assertStringIncludes(src, 'MEMBERSHIP_CHECKOUT_PAISE_ALLOW')
   assert(
-    src.includes('body.memberType is intentionally ignored') ||
-      (src.includes('body.memberType') && src.includes('ignored')),
-    'must document that body.memberType is ignored'
+    src.includes('intentionally ignored'),
+    'must document that client amount and member_type are ignored'
   )
-  assertStringIncludes(src, 'planFromMemberType(member.member_type)')
 })
 
 Deno.test('send-web-push: fail-closed when PUSH_SEND_SECRET unset', () => {
@@ -88,6 +88,24 @@ Deno.test('verify-razorpay-payment: idempotent when existing.status === captured
   assertStringIncludes(src, 'planCapture')
   assertStringIncludes(src, "pre.kind === 'replayed'")
   assertStringIncludes(src, 'replayed: true')
+})
+
+Deno.test('member-auth: profile update cannot set member_type or verify work email', () => {
+  const src = readSibling('../member-auth/index.ts')
+  assert(
+    !src.includes('member_type: memberType'),
+    'update-profile must not write member_type from the request'
+  )
+  assert(
+    !/work_email_verified_at\s*[:=]\s*now/.test(src),
+    'saving billing details must not mark the work email verified'
+  )
+})
+
+Deno.test('welcome kit claim requires corporate plan and a real period end', () => {
+  const src = readSibling('../submit-welcome-kit-claim/index.ts')
+  assertStringIncludes(src, ".eq('plan', 'annual_corporate')")
+  assert(!src.includes('period_end.is.null'), 'null period_end must not count as active')
 })
 
 Deno.test('member-auth: PIN actions retired — OTP only', () => {

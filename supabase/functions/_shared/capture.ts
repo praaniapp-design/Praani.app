@@ -101,6 +101,10 @@ export function corporateFinancialYearEnd(now: Date): string {
 }
 
 /** End of a freshly purchased membership period. */
+export function memberTypeForPaidPlan(plan: string | null | undefined): 'corporate' | 'other' {
+  return plan === 'annual_corporate' ? 'corporate' : 'other'
+}
+
 export function membershipPeriodEnd(
   now: Date,
   plan: string | null | undefined = 'annual_full'
@@ -175,6 +179,8 @@ export async function captureCreatedOrder(
     userId?: string
     /** Webhook-only extra idempotency: never touch a row that already has a period. */
     requireNullPeriodEnd?: boolean
+    /** Second successful charge while another membership is already active. */
+    markDuplicate?: boolean
   }
 ): Promise<CaptureResult> {
   const nowIso = opts.now.toISOString()
@@ -186,6 +192,7 @@ export async function captureCreatedOrder(
       razorpay_payment_id: opts.paymentId,
       period_end: opts.periodEnd,
       updated_at: nowIso,
+      ...(opts.markDuplicate ? { duplicate_payment: true } : {}),
     })
     .eq('razorpay_order_id', opts.orderId)
 
@@ -215,4 +222,23 @@ export async function captureCreatedOrder(
   }
 
   return result
+}
+
+/** Set member_type from the plan that was actually paid. Profile edits cannot do this. */
+export async function applyPaidMemberType(
+  admin: CaptureClient,
+  userId: string,
+  plan: string | null | undefined,
+  now: Date
+): Promise<void> {
+  const { error } = await admin
+    .from('member_accounts')
+    .update({
+      member_type: memberTypeForPaidPlan(plan),
+      updated_at: now.toISOString(),
+    })
+    .eq('user_id', userId)
+  if (error) {
+    console.error('applyPaidMemberType failed', error.message)
+  }
 }

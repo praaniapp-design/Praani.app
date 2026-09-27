@@ -248,7 +248,7 @@ async function issueMember(
       .update({
         full_name: fields.fullName || existing?.full_name || null,
         organization_name: fields.organizationName || existing?.organization_name || null,
-        member_type: fields.memberType || existing?.member_type || 'other',
+        member_type: existing?.member_type ?? null,
         work_email: fields.workEmail || null,
         pin_hash: pinHash,
         dob_hash: dobHash,
@@ -292,7 +292,7 @@ async function issueMember(
       username: fields.phone,
       full_name: fields.fullName || null,
       organization_name: fields.organizationName || null,
-      member_type: fields.memberType || 'other',
+      member_type: null,
       work_email: fields.workEmail || null,
       pin_hash: pinHash,
       dob_hash: dobHash,
@@ -654,11 +654,10 @@ Deno.serve(async (req) => {
   if (action === 'update-profile') {
     const user = await currentUser()
     if (!user) return json({ error: 'Unauthorized' }, 401)
-    const memberType = body?.memberType === 'corporate' ? 'corporate' : 'other'
+    // member_type is set only when a payment is captured. A name edit must not change it.
     const fullName = cleanName(body?.fullName)
 
     const patch: Record<string, unknown> = {
-      member_type: memberType,
       updated_at: new Date().toISOString(),
     }
     if (body?.organizationName !== undefined && body?.organizationName !== null) {
@@ -692,7 +691,7 @@ Deno.serve(async (req) => {
 
     const { data: memberRow } = await admin
       .from('member_accounts')
-      .select('member_type, organization_name')
+      .select('member_type, organization_name, work_email')
       .eq('user_id', user.id)
       .maybeSingle()
     const isCorporate = memberRow?.member_type === 'corporate'
@@ -767,9 +766,14 @@ Deno.serve(async (req) => {
     }
     if (workEmail) {
       memberPatch.work_email = workEmail
-      // Post-pay collects org email on the same step as claim — treat as confirmed for shipping.
-      memberPatch.work_email_verified_at = now
-      memberPatch.work_email_pending = null
+      const previous = String(memberRow?.work_email ?? '')
+        .trim()
+        .toLowerCase()
+      if (previous !== workEmail) {
+        // A typed address is not a verified address. Only the email OTP may verify it.
+        memberPatch.work_email_verified_at = null
+        memberPatch.work_email_pending = workEmail
+      }
     }
 
     const { error: memberErr } = await admin

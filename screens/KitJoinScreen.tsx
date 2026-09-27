@@ -59,6 +59,7 @@ import { getSupabase } from '../services/billing/supabase'
 import {
   fetchOwnHeadphoneClaim,
   preloadRazorpayCheckout,
+  recoverOpenPayment,
   startMembershipCheckout,
 } from '../services/billing/kitCheckout'
 import {
@@ -372,7 +373,18 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (profile.memberType) {
       setMemberType(profile.memberType)
     }
-    const payment = await fetchLatestCapturedPayment(supabase)
+    let payment = await fetchLatestCapturedPayment(supabase)
+    const { data: sessionData } = await supabase.auth.getSession()
+    if (!payment && sessionData.session) {
+      const recovered = await recoverOpenPayment(supabase)
+      if (recovered === 'captured') {
+        payment = await fetchLatestCapturedPayment(supabase)
+      } else if (recovered === 'pending') {
+        setError(C.paymentConfirmingBody)
+      } else if (recovered === 'failed') {
+        setError(C.paymentNotConfirmed)
+      }
+    }
     const isPaid = Boolean(payment) || isPro
     setPaid(isPaid)
     if (payment) {
@@ -490,8 +502,23 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     supabase: NonNullable<ReturnType<typeof getSupabase>>,
     type: MemberType
   ) => {
-    setCheckoutStatus(C.checkoutPreparingTitle)
+    setCheckoutStatus(C.paymentConfirmingBody)
     try {
+      const recovered = await recoverOpenPayment(supabase)
+      if (recovered === 'captured') {
+        setCheckoutStatus(null)
+        await enterPaidConfirm(supabase)
+        return
+      }
+      if (recovered === 'pending') {
+        setCheckoutStatus(null)
+        setError(C.paymentConfirmingBody)
+        return
+      }
+      if (recovered === 'failed') {
+        setError(C.paymentNotConfirmed)
+      }
+      setCheckoutStatus(C.checkoutPreparingTitle)
       const contact =
         normalizeIndianMobile(mobile) ||
         phoneTrust.verifiedPhone ||
@@ -1156,7 +1183,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (flow === 'plan') {
       onNextFromPlan()
     } else if (flow === 'details') {
-      setCheckoutStatus(C.checkoutPreparingTitle)
       void onPay()
     } else if (flow === 'paidConfirm') {
       onContinueFromPaidConfirm()
@@ -1170,7 +1196,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return C.processing
     }
     if (flow === 'plan') {
-      return C.next
+      return C.planContinue
+    }
+    if (
+      flow === 'details' &&
+      (error === C.paymentConfirmingBody || error === C.paymentNotConfirmed)
+    ) {
+      return C.paymentTryAgain
     }
     if (flow === 'details') {
       return `${C.pay} · ₹${price.toLocaleString('en-IN')}`
@@ -1210,10 +1242,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   return (
     <View style={{ flex: 1 }}>
       <StudioFormShell
-        title={title}
-        subtitle={subtitle}
+        title={flow === 'signIn' && !silentSignIn ? '' : title}
+        subtitle={flow === 'signIn' && !silentSignIn ? undefined : subtitle}
         onBack={goBack}
         keyboardAvoid
+        contentMaxWidth={flow === 'plan' ? 760 : 480}
         footer={
           flow !== 'member' && flow !== 'otp' && flow !== 'signIn' ? (
             <View style={styles.footer}>
@@ -1398,49 +1431,48 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         ) : null}
 
         {flow === 'signIn' && !silentSignIn ? (
-          <StudioCard padded>
-            <MobileOtpPanel
-              initialPhone={mobile}
-              initialName={name || displayName || ''}
-              allowEditPhone
-              allowEditName
-              allowSkip={false}
-              requireExistingMember={!verifyMobileMode}
-              title=""
-              subtitle=""
-              notice={error}
-              onNameChange={(n) => setName(n)}
-              onPhoneChange={(p) => setMobile(p)}
-              onNotRegistered={
-                verifyMobileMode
-                  ? undefined
-                  : (phone) => {
-                      setMobile(phone)
-                      setError(ProductCopy.otp.notRegistered)
-                      setFlow('details')
-                    }
+          <MobileOtpPanel
+            showBrand
+            initialPhone={mobile}
+            initialName={name || displayName || ''}
+            allowEditPhone
+            allowEditName
+            allowSkip={false}
+            requireExistingMember={!verifyMobileMode}
+            title=""
+            subtitle=""
+            notice={error}
+            onNameChange={(n) => setName(n)}
+            onPhoneChange={(p) => setMobile(p)}
+            onNotRegistered={
+              verifyMobileMode
+                ? undefined
+                : (phone) => {
+                    setMobile(phone)
+                    setError(ProductCopy.otp.notRegistered)
+                    setFlow('details')
+                  }
+            }
+            onReuseDeviceVerification={
+              verifyMobileMode
+                ? undefined
+                : (phone) => {
+                    void onSignInVerified(phone, '')
+                  }
+            }
+            onVerified={({ phone, accessToken, name: verifiedName }) => {
+              const resolvedName = verifiedName || name.trim() || displayName || ''
+              if (resolvedName) {
+                setName(resolvedName)
+                dispatch(setDisplayName(resolvedName))
               }
-              onReuseDeviceVerification={
-                verifyMobileMode
-                  ? undefined
-                  : (phone) => {
-                      void onSignInVerified(phone, '')
-                    }
+              if (verifyMobileMode) {
+                void onVerifyMobileDone(phone, accessToken)
+                return
               }
-              onVerified={({ phone, accessToken, name: verifiedName }) => {
-                const resolvedName = verifiedName || name.trim() || displayName || ''
-                if (resolvedName) {
-                  setName(resolvedName)
-                  dispatch(setDisplayName(resolvedName))
-                }
-                if (verifyMobileMode) {
-                  void onVerifyMobileDone(phone, accessToken)
-                  return
-                }
-                void onSignInVerified(phone, accessToken)
-              }}
-            />
-          </StudioCard>
+              void onSignInVerified(phone, accessToken)
+            }}
+          />
         ) : null}
 
         {flow === 'signIn' && silentSignIn ? (

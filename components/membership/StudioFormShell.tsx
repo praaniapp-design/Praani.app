@@ -15,6 +15,7 @@ type Props = {
   footer?: React.ReactNode
   scrollStyle?: StyleProp<ViewStyle>
   keyboardAvoid?: boolean
+  contentMaxWidth?: number
 }
 
 export function StudioFormShell({
@@ -25,6 +26,7 @@ export function StudioFormShell({
   footer,
   scrollStyle,
   keyboardAvoid = false,
+  contentMaxWidth = 480,
 }: Props): React.ReactElement {
   const scroll = (
     <ScrollView
@@ -32,7 +34,7 @@ export function StudioFormShell({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.title}>{title}</Text>
+      {title ? <Text style={styles.title}>{title}</Text> : null}
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       {children}
     </ScrollView>
@@ -47,7 +49,7 @@ export function StudioFormShell({
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.shell}>
+      <View style={[styles.shell, webMaxWidth(contentMaxWidth)]}>
         <View style={styles.topBar}>
           <HeaderBackButton onPress={onBack} color={PraaniTheme.ink} />
         </View>
@@ -75,7 +77,6 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     alignSelf: 'center',
-    ...webMaxWidth(480),
     paddingHorizontal: 20,
   },
   topBar: {

@@ -1,18 +1,19 @@
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native'
 import {
-  MEMBERSHIP_HEADPHONES_RUPEES,
   catalogRupeesForPlan,
   corporateCompareAtRupees,
   corporateSavingsRupees,
 } from '../../constants/MembershipPricing'
 import type { MemberType } from '../../constants/MembershipPricing'
-import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts, NumericFonts } from '../../constants/HomeTypography'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { ProductCopy } from '../../constants/ProductCopy'
-import { Icon } from '../ui/Icon'
 
 const C = ProductCopy.membership
+const CORPORATE_ART = require('../../assets/images/membership/plan-corporate.png')
+const PUBLIC_ART = require('../../assets/images/membership/plan-public.png')
+const CORPORATE_RATIO = 1200 / 445
+const PUBLIC_RATIO = 1200 / 298
 
 type Props = {
   value: MemberType | null
@@ -34,353 +35,114 @@ export function PlanSelector({ value, onChange, compact }: Props): React.ReactEl
   const savings = corporateSavingsRupees()
 
   return (
-    <View style={[styles.plans, compact && styles.plansCompact]}>
+    <View
+      style={[styles.plans, compact && styles.plansCompact]}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={C.headline}
+    >
       <Pressable
-        style={[
-          styles.plan,
-          styles.planFeatured,
-          compact && styles.planCompact,
-          corporateSelected && styles.planSelected,
+        style={({ pressed }) => [
+          styles.card,
+          corporateSelected && styles.cardOn,
+          pressed && styles.pressed,
+          Platform.OS === 'web' && styles.pointer,
         ]}
         onPress={() => onChange('corporate')}
         accessibilityRole="radio"
         accessibilityState={{ selected: corporateSelected }}
         accessibilityLabel={`${C.planCorporateHeadline}. ₹${inr(corporatePrice)} ${
-          C.planCorporatePeriod
+          C.planPricePeriod
         }, was ₹${inr(compareAt)}. ${C.planCorporateSave.replace('{n}', inr(savings))}`}
       >
-        <View style={styles.badgeRow}>
-          <View style={styles.badgeCluster}>
-            <View style={styles.badgeRecommended}>
-              <Text style={styles.badgeRecommendedText}>{C.planCorporateRecommended}</Text>
-            </View>
-            <View style={styles.badgeCorporate}>
-              <Text style={styles.badgeCorporateText}>{C.planCorporateBadge}</Text>
-            </View>
-          </View>
-          <Radio selected={corporateSelected} />
+        <View style={[styles.frame, { aspectRatio: CORPORATE_RATIO }]}>
+          <Image
+            source={CORPORATE_ART}
+            style={styles.art}
+            resizeMode="contain"
+            accessibilityElementsHidden
+          />
         </View>
-
-        <Text style={[styles.planTitle, compact && styles.planTitleCompact]}>
-          {C.planCorporateHeadline}
-        </Text>
-
-        <View style={styles.priceStack}>
-          <Text style={styles.compareAt}>₹{inr(compareAt)}</Text>
-          <View style={styles.saleRow}>
-            <Text style={[styles.salePrice, compact && styles.salePriceCompact]}>
-              ₹{inr(corporatePrice)}
-            </Text>
-            <Text style={styles.periodBeside}>{C.planCorporatePeriod}</Text>
-          </View>
-          {!compact ? (
-            <View style={styles.saveChip}>
-              <Text style={styles.saveChipText}>
-                {C.planCorporateSave.replace('{n}', inr(savings))}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-
-        {!compact ? (
-          <View style={styles.bullets}>
-            {C.planCorporateBullets.map((line) => (
-              <Bullet key={line} text={line} />
-            ))}
-          </View>
-        ) : null}
-
-        {!compact ? (
-          <View style={styles.giftBar}>
-            <View style={styles.giftIconWrap}>
-              <Icon name="headset-outline" size={20} color={PraaniTheme.primary} />
-            </View>
-            <Text style={styles.giftBarText}>
-              {C.planCorporateGiftBanner.replace(
-                '{worth}',
-                `₹${inr(MEMBERSHIP_HEADPHONES_RUPEES)}`
-              )}
-            </Text>
-          </View>
-        ) : null}
+        <Radio selected={corporateSelected} />
       </Pressable>
 
       <Pressable
-        style={[
-          styles.plan,
-          styles.planPublic,
-          compact && styles.planCompact,
-          publicSelected && styles.planSelected,
+        style={({ pressed }) => [
+          styles.card,
+          publicSelected && styles.cardOn,
+          pressed && styles.pressed,
+          Platform.OS === 'web' && styles.pointer,
         ]}
         onPress={() => onChange('other')}
         accessibilityRole="radio"
         accessibilityState={{ selected: publicSelected }}
-        accessibilityLabel={`${C.planStandard}. ₹${inr(publicPrice)} ${C.planPeriod}`}
+        accessibilityLabel={`${C.planStandard}. ₹${inr(publicPrice)} ${C.planPricePeriod}`}
       >
-        <View style={styles.badgeRow}>
-          <View style={[styles.badgePublic, publicSelected && styles.badgePublicOn]}>
-            <Text style={[styles.badgePublicText, publicSelected && styles.badgePublicTextOn]}>
-              {C.planStandardTag}
-            </Text>
-          </View>
-          <Radio selected={publicSelected} />
+        <View style={[styles.frame, { aspectRatio: PUBLIC_RATIO }]}>
+          <Image
+            source={PUBLIC_ART}
+            style={styles.art}
+            resizeMode="contain"
+            accessibilityElementsHidden
+          />
         </View>
-
-        <Text style={[styles.planTitle, compact && styles.planTitleCompact]}>{C.planStandard}</Text>
-
-        <View style={styles.priceStack}>
-          <View style={styles.saleRow}>
-            <Text style={[styles.publicPrice, compact && styles.publicPriceCompact]}>
-              ₹{inr(publicPrice)}
-            </Text>
-            <Text style={styles.periodBeside}>{C.planPeriod.trim()}</Text>
-          </View>
-        </View>
-
-        {!compact ? (
-          <View style={styles.bullets}>
-            {C.planStandardBullets.map((line) => (
-              <Bullet key={line} text={line} />
-            ))}
-          </View>
-        ) : (
-          <Text style={styles.includes}>{C.planStandardIncludes}</Text>
-        )}
+        <Radio selected={publicSelected} />
       </Pressable>
-    </View>
-  )
-}
-
-function Bullet({ text }: { text: string }): React.ReactElement {
-  return (
-    <View style={styles.bulletRow}>
-      <Icon name="checkmark-circle" size={18} color={PraaniTheme.primary} />
-      <Text style={styles.bulletText}>{text}</Text>
     </View>
   )
 }
 
 function Radio({ selected }: { selected: boolean }): React.ReactElement {
   return (
-    <View style={[styles.radio, selected && styles.radioOn]}>
+    <View style={[styles.radio, selected && styles.radioOn]} accessibilityElementsHidden>
       {selected ? <View style={styles.radioDot} /> : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  plans: { gap: PraaniTheme.spacing.md, marginBottom: PraaniTheme.spacing.lg },
-  plansCompact: { gap: PraaniTheme.spacing.sm },
-  plan: {
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
-    padding: 18,
-  },
-  planCompact: { padding: 14 },
-  planFeatured: {
-    borderColor: `${PraaniTheme.primary}40`,
-    backgroundColor: '#F7FAF8',
-    ...PraaniTheme.shadowCard,
-  },
-  planPublic: {
-    backgroundColor: '#FFFFFF',
-  },
-  planSelected: {
-    borderColor: PraaniTheme.primary,
+  plans: { gap: 14, marginBottom: PraaniTheme.spacing.lg, width: '100%' },
+  plansCompact: { gap: 10 },
+  pointer: { cursor: 'pointer' },
+  pressed: { opacity: 0.94 },
+  card: {
+    width: '100%',
+    borderRadius: 22,
     borderWidth: 2,
-    backgroundColor: '#F2F8F5',
+    borderColor: 'transparent',
+    overflow: 'hidden',
+    position: 'relative',
   },
-  badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 12,
+  cardOn: {
+    borderColor: PraaniTheme.primary,
   },
-  badgeCluster: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 6,
+  frame: {
+    width: '100%',
   },
-  badgeRecommended: {
-    backgroundColor: HomeStudioTheme.accentWash,
-    borderWidth: 1,
-    borderColor: `${PraaniTheme.primary}33`,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  badgeRecommendedText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    letterSpacing: 0.6,
-    color: PraaniTheme.primary,
-    textTransform: 'uppercase',
-  },
-  badgeCorporate: {
-    backgroundColor: PraaniTheme.primary,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  badgeCorporateText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    letterSpacing: 0.5,
-    color: '#fff',
-    textTransform: 'uppercase',
-  },
-  badgePublic: {
-    backgroundColor: '#EEF2F0',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  badgePublicOn: {
-    backgroundColor: PraaniTheme.primary,
-  },
-  badgePublicText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    letterSpacing: 0.5,
-    color: PraaniTheme.sub,
-    textTransform: 'uppercase',
-  },
-  badgePublicTextOn: {
-    color: '#fff',
-  },
-  planTitle: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 22,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.3,
-    marginBottom: 10,
-  },
-  planTitleCompact: { fontSize: 18, marginBottom: 6 },
-  priceStack: {
-    gap: 4,
-  },
-  compareAt: {
-    fontFamily: NumericFonts.medium,
-    fontSize: 16,
-    lineHeight: 20,
-    color: PraaniTheme.muted,
-    textDecorationLine: 'line-through',
-    letterSpacing: 0.2,
-  },
-  saleRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  salePrice: {
-    fontFamily: NumericFonts.bold,
-    fontSize: 36,
-    lineHeight: 42,
-    color: PraaniTheme.primary,
-    letterSpacing: -0.8,
-  },
-  salePriceCompact: { fontSize: 26, lineHeight: 30 },
-  periodBeside: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: PraaniTheme.sub,
-    paddingBottom: 4,
-  },
-  saveChip: {
-    alignSelf: 'flex-start',
-    marginTop: 6,
-    backgroundColor: PraaniTheme.primary,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  saveChipText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: '#FFFFFF',
-    letterSpacing: 0.2,
-  },
-  bullets: {
-    marginTop: 14,
-    gap: 8,
-  },
-  bulletRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  bulletText: {
-    flex: 1,
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: PraaniTheme.ink,
-  },
-  giftBar: {
-    marginTop: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: `${PraaniTheme.primary}25`,
-  },
-  giftIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: HomeStudioTheme.accentWash,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  giftBarText: {
-    flex: 1,
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: PraaniTheme.ink,
-  },
-  publicPrice: {
-    fontFamily: NumericFonts.bold,
-    fontSize: 32,
-    lineHeight: 38,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.6,
-  },
-  publicPriceCompact: { fontSize: 24, lineHeight: 28 },
-  includes: {
-    marginTop: 8,
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: PraaniTheme.sub,
+  art: {
+    width: '100%',
+    height: '100%',
   },
   radio: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     borderWidth: 2,
-    borderColor: '#94A3B8',
+    borderColor: '#C5CDC8',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
   },
   radioOn: {
     borderColor: PraaniTheme.primary,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.primary,
   },
   radioDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: PraaniTheme.primary,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#FFFFFF',
   },
 })

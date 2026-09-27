@@ -1,10 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Platform } from 'react-native'
-import {
-  MEMBERSHIP_PRODUCT_NAME,
-  planFromMemberType,
-  rupeesForPlan,
-} from '../../constants/MembershipPricing'
+import { MEMBERSHIP_PRODUCT_NAME, planFromMemberType } from '../../constants/MembershipPricing'
 import type { MemberType, MembershipPlan } from '../../constants/MembershipPricing'
 import { edgeFunctionErrorMessage } from './edgeFunctionError'
 import { getOrCreateInstallId } from './installId'
@@ -96,6 +92,7 @@ export async function startMembershipCheckout(
 
   const plan = planFromMemberType(memberType)
   const installId = await getOrCreateInstallId()
+  const idempotencyKey = checkoutIdempotencyKey(plan)
 
   const {
     data: { session },
@@ -108,7 +105,7 @@ export async function startMembershipCheckout(
   const scriptReady = loadRazorpayScript()
 
   const { data, error } = await supabase.functions.invoke<OrderResponse>('create-razorpay-order', {
-    body: { installId, memberType: memberType ?? '' },
+    body: { installId, plan, idempotencyKey },
   })
   if (error) {
     throw new Error(await edgeFunctionErrorMessage(error, data?.error ?? 'Could not create order'))
@@ -118,6 +115,7 @@ export async function startMembershipCheckout(
   }
 
   const chargedPlan = data.plan ?? plan
+  const chargedRupees = Math.round(Number(data.amount) / 100)
   await scriptReady
   if (!window.Razorpay) {
     throw new Error('Checkout could not load. Refresh the page and try again.')
@@ -149,7 +147,7 @@ export async function startMembershipCheckout(
       amount: data.amount,
       currency: data.currency,
       name: MEMBERSHIP_PRODUCT_NAME,
-      description: `Membership · ₹${rupeesForPlan(chargedPlan)}`,
+      description: `Membership · ₹${chargedRupees.toLocaleString('en-IN')}`,
       order_id: data.orderId,
       theme: { color: '#2E5E4E' },
       ...(hasTrustedContact || prefillName
@@ -207,7 +205,58 @@ export async function startMembershipCheckout(
     )
   }
 
+  clearCheckoutIdempotencyKey(plan)
   return { paymentRowId: verified.paymentId, plan: chargedPlan }
+}
+
+const CHECKOUT_KEY_PREFIX = 'praani.checkout.idempotency.'
+
+function browserSessionStorage(): {
+  getItem: (key: string) => string | null
+  setItem: (key: string, value: string) => void
+  removeItem: (key: string) => void
+} | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return null
+  }
+  return window.sessionStorage
+}
+
+function checkoutIdempotencyKey(plan: string): string {
+  const storage = browserSessionStorage()
+  if (!storage) {
+    return `${plan}-${Date.now()}`
+  }
+  const storageKey = `${CHECKOUT_KEY_PREFIX}${plan}`
+  const existing = storage.getItem(storageKey)
+  if (existing) {
+    return existing
+  }
+  const randomUUID = window.crypto?.randomUUID?.bind(window.crypto)
+  const key = typeof randomUUID === 'function' ? randomUUID() : `${plan}-${Date.now()}`
+  storage.setItem(storageKey, key)
+  return key
+}
+
+function clearCheckoutIdempotencyKey(plan: string): void {
+  browserSessionStorage()?.removeItem(`${CHECKOUT_KEY_PREFIX}${plan}`)
+}
+
+export type PaymentRecovery = 'none' | 'pending' | 'captured' | 'failed'
+
+/** Ask the server whether an open checkout was already paid. Does not create a charge. */
+export async function recoverOpenPayment(supabase: SupabaseClient): Promise<PaymentRecovery> {
+  const { data, error } = await supabase.functions.invoke<{ state?: string }>(
+    'reconcile-membership-payment',
+    { body: {} }
+  )
+  if (error || !data?.state) {
+    return 'none'
+  }
+  if (data.state === 'captured' || data.state === 'pending' || data.state === 'failed') {
+    return data.state
+  }
+  return 'none'
 }
 
 /** @deprecated Use startMembershipCheckout */
@@ -254,7 +303,7 @@ export async function fetchCapturedKitPaymentId(supabase: SupabaseClient): Promi
     .select('id')
     .eq('user_id', user.id)
     .eq('status', 'captured')
-    .or(`period_end.is.null,period_end.gte.${nowIso}`)
+    .gt('period_end', nowIso)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()

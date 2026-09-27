@@ -45,11 +45,8 @@ function freeBreathingIds(): string[] {
 
 export function selectIsPro(state: RootState): boolean {
   const { isPro, planExpiresAt } = state.billing
-  if (!isPro) {
+  if (!isPro || planExpiresAt == null) {
     return false
-  }
-  if (planExpiresAt == null) {
-    return true
   }
   return planExpiresAt > Date.now()
 }

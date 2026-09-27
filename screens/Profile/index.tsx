@@ -1,12 +1,11 @@
 import * as React from 'react'
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 
 import { AccountSection } from '../../components/billing/AccountSection'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
-import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
 import type { IconName } from '../../components/ui/Icon'
@@ -90,30 +89,21 @@ function headphoneSubtitle(claimStatus: string | null): string {
   return claimStatus.charAt(0).toUpperCase() + claimStatus.slice(1)
 }
 
+const MEMBERSHIP_POSTER = require('../../assets/images/membership/praani-poster.png')
+const POSTER_ASPECT = 1457 / 1080
+
 function MembershipPitchCard({ onJoin }: { onJoin: () => void }): React.ReactElement {
   return (
-    <View style={styles.pitchCard}>
-      <View style={styles.pitchHeaderRow}>
-        <View style={styles.pitchIconWrap}>
-          <Icon name="headset-outline" size={26} color={PraaniTheme.primary} />
-        </View>
-        <View style={styles.pitchBadge}>
-          <Text style={styles.pitchBadgeText}>1-Year Studio Pass</Text>
-        </View>
+    <Pressable
+      style={styles.pitchCard}
+      onPress={onJoin}
+      accessibilityRole="button"
+      accessibilityLabel={P.joinCta}
+    >
+      <View style={styles.pitchFrame}>
+        <Image source={MEMBERSHIP_POSTER} style={styles.pitchPoster} resizeMode="contain" />
       </View>
-      <Text style={styles.pitchTitle}>{P.pitchTitle}</Text>
-      <Text style={styles.pitchBody}>{P.pitchBody}</Text>
-
-      <View style={styles.pitchBenefits}>
-        <Text style={styles.pitchBenefitItem}>
-          ✓ Full Studio Library (Yoga, Breathe, Meditate, Walk)
-        </Text>
-        <Text style={styles.pitchBenefitItem}>✓ Free ANC Studio Headphones (Corporate Pass)</Text>
-        <Text style={styles.pitchBenefitItem}>✓ Unlimited 12-Month Access</Text>
-      </View>
-
-      <Button label={P.joinCta} onPress={onJoin} fullWidth />
-    </View>
+    </Pressable>
   )
 }
 
@@ -432,60 +422,18 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   pitchCard: {
-    backgroundColor: PraaniTheme.card,
     borderRadius: PraaniTheme.radius.card,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    padding: PraaniTheme.spacing.xl,
     marginBottom: 18,
-    gap: PraaniTheme.spacing.md,
+    overflow: 'hidden',
     ...PraaniTheme.shadowCard,
   },
-  pitchHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  pitchFrame: {
+    width: '100%',
+    aspectRatio: POSTER_ASPECT,
   },
-  pitchBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: PraaniTheme.primaryLight,
-  },
-  pitchBadgeText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: PraaniTheme.primary,
-  },
-  pitchIconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: PraaniTheme.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pitchTitle: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: PraaniTheme.type.heading.fontSize,
-    lineHeight: PraaniTheme.type.heading.lineHeight,
-    color: PraaniTheme.ink,
-  },
-  pitchBody: {
-    fontFamily: HomeFonts.medium,
-    fontSize: PraaniTheme.type.body.fontSize,
-    lineHeight: PraaniTheme.type.body.lineHeight,
-    color: PraaniTheme.sub,
-  },
-  pitchBenefits: {
-    gap: 6,
-    paddingVertical: 4,
-  },
-  pitchBenefitItem: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: PraaniTheme.ink,
-    lineHeight: 18,
+  pitchPoster: {
+    width: '100%',
+    height: '100%',
   },
   statusHeroCard: {
     backgroundColor: PraaniTheme.card,

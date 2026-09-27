@@ -179,6 +179,33 @@ describe('receipt pdf document', () => {
     expect(doc).not.toContain('GST: Praani')
   })
 
+  it('prints the billed name, mobile, address, and checkout details', () => {
+    expect(doc).toContain('Name')
+    expect(doc).toContain('Bala')
+    expect(doc).toContain('Mobile number')
+    expect(doc).toContain('+91 99942 76939')
+    expect(doc).toContain('Organization name')
+    expect(doc).toContain('Bob')
+    const full = ascii(
+      buildReceiptPdfBytes({
+        ...FIELDS,
+        billingAddress: '12 Anna Salai',
+        billingCity: 'chennai',
+        billingState: 'Tamil Nadu',
+        billingPincode: '600001',
+        organizationEmail: 'bala@bob.bank.in',
+        employeeId: 'EC-1024',
+      })
+    )
+    expect(full).toContain('Address')
+    expect(full).toContain('12 Anna Salai')
+    expect(full).toContain('Chennai, Tamil Nadu, 600001')
+    expect(full).toContain('Organization email')
+    expect(full).toContain('bala@bob.bank.in')
+    expect(full).toContain('Employee ID number')
+    expect(full).toContain('EC-1024')
+  })
+
   it('omits Employee ID when it is unavailable', () => {
     expect(doc).not.toContain('Employee ID')
   })

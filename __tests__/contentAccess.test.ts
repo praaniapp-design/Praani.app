@@ -110,11 +110,11 @@ describe('contentAccess entitlement truth table', () => {
   describe('planExpiresAt null + isPro true', () => {
     const openEnded = billingState({ isPro: true, planExpiresAt: null })
 
-    it('is treated as pro and allows everything', () => {
-      expect(selectIsPro(openEnded)).toBe(true)
-      expect(canAccessYogaCourse(openEnded, lockedYogaId)).toBe(true)
-      expect(canAccessBreathingTechnique(openEnded, lockedBreatheId)).toBe(true)
-      expect(canAccessCustomYogaSession(openEnded)).toBe(true)
+    it('is not treated as pro — a missing end date is not active forever', () => {
+      expect(selectIsPro(openEnded)).toBe(false)
+      expect(canAccessYogaCourse(openEnded, lockedYogaId)).toBe(false)
+      expect(canAccessBreathingTechnique(openEnded, lockedBreatheId)).toBe(false)
+      expect(canAccessCustomYogaSession(openEnded)).toBe(false)
     })
   })
 })

@@ -1,36 +1,27 @@
 /**
- * Last onboarding step — install Praani on the phone.
- * Copy is short on purpose (low cognitive load, one action, soft continue).
+ * First screen for an uninstalled phone browser.
+ * Install calls the saved beforeinstallprompt when the browser allows it.
+ * Instructions stay in the platform sheet, never on this screen.
  */
-import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
+import { Animated, Platform, Pressable, StyleSheet, Text } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
-import { Icon } from '../ui/Icon'
-import { PwaAppIcon } from '../pwa/PwaAppIcon'
+import { PraaniLogo } from '../brand/PraaniLogo'
 
 type Props = {
   onDone: () => void
 }
 
 export function OnboardingInstallStep({ onDone }: Props): React.ReactElement {
-  const {
-    isInstalled,
-    isIosDevice: ios,
-    isInAppBrowser: inApp,
-    canPromptInstall,
-    promptInstall,
-    requestInstall,
-    openInSystemBrowser,
-    openInstallGuide,
-    markJoinInstallPending,
-  } = usePwaInstall()
-
+  const { isInstalled, canPromptInstall, promptInstall, openInstallGuide } = usePwaInstall()
   const I = ProductCopy.install
-  const finishedRef = React.useRef(false)
+  const finishedRef = useRef(false)
+  const [promptDismissed, setPromptDismissed] = useState(false)
+  const fade = useRef(new Animated.Value(0)).current
 
   const finish = React.useCallback(() => {
     if (finishedRef.current) {
@@ -40,57 +31,49 @@ export function OnboardingInstallStep({ onDone }: Props): React.ReactElement {
     onDone()
   }, [onDone])
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (isInstalled) {
       finish()
     }
   }, [isInstalled, finish])
 
-  const finishWithoutInstall = () => {
-    markJoinInstallPending()
-    finish()
-  }
+  useEffect(() => {
+    Animated.timing(fade, {
+      toValue: 1,
+      duration: 420,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start()
+  }, [fade])
 
-  const onAdd = async () => {
-    if (inApp) {
-      await openInSystemBrowser()
-      return
-    }
+  const onInstall = async () => {
     if (canPromptInstall) {
       const accepted = await promptInstall()
       if (accepted) {
         finish()
         return
       }
-      finishWithoutInstall()
+      setPromptDismissed(true)
       return
     }
-    if (ios) {
-      openInstallGuide()
-      return
-    }
-    await requestInstall()
+    // Browser will not expose a native install prompt. Do not fake one.
+    openInstallGuide()
   }
 
-  const cta = inApp ? (ios ? I.openInSafari : I.openInChrome) : I.onboardingInstallCta
+  const showBrowserContinue = !canPromptInstall || promptDismissed
 
   return (
-    <View style={styles.step}>
-      <View style={styles.iconWrap}>
-        <PwaAppIcon size={64} />
-      </View>
+    <Animated.View style={[styles.step, { opacity: fade }]}>
+      <PraaniLogo size={88} style={styles.logo} />
       <Text style={styles.title}>{I.onboardingInstallTitle}</Text>
       <Text style={styles.sub}>{I.onboardingInstallSub}</Text>
-
-      {ios && !inApp ? <Text style={styles.iosLine}>{I.onboardingInstallIosLine}</Text> : null}
 
       <Pressable
         style={({ pressed }) => [styles.ctaWrap, pressed && styles.pressed]}
         onPress={() => {
-          void onAdd()
+          void onInstall()
         }}
         accessibilityRole="button"
-        accessibilityLabel={cta}
+        accessibilityLabel={I.onboardingInstallCta}
       >
         <LinearGradient
           colors={HomeStudioTheme.playGradient}
@@ -98,20 +81,34 @@ export function OnboardingInstallStep({ onDone }: Props): React.ReactElement {
           end={{ x: 1, y: 1 }}
           style={styles.ctaGradient}
         >
-          <Icon name="download-outline" size={18} color={HomeStudioTheme.cream} />
-          <Text style={styles.ctaText}>{cta}</Text>
+          <Text style={styles.ctaText}>{I.onboardingInstallCta}</Text>
         </LinearGradient>
       </Pressable>
 
-      <Pressable
-        onPress={finishWithoutInstall}
-        style={styles.linkBtn}
-        accessibilityRole="button"
-        accessibilityLabel={I.onboardingInstallContinue}
-      >
-        <Text style={styles.linkText}>{I.onboardingInstallContinue}</Text>
-      </Pressable>
-    </View>
+      <Text style={styles.reassure}>{I.onboardingInstallReassurance}</Text>
+
+      {!canPromptInstall ? (
+        <Pressable
+          onPress={openInstallGuide}
+          style={styles.linkBtn}
+          accessibilityRole="button"
+          accessibilityLabel={I.onboardingInstallHowTo}
+        >
+          <Text style={styles.linkText}>{I.onboardingInstallHowTo}</Text>
+        </Pressable>
+      ) : null}
+
+      {showBrowserContinue ? (
+        <Pressable
+          onPress={finish}
+          style={styles.linkBtn}
+          accessibilityRole="button"
+          accessibilityLabel={I.onboardingInstallContinue}
+        >
+          <Text style={styles.quiet}>{I.onboardingInstallContinue}</Text>
+        </Pressable>
+      ) : null}
+    </Animated.View>
   )
 }
 
@@ -121,64 +118,63 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     alignSelf: 'center',
-    paddingVertical: 12,
+    paddingTop: 28,
+    paddingBottom: 12,
+    paddingHorizontal: 8,
   },
-  iconWrap: {
-    marginBottom: 20,
-    borderRadius: 20,
-    overflow: 'hidden',
-    ...PraaniTheme.shadowCard,
-  },
+  logo: { marginBottom: 28 },
   title: {
     fontFamily: DisplayFonts.bold,
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: 32,
+    lineHeight: 38,
     color: PraaniTheme.ink,
-    letterSpacing: -0.5,
-    marginBottom: 8,
+    letterSpacing: -0.6,
+    marginBottom: 12,
     textAlign: 'center',
   },
   sub: {
     fontFamily: HomeFonts.medium,
     fontSize: 16,
-    lineHeight: 22,
+    lineHeight: 24,
     color: HomeStudioTheme.textSecondary,
     textAlign: 'center',
-    marginBottom: 12,
-  },
-  iosLine: {
-    fontFamily: HomeFonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: HomeStudioTheme.textMuted,
-    textAlign: 'center',
-    marginBottom: 20,
-    maxWidth: 280,
+    marginBottom: 36,
+    maxWidth: 320,
   },
   ctaWrap: {
     width: '100%',
     maxWidth: 340,
     borderRadius: 999,
     overflow: 'hidden',
-    marginTop: 8,
     ...PraaniTheme.shadowCard,
   },
   ctaGradient: {
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
     paddingVertical: 18,
   },
   ctaText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 16,
+    fontSize: 17,
+    letterSpacing: 0.4,
     color: HomeStudioTheme.cream,
   },
-  linkBtn: { alignItems: 'center', paddingVertical: 16 },
+  reassure: {
+    marginTop: 16,
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: HomeStudioTheme.textMuted,
+    textAlign: 'center',
+  },
+  linkBtn: { alignItems: 'center', paddingVertical: 10 },
   linkText: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
+    color: PraaniTheme.primary,
+  },
+  quiet: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
     color: PraaniTheme.sub,
   },
   pressed: { opacity: 0.9 },

@@ -1,11 +1,17 @@
 import React from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
+import { dailyFlowCardArt } from '../../data/dailyFlowCardArt'
 import { Icon } from '../ui/Icon'
 import type { IconName } from '../ui/Icon'
 import type { DailyRoutineStep } from '../../data/resetProtocols'
-import { modalityLabel, resolveStepMeta, resolveStepTitle } from '../../utils/dailyFlowTotals'
+import {
+  modalityLabel,
+  resolveStepDurationLabel,
+  resolveStepMeta,
+  resolveStepTitle,
+} from '../../utils/dailyFlowTotals'
 
 type Props = {
   steps: DailyRoutineStep[]
@@ -50,6 +56,7 @@ export function PathTimeline({ steps, onEdit, onMove, onRemove }: Props): React.
         const isLast = index === steps.length - 1
         const title = resolveStepTitle(step)
         const meta = resolveStepMeta(step)
+        const duration = resolveStepDurationLabel(step)
         const kind = modalityLabel(step.modality)
         return (
           <View key={`${step.modality}-${index}-${title}`} style={styles.row}>
@@ -66,51 +73,76 @@ export function PathTimeline({ steps, onEdit, onMove, onRemove }: Props): React.
               accessibilityRole="button"
               accessibilityLabel={`Edit session ${index + 1}, ${kind}, ${title}`}
             >
-              <View style={styles.cardTop}>
-                <View style={styles.kindRow}>
-                  <Icon name={modalityIcon(step.modality)} size={14} color={HomeStudioTheme.leaf} />
-                  <Text style={styles.kind}>{kind}</Text>
+              <View style={styles.cardBody}>
+                <View style={styles.cardTop}>
+                  <View style={styles.kindRow}>
+                    <Icon
+                      name={modalityIcon(step.modality)}
+                      size={15}
+                      color={HomeStudioTheme.leaf}
+                    />
+                    <Text style={styles.kind}>{kind}</Text>
+                  </View>
+                  <View style={styles.actions}>
+                    <TouchableOpacity
+                      onPress={() => onMove(index, -1)}
+                      disabled={index === 0}
+                      hitSlop={8}
+                      accessibilityLabel="Move up"
+                      style={styles.iconBtn}
+                    >
+                      <Icon
+                        name="chevron-up"
+                        size={16}
+                        color={index === 0 ? PraaniTheme.muted : PraaniTheme.sub}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => onMove(index, 1)}
+                      disabled={isLast}
+                      hitSlop={8}
+                      accessibilityLabel="Move down"
+                      style={styles.iconBtn}
+                    >
+                      <Icon
+                        name="chevron-down"
+                        size={16}
+                        color={isLast ? PraaniTheme.muted : PraaniTheme.sub}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => onRemove(index)}
+                      hitSlop={8}
+                      accessibilityLabel="Remove session"
+                      style={styles.iconBtn}
+                    >
+                      <Icon name="trash-outline" size={15} color={HomeStudioTheme.textSecondary} />
+                    </TouchableOpacity>
+                  </View>
                 </View>
-                <View style={styles.actions}>
-                  <TouchableOpacity
-                    onPress={() => onMove(index, -1)}
-                    disabled={index === 0}
-                    hitSlop={8}
-                    accessibilityLabel="Move up"
-                    style={styles.iconBtn}
-                  >
-                    <Icon
-                      name="chevron-up"
-                      size={18}
-                      color={index === 0 ? HomeStudioTheme.muted : PraaniTheme.ink}
-                    />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => onMove(index, 1)}
-                    disabled={isLast}
-                    hitSlop={8}
-                    accessibilityLabel="Move down"
-                    style={styles.iconBtn}
-                  >
-                    <Icon
-                      name="chevron-down"
-                      size={18}
-                      color={isLast ? HomeStudioTheme.muted : PraaniTheme.ink}
-                    />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => onRemove(index)}
-                    hitSlop={8}
-                    accessibilityLabel="Remove session"
-                    style={styles.iconBtn}
-                  >
-                    <Icon name="trash-outline" size={17} color={HomeStudioTheme.textSecondary} />
-                  </TouchableOpacity>
+                <Text style={styles.title} numberOfLines={2}>
+                  {title}
+                </Text>
+                {meta ? (
+                  <Text style={styles.meta} numberOfLines={1}>
+                    {meta}
+                  </Text>
+                ) : null}
+                <View style={styles.cardFoot}>
+                  {duration ? (
+                    <View style={styles.durationPill}>
+                      <Text style={styles.durationText}>{duration}</Text>
+                    </View>
+                  ) : null}
+                  <Text style={styles.editHint}>Tap to change</Text>
+                  <Icon name="chevron-forward" size={13} color={HomeStudioTheme.leaf} />
                 </View>
               </View>
-              <Text style={styles.title}>{title}</Text>
-              {meta ? <Text style={styles.meta}>{meta}</Text> : null}
-              <Text style={styles.editHint}>Tap to change</Text>
+              <Image
+                source={dailyFlowCardArt(step)}
+                style={styles.thumb}
+                accessibilityIgnoresInvertColors
+              />
             </TouchableOpacity>
           </View>
         )
@@ -148,17 +180,27 @@ const styles = StyleSheet.create({
     width: 2,
     flex: 1,
     minHeight: 16,
-    backgroundColor: HomeStudioTheme.accentLine,
+    backgroundColor: 'rgba(46, 94, 78, 0.28)',
     marginVertical: 4,
   },
   card: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
-    padding: 14,
+    paddingVertical: 12,
+    paddingLeft: 14,
+    paddingRight: 12,
     marginBottom: 12,
+    ...PraaniTheme.shadowCard,
+  },
+  cardBody: {
+    flex: 1,
+    minWidth: 0,
   },
   cardLast: {
     marginBottom: 0,
@@ -200,11 +242,35 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
     marginTop: 2,
   },
+  cardFoot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 10,
+  },
+  durationPill: {
+    borderWidth: 1,
+    borderColor: HomeStudioTheme.accentLine,
+    backgroundColor: HomeStudioTheme.accentWash,
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  durationText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 11,
+    color: HomeStudioTheme.leaf,
+  },
   editHint: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
     color: HomeStudioTheme.leaf,
-    marginTop: 8,
+  },
+  thumb: {
+    width: 76,
+    height: 76,
+    borderRadius: 16,
+    backgroundColor: HomeStudioTheme.muted,
   },
   empty: {
     paddingVertical: 28,

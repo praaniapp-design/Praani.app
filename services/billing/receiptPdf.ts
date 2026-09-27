@@ -205,17 +205,6 @@ export function formatBillingPlace(city?: string, state?: string): string {
   return c || s
 }
 
-function billedLine(
-  label: string,
-  value: string,
-  y: number,
-  L: number,
-  ink: string,
-  muted: string
-) {
-  return [muted, text('F1', 8, L, y, label), ink, text('F4', 12, L, y - 15, value)]
-}
-
 function wrapLines(value: string, font: PdfFont, size: number, maxWidth: number): string[] {
   const words = value.split(/\s+/).filter(Boolean)
   const lines: string[] = []
@@ -284,30 +273,48 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   const LOGO_PAD = 5
   const LOGO_INNER = LOGO - LOGO_PAD * 2
 
-  const billed: string[] = [SUB, text('F2', 8, L, 652, 'BILLED TO')]
-  let billedY = 632
-  if (org) {
-    billed.push(...billedLine('Organization name', org, billedY, L, INK, SUB))
-    billedY -= 36
-  }
-  if (orgEmail) {
-    billed.push(...billedLine('Organization email', orgEmail, billedY, L, INK, SUB))
-    billedY -= 36
-  }
-  if (employeeId) {
-    billed.push(...billedLine('Employee ID number', employeeId, billedY, L, INK, SUB))
-    billedY -= 36
-  }
-  if (addressLines.length) {
-    billed.push(SUB, text('F1', 8, L, billedY, 'Address'), INK)
-    for (const line of addressLines) {
-      billedY -= 15
-      billed.push(text('F4', 11, L, billedY, line))
+  const person = titleCase(fields.memberName)
+  const billed: string[] = [SUB, text('F2', 8, L, 668, 'BILLED TO')]
+  let billedY = 648
+  const valueX = L + 108
+  const valueMax = C2 - 20 - valueX
+  const pushValue = (value: string) => {
+    const lines = wrapLines(value, 'F2', 9, valueMax)
+    for (const lineText of lines) {
+      billed.push(INK, text('F2', 9, valueX, billedY, lineText))
+      billedY -= 12
     }
-    billedY -= 21
+  }
+  if (person) {
+    billed.push(SUB, text('F1', 8, L, billedY, 'Name'))
+    pushValue(person)
+    billedY -= 4
   }
   if (billingMobile && billingMobile !== '-') {
-    billed.push(...billedLine('Mobile number', billingMobile, billedY, L, INK, SUB))
+    billed.push(SUB, text('F1', 8, L, billedY, 'Mobile number'))
+    pushValue(billingMobile)
+    billedY -= 4
+  }
+  if (addressLines.length) {
+    billed.push(SUB, text('F1', 8, L, billedY, 'Address'))
+    for (const line of addressLines) {
+      pushValue(line)
+    }
+    billedY -= 4
+  }
+  if (org) {
+    billed.push(SUB, text('F1', 8, L, billedY, 'Organization name'))
+    pushValue(org)
+    billedY -= 4
+  }
+  if (orgEmail) {
+    billed.push(SUB, text('F1', 8, L, billedY, 'Organization email'))
+    pushValue(orgEmail)
+    billedY -= 4
+  }
+  if (employeeId) {
+    billed.push(SUB, text('F1', 8, L, billedY, 'Employee ID number'))
+    pushValue(employeeId)
   }
 
   const details: string[] = [

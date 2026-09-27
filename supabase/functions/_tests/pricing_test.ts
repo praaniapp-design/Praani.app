@@ -1,5 +1,10 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
-import { planFromMemberType, FULL_PAISE, CORPORATE_PAISE } from '../_shared/pricing.ts'
+import {
+  planFromMemberType,
+  priceForPlan,
+  FULL_PAISE,
+  CORPORATE_PAISE,
+} from '../_shared/pricing.ts'
 
 Deno.test('planFromMemberType maps corporate to corporate paise', () => {
   const priced = planFromMemberType('corporate')
@@ -7,6 +12,15 @@ Deno.test('planFromMemberType maps corporate to corporate paise', () => {
   assertEquals(priced.amountPaise, CORPORATE_PAISE)
   assertEquals(priced.amountPaise, 199900)
   assertEquals(priced.memberType, 'corporate')
+})
+
+Deno.test('priceForPlan accepts only catalog plans and rejects spoofed values', () => {
+  assertEquals(priceForPlan('annual_corporate')?.amountPaise, CORPORATE_PAISE)
+  assertEquals(priceForPlan('annual_full')?.amountPaise, FULL_PAISE)
+  assertEquals(priceForPlan('annual_test'), null)
+  assertEquals(priceForPlan('corporate'), null)
+  assertEquals(priceForPlan('1'), null)
+  assertEquals(priceForPlan(null), null)
 })
 
 Deno.test('planFromMemberType maps other/null/test to full paise (not ₹1)', () => {

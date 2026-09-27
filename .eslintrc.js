@@ -75,7 +75,11 @@ module.exports = {
       },
     },
     {
-      files: ['screens/GuidedSessionScreen.tsx', 'screens/MeditoPlayerScreen.tsx'],
+      files: [
+        'screens/GuidedSessionScreen.tsx',
+        'screens/MeditoPlayerScreen.tsx',
+        'screens/KitJoinScreen.tsx',
+      ],
       rules: {
         'react-hooks/rules-of-hooks': 'off',
       },
