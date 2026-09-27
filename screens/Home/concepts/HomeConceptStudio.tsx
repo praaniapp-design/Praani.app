@@ -14,8 +14,6 @@ import { StudioTodayBlock } from '../../../components/home/studio/StudioTodayBlo
 import { MembershipGuestStrip } from '../../../components/billing/MembershipGuestStrip'
 import { MobileVerifyNudgeStrip } from '../../../components/billing/MobileVerifyNudgeStrip'
 import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
-import { HomeInstallCard } from '../../../components/pwa/HomeInstallCard'
-import { CorporateOfferAd } from '../../../components/marketing/CorporateOfferAd'
 import { CoachStrip } from '../../../components/home/coach/CoachStrip'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
@@ -26,7 +24,6 @@ import { useAppSelector } from '../../../hooks/useAppSelector'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
-import { usePwaInstall } from '../../../hooks/usePwaInstall'
 import { selectShowHomeStrip, selectShowMobileNudge } from '../../../redux/membershipPromptSlice'
 import { selectPhoneTrust } from '../../../services/billing/phoneTrust'
 import { store } from '../../../redux/store'
@@ -49,7 +46,7 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   const navigation = useNavigation()
   const dailyFlowMode = useAppSelector((s) => s.dailyRoutine.dailyFlowMode)
   const { height: windowHeight } = useWindowDimensions()
-  const { displayName, isPro, bootstrapComplete } = useEntitlements()
+  const { displayName } = useEntitlements()
   const { navigateMain, openModality } = useHomeConceptNav()
   const { dayPhase, currentStreak, minutesToday, daysThisWeek, todayCheckin, completedSessions } =
     useHomeConceptState()
@@ -109,19 +106,16 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
     }
   }, [navigation])
 
-  const { showHomeInstallCard } = usePwaInstall()
   const phoneTrust = useAppSelector(selectPhoneTrust)
   const showMobileNudge = useAppSelector(selectShowMobileNudge)
   const showMembershipStrip = useAppSelector(selectShowHomeStrip)
 
-  // At most one Home nudge: install → verify → membership.
-  const homeNudge: 'install' | 'verify' | 'membership' | null = showHomeInstallCard
-    ? 'install'
-    : showMobileNudge && !phoneTrust.isTrustedOnThisInstall
-    ? 'verify'
-    : showMembershipStrip
-    ? 'membership'
-    : null
+  const homeNudge: 'verify' | 'membership' | null =
+    showMobileNudge && !phoneTrust.isTrustedOnThisInstall
+      ? 'verify'
+      : showMembershipStrip
+      ? 'membership'
+      : null
 
   return (
     <View style={styles.root}>
@@ -149,7 +143,6 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           compact={compact}
         />
 
-        {homeNudge === 'install' ? <HomeInstallCard /> : null}
         {homeNudge === 'verify' ? <MobileVerifyNudgeStrip /> : null}
         {homeNudge === 'membership' ? <MembershipGuestStrip /> : null}
         <BillingSyncErrorStrip />
@@ -178,9 +171,6 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           compact={compact}
         />
       </HomeConceptShell>
-      {bootstrapComplete && !isPro ? (
-        <CorporateOfferAd onJoin={() => navigateMain('KitJoin')} />
-      ) : null}
     </View>
   )
 }

@@ -1,19 +1,12 @@
 import React from 'react'
-import { Image, Platform, Pressable, StyleSheet, View } from 'react-native'
-import {
-  catalogRupeesForPlan,
-  corporateCompareAtRupees,
-  corporateSavingsRupees,
-} from '../../constants/MembershipPricing'
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { catalogRupeesForPlan } from '../../constants/MembershipPricing'
 import type { MemberType } from '../../constants/MembershipPricing'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
 
 const C = ProductCopy.membership
-const CORPORATE_ART = require('../../assets/images/membership/plan-corporate.png')
-const PUBLIC_ART = require('../../assets/images/membership/plan-public.png')
-const CORPORATE_RATIO = 1200 / 445
-const PUBLIC_RATIO = 1200 / 298
 
 type Props = {
   value: MemberType | null
@@ -31,8 +24,6 @@ export function PlanSelector({ value, onChange, compact }: Props): React.ReactEl
   const publicSelected = value === 'other'
   const corporatePrice = catalogRupeesForPlan('annual_corporate')
   const publicPrice = catalogRupeesForPlan('annual_full')
-  const compareAt = corporateCompareAtRupees()
-  const savings = corporateSavingsRupees()
 
   return (
     <View
@@ -40,54 +31,64 @@ export function PlanSelector({ value, onChange, compact }: Props): React.ReactEl
       accessibilityRole="radiogroup"
       accessibilityLabel={C.headline}
     >
-      <Pressable
-        style={({ pressed }) => [
-          styles.card,
-          corporateSelected && styles.cardOn,
-          pressed && styles.pressed,
-          Platform.OS === 'web' && styles.pointer,
-        ]}
+      <PlanCard
+        selected={corporateSelected}
+        name={C.planCorporate}
+        price={corporatePrice}
+        period={C.planCorporatePeriod}
+        note={C.planCorporateBullets[1]}
         onPress={() => onChange('corporate')}
-        accessibilityRole="radio"
-        accessibilityState={{ selected: corporateSelected }}
-        accessibilityLabel={`${C.planCorporateHeadline}. ₹${inr(corporatePrice)} ${
-          C.planPricePeriod
-        }, was ₹${inr(compareAt)}. ${C.planCorporateSave.replace('{n}', inr(savings))}`}
-      >
-        <View style={[styles.frame, { aspectRatio: CORPORATE_RATIO }]}>
-          <Image
-            source={CORPORATE_ART}
-            style={styles.art}
-            resizeMode="contain"
-            accessibilityElementsHidden
-          />
-        </View>
-        <Radio selected={corporateSelected} />
-      </Pressable>
-
-      <Pressable
-        style={({ pressed }) => [
-          styles.card,
-          publicSelected && styles.cardOn,
-          pressed && styles.pressed,
-          Platform.OS === 'web' && styles.pointer,
-        ]}
+      />
+      <PlanCard
+        selected={publicSelected}
+        name={C.planStandard}
+        price={publicPrice}
+        period={C.planStandardBullets[1]}
         onPress={() => onChange('other')}
-        accessibilityRole="radio"
-        accessibilityState={{ selected: publicSelected }}
-        accessibilityLabel={`${C.planStandard}. ₹${inr(publicPrice)} ${C.planPricePeriod}`}
-      >
-        <View style={[styles.frame, { aspectRatio: PUBLIC_RATIO }]}>
-          <Image
-            source={PUBLIC_ART}
-            style={styles.art}
-            resizeMode="contain"
-            accessibilityElementsHidden
-          />
-        </View>
-        <Radio selected={publicSelected} />
-      </Pressable>
+      />
     </View>
+  )
+}
+
+function PlanCard({
+  selected,
+  name,
+  price,
+  period,
+  note,
+  onPress,
+}: {
+  selected: boolean
+  name: string
+  price: number
+  period: string
+  note?: string
+  onPress: () => void
+}): React.ReactElement {
+  const label = note
+    ? `${name}. ₹${inr(price)} ${period}. ${note}`
+    : `${name}. ₹${inr(price)} ${period}`
+  return (
+    <Pressable
+      style={({ pressed }) => [
+        styles.card,
+        selected && styles.cardOn,
+        pressed && styles.pressed,
+        Platform.OS === 'web' && styles.pointer,
+      ]}
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+    >
+      <View style={styles.copy}>
+        <Text style={styles.name}>{name}</Text>
+        <Text style={styles.price}>₹{inr(price)}</Text>
+        <Text style={styles.period}>{period}</Text>
+        {note ? <Text style={styles.note}>{note}</Text> : null}
+      </View>
+      <Radio selected={selected} />
+    </Pressable>
   )
 }
 
@@ -100,49 +101,67 @@ function Radio({ selected }: { selected: boolean }): React.ReactElement {
 }
 
 const styles = StyleSheet.create({
-  plans: { gap: 14, marginBottom: PraaniTheme.spacing.lg, width: '100%' },
+  plans: { gap: 12, marginBottom: PraaniTheme.spacing.lg, width: '100%' },
   plansCompact: { gap: 10 },
   pointer: { cursor: 'pointer' },
   pressed: { opacity: 0.94 },
   card: {
     width: '100%',
-    borderRadius: 22,
+    borderRadius: 18,
     borderWidth: 2,
-    borderColor: 'transparent',
-    overflow: 'hidden',
-    position: 'relative',
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
   cardOn: {
     borderColor: PraaniTheme.primary,
   },
-  frame: {
-    width: '100%',
+  copy: { flex: 1, gap: 2 },
+  name: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.sub,
   },
-  art: {
-    width: '100%',
-    height: '100%',
+  price: {
+    fontFamily: DisplayFonts.bold,
+    fontSize: 32,
+    lineHeight: 38,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.6,
+  },
+  period: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.ink,
+  },
+  note: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.primary,
+    marginTop: 2,
   },
   radio: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     borderWidth: 2,
-    borderColor: '#C5CDC8',
+    borderColor: PraaniTheme.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
   },
   radioOn: {
     borderColor: PraaniTheme.primary,
-    backgroundColor: PraaniTheme.primary,
   },
   radioDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PraaniTheme.primary,
   },
 })

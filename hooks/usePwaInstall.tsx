@@ -17,9 +17,6 @@ const SNOOZE_UNTIL_KEY = '@pwa/install-snooze-until'
 const SESSION_COUNT_KEY = '@pwa/session-count'
 const LEGACY_DISMISS_KEY = '@pwa/install-dismissed'
 
-/** Delay before the Home install card appears so studio content loads first. */
-export const HOME_INSTALL_CARD_DELAY_MS = 1200
-
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
@@ -317,7 +314,6 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(false)
   const [dismissedThisVisit, setDismissedThisVisit] = useState(false)
-  const [cardDelayReady, setCardDelayReady] = useState(false)
   const [installSheetOpen, setInstallSheetOpen] = useState(false)
   const [installGuideKind, setInstallGuideKind] = useState<PwaInstallGuideKind>('ios-safari')
   const [phoneOrTablet, setPhoneOrTablet] = useState(false)
@@ -363,10 +359,6 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
         AsyncStorage.removeItem(SESSION_COUNT_KEY),
       ])
     })()
-
-    const delayTimer = window.setTimeout(() => {
-      setCardDelayReady(true)
-    }, HOME_INSTALL_CARD_DELAY_MS)
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault()
@@ -431,7 +423,6 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('focus', onFocus)
     return () => {
-      window.clearTimeout(delayTimer)
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
       window.removeEventListener('appinstalled', onInstalled)
       document.removeEventListener('visibilitychange', onVisibility)
@@ -628,14 +619,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
   const showInstallGuide = Platform.OS === 'web' && !isInstalled && installSheetOpen
 
-  /** Every visit on phone/tablet until installed; X only hides this visit.
-   * Join-pending skips the delay so the card appears immediately after /join. */
-  const showHomeInstallCard =
-    Platform.OS === 'web' &&
-    phoneOrTablet &&
-    !isInstalled &&
-    !dismissedThisVisit &&
-    (cardDelayReady || fromJoinPending)
+  /** Home no longer leads with install. Profile asks once, on a phone. */
+  const showHomeInstallCard = false
 
   const liveGuideKind = resolveInstallGuideKind({
     canPromptInstall: Boolean(deferredPrompt) || Boolean(readStashedPrompt()),

@@ -43,13 +43,10 @@ import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { Button } from '../../components/ui/Button'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
 import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
-import { isInstalledPwa, isPhoneOrTablet as detectPhoneOrTablet } from '../../hooks/usePwaInstall'
 import { reportError } from '../../services/monitoring/reportError'
 import { toUserFacingError } from '../../utils/userFacingError'
 
 type Step = 'welcome' | 'install' | 'signIn' | 'otp'
-
-const leadWithInstall = Platform.OS === 'web' && detectPhoneOrTablet() && !isInstalledPwa()
 
 const OB = ProductCopy.onboarding
 const DEFAULT_MINUTES: AvailableMinutes = 5
@@ -59,7 +56,7 @@ export default function OnboardingFlow() {
   const phoneTrust = useAppSelector(selectPhoneTrust)
   const existingDisplayName = useAppSelector((s) => s.billing?.displayName ?? null)
 
-  const [step, setStep] = useState<Step>(leadWithInstall ? 'install' : 'welcome')
+  const [step, setStep] = useState<Step>('welcome')
   const [name, setName] = useState(existingDisplayName?.trim() ?? '')
   const [mobile, setMobile] = useState(phoneTrust.verifiedPhone ?? '')
   const [mobileError, setMobileError] = useState<string | null>(null)

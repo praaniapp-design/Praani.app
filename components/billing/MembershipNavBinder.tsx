@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react'
+import { Platform } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
@@ -19,6 +20,7 @@ import {
 import { getSupabase } from '../../services/billing/supabase'
 import type { MainStackParamList } from '../../types'
 import { resolveMainStackNavigation } from '../../utils/navigateToMain'
+import { takePendingEntryPath } from '../../utils/pendingEntryPath'
 
 function useMainStackNavigation(): StackNavigationProp<MainStackParamList> {
   const navigation = useNavigation<StackNavigationProp<MainStackParamList>>()
@@ -46,6 +48,36 @@ export function MembershipNavBinder(): null {
   const pendingCheckout = useAppSelector((s) => s.membershipPrompt.pendingOpenCheckout)
   const pendingSignIn = useAppSelector((s) => s.membershipPrompt.pendingOpenSignIn)
   const phoneTrust = useAppSelector(selectPhoneTrust)
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return
+    }
+    const pending = takePendingEntryPath()
+    if (!pending) {
+      return
+    }
+    const [path, query = ''] = pending.split('?')
+    if (window.location.pathname === path) {
+      return
+    }
+    if (path.startsWith('/membership/headphones')) {
+      navigation.navigate('HeadphoneClaim')
+      return
+    }
+    if (path.startsWith('/membership/verify-email')) {
+      const token = new URLSearchParams(query).get('token') ?? undefined
+      navigation.navigate('VerifyOrgEmail', { token })
+      return
+    }
+    if (path.startsWith('/membership')) {
+      navigation.navigate('KitJoin', { mode: 'join' })
+      return
+    }
+    if (path.startsWith('/join')) {
+      navigation.navigate('JoinInstall')
+    }
+  }, [navigation])
 
   useEffect(() => {
     registerMembershipOpener(() => {

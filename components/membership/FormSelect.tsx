@@ -55,8 +55,13 @@ function WebNativeSelect({
     'select',
     {
       value,
+      size: 1,
       onChange: (e: { target: { value: string } }) => onChange(e.target.value),
-      style: webSelectStyle,
+      style: {
+        ...webSelectStyle,
+        height: 48,
+        boxSizing: 'border-box',
+      },
     },
     [
       React.createElement('option', { key: '__empty', value: '' }, placeholder),
@@ -81,21 +86,6 @@ export function FormSelect({
   const selected = options.find((o) => o.value === value)
 
   if (Platform.OS === 'web' && !searchable) {
-    return (
-      <View style={styles.field}>
-        <Text style={styles.label}>{label}</Text>
-        <WebNativeSelect
-          value={value}
-          options={options}
-          onChange={onChange}
-          placeholder={placeholder}
-        />
-      </View>
-    )
-  }
-
-  // Searchable lists (e.g. states) use the sheet even on web.
-  if (Platform.OS === 'web' && searchable) {
     return (
       <View style={styles.field}>
         <Text style={styles.label}>{label}</Text>

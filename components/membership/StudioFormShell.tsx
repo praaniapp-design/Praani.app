@@ -30,6 +30,7 @@ export function StudioFormShell({
 }: Props): React.ReactElement {
   const scroll = (
     <ScrollView
+      style={styles.flex}
       contentContainerStyle={[styles.scroll, scrollStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
@@ -71,10 +72,12 @@ export function StudioFormShell({
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
+    minHeight: 0,
     backgroundColor: HomeStudioTheme.canvas,
   },
   shell: {
     flex: 1,
+    minHeight: 0,
     width: '100%',
     alignSelf: 'center',
     paddingHorizontal: 20,
@@ -83,7 +86,7 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 4,
   },
-  flex: { flex: 1 },
+  flex: { flex: 1, minHeight: 0 },
   scroll: {
     flexGrow: 1,
     paddingBottom: 36,

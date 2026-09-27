@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -89,9 +89,6 @@ function headphoneSubtitle(claimStatus: string | null): string {
   return claimStatus.charAt(0).toUpperCase() + claimStatus.slice(1)
 }
 
-const MEMBERSHIP_POSTER = require('../../assets/images/membership/praani-poster.png')
-const POSTER_ASPECT = 1457 / 1080
-
 function MembershipPitchCard({ onJoin }: { onJoin: () => void }): React.ReactElement {
   return (
     <Pressable
@@ -100,9 +97,9 @@ function MembershipPitchCard({ onJoin }: { onJoin: () => void }): React.ReactEle
       accessibilityRole="button"
       accessibilityLabel={P.joinCta}
     >
-      <View style={styles.pitchFrame}>
-        <Image source={MEMBERSHIP_POSTER} style={styles.pitchPoster} resizeMode="contain" />
-      </View>
+      <Text style={styles.pitchTitle}>{P.pitchTitle}</Text>
+      <Text style={styles.pitchBody}>{P.pitchBody}</Text>
+      <Text style={styles.pitchCta}>{P.joinCta}</Text>
     </Pressable>
   )
 }
@@ -115,6 +112,7 @@ function MembershipStatusCard({
   receiptBusy,
   onHeadphones,
   onReceipt,
+  showKit,
 }: {
   planLabel: string
   expiresLabel: string | null
@@ -123,6 +121,7 @@ function MembershipStatusCard({
   receiptBusy: boolean
   onHeadphones: () => void
   onReceipt: () => void
+  showKit: boolean
 }): React.ReactElement {
   return (
     <View style={styles.statusHeroCard}>
@@ -152,24 +151,26 @@ function MembershipStatusCard({
               <Text style={styles.heroActionBtnTitle}>
                 {receiptBusy ? M.opening : P.paymentReceipt}
               </Text>
-              <Text style={styles.heroActionBtnSub}>Tax Invoice (PDF)</Text>
+              <Text style={styles.heroActionBtnSub}>{P.receiptDownload}</Text>
             </View>
           </Pressable>
         ) : null}
 
-        <Pressable
-          style={styles.heroActionButton}
-          onPress={onHeadphones}
-          accessibilityRole="button"
-        >
-          <View style={styles.heroActionIconCircle}>
-            <Icon name="headset-outline" size={20} color={PraaniTheme.primary} />
-          </View>
-          <View style={styles.heroActionTextWrap}>
-            <Text style={styles.heroActionBtnTitle}>{P.memberHeadphones}</Text>
-            <Text style={styles.heroActionBtnSub}>{headphoneSubtitle(claimStatus)}</Text>
-          </View>
-        </Pressable>
+        {showKit ? (
+          <Pressable
+            style={styles.heroActionButton}
+            onPress={onHeadphones}
+            accessibilityRole="button"
+          >
+            <View style={styles.heroActionIconCircle}>
+              <Icon name="headset-outline" size={20} color={PraaniTheme.primary} />
+            </View>
+            <View style={styles.heroActionTextWrap}>
+              <Text style={styles.heroActionBtnTitle}>{P.memberHeadphones}</Text>
+              <Text style={styles.heroActionBtnSub}>{headphoneSubtitle(claimStatus)}</Text>
+            </View>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   )
@@ -179,7 +180,7 @@ export default function ProfileScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets()
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const dispatch = useAppDispatch()
-  const { isInstalled, requestInstall } = usePwaInstall()
+  const { isInstalled, isPhoneOrTablet, requestInstall } = usePwaInstall()
   const { isPro, planExpiresAt, username, displayName } = useEntitlements()
   const phoneTrust = useAppSelector(selectPhoneTrust)
   /** OTP-verified on this device (member or onboarding) — not the same as Pro. */
@@ -187,6 +188,7 @@ export default function ProfileScreen({ navigation }: Props) {
     phoneTrust.isTrustedOnThisInstall ||
     Boolean(username && username.replace(/\D/g, '').length === 10)
   const rootNav = useNavigation()
+  const [planCode, setPlanCode] = React.useState<string | null>(null)
   const [claimStatus, setClaimStatus] = React.useState<string | null>(null)
   const [hasReceipt, setHasReceipt] = React.useState(false)
   const [receiptBusy, setReceiptBusy] = React.useState(false)
@@ -197,6 +199,7 @@ export default function ProfileScreen({ navigation }: Props) {
   React.useEffect(() => {
     if (!isPro) {
       setClaimStatus(null)
+      setPlanCode(null)
       setHasReceipt(false)
       setPlanLabel(M.planStandard)
       setExpiresLabel(null)
@@ -226,6 +229,7 @@ export default function ProfileScreen({ navigation }: Props) {
           : profile.memberType === 'test'
           ? 'annual_test'
           : 'annual_full')
+      setPlanCode(plan)
 
       setPlanLabel(
         planLabelFromPaymentPlan(plan, {
@@ -284,7 +288,7 @@ export default function ProfileScreen({ navigation }: Props) {
     }
   }
 
-  const showInstall = Platform.OS === 'web' && !isInstalled
+  const showInstall = Platform.OS === 'web' && isPhoneOrTablet && !isInstalled
 
   return (
     <View style={styles.root}>
@@ -316,6 +320,7 @@ export default function ProfileScreen({ navigation }: Props) {
               receiptBusy={receiptBusy}
               onHeadphones={openHeadphones}
               onReceipt={() => void onDownloadReceipt()}
+              showKit={planCode === 'annual_corporate'}
             />
           ) : (
             <MembershipPitchCard onJoin={openMembership} />
@@ -424,16 +429,29 @@ const styles = StyleSheet.create({
   pitchCard: {
     borderRadius: PraaniTheme.radius.card,
     marginBottom: 18,
-    overflow: 'hidden',
+    backgroundColor: PraaniTheme.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    padding: PraaniTheme.spacing.md,
+    gap: 6,
     ...PraaniTheme.shadowCard,
   },
-  pitchFrame: {
-    width: '100%',
-    aspectRatio: POSTER_ASPECT,
+  pitchTitle: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 18,
+    color: PraaniTheme.ink,
   },
-  pitchPoster: {
-    width: '100%',
-    height: '100%',
+  pitchBody: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.sub,
+  },
+  pitchCta: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.primary,
+    marginTop: 4,
   },
   statusHeroCard: {
     backgroundColor: PraaniTheme.card,

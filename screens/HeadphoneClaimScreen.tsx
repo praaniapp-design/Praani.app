@@ -74,6 +74,13 @@ function formatEta(date: Date): string {
 }
 
 export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement {
+  const leaveClaim = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack()
+      return
+    }
+    goToMainHome(navigation)
+  }
   const { username, displayName, isPro } = useEntitlements()
   const [fullName, setFullName] = useState(displayName ?? '')
   const [accountMobile, setAccountMobile] = useState(username ?? '')
@@ -203,11 +210,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
 
   if (!isPro) {
     return (
-      <StudioFormShell
-        title={C.title}
-        subtitle={C.subtitle}
-        onBack={() => goToMainHome(navigation)}
-      >
+      <StudioFormShell title={C.title} onBack={leaveClaim}>
         <View style={styles.gate}>
           <View style={styles.gateIcon}>
             <Icon name="headset-outline" size={32} color={PraaniTheme.primary} />
@@ -228,7 +231,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         ? ProductCopy.membership.claimStatusDelivered
         : ProductCopy.membership.claimStatusClaimed
     return (
-      <StudioFormShell title={C.title} onBack={() => goToMainHome(navigation)}>
+      <StudioFormShell title={C.title} onBack={leaveClaim}>
         <View style={styles.gate}>
           <View style={styles.gateIcon}>
             <Icon name="checkmark-circle" size={36} color={PraaniTheme.primary} />
@@ -392,7 +395,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     return (
       <StudioFormShell
         title={C.title}
-        onBack={() => goToMainHome(navigation)}
+        onBack={leaveClaim}
         footer={
           <Button label={C.claimSuccessCta} onPress={() => goToMainHome(navigation)} fullWidth />
         }
@@ -505,7 +508,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     <StudioFormShell
       title={C.title}
       subtitle={C.subtitle}
-      onBack={() => goToMainHome(navigation)}
+      onBack={leaveClaim}
       keyboardAvoid
       footer={
         <View style={styles.footer}>

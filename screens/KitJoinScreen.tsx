@@ -122,7 +122,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const phoneTrust = useAppSelector(selectPhoneTrust)
   const phoneOtpVerifiedPhone = useAppSelector((s) => s.billing?.phoneOtpVerifiedPhone ?? null)
   const phoneOtpSkipped = useAppSelector((s) => s.billing?.phoneOtpSkipped ?? false)
-  const { isInstalled, requestInstall } = usePwaInstall()
+  const { isInstalled, isPhoneOrTablet, requestInstall } = usePwaInstall()
   const signInMode = route.params?.mode === 'signIn'
   const verifyMobileMode = route.params?.mode === 'verifyMobile'
   const previewPostPay = isLocalPostPayPreview(route.params?.mode)
@@ -390,18 +390,16 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (payment) {
       setPaidSummary(payment)
     }
-    const hasBilling = Boolean(
-      (payment?.billingAddress && payment?.billingMobile) ||
-        (profile.billingAddress && profile.billingMobile)
-    )
     if (isPaid) {
       setFlow((current) => {
         // Don't interrupt active OTP / sign-in / first-time confirm.
-        if (current === 'otp' || current === 'signIn' || current === 'paidConfirm') {
+        if (
+          current === 'otp' ||
+          current === 'signIn' ||
+          current === 'paidConfirm' ||
+          current === 'billing'
+        ) {
           return current
-        }
-        if (!hasBilling) {
-          return 'billing'
         }
         return 'member'
       })
@@ -471,10 +469,14 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setFieldErrors({})
     if (flow === 'signIn') {
       if (signInMode || verifyMobileMode) {
+        if (navigation.canGoBack()) {
+          navigation.goBack()
+          return
+        }
         leaveToMainOrBack(navigation)
         return
       }
-      setFlow('details')
+      setFlow('plan')
       return
     }
     if (flow === 'otp') {
@@ -486,11 +488,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return
     }
     if (flow === 'paidConfirm') {
-      // Stay in membership shell — confirmation is required after pay.
+      leaveToMainOrBack(navigation)
       return
     }
     if (flow === 'billing' && justPaid) {
       setFlow('paidConfirm')
+      return
+    }
+    if (navigation.canGoBack()) {
+      navigation.goBack()
       return
     }
     // From onboarding, KitJoin can be the only stack screen —
@@ -678,8 +684,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           setPaidSummary(payment)
           setPaid(true)
           await refresh()
-          const hasBilling = Boolean(payment.billingAddress && payment.billingMobile)
-          setFlow(hasBilling ? 'member' : 'billing')
+          setFlow('member')
           return
         }
         const type = authProfile.memberType || memberType
@@ -782,10 +787,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           setPaidSummary(payment)
           setPaid(true)
           await refresh()
-          // Returning paid member: hub if billing done, else activation — never skip.
-          const hasBilling = Boolean(payment.billingAddress && payment.billingMobile)
-          setFlow(hasBilling ? 'member' : 'billing')
-          if (signInMode && hasBilling) {
+          setFlow('member')
+          if (signInMode) {
             leaveAfterAuth()
           }
         } else {
@@ -830,9 +833,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             setPaidSummary(payment)
             setPaid(true)
             await refresh()
-            const hasBilling = Boolean(payment.billingAddress && payment.billingMobile)
-            setFlow(hasBilling ? 'member' : 'billing')
-            if (signInMode && hasBilling) {
+            setFlow('member')
+            if (signInMode) {
               leaveAfterAuth()
             }
             return
@@ -980,12 +982,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       }
       setPaid(true)
       setPaidSummary(payment)
-      const hasBilling = Boolean(payment.billingAddress && payment.billingMobile)
-      if (!hasBilling) {
-        seedFulfillmentFromJoin()
-        setFlow('billing')
-        return
-      }
       setFlow('member')
       if (signInMode) {
         leaveAfterAuth()
@@ -1185,7 +1181,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     } else if (flow === 'details') {
       void onPay()
     } else if (flow === 'paidConfirm') {
-      onContinueFromPaidConfirm()
+      leaveToMainOrBack(navigation)
     } else if (flow === 'billing') {
       void onSaveBilling()
     }
@@ -1208,7 +1204,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return `${C.pay} · ₹${price.toLocaleString('en-IN')}`
     }
     if (flow === 'paidConfirm') {
-      return C.paidConfirmContinue
+      return C.enterStudio
     }
     if (flow === 'billing') {
       return isCorporatePlan ? C.billingSaveCorporate : C.billingSave
@@ -1242,8 +1238,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   return (
     <View style={{ flex: 1 }}>
       <StudioFormShell
-        title={flow === 'signIn' && !silentSignIn ? '' : title}
-        subtitle={flow === 'signIn' && !silentSignIn ? undefined : subtitle}
+        title={title}
+        subtitle={subtitle}
         onBack={goBack}
         keyboardAvoid
         contentMaxWidth={flow === 'plan' ? 760 : 480}
@@ -1259,7 +1255,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 loading={busy && !checkoutStatus}
                 disabled={payDisabled || planDisabled || Boolean(checkoutStatus)}
               />
-              {flow === 'billing' && !justPaid && !previewPostPay ? (
+              {flow === 'billing' && !previewPostPay ? (
                 <Pressable
                   onPress={() => {
                     setFieldErrors({})
@@ -1288,6 +1284,31 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   {C.paidConfirmPaymentId}: {paidSummary.razorpayPaymentId}
                 </Text>
               ) : null}
+              <Button
+                label={receiptBusy ? C.opening : C.receipt}
+                onPress={() => {
+                  if (receiptBusy) {
+                    return
+                  }
+                  const hasAddress = Boolean(
+                    fulfillment.address.trim() && fulfillment.pincode.trim()
+                  )
+                  if (!hasAddress) {
+                    onContinueFromPaidConfirm()
+                    return
+                  }
+                  void onDownloadReceipt()
+                }}
+                disabled={receiptBusy}
+                fullWidth
+              />
+              <Pressable
+                onPress={onContinueFromPaidConfirm}
+                style={styles.linkBtn}
+                accessibilityRole="button"
+              >
+                <Text style={styles.linkText}>{C.postPayReceiptSection}</Text>
+              </Pressable>
             </View>
           </StudioCard>
         ) : null}
@@ -1309,7 +1330,12 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
         {flow === 'member' ? (
           <>
-            <WelcomeHeader justPaid={justPaid} expiresLabel={expiresLabel} planLabel={planTitle} />
+            <WelcomeHeader
+              justPaid={justPaid}
+              expiresLabel={expiresLabel}
+              planLabel={planTitle}
+              showKit={isCorporatePlan}
+            />
 
             {/* Prominent Invoice & Billing Hero */}
             <StudioCard padded style={styles.heroActionCard}>
@@ -1338,39 +1364,38 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               />
             </StudioCard>
 
-            {/* Prominent Welcome Kit Claim Hero */}
-            <StudioCard padded style={styles.heroActionCard}>
-              <View style={styles.heroActionHeader}>
-                <View style={styles.heroActionIconWrap}>
-                  <Text style={styles.heroActionEmoji}>🎧</Text>
-                </View>
-                <View style={styles.heroActionCopy}>
-                  <Text style={styles.heroActionTitle}>Studio Headphones Kit</Text>
-                  <Text style={styles.heroActionSub}>
-                    {claimed
-                      ? `Status: ${claimLabel}`
-                      : 'Complimentary ANC studio headphones included with your membership'}
-                  </Text>
-                </View>
-              </View>
-              {!claimed ? (
-                <Button
-                  label={C.claimHeadphones}
-                  onPress={() => navigation.navigate('HeadphoneClaim')}
-                  fullWidth
-                  style={styles.claimKitBtn}
-                />
-              ) : (
-                <View style={styles.claimedBadgeRow}>
-                  <Text style={styles.claimedBadgeLabel}>Claim Status:</Text>
-                  <View style={styles.claimedBadgePill}>
-                    <Text style={styles.claimedBadgeText}>{claimLabel}</Text>
+            {isCorporatePlan ? (
+              <StudioCard padded style={styles.heroActionCard}>
+                <View style={styles.heroActionHeader}>
+                  <View style={styles.heroActionIconWrap}>
+                    <Text style={styles.heroActionEmoji}>🎧</Text>
+                  </View>
+                  <View style={styles.heroActionCopy}>
+                    <Text style={styles.heroActionTitle}>{C.planCorporateGiftTitle}</Text>
+                    <Text style={styles.heroActionSub}>
+                      {claimed ? `Status: ${claimLabel}` : C.planCorporateGiftLine}
+                    </Text>
                   </View>
                 </View>
-              )}
-            </StudioCard>
+                {!claimed ? (
+                  <Button
+                    label={C.claimHeadphones}
+                    onPress={() => navigation.navigate('HeadphoneClaim')}
+                    fullWidth
+                    style={styles.claimKitBtn}
+                  />
+                ) : (
+                  <View style={styles.claimedBadgeRow}>
+                    <Text style={styles.claimedBadgeLabel}>Claim Status:</Text>
+                    <View style={styles.claimedBadgePill}>
+                      <Text style={styles.claimedBadgeText}>{claimLabel}</Text>
+                    </View>
+                  </View>
+                )}
+              </StudioCard>
+            ) : null}
 
-            {Platform.OS === 'web' && !isInstalled ? (
+            {Platform.OS === 'web' && isPhoneOrTablet && !isInstalled ? (
               <StudioCard>
                 <StudioActionRow
                   icon="download-outline"
@@ -1432,7 +1457,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
         {flow === 'signIn' && !silentSignIn ? (
           <MobileOtpPanel
-            showBrand
             initialPhone={mobile}
             initialName={name || displayName || ''}
             allowEditPhone
@@ -1658,10 +1682,12 @@ function WelcomeHeader({
   justPaid,
   expiresLabel,
   planLabel,
+  showKit,
 }: {
   justPaid: boolean
   expiresLabel: string | null
   planLabel: string
+  showKit: boolean
 }): React.ReactElement {
   return (
     <View style={styles.welcome}>
@@ -1676,8 +1702,7 @@ function WelcomeHeader({
       ) : null}
       <View style={styles.welcomeBenefits}>
         <Text style={styles.welcomeBenefit}>· {C.benefitLibrary}</Text>
-        <Text style={styles.welcomeBenefit}>· {C.benefitOffline}</Text>
-        <Text style={styles.welcomeBenefit}>· {C.benefitHeadphones}</Text>
+        {showKit ? <Text style={styles.welcomeBenefit}>· {C.benefitHeadphones}</Text> : null}
       </View>
     </View>
   )
@@ -1953,14 +1978,14 @@ const styles = StyleSheet.create({
   },
   termsRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
+    alignItems: 'center',
+    gap: 8,
     marginBottom: 8,
     marginTop: 4,
   },
   checkboxHit: {
-    width: 44,
-    height: 44,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -1994,7 +2019,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: PraaniTheme.sub,
-    paddingTop: 12,
   },
   termsLink: {
     color: PraaniTheme.primary,

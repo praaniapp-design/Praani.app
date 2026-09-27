@@ -96,7 +96,6 @@ export function IosAddToHomeSheet() {
     showInstallGuide,
     installGuideKind,
     closeInstallSheet,
-    dismiss,
     copyInstallLink,
     openInSystemBrowser,
   } = usePwaInstall()
@@ -177,21 +176,11 @@ export function IosAddToHomeSheet() {
             style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
             onPress={closeInstallSheet}
             accessibilityRole="button"
-            accessibilityLabel={I.gotIt}
+            accessibilityLabel={I.notNow}
           >
-            <Text style={styles.btnText}>{I.gotIt}</Text>
+            <Text style={styles.btnText}>{I.notNow}</Text>
           </Pressable>
         )}
-        <Pressable
-          style={({ pressed }) => [styles.linkBtn, pressed && styles.btnPressed]}
-          onPress={() => {
-            void dismiss()
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={I.notNow}
-        >
-          <Text style={styles.linkText}>{I.notNow}</Text>
-        </Pressable>
       </View>
     </View>
   )
