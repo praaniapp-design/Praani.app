@@ -1,0 +1,15 @@
+These WOFF2 files in public/fonts are subsets of Inter and Fraunces.
+
+The SIL Open Font License allows subsetting. Neither Inter nor Fraunces
+declares a Reserved Font Name in its copyright statement or name table,
+so the family names are unchanged.
+
+Each file keeps Basic Latin, Latin-1 Supplement, Latin Extended-A,
+General Punctuation, the rupee sign (U+20B9), and the other non-ASCII
+characters used in the app source, except emoji (those fall back to the
+system font). Inter keeps the tnum feature used for tabular figures.
+Glyphs the source fonts do not contain (Inter: U+22EE; Fraunces: U+2713,
+U+2192, U+1E45, U+22EE) are unchanged from the full files.
+
+The full OFL text is in LICENSE-Inter.txt and LICENSE-Fraunces.txt.
+The font name tables still carry the copyright and license URL.
