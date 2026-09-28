@@ -556,12 +556,12 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   sessionRoot: {
     flex: 1,
-    backgroundColor: '#F3EEE4',
+    backgroundColor: HomeStudioTheme.canvas,
     overflow: 'hidden',
   },
   countInPage: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.cream,
+    backgroundColor: HomeStudioTheme.canvas,
   },
   safe: {
     flex: 1,

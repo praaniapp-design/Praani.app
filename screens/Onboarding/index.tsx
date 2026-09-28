@@ -45,11 +45,28 @@ import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
 import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
 import { reportError } from '../../services/monitoring/reportError'
 import { toUserFacingError } from '../../utils/userFacingError'
+import { pendingEntryKind, peekPendingEntryPath } from '../../utils/pendingEntryPath'
 
 type Step = 'welcome' | 'install' | 'signIn' | 'otp'
 
 const OB = ProductCopy.onboarding
 const DEFAULT_MINUTES: AvailableMinutes = 5
+
+function welcomePrimaryLabel(
+  entryKind: 'membership' | 'join' | null,
+  mobileLength: number
+): string {
+  if (entryKind === 'membership') {
+    return ProductCopy.paywall.homeStripCta
+  }
+  if (entryKind === 'join') {
+    return ProductCopy.install.installPraani
+  }
+  if (mobileLength === 10) {
+    return OB.verifyCta
+  }
+  return 'Start'
+}
 
 export default function OnboardingFlow() {
   const dispatch = useAppDispatch()
@@ -57,6 +74,7 @@ export default function OnboardingFlow() {
   const existingDisplayName = useAppSelector((s) => s.billing?.displayName ?? null)
 
   const [step, setStep] = useState<Step>('welcome')
+  const [entryKind] = useState(() => pendingEntryKind(peekPendingEntryPath()))
   const [name, setName] = useState(existingDisplayName?.trim() ?? '')
   const [mobile, setMobile] = useState(phoneTrust.verifiedPhone ?? '')
   const [mobileError, setMobileError] = useState<string | null>(null)
@@ -458,10 +476,13 @@ export default function OnboardingFlow() {
 
                 <View style={styles.ctaStack}>
                   <Button
-                    label={mobile.length === 10 ? OB.verifyCta : 'Start'}
-                    onPress={onStart}
+                    label={welcomePrimaryLabel(entryKind, mobile.length)}
+                    onPress={entryKind ? onSkip : onStart}
                     fullWidth
                   />
+                  {entryKind === 'membership' ? (
+                    <Text style={styles.pendingNote}>{ProductCopy.profile.pitchBody}</Text>
+                  ) : null}
                 </View>
 
                 <View style={styles.phoneBlock}>
@@ -594,13 +615,30 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 8,
   },
-  signInLink: { alignItems: 'center', paddingVertical: 8 },
+  signInLink: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingVertical: 8,
+  },
   signInText: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     color: PraaniTheme.sub,
   },
-  skipLink: { alignItems: 'center', paddingVertical: 8 },
+  skipLink: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingVertical: 8,
+  },
+  pendingNote: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
+  },
   skipText: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,

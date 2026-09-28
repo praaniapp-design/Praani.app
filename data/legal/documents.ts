@@ -78,10 +78,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         ],
       },
       {
-        heading: 'Headphones',
+        heading: 'Welcome Kit',
         paragraphs: [
-          'Praani headphones are included with a paid membership, subject to stock and the Shipping policy. A claim is accepted only after membership is active and your work email is confirmed.',
-          'Headphones are a physical product shipped in India. Digital membership is separate: unused days are not a reason to keep or refuse headphones.',
+          'The Praani Welcome Kit is included with Corporate membership, subject to stock and the Shipping policy. A claim is accepted only after membership is active and your work email is confirmed.',
+          'The Welcome Kit is a physical product shipped in India. Digital membership is separate: unused days are not a reason to keep or refuse the Welcome Kit.',
         ],
       },
       {
@@ -140,9 +140,9 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'What we collect',
         paragraphs: [
-          'Account: mobile number, name, optional company name, and work email if you choose corporate membership or headphones. If you set a PIN — at signup or later in the app — we store a one-way hash of the PIN (never the PIN itself) and your date of birth so you can reset it.',
+          'Account: mobile number, name, optional company name, and work email if you choose corporate membership or a Welcome Kit. If you set a PIN — at signup or later in the app — we store a one-way hash of the PIN (never the PIN itself) and your date of birth so you can reset it.',
           'Payments: Razorpay processes the card or UPI payment. We store order and payment identifiers, plan, amount, and membership end date. We do not store your card number.',
-          'Shipping: if you claim headphones, we collect the delivery address and related fields you submit.',
+          'Shipping: if you claim a Welcome Kit, we collect the delivery address and related fields you submit.',
           'Practice: yoga, mood, routine, and similar progress may stay on your device and, when you are signed in, sync to your account so you can continue on another device. Habits and some journey data may remain on the device only.',
           'App operation: basic device and browser information needed to run the web app, install prompts, and (if you opt in) push notifications. Praani does not use advertising trackers and does not sell your data.',
         ],
@@ -150,7 +150,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Why we use it',
         paragraphs: [
-          'To create and secure your account, take payment, unlock membership, send work-email confirmation, ship headphones, issue a receipt, provide support, prevent abuse, and improve the studio.',
+          'To create and secure your account, take payment, unlock membership, send work-email confirmation, ship the Welcome Kit, issue a receipt, provide support, prevent abuse, and improve the studio.',
           'We do not use your data to show third-party ads.',
         ],
       },
@@ -198,12 +198,12 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   refund: {
     id: 'refund',
     title: 'Refund and cancellation',
-    summary: `Last updated ${LEGAL_UPDATED_ON}. Membership is a one-time year of access. It does not auto-renew.`,
+    summary: `Last updated ${LEGAL_UPDATED_ON}. Public membership is 12 months from payment. Corporate membership runs to 31 March. It does not auto-renew.`,
     sections: [
       {
         heading: 'No automatic renewal',
         paragraphs: [
-          'Praani membership is a single payment for 12 months. We do not place you on a recurring plan. When the year ends, paid sessions lock until you buy again. Nothing is charged unless you start a new checkout.',
+          'Public membership is a single payment for 12 months from the date of payment. Corporate membership is a single payment for the Indian financial year and ends on 31 March. We do not place you on a recurring plan. When that period ends, paid sessions lock until you buy again. Nothing is charged unless you start a new checkout.',
         ],
       },
       {
@@ -216,15 +216,15 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         heading: 'When we refund membership',
         paragraphs: [
           'Write to support within 7 days of payment if you have not used a paid session and want to cancel. We will refund the membership fee to the original payment method.',
-          'We will also refund, or complete access, if: money was taken more than once for the same year; money was taken and membership did not unlock after you contacted us; or we cannot provide the digital service.',
+          'We will also refund, or complete access, if: money was taken more than once for the same membership period; money was taken and membership did not unlock after you contacted us; or we cannot provide the digital service.',
           'After 7 days, or after you have used paid sessions, the membership fee is not refunded for change of mind or unused days. That is because the library is digital content you can open immediately.',
         ],
       },
       {
-        heading: 'Headphones',
+        heading: 'Welcome Kit',
         paragraphs: [
-          'Headphones are claimed after membership and a confirmed work email. If a parcel arrives damaged or does not work, email support within 7 days of delivery with photos. We will replace it or refund the shipping claim — we will say which, based on stock.',
-          'We do not refund membership because you no longer want headphones, and we do not take headphones back for change of mind after they have been dispatched, except where Indian consumer law requires it.',
+          'A Welcome Kit is claimed after Corporate membership and a confirmed work email. If a parcel arrives damaged or does not work, email support within 7 days of delivery with photos. We will replace it or refund the shipping claim — we will say which, based on stock.',
+          'We do not refund membership because you no longer want the Welcome Kit, and we do not take a Welcome Kit back for change of mind after it has been dispatched, except where Indian consumer law requires it.',
         ],
       },
       {
@@ -238,19 +238,19 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   shipping: {
     id: 'shipping',
     title: 'Shipping policy',
-    summary: `Last updated ${LEGAL_UPDATED_ON}. Headphones ship in India after membership and a confirmed work email.`,
+    summary: `Last updated ${LEGAL_UPDATED_ON}. The Welcome Kit ships in India to Corporate members after membership and a confirmed work email.`,
     sections: [
       {
         heading: 'What we ship',
         paragraphs: [
-          'Praani headphones are a physical accessory included with membership, subject to stock. We do not ship the digital studio — that unlocks in the app after payment.',
+          'The Praani Welcome Kit is a physical accessory included with Corporate membership, subject to stock. We do not ship the digital studio — that unlocks in the app after payment.',
         ],
       },
       {
         heading: 'When a claim is accepted',
         paragraphs: [
-          'You must have an active paid membership. You must confirm the work email in the app. We then accept a delivery address in India.',
-          'A claim is not a second payment. There is no checkout charge for headphones when they are included with membership.',
+          'You must have an active Corporate membership. You must confirm the work email in the app. We then accept a delivery address in India.',
+          'A claim is not a second payment. There is no checkout charge for the Welcome Kit when it is included with Corporate membership.',
         ],
       },
       {

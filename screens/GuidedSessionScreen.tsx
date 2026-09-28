@@ -629,18 +629,18 @@ function PoseDetailModalContent({ pose }: { pose: YogaPose }) {
 const styles = StyleSheet.create({
   restBleed: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: HomeStudioTheme.cream,
+    backgroundColor: HomeStudioTheme.canvas,
     zIndex: 0,
   },
   countInLayer: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: HomeStudioTheme.cream,
+    backgroundColor: HomeStudioTheme.canvas,
     zIndex: 200,
     elevation: 200,
   },
   countInPage: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.cream,
+    backgroundColor: HomeStudioTheme.canvas,
   },
 
   topBar: {

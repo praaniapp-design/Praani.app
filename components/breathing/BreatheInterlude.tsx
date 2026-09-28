@@ -57,6 +57,6 @@ export const BreatheInterlude: React.FC<Props> = ({ onComplete, sub }) => {
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.cream,
+    backgroundColor: HomeStudioTheme.canvas,
   },
 })

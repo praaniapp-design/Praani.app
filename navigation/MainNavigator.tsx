@@ -46,10 +46,13 @@ import { HeadphoneClaimScreen } from '../screens/HeadphoneClaimScreen'
 import { VerifyOrgEmailScreen } from '../screens/VerifyOrgEmailScreen'
 import { LegalDocumentScreen } from '../screens/LegalDocumentScreen'
 import { MainStackParamList } from '../types'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 import { withSessionErrorBoundary } from './withSessionErrorBoundary'
 
 const Stack = createStackNavigator<MainStackParamList>()
+
+const sessionCardStyle = { flex: 1, backgroundColor: PraaniTheme.canvas }
 
 const SafeBreathingSession = withSessionErrorBoundary(BreathingSessionScreen)
 const SafeGuidedSession = withSessionErrorBoundary(GuidedSessionScreen)
@@ -94,6 +97,7 @@ export default function MainNavigator() {
           presentation: 'modal',
           gestureEnabled: false,
           ...webSafeModalOptions,
+          cardStyle: sessionCardStyle,
         }}
       />
       <Stack.Screen name="YogaHome" component={YogaHomeScreen} options={{ headerShown: false }} />
@@ -120,7 +124,7 @@ export default function MainNavigator() {
       <Stack.Screen
         name="GuidedSession"
         component={SafeGuidedSession}
-        options={{ headerShown: false, gestureEnabled: false }}
+        options={{ headerShown: false, gestureEnabled: false, cardStyle: sessionCardStyle }}
       />
       <Stack.Screen
         name="PoseLibrary"

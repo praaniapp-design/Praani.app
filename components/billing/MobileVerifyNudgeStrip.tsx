@@ -9,6 +9,7 @@ import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { ProductCopy } from '../../constants/ProductCopy'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
 import { dismissMobileNudge, selectShowMobileNudge } from '../../redux/membershipPromptSlice'
@@ -49,13 +50,18 @@ export function MobileVerifyNudgeStrip(): React.ReactElement | null {
         style={styles.row}
         onPress={onVerify}
         accessibilityRole="button"
-        accessibilityLabel="Verify mobile"
+        accessibilityLabel={ProductCopy.profile.mobileVerifyCta}
       >
         <Icon name="phone-portrait-outline" size={16} color={PraaniTheme.primary} />
         <Text style={styles.copy}>{copy}</Text>
         <Text style={styles.cta}>Verify</Text>
       </Pressable>
-      <Pressable onPress={onDismiss} hitSlop={10} accessibilityLabel="Dismiss" style={styles.close}>
+      <Pressable
+        onPress={onDismiss}
+        hitSlop={10}
+        accessibilityLabel={ProductCopy.paywall.dismiss}
+        style={styles.close}
+      >
         <Icon name="close" size={16} color={PraaniTheme.muted} />
       </Pressable>
     </View>
