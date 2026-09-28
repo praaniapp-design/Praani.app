@@ -1409,18 +1409,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
             {/* Prominent Invoice & Billing Hero */}
             <StudioCard padded style={styles.heroActionCard}>
-              <View style={styles.heroActionHeader}>
-                <View style={styles.heroActionIconWrap}>
-                  <Text style={styles.heroActionEmoji}>📄</Text>
-                </View>
-                <View style={styles.heroActionCopy}>
-                  <Text style={styles.heroActionTitle}>Payment Receipt</Text>
-                  <Text style={styles.heroActionSub}>
-                    {paidSummary?.invoiceNumber
-                      ? `Receipt #${paidSummary.invoiceNumber}`
-                      : 'Download official PDF payment receipt'}
-                  </Text>
-                </View>
+              <View style={styles.heroActionCopy}>
+                <Text style={styles.heroActionTitle}>Payment Receipt</Text>
+                <Text style={styles.heroActionSub}>
+                  {paidSummary?.invoiceNumber
+                    ? `Receipt #${paidSummary.invoiceNumber}`
+                    : 'Download official PDF payment receipt'}
+                </Text>
               </View>
               <Button
                 label={receiptBusy ? C.opening : C.receipt}
@@ -1879,22 +1874,6 @@ const styles = StyleSheet.create({
   heroActionCard: {
     marginBottom: 16,
     gap: 14,
-  },
-  heroActionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  heroActionIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: PraaniTheme.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroActionEmoji: {
-    fontSize: 22,
   },
   heroActionCopy: {
     flex: 1,

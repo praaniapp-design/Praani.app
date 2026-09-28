@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
+    minHeight: 44,
     paddingVertical: 12,
   },
   copy: {
@@ -70,5 +71,10 @@ const styles = StyleSheet.create({
     fontSize: PraaniTheme.type.label.fontSize,
     color: PraaniTheme.primary,
   },
-  close: { padding: 10 },
+  close: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 })

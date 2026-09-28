@@ -26,7 +26,7 @@ export function SessionCountIn({ count, eyebrow, sub }: Props): React.ReactEleme
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.cream,
+    backgroundColor: HomeStudioTheme.canvas,
     alignItems: 'center',
     justifyContent: 'center',
   },

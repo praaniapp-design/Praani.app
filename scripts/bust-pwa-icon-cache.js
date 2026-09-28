@@ -20,6 +20,7 @@ const HASH_SOURCES = [
   path.join(PUBLIC, 'icons/icon-192.png'),
   path.join(PUBLIC, 'icons/icon-512.png'),
   path.join(PUBLIC, 'icons/icon-512-maskable.png'),
+  path.join(PUBLIC, 'icons/icon-192-maskable.png'),
   path.join(PUBLIC, 'icons/apple-touch-icon.png'),
 ]
 

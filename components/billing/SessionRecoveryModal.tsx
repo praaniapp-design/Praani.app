@@ -21,6 +21,7 @@ import {
 import { getSupabase } from '../../services/billing/supabase'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { ProductCopy } from '../../constants/ProductCopy'
 import { Button } from '../ui/Button'
 
 export function SessionRecoveryModal(): React.ReactElement | null {
@@ -119,7 +120,7 @@ export function SessionRecoveryModal(): React.ReactElement | null {
               your verified mobile stays on this device.
             </Text>
             <View style={styles.actions}>
-              <Button label="Continue as guest" onPress={onDismiss} fullWidth />
+              <Button label={ProductCopy.recovery.continueAsGuest} onPress={onDismiss} fullWidth />
             </View>
           </View>
         </View>
@@ -139,8 +140,13 @@ export function SessionRecoveryModal(): React.ReactElement | null {
           </Text>
 
           <View style={styles.actions}>
-            <Button label="Verify mobile to restore" onPress={onRecover} fullWidth />
-            <Button label="Continue as guest" onPress={onDismiss} variant="ghost" fullWidth />
+            <Button label={ProductCopy.recovery.verifyToRestore} onPress={onRecover} fullWidth />
+            <Button
+              label={ProductCopy.recovery.continueAsGuest}
+              onPress={onDismiss}
+              variant="ghost"
+              fullWidth
+            />
           </View>
         </View>
       </View>

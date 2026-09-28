@@ -114,6 +114,7 @@ export function ProfileIdentityCard({
   }
 
   const name = displayName?.trim() || (username || isPro ? 'Member' : 'Guest')
+  const showInitials = name !== 'Guest'
   const P = ProductCopy.profile
 
   const startVerifyWithDraft = () => {
@@ -143,9 +144,11 @@ export function ProfileIdentityCard({
   return (
     <View style={styles.identityCard}>
       <View style={styles.row}>
-        <View style={[styles.avatar, isPro && styles.avatarPro]}>
-          <Text style={styles.avatarText}>{initialsFromName(name)}</Text>
-        </View>
+        {showInitials ? (
+          <View style={[styles.avatar, isPro && styles.avatarPro]}>
+            <Text style={styles.avatarText}>{initialsFromName(name)}</Text>
+          </View>
+        ) : null}
         <View style={styles.textCol}>
           {editingName ? (
             <View style={styles.nameEditBlock}>
@@ -251,7 +254,6 @@ export function ProfileIdentityCard({
             </View>
           ) : (
             <View style={styles.mobileBlock}>
-              <Text style={styles.meta}>{P.guestHint}</Text>
               {onVerifyMobilePress ? (
                 <Pressable onPress={() => setAddingMobile(true)} accessibilityRole="button">
                   <Text style={styles.editLink}>{P.mobileAdd}</Text>

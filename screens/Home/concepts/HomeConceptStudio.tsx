@@ -145,8 +145,6 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           compact={compact}
         />
 
-        {showPlansLine ? <MembershipGuestStrip /> : null}
-        {showMobileNudge && !phoneTrust.isTrustedOnThisInstall ? <MobileVerifyNudgeStrip /> : null}
         <BillingSyncErrorStrip />
 
         {/* 7-day challenge under Daily Flow — Accept/Try, then Complete today */}
@@ -177,6 +175,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           onOpenMindTools={openMindTools}
           compact={compact}
         />
+
+        {showPlansLine ? <MembershipGuestStrip /> : null}
+        {showMobileNudge && !phoneTrust.isTrustedOnThisInstall ? <MobileVerifyNudgeStrip /> : null}
       </HomeConceptShell>
     </View>
   )

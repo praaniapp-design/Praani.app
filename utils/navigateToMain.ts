@@ -66,18 +66,15 @@ function mainHomeState() {
 
 /**
  * Leave a live session without pushing a hub on top of it.
- * Pushing YogaHome / WalkHome over a mounted session leaves timers and audio running.
- *
- * Web: `goBack()` is often a no-op (deep link / replace / linking URL), which looks like
- * a crash — reset the stack and URL so the session actually unmounts.
+ * Pop when the session was opened from a list; otherwise land on Home.
  */
 export function leaveToMainOrBack(navigation: MainNav): void {
-  if (Platform.OS === 'web') {
-    resetToMainHome(navigation)
-    return
-  }
   if (navigation.canGoBack()) {
     navigation.goBack()
+    return
+  }
+  if (Platform.OS === 'web') {
+    resetToMainHome(navigation)
     return
   }
   navigation.navigate('Main', MAIN_TABS)

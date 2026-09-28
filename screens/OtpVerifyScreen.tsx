@@ -180,9 +180,6 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
       navigation.goBack()
       return
     }
-    if (reason === 'payment-gate') {
-      return
-    }
     resetToMainHome(navigation)
   }
 
