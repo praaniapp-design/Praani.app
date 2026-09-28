@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
@@ -22,6 +22,7 @@ import { isIndianStateOrUt } from '../constants/IndianStates'
 import { useAppDispatch } from '../hooks/useAppDispatch'
 import { useAppSelector } from '../hooks/useAppSelector'
 import { useEntitlements } from '../hooks/useEntitlements'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { usePwaInstall } from '../hooks/usePwaInstall'
 import {
   setDisplayName,
@@ -176,6 +177,25 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [flow, setFlow] = useState<Flow>(
     previewPostPay ? 'billing' : signInMode || verifyMobileMode ? 'signIn' : 'plan'
   )
+  const reducedMotion = usePrefersReducedMotion()
+  const flowFade = useRef(new Animated.Value(1)).current
+  const flowFadeReady = useRef(false)
+  useEffect(() => {
+    if (!flowFadeReady.current) {
+      flowFadeReady.current = true
+      return
+    }
+    if (reducedMotion || (flow !== 'plan' && flow !== 'details' && flow !== 'signIn')) {
+      flowFade.setValue(1)
+      return
+    }
+    flowFade.setValue(0)
+    Animated.timing(flowFade, {
+      toValue: 1,
+      duration: 180,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start()
+  }, [flow, flowFade, reducedMotion])
   const [name, setName] = useState(previewPostPay ? 'Preview Member' : displayName ?? '')
   const [mobile, setMobile] = useState(previewPostPay ? '9999999999' : username ?? '')
   const [organization, setOrganization] = useState(previewPostPay ? 'Preview Corp' : '')
@@ -488,7 +508,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return
     }
     if (flow === 'paidConfirm') {
-      leaveToMainOrBack(navigation)
       return
     }
     if (flow === 'billing' && justPaid) {
@@ -1126,7 +1145,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       : flow === 'details'
       ? C.detailsHeadline
       : flow === 'paidConfirm'
-      ? C.paidConfirmTitle
+      ? C.welcomeTitle
       : flow === 'billing'
       ? previewPostPay
         ? `${isCorporatePlan ? C.billingTitleCorporate : C.billingTitle} (local preview)`
@@ -1236,7 +1255,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     : `₹${price.toLocaleString('en-IN')}`
 
   return (
-    <View style={{ flex: 1 }}>
+    <Animated.View style={{ flex: 1, opacity: flowFade }}>
       <StudioFormShell
         title={title}
         subtitle={subtitle}
@@ -1247,7 +1266,50 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           flow !== 'member' && flow !== 'otp' && flow !== 'signIn' ? (
             <View style={styles.footer}>
               {error ? <Text style={styles.error}>{error}</Text> : null}
+              {flow === 'details' ? (
+                <View style={styles.termsRow}>
+                  <Pressable
+                    onPress={() => {
+                      setAcceptedTerms((v) => !v)
+                      setFieldErrors((prev) => ({ ...prev, terms: undefined }))
+                    }}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: acceptedTerms }}
+                    accessibilityLabel={C.acceptTerms}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    style={styles.checkboxHit}
+                  >
+                    <View style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}>
+                      {acceptedTerms ? <Text style={styles.checkMark}>✓</Text> : null}
+                    </View>
+                  </Pressable>
+                  <Text style={styles.termsText}>
+                    {C.acceptTerms}{' '}
+                    <Text
+                      style={styles.termsLink}
+                      onPress={() => navigation.navigate('LegalDocument', { doc: 'terms' })}
+                    >
+                      {C.termsLink}
+                    </Text>
+                    {', '}
+                    <Text
+                      style={styles.termsLink}
+                      onPress={() => navigation.navigate('LegalDocument', { doc: 'privacy' })}
+                    >
+                      {C.privacyLink}
+                    </Text>
+                    {' · '}
+                    <Text
+                      style={styles.termsLink}
+                      onPress={() => navigation.navigate('LegalDocument', { doc: 'refund' })}
+                    >
+                      {C.refundLink}
+                    </Text>
+                  </Text>
+                </View>
+              ) : null}
               {fieldErrors.terms ? <Text style={styles.error}>{fieldErrors.terms}</Text> : null}
+              {flow === 'details' ? <Text style={styles.payNote}>{C.payReassurance}</Text> : null}
               <Button
                 label={footerLabel}
                 onPress={footerAction}
@@ -1285,7 +1347,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 </Text>
               ) : null}
               <Button
-                label={receiptBusy ? C.opening : C.receipt}
+                label={
+                  fulfillment.address.trim() && fulfillment.pincode.trim()
+                    ? receiptBusy
+                      ? C.opening
+                      : C.receipt
+                    : C.postPayReceiptSection
+                }
                 onPress={() => {
                   if (receiptBusy) {
                     return
@@ -1302,13 +1370,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 disabled={receiptBusy}
                 fullWidth
               />
-              <Pressable
-                onPress={onContinueFromPaidConfirm}
-                style={styles.linkBtn}
-                accessibilityRole="button"
-              >
-                <Text style={styles.linkText}>{C.postPayReceiptSection}</Text>
-              </Pressable>
+              {fulfillment.address.trim() && fulfillment.pincode.trim() ? (
+                <Pressable
+                  onPress={onContinueFromPaidConfirm}
+                  style={styles.linkBtn}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.linkText}>{C.postPayReceiptSection}</Text>
+                </Pressable>
+              ) : null}
             </View>
           </StudioCard>
         ) : null}
@@ -1365,18 +1435,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             </StudioCard>
 
             {isCorporatePlan ? (
-              <StudioCard padded style={styles.heroActionCard}>
-                <View style={styles.heroActionHeader}>
-                  <View style={styles.heroActionIconWrap}>
-                    <Text style={styles.heroActionEmoji}>🎧</Text>
-                  </View>
-                  <View style={styles.heroActionCopy}>
-                    <Text style={styles.heroActionTitle}>{C.planCorporateGiftTitle}</Text>
-                    <Text style={styles.heroActionSub}>
-                      {claimed ? `Status: ${claimLabel}` : C.planCorporateGiftLine}
-                    </Text>
-                  </View>
-                </View>
+              <StudioCard padded>
+                <Text style={styles.heroActionTitle}>{C.planCorporateGiftTitle}</Text>
+                <Text style={styles.heroActionSub}>
+                  {claimed ? claimLabel : C.planCorporateGiftLine}
+                </Text>
                 {!claimed ? (
                   <Button
                     label={C.claimHeadphones}
@@ -1384,14 +1447,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                     fullWidth
                     style={styles.claimKitBtn}
                   />
-                ) : (
-                  <View style={styles.claimedBadgeRow}>
-                    <Text style={styles.claimedBadgeLabel}>Claim Status:</Text>
-                    <View style={styles.claimedBadgePill}>
-                      <Text style={styles.claimedBadgeText}>{claimLabel}</Text>
-                    </View>
-                  </View>
-                )}
+                ) : null}
               </StudioCard>
             ) : null}
 
@@ -1460,7 +1516,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             initialPhone={mobile}
             initialName={name || displayName || ''}
             allowEditPhone
-            allowEditName
+            allowEditName={false}
             allowSkip={false}
             requireExistingMember={!verifyMobileMode}
             title=""
@@ -1599,47 +1655,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 ) : null}
               </>
             )}
-
-            <View style={styles.termsRow}>
-              <Pressable
-                onPress={() => {
-                  setAcceptedTerms((v) => !v)
-                  setFieldErrors((prev) => ({ ...prev, terms: undefined }))
-                }}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: acceptedTerms }}
-                accessibilityLabel={C.acceptTerms}
-                hitSlop={{ top: 12, bottom: 12, left: 12, right: 8 }}
-                style={styles.checkboxHit}
-              >
-                <View style={[styles.checkbox, acceptedTerms && styles.checkboxOn]}>
-                  {acceptedTerms ? <Text style={styles.checkMark}>✓</Text> : null}
-                </View>
-              </Pressable>
-              <Text style={styles.termsText}>
-                {C.acceptTerms}{' '}
-                <Text
-                  style={styles.termsLink}
-                  onPress={() => navigation.navigate('LegalDocument', { doc: 'terms' })}
-                >
-                  {C.termsLink}
-                </Text>
-                {', '}
-                <Text
-                  style={styles.termsLink}
-                  onPress={() => navigation.navigate('LegalDocument', { doc: 'privacy' })}
-                >
-                  {C.privacyLink}
-                </Text>
-                {' · '}
-                <Text
-                  style={styles.termsLink}
-                  onPress={() => navigation.navigate('LegalDocument', { doc: 'refund' })}
-                >
-                  {C.refundLink}
-                </Text>
-              </Text>
-            </View>
           </>
         ) : null}
       </StudioFormShell>
@@ -1647,7 +1662,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         visible={Boolean(checkoutStatus)}
         status={checkoutStatus ?? undefined}
       />
-    </View>
+    </Animated.View>
   )
 }
 
@@ -1984,19 +1999,26 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   checkboxHit: {
-    width: 28,
-    height: 28,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   legalNote: {
     fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.sub,
+    marginTop: 8,
+    marginBottom: 16,
+  },
+  payNote: {
+    fontFamily: HomeFonts.medium,
     fontSize: 13,
     lineHeight: 18,
     color: PraaniTheme.sub,
-    marginTop: -8,
-    marginBottom: 10,
+    textAlign: 'center',
   },
   checkbox: {
     width: 24,

@@ -54,7 +54,9 @@ export function StudioHeader({
         />
 
         <View style={styles.rightCluster}>
-          <HomeStreakArc completedSessions={completedSessions} currentStreak={currentStreak} />
+          {completedSessions.length > 0 || currentStreak > 0 ? (
+            <HomeStreakArc completedSessions={completedSessions} currentStreak={currentStreak} />
+          ) : null}
           {showStreak ? (
             <View
               style={styles.streak}

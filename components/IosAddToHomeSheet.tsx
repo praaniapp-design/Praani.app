@@ -26,7 +26,8 @@ function stepsFor(kind: PwaInstallGuideKind): Step[] {
     case 'ios-safari':
       return [
         { n: '1', icon: 'share-outline', label: I.stepShare, detail: I.stepShareDetail },
-        { n: '2', icon: 'add', label: I.addToHomeScreen, detail: I.stepAddDetail },
+        { n: '2', icon: 'add', label: I.stepAddHome, detail: I.stepAddHomeDetail },
+        { n: '3', icon: 'checkmark', label: I.stepAdd, detail: I.stepAddTap },
       ]
     case 'ios-chrome':
       return [
@@ -176,9 +177,9 @@ export function IosAddToHomeSheet() {
             style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
             onPress={closeInstallSheet}
             accessibilityRole="button"
-            accessibilityLabel={I.notNow}
+            accessibilityLabel={I.done}
           >
-            <Text style={styles.btnText}>{I.notNow}</Text>
+            <Text style={styles.btnText}>{I.done}</Text>
           </Pressable>
         )}
       </View>

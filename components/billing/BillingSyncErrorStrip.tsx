@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { useAppSelector } from '../../hooks/useAppSelector'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
+import { ProductCopy } from '../../constants/ProductCopy'
 
 /** Shows billing sync failures on Home without blocking the studio. */
 export function BillingSyncErrorStrip(): React.ReactElement | null {
@@ -13,7 +14,7 @@ export function BillingSyncErrorStrip(): React.ReactElement | null {
   }
   return (
     <View style={styles.strip} accessibilityRole="alert">
-      <Text style={styles.text}>Membership status could not refresh. You can keep practicing.</Text>
+      <Text style={styles.text}>{ProductCopy.profile.syncError}</Text>
     </View>
   )
 }

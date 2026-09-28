@@ -4,7 +4,7 @@ import type { StyleProp, ViewStyle } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { HeaderBackButton } from '../ui/HeaderBackButton'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { HomeFonts, ScreenTitle } from '../../constants/HomeTypography'
 import { webMaxWidth } from '../../constants/responsive'
 
 type Props = {
@@ -92,13 +92,10 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
   },
   title: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 34,
+    ...ScreenTitle,
     color: PraaniTheme.ink,
-    letterSpacing: -0.6,
-    lineHeight: 40,
-    marginTop: 4,
-    marginBottom: 20,
+    marginTop: 8,
+    marginBottom: 16,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,

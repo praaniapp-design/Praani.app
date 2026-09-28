@@ -17,7 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { HabitTheme } from '../../constants/HabitTheme'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { EyebrowType, HomeFonts, ScreenTitle } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
@@ -367,9 +367,6 @@ export default function OnboardingFlow() {
     )
   }
 
-  const currentStepNum = step === 'welcome' ? 1 : 2
-  const totalSteps = 2
-
   return (
     <View style={styles.root}>
       <LinearGradient
@@ -379,19 +376,6 @@ export default function OnboardingFlow() {
         pointerEvents="none"
       />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        {/* Onboarding Header Step Bar */}
-        {step !== 'install' && step !== 'signIn' ? (
-          <View style={styles.stepBarContainer}>
-            <View style={styles.stepBarRow}>
-              <View style={[styles.stepBarPill, currentStepNum >= 1 && styles.stepBarPillActive]} />
-              <View style={[styles.stepBarPill, currentStepNum >= 2 && styles.stepBarPillActive]} />
-            </View>
-            <Text style={styles.stepIndicatorText}>
-              Step {currentStepNum} of {totalSteps}
-            </Text>
-          </View>
-        ) : null}
-
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -404,13 +388,13 @@ export default function OnboardingFlow() {
             {step === 'signIn' ? (
               <View style={styles.stepPlain}>
                 <MobileOtpPanel
-                  showBrand
+                  showBrand={false}
                   allowEditPhone
                   allowSkip={false}
                   requireExistingMember
                   autoSend={false}
-                  title=""
-                  subtitle=""
+                  title={OB.signInTitle}
+                  subtitle={OB.signInSub}
                   onVerified={(payload) => {
                     void onMemberSignInVerified(payload)
                   }}
@@ -466,14 +450,22 @@ export default function OnboardingFlow() {
               </View>
             ) : (
               <View style={styles.stepCard}>
-                <PraaniLogo size={72} style={styles.logo} />
-                <Text style={styles.eyebrow}>PRAANI WELLNESS</Text>
+                <PraaniLogo size={56} style={styles.logo} />
                 <Text style={styles.title}>Move. Breathe.{'\n'}Find calm.</Text>
                 <Text style={styles.sub}>
                   Yoga, breathwork, meditation, and sound — your daily studio.
                 </Text>
 
+                <View style={styles.ctaStack}>
+                  <Button
+                    label={mobile.length === 10 ? OB.verifyCta : 'Start'}
+                    onPress={onStart}
+                    fullWidth
+                  />
+                </View>
+
                 <View style={styles.phoneBlock}>
+                  <Text style={styles.fieldLabel}>{OB.nameLabel}</Text>
                   <TextInput
                     style={styles.nameInput}
                     value={name}
@@ -483,8 +475,10 @@ export default function OnboardingFlow() {
                     autoCapitalize="words"
                     autoCorrect={false}
                     returnKeyType="next"
+                    accessibilityLabel={OB.nameLabel}
                   />
 
+                  <Text style={styles.fieldLabel}>{OB.mobileLabel}</Text>
                   <View style={styles.phoneRow}>
                     <View style={styles.prefix}>
                       <Text style={styles.prefixText}>+91</Text>
@@ -500,6 +494,7 @@ export default function OnboardingFlow() {
                       placeholderTextColor={PraaniTheme.muted}
                       keyboardType="number-pad"
                       maxLength={10}
+                      accessibilityLabel={OB.mobileLabel}
                     />
                   </View>
                   {phoneTrust.isTrustedOnThisInstall ? (
@@ -509,11 +504,6 @@ export default function OnboardingFlow() {
                 </View>
 
                 <View style={styles.ctaStack}>
-                  <Button
-                    label={mobile.length === 10 ? OB.verifyCta : 'Start'}
-                    onPress={onStart}
-                    fullWidth
-                  />
                   <Pressable
                     onPress={onSkip}
                     style={styles.skipLink}
@@ -543,34 +533,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   flex: { flex: 1 },
   safe: { flex: 1 },
-  stepBarContainer: {
-    paddingHorizontal: 28,
-    paddingTop: 12,
-    paddingBottom: 4,
-    alignItems: 'center',
-    gap: 6,
-  },
-  stepBarRow: {
-    flexDirection: 'row',
-    gap: 8,
-    width: '100%',
-    maxWidth: 240,
-  },
-  stepBarPill: {
-    flex: 1,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: PraaniTheme.border,
-  },
-  stepBarPillActive: {
-    backgroundColor: PraaniTheme.primary,
-  },
-  stepIndicatorText: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
-    color: PraaniTheme.muted,
-    letterSpacing: 0.4,
-  },
   scroll: {
     flexGrow: 1,
     justifyContent: 'center',
@@ -604,23 +566,18 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingVertical: 8,
   },
-  logo: { marginBottom: 20 },
+  logo: { marginBottom: 16 },
   logoSmall: { marginBottom: 16 },
   eyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.8,
+    ...EyebrowType,
     color: PraaniTheme.primary,
-    marginBottom: 10,
+    marginBottom: 8,
     textAlign: 'center',
   },
   title: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 30,
-    lineHeight: 36,
+    ...ScreenTitle,
     color: PraaniTheme.ink,
-    letterSpacing: -0.8,
-    marginBottom: 10,
+    marginBottom: 8,
     textAlign: 'center',
   },
   sub: {
@@ -628,7 +585,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.sub,
     lineHeight: 20,
-    marginBottom: 28,
+    marginBottom: 16,
     textAlign: 'center',
     maxWidth: 320,
   },
@@ -649,7 +606,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.muted,
   },
-  phoneBlock: { width: '100%', gap: 12, marginBottom: 12 },
+  phoneBlock: { width: '100%', gap: 8, marginTop: 16 },
+  fieldLabel: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    color: PraaniTheme.sub,
+    alignSelf: 'flex-start',
+  },
   nameInput: {
     width: '100%',
     fontFamily: HomeFonts.regular,

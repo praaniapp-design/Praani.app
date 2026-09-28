@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { useCallback } from 'react'
+import React, { useCallback, useState } from 'react'
 import { StyleSheet, View, useWindowDimensions } from 'react-native'
 import { useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -15,6 +15,7 @@ import { MembershipGuestStrip } from '../../../components/billing/MembershipGues
 import { MobileVerifyNudgeStrip } from '../../../components/billing/MobileVerifyNudgeStrip'
 import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
 import { CoachStrip } from '../../../components/home/coach/CoachStrip'
+import { HomeInstallRow } from '../../../components/pwa/HomeInstallRow'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
 import { getDailyFlowForWeekday } from '../../../data/dailyFlowWeek'
@@ -24,7 +25,7 @@ import { useAppSelector } from '../../../hooks/useAppSelector'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
-import { selectShowHomeStrip, selectShowMobileNudge } from '../../../redux/membershipPromptSlice'
+import { selectShowMobileNudge } from '../../../redux/membershipPromptSlice'
 import { selectPhoneTrust } from '../../../services/billing/phoneTrust'
 import { store } from '../../../redux/store'
 import type { HomeParamList, MainStackParamList } from '../../../types'
@@ -106,16 +107,17 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
     }
   }, [navigation])
 
-  const phoneTrust = useAppSelector(selectPhoneTrust)
-  const showMobileNudge = useAppSelector(selectShowMobileNudge)
-  const showMembershipStrip = useAppSelector(selectShowHomeStrip)
+  const [installAfterPractice, setInstallAfterPractice] = useState(false)
+  const markFirstWeekSettled = useCallback(() => setInstallAfterPractice(true), [])
 
-  const homeNudge: 'verify' | 'membership' | null =
-    showMobileNudge && !phoneTrust.isTrustedOnThisInstall
-      ? 'verify'
-      : showMembershipStrip
-      ? 'membership'
-      : null
+  const phoneTrust = useAppSelector(selectPhoneTrust)
+  const isPro = useAppSelector((s) => s.billing.isPro)
+  const homeStripDismissed = useAppSelector((s) => {
+    const until = s.membershipPrompt.homeStripDismissedUntil
+    return until != null && Date.now() < until
+  })
+  const showMobileNudge = useAppSelector(selectShowMobileNudge)
+  const showPlansLine = !isPro && !homeStripDismissed
 
   return (
     <View style={styles.root}>
@@ -143,12 +145,17 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           compact={compact}
         />
 
-        {homeNudge === 'verify' ? <MobileVerifyNudgeStrip /> : null}
-        {homeNudge === 'membership' ? <MembershipGuestStrip /> : null}
+        {showPlansLine ? <MembershipGuestStrip /> : null}
+        {showMobileNudge && !phoneTrust.isTrustedOnThisInstall ? <MobileVerifyNudgeStrip /> : null}
         <BillingSyncErrorStrip />
 
         {/* 7-day challenge under Daily Flow — Accept/Try, then Complete today */}
-        <CoachStrip navigateMain={navigateMain} compact={compact} />
+        <CoachStrip
+          navigateMain={navigateMain}
+          compact={compact}
+          onFirstWeekSettled={markFirstWeekSettled}
+        />
+        <HomeInstallRow ready={installAfterPractice} />
 
         <StudioStatsBar
           minutesToday={minutesToday}

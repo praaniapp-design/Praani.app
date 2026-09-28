@@ -69,7 +69,7 @@ export function StudioLibraryCard({
       accessibilityRole="button"
       accessibilityLabel={`${modality.title}. ${modality.subtitle}. ${cta}`}
     >
-      <View style={styles.photoFrame}>
+      <View style={[styles.photoFrame, { backgroundColor: '#E7E1D8' }]}>
         <Image source={modality.image} style={styles.photo} resizeMode="cover" />
       </View>
 

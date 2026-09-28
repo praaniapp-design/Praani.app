@@ -38,7 +38,7 @@ async function confirmPushPrompt(): Promise<boolean> {
       'Stay updated',
       'Allow reminders and headphone dispatch updates after you install the app.',
       [
-        { text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
+        { text: 'Dismiss', style: 'cancel', onPress: () => resolve(false) },
         {
           text: 'Allow',
           onPress: () => {

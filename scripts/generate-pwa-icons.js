@@ -20,8 +20,8 @@ const BRAND_GREEN = { r: 46, g: 94, b: 78, alpha: 1 }
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 }
 
 const pwaSizes = [
-  { name: 'icon-192.png', size: 192, source: srcIcon, flatten: false },
-  { name: 'icon-512.png', size: 512, source: srcIcon, flatten: false },
+  { name: 'icon-192.png', size: 192, source: srcIcon, flatten: true },
+  { name: 'icon-512.png', size: 512, source: srcIcon, flatten: true },
   { name: 'icon-512-maskable.png', size: 512, source: adaptiveIcon, flatten: true },
   { name: 'apple-touch-icon.png', size: 180, source: srcIcon, flatten: true },
 ]

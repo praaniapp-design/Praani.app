@@ -176,12 +176,11 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
   )
 
   const handleClose = () => {
-    if (reason === 'payment-gate') {
-      navigation.replace('KitJoin', { mode: 'join' })
-      return
-    }
     if (navigation.canGoBack()) {
       navigation.goBack()
+      return
+    }
+    if (reason === 'payment-gate') {
       return
     }
     resetToMainHome(navigation)

@@ -21,7 +21,10 @@ export function StudioStatsBar({
   daysThisWeek,
   onPressStreak,
   compact = false,
-}: Props): React.ReactElement {
+}: Props): React.ReactElement | null {
+  if (minutesToday === 0 && currentStreak === 0 && daysThisWeek === 0) {
+    return null
+  }
   return (
     <View
       style={[styles.wrap, compact && styles.wrapCompact]}

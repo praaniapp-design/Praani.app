@@ -4,20 +4,15 @@ import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
-import { useAppSelector } from '../../hooks/useAppSelector'
-import { dismissHomeStrip, selectShowHomeStrip } from '../../redux/membershipPromptSlice'
+import { dismissHomeStrip } from '../../redux/membershipPromptSlice'
 import { openMembershipScreen } from '../../services/billing/membershipNav'
 import { Icon } from '../ui/Icon'
 
 const P = ProductCopy.paywall
 
-/** Soft membership strip under Daily Flow — guests, from 2nd app open. */
-export function MembershipGuestStrip(): React.ReactElement | null {
+/** Quiet membership line under Daily Flow. Home decides when a guest sees it. */
+export function MembershipGuestStrip(): React.ReactElement {
   const dispatch = useAppDispatch()
-  const show = useAppSelector(selectShowHomeStrip)
-  if (!show) {
-    return null
-  }
 
   return (
     <View style={styles.wrap}>

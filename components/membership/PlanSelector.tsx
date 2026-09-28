@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { catalogRupeesForPlan } from '../../constants/MembershipPricing'
 import type { MemberType } from '../../constants/MembershipPricing'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
 
 const C = ProductCopy.membership
@@ -83,7 +83,9 @@ function PlanCard({
     >
       <View style={styles.copy}>
         <Text style={styles.name}>{name}</Text>
-        <Text style={styles.price}>₹{inr(price)}</Text>
+        <Text style={styles.price} maxFontSizeMultiplier={1.3}>
+          ₹{inr(price)}
+        </Text>
         <Text style={styles.period}>{period}</Text>
         {note ? <Text style={styles.note}>{note}</Text> : null}
       </View>
@@ -127,7 +129,7 @@ const styles = StyleSheet.create({
     color: PraaniTheme.sub,
   },
   price: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: NumericFonts.bold,
     fontSize: 32,
     lineHeight: 38,
     color: PraaniTheme.ink,

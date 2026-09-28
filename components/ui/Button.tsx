@@ -1,14 +1,17 @@
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
+import React, { useRef } from 'react'
 import {
   ActivityIndicator,
+  Animated,
+  Platform,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native'
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { Icon } from './Icon'
@@ -44,34 +47,60 @@ export function Button({
 }: Props): React.ReactElement {
   const isDisabled = disabled || loading
   const padV = size === 'lg' ? 16 : 12
+  const reducedMotion = usePrefersReducedMotion()
+  const scale = useRef(new Animated.Value(1)).current
+  const opacity = useRef(new Animated.Value(1)).current
+
+  const pressTo = (nextScale: number, nextOpacity: number) => {
+    if (reducedMotion || isDisabled) {
+      return
+    }
+    Animated.parallel([
+      Animated.timing(scale, {
+        toValue: nextScale,
+        duration: 120,
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+      Animated.timing(opacity, {
+        toValue: nextOpacity,
+        duration: 120,
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+    ]).start()
+  }
 
   if (variant === 'primary') {
     return (
-      <TouchableOpacity
+      <Pressable
         onPress={onPress}
+        onPressIn={() => pressTo(0.98, 0.92)}
+        onPressOut={() => pressTo(1, 1)}
         disabled={isDisabled}
-        activeOpacity={0.9}
         accessibilityRole="button"
         accessibilityState={{ disabled: isDisabled }}
         accessibilityLabel={accessibilityLabel ?? label}
         style={[styles.wrap, fullWidth && styles.wrapFull, isDisabled && styles.dimmed, style]}
       >
-        <LinearGradient
-          colors={HomeStudioTheme.playGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.inner, { paddingVertical: padV }, fullWidth && styles.innerFull]}
-        >
-          {loading ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <>
-              {icon ? <Icon name={icon} size={16} color="#FFFFFF" /> : null}
-              <Text style={styles.primaryText}>{label}</Text>
-            </>
-          )}
-        </LinearGradient>
-      </TouchableOpacity>
+        <Animated.View style={{ transform: [{ scale }], opacity }}>
+          <LinearGradient
+            colors={HomeStudioTheme.playGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.inner, { paddingVertical: padV }, fullWidth && styles.innerFull]}
+          >
+            {loading ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <>
+                {icon ? <Icon name={icon} size={16} color="#FFFFFF" /> : null}
+                <Text style={styles.primaryText} maxFontSizeMultiplier={1.3}>
+                  {label}
+                </Text>
+              </>
+            )}
+          </LinearGradient>
+        </Animated.View>
+      </Pressable>
     )
   }
 
@@ -90,10 +119,11 @@ export function Button({
   const iconColor = variant === 'destructive' ? PraaniTheme.danger : PraaniTheme.primary
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
+      onPressIn={() => pressTo(0.98, 0.92)}
+      onPressOut={() => pressTo(1, 1)}
       disabled={isDisabled}
-      activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled }}
       accessibilityLabel={accessibilityLabel ?? label}
@@ -107,15 +137,19 @@ export function Button({
         style,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator color={iconColor} />
-      ) : (
-        <View style={styles.row}>
-          {icon ? <Icon name={icon} size={16} color={iconColor} /> : null}
-          <Text style={textStyle}>{label}</Text>
-        </View>
-      )}
-    </TouchableOpacity>
+      <Animated.View style={{ transform: [{ scale }], opacity }}>
+        {loading ? (
+          <ActivityIndicator color={iconColor} />
+        ) : (
+          <View style={styles.row}>
+            {icon ? <Icon name={icon} size={16} color={iconColor} /> : null}
+            <Text style={textStyle} maxFontSizeMultiplier={1.3}>
+              {label}
+            </Text>
+          </View>
+        )}
+      </Animated.View>
+    </Pressable>
   )
 }
 

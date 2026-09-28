@@ -64,30 +64,25 @@ export function MobileVerifyNudgeStrip(): React.ReactElement | null {
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: PraaniTheme.spacing.sm,
-    marginBottom: PraaniTheme.spacing.md,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
+    marginTop: 4,
+    marginBottom: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: PraaniTheme.spacing.md,
     paddingRight: 4,
-    ...PraaniTheme.shadowCard,
   },
   row: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 12,
+    paddingVertical: 6,
   },
   copy: {
     flex: 1,
     fontFamily: HomeFonts.medium,
-    fontSize: PraaniTheme.type.label.fontSize,
-    color: PraaniTheme.ink,
+    fontSize: 13,
+    lineHeight: 18,
+    color: PraaniTheme.sub,
   },
   cta: {
     fontFamily: HomeFonts.bold,

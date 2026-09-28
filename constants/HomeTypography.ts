@@ -26,3 +26,19 @@ export const NumericFonts = {
   bold: HomeFonts.bold,
   extraBold: HomeFonts.extraBold,
 } as const
+
+/** Screen titles — Fraunces, one size. */
+export const ScreenTitle = {
+  fontFamily: DisplayFonts.bold,
+  fontSize: 34,
+  lineHeight: 40,
+  letterSpacing: -0.6,
+} as const
+
+/** Small caps labels — one size and tracking. */
+export const EyebrowType = {
+  fontFamily: HomeFonts.bold,
+  fontSize: 11,
+  letterSpacing: 1.4,
+  textTransform: 'uppercase' as const,
+}

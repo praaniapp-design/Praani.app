@@ -11,7 +11,7 @@ import { Icon } from '../../components/ui/Icon'
 import type { IconName } from '../../components/ui/Icon'
 import { AppConfig } from '../../constants/AppConfig'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import { EyebrowType, HomeFonts, ScreenTitle } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { webMaxWidth } from '../../constants/responsive'
 import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
@@ -397,11 +397,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { paddingHorizontal: PraaniTheme.spacing.xl },
   title: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: PraaniTheme.type.display.fontSize,
-    lineHeight: PraaniTheme.type.display.lineHeight,
+    ...ScreenTitle,
     color: PraaniTheme.ink,
-    letterSpacing: -0.6,
     marginTop: PraaniTheme.spacing.md,
   },
   subtitle: {
@@ -413,9 +410,7 @@ const styles = StyleSheet.create({
     marginBottom: PraaniTheme.spacing.xl,
   },
   sectionLabel: {
-    fontFamily: HomeFonts.bold,
-    fontSize: PraaniTheme.type.caption.fontSize,
-    letterSpacing: 0.6,
+    ...EyebrowType,
     color: PraaniTheme.muted,
     textTransform: 'uppercase',
     marginBottom: PraaniTheme.spacing.md,

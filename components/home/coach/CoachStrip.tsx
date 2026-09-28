@@ -16,6 +16,7 @@ import { useWellnessCoach } from '../../../hooks/useWellnessCoach'
 import { getChallengeById, WELLNESS_CHALLENGES } from '../../../data/wellnessChallenges'
 import { HomeStudioTheme, PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { ProductCopy } from '../../../constants/ProductCopy'
 import { Icon } from '../../ui/Icon'
 import type { MainStackParamList } from '../../../types'
 
@@ -27,6 +28,7 @@ type NavigateFn = <T extends keyof MainStackParamList>(
 type Props = {
   navigateMain: NavigateFn
   compact?: boolean
+  onFirstWeekSettled?: () => void
 }
 
 const FIRST_WEEK_ID = 'first-week'
@@ -100,7 +102,11 @@ function openActivity(
   )
 }
 
-export function CoachStrip({ navigateMain, compact = false }: Props): React.ReactElement | null {
+export function CoachStrip({
+  navigateMain,
+  compact = false,
+  onFirstWeekSettled,
+}: Props): React.ReactElement | null {
   const {
     activeChallenge,
     challengeEntry,
@@ -113,6 +119,12 @@ export function CoachStrip({ navigateMain, compact = false }: Props): React.Reac
   } = useWellnessCoach()
 
   const [inviteDismissed, setInviteDismissed] = useState(false)
+
+  useEffect(() => {
+    if (inviteDismissed || activeChallenge || challengeCompleted) {
+      onFirstWeekSettled?.()
+    }
+  }, [activeChallenge, challengeCompleted, inviteDismissed, onFirstWeekSettled])
 
   const opacity = useRef(new Animated.Value(0)).current
   const translateY = useRef(new Animated.Value(10)).current
@@ -197,10 +209,10 @@ export function CoachStrip({ navigateMain, compact = false }: Props): React.Reac
           onPress={() => setInviteDismissed(true)}
           style={styles.laterBtn}
           accessibilityRole="button"
-          accessibilityLabel="Hide challenge for now"
+          accessibilityLabel={ProductCopy.paywall.dismiss}
           hitSlop={8}
         >
-          <Text style={styles.laterText}>Not now</Text>
+          <Text style={styles.laterText}>{ProductCopy.paywall.dismiss}</Text>
         </Pressable>
       </Animated.View>
     )

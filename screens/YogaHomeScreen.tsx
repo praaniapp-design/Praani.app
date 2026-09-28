@@ -25,7 +25,7 @@ import {
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
+import { DisplayFonts, EyebrowType, HomeFonts } from '../constants/HomeTypography'
 import type { RootState } from '../redux/store'
 import type { MainStackParamList } from '../types'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -47,7 +47,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
   const lastPracticeDay = useSelector((s: RootState) => s.yoga?.lastPracticeDay ?? null)
   const activeProgram = useSelector((s: RootState) => s.yoga?.activeProgram ?? null)
   const tabPad = useStudioHubTabBarPadding()
-  const { tryYogaCourse } = useContentAccess()
+  const { tryYogaCourse, canStartYogaCourse } = useContentAccess()
 
   const doneToday = practicedToday(lastPracticeDay)
   const hour = useMemo(() => new Date().getHours(), [])
@@ -136,7 +136,11 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => startCourse(hero.course.id)}
             activeOpacity={0.93}
             accessibilityRole="button"
-            accessibilityLabel={`Start ${hero.course.name}, ${hero.course.duration_minutes} minutes`}
+            accessibilityLabel={
+              canStartYogaCourse(hero.course.id)
+                ? `Start ${hero.course.name}, ${hero.course.duration_minutes} minutes`
+                : `See membership, ${hero.course.name}`
+            }
           >
             <Image
               source={getYogaCourseCover(hero.course.id) ?? FALLBACK_HERO}
@@ -169,8 +173,15 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
                     </View>
                   </View>
                   <View style={styles.heroStart}>
-                    <Icon name="play" size={12} color="#FFFFFF" style={styles.heroPlayIcon} />
-                    <Text style={styles.heroStartText}>Start</Text>
+                    <Icon
+                      name={canStartYogaCourse(hero.course.id) ? 'play' : 'lock-closed'}
+                      size={12}
+                      color="#FFFFFF"
+                      style={styles.heroPlayIcon}
+                    />
+                    <Text style={styles.heroStartText}>
+                      {canStartYogaCourse(hero.course.id) ? 'Start' : 'See membership'}
+                    </Text>
                   </View>
                 </View>
               </View>
@@ -185,7 +196,9 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
           />
         )}
 
-        <YogaStreakBar streak={streak} totalMinutes={totalMinutes} doneToday={doneToday} />
+        {streak > 0 || totalMinutes > 0 ? (
+          <YogaStreakBar streak={streak} totalMinutes={totalMinutes} doneToday={doneToday} />
+        ) : null}
 
         <Text style={[styles.sectionLabel, styles.sectionSpaced]}>New to yoga?</Text>
         <Text style={styles.sectionHint}>Three gentle classes.</Text>
@@ -197,7 +210,11 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
               onPress={() => startCourse(row.course.id)}
               activeOpacity={0.85}
               accessibilityRole="button"
-              accessibilityLabel={`Start ${row.course.name}, ${row.course.duration_minutes} minutes`}
+              accessibilityLabel={
+                canStartYogaCourse(row.course.id)
+                  ? `Start ${row.course.name}, ${row.course.duration_minutes} minutes`
+                  : `See membership, ${row.course.name}`
+              }
             >
               <View style={styles.classText}>
                 <Text style={styles.classTitle} numberOfLines={1}>
@@ -210,9 +227,16 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
                   {row.course.duration_minutes} min · {row.course.level}
                 </Text>
               </View>
-              <View style={styles.playBtn}>
-                <Icon name="play" size={16} color={HomeStudioTheme.leaf} />
-              </View>
+              {canStartYogaCourse(row.course.id) ? (
+                <View style={styles.playBtn}>
+                  <Icon name="play" size={16} color={HomeStudioTheme.leaf} />
+                </View>
+              ) : (
+                <View style={styles.lockChip}>
+                  <Icon name="lock-closed" size={12} color={HomeStudioTheme.leaf} />
+                  <Text style={styles.seeMembership}>See membership</Text>
+                </View>
+              )}
             </TouchableOpacity>
           ))}
         </View>
@@ -283,9 +307,10 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontFamily: DisplayFonts.bold,
-    fontSize: 26,
+    fontSize: 28,
+    lineHeight: 34,
     color: PraaniTheme.ink,
-    letterSpacing: -0.4,
+    letterSpacing: -0.6,
   },
   headerSpacer: { width: 44 },
   intro: {
@@ -306,7 +331,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     ...YogaTheme.shadows.card,
   },
-  heroImage: { width: '100%', height: 190 },
+  heroImage: { width: '100%', height: 190, backgroundColor: '#E7E1D8' },
   heroContent: {
     paddingHorizontal: 18,
     paddingVertical: 14,
@@ -318,9 +343,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   heroEyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.6,
+    ...EyebrowType,
     color: YogaTheme.success,
   },
   doneChip: {
@@ -390,11 +413,8 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   sectionLabel: {
+    ...EyebrowType,
     paddingHorizontal: YogaTheme.spacing.lg,
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
     color: HomeStudioTheme.leaf,
     marginBottom: 4,
     marginTop: 20,
@@ -463,6 +483,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: HomeStudioTheme.leaf,
     marginTop: 6,
+  },
+  seeMembership: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 12,
+    color: HomeStudioTheme.leaf,
+  },
+  lockChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 14,
+    backgroundColor: YogaTheme.accentLight,
   },
   playBtn: {
     width: 44,
