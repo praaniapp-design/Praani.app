@@ -51,7 +51,7 @@ export default function useCachedResources() {
           }
         })
         // Later screens. Started here so the bytes still arrive; does not gate boot.
-        void Font.loadAsync(DEFERRED_FONTS).catch((e) => {
+        Font.loadAsync(DEFERRED_FONTS).catch((e) => {
           if (__DEV__) {
             console.warn('[useCachedResources] font load failed', e)
           }
