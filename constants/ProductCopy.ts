@@ -276,7 +276,7 @@ export const ProductCopy = {
       otpInvalid: 'That code did not work. Try again.',
       unavailable: 'Membership service is unavailable. Refresh and try again.',
       failed: 'Submission failed.',
-      notPaid: 'Complete Corporate membership before claiming.',
+      notPaid: 'Complete membership before claiming.',
       alreadyClaimed: 'Welcome Kit already claimed for this membership.',
       sendFailed: 'Could not send verification code.',
       linkInvalid: 'Invalid or expired link.',
