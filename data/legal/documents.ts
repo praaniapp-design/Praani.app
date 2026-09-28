@@ -80,7 +80,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Welcome Kit',
         paragraphs: [
-          'The Praani Welcome Kit is included with a paid membership, subject to stock and the Shipping policy. A claim is accepted only after membership is active and your work email is confirmed.',
+          'The Praani Welcome Kit is included with Corporate membership, subject to stock and the Shipping policy. A claim is accepted only after membership is active and your work email is confirmed.',
           'The Welcome Kit is a physical product shipped in India. Digital membership is separate: unused days are not a reason to keep or refuse the Welcome Kit.',
         ],
       },
@@ -223,7 +223,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Welcome Kit',
         paragraphs: [
-          'A Welcome Kit is claimed after membership and a confirmed work email. If a parcel arrives damaged or does not work, email support within 7 days of delivery with photos. We will replace it or refund the shipping claim — we will say which, based on stock.',
+          'A Welcome Kit is claimed after Corporate membership and a confirmed work email. If a parcel arrives damaged or does not work, email support within 7 days of delivery with photos. We will replace it or refund the shipping claim — we will say which, based on stock.',
           'We do not refund membership because you no longer want the Welcome Kit, and we do not take a Welcome Kit back for change of mind after it has been dispatched, except where Indian consumer law requires it.',
         ],
       },
@@ -238,19 +238,19 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   shipping: {
     id: 'shipping',
     title: 'Shipping policy',
-    summary: `Last updated ${LEGAL_UPDATED_ON}. The Welcome Kit ships in India after membership and a confirmed work email.`,
+    summary: `Last updated ${LEGAL_UPDATED_ON}. The Welcome Kit ships in India to Corporate members after membership and a confirmed work email.`,
     sections: [
       {
         heading: 'What we ship',
         paragraphs: [
-          'The Praani Welcome Kit is a physical accessory included with membership, subject to stock. We do not ship the digital studio — that unlocks in the app after payment.',
+          'The Praani Welcome Kit is a physical accessory included with Corporate membership, subject to stock. We do not ship the digital studio — that unlocks in the app after payment.',
         ],
       },
       {
         heading: 'When a claim is accepted',
         paragraphs: [
-          'You must have an active paid membership. You must confirm the work email in the app. We then accept a delivery address in India.',
-          'A claim is not a second payment. There is no checkout charge for the Welcome Kit when it is included with membership.',
+          'You must have an active Corporate membership. You must confirm the work email in the app. We then accept a delivery address in India.',
+          'A claim is not a second payment. There is no checkout charge for the Welcome Kit when it is included with Corporate membership.',
         ],
       },
       {
