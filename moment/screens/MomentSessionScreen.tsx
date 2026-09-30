@@ -11,7 +11,7 @@ import { WebDiv } from '../components/WebDiv'
 import { ERRORS } from '../content/copy'
 import { pickCoachLine } from '../content/coach'
 import { poseForSession } from '../content/poses'
-import { ambientSourceFor } from '../content/audio'
+import { ambientSourceFor, resolveAmbientPlaybackSource } from '../content/audio'
 import { DEMO_BY_ID, KIND_LABEL, P1_POOL_IDS, playerFamily } from '../content/sessions'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { getMomentSessionState, useMomentSessionStore } from '../state/sessionStore'
@@ -231,10 +231,9 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
   useEffect(() => {
     if (!session) return;
     const wantsAudio = Boolean(session.audioSrc) || session.id === 'listen-kit-soft' || Boolean(session.kitTied);
-    const src: AVPlaybackSource | null = ambientSourceFor(session.id, session.audioSrc);
-    if (!wantsAudio && !src) return;
-    const source = src ?? (wantsAudio ? ambientSourceFor('listen-kit-soft') : null);
-    if (!source) {
+    const hasBundled = Boolean(ambientSourceFor(session.id, session.audioSrc) || (wantsAudio && ambientSourceFor('listen-kit-soft')));
+    if (!wantsAudio && !hasBundled) return;
+    if (!hasBundled) {
       if (wantsAudio) setAmbientFailed(true);
       return;
     }
@@ -252,10 +251,17 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
           shouldDuckAndroid: true,
           playThroughEarpieceAndroid: false,
         });
-        const { sound } = await Audio.Sound.createAsync(source, {
+        const resolved =
+          (await resolveAmbientPlaybackSource(session.id, session.audioSrc)) ??
+          (wantsAudio ? await resolveAmbientPlaybackSource('listen-kit-soft') : null);
+        if (!resolved) {
+          if (!cancelled && wantsAudio) setAmbientFailed(true);
+          return;
+        }
+        const { sound } = await Audio.Sound.createAsync(resolved, {
           shouldPlay: !finishing.current,
           isLooping: true,
-          volume: 0.32,
+          volume: 0.42,
         });
         if (cancelled || !ambientWanted.current || finishing.current) {
           try {
