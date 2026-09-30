@@ -2,8 +2,8 @@ import * as Haptics from 'expo-haptics'
 import React, { useCallback, useMemo, useState } from 'react'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { HomeFonts, HomeSectionTitle } from '../../../constants/HomeTypography'
-import { HomeStudioTheme, PraaniTheme } from '../../../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { useAppDispatch } from '../../../hooks/useAppDispatch'
 import type { DailyCheckin } from '../../../redux/moodSlice'
 import { logDailyCheckin } from '../../../redux/moodSlice'
@@ -19,7 +19,6 @@ type Props = {
 
 /**
  * Home feeling pills — tap opens Mood Journey builder (modality + time + stack).
- * Craft only: soft Moment chips + Fraunces section title (logic unchanged).
  */
 export function StudioMoodCheckIn({
   todayCheckin,
@@ -103,7 +102,7 @@ export function StudioMoodCheckIn({
                 style={({ pressed }) => [
                   styles.pill,
                   active && styles.pillActive,
-                  pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] },
+                  pressed && { transform: [{ scale: 0.96 }] },
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={pill.label}
@@ -130,10 +129,10 @@ export function StudioMoodCheckIn({
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 24,
+    marginTop: 20,
   },
   wrapCompact: {
-    marginTop: 16,
+    marginTop: 14,
   },
   titleRow: {
     flexDirection: 'column',
@@ -145,11 +144,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
-    marginTop: 6,
+    marginTop: 4,
   },
   title: {
-    ...HomeSectionTitle,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 20,
     color: HomeStudioTheme.ink,
+    letterSpacing: -0.3,
+    lineHeight: 26,
   },
   hint: {
     fontFamily: HomeFonts.medium,
@@ -157,11 +159,10 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textMuted,
   },
   fullCheckInLink: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12.5,
-    color: HomeStudioTheme.textSecondary,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: HomeStudioTheme.leaf,
     textDecorationLine: 'underline',
-    textDecorationColor: PraaniTheme.line,
   },
   pillsWrap: {
     position: 'relative',
@@ -169,44 +170,29 @@ const styles = StyleSheet.create({
   pillsScroll: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingRight: 28,
+    gap: 12,
+    paddingRight: 24,
     paddingLeft: 0,
-    paddingBottom: 2,
   },
   pill: {
-    minHeight: 44,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 999,
+    height: 40,
+    paddingHorizontal: 16,
+    borderRadius: 20,
     justifyContent: 'center',
-    backgroundColor: PraaniTheme.chip,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: PraaniTheme.line,
+    backgroundColor: HomeStudioTheme.muted,
+    borderWidth: 1,
+    borderColor: '#E0E5E1',
   },
   pillActive: {
     backgroundColor: HomeStudioTheme.leaf,
     borderColor: HomeStudioTheme.leaf,
-    ...Platform.select({
-      web: { boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28), 0 8px 18px -12px rgba(26,43,37,0.35)' },
-      ios: {
-        shadowColor: '#1A2B25',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.18,
-        shadowRadius: 10,
-      },
-      android: { elevation: 2 },
-      default: {},
-    }),
   },
   pillText: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12.5,
-    letterSpacing: -0.1,
-    color: HomeStudioTheme.ink,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: HomeStudioTheme.textSecondary,
   },
   pillTextActive: {
-    fontFamily: HomeFonts.semiBold,
     color: HomeStudioTheme.cream,
   },
   rightFade: {
@@ -214,6 +200,6 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
     bottom: 0,
-    width: 28,
+    width: 24,
   },
 })

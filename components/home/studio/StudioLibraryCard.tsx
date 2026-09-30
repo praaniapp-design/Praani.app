@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics'
 import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View, Image } from 'react-native'
-import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
-import { HomeStudioTheme, PraaniTheme } from '../../../constants/HomeStudioTheme'
+import { HomeFonts } from '../../../constants/HomeTypography'
+import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import type { HomeModalityConfig } from '../concepts/homeConceptData'
 import { Icon } from '../../ui/Icon'
 
@@ -41,7 +41,7 @@ function ctaLabel(modality: HomeModalityConfig): string {
   return 'Start'
 }
 
-/** Soft cream/forest practice card — Moment craft, same press → modality (logic unchanged). */
+/** Bright photo card — clean type, green CTA, matching Guided / Yoga videos. */
 export function StudioLibraryCard({
   modality,
   onPress,
@@ -89,7 +89,7 @@ export function StudioLibraryCard({
 
         <View style={styles.ctaRow}>
           <View style={styles.ctaPill}>
-            <Icon name="play" size={15} color="#FFFFFF" />
+            <Icon name="play" size={16} color="#FFFFFF" />
             <Text style={styles.ctaText}>{cta}</Text>
           </View>
         </View>
@@ -98,42 +98,34 @@ export function StudioLibraryCard({
   )
 }
 
-const CARD_RADIUS = 22
-
 const styles = StyleSheet.create({
   card: {
-    borderRadius: CARD_RADIUS,
-    backgroundColor: 'rgba(255,255,255,0.72)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: PraaniTheme.line,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#EAECE7',
     overflow: 'hidden',
     marginBottom: 14,
     ...Platform.select({
       ios: {
         shadowColor: '#1A2B25',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.08,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.06,
         shadowRadius: 24,
       },
-      android: { elevation: 2 },
-      web: {
-        boxShadow:
-          '0 0 0 1px rgba(26,43,37,0.06), 0 18px 40px -28px rgba(26,43,37,0.35), inset 0 1px 0 rgba(255,255,255,0.55)',
-      },
+      android: { elevation: 3 },
+      web: { boxShadow: '0 4px 16px rgba(26,43,37,0.06)' },
       default: {},
     }),
   },
   cardCarousel: {
     marginBottom: 0,
-    borderRadius: CARD_RADIUS,
+    borderRadius: HomeStudioTheme.cardRadius,
   },
-  pressed: {
-    opacity: 0.94,
-    transform: [{ scale: 0.985 }],
-  },
+  pressed: { opacity: 0.96 },
   photoFrame: {
-    borderTopLeftRadius: CARD_RADIUS,
-    borderTopRightRadius: CARD_RADIUS,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     overflow: 'hidden',
     aspectRatio: 16 / 10,
     backgroundColor: '#F5F5F5',
@@ -143,15 +135,15 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   body: {
-    paddingHorizontal: 15,
+    paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 15,
-    marginTop: 6,
+    paddingBottom: 16,
+    marginTop: 8,
   },
   bodyCompact: {
     paddingTop: 10,
     paddingBottom: 14,
-    marginTop: 2,
+    marginTop: 4,
   },
   titleRow: {
     flexDirection: 'row',
@@ -159,78 +151,72 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   iconBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: 'rgba(46, 94, 78, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
   iconBadgeCompact: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
   },
   textBlock: {
     flex: 1,
   },
   title: {
-    fontFamily: DisplayFonts.regular,
-    fontSize: 16.5,
+    fontFamily: HomeFonts.extraBold,
+    fontSize: 16,
     color: HomeStudioTheme.ink,
     letterSpacing: -0.2,
-    lineHeight: 21,
+    lineHeight: 20,
   },
   titleCompact: {
-    fontSize: 15.5,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 19,
   },
   tags: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    marginTop: 5,
+    marginTop: 6,
   },
   tagsCompact: {
     marginTop: 4,
   },
   tag: {
-    fontFamily: HomeFonts.regular,
+    fontFamily: HomeFonts.medium,
     fontSize: 12,
     color: HomeStudioTheme.textSecondary,
   },
   tagCompact: {
-    fontSize: 11.5,
+    fontSize: 12,
   },
   tagDot: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
+    fontFamily: HomeFonts.bold,
+    fontSize: 12,
     color: HomeStudioTheme.leaf,
     marginHorizontal: 6,
-    opacity: 0.7,
   },
   ctaRow: {
-    marginTop: 12,
+    marginTop: 14,
   },
   ctaPill: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     gap: 6,
     alignItems: 'center',
-    borderRadius: 999,
-    height: 38,
-    paddingHorizontal: 15,
-    backgroundColor: HomeStudioTheme.leaf,
-    ...Platform.select({
-      web: { boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28), 0 10px 20px -12px rgba(26,43,37,0.4)' },
-      default: {},
-    }),
+    borderRadius: 14,
+    height: 40,
+    paddingHorizontal: 16,
+    backgroundColor: '#2E5E4E',
   },
   ctaText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13.5,
-    letterSpacing: -0.1,
+    fontSize: 14,
     color: '#FFFFFF',
   },
 })
