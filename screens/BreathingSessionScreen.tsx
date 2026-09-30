@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -9,7 +10,7 @@ import type { BreathingExerciseHandle } from '../components/breathing/BreathingE
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
-import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import {
   getBreathProgramById,
   getTechniqueById,
@@ -31,6 +32,7 @@ import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavi
 import { leaveToMainOrBack } from '../utils/navigateToMain'
 import { completeSession } from '../redux/yogaSlice'
 import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
+
 
 type Scape = { id: string; title: string; url: string | null }
 
@@ -378,7 +380,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={styles.safe}>
         <TouchableOpacity onPress={() => leaveToMainOrBack(navigation)} style={styles.closeBtn}>
-          <Icon name="close" size={22} color={PraaniTheme.ink} />
+          <Icon name="close" size={22} color={BreatheSessionTheme.text} />
         </TouchableOpacity>
         <Text style={styles.error}>Technique not found</Text>
       </SafeAreaView>
@@ -389,7 +391,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={styles.safe}>
         <TouchableOpacity onPress={() => leaveToMainOrBack(navigation)} style={styles.closeBtn}>
-          <Icon name="close" size={22} color={PraaniTheme.ink} />
+          <Icon name="close" size={22} color={BreatheSessionTheme.text} />
         </TouchableOpacity>
       </SafeAreaView>
     )
@@ -421,6 +423,13 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   return (
     <View style={styles.sessionRoot}>
       <PlayerAtmosphereBackground />
+      {/* Darkened foliage vignette over bright player atmosphere */}
+      <LinearGradient
+        colors={[...BreatheSessionTheme.atmosphereWash]}
+        locations={[0, 0.45, 1]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 4 : 12 }]}>
           <View style={styles.topBarHeader}>
@@ -438,7 +447,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
               accessibilityLabel="Close session"
               hitSlop={12}
             >
-              <Icon name="close" size={22} color={PraaniTheme.ink} />
+              <Icon name="close" size={22} color={BreatheSessionTheme.text} />
             </TouchableOpacity>
           </View>
 
@@ -456,7 +465,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
                 <Icon
                   name={scapeMenuOpen ? 'chevron-up' : 'chevron-down'}
                   size={16}
-                  color={PraaniTheme.sub}
+                  color={BreatheSessionTheme.textMuted}
                 />
               </TouchableOpacity>
             ) : null}
@@ -476,11 +485,11 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
                   {
                     backgroundColor: toggleAnim.interpolate({
                       inputRange: [0, 1],
-                      outputRange: [PraaniTheme.card, HomeStudioTheme.accentWash],
+                      outputRange: ['rgba(255,255,255,0.1)', 'rgba(122, 168, 148, 0.32)'],
                     }),
                     borderColor: toggleAnim.interpolate({
                       inputRange: [0, 1],
-                      outputRange: [PraaniTheme.border, HomeStudioTheme.accentLine],
+                      outputRange: ['rgba(196, 220, 208, 0.22)', 'rgba(168, 197, 184, 0.45)'],
                     }),
                   },
                 ]}
@@ -556,12 +565,12 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   sessionRoot: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.canvas,
+    backgroundColor: BreatheSessionTheme.bg,
     overflow: 'hidden',
   },
   countInPage: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.canvas,
+    backgroundColor: BreatheSessionTheme.bg,
   },
   safe: {
     flex: 1,
@@ -623,7 +632,7 @@ const styles = StyleSheet.create({
   toggleLabel: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: PraaniTheme.sub,
+    color: BreatheSessionTheme.textMuted,
     letterSpacing: 0.2,
   },
   toggleTrack: {
@@ -641,20 +650,20 @@ const styles = StyleSheet.create({
     right: 7,
     fontFamily: HomeFonts.bold,
     fontSize: 9,
-    color: PraaniTheme.muted,
+    color: BreatheSessionTheme.textSoft,
     letterSpacing: 0.5,
   },
   toggleStateTextOn: {
     left: 7,
     right: undefined,
-    color: PraaniTheme.primary,
+    color: BreatheSessionTheme.accentTeal,
   },
   toggleThumb: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: PraaniTheme.card,
-    shadowColor: PraaniTheme.ink,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.22,
     shadowRadius: 2,
@@ -666,17 +675,17 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: PraaniTheme.card,
+    backgroundColor: 'rgba(255,255,255,0.1)',
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    borderColor: 'rgba(196, 220, 208, 0.22)',
   },
   soundSelectBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
+    borderColor: 'rgba(196, 220, 208, 0.22)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -684,14 +693,14 @@ const styles = StyleSheet.create({
   soundSelectText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: PraaniTheme.ink,
+    color: BreatheSessionTheme.text,
   },
   scapeMenu: {
     marginHorizontal: 20,
     marginBottom: 4,
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
+    borderColor: 'rgba(196, 220, 208, 0.22)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: 16,
     paddingVertical: 6,
     ...PraaniTheme.shadowCard,
@@ -703,20 +712,20 @@ const styles = StyleSheet.create({
     marginHorizontal: 6,
   },
   scapeMenuItemOn: {
-    backgroundColor: PraaniTheme.primaryLight,
+    backgroundColor: 'rgba(122, 168, 148, 0.22)',
   },
   scapeMenuItemText: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: PraaniTheme.sub,
+    color: BreatheSessionTheme.textMuted,
   },
   scapeMenuItemTextOn: {
-    color: PraaniTheme.primary,
+    color: BreatheSessionTheme.accentTeal,
     fontFamily: HomeFonts.semiBold,
   },
   error: {
     padding: 24,
-    color: PraaniTheme.ink,
+    color: BreatheSessionTheme.text,
     fontFamily: HomeFonts.medium,
   },
 })

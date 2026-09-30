@@ -728,7 +728,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       <View style={styles.stage}>{renderStage()}</View>
 
       <LinearGradient
-        colors={['transparent', 'rgba(243, 238, 228, 0.08)', 'rgba(243, 238, 228, 0.22)']}
+        colors={['transparent', 'rgba(6, 12, 10, 0.25)', 'rgba(6, 12, 10, 0.7)']}
         locations={[0, 0.55, 1]}
         style={styles.controlsFade}
         pointerEvents="none"
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 32,
     borderWidth: 1,
-    borderColor: '#EAECE7',
+    borderColor: 'rgba(196, 220, 208, 0.28)',
     overflow: 'hidden',
     ...Platform.select({
       ios: {
@@ -802,7 +802,7 @@ const styles = StyleSheet.create({
         shadowRadius: 14,
       },
       android: { elevation: 8 },
-      web: { boxShadow: '0 8px 28px rgba(46, 94, 78, 0.2)' },
+      web: { boxShadow: '0 8px 28px rgba(0, 0, 0, 0.45)' },
       default: {},
     }),
   },
@@ -840,10 +840,10 @@ const styles = StyleSheet.create({
     lineHeight: 68,
     ...Platform.select({
       web: {
-        textShadow: '0 2px 14px rgba(26,43,37,0.35)',
+        textShadow: '0 2px 18px rgba(0,0,0,0.45)',
       },
       default: {
-        textShadowColor: 'rgba(26,43,37,0.35)',
+        textShadowColor: 'rgba(0,0,0,0.45)',
         textShadowOffset: { width: 0, height: 2 },
         textShadowRadius: 10,
       },
