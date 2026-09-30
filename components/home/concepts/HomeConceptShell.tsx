@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flex: 1 },
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 22,
     paddingTop: 8,
   },
   footer: {

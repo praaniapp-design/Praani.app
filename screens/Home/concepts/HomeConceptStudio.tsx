@@ -5,6 +5,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native'
 import { useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { MomentHomeZone } from '../../../components/home/moment/MomentHomeZone'
+import { WebDiv } from '../../../moment/components/WebDiv'
 import { MembershipGuestStrip } from '../../../components/billing/MembershipGuestStrip'
 import { MobileVerifyNudgeStrip } from '../../../components/billing/MobileVerifyNudgeStrip'
 import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
@@ -120,32 +121,34 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           navigateMain={navigateMoment}
         />
 
-        <BillingSyncErrorStrip />
-        <HomeInstallRow ready={installAfterPractice} />
+        <WebDiv className="praani-soft-in-late" style={styles.lower}>
+          <BillingSyncErrorStrip />
+          <HomeInstallRow ready={installAfterPractice} />
 
-        <StudioStatsBar
-          minutesToday={minutesToday}
-          currentStreak={currentStreak}
-          daysThisWeek={daysThisWeek}
-          onPressStreak={openProgress}
-          compact={compact}
-        />
+          <StudioStatsBar
+            minutesToday={minutesToday}
+            currentStreak={currentStreak}
+            daysThisWeek={daysThisWeek}
+            onPressStreak={openProgress}
+            compact={compact}
+          />
 
-        <StudioMoodCheckIn
-          todayCheckin={todayCheckin}
-          onOpenMoodJourney={openMoodJourney}
-          onOpenFullCheckIn={openCheckIn}
-          compact={compact}
-        />
+          <StudioMoodCheckIn
+            todayCheckin={todayCheckin}
+            onOpenMoodJourney={openMoodJourney}
+            onOpenFullCheckIn={openCheckIn}
+            compact={compact}
+          />
 
-        <StudioModalityRow
-          onSelectModality={handleModality}
-          onOpenMindTools={openMindTools}
-          compact={compact}
-        />
+          <StudioModalityRow
+            onSelectModality={handleModality}
+            onOpenMindTools={openMindTools}
+            compact={compact}
+          />
 
-        {showPlansLine ? <MembershipGuestStrip /> : null}
-        {showMobileNudge && !phoneTrust.isTrustedOnThisInstall ? <MobileVerifyNudgeStrip /> : null}
+          {showPlansLine ? <MembershipGuestStrip /> : null}
+          {showMobileNudge && !phoneTrust.isTrustedOnThisInstall ? <MobileVerifyNudgeStrip /> : null}
+        </WebDiv>
       </HomeConceptShell>
     </View>
   )
@@ -154,5 +157,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  lower: {
+    marginTop: 6,
+    paddingTop: 4,
   },
 })
