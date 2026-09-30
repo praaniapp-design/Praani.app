@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import type { Palette, TimeBand } from '../theme/tokens';
+import { isDarkPalette, type Palette, type TimeBand } from '../theme/tokens';
 import { WebDiv } from './WebDiv';
 
 type Props = {
@@ -17,7 +17,8 @@ const STAR_SEED = [
 ];
 
 export function Atmosphere({ palette, band }: Props) {
-  const night = band === 'night';
+  // Studio green stays light — only paint stars on truly dark skies
+  const nightSky = band === 'night' && isDarkPalette(palette);
   const stars = useMemo(() => STAR_SEED, []);
 
   return (
@@ -38,7 +39,7 @@ export function Atmosphere({ palette, band }: Props) {
             : { backgroundColor: palette.bg2, opacity: 0.85 },
         ]}
       />
-      {night
+      {nightSky
         ? stars.map(([l, t], i) => (
             <View
               key={i}
@@ -64,7 +65,7 @@ export function Atmosphere({ palette, band }: Props) {
         style={[
           styles.grain,
           {
-            opacity: night ? 0.55 : 0.32,
+            opacity: nightSky ? 0.55 : 0.28,
             ...(Platform.OS === 'web'
               ? ({
                   backgroundImage:

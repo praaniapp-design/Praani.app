@@ -31,8 +31,8 @@ type Props = {
 }
 
 /**
- * Home — Moment first-half (orb + Yes/Not now) merged in place.
- * Old StudioTodayBlock / CoachStrip blue zone replaced.
+ * Home — Moment first-half (orb + Yes/Not now) on green studio palette, merged in place.
+ * One scroll: Moment zone then lower Home (stats / mood / modalities / plans) + studio dock.
  * Bottom dock (Home · Sounds · Walk · Progress · Profile) unchanged via StudioBottomPanel.
  */
 export default function HomeConceptStudio({ navigation: _navigation }: Props): React.ReactElement {

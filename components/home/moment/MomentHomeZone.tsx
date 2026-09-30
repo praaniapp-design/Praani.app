@@ -1,6 +1,8 @@
 /**
  * Moment Home zone — replaces StudioHeader + StudioTodayBlock + CoachStrip (blue zone).
- * Orb + pickMoment + Yes / Not now. Soft-entry stays in place (lighter/later) — no navigate-away.
+ * Orb + pickMoment + Yes / Not now on green studio palette (forest/sage).
+ * Soft-entry stays in place (lighter/later) — no navigate-away.
+ * No "Whenever you're ready" kind rows — lower Home continues on same scroll.
  * Walk FAB remains the real StudioBottomPanel Walk path.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -17,7 +19,6 @@ import { LATER, LIGHTER } from '../../../moment/content/copy'
 import {
   DEMO_BY_ID,
   KIND_LABEL,
-  KIND_SESSION,
   interpolate,
   type DemoSession,
   type SessionKind,
@@ -34,6 +35,7 @@ import {
   BAND_DOT,
   resolvePalette,
   bandFromDate,
+  isDarkPalette,
   type TimeBand,
 } from '../../../moment/theme/tokens'
 import { liveClockLabel, weekdayShort } from '../../../moment/utils/time'
@@ -53,18 +55,6 @@ type Props = {
   /** Optional band override (preview / QA). */
   bandOverride?: TimeBand | null
 }
-
-const KIND_ROWS: {
-  kind: SessionKind
-  title: string
-  sub: string
-  icon: 'breathe' | 'yoga' | 'walk' | 'clear'
-}[] = [
-  { kind: 'breathe', title: 'Breathe', sub: 'One to five minutes', icon: 'breathe' },
-  { kind: 'desk_move', title: 'Desk move', sub: 'Neck, jaw, wrists, posture', icon: 'yoga' },
-  { kind: 'walk', title: 'Walk', sub: 'Timer-led · easy pace', icon: 'walk' },
-  { kind: 'clear_head', title: 'Clear head', sub: 'Set one aside', icon: 'clear' },
-]
 
 function go(nav: NavigateMain, target: MomentNavTarget) {
   if (target.params === undefined) {
@@ -215,7 +205,7 @@ export function MomentHomeZone({
           palette={palette}
           size={262}
           dim={dim}
-          night={band === 'night'}
+          night={isDarkPalette(palette)}
           flare={flare && (homeMode === 'done' || homeMode === 'rest')}
         />
       </View>
@@ -306,126 +296,7 @@ export function MomentHomeZone({
         </View>
       ) : null}
 
-      <View style={[styles.more, { opacity: dim ? 0.45 : 0.85 }]}>
-        <Text style={[styles.moreTitle, { color: palette.muted }]}>Whenever you're ready</Text>
-        <View>
-          {KIND_ROWS.map((row) => (
-            <KindRow
-              key={row.kind}
-              title={row.title}
-              sub={row.sub}
-              icon={row.icon}
-              palette={palette}
-              onPress={() => {
-                const id = KIND_SESSION[row.kind]
-                if (id && DEMO_BY_ID[id]) startSession(DEMO_BY_ID[id])
-              }}
-            />
-          ))}
-        </View>
-      </View>
     </View>
-  )
-}
-
-function KindIcon({
-  type,
-  color,
-}: {
-  type: 'breathe' | 'yoga' | 'walk' | 'clear'
-  color: string
-}) {
-  if (type === 'breathe') {
-    return (
-      <View style={{ width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-        <View
-          style={[
-            styles.iconRing,
-            { borderColor: color, width: 16, height: 16, borderRadius: 8, opacity: 0.65 },
-          ]}
-        />
-        <View style={[styles.iconDot, { backgroundColor: color }]} />
-      </View>
-    )
-  }
-  if (type === 'yoga') {
-    return (
-      <View
-        style={{
-          width: 20,
-          height: 20,
-          alignItems: 'center',
-          justifyContent: 'flex-end',
-          paddingBottom: 1,
-        }}
-      >
-        <View
-          style={[styles.iconDot, { backgroundColor: color, position: 'relative', marginBottom: 3 }]}
-        />
-        <View
-          style={{ width: 12, height: 9, borderBottomWidth: 1.4, borderColor: color, borderRadius: 8 }}
-        />
-      </View>
-    )
-  }
-  if (type === 'walk') {
-    return (
-      <View style={{ width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-        <View
-          style={{ width: 13, height: 1.4, backgroundColor: color, transform: [{ rotate: '-28deg' }] }}
-        />
-        <View style={[styles.iconDot, { backgroundColor: color, right: 1, top: 3 }]} />
-      </View>
-    )
-  }
-  return (
-    <View style={{ width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-      <View
-        style={{ width: 14, height: 5, borderBottomWidth: 1.4, borderColor: color, borderRadius: 8 }}
-      />
-      <View
-        style={{
-          width: 14,
-          height: 5,
-          borderTopWidth: 1.4,
-          borderColor: color,
-          borderRadius: 8,
-          marginTop: 3,
-        }}
-      />
-    </View>
-  )
-}
-
-function KindRow({
-  title,
-  sub,
-  icon,
-  palette,
-  onPress,
-}: {
-  title: string
-  sub: string
-  icon: 'breathe' | 'yoga' | 'walk' | 'clear'
-  palette: ReturnType<typeof resolvePalette>
-  onPress: () => void
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.navRow, { borderTopColor: palette.line }]}
-      accessibilityRole="button"
-      accessibilityLabel={`${title}. ${sub}`}
-    >
-      <View style={styles.iconSlot}>
-        <KindIcon type={icon} color={palette.muted} />
-      </View>
-      <View style={styles.navCopy}>
-        <Text style={[styles.navText, { color: palette.ink }]}>{title}</Text>
-        <Text style={[styles.navSub, { color: palette.muted }]}>{sub}</Text>
-      </View>
-      <Text style={[styles.chev, { color: palette.muted }]}>›</Text>
-    </Pressable>
   )
 }
 
@@ -519,26 +390,4 @@ const styles = StyleSheet.create({
   },
   altRowTitle: { fontFamily: 'Inter_500Medium', fontSize: 14 },
   altRowSub: { fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 },
-  more: { marginTop: 22, paddingBottom: 8 },
-  moreTitle: {
-    fontFamily: 'Fraunces_400Regular_Italic',
-    fontStyle: 'italic',
-    fontSize: 17,
-    marginBottom: 6,
-  },
-  navRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    minHeight: 60,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingVertical: 8,
-  },
-  iconSlot: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
-  iconRing: { borderWidth: 1.4, position: 'absolute' },
-  iconDot: { position: 'absolute', width: 4, height: 4, borderRadius: 2 },
-  navCopy: { flex: 1 },
-  navText: { fontFamily: 'Inter_500Medium', fontSize: 15, letterSpacing: -0.1 },
-  navSub: { fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 2 },
-  chev: { fontSize: 18, fontFamily: 'Inter_400Regular' },
 })
