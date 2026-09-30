@@ -204,6 +204,15 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
     iv.current = setInterval(tick, 200);
     const listen = session.id === 'listen-kit-soft' || Boolean(session.kitTied);
     if (playerFamily(session.kind) === 'breathe' && !listen) startBreathCycle(true);
+    // Soft Listening (kitTied): kick ambient after user-visible start (web autoplay).
+    if (listen) {
+      const amb = ambientRef.current;
+      if (amb) {
+        void amb.playAsync().catch(() => {
+          setAmbientFailed(true);
+        });
+      }
+    }
   }, [session, startBreathCycle, tick]);
 
   useEffect(() => {

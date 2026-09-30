@@ -169,6 +169,11 @@ export function StudioTodayBlock({
         <View style={styles.content}>
           <Text style={styles.title}>{displayTitle}</Text>
           <Text style={styles.subtitle}>{displaySubtitle}</Text>
+          {isToday && !showCustom ? (
+            <Text style={styles.helperLine} accessibilityRole="text">
+              {HomeStudioTheme.copy.dailyFlowHelper}
+            </Text>
+          ) : null}
 
           <View style={styles.chipRow} accessibilityRole="summary">
             {chips.map((chip, i) => (
@@ -303,6 +308,13 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
     lineHeight: 20,
     marginTop: 4,
+  },
+  helperLine: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: HomeStudioTheme.forest,
+    marginTop: 8,
   },
   chipRow: {
     flexDirection: 'row',

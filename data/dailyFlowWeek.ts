@@ -31,6 +31,38 @@ function breatheTechniqueForWeekday(weekdayIndex: number): string {
   return DAILY_FLOW_BREATHE_TECHNIQUES[idx]!
 }
 
+/**
+ * Desk/chair-first yoga rotation (studio-library ids only — must resolve via getYogaCourseById).
+ * Weekdays lean seated/calm/decompress; weekend keeps a fuller / evening practice.
+ */
+const DAILY_FLOW_YOGA_COURSES = [
+  'calm-breath-10', // Mon — seated desk calm
+  'decompress-8', // Tue — post-meeting ease
+  'easy-stretch-10', // Wed — gentle floor (no standing required)
+  'focus-balance-10', // Thu — executive focus
+  'lunch-standing-10', // Fri — lunch reset
+  'morning-flow', // Sat — fuller practice
+  'evening-unwind', // Sun — wind down
+] as const
+
+const DAILY_FLOW_YOGA_LABELS = [
+  'Desk calm',
+  'Decompress',
+  'Easy stretch',
+  'Focus balance',
+  'Lunch standing',
+  'Morning flow',
+  'Evening unwind',
+] as const
+
+export function yogaCourseForWeekday(weekdayIndex: number): { courseId: string; label: string } {
+  const idx = ((weekdayIndex % 7) + 7) % 7
+  return {
+    courseId: DAILY_FLOW_YOGA_COURSES[idx]!,
+    label: DAILY_FLOW_YOGA_LABELS[idx]!,
+  }
+}
+
 const DAILY_FLOW_WALK_MINUTES = 10
 
 export function dailyWorkoutVideoIdForWeekday(weekdayIndex: number): string {
@@ -54,7 +86,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
+      { modality: 'yoga', courseId: 'calm-breath-10', label: 'Desk calm' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(0),
@@ -75,7 +107,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
+      { modality: 'yoga', courseId: 'decompress-8', label: 'Decompress' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(1),
@@ -96,7 +128,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
+      { modality: 'yoga', courseId: 'easy-stretch-10', label: 'Easy stretch' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(2),
@@ -117,7 +149,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
+      { modality: 'yoga', courseId: 'focus-balance-10', label: 'Focus balance' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(3),
@@ -138,7 +170,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
+      { modality: 'yoga', courseId: 'lunch-standing-10', label: 'Lunch standing' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(4),
@@ -159,7 +191,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Morning flow' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(5),
@@ -180,7 +212,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
+      { modality: 'yoga', courseId: 'evening-unwind', label: 'Evening unwind' },
       {
         modality: 'guided_video',
         videoId: dailyWorkoutVideoIdForWeekday(6),
@@ -200,7 +232,7 @@ export const DEFAULT_CUSTOM_DAILY_FLOW: DailyRoutineStep[] = [
     durationSec: 120,
     label: 'Box breathing',
   },
-  { modality: 'yoga', courseId: 'morning-flow', label: 'Morning wake-up' },
+  { modality: 'yoga', courseId: 'calm-breath-10', label: 'Desk calm' },
   { modality: 'walk', targetMinutes: 10, label: 'Walk · 10 min' },
   {
     modality: 'listen',

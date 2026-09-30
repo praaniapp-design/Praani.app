@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { ScreenScrollView } from '../components/ScreenScrollView'
@@ -12,6 +12,9 @@ import { ListenLibraryCopy } from '../constants/ListenLibraryCopy'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { GRID_MAX_WIDTH, useResponsive } from '../constants/responsive'
 import { useMeditoAuth, useMeditoPacks, useMeditoTrackSearch } from '../hooks'
+import { buildLocalExtendedPacks } from '../services/listen/localExtendedLibrary'
+import { playEssentialsSession } from '../services/listen/playEssentialsSession'
+import { getEssentialSessionById, loadListenEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { getIdFromMeditoPath } from '../services/medito/meditoNavigation'
 import type { MainStackParamList } from '../types'
@@ -26,7 +29,9 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
   const { gridColumns } = useResponsive()
   const { isReady, isLoading: authLoading, error: authError, retry } = useMeditoAuth()
   const { tryMeditoTrack } = useContentAccess()
-  const { data: packs, isLoading, error, reload } = useMeditoPacks(isReady)
+  const { data: remotePacks, isLoading, error, reload } = useMeditoPacks(isReady)
+  const packs = remotePacks && remotePacks.length > 0 ? remotePacks : buildLocalExtendedPacks()
+  const usingLocal = !(remotePacks && remotePacks.length > 0)
   const [query, setQuery] = useState('')
   const {
     data: searchResults,
@@ -78,15 +83,15 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
       />
 
       <MeditoLoadingError
-        isLoading={authLoading || (isLoading && !packs)}
-        error={authError ?? error}
+        isLoading={authLoading && usingLocal && packs.length === 0}
+        error={usingLocal ? null : authError ?? error}
         onRetry={() => {
           retry()
           reload()
         }}
       />
 
-      {!authLoading && !authError && (
+      {!(authLoading && packs.length === 0) && (
         <ScreenScrollView maxContentWidth={GRID_MAX_WIDTH}>
           {showSearchTracks ? (
             <>
@@ -134,7 +139,22 @@ export const MeditoExploreScreen: React.FC<Props> = ({ navigation }) => {
                 key={item.id}
                 pack={item}
                 style={gridColumns === 3 ? styles.packCardThreeUp : undefined}
-                onPress={() => navigation.push('MeditoPackDetail', { packId: item.id })}
+                onPress={async () => {
+                  if (!usingLocal) {
+                    navigation.push('MeditoPackDetail', { packId: item.id })
+                    return
+                  }
+                  const first = item.items[0]
+                  if (!first) return
+                  const cat = await loadListenEssentialsCatalog()
+                  const session = getEssentialSessionById(cat, first.id)
+                  if (!session) {
+                    Alert.alert('Unable to play', 'This session is no longer available.')
+                    return
+                  }
+                  const result = playEssentialsSession(navigation, session)
+                  if (!result.ok) Alert.alert('Unable to play', result.message)
+                }}
               />
             ))}
           </View>

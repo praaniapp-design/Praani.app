@@ -69,6 +69,9 @@ export const HomeStudioTheme = {
     heroSub: '12 min · beginner-friendly flow',
     heroEyebrow: 'FEATURED PRACTICE',
     ctaLabel: 'Start daily flow',
+    dailyFlowHelper:
+      'Your morning stack — full Daily Flow. Need 1–2 min between calls? Tap the green Moment button.',
+    momentFabHelper: 'Moment · 1–2 min desk reset',
     modalitySection: 'Quick practices',
     modalitySub: 'Choose a practice to begin',
     videoLibraryTitle: 'Video library',

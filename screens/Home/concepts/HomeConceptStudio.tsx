@@ -15,6 +15,7 @@ import { MembershipGuestStrip } from '../../../components/billing/MembershipGues
 import { MobileVerifyNudgeStrip } from '../../../components/billing/MobileVerifyNudgeStrip'
 import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
 import { CoachStrip } from '../../../components/home/coach/CoachStrip'
+import { FirstOpenCoachHint } from '../../../components/home/coach/FirstOpenCoachHint'
 import { HomeInstallRow } from '../../../components/pwa/HomeInstallRow'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
@@ -144,6 +145,8 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           onCustomize={openCustomize}
           compact={compact}
         />
+
+        <FirstOpenCoachHint compact={compact} />
 
         <BillingSyncErrorStrip />
 

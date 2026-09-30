@@ -56,9 +56,41 @@ export const MeditoHomeScreen: React.FC<Props> = ({ navigation }) => {
     retryExtended()
   }
 
-  const onNavigate = (type: string | null, path: string | null) => {
-    navigateMeditoContent(navigation, type, path)
-  }
+  const playEssentialByPath = useCallback(
+    async (path: string | null | undefined, fallbackId?: string) => {
+      const id =
+        fallbackId ??
+        (path?.startsWith('essentials/') ? path.slice('essentials/'.length) : path) ??
+        ''
+      if (!id) {
+        Alert.alert('Unable to play', 'This session is no longer available.')
+        return
+      }
+      const cat = await loadListenEssentialsCatalog()
+      const session = getEssentialSessionById(cat, id)
+      if (!session) {
+        Alert.alert('Unable to play', 'This session is no longer available.')
+        return
+      }
+      const result = playEssentialsSession(navigation, session)
+      if (!result.ok) {
+        Alert.alert('Unable to play', result.message)
+      }
+    },
+    [navigation]
+  )
+
+  const onNavigate = useCallback(
+    (type: string | null, path: string | null) => {
+      const t = (type ?? '').toLowerCase()
+      if (t.includes('essentials') || (path ?? '').startsWith('essentials/')) {
+        void playEssentialByPath(path)
+        return
+      }
+      navigateMeditoContent(navigation, type, path)
+    },
+    [navigation, playEssentialByPath]
+  )
 
   const onFavoritePress = useCallback(
     async (item: (typeof favorites)[number]) => {
