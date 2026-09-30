@@ -60,11 +60,11 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
   }, [dispatch])
 
   useEffect(() => {
-    if (isPro || firstShown || completedCount < 1) {
+    if (isPro || firstShown || pendingFirst || completedCount < 1) {
       return
     }
     dispatch(queueFirstCompletion({ label: 'Session complete' }))
-  }, [completedCount, isPro, firstShown, dispatch])
+  }, [completedCount, isPro, firstShown, pendingFirst, dispatch])
 
   const paywallOn = isPaywallEnabled()
 

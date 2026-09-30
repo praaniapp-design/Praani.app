@@ -76,7 +76,10 @@ const membershipPromptSlice = createSlice({
         return
       }
       state.pendingFirstCompletion = true
-      state.lastFirstCompletionLabel = action.payload.label
+      // Keep a specific Moment title if already set (avoid "Session complete" overwrite).
+      if (!state.lastFirstCompletionLabel) {
+        state.lastFirstCompletionLabel = action.payload.label
+      }
     },
     clearFirstCompletion(state) {
       state.pendingFirstCompletion = false

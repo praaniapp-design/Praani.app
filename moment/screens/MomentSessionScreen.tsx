@@ -21,6 +21,9 @@ import { parseTimeParam } from '../utils/timeQuery'
 import { webStyle, webTextStyle } from '../utils/webStyle'
 import type { MainStackParamList } from '../../types'
 import { leaveToMainOrBack } from '../../utils/navigateToMain'
+import { useAppDispatch } from '../../hooks/useAppDispatch'
+import { completeSession } from '../../redux/yogaSlice'
+import { queueFirstCompletion } from '../../redux/membershipPromptSlice'
 
 type Props = StackScreenProps<MainStackParamList, 'MomentSession'>
 
@@ -29,6 +32,7 @@ type Phase = 'ready' | 'running' | 'paused' | 'finishing';
 const CREAM = '#FFF8EF';
 
 export default function MomentSessionScreen({ navigation, route }: Props) {
+  const dispatch = useAppDispatch()
   const rawId = route.params?.sessionId ?? ''
   const tParam = route.params?.t
   /** Empty / whitespace / non-P1_POOL → calm missing (Wave 4 reliability). */
@@ -122,12 +126,32 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
       durationSec: session.durationSec,
       source: 'home',
     });
+    // Studio progress + soft membership invite after first useful Moment.
+    const durationMinutes = Math.max(1, Math.round(session.durationSec / 60));
+    const modality =
+      session.kind === 'walk'
+        ? 'walk'
+        : session.kind === 'breathe' || session.kind === 'focus'
+          ? 'breathe'
+          : session.kind === 'clear_head'
+            ? 'meditate'
+            : 'yoga';
+    dispatch(
+      completeSession({
+        courseId: session.id,
+        completedAt: new Date().toISOString(),
+        durationMinutes,
+        uniquePoseSlugs: 0,
+        modality,
+      })
+    );
+    dispatch(queueFirstCompletion({ label: session.title }));
     setSoft(false);
     setHomeMode('done');
     setTimeout(() => {
       leaveToMainOrBack(navigation)
     }, 700)
-  }, [appendSessionLog, band, clearTimers, markDot, navigation, record, session, setHomeMode, setLast, setSoft, stopAmbient])
+  }, [appendSessionLog, band, clearTimers, dispatch, markDot, navigation, record, session, setHomeMode, setLast, setSoft, stopAmbient])
 
   const tick = useCallback(() => {
     if (!session) return;
