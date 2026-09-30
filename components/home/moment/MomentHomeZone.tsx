@@ -1,9 +1,8 @@
 /**
- * Moment Home zone — replaces StudioHeader + StudioTodayBlock + CoachStrip (blue zone).
- * Orb + pickMoment + Yes / Not now on green studio palette (forest/sage).
+ * Moment sphere zone — orb + pickMoment + Yes / Not now (forest/sage).
+ * Used on MomentHome screen (separate from old Wednesday-Open Home scroll).
  * Soft-entry stays in place (lighter/later) — no navigate-away.
- * No "Whenever you're ready" kind rows — lower Home continues on same scroll.
- * Walk FAB remains the real StudioBottomPanel Walk path.
+ * Center dock FAB opens MomentHome; Walk lives on Home modality row + Daily Flow.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'

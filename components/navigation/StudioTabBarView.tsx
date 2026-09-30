@@ -1,6 +1,7 @@
 /**
- * Studio bottom chrome — 5 equal tabs (Home, Explore, Practice, Progress, Profile).
- * Light surface matching premium design system.
+ * Studio bottom chrome — Home · Sounds · Moment FAB · Progress · Profile.
+ * Light surface matching premium design system. Center FAB = Moment (forest green).
+ * Walk is reachable from Home modality row + Daily Flow, not this center slot.
  */
 import * as Haptics from 'expo-haptics'
 import * as React from 'react'
@@ -13,14 +14,13 @@ import {
   STUDIO_TAB_INACTIVE,
   STUDIO_TAB_PANEL_CONTENT_HEIGHT,
 } from '../../constants/TabTheme'
-import { isWalkMotionSupported } from '../../services/walk/walkPermission'
 import { Icon } from '../ui/Icon'
 import type { IconName } from '../ui/Icon'
-import { WalkCenterButton } from './WalkCenterButton'
+import { MomentCenterButton } from './WalkCenterButton'
 
-export type StudioTabId = 'Home' | 'Sound' | 'Walk' | 'Progress' | 'Profile'
+export type StudioTabId = 'Home' | 'Sound' | 'Moment' | 'Progress' | 'Profile'
 
-type SideTab = Exclude<StudioTabId, 'Walk'>
+type SideTab = Exclude<StudioTabId, 'Moment'>
 
 const TAB_META: Record<SideTab, { label: string; icon: IconName; iconActive: IconName }> = {
   Home: { label: 'Home', icon: 'home-outline', iconActive: 'home' },
@@ -32,20 +32,28 @@ const TAB_META: Record<SideTab, { label: string; icon: IconName; iconActive: Ico
 type Props = {
   focused: StudioTabId | null
   onPressTab: (id: SideTab) => void
-  onPressWalk: () => void
-  /** Hide center Walk on desktop web where motion sensing is unavailable. */
+  onPressMoment: () => void
+  /** Always show Moment FAB (unlike Walk, which hid on desktop without motion). */
+  showMoment?: boolean
+  /** @deprecated Use onPressMoment */
+  onPressWalk?: () => void
+  /** @deprecated Use showMoment */
   showWalk?: boolean
 }
 
 export function StudioTabBarView({
   focused,
   onPressTab,
+  onPressMoment,
+  showMoment = true,
   onPressWalk,
-  showWalk = Platform.OS !== 'web' || isWalkMotionSupported(),
+  showWalk,
 }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const bottomPad = Math.max(insets.bottom, 10)
   const panelHeight = STUDIO_TAB_PANEL_CONTENT_HEIGHT + bottomPad
+  const visible = showWalk ?? showMoment
+  const pressCenter = onPressMoment ?? onPressWalk ?? (() => undefined)
 
   const renderTab = (name: SideTab) => {
     const meta = TAB_META[name]
@@ -87,11 +95,11 @@ export function StudioTabBarView({
           {renderTab('Home')}
           {renderTab('Sound')}
           <View style={styles.centerSlot}>
-            {showWalk ? (
+            {visible ? (
               <>
-                <WalkCenterButton onPress={onPressWalk} active={focused === 'Walk'} />
-                <Text style={[styles.centerLabel, focused === 'Walk' && styles.centerLabelOn]}>
-                  Walk
+                <MomentCenterButton onPress={pressCenter} active={focused === 'Moment'} />
+                <Text style={[styles.centerLabel, focused === 'Moment' && styles.centerLabelOn]}>
+                  Moment
                 </Text>
               </>
             ) : (

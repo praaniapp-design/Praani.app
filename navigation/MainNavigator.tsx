@@ -3,6 +3,7 @@ import React from 'react'
 import BottomTabNavigator from './BottomTabNavigator'
 import BreathingScreen from '../screens/BreathingScreen'
 import BreathingSessionScreen from '../screens/BreathingSessionScreen'
+import MomentHomeScreen from '../moment/screens/MomentHomeScreen'
 import MomentSessionScreen from '../moment/screens/MomentSessionScreen'
 import BreathingTechniqueDetailScreen from '../screens/BreathingTechniqueDetailScreen'
 import { YogaHomeScreen } from '../screens/YogaHomeScreen'
@@ -101,6 +102,11 @@ export default function MainNavigator() {
           ...webSafeModalOptions,
           cardStyle: sessionCardStyle,
         }}
+      />
+      <Stack.Screen
+        name="MomentHome"
+        component={MomentHomeScreen}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="MomentSession"

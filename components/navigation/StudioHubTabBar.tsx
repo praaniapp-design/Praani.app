@@ -1,6 +1,7 @@
 /**
- * Studio bottom bar for modality hub screens (Yoga / Breathe / Listen / Habits / Walk).
+ * Studio bottom bar for modality hub screens (Yoga / Breathe / Listen / Habits / Walk / Moment).
  * Not used on active session screens.
+ * Center FAB opens Moment sphere (Walk is on Home modality row + Daily Flow).
  */
 import * as React from 'react'
 import { useNavigation } from '@react-navigation/native'
@@ -12,7 +13,9 @@ import { StudioTabBarView } from './StudioTabBarView'
 import type { StudioTabId } from './StudioTabBarView'
 
 type Props = {
-  /** Highlight Walk when already on the Walk hub. */
+  /** Highlight Moment when already on the Moment sphere. */
+  momentActive?: boolean
+  /** @deprecated Center FAB is Moment — Walk no longer highlights the dock center. */
   walkActive?: boolean
 }
 
@@ -21,9 +24,11 @@ export function useStudioHubTabBarPadding(extra = 8): number {
   return tabBarFloatingBottomInset(insets, extra)
 }
 
-export function StudioHubTabBar({ walkActive = false }: Props): React.ReactElement {
+export function StudioHubTabBar({ momentActive = false, walkActive = false }: Props): React.ReactElement {
   const navigation = useNavigation<StackNavigationProp<MainStackParamList>>()
-  const focused: StudioTabId | null = walkActive ? 'Walk' : null
+  // walkActive ignored for center highlight — Walk is not the center FAB anymore
+  void walkActive
+  const focused: StudioTabId | null = momentActive ? 'Moment' : null
 
   const goTab = (screen: 'Home' | 'Sound' | 'Progress' | 'Profile') => {
     if (screen === 'Home') {
@@ -33,12 +38,12 @@ export function StudioHubTabBar({ walkActive = false }: Props): React.ReactEleme
     navigation.navigate('Main', { screen })
   }
 
-  const goWalk = () => {
-    if (walkActive) {
+  const goMoment = () => {
+    if (momentActive) {
       return
     }
-    navigation.navigate('WalkHome')
+    navigation.navigate('MomentHome')
   }
 
-  return <StudioTabBarView focused={focused} onPressTab={goTab} onPressWalk={goWalk} />
+  return <StudioTabBarView focused={focused} onPressTab={goTab} onPressMoment={goMoment} />
 }

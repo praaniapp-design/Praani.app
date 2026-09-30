@@ -150,7 +150,7 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
             </HabitGlassCard>
           )}
         </ScreenScrollView>
-        <StudioHubTabBar walkActive />
+        <StudioHubTabBar />
       </SafeAreaView>
     </View>
   )

@@ -1,6 +1,7 @@
 /**
- * Studio bottom panel with raised center Walk action
- * (Home · Sound · Walk FAB · Progress · Profile).
+ * Studio bottom panel with raised center Moment action
+ * (Home · Sound · Moment FAB · Progress · Profile).
+ * Walk lives on Home modality row + Daily Flow — not the center FAB.
  */
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
 import * as Haptics from 'expo-haptics'
@@ -9,17 +10,17 @@ import { Platform } from 'react-native'
 import { StudioTabBarView } from './StudioTabBarView'
 import type { StudioTabId } from './StudioTabBarView'
 
-function openWalkFromTabs(navigation: BottomTabBarProps['navigation']) {
+function openMomentFromTabs(navigation: BottomTabBarProps['navigation']) {
   if (Platform.OS !== 'web') {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
   }
   const parent = navigation.getParent()
   if (parent) {
-    parent.navigate('WalkHome' as never)
+    parent.navigate('MomentHome' as never)
     return
   }
   const root = navigation.getParent()?.getParent?.()
-  root?.navigate('WalkHome' as never)
+  root?.navigate('MomentHome' as never)
 }
 
 export function StudioBottomPanel({ state, navigation }: BottomTabBarProps) {
@@ -51,7 +52,7 @@ export function StudioBottomPanel({ state, navigation }: BottomTabBarProps) {
           navigation.navigate(route.name, route.params)
         }
       }}
-      onPressWalk={() => openWalkFromTabs(navigation)}
+      onPressMoment={() => openMomentFromTabs(navigation)}
     />
   )
 }

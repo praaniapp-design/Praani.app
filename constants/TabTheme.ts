@@ -70,11 +70,14 @@ export const STUDIO_TAB_PANEL_CONTENT_HEIGHT = 84
 export const STUDIO_TAB_ACCENT = PraaniTheme.primary
 export const STUDIO_TAB_INACTIVE = PraaniTheme.sub
 
-/** Center Walk orb — Praani forest gradient (matches theme CTAs). */
-export const WALK_TAB_ORB_COLORS = {
+/** Center Moment orb — Praani forest gradient (studio dock, not blue). */
+export const MOMENT_TAB_ORB_COLORS = {
   gradient: HomeStudioTheme.playGradient,
   gradientMuted: [PraaniTheme.primaryLight, PraaniTheme.primary] as const,
 } as const
+
+/** @deprecated Use MOMENT_TAB_ORB_COLORS — center dock is Moment. */
+export const WALK_TAB_ORB_COLORS = MOMENT_TAB_ORB_COLORS
 
 /** @deprecated Prefer STUDIO_TAB_PANEL_CONTENT_HEIGHT */
 export const EVENING_TAB_BAR_HEIGHT = STUDIO_TAB_PANEL_CONTENT_HEIGHT
@@ -102,7 +105,7 @@ export const eveningTabTheme = {
  */
 export function tabBarFloatingBottomInset(insets: { bottom: number }, extra = 0): number {
   const safeBottom = Math.max(insets.bottom, 10)
-  // Small clearance above the raised center Walk button.
+  // Small clearance above the raised center Moment button.
   return STUDIO_TAB_PANEL_CONTENT_HEIGHT + safeBottom + 12 + extra
 }
 

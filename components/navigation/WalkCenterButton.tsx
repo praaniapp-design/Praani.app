@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics'
 import React from 'react'
 import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
-import { WALK_TAB_ORB_COLORS } from '../../constants/TabTheme'
+import { MOMENT_TAB_ORB_COLORS } from '../../constants/TabTheme'
 import { StudioTabOrb } from './StudioTabOrb'
 
 const SIZE = 58
@@ -12,8 +12,11 @@ type Props = {
   active?: boolean
 }
 
-/** Raised center Walk action — circular gradient orb matching the product sample. */
-export function WalkCenterButton({ onPress, active = false }: Props): React.ReactElement {
+/**
+ * Raised center Moment action — forest-green orb (studio dock).
+ * Opens the Moment sphere screen (pickMoment + Yes → session).
+ */
+export function MomentCenterButton({ onPress, active = false }: Props): React.ReactElement {
   const press = useSharedValue(1)
 
   const coreStyle = useAnimatedStyle(() => ({
@@ -42,21 +45,25 @@ export function WalkCenterButton({ onPress, active = false }: Props): React.Reac
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         accessibilityRole="button"
-        accessibilityLabel="Start Walk session"
+        accessibilityLabel="Open Moment"
+        testID="moment-center-fab"
         style={styles.hit}
       >
         <Animated.View style={coreStyle}>
           <StudioTabOrb
-            icon={active ? 'walk' : 'walk-outline'}
+            icon={active ? 'sparkle' : 'sparkles'}
             active
             size={SIZE}
-            colors={WALK_TAB_ORB_COLORS}
+            colors={MOMENT_TAB_ORB_COLORS}
           />
         </Animated.View>
       </Pressable>
     </View>
   )
 }
+
+/** @deprecated Use MomentCenterButton — center dock is Moment, not Walk. */
+export const WalkCenterButton = MomentCenterButton
 
 const styles = StyleSheet.create({
   wrap: {

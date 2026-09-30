@@ -6,6 +6,7 @@ export type HomeModalityId =
   | 'breathe'
   | 'meditate'
   | 'habits'
+  | 'walk'
   | 'guided'
   | 'yoga_videos'
   | 'stretch_videos'
@@ -21,7 +22,7 @@ export type HomeModalityConfig = {
   accentColor: string
   route: keyof Pick<
     MainStackParamList,
-    'YogaHome' | 'BreathingScreen' | 'MeditoHome' | 'HabitsHome' | 'GuidedVideoHome'
+    'YogaHome' | 'BreathingScreen' | 'MeditoHome' | 'HabitsHome' | 'WalkHome' | 'GuidedVideoHome'
   >
   /** Optional params for GuidedVideoHome deep-links (e.g. yoga-only playlist). */
   routeParams?: MainStackParamList['GuidedVideoHome']
@@ -32,6 +33,7 @@ export type HomeModalityConfig = {
     | 'checkmark-done-outline'
     | 'videocam-outline'
     | 'leaf-outline'
+    | 'walk-outline'
 }
 
 export const HOME_MODALITIES: HomeModalityConfig[] = [
@@ -74,6 +76,16 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
     accentColor: '#2E5E4E',
     route: 'HabitsHome',
     icon: 'checkmark-done-outline',
+  },
+  {
+    id: 'walk',
+    title: 'Walk',
+    subtitle: 'Step outside · clear your head',
+    duration: '5–15 min',
+    image: require('../../../assets/images/home/home-walk-portrait.png'),
+    accentColor: '#2E5E4E',
+    route: 'WalkHome',
+    icon: 'walk-outline',
   },
   {
     id: 'guided',
@@ -132,7 +144,12 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
 ]
 
 export const HOME_PRIMARY_MODALITIES = HOME_MODALITIES.filter(
-  (m) => m.id === 'yoga' || m.id === 'breathe' || m.id === 'meditate' || m.id === 'habits'
+  (m) =>
+    m.id === 'yoga' ||
+    m.id === 'breathe' ||
+    m.id === 'meditate' ||
+    m.id === 'habits' ||
+    m.id === 'walk'
 )
 
 export const HOME_MORE_MODALITIES = HOME_MODALITIES.filter(
