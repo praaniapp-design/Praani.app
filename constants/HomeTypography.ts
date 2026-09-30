@@ -7,9 +7,10 @@ export const HomeFonts = {
   extraBold: 'Inter_800ExtraBold',
 } as const
 
-/** Fraunces — display headings / titles only (not numerals) */
+/** Fraunces — display headings / titles / Moment lines */
 export const DisplayFonts = {
   regular: 'Fraunces_400Regular',
+  italic: 'Fraunces_400Regular_Italic',
   medium: 'Fraunces_500Medium',
   semiBold: 'Fraunces_600SemiBold',
   bold: 'Fraunces_700Bold',
@@ -17,7 +18,7 @@ export const DisplayFonts = {
 
 /**
  * Clear sans numerals for timers, streaks, stats, and metric digits.
- * Plus Jakarta — normal 1/2/3 (not serif / roman “I”).
+ * Inter — normal 1/2/3 (not serif / roman “I”).
  */
 export const NumericFonts = {
   regular: HomeFonts.regular,
@@ -27,12 +28,29 @@ export const NumericFonts = {
   extraBold: HomeFonts.extraBold,
 } as const
 
-/** Screen titles — Fraunces, one size. */
+/** Screen titles — Fraunces, one size. (Shared — leave weight for non-Home screens.) */
 export const ScreenTitle = {
   fontFamily: DisplayFonts.bold,
   fontSize: 34,
   lineHeight: 40,
   letterSpacing: -0.6,
+} as const
+
+/** Home section titles under Moment — Fraunces regular, not heavy bold. */
+export const HomeSectionTitle = {
+  fontFamily: DisplayFonts.regular,
+  fontSize: 22,
+  lineHeight: 28,
+  letterSpacing: -0.35,
+} as const
+
+/** Soft italic rail / whisper titles. */
+export const HomeRailTitle = {
+  fontFamily: DisplayFonts.italic,
+  fontSize: 18,
+  lineHeight: 24,
+  letterSpacing: -0.15,
+  fontStyle: 'italic' as const,
 } as const
 
 /** Small caps labels — one size and tracking. */

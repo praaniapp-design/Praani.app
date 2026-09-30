@@ -3,6 +3,7 @@ import React from 'react'
 import BottomTabNavigator from './BottomTabNavigator'
 import BreathingScreen from '../screens/BreathingScreen'
 import BreathingSessionScreen from '../screens/BreathingSessionScreen'
+import MomentSessionScreen from '../moment/screens/MomentSessionScreen'
 import BreathingTechniqueDetailScreen from '../screens/BreathingTechniqueDetailScreen'
 import { YogaHomeScreen } from '../screens/YogaHomeScreen'
 import { YogaExploreScreen } from '../screens/YogaExploreScreen'
@@ -55,6 +56,7 @@ const Stack = createStackNavigator<MainStackParamList>()
 const sessionCardStyle = { flex: 1, backgroundColor: PraaniTheme.canvas }
 
 const SafeBreathingSession = withSessionErrorBoundary(BreathingSessionScreen)
+const SafeMomentSession = withSessionErrorBoundary(MomentSessionScreen)
 const SafeGuidedSession = withSessionErrorBoundary(GuidedSessionScreen)
 const SafeMeditoPlayer = withSessionErrorBoundary(MeditoPlayerScreen)
 const SafeMeditoHome = withSessionErrorBoundary(MeditoHomeScreen)
@@ -92,6 +94,17 @@ export default function MainNavigator() {
       <Stack.Screen
         name="BreathingSession"
         component={SafeBreathingSession}
+        options={{
+          headerShown: false,
+          presentation: 'modal',
+          gestureEnabled: false,
+          ...webSafeModalOptions,
+          cardStyle: sessionCardStyle,
+        }}
+      />
+      <Stack.Screen
+        name="MomentSession"
+        component={SafeMomentSession}
         options={{
           headerShown: false,
           presentation: 'modal',

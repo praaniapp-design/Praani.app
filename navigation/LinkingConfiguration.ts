@@ -69,6 +69,7 @@ const linkingScreens = {
       BreathingScreen: 'breathe',
       BreathingTechniqueDetail: 'breathe/technique/:techniqueId',
       BreathingSession: 'breathe/:techniqueId',
+      MomentSession: 'moment/session/:sessionId',
       YogaHome: 'yoga',
       YogaExplore: 'yoga/explore',
       YogaJourneyDetail: 'yoga/journey/:programId',

@@ -110,6 +110,16 @@ export const PraaniTheme = {
     shadowRadius: 16,
     elevation: 3,
   },
+  softCard: {
+    shadowColor: '#1A2B25',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.07,
+    shadowRadius: 22,
+    elevation: 2,
+  },
+  /** Hairline Moment-style border — prefer over busy 1px frames */
+  line: 'rgba(26, 43, 37, 0.10)',
+  chip: 'rgba(255, 255, 255, 0.66)',
   font: {
     heading: 'Fraunces',
     body: 'Inter',

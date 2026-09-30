@@ -50,6 +50,8 @@ export type MainStackParamList = {
     resetFlowId?: string
     resetStepIndex?: number
   }
+  /** New Praani Moment session player (time-based DEMO content). */
+  MomentSession: { sessionId: string; t?: string }
   YogaHome: NO_PARAMS
   YogaExplore: { initialFilter?: string } | undefined
   YogaJourneyDetail: { programId: YogaProgramId }

@@ -1,82 +1,52 @@
 import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { StyleSheet, View, useWindowDimensions } from 'react-native'
 import { useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import type { HomeModalityId } from '../../../components/home/concepts/homeConceptData'
-import { HomeConceptShell } from '../../../components/home/concepts/HomeConceptShell'
-import { StudioHeader } from '../../../components/home/studio/StudioHeader'
-import { StudioModalityRow } from '../../../components/home/studio/StudioModalityRow'
-import { StudioMoodCheckIn } from '../../../components/home/studio/StudioMoodCheckIn'
-import { StudioStatsBar } from '../../../components/home/studio/StudioStatsBar'
-import { StudioTodayBlock } from '../../../components/home/studio/StudioTodayBlock'
+import { MomentHomeZone } from '../../../components/home/moment/MomentHomeZone'
+import { WebDiv } from '../../../moment/components/WebDiv'
 import { MembershipGuestStrip } from '../../../components/billing/MembershipGuestStrip'
 import { MobileVerifyNudgeStrip } from '../../../components/billing/MobileVerifyNudgeStrip'
 import { BillingSyncErrorStrip } from '../../../components/billing/BillingSyncErrorStrip'
-import { CoachStrip } from '../../../components/home/coach/CoachStrip'
 import { HomeInstallRow } from '../../../components/pwa/HomeInstallRow'
-import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
+import { HomeConceptShell } from '../../../components/home/concepts/HomeConceptShell'
+import { StudioMoodCheckIn } from '../../../components/home/studio/StudioMoodCheckIn'
+import { StudioModalityRow } from '../../../components/home/studio/StudioModalityRow'
+import { StudioStatsBar } from '../../../components/home/studio/StudioStatsBar'
 import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
-import { getDailyFlowForWeekday } from '../../../data/dailyFlowWeek'
-import { mondayBasedWeekdayIndex } from '../../../data/weeklyFeaturedPractice'
-import { useAppDispatch } from '../../../hooks/useAppDispatch'
 import { useAppSelector } from '../../../hooks/useAppSelector'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
 import { selectShowMobileNudge } from '../../../redux/membershipPromptSlice'
 import { selectPhoneTrust } from '../../../services/billing/phoneTrust'
-import { store } from '../../../redux/store'
-import type { HomeParamList, MainStackParamList } from '../../../types'
+import type { HomeParamList } from '../../../types'
 import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
-import { resolveMainStackNavigation } from '../../../utils/navigateToMain'
-import { getTodayFlowSteps, startResetFlow } from '../../../utils/resetFlowNavigation'
+import type { HomeModalityId } from '../../../components/home/concepts/homeConceptData'
+import { bandFromDate } from '../../../moment/theme/tokens'
+import { resolvePalette } from '../../../moment/theme/tokens'
 
 type Props = {
   navigation: StackNavigationProp<HomeParamList, 'HomeScreen'>
 }
 
 /**
- * Premium Studio Home — app-grade daily anchor, mood check-in,
- * practice carousel, and inline stats.
+ * Home — Moment first-half (orb + Yes/Not now) on green studio palette, merged in place.
+ * One scroll: Moment zone then lower Home (stats / mood / modalities / plans) + studio dock.
+ * Bottom dock (Home · Sounds · Walk · Progress · Profile) unchanged via StudioBottomPanel.
  */
 export default function HomeConceptStudio({ navigation: _navigation }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
-  const dispatch = useAppDispatch()
   const navigation = useNavigation()
-  const dailyFlowMode = useAppSelector((s) => s.dailyRoutine.dailyFlowMode)
   const { height: windowHeight } = useWindowDimensions()
   const { displayName } = useEntitlements()
   const { navigateMain, openModality } = useHomeConceptNav()
-  const { dayPhase, currentStreak, minutesToday, daysThisWeek, todayCheckin, completedSessions } =
+  const { currentStreak, minutesToday, daysThisWeek, todayCheckin, completedSessions } =
     useHomeConceptState()
   const compact = windowHeight < 700
 
   const scrollY = useSharedValue(0)
-
-  const onStartDailyFlow = useCallback(
-    (weekdayIndex: number) => {
-      const todayIdx = mondayBasedWeekdayIndex()
-      const mainNav = resolveMainStackNavigation(
-        navigation as unknown as StackNavigationProp<MainStackParamList>
-      )
-
-      if (dailyFlowMode === 'custom' && weekdayIndex === todayIdx) {
-        const steps = getTodayFlowSteps(store.getState())
-        startResetFlow(dispatch, mainNav, 'daily-custom', steps)
-        return
-      }
-
-      const flow = getDailyFlowForWeekday(weekdayIndex)
-      startResetFlow(dispatch, mainNav, `daily-${flow.weekdayIndex}`, flow.steps)
-    },
-    [navigation, dispatch, dailyFlowMode]
-  )
-
-  const openCustomize = useCallback(() => {
-    navigateMain('DailyFlowComposer')
-  }, [navigateMain])
 
   const handleModality = useCallback(
     (id: HomeModalityId) => {
@@ -108,7 +78,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   }, [navigation])
 
   const [installAfterPractice, setInstallAfterPractice] = useState(false)
+  // Show install nudge after first Moment session pathway is used (stats still visible)
   const markFirstWeekSettled = useCallback(() => setInstallAfterPractice(true), [])
+  void markFirstWeekSettled
 
   const phoneTrust = useAppSelector(selectPhoneTrust)
   const isPro = useAppSelector((s) => s.billing.isPro)
@@ -119,65 +91,64 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   const showMobileNudge = useAppSelector(selectShowMobileNudge)
   const showPlansLine = !isPro && !homeStripDismissed
 
+  const completedCount = completedSessions.length
+  const band = bandFromDate()
+  const palette = useMemo(() => resolvePalette(band, false), [band])
+
+  const navigateMoment = useCallback(
+    (route: string, params?: object) => {
+      navigateMain(route as never, params as never)
+      if (completedCount === 0) {
+        setInstallAfterPractice(true)
+      }
+    },
+    [navigateMain, completedCount]
+  )
+
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: palette.bg1 }]}>
       <HomeConceptShell
         backgroundColor="transparent"
         contentStyle={{
-          paddingTop: insets.top + 8,
+          paddingTop: insets.top + 4,
           paddingBottom: tabBarFloatingBottomInset(insets, 6),
         }}
         scrollY={scrollY}
       >
-        <StudioHeader
-          dayPhase={dayPhase}
+        <MomentHomeZone
           displayName={displayName}
-          currentStreak={currentStreak}
-          completedSessions={completedSessions}
-          daysThisWeek={daysThisWeek}
-          compact={compact}
+          completedCount={completedCount}
+          navigateMain={navigateMoment}
         />
 
-        <StudioTodayBlock
-          dayPhase={dayPhase}
-          onStart={onStartDailyFlow}
-          onCustomize={openCustomize}
-          compact={compact}
-        />
+        <WebDiv className="praani-soft-in-late" style={styles.lower}>
+          <BillingSyncErrorStrip />
+          <HomeInstallRow ready={installAfterPractice} />
 
-        <BillingSyncErrorStrip />
+          <StudioStatsBar
+            minutesToday={minutesToday}
+            currentStreak={currentStreak}
+            daysThisWeek={daysThisWeek}
+            onPressStreak={openProgress}
+            compact={compact}
+          />
 
-        {/* 7-day challenge under Daily Flow — Accept/Try, then Complete today */}
-        <CoachStrip
-          navigateMain={navigateMain}
-          compact={compact}
-          onFirstWeekSettled={markFirstWeekSettled}
-        />
-        <HomeInstallRow ready={installAfterPractice} />
+          <StudioMoodCheckIn
+            todayCheckin={todayCheckin}
+            onOpenMoodJourney={openMoodJourney}
+            onOpenFullCheckIn={openCheckIn}
+            compact={compact}
+          />
 
-        <StudioStatsBar
-          minutesToday={minutesToday}
-          currentStreak={currentStreak}
-          daysThisWeek={daysThisWeek}
-          onPressStreak={openProgress}
-          compact={compact}
-        />
+          <StudioModalityRow
+            onSelectModality={handleModality}
+            onOpenMindTools={openMindTools}
+            compact={compact}
+          />
 
-        <StudioMoodCheckIn
-          todayCheckin={todayCheckin}
-          onOpenMoodJourney={openMoodJourney}
-          onOpenFullCheckIn={openCheckIn}
-          compact={compact}
-        />
-
-        <StudioModalityRow
-          onSelectModality={handleModality}
-          onOpenMindTools={openMindTools}
-          compact={compact}
-        />
-
-        {showPlansLine ? <MembershipGuestStrip /> : null}
-        {showMobileNudge && !phoneTrust.isTrustedOnThisInstall ? <MobileVerifyNudgeStrip /> : null}
+          {showPlansLine ? <MembershipGuestStrip /> : null}
+          {showMobileNudge && !phoneTrust.isTrustedOnThisInstall ? <MobileVerifyNudgeStrip /> : null}
+        </WebDiv>
       </HomeConceptShell>
     </View>
   )
@@ -186,6 +157,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.canvas,
+  },
+  lower: {
+    marginTop: 6,
+    paddingTop: 4,
   },
 })

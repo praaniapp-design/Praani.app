@@ -4,8 +4,8 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native'
 import { HOME_PRIMARY_MODALITIES } from '../concepts/homeConceptData'
 import type { HomeModalityConfig, HomeModalityId } from '../concepts/homeConceptData'
 import { Icon } from '../../ui/Icon'
-import { HomeFonts } from '../../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
+import { HomeStudioTheme, PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { StudioLibraryCard } from './StudioLibraryCard'
 
 type Props = {
@@ -226,16 +226,16 @@ export function StudioModalityRow({
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 20,
+    marginTop: 22,
   },
   wrapCompact: {
-    marginTop: 14,
+    marginTop: 16,
   },
   scroll: {
-    marginHorizontal: -20,
+    marginHorizontal: -22,
   },
   scrollContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 22,
     gap: GAP,
   },
   tileWrap: {
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     width: 8,
   },
   linkColumn: {
-    marginTop: 20,
+    marginTop: 22,
     gap: 10,
   },
   mindLink: {
@@ -253,27 +253,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    borderRadius: HomeStudioTheme.cardRadius,
-    borderWidth: 1.5,
-    borderColor: HomeStudioTheme.accentLine,
-    backgroundColor: HomeStudioTheme.accentWash,
+    paddingHorizontal: 15,
+    paddingVertical: 15,
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: PraaniTheme.line,
+    backgroundColor: 'rgba(255,255,255,0.48)',
+    ...Platform.select({
+      web: {
+        boxShadow:
+          '0 0 0 1px rgba(26,43,37,0.05), 0 16px 36px -28px rgba(46,94,78,0.35), inset 0 1px 0 rgba(255,255,255,0.55)',
+      },
+      ios: {
+        shadowColor: '#1A2B25',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.07,
+        shadowRadius: 20,
+      },
+      android: { elevation: 2 },
+      default: {},
+    }),
   },
   mindIconWrap: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.72)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: PraaniTheme.line,
   },
   mindEyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    letterSpacing: 1.2,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 10.5,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
     color: HomeStudioTheme.leaf,
-    marginBottom: 2,
+    marginBottom: 3,
   },
   videoLink: {
     flexDirection: 'row',
@@ -281,29 +298,45 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: HomeStudioTheme.cardRadius,
-    borderWidth: 1,
-    borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: HomeStudioTheme.cream,
+    paddingVertical: 15,
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: PraaniTheme.line,
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    ...Platform.select({
+      web: {
+        boxShadow:
+          '0 0 0 1px rgba(26,43,37,0.05), 0 14px 32px -26px rgba(26,43,37,0.28), inset 0 1px 0 rgba(255,255,255,0.5)',
+      },
+      ios: {
+        shadowColor: '#1A2B25',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.06,
+        shadowRadius: 18,
+      },
+      android: { elevation: 1 },
+      default: {},
+    }),
   },
   videoLinkPressed: {
-    opacity: 0.92,
+    opacity: 0.9,
+    transform: [{ scale: 0.99 }],
   },
   videoLinkBody: {
     flex: 1,
   },
   videoLinkTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
+    fontFamily: DisplayFonts.regular,
+    fontSize: 17,
     color: HomeStudioTheme.textPrimary,
-    letterSpacing: -0.2,
+    letterSpacing: -0.25,
+    lineHeight: 22,
   },
   videoLinkSub: {
-    fontFamily: HomeFonts.medium,
+    fontFamily: HomeFonts.regular,
     fontSize: 13,
     color: HomeStudioTheme.textSecondary,
-    marginTop: 2,
+    marginTop: 3,
     lineHeight: 18,
   },
 })
