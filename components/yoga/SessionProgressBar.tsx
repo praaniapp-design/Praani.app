@@ -14,17 +14,20 @@ export const SessionProgressBar: React.FC<Props> = ({
   marginBottom = 0,
 }) => (
   <View style={[styles.track, marginBottom > 0 && { marginBottom }]}>
-    <Animated.View style={[styles.fill, { flex: progress, backgroundColor: color }]} />
-    <View style={{ flex: 1 - progress }} />
+    <Animated.View
+      style={[styles.fill, { flex: Math.max(progress, 0.001), backgroundColor: color }]}
+    />
+    <View style={{ flex: Math.max(1 - progress, 0.001) }} />
   </View>
 )
 
 const styles = StyleSheet.create({
   track: {
-    height: 3,
+    height: 4,
     flexDirection: 'row',
-    backgroundColor: 'rgba(26, 43, 37, 0.12)',
-    borderRadius: 2,
+    backgroundColor: 'rgba(26, 43, 37, 0.14)',
+    borderRadius: 999,
+    overflow: 'hidden',
   },
-  fill: { borderRadius: 2 },
+  fill: { borderRadius: 999 },
 })

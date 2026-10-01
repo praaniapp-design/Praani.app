@@ -27,7 +27,7 @@ export const SessionControlStrip: React.FC<SessionControlStripProps> = ({
   variant = 'hub',
   ...transportProps
 }) => (
-  <View style={styles.strip}>
+  <View style={[styles.strip, variant === 'session' && styles.stripSession]}>
     <PoseCountdownRing
       progress={progress}
       timeRemaining={timeRemaining}
@@ -55,5 +55,9 @@ const styles = StyleSheet.create({
     paddingTop: YogaTheme.spacing.sm,
     paddingBottom: 0,
     gap: YogaTheme.spacing.sm,
+  },
+  stripSession: {
+    gap: 14,
+    paddingTop: 8,
   },
 })
