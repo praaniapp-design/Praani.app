@@ -15,7 +15,6 @@ import { WalkFullscreenTimer } from '../components/walk/WalkFullscreenTimer'
 import { WalkSessionControls } from '../components/walk/WalkSessionControls'
 import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
 import { HabitTheme } from '../constants/HabitTheme'
-import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { PraaniTheme, HomeStudioTheme } from '../constants/HomeStudioTheme'
 import { cadenceFromDetector, createStepDetector } from '../engine/walk/stepDetector'
@@ -428,7 +427,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
         {!running ? (
           <View style={styles.header}>
-            <HeaderBackButton onPress={onBackPress} color={BreatheSessionTheme.text} />
+            <HeaderBackButton onPress={onBackPress} color={PraaniTheme.ink} />
             <Text style={styles.headerTitle}>Walk session</Text>
             <View style={styles.headerSpacer} />
           </View>
@@ -450,7 +449,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
                 accessibilityRole="button"
                 accessibilityLabel="Leave walk"
               >
-                <Icon name="close" size={22} color={BreatheSessionTheme.text} />
+                <Icon name="close" size={24} color={PraaniTheme.ink} />
               </Pressable>
             </View>
           </View>
@@ -541,8 +540,8 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
             />
 
             <LinearGradient
-              colors={['transparent', 'rgba(255, 251, 246, 0.28)', 'rgba(255, 251, 246, 0.55)']}
-              locations={[0, 0.45, 1]}
+              colors={['transparent', 'rgba(255, 251, 246, 0.55)', 'rgba(255, 251, 246, 0.88)']}
+              locations={[0, 0.4, 1]}
               style={styles.controlsFade}
               pointerEvents="none"
             />
@@ -703,29 +702,29 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   metaPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 16,
-    backgroundColor: PraaniTheme.card,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    borderColor: PraaniTheme.line,
     ...PraaniTheme.shadowCard,
   },
   metaPillText: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: BreatheSessionTheme.textMuted,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 13,
+    color: PraaniTheme.ink,
     letterSpacing: 0.2,
   },
   closeBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: PraaniTheme.card,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderWidth: 1.5,
+    borderColor: PraaniTheme.line,
     ...PraaniTheme.shadowCard,
   },
   closePressed: { opacity: 0.75 },
@@ -734,7 +733,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: HomeFonts.semiBold,
     fontSize: 16,
-    color: BreatheSessionTheme.text,
+    color: PraaniTheme.ink,
   },
   headerSpacer: { width: 44 },
   centerBlock: {
@@ -772,7 +771,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
     letterSpacing: 0.8,
-    color: BreatheSessionTheme.textMuted,
+    color: PraaniTheme.sub,
     textTransform: 'uppercase',
     marginBottom: 10,
   },
@@ -808,7 +807,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: BreatheSessionTheme.textMuted,
+    color: PraaniTheme.sub,
     letterSpacing: 0.3,
   },
   pressed: { opacity: 0.9 },
@@ -887,7 +886,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 220,
+    height: 260,
     zIndex: 3,
   },
   banner: {
@@ -934,12 +933,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 18,
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 8,
     borderRadius: 18,
-    backgroundColor: PraaniTheme.card,
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    borderColor: PraaniTheme.line,
     ...PraaniTheme.shadowCard,
   },
   dockMetric: {
@@ -953,22 +952,22 @@ const styles = StyleSheet.create({
   },
   dockValue: {
     fontFamily: NumericFonts.bold,
-    fontSize: 22,
-    color: BreatheSessionTheme.text,
+    fontSize: 24,
+    color: PraaniTheme.ink,
     letterSpacing: -0.5,
   },
   dockLabel: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 10,
-    color: BreatheSessionTheme.textMuted,
-    marginTop: 3,
-    letterSpacing: 0.6,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 11,
+    color: PraaniTheme.sub,
+    marginTop: 4,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
   },
   keepOpen: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
-    color: BreatheSessionTheme.textSoft,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    color: PraaniTheme.sub,
     textAlign: 'center',
     marginTop: 14,
   },
