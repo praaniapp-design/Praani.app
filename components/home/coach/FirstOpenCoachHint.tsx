@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import React, { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { HomeStudioTheme, PraaniTheme } from '../../../constants/HomeStudioTheme'
-import { HomeFonts } from '../../../constants/HomeTypography'
+import { DisplayFonts, HomeFonts } from '../../../constants/HomeTypography'
 import { Icon } from '../../ui/Icon'
 
 const STORAGE_KEY = '@praani/first_open_coach_hint_v1'
@@ -96,10 +96,12 @@ const styles = StyleSheet.create({
   },
   copy: { flex: 1 },
   title: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontFamily: DisplayFonts.regular,
+    fontSize: 16,
+    lineHeight: 20,
+    letterSpacing: -0.25,
     color: HomeStudioTheme.ink,
-    marginBottom: 2,
+    marginBottom: 3,
   },
   body: {
     fontFamily: HomeFonts.regular,

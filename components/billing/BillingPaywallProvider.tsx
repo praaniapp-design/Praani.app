@@ -127,14 +127,20 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
 
       <Modal
         visible={pendingFirst}
-        animationType="slide"
+        animationType="fade"
         transparent
         onRequestClose={onFirstCompleteDismiss}
       >
         <View style={styles.exhaustedBackdrop}>
-          <View style={styles.exhaustedCard}>
-            <Text style={styles.exhaustedTitle}>{P.firstCompleteTitle}</Text>
+          <View style={styles.firstCard}>
+            <Text style={styles.firstEyebrow}>{P.firstCompleteEyebrow ?? 'AFTER YOUR MOMENT'}</Text>
+            <Text style={styles.firstTitle}>{P.firstCompleteTitle}</Text>
             <Text style={styles.exhaustedBody}>{P.firstCompleteBody}</Text>
+            <View style={styles.kitChip} accessibilityRole="text">
+              <Text style={styles.kitChipText}>
+                {P.firstCompleteKitLine ?? 'Welcome Kit · Worth ₹1,500 (earbuds)'}
+              </Text>
+            </View>
             <Button label={P.firstCompleteCta} onPress={onFirstCompleteJoin} fullWidth />
             <Button
               label={P.firstCompleteDismiss ?? 'Not now'}
@@ -175,5 +181,45 @@ const styles = StyleSheet.create({
     lineHeight: PraaniTheme.type.body.lineHeight,
     color: PraaniTheme.sub,
     marginBottom: 4,
+  },
+  firstCard: {
+    backgroundColor: PraaniTheme.card,
+    borderRadius: 28,
+    padding: PraaniTheme.spacing.xl,
+    gap: PraaniTheme.spacing.md,
+    borderWidth: 1,
+    borderColor: 'rgba(46, 94, 78, 0.14)',
+    ...PraaniTheme.shadowCard,
+  },
+  firstEyebrow: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    color: PraaniTheme.primary,
+    textTransform: 'uppercase',
+  },
+  firstTitle: {
+    fontFamily: DisplayFonts.regular,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.4,
+    color: PraaniTheme.ink,
+    marginTop: -4,
+  },
+  kitChip: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(46, 94, 78, 0.08)',
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderWidth: 1,
+    borderColor: 'rgba(46, 94, 78, 0.16)',
+    marginBottom: 4,
+  },
+  kitChipText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    color: PraaniTheme.primary,
+    letterSpacing: -0.1,
   },
 })

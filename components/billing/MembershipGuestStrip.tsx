@@ -41,10 +41,10 @@ const styles = StyleSheet.create({
   wrap: {
     marginTop: PraaniTheme.spacing.md,
     marginBottom: PraaniTheme.spacing.sm,
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: PraaniTheme.line,
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    borderColor: 'rgba(46, 94, 78, 0.16)',
+    backgroundColor: 'rgba(255,255,255,0.62)',
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: PraaniTheme.spacing.md,

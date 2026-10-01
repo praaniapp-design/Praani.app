@@ -488,9 +488,11 @@ export const ProductCopy = {
     freeProgress: '{used} of {total} free in {modality}',
     exhaustedTitle: 'Keep going with membership',
     exhaustedBody: 'Membership keeps {modality} continuous — same desk-day resets.',
+    firstCompleteEyebrow: 'AFTER YOUR MOMENT',
     firstCompleteTitle: 'Keep your desk-day resets.',
     firstCompleteBody:
       'Corporate ₹1,999 / financial year keeps desk-day Moments continuous. Welcome Kit worth ₹1,500 (earbuds) supports Soft Listening.',
+    firstCompleteKitLine: 'Welcome Kit · Worth ₹1,500 (earbuds)',
     firstCompleteCta: 'See membership',
     firstCompleteDismiss: 'Not now',
     homeStrip: 'Continuous Moments · Corporate ₹1,999 · Kit ₹1,500',

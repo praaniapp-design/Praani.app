@@ -174,6 +174,8 @@ const styles = StyleSheet.create({
   },
   iconWellOn: {
     backgroundColor: HomeStudioTheme.accentWash,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: HomeStudioTheme.accentLine,
   },
   centerSlot: {
     flex: 1,
@@ -186,9 +188,9 @@ const styles = StyleSheet.create({
     height: 40,
   },
   centerLabel: {
-    fontFamily: HomeFonts.medium,
+    fontFamily: HomeFonts.semiBold,
     fontSize: 11,
-    letterSpacing: 0.15,
+    letterSpacing: 0.2,
     color: STUDIO_TAB_INACTIVE,
     marginTop: 2,
   },
@@ -199,7 +201,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    letterSpacing: 0.15,
+    letterSpacing: 0.2,
   },
   labelOn: {
     fontFamily: HomeFonts.bold,

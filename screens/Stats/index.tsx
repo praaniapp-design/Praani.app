@@ -100,7 +100,7 @@ export default function StatsScreen() {
   )
 
   const openStack = React.useCallback(
-    (route: 'HabitsHome' | 'HabitsDashboard' | 'WalkHome') => {
+    (route: 'HabitsHome' | 'HabitsDashboard' | 'WalkHome' | 'MomentHome') => {
       const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
       const nav = parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
       nav.navigate(route)
@@ -118,10 +118,34 @@ export default function StatsScreen() {
           contentContainerStyle={[styles.scroll, webMaxWidth(), { paddingBottom: scrollBottom }]}
           showsVerticalScrollIndicator={false}
         >
+          <Text style={styles.eyebrow}>YOUR DESK DAY</Text>
           <Text style={styles.title}>Progress</Text>
+          <Text style={styles.subtitle}>
+            {nothingYet
+              ? 'Finish one Moment — your streak starts here.'
+              : 'Quiet proof your resets are stacking.'}
+          </Text>
+
+          {nothingYet ? (
+            <Pressable
+              onPress={() => openStack('MomentHome')}
+              style={styles.emptyHero}
+              accessibilityRole="button"
+              accessibilityLabel="Open Moment — about 90 seconds"
+            >
+              <Text style={styles.emptyHeroEyebrow}>START HERE</Text>
+              <Text style={styles.emptyHeroTitle}>One Moment for right now.</Text>
+              <Text style={styles.emptyHeroBody}>
+                Tap the green Moment button — about 90 seconds. Today's plan stays on Home.
+              </Text>
+              <View style={styles.emptyHeroCta}>
+                <Text style={styles.emptyHeroCtaText}>Open Moment</Text>
+              </View>
+            </Pressable>
+          ) : null}
 
           {/* Streak and the week live in one card — they are the same idea. */}
-          <View style={styles.heroCard}>
+          <View style={[styles.heroCard, nothingYet && styles.heroCardMuted]}>
             <View style={styles.heroTop}>
               <Text style={styles.heroNumber}>{stats.streak}</Text>
               <View style={styles.heroMeta}>
@@ -204,7 +228,7 @@ export default function StatsScreen() {
           ) : (
             <EmptyBlock
               title="No check-ins yet"
-              body="Log how you feel from Home to see a 7-day trend."
+              body="When you log how you feel from Home, a quiet 7-day trend appears here."
             />
           )}
 
@@ -228,7 +252,9 @@ export default function StatsScreen() {
                 accessibilityRole="button"
               >
                 <Text style={styles.emptyTitle}>No habits yet</Text>
-                <Text style={styles.emptyBody}>Add a short checklist to track consistency.</Text>
+                <Text style={styles.emptyBody}>
+                  A short checklist keeps desk-day consistency visible — optional, never required.
+                </Text>
                 <Text style={styles.sectionLink}>Open Habits</Text>
               </Pressable>
             ) : (
@@ -292,7 +318,7 @@ export default function StatsScreen() {
 
           {nothingYet ? (
             <Text style={styles.footHint}>
-              Finish a session or add a habit and it will show up here.
+              Green Moment · Daily Flow on Home · Walk on Home chips — Progress fills as you go.
             </Text>
           ) : null}
         </ScrollView>
@@ -324,13 +350,72 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 20 },
 
-  title: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 32,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.6,
+  eyebrow: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    color: PraaniTheme.primary,
     marginTop: 10,
+    textTransform: 'uppercase',
+  },
+  title: {
+    fontFamily: DisplayFonts.regular,
+    fontSize: 34,
+    lineHeight: 40,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.55,
+    marginTop: 4,
+    marginBottom: 6,
+  },
+  subtitle: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.sub,
     marginBottom: 18,
+    maxWidth: 320,
+  },
+
+  emptyHero: {
+    backgroundColor: PraaniTheme.ink,
+    borderRadius: 24,
+    padding: 22,
+    marginBottom: 14,
+    gap: 8,
+  },
+  emptyHeroEyebrow: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.3,
+    color: 'rgba(255,248,239,0.62)',
+  },
+  emptyHeroTitle: {
+    fontFamily: DisplayFonts.regular,
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.4,
+    color: '#FFF8EF',
+  },
+  emptyHeroBody: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: 'rgba(255,248,239,0.72)',
+    marginBottom: 6,
+  },
+  emptyHeroCta: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    backgroundColor: '#FFF8EF',
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  emptyHeroCtaText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.1,
   },
 
   heroCard: {
@@ -339,6 +424,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
     padding: 20,
+  },
+  heroCardMuted: {
+    opacity: 0.72,
   },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   heroNumber: {

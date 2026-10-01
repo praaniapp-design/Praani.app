@@ -827,6 +827,9 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
           <Text style={styles.softDoneSub} numberOfLines={2}>
             {session?.done ?? HomeStudioTheme.copy.softDoneTitle}
           </Text>
+          <Text style={styles.softDoneWhisper} numberOfLines={2}>
+            {HomeStudioTheme.copy.softDoneWhisper}
+          </Text>
           <Pressable
             onPress={softDoneContinue}
             style={styles.softDonePrimary}
@@ -1334,7 +1337,16 @@ const styles = StyleSheet.create({
     color: 'rgba(255,248,239,0.78)',
     textAlign: 'center',
     maxWidth: 300,
-    marginBottom: 10,
+    marginBottom: 4,
+  },
+  softDoneWhisper: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 13,
+    lineHeight: 18,
+    color: 'rgba(255,248,239,0.55)',
+    textAlign: 'center',
+    maxWidth: 280,
+    marginBottom: 8,
   },
   softDonePrimary: {
     marginTop: 8,

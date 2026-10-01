@@ -150,14 +150,15 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           compact={compact}
         />
 
+        {/* First-90s: coach before Daily Flow so dual path is above the fold */}
+        <FirstOpenCoachHint compact={compact} />
+
         <StudioTodayBlock
           dayPhase={dayPhase}
           onStart={onStartDailyFlow}
           onCustomize={openCustomize}
           compact={compact}
         />
-
-        <FirstOpenCoachHint compact={compact} />
 
         <BillingSyncErrorStrip />
 
