@@ -24,8 +24,7 @@ export const MEMBERSHIP = {
   kicker: 'For teams',
 
   /** Dual lead — detect via returnTo complete / completedCount ≥ 1 */
-  leadAfterMoment:
-    'You just took a Moment at your desk. Keep that calm close — with listening that feels as soft as the practice.',
+  leadAfterMoment: 'Keep your desk-day resets.',
   leadFirstLook:
     'Calm built into the workday — eyes, walk, clear head, soft desk resets — short Moments when you need them.',
 
@@ -36,7 +35,7 @@ export const MEMBERSHIP = {
   ],
 
   kitTitle: 'Welcome Kit included',
-  kitBody: 'Premium earbuds, worth ₹1,500 — free with Corporate membership.',
+  kitBody: 'Corporate membership includes a free Welcome Kit worth ₹1,500 (earbuds).',
   kitWorth: 'Worth ₹1,500 · earbuds',
 
   unlocksTitle: 'With membership',
@@ -57,8 +56,8 @@ export const MEMBERSHIP = {
   note: 'Phase 1 preview — no payment required',
 
   /** Soft invite — complete rest (quiet secondary) */
-  softInvite: 'Prefer listening with nice earbuds?',
-  softInviteCta: "See what's included",
+  softInvite: 'Keep your desk-day resets.',
+  softInviteCta: 'See membership',
   softInviteDismiss: 'Not now',
 
   /** Home chip after ≥1 completion */

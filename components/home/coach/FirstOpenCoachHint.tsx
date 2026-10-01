@@ -43,16 +43,15 @@ export function FirstOpenCoachHint({ compact = false }: Props): React.ReactEleme
     <View
       style={[styles.wrap, compact && styles.wrapCompact]}
       accessibilityRole="summary"
-      accessibilityLabel="Tip: Daily Flow is your morning stack. The green Moment button opens a 1 to 2 minute desk reset."
+      accessibilityLabel="Tip: One Moment for right now. Today's plan is Daily Flow. Green button opens a short Moment."
     >
       <View style={styles.iconWrap}>
         <Icon name="sparkles" size={16} color={HomeStudioTheme.forest} />
       </View>
       <View style={styles.copy}>
-        <Text style={styles.title}>Two ways to begin</Text>
+        <Text style={styles.title}>One Moment for right now.</Text>
         <Text style={styles.body}>
-          Daily Flow is your morning stack. The green Moment button is a 1–2 min desk reset between
-          calls — Walk stays on Home.
+          Today's plan is Daily Flow. Green Moment is ~90 sec when you need it — Walk stays on Home.
         </Text>
       </View>
       <Pressable

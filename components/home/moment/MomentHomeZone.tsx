@@ -230,6 +230,11 @@ export function MomentHomeZone({
         ) : (
           <View style={styles.captionSpacer} />
         )}
+        {showActs ? (
+          <Text style={[styles.recTitle, { color: palette.ink }]} accessibilityRole="header">
+            {session.title}
+          </Text>
+        ) : null}
         {showActs && coachReady ? (
           <Text style={[styles.coach, { color: palette.muted }]}>{coachReady}</Text>
         ) : null}
@@ -239,9 +244,10 @@ export function MomentHomeZone({
         {showActs ? (
           <>
             <PrimaryButton
-              label="Yes, let's go"
+              label="Start · ~90 sec"
               palette={palette}
               onPress={() => startSession(session)}
+              accessibilityLabel={`Start ${session.title}. Start · about 90 sec`}
             />
             <Pressable
               onPress={onNotNow}
@@ -338,8 +344,15 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   captionSpacer: { height: 30 },
-  coach: {
+  recTitle: {
     marginTop: 10,
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 15,
+    letterSpacing: -0.1,
+    textAlign: 'center',
+  },
+  coach: {
+    marginTop: 8,
     fontFamily: 'Fraunces_400Regular_Italic',
     fontStyle: 'italic',
     fontSize: 14.5,

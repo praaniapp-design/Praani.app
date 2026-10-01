@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { StyleSheet, View, useWindowDimensions } from 'react-native'
 import { useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -26,7 +26,11 @@ import { useAppSelector } from '../../../hooks/useAppSelector'
 import { useEntitlements } from '../../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../../hooks/useHomeConceptNav'
 import { useHomeConceptState } from '../../../hooks/useHomeConceptState'
-import { selectShowMobileNudge } from '../../../redux/membershipPromptSlice'
+import {
+  releaseDeferredFirstCompletion,
+  selectShowMobileNudge,
+} from '../../../redux/membershipPromptSlice'
+import { isBillingExplicitlyDisabled } from '../../../services/billing/billingConfig'
 import { selectPhoneTrust } from '../../../services/billing/phoneTrust'
 import { store } from '../../../redux/store'
 import type { HomeParamList, MainStackParamList } from '../../../types'
@@ -118,7 +122,12 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
     return until != null && Date.now() < until
   })
   const showMobileNudge = useAppSelector(selectShowMobileNudge)
+  const previewSoftGates = isBillingExplicitlyDisabled()
   const showPlansLine = !isPro && !homeStripDismissed
+
+  useEffect(() => {
+    dispatch(releaseDeferredFirstCompletion())
+  }, [dispatch])
 
   return (
     <View style={styles.root}>
@@ -180,7 +189,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
         />
 
         {showPlansLine ? <MembershipGuestStrip /> : null}
-        {showMobileNudge && !phoneTrust.isTrustedOnThisInstall ? <MobileVerifyNudgeStrip /> : null}
+        {showMobileNudge && !previewSoftGates && !phoneTrust.isTrustedOnThisInstall ? (
+          <MobileVerifyNudgeStrip />
+        ) : null}
       </HomeConceptShell>
     </View>
   )

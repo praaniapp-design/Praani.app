@@ -26,10 +26,15 @@ export function StudioStatsBar({
     return null
   }
   return (
+    <>
     <View
       style={[styles.wrap, compact && styles.wrapCompact]}
       accessibilityRole="summary"
-      accessibilityLabel={`${minutesToday} minutes today, ${currentStreak} day streak, ${daysThisWeek} of 7 practice days`}
+      accessibilityLabel={
+        daysThisWeek > 0
+          ? `I used this this week. ${minutesToday} minutes today, ${currentStreak} day streak, ${daysThisWeek} of 7 days`
+          : `${minutesToday} minutes today, ${currentStreak} day streak, ${daysThisWeek} of 7 practice days`
+      }
     >
       <View style={styles.cell}>
         <Text style={styles.value}>{minutesToday}</Text>
@@ -59,9 +64,15 @@ export function StudioStatsBar({
           {daysThisWeek}
           <Text style={styles.valueMuted}>/7</Text>
         </Text>
-        <Text style={styles.label}>days</Text>
+        <Text style={styles.label}>{daysThisWeek > 0 ? 'this week' : 'days'}</Text>
       </View>
     </View>
+    {daysThisWeek > 0 ? (
+      <Text style={styles.glance} accessibilityRole="text">
+        I used this this week
+      </Text>
+    ) : null}
+    </>
   )
 }
 
@@ -107,6 +118,15 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: HomeStudioTheme.textMuted,
     letterSpacing: 0.2,
+  },
+  glance: {
+    marginTop: 2,
+    marginBottom: 4,
+    textAlign: 'center',
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    color: HomeStudioTheme.forest,
+    letterSpacing: -0.1,
   },
   divider: {
     width: StyleSheet.hairlineWidth,

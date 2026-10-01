@@ -167,6 +167,7 @@ export function StudioTodayBlock({
         </View>
 
         <View style={styles.content}>
+          <Text style={styles.eyebrow}>{HomeStudioTheme.copy.dailyFlowEyebrow}</Text>
           <Text style={styles.title}>{displayTitle}</Text>
           <Text style={styles.subtitle}>{displaySubtitle}</Text>
           {isToday && !showCustom ? (
@@ -294,6 +295,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 16,
+  },
+  eyebrow: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 11,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    color: HomeStudioTheme.forest,
+    marginBottom: 6,
   },
   title: {
     fontFamily: DisplayFonts.bold,

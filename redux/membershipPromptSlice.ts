@@ -13,6 +13,8 @@ export type MembershipPromptState = {
   appOpenCount: number
   pendingFirstCompletion: boolean
   lastFirstCompletionLabel: string | null
+  /** Soft-done chose Another Moment — show invite once on next Home. */
+  deferredFirstCompletion: boolean
   pendingOpenCheckout: boolean
   /** After onboarding — open membership sign-in (mobile OTP). */
   pendingOpenSignIn: boolean
@@ -36,6 +38,7 @@ export const membershipPromptInitialState: MembershipPromptState = {
   appOpenCount: 0,
   pendingFirstCompletion: false,
   lastFirstCompletionLabel: null,
+  deferredFirstCompletion: false,
   pendingOpenCheckout: false,
   pendingOpenSignIn: false,
   mobileNudgeDismissedUntil: null,
@@ -75,14 +78,34 @@ const membershipPromptSlice = createSlice({
       if (state.firstCompletionShown) {
         return
       }
+      state.deferredFirstCompletion = false
       state.pendingFirstCompletion = true
       // Keep a specific Moment title if already set (avoid "Session complete" overwrite).
       if (!state.lastFirstCompletionLabel) {
         state.lastFirstCompletionLabel = action.payload.label
       }
     },
+    /** After soft done → Another Moment: invite once when Home mounts. */
+    markFirstCompletionDeferred(state, action: PayloadAction<{ label: string }>) {
+      if (state.firstCompletionShown) {
+        return
+      }
+      state.deferredFirstCompletion = true
+      state.pendingFirstCompletion = false
+      if (!state.lastFirstCompletionLabel) {
+        state.lastFirstCompletionLabel = action.payload.label
+      }
+    },
+    releaseDeferredFirstCompletion(state) {
+      if (state.firstCompletionShown || !state.deferredFirstCompletion) {
+        return
+      }
+      state.deferredFirstCompletion = false
+      state.pendingFirstCompletion = true
+    },
     clearFirstCompletion(state) {
       state.pendingFirstCompletion = false
+      state.deferredFirstCompletion = false
       state.firstCompletionShown = true
       state.lastFirstCompletionLabel = null
     },
@@ -117,6 +140,8 @@ export const {
   dismissPaywall,
   dismissHomeStrip,
   queueFirstCompletion,
+  markFirstCompletionDeferred,
+  releaseDeferredFirstCompletion,
   clearFirstCompletion,
   requestOpenCheckout,
   clearOpenCheckout,

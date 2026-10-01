@@ -65,13 +65,20 @@ export const HomeStudioTheme = {
 
   copy: {
     tagline: 'Feel better in minutes',
+    /** First-90s hero promise — desk-day reset app. */
+    appPromise: 'One Moment for right now.',
+    dailyFlowEyebrow: "Today's plan",
     heroTitle: 'Your morning reset',
     heroSub: '12 min · beginner-friendly flow',
     heroEyebrow: 'FEATURED PRACTICE',
     ctaLabel: 'Start daily flow',
     dailyFlowHelper:
-      'Your morning stack — full Daily Flow. Need 1–2 min between calls? Tap the green Moment button.',
-    momentFabHelper: 'Moment · 1–2 min desk reset',
+      "Today's plan on Home. Need ~90 sec now? Tap the green Moment button.",
+    momentFabHelper: 'Moment · ~90 sec desk reset',
+    inFlowCue: 'At your desk is fine.',
+    softDoneTitle: 'You reset. Nice work.',
+    softDoneAnother: 'Another Moment',
+    softDoneContinue: 'Done',
     modalitySection: 'Quick practices',
     modalitySub: 'Choose a practice to begin',
     videoLibraryTitle: 'Video library',

@@ -10,7 +10,7 @@
  */
 export const ProductCopy = {
   brand: {
-    tagline: 'Wellness for a brighter you',
+    tagline: 'Desk-day reset',
     companion: 'Your Wellness Companion',
   },
   membership: {
@@ -40,14 +40,14 @@ export const ProductCopy = {
     planCorporatePriceNote: 'Corporate financial-year membership',
     planCorporateSave: 'You save ₹{n}',
     planCorporateGiftTitle: 'Welcome Kit',
-    planCorporateGiftValue: 'Worth ₹1,500',
-    planCorporateGiftLine: 'Included with corporate membership',
+    planCorporateGiftValue: 'Worth ₹1,500 (earbuds)',
+    planCorporateGiftLine: 'Free Welcome Kit worth ₹1,500 (earbuds)',
     planCorporateSub: 'Complete wellness solution with welcome kit',
     planStandardSub: 'Full access to the wellness studio',
     planPricePeriod: '/ year',
     planContinue: 'Continue',
-    planGiftDetail: 'Welcome Kit · Worth ₹1,500',
-    planCorporateBullets: ['Full studio access', 'Welcome Kit · Worth ₹1,500'] as const,
+    planGiftDetail: 'Welcome Kit · Worth ₹1,500 (earbuds)',
+    planCorporateBullets: ['Full studio access', 'Welcome Kit · Worth ₹1,500 (earbuds)'] as const,
     planCorporateIncludes: 'Full studio access',
     planStandardIncludes: 'Full studio library · 12 months from purchase',
     planStandardBullets: ['Full studio access', '12 months from the day you pay'] as const,
@@ -480,10 +480,11 @@ export const ProductCopy = {
     freeProgress: '{used} of {total} free in {modality}',
     exhaustedTitle: 'Free sessions used',
     exhaustedBody: 'Membership opens the rest of {modality}.',
-    firstCompleteTitle: 'A calm start',
+    firstCompleteTitle: 'Keep your desk-day resets.',
     firstCompleteBody:
-      'Corporate membership opens the full studio, with a Welcome Kit worth ₹1,500.',
-    firstCompleteCta: 'See Corporate membership',
+      'Corporate membership includes a free Welcome Kit worth ₹1,500 (earbuds).',
+    firstCompleteCta: 'See membership',
+    firstCompleteDismiss: 'Not now',
     homeStrip: 'Corporate · Welcome Kit worth ₹1,500',
     homeStripCta: 'See plans',
     onboardingFree: 'Free',

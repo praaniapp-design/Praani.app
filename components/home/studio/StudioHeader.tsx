@@ -79,6 +79,13 @@ export function StudioHeader({
           </Text>
         ) : null}
       </Text>
+      <Text
+        style={[styles.promise, compact && styles.promiseCompact]}
+        accessibilityRole="text"
+        accessibilityLabel={HomeStudioTheme.copy.appPromise}
+      >
+        {HomeStudioTheme.copy.appPromise}
+      </Text>
     </View>
   )
 }
@@ -139,5 +146,17 @@ const styles = StyleSheet.create({
   greetingName: {
     fontFamily: DisplayFonts.semiBold,
     color: HomeStudioTheme.ink,
+  },
+  promise: {
+    marginTop: 4,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    lineHeight: 18,
+    color: HomeStudioTheme.forest,
+    letterSpacing: -0.15,
+  },
+  promiseCompact: {
+    fontSize: 13,
+    lineHeight: 17,
   },
 })

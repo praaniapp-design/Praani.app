@@ -36,7 +36,7 @@ export function PlanSelector({ value, onChange, compact }: Props): React.ReactEl
         name={C.planCorporate}
         price={corporatePrice}
         period={C.planCorporatePeriod}
-        note={`${C.planCorporateGiftTitle} · ${C.planCorporateGiftValue}`}
+        note={`${C.planCorporateGiftTitle} · ${C.planCorporateGiftValue} · free with membership`}
         onPress={() => onChange('corporate')}
       />
       <PlanCard

@@ -7,7 +7,6 @@ import { openMembershipScreen } from '../../services/billing/membershipNav'
 import {
   clearFirstCompletion,
   dismissPaywall,
-  queueFirstCompletion,
   recordAppOpen,
   recordPaywallShown,
   selectCanShowPaywall,
@@ -46,10 +45,6 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
   const dispatch = useAppDispatch()
   const canShow = useAppSelector(selectCanShowPaywall)
   const pendingFirst = useAppSelector((s) => s.membershipPrompt.pendingFirstCompletion)
-  const firstLabel = useAppSelector((s) => s.membershipPrompt.lastFirstCompletionLabel)
-  const firstShown = useAppSelector((s) => s.membershipPrompt.firstCompletionShown)
-  const isPro = useAppSelector((s) => s.billing.isPro)
-  const completedCount = useAppSelector((s) => s.yoga.completedSessions.length)
   const [visible, setVisible] = useState(false)
   const [exhausted, setExhausted] = useState(false)
   const [lockedLabel, setLockedLabel] = useState<string | null>(null)
@@ -59,12 +54,6 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
     dispatch(recordAppOpen())
   }, [dispatch])
 
-  useEffect(() => {
-    if (isPro || firstShown || pendingFirst || completedCount < 1) {
-      return
-    }
-    dispatch(queueFirstCompletion({ label: 'Session complete' }))
-  }, [completedCount, isPro, firstShown, pendingFirst, dispatch])
 
   const paywallOn = isPaywallEnabled()
 
@@ -145,11 +134,14 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
         <View style={styles.exhaustedBackdrop}>
           <View style={styles.exhaustedCard}>
             <Text style={styles.exhaustedTitle}>{P.firstCompleteTitle}</Text>
-            <Text style={styles.exhaustedBody}>
-              {firstLabel ? `${firstLabel}. ${P.firstCompleteBody}` : P.firstCompleteBody}
-            </Text>
+            <Text style={styles.exhaustedBody}>{P.firstCompleteBody}</Text>
             <Button label={P.firstCompleteCta} onPress={onFirstCompleteJoin} fullWidth />
-            <Button label={P.dismiss} onPress={onFirstCompleteDismiss} variant="ghost" fullWidth />
+            <Button
+              label={P.firstCompleteDismiss ?? 'Not now'}
+              onPress={onFirstCompleteDismiss}
+              variant="ghost"
+              fullWidth
+            />
           </View>
         </View>
       </Modal>

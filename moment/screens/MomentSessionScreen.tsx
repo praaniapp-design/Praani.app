@@ -21,9 +21,13 @@ import { parseTimeParam } from '../utils/timeQuery'
 import { webStyle, webTextStyle } from '../utils/webStyle'
 import type { MainStackParamList } from '../../types'
 import { leaveToMainOrBack } from '../../utils/navigateToMain'
+import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { completeSession } from '../../redux/yogaSlice'
-import { queueFirstCompletion } from '../../redux/membershipPromptSlice'
+import {
+  markFirstCompletionDeferred,
+  queueFirstCompletion,
+} from '../../redux/membershipPromptSlice'
 
 type Props = StackScreenProps<MainStackParamList, 'MomentSession'>
 
@@ -145,13 +149,10 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
         modality,
       })
     );
-    dispatch(queueFirstCompletion({ label: session.title }));
+    // Soft done stays here — never auto-open membership (subscription-fit Phase 1).
     setSoft(false);
     setHomeMode('done');
-    setTimeout(() => {
-      leaveToMainOrBack(navigation)
-    }, 700)
-  }, [appendSessionLog, band, clearTimers, dispatch, markDot, navigation, record, session, setHomeMode, setLast, setSoft, stopAmbient])
+  }, [appendSessionLog, band, clearTimers, dispatch, markDot, record, session, setHomeMode, setLast, setSoft, stopAmbient])
 
   const tick = useCallback(() => {
     if (!session) return;
@@ -338,6 +339,20 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
     hubHome();
   };
 
+  /** Soft done → Home, then membership invite (after ≥1 complete). */
+  const softDoneContinue = useCallback(() => {
+    if (!session) return;
+    dispatch(queueFirstCompletion({ label: session.title }));
+    hubHome();
+  }, [dispatch, session]);
+
+  /** Soft done secondary — another Moment, defer invite until Home return. */
+  const softDoneAnother = useCallback(() => {
+    if (!session) return;
+    dispatch(markFirstCompletionDeferred({ label: session.title }));
+    navigation.navigate('MomentHome');
+  }, [dispatch, navigation, session]);
+
   const retryAmbient = () => {
     if (finishing.current) return;
     void stopAmbient().then(() => {
@@ -493,10 +508,10 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
       >
         <View style={styles.header}>
           <Pressable
-            onPress={exit}
+            onPress={phase === 'finishing' ? softDoneContinue : exit}
             style={styles.xBtn}
             accessibilityRole="button"
-            accessibilityLabel="Close session"
+            accessibilityLabel={phase === 'finishing' ? HomeStudioTheme.copy.softDoneContinue : 'Close session'}
           >
             <Text style={styles.xTxt}>✕</Text>
           </Pressable>
@@ -504,7 +519,11 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
             <Text style={styles.kicker}>
               {displayLabel} · {session.durationLabel}
             </Text>
-            {phase === 'ready' && coachLine ? (
+            {phase === 'ready' ? (
+              <Text style={styles.coachReady} numberOfLines={2}>
+                {HomeStudioTheme.copy.inFlowCue}
+              </Text>
+            ) : phase === 'running' && coachLine ? (
               <Text style={styles.coachReady} numberOfLines={2}>
                 {coachLine}
               </Text>
@@ -764,6 +783,32 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
           </View>
         </View>
       </View>
+
+      {phase === 'finishing' ? (
+        <View
+          style={styles.softDone}
+          accessibilityRole="summary"
+          accessibilityLabel={HomeStudioTheme.copy.softDoneTitle}
+        >
+          <Text style={styles.softDoneTitle}>{HomeStudioTheme.copy.softDoneTitle}</Text>
+          <Pressable
+            onPress={softDoneContinue}
+            style={styles.softDonePrimary}
+            accessibilityRole="button"
+            accessibilityLabel={HomeStudioTheme.copy.softDoneContinue}
+          >
+            <Text style={styles.softDonePrimaryText}>{HomeStudioTheme.copy.softDoneContinue}</Text>
+          </Pressable>
+          <Pressable
+            onPress={softDoneAnother}
+            style={styles.softDoneSecondary}
+            accessibilityRole="button"
+            accessibilityLabel={HomeStudioTheme.copy.softDoneAnother}
+          >
+            <Text style={styles.softDoneSecondaryText}>{HomeStudioTheme.copy.softDoneAnother}</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -1209,5 +1254,51 @@ const styles = StyleSheet.create({
   },
   actionTextQuiet: {
     opacity: 0.62,
+  },
+  softDone: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(26, 43, 37, 0.72)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+    zIndex: 20,
+    gap: 14,
+  },
+  softDoneTitle: {
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.4,
+    color: '#FFF8EF',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  softDonePrimary: {
+    marginTop: 8,
+    minHeight: 48,
+    minWidth: 200,
+    paddingHorizontal: 28,
+    borderRadius: 999,
+    backgroundColor: '#FFF8EF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  softDonePrimaryText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 16,
+    color: '#1A2B25',
+    letterSpacing: -0.1,
+  },
+  softDoneSecondary: {
+    minHeight: 44,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  softDoneSecondaryText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 15,
+    color: 'rgba(255,248,239,0.88)',
+    textDecorationLine: 'underline',
   },
 });
