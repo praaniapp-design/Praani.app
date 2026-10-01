@@ -24,8 +24,8 @@ import {
 import { resolveCourseSchedule } from '../data/yoga-courses'
 import YogaTheme from '../constants/YogaTheme'
 import YogaSessionTheme from '../constants/YogaSessionTheme'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
-import { HomeFonts } from '../constants/HomeTypography'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { useSessionTimer } from '../hooks/useSessionTimer'
 import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
@@ -110,7 +110,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   const hasSession = isCustom || !!course
   const insets = useSafeAreaInsets()
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()
-  const ringSize = windowHeight < 700 ? 108 : 126
+  const ringSize = windowHeight < 700 ? 116 : 136
   const topChrome = (insets.top > 0 ? 0 : 8) + 8 + YogaTheme.session.progressGap + 44
   const dockHeight = estimateSessionDockHeight(windowHeight, ringSize)
   const stageWidth = Math.max(180, windowWidth - 32)
@@ -418,11 +418,14 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
             marginBottom={YogaTheme.session.progressGap}
           />
           <View style={styles.topBarRow} pointerEvents="box-none">
-            <HeaderBackButton
-              onPress={handleExitSession}
-              color={YogaTheme.textPrimary}
-              accessibilityLabel="Leave session"
-            />
+            <View style={styles.chromeDisc}>
+              <HeaderBackButton
+                onPress={handleExitSession}
+                color={YogaSessionTheme.chromeInk}
+                accessibilityLabel="Leave session"
+                style={styles.chromeDiscHit}
+              />
+            </View>
             <View style={styles.progressPill} pointerEvents="none">
               <Text style={styles.progressPillText}>
                 {currentPoseIndex + 1} / {sequence.length}
@@ -433,11 +436,10 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
             </Text>
             <View style={styles.headerActions}>
               <SessionHeaderButton
-                bare
+                variant="chrome"
                 icon="close"
                 onPress={handleExitSession}
                 accessibilityLabel="Exit session"
-                iconColor={YogaTheme.textPrimary}
               />
             </View>
           </View>
@@ -675,8 +677,24 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: YogaTheme.textPrimary,
+    fontSize: 14,
+    letterSpacing: -0.15,
+    color: YogaSessionTheme.chromeInk,
+  },
+  chromeDisc: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: YogaSessionTheme.chromeBg,
+    borderWidth: 2,
+    borderColor: YogaSessionTheme.chromeBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...PraaniTheme.shadowCard,
+  },
+  chromeDiscHit: {
+    width: 44,
+    height: 44,
   },
   stage: {
     flex: 1,
@@ -693,17 +711,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     paddingHorizontal: 24,
-    paddingTop: 4,
-    paddingBottom: 2,
+    paddingTop: 6,
+    paddingBottom: 4,
   },
   poseNameText: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 22,
-    fontWeight: '700',
+    fontFamily: DisplayFonts.semiBold,
+    fontSize: 26,
+    fontWeight: '600',
     color: YogaSessionTheme.poseName,
-    letterSpacing: -0.4,
+    letterSpacing: -0.45,
     textAlign: 'center',
     maxWidth: '82%',
+    lineHeight: 32,
   },
   coachLine: {
     fontFamily: HomeFonts.semiBold,
@@ -725,7 +744,8 @@ const styles = StyleSheet.create({
   },
   dock: {
     paddingHorizontal: 16,
-    paddingBottom: 4,
+    paddingBottom: 8,
+    paddingTop: 2,
   },
   dockHidden: {
     opacity: 0,
@@ -764,11 +784,12 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   readyTitleSerif: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 32,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 34,
     color: YogaTheme.textPrimary,
     textAlign: 'center',
     marginBottom: 8,
+    letterSpacing: -0.6,
   },
   readyBenefit: {
     fontFamily: HomeFonts.medium,
@@ -779,17 +800,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   progressPill: {
-    backgroundColor: 'rgba(255, 251, 246, 0.55)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    backgroundColor: YogaSessionTheme.chromeBg,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(26, 43, 37, 0.08)',
+    borderWidth: 2,
+    borderColor: YogaSessionTheme.chromeBorderSoft,
+    ...PraaniTheme.shadowCard,
   },
   progressPillText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: YogaTheme.textPrimary,
+    fontFamily: HomeFonts.bold,
+    fontSize: 13,
+    color: YogaSessionTheme.chromeInk,
+    letterSpacing: 0.2,
   },
   hero: {
     position: 'relative',
@@ -935,9 +958,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   readySub: {
+    fontFamily: HomeFonts.medium,
     fontSize: 15,
     color: YogaTheme.textSecondary,
     marginBottom: 8,
+    letterSpacing: -0.1,
   },
   readyPose: {
     fontSize: 14,
