@@ -1,6 +1,6 @@
 # Journey elevation — first-time desk worker (2026-10-01)
 
-**Branch:** `preview/journey-elevate`  
+**Branch:** `preview/journey-elevate` @ `b76a9e0`  
 **Remote only:** `bb109098/Praani-from-wellness` — never `wellness` / live praani.app  
 **Base:** `preview/profile-you-premium` (incl. welcome-premium + Walk contrast `e3fd298` + pm-to-100)  
 **Merged in:** `preview/meditation-video-premium` · `preview/yoga-session-premium`  
