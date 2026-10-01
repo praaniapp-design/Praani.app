@@ -333,7 +333,7 @@ export const SOFT_LISTENING = [
   {
     id: 'kit',
     name: 'Soft Listening',
-    sub: '3 min · sound on · Welcome Kit',
+    sub: '3 min · captions guide · Kit earbuds optional',
     kitTied: true as const,
     sessionId: 'listen-kit-soft',
   },

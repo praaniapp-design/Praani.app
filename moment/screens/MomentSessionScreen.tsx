@@ -112,6 +112,9 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
   }, []);
 
   const finishing = useRef(false);
+  /** Soft-done micro-motion — session complete only (never Home). */
+  const softDoneOpacity = useRef(new Animated.Value(0)).current;
+  const softDoneScale = useRef(new Animated.Value(0.96)).current;
   const finish = useCallback(() => {
     // Double-finish / Skip+timer race — single path only (Wave 4).
     if (finishing.current || !session) return;
@@ -119,6 +122,27 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
     clearTimers();
     void stopAmbient();
     setPhase('finishing');
+    softDoneOpacity.setValue(0);
+    softDoneScale.setValue(0.96);
+    if (!reduced) {
+      Animated.parallel([
+        Animated.timing(softDoneOpacity, {
+          toValue: 1,
+          duration: 420,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.spring(softDoneScale, {
+          toValue: 1,
+          friction: 8,
+          tension: 80,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      softDoneOpacity.setValue(1);
+      softDoneScale.setValue(1);
+    }
     const dot = BAND_DOT[band];
     markDot(dot);
     record();
@@ -152,7 +176,7 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
     // Soft done stays here — never auto-open membership (subscription-fit Phase 1).
     setSoft(false);
     setHomeMode('done');
-  }, [appendSessionLog, band, clearTimers, dispatch, markDot, record, session, setHomeMode, setLast, setSoft, stopAmbient])
+  }, [appendSessionLog, band, clearTimers, dispatch, markDot, record, reduced, session, setHomeMode, setLast, setSoft, softDoneOpacity, softDoneScale, stopAmbient])
 
   const tick = useCallback(() => {
     if (!session) return;
@@ -567,7 +591,7 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
                     styles.guide,
                     isListen ? styles.listenGuide : styles.breatheGuide,
                     webTextStyle({
-                      opacity: guideOut ? 0 : 0.9,
+                      opacity: guideOut ? 0 : isListen ? 1 : 0.9,
                       transform: guideOut ? 'translateY(6px)' : 'none',
                       transition: 'opacity .55s cubic-bezier(.65,0,.35,1), transform .55s cubic-bezier(.65,0,.35,1)',
                     }),
@@ -785,12 +809,24 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
       </View>
 
       {phase === 'finishing' ? (
-        <View
-          style={styles.softDone}
+        <Animated.View
+          style={[
+            styles.softDone,
+            {
+              opacity: softDoneOpacity,
+              transform: [{ scale: softDoneScale }],
+            },
+          ]}
           accessibilityRole="summary"
           accessibilityLabel={HomeStudioTheme.copy.softDoneTitle}
         >
+          <View style={styles.softDoneMark} accessibilityElementsHidden>
+            <Text style={styles.softDoneMarkText}>✓</Text>
+          </View>
           <Text style={styles.softDoneTitle}>{HomeStudioTheme.copy.softDoneTitle}</Text>
+          <Text style={styles.softDoneSub} numberOfLines={2}>
+            {session?.done ?? HomeStudioTheme.copy.softDoneTitle}
+          </Text>
           <Pressable
             onPress={softDoneContinue}
             style={styles.softDonePrimary}
@@ -807,7 +843,7 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
           >
             <Text style={styles.softDoneSecondaryText}>{HomeStudioTheme.copy.softDoneAnother}</Text>
           </Pressable>
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );
@@ -1002,13 +1038,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   listenGuide: {
-    marginTop: 16,
+    marginTop: 18,
     marginBottom: 0,
-    minHeight: 48,
-    maxWidth: 320,
-    fontSize: 15.5,
-    lineHeight: 23,
-    opacity: 0.88,
+    minHeight: 64,
+    maxWidth: 340,
+    fontSize: 17,
+    lineHeight: 26,
+    opacity: 0.96,
+    fontFamily: 'Inter_500Medium',
+    letterSpacing: 0.1,
   },
   /** Settle In / Wind Down — quieter step caption under phase (on-screen guide) */
   breatheGuide: {
@@ -1257,12 +1295,28 @@ const styles = StyleSheet.create({
   },
   softDone: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(26, 43, 37, 0.72)',
+    backgroundColor: 'rgba(26, 43, 37, 0.78)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 28,
     zIndex: 20,
-    gap: 14,
+    gap: 12,
+  },
+  softDoneMark: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,248,239,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,248,239,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  softDoneMarkText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 20,
+    color: '#FFF8EF',
   },
   softDoneTitle: {
     fontFamily: 'Fraunces_400Regular',
@@ -1271,7 +1325,16 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
     color: '#FFF8EF',
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: 2,
+  },
+  softDoneSub: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 15,
+    lineHeight: 22,
+    color: 'rgba(255,248,239,0.78)',
+    textAlign: 'center',
+    maxWidth: 300,
+    marginBottom: 10,
   },
   softDonePrimary: {
     marginTop: 8,

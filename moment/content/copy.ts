@@ -24,7 +24,7 @@ export const MEMBERSHIP = {
   kicker: 'For teams',
 
   /** Dual lead — detect via returnTo complete / completedCount ≥ 1 */
-  leadAfterMoment: 'Keep your desk-day resets.',
+  leadAfterMoment: 'Keep your desk-day resets continuous.',
   leadFirstLook:
     'Calm built into the workday — eyes, walk, clear head, soft desk resets — short Moments when you need them.',
 
@@ -35,14 +35,14 @@ export const MEMBERSHIP = {
   ],
 
   kitTitle: 'Welcome Kit included',
-  kitBody: 'Corporate membership includes a free Welcome Kit worth ₹1,500 (earbuds).',
+  kitBody: 'Corporate ₹1,999 / financial year includes a Welcome Kit worth ₹1,500 (earbuds) — supports Soft Listening.',
   kitWorth: 'Worth ₹1,500 · earbuds',
 
   unlocksTitle: 'With membership',
   unlocks: [
     'Desk-day Moments that stay continuous',
     'Corporate ₹1,999 / financial year · Public ₹3,999 / year',
-    'Corporate: free Welcome Kit worth ₹1,500 (earbuds)',
+    'Welcome Kit ₹1,500 (earbuds) supports Soft Listening',
   ],
 
   cta: 'See membership',
@@ -62,11 +62,11 @@ export const MEMBERSHIP = {
 
   /** Home chip after ≥1 completion */
   homeChipTitle: 'Welcome Kit',
-  homeChipSub: 'Included with Corporate · worth ₹1,500',
+  homeChipSub: 'Corporate ₹1,999 · Kit ₹1,500 · Soft Listening',
   homeChipCta: 'See membership',
 
   /** Progress secondary (never hard sell) */
-  progressNudge: 'Membership keeps this continuous →',
+  progressNudge: 'Membership keeps Moments continuous · Kit ₹1,500 →',
 };
 
 /**
