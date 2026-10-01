@@ -275,13 +275,13 @@ export function ProfileIdentityCard({
 
 const styles = StyleSheet.create({
   identityCard: {
-    backgroundColor: PraaniTheme.card,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    padding: 16,
-    marginBottom: PraaniTheme.spacing.xl,
-    ...PraaniTheme.shadowCard,
+    backgroundColor: 'rgba(255,255,255,0.82)',
+    borderRadius: PraaniTheme.radius.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: PraaniTheme.line,
+    padding: 18,
+    marginBottom: PraaniTheme.spacing.xxl,
+    ...PraaniTheme.softCard,
   },
   wrap: {
     marginBottom: PraaniTheme.spacing.xl,
@@ -321,11 +321,11 @@ const styles = StyleSheet.create({
   },
   editNameBtn: { paddingVertical: 2 },
   name: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: PraaniTheme.type.heading.fontSize,
-    lineHeight: PraaniTheme.type.heading.lineHeight,
+    fontFamily: DisplayFonts.semiBold,
+    fontSize: 22,
+    lineHeight: 28,
     color: PraaniTheme.ink,
-    letterSpacing: -0.2,
+    letterSpacing: -0.35,
   },
   mobileBlock: { gap: 4, marginTop: 4 },
   mobileLabel: {
@@ -447,8 +447,8 @@ const styles = StyleSheet.create({
     borderColor: PraaniTheme.primary,
   },
   badgeGuest: {
-    backgroundColor: PraaniTheme.card,
-    borderColor: PraaniTheme.border,
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    borderColor: PraaniTheme.line,
   },
   badgeText: {
     fontFamily: HomeFonts.bold,
