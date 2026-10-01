@@ -350,14 +350,14 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
       {!landscapeFullscreen ? (
         <>
           <LinearGradient
-            colors={['rgba(255,251,246,0.72)', 'rgba(255,251,246,0.18)', 'transparent']}
-            locations={[0, 0.45, 1]}
+            colors={['rgba(255,251,246,0.82)', 'rgba(255,251,246,0.28)', 'transparent']}
+            locations={[0, 0.5, 1]}
             style={styles.topWash}
             pointerEvents="none"
           />
           <LinearGradient
-            colors={['transparent', 'rgba(26,43,37,0.10)', 'rgba(26,43,37,0.28)']}
-            locations={[0, 0.55, 1]}
+            colors={['transparent', 'rgba(26,43,37,0.16)', 'rgba(26,43,37,0.42)']}
+            locations={[0, 0.5, 1]}
             style={styles.bottomWash}
             pointerEvents="none"
           />
@@ -384,7 +384,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
                 accessibilityRole="button"
                 accessibilityLabel="Go back"
               >
-                <Icon name="chevron-back" size={24} color={PraaniTheme.ink} />
+                <Icon name="chevron-back" size={26} color={PraaniTheme.ink} />
               </Pressable>
 
               <View style={styles.topActions}>
@@ -398,7 +398,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
                   accessibilityLabel="Close"
                   hitSlop={4}
                 >
-                  <Icon name="close" size={24} color={PraaniTheme.ink} />
+                  <Icon name="close" size={26} color={PraaniTheme.ink} />
                 </Pressable>
               </View>
             </View>
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 220,
+    height: 260,
     zIndex: 1,
   },
   bottomWash: {
@@ -518,20 +518,20 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 200,
+    height: 280,
     zIndex: 1,
   },
   chromeBlock: {
     zIndex: 2,
     paddingHorizontal: 14,
-    paddingTop: 10,
-    paddingBottom: 4,
+    paddingTop: 8,
+    paddingBottom: 2,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   topActions: {
     flexDirection: 'row',
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
   },
   titleBlock: {
     paddingHorizontal: 4,
-    paddingBottom: 6,
+    paddingBottom: 2,
   },
   kicker: {
     fontFamily: HomeFonts.bold,
@@ -581,10 +581,10 @@ const styles = StyleSheet.create({
   },
   topTitle: {
     fontFamily: DisplayFonts.semiBold,
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: 28,
+    lineHeight: 34,
     color: PraaniTheme.ink,
-    letterSpacing: -0.45,
+    letterSpacing: -0.5,
   },
   whisper: {
     marginTop: 6,
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
   stageWrap: {
     flex: 1,
     position: 'relative',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     alignItems: 'stretch',
     minHeight: 0,
     zIndex: 2,
