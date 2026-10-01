@@ -40,20 +40,20 @@ export const MEMBERSHIP = {
 
   unlocksTitle: 'With membership',
   unlocks: [
-    'Your Moments — saved and ready',
-    'Gentle progress that stays continuous',
-    'Welcome Kit · earbuds worth ₹1,500',
+    'Desk-day Moments that stay continuous',
+    'Corporate ₹1,999 / financial year · Public ₹3,999 / year',
+    'Corporate: free Welcome Kit worth ₹1,500 (earbuds)',
   ],
 
-  cta: "I'm interested",
-  /** Honest P1: interest + email stay on-device (no outbound endpoint yet). CEO lock §8. */
-  ctaDone: 'Thanks — interest saved on this device',
+  cta: 'See membership',
+  /** Payment checkout (Razorpay) is out of this preview build — choice stays on-device. */
+  ctaDone: 'Plan noted on this device',
   ctaDoneNext:
-    'Nothing is emailed yet. When Corporate seats open, you can share a note from here. No payment in this preview.',
+    'Corporate ₹1,999 or Public ₹3,999 — checkout opens when payment is live. Your choice is saved here. No charge yet.',
   signInTitle: 'Sign in',
-  signInBody: 'Coming when seats open — leave interest on Membership if you\'d like a note.',
+  signInBody: 'Members sign in with mobile. Checkout opens when payment is live.',
   emailHint: 'Optional email — stays on this device for now',
-  note: 'Phase 1 preview — no payment required',
+  note: 'Corporate ₹1,999 / year · Public ₹3,999 / year',
 
   /** Soft invite — complete rest (quiet secondary) */
   softInvite: 'Keep your desk-day resets.',

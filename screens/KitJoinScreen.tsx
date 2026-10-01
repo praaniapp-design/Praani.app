@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
@@ -57,6 +58,7 @@ import {
   refreshBillingEntitlements,
 } from '../services/billing/runBillingSync'
 import { getSupabase } from '../services/billing/supabase'
+import { isBillingExplicitlyDisabled } from '../services/billing/billingConfig'
 import {
   fetchOwnHeadphoneClaim,
   preloadRazorpayCheckout,
@@ -173,6 +175,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
   const [busy, setBusy] = useState(false)
   const [checkoutStatus, setCheckoutStatus] = useState<string | null>(null)
+  const [paymentDeferred, setPaymentDeferred] = useState(false)
+  const billingOff = isBillingExplicitlyDisabled()
   const [receiptBusy, setReceiptBusy] = useState(false)
   const [flow, setFlow] = useState<Flow>(
     previewPostPay ? 'billing' : signInMode || verifyMobileMode ? 'signIn' : 'plan'
@@ -271,12 +275,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
   }, [displayName, username, phoneTrust.verifiedPhone, previewPostPay])
 
-  // Warm Razorpay while the user fills details — Pay feels faster.
+  // Warm Razorpay only when billing is live — never when preview disables checkout.
   useEffect(() => {
+    if (billingOff) {
+      return
+    }
     if (flow === 'details' || flow === 'plan') {
       preloadRazorpayCheckout()
     }
-  }, [flow])
+  }, [flow, billingOff])
 
   useEffect(() => {
     if (!previewPostPay) {
@@ -661,6 +668,29 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setError(null)
     if (!validateJoin() || !memberType) {
       setCheckoutStatus(null)
+      return
+    }
+    // Razorpay out of scope for this build — honest non-broken deferral (no dead checkout).
+    if (billingOff) {
+      const planKey = memberType === 'corporate' ? 'annual_corporate' : 'annual_full'
+      try {
+        await AsyncStorage.setItem(
+          '@praani/membership_plan_intent_v1',
+          JSON.stringify({
+            memberType,
+            planKey,
+            name: name.trim(),
+            mobile: normalizeIndianMobile(mobile),
+            organization: organization.trim(),
+            savedAt: new Date().toISOString(),
+          })
+        )
+      } catch {
+        /* ignore — still show honest UI */
+      }
+      setCheckoutStatus(null)
+      setBusy(false)
+      setPaymentDeferred(true)
       return
     }
     if (Platform.OS !== 'web') {
@@ -1168,9 +1198,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         ? ProductCopy.otp.subtitleRequired
         : C.signInSubtitle
       : flow === 'plan'
-      ? C.subhead
+      ? billingOff
+        ? 'Corporate ₹1,999 / financial year · Public ₹3,999 / year. Checkout opens when payment is live.'
+        : C.subhead
       : flow === 'details'
-      ? isCorporatePlan
+      ? billingOff
+        ? 'Confirm details. We save your plan on this device — no charge until checkout is live.'
+        : isCorporatePlan
         ? C.detailsSubheadCorporate
         : C.detailsSubheadPublic
       : flow === 'paidConfirm'
@@ -1220,6 +1254,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return C.paymentTryAgain
     }
     if (flow === 'details') {
+      if (billingOff) {
+        return `Continue · ₹${price.toLocaleString('en-IN')}`
+      }
       return `${C.pay} · ₹${price.toLocaleString('en-IN')}`
     }
     if (flow === 'paidConfirm') {
@@ -1253,6 +1290,61 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const amountLabel = paidSummary
     ? `₹${Math.round(paidSummary.amountPaise / 100).toLocaleString('en-IN')}`
     : `₹${price.toLocaleString('en-IN')}`
+
+  if (paymentDeferred) {
+    const planName = memberType === 'corporate' ? C.planCorporate : C.planStandard
+    const kitLine =
+      memberType === 'corporate'
+        ? 'Corporate includes a free Welcome Kit worth ₹1,500 (earbuds).'
+        : 'Public Access — full studio for 12 months.'
+    return (
+      <Animated.View style={{ flex: 1, opacity: flowFade }}>
+        <StudioFormShell
+          title="Keep your desk-day resets."
+          subtitle={`${planName} · ₹${price.toLocaleString('en-IN')}. ${kitLine}`}
+          onBack={() => {
+            setPaymentDeferred(false)
+            setFlow('details')
+          }}
+          contentMaxWidth={480}
+          footer={
+            <View style={styles.footer}>
+              <Text style={styles.deferredNote}>
+                Membership checkout is not live in this build yet. Your plan choice is saved on this
+                device. No charge. No broken payment link.
+              </Text>
+              <Button
+                label="Back to Home"
+                onPress={() => leaveToMainOrBack(navigation)}
+                fullWidth
+              />
+              <Button
+                label="Change plan"
+                onPress={() => {
+                  setPaymentDeferred(false)
+                  setFlow('plan')
+                }}
+                variant="ghost"
+                fullWidth
+              />
+            </View>
+          }
+        >
+          <StudioCard>
+            <Text style={styles.deferredLead}>
+              Continuity for desk-day Moments — Corporate ₹1,999 / financial year or Public ₹3,999 /
+              year.
+            </Text>
+            {memberType === 'corporate' ? (
+              <Text style={styles.deferredKit}>
+                Welcome Kit worth ₹1,500 (earbuds) — free with Corporate membership.
+              </Text>
+            ) : null}
+          </StudioCard>
+        </StudioFormShell>
+      </Animated.View>
+    )
+  }
 
   return (
     <Animated.View style={{ flex: 1, opacity: flowFade }}>
@@ -1719,6 +1811,27 @@ function WelcomeHeader({
 }
 
 const styles = StyleSheet.create({
+  deferredNote: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.sub,
+    marginBottom: 8,
+  },
+  deferredLead: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+    color: PraaniTheme.ink,
+    marginBottom: 10,
+  },
+  deferredKit: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.primary,
+  },
+
   footer: { gap: 8 },
   error: {
     fontFamily: HomeFonts.medium,

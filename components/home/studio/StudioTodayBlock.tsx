@@ -281,11 +281,13 @@ const styles = StyleSheet.create({
   },
   imageFrame: {
     overflow: 'hidden',
-    aspectRatio: 3 / 2,
+    aspectRatio: 2 / 1,
     backgroundColor: HomeStudioTheme.muted,
+    maxHeight: 160,
   },
   imageFrameCompact: {
-    aspectRatio: 4 / 3,
+    aspectRatio: 2.2 / 1,
+    maxHeight: 120,
   },
   image: {
     width: '100%',
@@ -356,12 +358,13 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   primaryBtn: {
-    height: 48,
-    backgroundColor: HomeStudioTheme.leaf,
+    height: 44,
+    backgroundColor: HomeStudioTheme.forest,
     borderRadius: 14,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
+    opacity: 0.92,
   },
   primaryBtnText: {
     fontFamily: HomeFonts.semiBold,

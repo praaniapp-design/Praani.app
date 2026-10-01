@@ -43,7 +43,7 @@ export function FirstOpenCoachHint({ compact = false }: Props): React.ReactEleme
     <View
       style={[styles.wrap, compact && styles.wrapCompact]}
       accessibilityRole="summary"
-      accessibilityLabel="Tip: One Moment for right now. Today's plan is Daily Flow. Green button opens a short Moment."
+      accessibilityLabel="Tip: One Moment for right now. Green Moment is ~90 sec. Today's plan supports the day."
     >
       <View style={styles.iconWrap}>
         <Icon name="sparkles" size={16} color={HomeStudioTheme.forest} />
@@ -51,7 +51,7 @@ export function FirstOpenCoachHint({ compact = false }: Props): React.ReactEleme
       <View style={styles.copy}>
         <Text style={styles.title}>One Moment for right now.</Text>
         <Text style={styles.body}>
-          Today's plan is Daily Flow. Green Moment is ~90 sec when you need it — Walk stays on Home.
+          Tap the green Moment button for ~90 sec. Today's plan below supports the day — Walk stays on Home.
         </Text>
       </View>
       <Pressable

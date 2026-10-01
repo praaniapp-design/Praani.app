@@ -78,7 +78,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 0,
     title: 'Monday Reset',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, chair yoga, video, walk',
     steps: [
       {
         modality: 'breathe',
@@ -99,7 +99,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 1,
     title: 'Tuesday Lift',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, decompress, video, walk',
     steps: [
       {
         modality: 'breathe',
@@ -120,7 +120,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 2,
     title: 'Wednesday Open',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, easy stretch, video, walk',
     steps: [
       {
         modality: 'breathe',
@@ -141,7 +141,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 3,
     title: 'Thursday Focus',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, focus balance, video, walk',
     steps: [
       {
         modality: 'breathe',
@@ -162,7 +162,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 4,
     title: 'Friday Strength',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, lunch standing, video, walk',
     steps: [
       {
         modality: 'breathe',
@@ -183,7 +183,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 5,
     title: 'Saturday Full',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Weekend plan · breathe, morning flow, video, walk',
     steps: [
       {
         modality: 'breathe',
@@ -204,7 +204,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 6,
     title: 'Sunday Ease',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Weekend plan · breathe, evening unwind, video, walk',
     steps: [
       {
         modality: 'breathe',

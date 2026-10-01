@@ -123,7 +123,9 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   })
   const showMobileNudge = useAppSelector(selectShowMobileNudge)
   const previewSoftGates = isBillingExplicitlyDisabled()
-  const showPlansLine = !isPro && !homeStripDismissed
+  // QA: never cold-Home commerce — kit/plans strip only after ≥1 practice complete
+  const showPlansLine =
+    !isPro && !homeStripDismissed && completedSessions.length >= 1
 
   useEffect(() => {
     dispatch(releaseDeferredFirstCompletion())

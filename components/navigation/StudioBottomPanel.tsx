@@ -1,6 +1,6 @@
 /**
  * Studio bottom panel with raised center Moment action
- * (Home · Sound · Moment FAB · Progress · Profile).
+ * (Home · Sounds · Moment FAB · Progress · You).
  * Walk lives on Home modality row + Daily Flow — not the center FAB.
  */
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'

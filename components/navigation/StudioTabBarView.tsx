@@ -1,5 +1,5 @@
 /**
- * Studio bottom chrome — Home · Sounds · Moment FAB · Progress · Profile.
+ * Studio bottom chrome — Home · Sounds · Moment FAB · Progress · You.
  * Light surface matching premium design system. Center FAB = Moment (forest green).
  * Walk is reachable from Home modality row + Daily Flow, not this center slot.
  */
@@ -24,9 +24,9 @@ type SideTab = Exclude<StudioTabId, 'Moment'>
 
 const TAB_META: Record<SideTab, { label: string; icon: IconName; iconActive: IconName }> = {
   Home: { label: 'Home', icon: 'home-outline', iconActive: 'home' },
-  Sound: { label: 'Sounds', icon: 'musical-notes-outline', iconActive: 'musical-notes' },
+  Sound: { label: 'Sounds', icon: 'headset-outline', iconActive: 'headset-outline' },
   Progress: { label: 'Progress', icon: 'stats-chart-outline', iconActive: 'stats-chart' },
-  Profile: { label: 'Profile', icon: 'person-outline', iconActive: 'person' },
+  Profile: { label: 'You', icon: 'person-outline', iconActive: 'person' },
 }
 
 type Props = {

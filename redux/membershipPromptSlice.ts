@@ -170,11 +170,18 @@ export function selectCanShowPaywall(state: { membershipPrompt: MembershipPrompt
 export function selectShowHomeStrip(state: {
   membershipPrompt: MembershipPromptState
   billing: { isPro: boolean }
+  yoga?: { completedSessions?: unknown[] }
 }): boolean {
   if (state.billing.isPro) {
     return false
   }
   const p = state.membershipPrompt
+  // Never cold-Home commerce — need ≥1 practice (or soft-invite already shown once)
+  const practiced =
+    p.firstCompletionShown || (state.yoga?.completedSessions?.length ?? 0) >= 1
+  if (!practiced) {
+    return false
+  }
   if (p.appOpenCount < 2) {
     return false
   }

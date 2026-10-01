@@ -244,10 +244,14 @@ export function MomentHomeZone({
         {showActs ? (
           <>
             <PrimaryButton
-              label="Start · ~90 sec"
+              label={
+                session.durationSec <= 90
+                  ? 'Start · ~90 sec'
+                  : `Start · ${session.durationLabel}`
+              }
               palette={palette}
               onPress={() => startSession(session)}
-              accessibilityLabel={`Start ${session.title}. Start · about 90 sec`}
+              accessibilityLabel={`Start ${session.title}. About ${session.durationLabel}`}
             />
             <Pressable
               onPress={onNotNow}

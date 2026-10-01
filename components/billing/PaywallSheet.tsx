@@ -33,7 +33,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
     }
   }
 
-  const title = lockedLabel ? `Unlock ${lockedLabel}` : P.title
+  const title = lockedLabel ? `Keep ${lockedLabel} continuous` : P.title
   const ctaLabel = !phoneKnown ? 'Verify mobile to join' : P.cta
 
   return (
