@@ -18,11 +18,11 @@ export const GuidedSessionTheme = {
   text: PraaniTheme.ink,
   textMuted: PraaniTheme.muted,
   textSecondary: PraaniTheme.sub,
-  playerMaxWidth: 480,
+  playerMaxWidth: 560,
   cardRadius: 18,
   heroRadius: 20,
   heroHeight: 196,
-  stageRadius: 16,
+  stageRadius: 20,
   thumbAspect: 4 / 5,
   controlsHideMs: 3000,
   /** Pause/seek chrome covers snap on this fast. */

@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  Animated,
+  Easing,
   Platform,
   Pressable,
   StatusBar,
@@ -8,6 +10,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
@@ -19,10 +22,12 @@ import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { store } from '../redux/store'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
-import { HomeFonts } from '../constants/HomeTypography'
+import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { HabitTheme } from '../constants/HabitTheme'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import {
   getGuidedPlaylist,
   getGuidedVideoById,
@@ -78,6 +83,7 @@ async function unlockPortraitWeb(): Promise<void> {
 export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.ReactElement {
   const { tryGuidedVideo, canPlayGuidedVideo } = useContentAccess()
   const dispatch = useAppDispatch()
+  const reducedMotion = usePrefersReducedMotion()
   const markedCompleteRef = useRef<string | null>(null)
   const [videoId, setVideoId] = useState(route.params?.videoId ?? '')
   const [ended, setEnded] = useState(false)
@@ -87,6 +93,9 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   const userForcedLandscapeRef = useRef(false)
   const { width, height } = useWindowDimensions()
   const isLandscape = width > height
+
+  const enterOpacity = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current
+  const enterY = useRef(new Animated.Value(reducedMotion ? 0 : 16)).current
 
   const resetParams =
     route.params?.resetFlowId != null && route.params?.resetStepIndex != null
@@ -130,6 +139,30 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   }, [clearAutoplay])
 
   useSessionLeaveGuard(stopVideoSession)
+
+  useEffect(() => {
+    if (reducedMotion) {
+      enterOpacity.setValue(1)
+      enterY.setValue(0)
+      return
+    }
+    enterOpacity.setValue(0)
+    enterY.setValue(16)
+    Animated.parallel([
+      Animated.timing(enterOpacity, {
+        toValue: 1,
+        duration: 420,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(enterY, {
+        toValue: 0,
+        duration: 480,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start()
+  }, [enterOpacity, enterY, reducedMotion, videoId])
 
   const enterLandscape = useCallback(async () => {
     userForcedLandscapeRef.current = true
@@ -263,7 +296,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   if (!video) {
     return (
       <SafeAreaView style={styles.safe}>
-        <HeaderBackButton onPress={() => leaveToMainOrBack(navigation)} color={HabitTheme.text} />
+        <HeaderBackButton onPress={() => leaveToMainOrBack(navigation)} color={PraaniTheme.ink} />
         <Text style={styles.missing}>
           {videoId
             ? 'This video is no longer in the catalogue.'
@@ -304,44 +337,103 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
     leaveToMainOrBack(navigation)
   }
 
+  const kicker = inDailyFlow
+    ? `DAILY FLOW · STEP ${resetCtx.stepIndex + 1}/${resetCtx.totalSteps}`
+    : playlist?.title?.toUpperCase() ?? 'GUIDED'
+  const progressSuffix =
+    !inDailyFlow && isCourse && courseCount > 0 ? ` · ${video.order}/${courseCount}` : ''
+
   return (
     <View style={[styles.root, landscapeFullscreen && styles.rootLandscape]}>
       <StatusBar hidden={landscapeFullscreen} />
       {!landscapeFullscreen ? <PlayerAtmosphereBackground source={GUIDED_ATMOSPHERE} /> : null}
+      {!landscapeFullscreen ? (
+        <>
+          <LinearGradient
+            colors={['rgba(255,251,246,0.72)', 'rgba(255,251,246,0.18)', 'transparent']}
+            locations={[0, 0.45, 1]}
+            style={styles.topWash}
+            pointerEvents="none"
+          />
+          <LinearGradient
+            colors={['transparent', 'rgba(26,43,37,0.10)', 'rgba(26,43,37,0.28)']}
+            locations={[0, 0.55, 1]}
+            style={styles.bottomWash}
+            pointerEvents="none"
+          />
+        </>
+      ) : null}
       <SafeAreaView
         style={styles.safe}
         edges={landscapeFullscreen ? [] : ['top', 'left', 'right', 'bottom']}
       >
         {showChrome ? (
-          <View style={styles.topBar}>
-            <HeaderBackButton onPress={onBackPress} color={HabitTheme.text} />
-            <View style={styles.topCopy}>
+          <Animated.View
+            style={[
+              styles.chromeBlock,
+              {
+                opacity: enterOpacity,
+                transform: [{ translateY: enterY }],
+              },
+            ]}
+          >
+            <View style={styles.topBar}>
+              <Pressable
+                onPress={onBackPress}
+                style={({ pressed }) => [styles.chromeBtn, pressed && styles.chromePressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+              >
+                <Icon name="chevron-back" size={24} color={PraaniTheme.ink} />
+              </Pressable>
+
+              <View style={styles.topActions}>
+                <View style={styles.durationPill}>
+                  <Text style={styles.durationText}>{video.durationLabel}</Text>
+                </View>
+                <Pressable
+                  onPress={onClosePress}
+                  style={({ pressed }) => [styles.chromeBtn, pressed && styles.chromePressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
+                  hitSlop={4}
+                >
+                  <Icon name="close" size={24} color={PraaniTheme.ink} />
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={styles.titleBlock}>
               <Text style={styles.kicker} numberOfLines={1}>
-                {inDailyFlow
-                  ? `DAILY FLOW · STEP ${resetCtx.stepIndex + 1}/${resetCtx.totalSteps}`
-                  : playlist?.title?.toUpperCase() ?? 'GUIDED'}
-                {!inDailyFlow && isCourse && courseCount > 0
-                  ? ` · ${video.order}/${courseCount}`
-                  : ''}
+                {kicker}
+                {progressSuffix}
               </Text>
               <Text style={styles.topTitle} numberOfLines={2}>
                 {video.title}
               </Text>
+              {video.contextLabel || video.promise ? (
+                <Text style={styles.whisper} numberOfLines={1}>
+                  {video.contextLabel ? `${video.contextLabel}` : null}
+                  {video.contextLabel && video.promise ? ' · ' : null}
+                  {video.promise}
+                </Text>
+              ) : null}
             </View>
-            <View style={styles.topRight}>
-              <View style={styles.durationPill}>
-                <Text style={styles.durationText}>{video.durationLabel}</Text>
-              </View>
-              <Pressable onPress={onClosePress} hitSlop={8} accessibilityRole="button">
-                <Text style={styles.close}>Close</Text>
-              </Pressable>
-            </View>
-          </View>
+          </Animated.View>
         ) : null}
 
         {showChrome && video.sensitiveDisclaimer ? <GuidedVideoCrisisDisclaimer /> : null}
 
-        <View style={[styles.stageWrap, landscapeFullscreen && styles.stageWrapLandscape]}>
+        <Animated.View
+          style={[
+            styles.stageWrap,
+            landscapeFullscreen && styles.stageWrapLandscape,
+            !landscapeFullscreen && {
+              opacity: enterOpacity,
+              transform: [{ translateY: enterY }],
+            },
+          ]}
+        >
           {playerMounted ? (
             <GuidedVideoStage
               youtubeId={video.youtubeId}
@@ -387,7 +479,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
               />
             </View>
           ) : null}
-        </View>
+        </Animated.View>
         {resetCtx && !landscapeFullscreen ? (
           <View style={styles.resetFlowDock} pointerEvents="box-none">
             <ResetFlowNavBar
@@ -413,59 +505,93 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#E8E0D4' },
   rootLandscape: { backgroundColor: '#0B1412' },
   safe: { flex: 1 },
+  topWash: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 220,
+    zIndex: 1,
+  },
+  bottomWash: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 200,
+    zIndex: 1,
+  },
+  chromeBlock: {
+    zIndex: 2,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 4,
+  },
   topBar: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingHorizontal: 8,
-    paddingTop: 18,
-    paddingBottom: 10,
-    gap: 4,
-    zIndex: 2,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
   },
-  topCopy: {
-    flex: 1,
-    paddingTop: 6,
-    minWidth: 0,
+  topActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  chromeBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: 'rgba(26, 43, 37, 0.28)',
+    ...PraaniTheme.shadowCard,
+  },
+  chromePressed: { opacity: 0.78 },
+  durationPill: {
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: 'rgba(26, 43, 37, 0.18)',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    minHeight: 40,
+    justifyContent: 'center',
+    ...PraaniTheme.shadowCard,
+  },
+  durationText: {
+    fontFamily: NumericFonts.semiBold,
+    fontSize: 13,
+    color: PraaniTheme.ink,
+    letterSpacing: 0.2,
+  },
+  titleBlock: {
+    paddingHorizontal: 4,
+    paddingBottom: 6,
   },
   kicker: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    letterSpacing: 1.4,
+    fontSize: 11,
+    letterSpacing: 1.5,
     color: GuidedSessionTheme.accent,
-    marginBottom: 2,
+    marginBottom: 6,
+    textTransform: 'uppercase',
   },
   topTitle: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 18,
-    lineHeight: 22,
-    color: HabitTheme.text,
-    letterSpacing: -0.3,
+    fontFamily: DisplayFonts.semiBold,
+    fontSize: 26,
+    lineHeight: 32,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.45,
   },
-  topRight: {
-    alignItems: 'flex-end',
-    gap: 8,
-    paddingTop: 4,
-  },
-  durationPill: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: GuidedSessionTheme.surfaceBorder,
-    backgroundColor: 'rgba(255,251,246,0.92)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  durationText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 11,
-    color: HabitTheme.textSecondary,
-  },
-  close: {
-    fontFamily: HomeFonts.semiBold,
+  whisper: {
+    marginTop: 6,
+    fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: HabitTheme.textMuted,
-    paddingHorizontal: 4,
-    minWidth: 44,
-    textAlign: 'right',
+    lineHeight: 18,
+    color: PraaniTheme.sub,
   },
   exitLandscapeBtn: {
     position: 'absolute',
@@ -476,9 +602,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    backgroundColor: 'rgba(11, 20, 18, 0.55)',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: 'rgba(11, 20, 18, 0.62)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
   },
   exitLandscapeText: {
     fontFamily: HomeFonts.semiBold,
@@ -491,6 +619,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'stretch',
     minHeight: 0,
+    zIndex: 2,
   },
   stageWrapLandscape: {
     ...StyleSheet.absoluteFillObject,

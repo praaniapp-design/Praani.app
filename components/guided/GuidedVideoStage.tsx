@@ -1,8 +1,7 @@
 import React from 'react'
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
-import { HabitTheme } from '../../constants/HabitTheme'
-import { HomeFonts } from '../../constants/HomeTypography'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 import { GuidedYoutubePlayer } from './GuidedYoutubePlayer'
 
@@ -34,22 +33,11 @@ export function GuidedVideoStage({
   const { width: screenW, height: screenH } = useWindowDimensions()
   const playerWidth = fillScreen
     ? screenW
-    : Math.min(screenW - 32, GuidedSessionTheme.playerMaxWidth)
+    : Math.min(screenW - 24, GuidedSessionTheme.playerMaxWidth)
 
   return (
     <View style={[styles.centerZone, fillScreen && styles.centerZoneFill]}>
       <View style={[styles.column, { width: playerWidth }, fillScreen && styles.columnFill]}>
-        {onFullscreen && !fillScreen ? (
-          <Pressable
-            onPress={onFullscreen}
-            accessibilityRole="button"
-            accessibilityLabel="Fullscreen"
-            style={styles.fullscreenBtn}
-          >
-            <Icon name="expand-outline" size={16} color={HabitTheme.text} />
-            <Text style={styles.fullscreenBtnText}>Fullscreen</Text>
-          </Pressable>
-        ) : null}
         <View
           style={[
             styles.playerHost,
@@ -67,6 +55,17 @@ export function GuidedVideoStage({
             playbackEndAtSec={playbackEndAtSec}
             fillScreen={fillScreen}
           />
+          {onFullscreen && !fillScreen ? (
+            <Pressable
+              onPress={onFullscreen}
+              accessibilityRole="button"
+              accessibilityLabel="Fullscreen"
+              hitSlop={6}
+              style={({ pressed }) => [styles.fullscreenBtn, pressed && styles.fullscreenPressed]}
+            >
+              <Icon name="expand-outline" size={18} color={PraaniTheme.ink} />
+            </Pressable>
+          ) : null}
         </View>
       </View>
     </View>
@@ -79,8 +78,8 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
     minHeight: 0,
   },
   centerZoneFill: {
@@ -88,7 +87,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   column: {
-    alignItems: 'flex-end',
+    alignItems: 'stretch',
     maxWidth: '100%',
   },
   columnFill: {
@@ -96,37 +95,46 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   fullscreenBtn: {
-    flexDirection: 'row',
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    zIndex: 12,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
-    gap: 6,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 8,
-    backgroundColor: 'rgba(255,251,246,0.92)',
-    borderWidth: 1,
-    borderColor: GuidedSessionTheme.surfaceBorder,
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: 'rgba(26, 43, 37, 0.22)',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#1A2B25',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.14,
+        shadowRadius: 6,
+      },
+      android: { elevation: 4 },
+      web: { boxShadow: '0 2px 10px rgba(26, 43, 37, 0.16)' },
+      default: {},
+    }),
   },
-  fullscreenBtnText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: HabitTheme.text,
-  },
+  fullscreenPressed: { opacity: 0.82 },
   playerHost: {
     width: '100%',
     borderRadius: GuidedSessionTheme.stageRadius,
     overflow: 'hidden',
-    backgroundColor: 'rgba(26, 43, 37, 0.88)',
+    backgroundColor: 'rgba(11, 20, 18, 0.92)',
     maxWidth: '100%',
     ...Platform.select({
       ios: {
         shadowColor: '#1A2B25',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.22,
-        shadowRadius: 24,
+        shadowOffset: { width: 0, height: 14 },
+        shadowOpacity: 0.28,
+        shadowRadius: 28,
       },
-      android: { elevation: 8 },
-      web: { boxShadow: '0 14px 40px rgba(26, 43, 37, 0.22)' },
+      android: { elevation: 10 },
+      web: { boxShadow: '0 18px 48px rgba(11, 20, 18, 0.32)' },
       default: {},
     }),
   },
