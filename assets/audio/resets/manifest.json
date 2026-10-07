@@ -1,0 +1,110 @@
+[
+  {
+    "id": "start-your-day-with-clarity",
+    "file": "start-your-day-with-clarity.mp3",
+    "title": "Start Your Day With Clarity",
+    "duration_sec": 82.6,
+    "time_block": "morning",
+    "transcript_first_line": "Before the day gets busy, take a moment to arrive.",
+    "source_hash": "3c41d9cb"
+  },
+  {
+    "id": "too-much-to-do",
+    "file": "too-much-to-do.mp3",
+    "title": "Too Much to Do",
+    "duration_sec": 71.1,
+    "time_block": "anytime",
+    "transcript_first_line": "When everything feels important, it's hard to know where to start.",
+    "source_hash": "d999cef6"
+  },
+  {
+    "id": "midday-reset-without-losing-momentum",
+    "file": "midday-reset-without-losing-momentum.mp3",
+    "title": "Midday Reset Without Losing Momentum",
+    "duration_sec": 74.2,
+    "time_block": "midday",
+    "transcript_first_line": "It's the middle of the day, you've already handled a lot, and there's still more ahead.",
+    "source_hash": "f2110269"
+  },
+  {
+    "id": "after-a-difficult-interaction",
+    "file": "after-a-difficult-interaction.mp3",
+    "title": "After a Difficult Interaction",
+    "duration_sec": 86.5,
+    "time_block": "anytime",
+    "transcript_first_line": "That interaction may still be with you, maybe someone spoke sharply, maybe there was disagreement",
+    "source_hash": "b132bda2"
+  },
+  {
+    "id": "end-of-the-day-leave-work-where-it-is",
+    "file": "end-of-the-day-leave-work-where-it-is.mp3",
+    "title": "End of the Day, Leave Work Where It Is",
+    "duration_sec": 70.9,
+    "time_block": "evening",
+    "transcript_first_line": "The workday is coming to an end, and your mind may still be carrying things with it.",
+    "source_hash": "9a6e2e25"
+  },
+  {
+    "id": "before-you-reply",
+    "file": "before-you-reply.mp3",
+    "title": "Before You Reply",
+    "duration_sec": 59.8,
+    "time_block": "anytime",
+    "transcript_first_line": "Before you reply, give yourself a moment.",
+    "source_hash": "85926c2c"
+  },
+  {
+    "id": "when-youre-worried-about-a-mistake",
+    "file": "when-youre-worried-about-a-mistake.mp3",
+    "title": "When You're Worried About a Mistake",
+    "duration_sec": 67.8,
+    "time_block": "anytime",
+    "transcript_first_line": "Something didn't go the way you intended, maybe you made a mistake, maybe you missed something",
+    "source_hash": "0a4e69a7"
+  },
+  {
+    "id": "when-you-cant-start",
+    "file": "when-you-cant-start.mp3",
+    "title": "When You Can't Start",
+    "duration_sec": 60.6,
+    "time_block": "anytime",
+    "transcript_first_line": "There's a task in front of you that you haven't started yet.",
+    "source_hash": "90543881"
+  },
+  {
+    "id": "when-you-feel-drained",
+    "file": "when-you-feel-drained.mp3",
+    "title": "When You Feel Drained",
+    "duration_sec": 64.7,
+    "time_block": "afternoon",
+    "transcript_first_line": "And you've been working for a while, and your energy is lower than it was earlier.",
+    "source_hash": "51e209e7"
+  },
+  {
+    "id": "saying-no-clearly",
+    "file": "saying-no-clearly.mp3",
+    "title": "Saying No Clearly",
+    "duration_sec": 69.6,
+    "time_block": "anytime",
+    "transcript_first_line": "Someone has asked you to take on one more thing.",
+    "source_hash": "6dcc27d9"
+  },
+  {
+    "id": "the-day-is-over",
+    "file": "the-day-is-over.mp3",
+    "title": "The Day Is Over",
+    "duration_sec": 71.5,
+    "time_block": "night",
+    "transcript_first_line": "The day is over, but your mind may still be working thinking about what happened today,",
+    "source_hash": "21352482"
+  },
+  {
+    "id": "60-second-reset",
+    "file": "60-second-reset.mp3",
+    "title": "60-Second Reset",
+    "duration_sec": 89.7,
+    "time_block": "anytime",
+    "transcript_first_line": "Pause for a moment, you don't fix anything right now.",
+    "source_hash": "7efae08b"
+  }
+]
