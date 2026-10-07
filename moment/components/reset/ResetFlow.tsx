@@ -140,8 +140,9 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
 
   const win = useWindowDimensions()
   const short = win.height < 780
+  const tiny = win.height < 700
   const narrow = win.width < 380
-  const SPH = phase === 'pick' ? (short ? 176 : 210) : 300
+  const SPH = phase === 'pick' ? (tiny ? 132 : short ? 150 : 210) : short ? 250 : 300
   const progress = player.dur ? player.pos / player.dur : 0
   const hero = phase === 'pick' ? pick.hero : track ?? pick.hero
 
@@ -164,8 +165,8 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
 
       {phase === 'pick' ? (
         <Stagger i={0} reduced={reduced}>
-          <SphereStage size={short ? 142 : 170} height={SPH} reduced={reduced}>
-            <Orb palette={P} size={short ? 142 : 170} night />
+          <SphereStage size={tiny ? 96 : short ? 112 : 170} height={SPH} reduced={reduced}>
+            <Orb palette={P} size={tiny ? 96 : short ? 112 : 170} night />
           </SphereStage>
         </Stagger>
       ) : (
@@ -186,29 +187,29 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
                 <View style={s.eyeDot} />
                 <Text style={s.eyebrow}>{aboutLabel(hero.duration_sec)}</Text>
               </View>
-              <Text style={[s.title, s.titleHero]} accessibilityRole="header" accessibilityLabel={hero.title}>
+              <Text style={[s.title, s.titleHero, short && { fontSize: 26, lineHeight: 30, marginTop: 6 }]} accessibilityRole="header" accessibilityLabel={hero.title}>
                 {splitAccent(hero.title)[0]}<Text style={s.titleAccent}>{splitAccent(hero.title)[1]}</Text>
               </Text>
             </Stagger>
-            <Stagger i={2} reduced={reduced} style={{ marginTop: 18 }}>
+            <Stagger i={2} reduced={reduced} style={{ marginTop: short ? 12 : 18 }}>
               <BeginButton duration={fmtDuration(hero.duration_sec)} onPress={() => play(hero)} accessibilityLabel={`Begin ${hero.title}, ${fmtDuration(hero.duration_sec)}`} testID="reset-begin" />
             </Stagger>
             {onOpenMind ? (
-              <Stagger i={3} reduced={reduced} style={{ width: '100%', marginTop: short ? 18 : 26 }}>
-                <MindHeroCard onPress={onOpenMind} compact={narrow} />
+              <Stagger i={3} reduced={reduced} style={{ width: '100%', marginTop: short ? 14 : 26 }}>
+                <MindHeroCard onPress={onOpenMind} compact={narrow || short} />
               </Stagger>
             ) : null}
             <Stagger i={4} reduced={reduced} style={{ width: '100%' }}>
               <View style={s.chipRow}>
-                <GlassChip icon="quick" label={pick.quick.title} duration={fmtDuration(pick.quick.duration_sec)} onPress={() => play(pick.quick)} />
+                <GlassChip compact={narrow} icon="quick" label={pick.quick.title} duration={fmtDuration(pick.quick.duration_sec)} onPress={() => play(pick.quick)} />
                 {pick.alts[0] ? (
-                  <GlassChip icon="play" label={pick.alts[0].title} duration={fmtDuration(pick.alts[0].duration_sec)} onPress={() => play(pick.alts[0])} />
+                  <GlassChip compact={narrow} icon="play" label={pick.alts[0].title} duration={fmtDuration(pick.alts[0].duration_sec)} onPress={() => play(pick.alts[0])} />
                 ) : null}
               </View>
             </Stagger>
-            <Stagger i={5} reduced={reduced}>
+            {short ? null : <Stagger i={5} reduced={reduced}>
               <Text style={s.signature}>praani <Text style={s.sigDim}>· resets for the working day</Text></Text>
-            </Stagger>
+            </Stagger>}
           </>
         ) : null}
 
@@ -281,7 +282,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
 
 const s = StyleSheet.create({
   root: { flex: 1, minHeight: '100%' as unknown as number, paddingHorizontal: 22, paddingBottom: 28, overflow: 'hidden', backgroundColor: '#08120E', ...(Platform.OS === 'web' ? ({ paddingTop: 'max(14px, env(safe-area-inset-top))' } as object) : { paddingTop: 10 }) },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44, marginTop: 4, zIndex: 2 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 40, marginTop: 2, zIndex: 2 },
   kicker: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 10.5, letterSpacing: 1.8, textTransform: 'uppercase' },
   close: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
   closeT: { color: P.muted, fontFamily: FONT.ui, fontSize: 13.5 },

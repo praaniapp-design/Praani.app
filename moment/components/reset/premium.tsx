@@ -121,11 +121,11 @@ export function Stagger({ i, reduced, children, style }: { i: number; reduced?: 
 /** Hero "What's on your mind?" card — conic-sweep border, mini breathing orb, mood previews, glowing arrow. */
 export function MindHeroCard({ onPress, compact }: { onPress: () => void; compact?: boolean }) {
   const inner = (
-    <View style={[s.mindInner, compact && { paddingVertical: 16 }]}>
+    <View style={[s.mindInner, compact && { paddingVertical: 14, paddingHorizontal: 16 }]}>
       <View style={s.mindTop}>
         <WebDiv className="pm-miniorb" style={[s.miniOrb, WEB ? ({ backgroundImage: 'radial-gradient(circle at 35% 30%, #E8F7EC 0%, #8CC7A4 38%, #2E6E58 75%, #12352A 100%)', boxShadow: '0 0 18px rgba(120,210,165,.45), inset -3px -4px 8px rgba(0,0,0,.25)' } as object) : { backgroundColor: '#6FA285' }]} />
         <View style={{ flex: 1 }}>
-          <Text style={[s.mindT, compact && { fontSize: 23, lineHeight: 28 }]}>
+          <Text style={[s.mindT, compact && { fontSize: 20.5, lineHeight: 25 }]}>
             What's <Text style={s.mindTi}>on your mind</Text>?
           </Text>
           <Text style={s.mindS}>Tell Praani in 3 taps</Text>
@@ -134,7 +134,7 @@ export function MindHeroCard({ onPress, compact }: { onPress: () => void; compac
           <Svg width={16} height={16} viewBox="0 0 16 16"><Path d="M3 8h9.5M8.5 3.5 13 8l-4.5 4.5" stroke="#F1F5EE" strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </WebDiv>
       </View>
-      <View style={s.previewRow}>
+      <View style={[s.previewRow, compact && { marginTop: 10 }]}>
         {(compact ? ['Overwhelmed', 'Worried'] : ['Overwhelmed', 'Worried', 'Drained']).map((m) => (
           <View key={m} style={s.preview}><Text style={s.previewT}>{m}</Text></View>
         ))}
@@ -157,11 +157,11 @@ export function MindHeroCard({ onPress, compact }: { onPress: () => void; compac
 }
 
 /** Small glass chip with icon + duration. */
-export function GlassChip({ label, duration, icon, onPress }: { label: string; duration: string; icon: 'quick' | 'play'; onPress: () => void }) {
+export function GlassChip({ label, duration, icon, onPress, compact }: { label: string; duration: string; icon: 'quick' | 'play'; onPress: () => void; compact?: boolean }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}, ${duration}`}
-      style={({ pressed }) => [s.chip, WEB ? ({ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' } as object) : null, pressed && { transform: [{ scale: 0.97 }] }]}>
-      <View style={s.chipIcon}>
+      style={({ pressed }) => [s.chip, compact && { paddingLeft: 6, paddingRight: 8, gap: 7, minHeight: 46 }, WEB ? ({ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' } as object) : null, pressed && { transform: [{ scale: 0.97 }] }]}>
+      <View style={[s.chipIcon, compact && { width: 24, height: 24 }]}>
         {icon === 'quick' ? (
           <Svg width={13} height={13} viewBox="0 0 14 14"><Circle cx={7} cy={7.5} r={5.2} stroke="#CFE6D5" strokeWidth={1.3} fill="none" /><Path d="M7 4.6v3l2 1.2M5.6 1.2h2.8" stroke="#CFE6D5" strokeWidth={1.3} strokeLinecap="round" fill="none" /></Svg>
         ) : (
@@ -169,7 +169,7 @@ export function GlassChip({ label, duration, icon, onPress }: { label: string; d
         )}
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={s.chipT} numberOfLines={2}>{label}</Text>
+        <Text style={[s.chipT, compact && { fontSize: 11.5 }]} numberOfLines={1}>{label}</Text>
         <Text style={s.chipD}>{duration}</Text>
       </View>
     </Pressable>
