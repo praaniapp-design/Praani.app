@@ -3,8 +3,8 @@
  * All routing goes through moment/logic/routeReset (single picker).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
-import { Atmosphere } from '../Atmosphere'
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { GlassChip, MindHeroCard, MomentAura, SphereStage, Stagger, injectPremiumCss } from './premium'
 import { Orb } from '../Orb'
 import { BeginButton } from './BeginButton'
 import { fmtDuration } from '../../utils/duration'
@@ -23,6 +23,11 @@ type Phase = 'pick' | 'reply' | 'play' | 'outcome' | 'done'
 const BLOCK_LABEL = { morning: 'This morning', midday: 'Midday', afternoon: 'This afternoon', evening: 'This evening', night: 'Tonight' } as const
 
 const mmss = (ms: number) => fmtDuration(ms / 1000)
+/** Split title so the last word can carry an italic accent (text stays exact). */
+function splitAccent(title: string): [string, string] {
+  const i = title.lastIndexOf(' ')
+  return i < 0 ? ['', title] : [title.slice(0, i + 1), title.slice(i + 1)]
+}
 const aboutLabel = (sec: number) => (sec < 75 ? 'About a minute' : 'About a minute and a half')
 
 type Props = {
@@ -62,7 +67,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
   }, [])
   const player = useResetPlayer(onEnd)
 
-  useEffect(() => { injectMomentCss(); loadResetLog().then(setLog) }, [])
+  useEffect(() => { injectMomentCss(); injectPremiumCss(); loadResetLog().then(setLog) }, [])
 
   // record completion when a track ends
   const playingId = useRef<string | null>(null)
@@ -133,15 +138,21 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
   }, [playing, reduced, breath])
   const orbScale = breath.interpolate({ inputRange: [0, 1], outputRange: [phase === 'play' ? 0.86 : 1, phase === 'play' ? 0.93 : 1] })
 
-  const SPH = phase === 'pick' ? 210 : 300
+  const win = useWindowDimensions()
+  const short = win.height < 780
+  const narrow = win.width < 380
+  const SPH = phase === 'pick' ? (short ? 176 : 210) : 300
   const progress = player.dur ? player.pos / player.dur : 0
   const hero = phase === 'pick' ? pick.hero : track ?? pick.hero
 
   return (
     <View style={s.root} testID={`reset-flow-${phase}`}>
-      <Atmosphere palette={P} band="night" />
+      <MomentAura reduced={reduced} />
       <View style={s.top}>
-        <Text style={s.kicker}>{phase === 'play' ? 'Reset' : BLOCK_LABEL[pick.block]}</Text>
+        <View style={s.kickRow}>
+          <View style={s.kickDot} />
+          <Text style={s.kicker}>{phase === 'play' ? 'Reset' : BLOCK_LABEL[pick.block]}</Text>
+        </View>
         {phase !== 'pick' ? (
           <Pressable onPress={backToPick} accessibilityRole="button" accessibilityLabel="Close" style={s.close}>
             <Text style={s.closeT}>Close</Text>
@@ -151,45 +162,53 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
         ) : null}
       </View>
 
-      <View style={[s.stage, { height: SPH }]}>
-        {phase === 'play' ? <ProgressRing size={SPH - 24} progress={progress} color="rgba(225,236,226,.85)" track="rgba(225,236,226,.10)" /> : null}
-        <Animated.View style={{ transform: [{ scale: orbScale }] }}>
-          <Orb palette={P} size={phase === 'pick' ? 156 : 232} night dim={phase === 'play' && player.state === 'paused'} flare={phase === 'done'} />
-        </Animated.View>
-      </View>
+      {phase === 'pick' ? (
+        <Stagger i={0} reduced={reduced}>
+          <SphereStage size={short ? 142 : 170} height={SPH} reduced={reduced}>
+            <Orb palette={P} size={short ? 142 : 170} night />
+          </SphereStage>
+        </Stagger>
+      ) : (
+        <View style={[s.stage, { height: SPH }]}>
+          {phase === 'play' ? <ProgressRing size={SPH - 24} progress={progress} color="rgba(225,236,226,.85)" track="rgba(225,236,226,.10)" /> : null}
+          <Animated.View style={{ transform: [{ scale: orbScale }] }}>
+            <Orb palette={P} size={232} night dim={phase === 'play' && player.state === 'paused'} flare={phase === 'done'} />
+          </Animated.View>
+        </View>
+      )}
 
       <Animated.View style={[s.body, enter]} key={phase + (offer?.id ?? '')}>
         {phase === 'pick' ? (
           <>
-            <Text style={s.cap}>{pick.promoted ? 'Next for you' : 'For right now'} · {aboutLabel(hero.duration_sec)}</Text>
-            <Text style={[s.title, s.titleCompact]} accessibilityRole="header">{hero.title}</Text>
-            <View style={[s.acts, { marginTop: 16 }]}>
+            <Stagger i={1} reduced={reduced} style={{ alignItems: 'center', width: '100%' }}>
+              <View style={s.eyebrowRow}>
+                <Text style={s.eyebrow}>{pick.promoted ? 'Next for you' : 'For right now'}</Text>
+                <View style={s.eyeDot} />
+                <Text style={s.eyebrow}>{aboutLabel(hero.duration_sec)}</Text>
+              </View>
+              <Text style={[s.title, s.titleHero]} accessibilityRole="header" accessibilityLabel={hero.title}>
+                {splitAccent(hero.title)[0]}<Text style={s.titleAccent}>{splitAccent(hero.title)[1]}</Text>
+              </Text>
+            </Stagger>
+            <Stagger i={2} reduced={reduced} style={{ marginTop: 18 }}>
               <BeginButton duration={fmtDuration(hero.duration_sec)} onPress={() => play(hero)} accessibilityLabel={`Begin ${hero.title}, ${fmtDuration(hero.duration_sec)}`} testID="reset-begin" />
-            </View>
+            </Stagger>
             {onOpenMind ? (
-              <Pressable onPress={onOpenMind} accessibilityRole="button" accessibilityLabel="What's on your mind? Tell Praani in 3 taps" testID="mind-card"
-                style={({ pressed }) => [s.mindCard, pressed && { transform: [{ scale: 0.985 }] }]}>
-                <View style={[s.mindGlow, Platform.OS === 'web' ? ({ backgroundColor: 'transparent', backgroundImage: 'radial-gradient(closest-side, rgba(111,190,150,.26), transparent)' } as object) : null]} pointerEvents="none" />
-                <View style={{ flex: 1 }}>
-                  <Text style={s.mindT}>What's on your mind?</Text>
-                  <Text style={s.mindS}>Tell Praani in 3 taps</Text>
-                </View>
-                <View style={s.mindArrow}><Text style={s.mindArrowT}>→</Text></View>
-              </Pressable>
+              <Stagger i={3} reduced={reduced} style={{ width: '100%', marginTop: short ? 18 : 26 }}>
+                <MindHeroCard onPress={onOpenMind} compact={narrow} />
+              </Stagger>
             ) : null}
-            <View style={s.quickRowWrap}>
-              <Pressable onPress={() => play(pick.quick)} accessibilityRole="button" accessibilityLabel={pick.quick.title} style={s.quiet}>
-                <Text style={s.quickLink}>{pick.quick.title}</Text>
-              </Pressable>
-              {pick.alts[0] ? (
-                <>
-                  <Text style={s.sep}>·</Text>
-                  <Pressable onPress={() => play(pick.alts[0])} accessibilityRole="button" accessibilityLabel={pick.alts[0].title} style={[s.quiet, { flexShrink: 1 }]}>
-                    <Text style={s.quickLink} numberOfLines={1}>{pick.alts[0].title}</Text>
-                  </Pressable>
-                </>
-              ) : null}
-            </View>
+            <Stagger i={4} reduced={reduced} style={{ width: '100%' }}>
+              <View style={s.chipRow}>
+                <GlassChip icon="quick" label={pick.quick.title} duration={fmtDuration(pick.quick.duration_sec)} onPress={() => play(pick.quick)} />
+                {pick.alts[0] ? (
+                  <GlassChip icon="play" label={pick.alts[0].title} duration={fmtDuration(pick.alts[0].duration_sec)} onPress={() => play(pick.alts[0])} />
+                ) : null}
+              </View>
+            </Stagger>
+            <Stagger i={5} reduced={reduced}>
+              <Text style={s.signature}>praani <Text style={s.sigDim}>· resets for the working day</Text></Text>
+            </Stagger>
           </>
         ) : null}
 
@@ -261,8 +280,8 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, minHeight: '100%' as unknown as number, paddingHorizontal: 24, paddingBottom: 32, overflow: 'hidden' },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44, marginTop: 6 },
+  root: { flex: 1, minHeight: '100%' as unknown as number, paddingHorizontal: 22, paddingBottom: 28, overflow: 'hidden', backgroundColor: '#08120E', ...(Platform.OS === 'web' ? ({ paddingTop: 'max(14px, env(safe-area-inset-top))' } as object) : { paddingTop: 10 }) },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44, marginTop: 4, zIndex: 2 },
   kicker: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 10.5, letterSpacing: 1.8, textTransform: 'uppercase' },
   close: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
   closeT: { color: P.muted, fontFamily: FONT.ui, fontSize: 13.5 },
@@ -278,6 +297,16 @@ const s = StyleSheet.create({
   altD: { color: P.muted, fontFamily: FONT.ui, fontSize: 12 },
   quickRow: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: P.line },
   quickT: { fontFamily: FONT.displayItalic, fontStyle: 'italic' },
+  kickRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  kickDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#D8A878', ...(Platform.OS === 'web' ? ({ boxShadow: '0 0 8px rgba(216,168,120,.8)' } as object) : {}) },
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  eyebrow: { color: 'rgba(214,196,170,.72)', fontFamily: FONT.uiBold, fontSize: 9.5, letterSpacing: 2.4, textTransform: 'uppercase' },
+  eyeDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: 'rgba(214,196,170,.6)' },
+  titleHero: { fontSize: 30, lineHeight: 34, letterSpacing: -0.9, marginTop: 10, textShadowColor: 'rgba(150,230,190,.28)', textShadowRadius: 18, textShadowOffset: { width: 0, height: 0 } },
+  titleAccent: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#CFEBD8' },
+  chipRow: { flexDirection: 'row', gap: 10, marginTop: 14, width: '100%' },
+  signature: { marginTop: 26, color: 'rgba(225,236,226,.42)', fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 13, textAlign: 'center', letterSpacing: 0.2 },
+  sigDim: { color: 'rgba(225,236,226,.28)' },
   titleCompact: { fontSize: 27, lineHeight: 33, marginTop: 6 },
   mindCard: {
     marginTop: 26, width: '100%', flexDirection: 'row', alignItems: 'center', paddingVertical: 22, paddingHorizontal: 22,

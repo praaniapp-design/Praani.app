@@ -1,7 +1,7 @@
 /** Primary reset CTA — frosted forest glass pill with glow, inner highlight, spring press, slow shimmer. */
 import React, { useEffect, useRef } from 'react'
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
-import Svg, { Path } from 'react-native-svg'
+import Svg, { Circle, Path } from 'react-native-svg'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { FONT } from '../../theme/resetPalette'
 import { webStyle } from '../../utils/webStyle'
@@ -49,7 +49,7 @@ export function BeginButton({ label = 'Begin', duration, onPress, accessibilityL
             backgroundImage: 'linear-gradient(180deg, rgba(126,186,152,.62) 0%, rgba(62,122,94,.72) 48%, rgba(30,74,58,.86) 100%)',
             backdropFilter: 'blur(14px) saturate(140%)',
             WebkitBackdropFilter: 'blur(14px) saturate(140%)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,.38), inset 0 -10px 22px rgba(6,24,18,.35), 0 10px 30px rgba(8,30,22,.55), 0 0 0 .5px rgba(225,240,228,.30)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45), inset 0 12px 18px -10px rgba(255,255,255,.22), inset 0 -12px 22px rgba(6,24,18,.38), 0 14px 34px rgba(4,20,14,.6), 0 0 44px rgba(110,200,150,.28), 0 0 0 .5px rgba(225,240,228,.32)',
             cursor: 'pointer',
           }) : { backgroundColor: '#3E7A5E' }]}
         >
@@ -61,7 +61,15 @@ export function BeginButton({ label = 'Begin', duration, onPress, accessibilityL
             <Svg width={11} height={12} viewBox="0 0 11 12"><Path d="M1.5 1.2v9.6c0 .5.5.8.9.5l7.4-4.8c.4-.3.4-.8 0-1.1L2.4.7c-.4-.3-.9 0-.9.5z" fill="#F4FAF5" /></Svg>
           </View>
           <Text style={s.label}>{label}</Text>
-          {duration ? (<><Text style={s.dot}>·</Text><Text style={s.dur}>{duration}</Text></>) : null}
+          {duration ? (
+            <View style={s.durChip}>
+              <Svg width={14} height={14} viewBox="0 0 14 14">
+                <Circle cx={7} cy={7} r={5.5} stroke="rgba(240,248,242,.25)" strokeWidth={1.4} fill="none" />
+                <Circle cx={7} cy={7} r={5.5} stroke="#F4FAF5" strokeWidth={1.4} fill="none" strokeDasharray="34.6 34.6" strokeDashoffset={8.6} strokeLinecap="round" transform="rotate(-90 7 7)" />
+              </Svg>
+              <Text style={s.dur}>{duration}</Text>
+            </View>
+          ) : null}
         </Pressable>
       </Animated.View>
     </View>
@@ -80,5 +88,6 @@ const s = StyleSheet.create({
   glyph: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginRight: 10, paddingLeft: 2, backgroundColor: 'rgba(255,255,255,.14)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,.28)' },
   label: { color: '#F6FBF6', fontFamily: FONT.display, fontSize: 19, letterSpacing: -0.2 },
   dot: { color: 'rgba(240,248,242,.55)', marginHorizontal: 8, fontSize: 15 },
+  durChip: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 12, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: 'rgba(6,24,18,.28)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(240,248,242,.22)' },
   dur: { color: 'rgba(240,248,242,.78)', fontFamily: FONT.ui, fontSize: 13.5, letterSpacing: 0.3, fontVariant: ['tabular-nums'] },
 })

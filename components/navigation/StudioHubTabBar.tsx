@@ -17,6 +17,8 @@ type Props = {
   momentActive?: boolean
   /** @deprecated Center FAB is Moment — Walk no longer highlights the dock center. */
   walkActive?: boolean
+  /** Dark-glass dock (Moment screen). */
+  dark?: boolean
 }
 
 export function useStudioHubTabBarPadding(extra = 8): number {
@@ -24,7 +26,7 @@ export function useStudioHubTabBarPadding(extra = 8): number {
   return tabBarFloatingBottomInset(insets, extra)
 }
 
-export function StudioHubTabBar({ momentActive = false, walkActive = false }: Props): React.ReactElement {
+export function StudioHubTabBar({ momentActive = false, walkActive = false, dark = false }: Props): React.ReactElement {
   const navigation = useNavigation<StackNavigationProp<MainStackParamList>>()
   // walkActive ignored for center highlight — Walk is not the center FAB anymore
   void walkActive
@@ -45,5 +47,5 @@ export function StudioHubTabBar({ momentActive = false, walkActive = false }: Pr
     navigation.navigate('MomentHome')
   }
 
-  return <StudioTabBarView focused={focused} onPressTab={goTab} onPressMoment={goMoment} />
+  return <StudioTabBarView focused={focused} onPressTab={goTab} onPressMoment={goMoment} dark={dark} />
 }

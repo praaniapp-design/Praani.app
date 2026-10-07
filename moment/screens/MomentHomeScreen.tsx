@@ -30,7 +30,7 @@ export default function MomentHomeScreen(): React.ReactElement {
   const [now] = React.useState(fixedNow)
   return (
     <View style={styles.root} testID="moment-home-screen">
-      <ScreenScrollView contentContainerStyle={{ paddingTop: Math.max(insets.top, 8), paddingBottom: tabPad + 8, flexGrow: 1 }}>
+      <ScreenScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: tabPad + 8, flexGrow: 1 }}>
         <ResetFlow
           key={route.params?.trackId ?? 'home'}
           initialTrackId={route.params?.trackId}
@@ -40,9 +40,9 @@ export default function MomentHomeScreen(): React.ReactElement {
           now={now}
         />
       </ScreenScrollView>
-      <StudioHubTabBar momentActive />
+      <StudioHubTabBar momentActive dark />
     </View>
   )
 }
 
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: RESET_PALETTE.bg1 } })
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: '#08120E' } })

@@ -39,6 +39,8 @@ type Props = {
   onPressWalk?: () => void
   /** @deprecated Use showMoment */
   showWalk?: boolean
+  /** Dark-glass variant for the Moment screen. */
+  dark?: boolean
 }
 
 export function StudioTabBarView({
@@ -48,6 +50,7 @@ export function StudioTabBarView({
   showMoment = true,
   onPressWalk,
   showWalk,
+  dark = false,
 }: Props): React.ReactElement {
   const insets = useSafeAreaInsets()
   const bottomPad = Math.max(insets.bottom, 10)
@@ -58,7 +61,7 @@ export function StudioTabBarView({
   const renderTab = (name: SideTab) => {
     const meta = TAB_META[name]
     const isFocused = focused === name
-    const color = isFocused ? STUDIO_TAB_ACCENT : STUDIO_TAB_INACTIVE
+    const color = dark ? (isFocused ? '#CFE6D5' : 'rgba(225,236,226,.58)') : isFocused ? STUDIO_TAB_ACCENT : STUDIO_TAB_INACTIVE
     const icon = isFocused ? meta.iconActive : meta.icon
 
     return (
@@ -90,7 +93,7 @@ export function StudioTabBarView({
 
   return (
     <View style={styles.root} pointerEvents="box-none">
-      <View style={styles.surface}>
+      <View style={[styles.surface, dark && styles.surfaceDark]}>
         <View style={[styles.row, { paddingBottom: bottomPad, minHeight: panelHeight }]}>
           {renderTab('Home')}
           {renderTab('Sound')}
@@ -98,7 +101,7 @@ export function StudioTabBarView({
             {visible ? (
               <>
                 <MomentCenterButton onPress={pressCenter} active={focused === 'Moment'} />
-                <Text style={[styles.centerLabel, focused === 'Moment' && styles.centerLabelOn]}>
+                <Text style={[styles.centerLabel, focused === 'Moment' && styles.centerLabelOn, dark && { color: focused === 'Moment' ? '#CFE6D5' : 'rgba(225,236,226,.58)' }]}>
                   Moment
                 </Text>
               </>
@@ -146,6 +149,14 @@ const styles = StyleSheet.create({
       default: {},
     }),
   },
+  surfaceDark: {
+    backgroundColor: 'rgba(8,20,16,.78)',
+    borderTopColor: 'rgba(207,230,213,.14)',
+    ...Platform.select({
+      web: { backdropFilter: 'blur(18px) saturate(140%)', WebkitBackdropFilter: 'blur(18px) saturate(140%)', boxShadow: '0 -10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(207,230,213,.08)' },
+      default: {},
+    }),
+  } as object,
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',
