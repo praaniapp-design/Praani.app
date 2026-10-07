@@ -14,14 +14,8 @@ import { YogaSessionBuilderScreen } from '../screens/YogaSessionBuilderScreen'
 import { YogaJourneyDetailScreen } from '../screens/YogaJourneyDetailScreen'
 import { PoseLibraryScreen } from '../screens/PoseLibraryScreen'
 import { PoseDetailScreen } from '../screens/PoseDetailScreen'
-import { MeditoHomeScreen } from '../screens/MeditoHomeScreen'
-import { MeditoExploreScreen } from '../screens/MeditoExploreScreen'
-import { MeditoPackDetailScreen } from '../screens/MeditoPackDetailScreen'
-import { MeditoTrackDetailScreen } from '../screens/MeditoTrackDetailScreen'
-import { MeditoPlayerScreen } from '../screens/MeditoPlayerScreen'
-import { MeditoBackgroundSoundsScreen } from '../screens/MeditoBackgroundSoundsScreen'
-import { MeditoDownloadsScreen } from '../screens/MeditoDownloadsScreen'
-import { MeditoFavoritesScreen } from '../screens/MeditoFavoritesScreen'
+import ResetExploreScreen from '../moment/screens/ResetExploreScreen'
+import { LegacyListenRedirect } from './LegacyListenRedirect'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import CheckInScreen from '../screens/CheckIn'
 import MoodJourneyScreen from '../screens/MoodJourneyScreen'
@@ -59,10 +53,6 @@ const sessionCardStyle = { flex: 1, backgroundColor: PraaniTheme.canvas }
 const SafeBreathingSession = withSessionErrorBoundary(BreathingSessionScreen)
 const SafeMomentSession = withSessionErrorBoundary(MomentSessionScreen)
 const SafeGuidedSession = withSessionErrorBoundary(GuidedSessionScreen)
-const SafeMeditoPlayer = withSessionErrorBoundary(MeditoPlayerScreen)
-const SafeMeditoHome = withSessionErrorBoundary(MeditoHomeScreen)
-const SafeMeditoExplore = withSessionErrorBoundary(MeditoExploreScreen)
-const SafeMeditoPackDetail = withSessionErrorBoundary(MeditoPackDetailScreen)
 const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
 const SafeGuidedVideoPlayer = withSessionErrorBoundary(GuidedVideoPlayerScreen)
 const SafeYogaJourneyDetail = withSessionErrorBoundary(YogaJourneyDetailScreen)
@@ -155,42 +145,16 @@ export default function MainNavigator() {
         component={PoseDetailScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen name="MeditoHome" component={SafeMeditoHome} options={{ headerShown: false }} />
-      <Stack.Screen
-        name="MeditoExplore"
-        component={SafeMeditoExplore}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="MeditoPackDetail"
-        component={SafeMeditoPackDetail}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="MeditoTrackDetail"
-        component={MeditoTrackDetailScreen}
-        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
-      />
-      <Stack.Screen
-        name="MeditoBackgroundSounds"
-        component={MeditoBackgroundSoundsScreen}
-        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
-      />
-      <Stack.Screen
-        name="MeditoPlayer"
-        component={SafeMeditoPlayer}
-        options={{ headerShown: false, gestureEnabled: false }}
-      />
-      <Stack.Screen
-        name="MeditoDownloads"
-        component={MeditoDownloadsScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name="MeditoFavorites"
-        component={MeditoFavoritesScreen}
-        options={{ headerShown: false }}
-      />
+      <Stack.Screen name="ResetExplore" component={ResetExploreScreen} options={{ headerShown: false }} />
+      {/* Legacy listen routes → Explore (old deep links / callers keep working). */}
+      <Stack.Screen name="MeditoHome" component={LegacyListenRedirect} options={{ headerShown: false }} />
+      <Stack.Screen name="MeditoExplore" component={LegacyListenRedirect} options={{ headerShown: false }} />
+      <Stack.Screen name="MeditoPackDetail" component={LegacyListenRedirect} options={{ headerShown: false }} />
+      <Stack.Screen name="MeditoTrackDetail" component={LegacyListenRedirect} options={{ headerShown: false }} />
+      <Stack.Screen name="MeditoBackgroundSounds" component={LegacyListenRedirect} options={{ headerShown: false }} />
+      <Stack.Screen name="MeditoPlayer" component={LegacyListenRedirect} options={{ headerShown: false }} />
+      <Stack.Screen name="MeditoDownloads" component={LegacyListenRedirect} options={{ headerShown: false }} />
+      <Stack.Screen name="MeditoFavorites" component={LegacyListenRedirect} options={{ headerShown: false }} />
       <Stack.Screen
         name="SoundTherapy"
         component={SoundTherapyScreen}

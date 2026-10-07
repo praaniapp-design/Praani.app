@@ -206,7 +206,7 @@ export const CONTENT_EFFECT_PROFILES: ContentEffectProfile[] = [
     mental: { calm: 2, stress_relief: 2, focus: 1 },
     physical: { grounding: 1, release: 1 },
     intensity: 'gentle',
-    why: 'Guided breath meditation for calm, focus, and soft regulation.',
+    why: 'Guided breath practice for calm, focus, and soft regulation.',
   }),
   p({
     id: 'essential-complete-19',

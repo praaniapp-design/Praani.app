@@ -1,7 +1,7 @@
 /** User-facing copy for the guided audio / Meditate feature. */
 export const ListenLibraryCopy = {
-  wordmark: 'Meditate',
-  hubTitle: 'Meditate',
+  wordmark: 'Resets',
+  hubTitle: 'Resets',
   hubSubtitle: 'Calm, focus, and sleep.',
   hubGreetingSub: 'Pick a session.',
 
@@ -19,7 +19,7 @@ export const ListenLibraryCopy = {
 
   seeAll: 'See all',
   browseAllCollections: 'Browse all collections',
-  exploreSub: 'Search every meditation collection',
+  exploreSub: 'Search every reset',
   moreCollectionsSub: 'Library',
 
   soundsTabLink: 'Background sounds',
@@ -71,7 +71,7 @@ export const ListenLibraryCopy = {
   essentialsSubDetail: 'Curated sessions — always available',
   extendedLibraryTitle: 'Browse all collections',
   extendedLibrarySub: 'Library',
-  extendedLibraryUnavailable: 'Additional meditation library is temporarily unavailable.',
+  extendedLibraryUnavailable: 'Additional library is temporarily unavailable.',
   extendedLibraryRetry: 'Try again',
 
   sessionLibraryCount: (count: number) =>

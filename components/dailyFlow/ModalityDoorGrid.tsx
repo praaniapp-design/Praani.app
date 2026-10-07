@@ -30,7 +30,7 @@ const DOORS: Door[] = [
   },
   {
     modality: 'listen',
-    title: 'Meditate',
+    title: 'Resets',
     intent: 'Guided audio by intent and length',
     icon: 'play-circle-outline',
   },
@@ -43,7 +43,7 @@ const DOORS: Door[] = [
   {
     modality: 'guided_video',
     title: 'Guided video',
-    intent: 'Yoga, stretch, workout, or meditation video',
+    intent: 'Yoga, stretch, workout, or Raja Yoga video',
     icon: 'videocam-outline',
   },
 ]

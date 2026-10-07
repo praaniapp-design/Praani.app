@@ -106,7 +106,7 @@ export function MeditateStudio({ initialTrackId, onConfirm }: Props): React.Reac
           })
         }}
       >
-        <Text style={styles.ctaText}>Add meditate session</Text>
+        <Text style={styles.ctaText}>Add reset</Text>
       </TouchableOpacity>
     </View>
   )

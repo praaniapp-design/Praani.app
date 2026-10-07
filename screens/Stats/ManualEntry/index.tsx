@@ -59,7 +59,7 @@ const ManualEntry = ({ timestamp, onDismiss }: Props) => {
         <Dialog visible={visible} onDismiss={onDismiss}>
           <Dialog.Title>Manual Entry</Dialog.Title>
           <Dialog.Content>
-            <Paragraph>Enter how long you meditated for</Paragraph>
+            <Paragraph>Enter how long your session was</Paragraph>
             <TextInput
               testID="input"
               key={defaultValue}

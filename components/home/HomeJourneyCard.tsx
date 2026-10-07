@@ -38,7 +38,7 @@ const TYPE_ICON: Record<JourneyBlockType, IconName> = {
 const TYPE_LABEL: Record<JourneyBlockType, string> = {
   breathe: 'Breathe',
   move: 'Yoga',
-  listen: 'Meditate',
+  listen: 'Reset',
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

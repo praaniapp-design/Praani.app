@@ -21,7 +21,7 @@ const SHELVES: Shelf[] = [
   { id: 'stress', label: 'Stress relief', playlistId: 'yoga_stress_playlist' },
   { id: 'bedtime', label: 'Bedtime', playlistId: 'yoga_bedtime_playlist' },
   { id: 'stretch', label: 'Stretch', playlistId: 'stretch_mobility_playlist' },
-  { id: 'meditate', label: 'Meditation video', playlistId: 'bk_meditation_playlist' },
+  { id: 'meditate', label: 'Raja Yoga video', playlistId: 'bk_meditation_playlist' },
 ]
 
 const LIBRARY_CHIPS: { id: GuidedLibraryId | 'shelf'; label: string }[] = [
@@ -29,7 +29,7 @@ const LIBRARY_CHIPS: { id: GuidedLibraryId | 'shelf'; label: string }[] = [
   { id: 'workout', label: 'Workout' },
   { id: 'yoga', label: 'Yoga video' },
   { id: 'stretch', label: 'Stretch' },
-  { id: 'meditation', label: 'Meditation' },
+  { id: 'meditation', label: 'Raja Yoga' },
 ]
 
 type Props = {

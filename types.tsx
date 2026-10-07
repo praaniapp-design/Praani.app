@@ -50,8 +50,9 @@ export type MainStackParamList = {
     resetFlowId?: string
     resetStepIndex?: number
   }
-  /** Moment sphere — pickMoment + Yes/session (separate from Home scroll). */
-  MomentHome: undefined
+  /** Moment sphere — routeReset guided resets (separate from Home scroll). */
+  MomentHome: { trackId?: string; chips?: boolean } | undefined
+  ResetExplore: undefined
   /** New Praani Moment session player (time-based DEMO content). */
   MomentSession: { sessionId: string; t?: string }
   YogaHome: NO_PARAMS

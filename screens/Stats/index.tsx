@@ -32,7 +32,7 @@ const RANGES: { id: StatsRange; label: string }[] = [
 const MODALITIES: { key: ModalityKey; label: string }[] = [
   { key: 'yoga', label: 'Yoga' },
   { key: 'breathe', label: 'Breathe' },
-  { key: 'meditate', label: 'Meditate' },
+  { key: 'meditate', label: 'Resets' },
   { key: 'walk', label: 'Walk' },
 ]
 

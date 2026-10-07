@@ -53,7 +53,7 @@ function stepKind(step: DailyRoutineStep): { kind: string; icon: IconName } {
     case 'yoga':
       return { kind: 'Yoga', icon: 'body-outline' }
     case 'listen':
-      return { kind: 'Meditate', icon: 'play-circle-outline' }
+      return { kind: 'Reset', icon: 'play-circle-outline' }
     case 'walk':
       return { kind: 'Walk', icon: 'walk-outline' }
     case 'guided_video':

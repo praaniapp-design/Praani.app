@@ -129,7 +129,7 @@ export function WelcomeStartGate({
         Move. Breathe.{'\n'}Find calm.
       </Text>
       <Text style={[styles.sub, phase === 'gate' && styles.subCompact]}>
-        One Moment for right now — yoga, breath, meditation, and sound.
+        One Moment for right now — yoga, breath, resets, and sound.
       </Text>
     </Animated.View>
   )

@@ -143,7 +143,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
       },
       {
         id: 'meditate',
-        title: 'Meditate',
+        title: 'Resets',
         hint: 'Listen',
         icon: 'play-circle-outline',
         accent: HabitTheme.accent,

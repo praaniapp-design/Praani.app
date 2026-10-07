@@ -45,7 +45,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
       {
         modality: 'listen',
         soundTrackId: 'essential-breathing-6',
-        label: 'Breathing meditation',
+        label: 'Breathing reset',
       },
     ],
   },
@@ -74,7 +74,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
       {
         modality: 'listen',
         soundTrackId: 'essential-breathing-6',
-        label: 'Breathing meditation',
+        label: 'Breathing reset',
       },
     ],
   },
@@ -111,7 +111,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
       {
         modality: 'listen',
         soundTrackId: 'essential-breathing-6',
-        label: 'Breathing meditation',
+        label: 'Breathing reset',
       },
     ],
   },
@@ -157,7 +157,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
       {
         modality: 'listen',
         soundTrackId: 'essential-complete-19',
-        label: 'Complete meditation',
+        label: 'Longer reset',
       },
     ],
   },

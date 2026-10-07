@@ -14,7 +14,7 @@ type Props = {
 
 /**
  * Raised center Moment action — forest-green orb (studio dock).
- * Opens the Moment sphere screen (pickMoment + Yes → session).
+ * Opens the Moment sphere screen (routeReset: time hero + chips → reset player).
  */
 export function MomentCenterButton({ onPress, active = false }: Props): React.ReactElement {
   const press = useSharedValue(1)

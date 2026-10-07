@@ -109,7 +109,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       {
         modality: 'listen',
         soundTrackId: 'essential-breathing-6',
-        label: 'Breathing meditation · 6 min',
+        label: 'Breathing reset · 6 min',
       },
     ],
   },
@@ -127,7 +127,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       {
         modality: 'listen',
         soundTrackId: 'essential-breathing-6',
-        label: 'Breathing meditation · 6 min',
+        label: 'Breathing reset · 6 min',
       },
     ],
   },
@@ -161,7 +161,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       {
         modality: 'listen',
         soundTrackId: 'essential-breathing-6',
-        label: 'Breathing meditation · 6 min',
+        label: 'Breathing reset · 6 min',
       },
     ],
   },
@@ -183,7 +183,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       {
         modality: 'listen',
         soundTrackId: 'essential-breathing-6',
-        label: 'Breathing meditation · 6 min',
+        label: 'Breathing reset · 6 min',
       },
     ],
   },
@@ -200,7 +200,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       {
         modality: 'listen',
         soundTrackId: 'essential-complete-19',
-        label: 'Complete meditation · 19 min',
+        label: 'Longer reset · 19 min',
       },
     ],
   },
@@ -232,7 +232,7 @@ export const DEFAULT_CUSTOM_ROUTINE: DailyRoutineStep[] = [
   {
     modality: 'listen',
     soundTrackId: 'essential-breathing-6',
-    label: 'Breathing meditation · 6 min',
+    label: 'Breathing reset · 6 min',
   },
 ]
 

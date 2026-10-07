@@ -18,7 +18,7 @@ export interface HomeFeature {
 
 export const HOME_FEATURE_HERO: HomeFeature = {
   id: 'meditation',
-  title: 'Meditation',
+  title: 'Resets',
   subtitle: 'Private studio sessions · deep calm',
   image: require('../assets/images/home/home-meditation-hero.webp'),
   route: 'MeditoHome',

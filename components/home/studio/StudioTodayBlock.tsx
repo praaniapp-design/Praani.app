@@ -64,7 +64,7 @@ function stepChip(step: DailyRoutineStep): { label: string; icon: IconName } {
   if (step.modality === 'yoga') {
     return { label: step.label ?? 'Yoga', icon: 'body-outline' }
   }
-  return { label: step.label ?? 'Meditate', icon: 'play-circle-outline' }
+  return { label: step.label ?? 'Reset', icon: 'play-circle-outline' }
 }
 
 /**

@@ -82,7 +82,7 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
     const fixed = suggestOrderedSteps(steps)
     if (fixed) {
       setCoachBanner(
-        'Most people settle better with breath first, then body, then walk or meditate.'
+        'Most people settle better with breath first, then body, then walk or a reset.'
       )
     } else {
       setCoachBanner(null)

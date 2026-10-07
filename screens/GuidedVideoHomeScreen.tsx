@@ -390,8 +390,8 @@ function hubPresentation(library?: GuidedLibraryId): {
   if (library === 'meditation') {
     return {
       kicker: 'MEDITATION LIBRARY',
-      title: 'Meditation videos',
-      intro: 'Raja Yoga meditation films — watched in the app, starting after the opening bumper.',
+      title: 'Raja Yoga videos',
+      intro: 'Raja Yoga films — watched in the app, starting after the opening bumper.',
       hero: MEDITATION_HUB_HERO,
       playlists: activeMeditationPlaylists(),
       libraryParam: 'meditation',
@@ -412,7 +412,7 @@ function hubPresentation(library?: GuidedLibraryId): {
   return {
     kicker: 'VIDEO LIBRARY',
     title: 'Video library',
-    intro: 'Yoga, stretch, daily workout, meditation, and guided sessions — pick a library below.',
+    intro: 'Yoga, stretch, daily workout, Raja Yoga, and guided sessions — pick a library below.',
     hero: GUIDED_HUB_HERO,
     playlists: [],
     libraryParam: undefined,
