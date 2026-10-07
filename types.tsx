@@ -53,6 +53,7 @@ export type MainStackParamList = {
   /** Moment sphere — routeReset guided resets (separate from Home scroll). */
   MomentHome: { trackId?: string; chips?: boolean } | undefined
   ResetExplore: undefined
+  MindFlow: { entry?: 'moment' | 'home' | 'onboarding' } | undefined
   /** New Praani Moment session player (time-based DEMO content). */
   MomentSession: { sessionId: string; t?: string }
   YogaHome: NO_PARAMS

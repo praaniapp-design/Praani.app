@@ -26,6 +26,7 @@ import {
   setUsername,
 } from '../../redux/billingSlice'
 import { completeOnboarding, setOnboardingGoal } from '../../redux/moodSlice'
+import { setMindOnboardPending } from '../../moment/state/resetStore'
 import { setWellnessPrefs } from '../../redux/wellnessCoachSlice'
 import type { AvailableMinutes } from '../../redux/wellnessCoachSlice'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
@@ -88,6 +89,7 @@ export default function OnboardingFlow() {
 
   const finishOnboarding = useCallback(() => {
     applyDefaultGoal()
+    void setMindOnboardPending(true)
     dispatch(completeOnboarding())
     dispatch(markDeviceWelcomeComplete())
   }, [dispatch, applyDefaultGoal])

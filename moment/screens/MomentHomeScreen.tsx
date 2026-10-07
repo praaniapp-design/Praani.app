@@ -36,6 +36,7 @@ export default function MomentHomeScreen(): React.ReactElement {
           initialTrackId={route.params?.trackId}
           openChips={route.params?.chips}
           onExplore={() => navigation.navigate('ResetExplore')}
+          onOpenMind={() => navigation.navigate('MindFlow', { entry: 'moment' })}
           now={now}
         />
       </ScreenScrollView>

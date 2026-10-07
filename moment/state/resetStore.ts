@@ -62,3 +62,19 @@ export function doneTodaySet(log: ResetEntry[], now = new Date()): Set<string> {
   const k = dayKey(now)
   return new Set(log.filter((e) => e.day === k).map((e) => e.id))
 }
+
+/** Last mood answers — local only, never sent. */
+const MIND_KEY = 'praani.mind.v1'
+export async function saveMindAnswers(a: { mood: string; situation?: string; need?: string }): Promise<void> {
+  try { await AsyncStorage.setItem(MIND_KEY, JSON.stringify({ ...a, at: Date.now() })) } catch { /* ignore */ }
+}
+const ONBOARD_KEY = 'praani.mind.onboardPending'
+let pendingMem = false
+export async function setMindOnboardPending(v: boolean): Promise<void> {
+  pendingMem = v
+  try { v ? await AsyncStorage.setItem(ONBOARD_KEY, '1') : await AsyncStorage.removeItem(ONBOARD_KEY) } catch { /* ignore */ }
+}
+export async function takeMindOnboardPending(): Promise<boolean> {
+  if (pendingMem) { pendingMem = false; void AsyncStorage.removeItem(ONBOARD_KEY).catch(() => undefined); return true }
+  try { const v = await AsyncStorage.getItem(ONBOARD_KEY); if (v) await AsyncStorage.removeItem(ONBOARD_KEY); return v === '1' } catch { return false }
+}

@@ -33,9 +33,17 @@ type Props = {
   onExplore?: () => void
   /** Testing / screenshots — fixed clock. */
   now?: Date
+  /** Opens the guided "What's on your mind?" flow. */
+  onOpenMind?: () => void
+  /** Close while playing (embedded use). Defaults to back-to-pick. */
+  onClose?: () => void
+  /** Outcome "Something else" (embedded use). Defaults to opening mind flow. */
+  onElse?: () => void
+  /** After "Better" → done (embedded use). */
+  onDone?: () => void
 }
 
-export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }: Props) {
+export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, onOpenMind, onClose, onElse, onDone }: Props) {
   const reduced = useReducedMotion()
   const [log, setLog] = useState<ResetEntry[]>([])
   const [phase, setPhase] = useState<Phase>('pick')
@@ -84,10 +92,17 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }
     if (track) recordOutcome(track.id, o).then(setLog)
     if (o === 'better') setPhase('done')
     else if (o === 'same') { setOffer(nextRelated(track!.id, new Set([...done, track!.id]))); }
+    else if (onElse) { void player.unload(); onElse() }
+    else if (onOpenMind) { void player.unload(); setPhase('pick'); onOpenMind() }
     else { setChipsOpen(true); setChip(null); setPhase('pick') }
   }
 
-  const backToPick = () => { void player.unload(); setPhase('pick'); setChip(null); setOffer(null) }
+  const backToPick = () => {
+    void player.unload()
+    if (onClose && phase !== 'done') { onClose(); return }
+    if (onDone && phase === 'done') { onDone(); return }
+    setPhase('pick'); setChip(null); setOffer(null)
+  }
 
   // phase transition — fade + gentle rise/scale
   const t = useRef(new Animated.Value(1)).current
@@ -118,7 +133,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }
   }, [playing, reduced, breath])
   const orbScale = breath.interpolate({ inputRange: [0, 1], outputRange: [phase === 'play' ? 0.86 : 1, phase === 'play' ? 0.93 : 1] })
 
-  const SPH = 300
+  const SPH = phase === 'pick' ? 210 : 300
   const progress = player.dur ? player.pos / player.dur : 0
   const hero = phase === 'pick' ? pick.hero : track ?? pick.hero
 
@@ -139,7 +154,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }
       <View style={[s.stage, { height: SPH }]}>
         {phase === 'play' ? <ProgressRing size={SPH - 24} progress={progress} color="rgba(225,236,226,.85)" track="rgba(225,236,226,.10)" /> : null}
         <Animated.View style={{ transform: [{ scale: orbScale }] }}>
-          <Orb palette={P} size={232} night dim={phase === 'play' && player.state === 'paused'} flare={phase === 'done'} />
+          <Orb palette={P} size={phase === 'pick' ? 156 : 232} night dim={phase === 'play' && player.state === 'paused'} flare={phase === 'done'} />
         </Animated.View>
       </View>
 
@@ -147,37 +162,32 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }
         {phase === 'pick' ? (
           <>
             <Text style={s.cap}>{pick.promoted ? 'Next for you' : 'For right now'} · {aboutLabel(hero.duration_sec)}</Text>
-            <Text style={s.title} accessibilityRole="header">{hero.title}</Text>
-            <View style={s.acts}>
+            <Text style={[s.title, s.titleCompact]} accessibilityRole="header">{hero.title}</Text>
+            <View style={[s.acts, { marginTop: 16 }]}>
               <BeginButton duration={fmtDuration(hero.duration_sec)} onPress={() => play(hero)} accessibilityLabel={`Begin ${hero.title}, ${fmtDuration(hero.duration_sec)}`} testID="reset-begin" />
             </View>
-            <View style={s.alts}>
-              {pick.alts.map((a) => (
-                <Pressable key={a.id} onPress={() => play(a)} style={s.altRow} accessibilityRole="button" accessibilityLabel={a.title}>
-                  <Text style={s.altT}>{a.title}</Text>
-                  <Text style={s.altD}>{mmss(a.duration_sec * 1000)}</Text>
-                </Pressable>
-              ))}
-              <Pressable onPress={() => play(pick.quick)} style={[s.altRow, s.quickRow]} accessibilityRole="button" accessibilityLabel={pick.quick.title}>
-                <Text style={[s.altT, s.quickT]}>{pick.quick.title}</Text>
-                <Text style={s.altD}>always here</Text>
-              </Pressable>
-            </View>
-            <View style={s.chipsWrap}>
-              <Pressable onPress={() => setChipsOpen((v) => !v)} accessibilityRole="button">
-                <Text style={s.mind}>What's on your mind?</Text>
-              </Pressable>
-              {chipsOpen ? (
-                <View style={s.chips} testID="reset-chips">
-                  {(chipsMore ? chips : chips.slice(0, CHIPS_VISIBLE)).map((c) => (
-                    <Pill key={c.id} label={c.label} onPress={() => onChip(c)} testID={`chip-${c.id}`} />
-                  ))}
-                  {chips.length > CHIPS_VISIBLE ? (
-                    <Pressable onPress={() => setChipsMore((v) => !v)} accessibilityRole="button" style={s.more} testID="chips-more">
-                      <Text style={s.moreT}>{chipsMore ? 'Fewer' : `More · ${chips.length - CHIPS_VISIBLE}`}</Text>
-                    </Pressable>
-                  ) : null}
+            {onOpenMind ? (
+              <Pressable onPress={onOpenMind} accessibilityRole="button" accessibilityLabel="What's on your mind? Tell Praani in 3 taps" testID="mind-card"
+                style={({ pressed }) => [s.mindCard, pressed && { transform: [{ scale: 0.985 }] }]}>
+                <View style={[s.mindGlow, Platform.OS === 'web' ? ({ backgroundColor: 'transparent', backgroundImage: 'radial-gradient(closest-side, rgba(111,190,150,.26), transparent)' } as object) : null]} pointerEvents="none" />
+                <View style={{ flex: 1 }}>
+                  <Text style={s.mindT}>What's on your mind?</Text>
+                  <Text style={s.mindS}>Tell Praani in 3 taps</Text>
                 </View>
+                <View style={s.mindArrow}><Text style={s.mindArrowT}>→</Text></View>
+              </Pressable>
+            ) : null}
+            <View style={s.quickRowWrap}>
+              <Pressable onPress={() => play(pick.quick)} accessibilityRole="button" accessibilityLabel={pick.quick.title} style={s.quiet}>
+                <Text style={s.quickLink}>{pick.quick.title}</Text>
+              </Pressable>
+              {pick.alts[0] ? (
+                <>
+                  <Text style={s.sep}>·</Text>
+                  <Pressable onPress={() => play(pick.alts[0])} accessibilityRole="button" accessibilityLabel={pick.alts[0].title} style={[s.quiet, { flexShrink: 1 }]}>
+                    <Text style={s.quickLink} numberOfLines={1}>{pick.alts[0].title}</Text>
+                  </Pressable>
+                </>
               ) : null}
             </View>
           </>
@@ -268,6 +278,20 @@ const s = StyleSheet.create({
   altD: { color: P.muted, fontFamily: FONT.ui, fontSize: 12 },
   quickRow: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: P.line },
   quickT: { fontFamily: FONT.displayItalic, fontStyle: 'italic' },
+  titleCompact: { fontSize: 27, lineHeight: 33, marginTop: 6 },
+  mindCard: {
+    marginTop: 26, width: '100%', flexDirection: 'row', alignItems: 'center', paddingVertical: 22, paddingHorizontal: 22,
+    borderRadius: 26, overflow: 'hidden', backgroundColor: 'rgba(207,230,213,.07)',
+    borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(207,230,213,.26)',
+  },
+  mindGlow: { position: 'absolute', right: -70, top: -90, width: 240, height: 240, borderRadius: 120, backgroundColor: 'rgba(111,190,150,.16)' },
+  mindT: { color: P.ink, fontFamily: FONT.display, fontSize: 25, lineHeight: 30, letterSpacing: -0.5 },
+  mindS: { color: P.muted, fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 14.5, marginTop: 4 },
+  mindArrow: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(207,230,213,.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(207,230,213,.3)' },
+  mindArrowT: { color: P.ink, fontSize: 18 },
+  quickRowWrap: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 14, maxWidth: '100%' },
+  quickLink: { color: P.muted, fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 15, textDecorationLine: 'underline', textDecorationColor: 'rgba(225,236,226,.25)' },
+  sep: { color: P.muted, marginHorizontal: 10 },
   chipsWrap: { marginTop: 26, width: '100%', alignItems: 'center' },
   mind: { color: P.ink, fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 18, paddingVertical: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 10 },

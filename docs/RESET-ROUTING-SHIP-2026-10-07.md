@@ -30,3 +30,11 @@ When Someone Upset You · When You Feel Criticised · When You Can't Focus · Wh
 - 14:00–16:59 hero → When the Day Feels Heavy (alts: When You Feel Drained, When You Can't Start; Before You Reply no longer shown as alt).
 - Someone upset me → When Someone Upset You (After a Difficult Interaction is its first related; stays evening alt).
 - New chips: Got criticised, Can't focus, Doubting myself, Something went wrong, Waiting to hear back, Tough decision, Everything's urgent, Hard conversation ahead. 17 chips total; per-time-block `CHIP_PRIORITY` shows the top 8, the rest behind "More".
+
+## "What's on your mind?" guided flow — 2026-10-07
+- Moment screen: compact time hero (sphere + title + Begin) and a large "What's on your mind? / Tell Praani in 3 taps" card; chip wall removed; 60-Second Reset + top alt as quiet links.
+- `/mind` (`MindFlowScreen` → `moment/components/reset/MindFlow.tsx`): Step 1 mood → Step 2 situation (filtered by mood) → Step 3 need (filtered by mood+situation) → result (reflection line, one track, ≤2 "or try") → player → outcome (Something else → back to step 2).
+- Data: `moment/content/mind.ts` `MIND_TAGS` (mood[], situation[], need[]) for all 23 tracks, mirrored into `manifest.json` (tested). First situation in a track's list = primary.
+- Scoring (`moment/logic/mindRoute.ts`): primary situation 5 / secondary 3 · mood 3 · need 2.5 · time block 0.5 · done today −2 · last 3 outcomes ±0.25. Fallback ladder: no situation hit → "closest fit" honest copy; score < 3 → 60-Second Reset.
+- Home: `HomeMindCard` under the greeting (light studio card, no sphere). Onboarding: completing Welcome sets a local flag; Home opens `/mind?entry=onboarding` ("How are you feeling right now?", Skip for now). Answers stored locally only (`praani.mind.v1`).
+- Adding a track: also add a `MIND_TAGS` entry + the same tags in `manifest.json`; new situations/needs unlock automatically.

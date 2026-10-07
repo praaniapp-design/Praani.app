@@ -71,6 +71,7 @@ const linkingScreens = {
       BreathingSession: 'breathe/:techniqueId',
       MomentHome: 'moment',
       ResetExplore: 'resets',
+      MindFlow: 'mind',
       MomentSession: 'moment/session/:sessionId',
       YogaHome: 'yoga',
       YogaExplore: 'yoga/explore',

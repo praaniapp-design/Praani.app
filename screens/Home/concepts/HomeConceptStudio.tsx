@@ -38,6 +38,9 @@ import type { HomeMoodPillId } from '../../../utils/homeMoodPills'
 import { resolveMainStackNavigation } from '../../../utils/navigateToMain'
 import { getTodayFlowSteps, startResetFlow } from '../../../utils/resetFlowNavigation'
 
+import { HomeMindCard } from '../../../components/home/HomeMindCard'
+import { takeMindOnboardPending } from '../../../moment/state/resetStore'
+
 type Props = {
   navigation: StackNavigationProp<HomeParamList, 'HomeScreen'>
 }
@@ -127,6 +130,11 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
   const showPlansLine =
     !isPro && !homeStripDismissed && completedSessions.length >= 1
 
+  // Onboarding hand-off: first interaction = guided reset (flag set when Welcome completes)
+  useEffect(() => {
+    void takeMindOnboardPending().then((v) => { if (v) navigateMain('MindFlow', { entry: 'onboarding' }) })
+  }, [navigateMain])
+
   useEffect(() => {
     dispatch(releaseDeferredFirstCompletion())
   }, [dispatch])
@@ -149,6 +157,8 @@ export default function HomeConceptStudio({ navigation: _navigation }: Props): R
           daysThisWeek={daysThisWeek}
           compact={compact}
         />
+
+        <HomeMindCard compact={compact} onPress={() => navigateMain('MindFlow', { entry: 'home' })} />
 
         {/* First-90s: coach before Daily Flow so dual path is above the fold */}
         <FirstOpenCoachHint compact={compact} />
