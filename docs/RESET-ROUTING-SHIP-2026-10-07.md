@@ -23,3 +23,10 @@ Branch `preview/reset-routing` (from `preview/reset-audio`). Live praani.app / b
 - Still contain the word "meditation": third-party video titles (YouTube/BK), legal docs, essentials catalog track titles, internal ids/types (`meditate` modality, `meditationSlice`, `types/medito.ts`) — kept to avoid breaking persisted state/legal copy.
 - `services/listen/*` essentials catalog (some Medito-CDN URLs) still used by Daily Flow / recommender; callers that navigated to the player now land on Explore.
 - 8 pre-existing test failures (membershipPromptSlice, storeMigration, listenEssentials) — identical on base branch.
+
+## Batch 2 (tracks 13–22) — 2026-10-07
+Added 10 tracks (mp3 128k mono 24 kHz from founder WAVs, transcripts via faster-whisper small in `docs/reset-transcripts/`):
+When Someone Upset You · When You Feel Criticised · When You Can't Focus · When the Day Feels Heavy · When You Doubt Yourself · After a Setback · When You're Waiting for an Answer · Before a Difficult Conversation · When You Need to Make a Difficult Decision · When Everything Feels Urgent.
+- 14:00–16:59 hero → When the Day Feels Heavy (alts: When You Feel Drained, When You Can't Start; Before You Reply no longer shown as alt).
+- Someone upset me → When Someone Upset You (After a Difficult Interaction is its first related; stays evening alt).
+- New chips: Got criticised, Can't focus, Doubting myself, Something went wrong, Waiting to hear back, Tough decision, Everything's urgent, Hard conversation ahead. 17 chips total; per-time-block `CHIP_PRIORITY` shows the top 8, the rest behind "More".

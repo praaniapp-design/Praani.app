@@ -13,7 +13,7 @@ import { ProgressRing } from './ProgressRing'
 import { useResetPlayer } from './useResetPlayer'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { injectMomentCss } from '../../css/injectMomentCss'
-import { RESET_BY_ID, type IntentChip, type ResetTrack } from '../../content/resets'
+import { CHIPS_VISIBLE, RESET_BY_ID, type IntentChip, type ResetTrack } from '../../content/resets'
 import { availableChips, nextRelated, pickReset, trackForIntent } from '../../logic/routeReset'
 import { doneTodaySet, loadResetLog, recordCompletion, recordOutcome, type ResetEntry } from '../../state/resetStore'
 import { FONT, RESET_PALETTE as P } from '../../theme/resetPalette'
@@ -42,6 +42,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }
   const [track, setTrack] = useState<ResetTrack | null>(null)
   const [chip, setChip] = useState<IntentChip | null>(null)
   const [chipsOpen, setChipsOpen] = useState(!!openChips)
+  const [chipsMore, setChipsMore] = useState(false)
   const [offer, setOffer] = useState<ResetTrack | null>(null)
   const now = nowProp ?? new Date()
   const done = useMemo(() => doneTodaySet(log, now), [log, now.getDate()]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -168,7 +169,14 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }
               </Pressable>
               {chipsOpen ? (
                 <View style={s.chips} testID="reset-chips">
-                  {chips.map((c) => <Pill key={c.id} label={c.label} onPress={() => onChip(c)} testID={`chip-${c.id}`} />)}
+                  {(chipsMore ? chips : chips.slice(0, CHIPS_VISIBLE)).map((c) => (
+                    <Pill key={c.id} label={c.label} onPress={() => onChip(c)} testID={`chip-${c.id}`} />
+                  ))}
+                  {chips.length > CHIPS_VISIBLE ? (
+                    <Pressable onPress={() => setChipsMore((v) => !v)} accessibilityRole="button" style={s.more} testID="chips-more">
+                      <Text style={s.moreT}>{chipsMore ? 'Fewer' : `More · ${chips.length - CHIPS_VISIBLE}`}</Text>
+                    </Pressable>
+                  ) : null}
                 </View>
               ) : null}
             </View>
@@ -263,6 +271,8 @@ const s = StyleSheet.create({
   chipsWrap: { marginTop: 26, width: '100%', alignItems: 'center' },
   mind: { color: P.ink, fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 18, paddingVertical: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 10 },
+  more: { minHeight: 40, paddingHorizontal: 14, justifyContent: 'center' },
+  moreT: { color: P.muted, fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 14.5, textDecorationLine: 'underline', textDecorationColor: 'rgba(225,236,226,.3)' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 18 },
   quiet: { minHeight: 44, justifyContent: 'center', marginTop: 8 },
   quietT: { color: P.muted, fontFamily: FONT.ui, fontSize: 14 },

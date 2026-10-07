@@ -37,7 +37,7 @@ describe('time boundaries', () => {
   it.each([
     [7, 'Start Your Day With Clarity', ["When You Can't Start", 'Too Much to Do']],
     [12, 'Midday Reset Without Losing Momentum', ['Too Much to Do', 'Before an Important Meeting']],
-    [15, 'When You Feel Drained', ["When You Can't Start", 'Before You Reply']],
+    [15, 'When the Day Feels Heavy', ['When You Feel Drained', "When You Can't Start"]],
     [18, 'End of the Day, Leave Work Where It Is', ['After a Difficult Interaction', 'Saying No Clearly']],
     [23, 'The Day Is Over', ["When You're Worried About a Mistake"]],
     [3, 'The Day Is Over', ["When You're Worried About a Mistake"]],
@@ -68,7 +68,15 @@ describe('chips', () => {
   it.each([
     ['too_much', 12, 'Too Much to Do'],
     ['big_meeting', 12, 'Before an Important Meeting'],
-    ['someone_upset', 12, 'After a Difficult Interaction'],
+    ['someone_upset', 12, 'When Someone Upset You'],
+    ['criticised', 12, 'When You Feel Criticised'],
+    ['cant_focus', 12, "When You Can't Focus"],
+    ['self_doubt', 12, 'When You Doubt Yourself'],
+    ['setback', 12, 'After a Setback'],
+    ['waiting', 12, "When You're Waiting for an Answer"],
+    ['decision', 12, 'When You Need to Make a Difficult Decision'],
+    ['urgent', 12, 'When Everything Feels Urgent'],
+    ['hard_conversation', 12, 'Before a Difficult Conversation'],
     ['about_to_reply', 12, 'Before You Reply'],
     ['worried_mistake', 12, "When You're Worried About a Mistake"],
     ['cant_start', 12, "When You Can't Start"],
@@ -84,6 +92,16 @@ describe('chips', () => {
     expect(availableChips(at(12)).length).toBe(INTENT_CHIPS.length)
     const without = RESETS.filter((r) => r.id !== 'saying-no-clearly')
     expect(availableChips(at(12), without).map((c) => c.id)).not.toContain('say_no')
+  })
+  it('chips are ordered contextually per time block', () => {
+    expect(availableChips(at(15))[0].id).toBe('drained')
+    expect(availableChips(at(22))[0].id).toBe('cant_switch_off')
+    expect(availableChips(at(12))[0].id).toBe('urgent')
+    expect(INTENT_CHIPS.length).toBe(17)
+  })
+  it('afternoon: drained still reachable as related of heavy', () => {
+    expect(nextRelated('when-the-day-feels-heavy').id).toBe('when-you-feel-drained')
+    expect(nextRelated('when-someone-upset-you').id).toBe('after-a-difficult-interaction')
   })
   it('every chip has a reply line', () => INTENT_CHIPS.forEach((c) => expect(c.reply.length).toBeGreaterThan(10)))
 })

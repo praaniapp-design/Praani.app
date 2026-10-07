@@ -3,6 +3,7 @@
  * Replaces pickMoment/ranker on the Moment screen. Pure: no I/O.
  */
 import {
+  CHIP_PRIORITY,
   INTENT_CHIPS,
   QUICK_RESET_ID,
   RESETS,
@@ -82,7 +83,9 @@ export function trackForIntent(
 
 /** Chips that currently map to a track — unmapped chips auto-hide. */
 export function availableChips(now: Date, tracks: ResetTrack[] = RESETS): IntentChip[] {
-  return INTENT_CHIPS.filter((c) => trackForIntent(c.id, now, tracks) !== null)
+  const pri = CHIP_PRIORITY[timeBlockFor(now)]
+  const rank = (c: IntentChip) => { const i = pri.indexOf(c.id); return i < 0 ? 100 + INTENT_CHIPS.indexOf(c) : i }
+  return INTENT_CHIPS.filter((c) => trackForIntent(c.id, now, tracks) !== null).sort((a, b) => rank(a) - rank(b))
 }
 
 /** After "About the same": next related not done today (and not the one just played). */
