@@ -18,6 +18,15 @@
     "source_hash": "d999cef6"
   },
   {
+    "id": "before-an-important-meeting",
+    "file": "before-an-important-meeting.mp3",
+    "title": "Before an Important Meeting",
+    "duration_sec": 74.0,
+    "time_block": "anytime",
+    "transcript_first_line": "Before you go in, pause right where you are.",
+    "source_hash": "8c7e4fb2"
+  },
+  {
     "id": "midday-reset-without-losing-momentum",
     "file": "midday-reset-without-losing-momentum.mp3",
     "title": "Midday Reset Without Losing Momentum",
