@@ -6,7 +6,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Atmosphere } from '../Atmosphere'
 import { Orb } from '../Orb'
-import { PrimaryButton } from '../PrimaryButton'
+import { BeginButton } from './BeginButton'
+import { fmtDuration } from '../../utils/duration'
 import { Pill } from './Pill'
 import { ProgressRing } from './ProgressRing'
 import { useResetPlayer } from './useResetPlayer'
@@ -21,10 +22,7 @@ type Phase = 'pick' | 'reply' | 'play' | 'outcome' | 'done'
 
 const BLOCK_LABEL = { morning: 'This morning', midday: 'Midday', afternoon: 'This afternoon', evening: 'This evening', night: 'Tonight' } as const
 
-function mmss(ms: number) {
-  const s = Math.max(0, Math.round(ms / 1000))
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-}
+const mmss = (ms: number) => fmtDuration(ms / 1000)
 const aboutLabel = (sec: number) => (sec < 75 ? 'About a minute' : 'About a minute and a half')
 
 type Props = {
@@ -150,7 +148,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }
             <Text style={s.cap}>{pick.promoted ? 'Next for you' : 'For right now'} · {aboutLabel(hero.duration_sec)}</Text>
             <Text style={s.title} accessibilityRole="header">{hero.title}</Text>
             <View style={s.acts}>
-              <PrimaryButton label="Begin" palette={P} onPress={() => play(hero)} accessibilityLabel={`Begin ${hero.title}`} />
+              <BeginButton duration={fmtDuration(hero.duration_sec)} onPress={() => play(hero)} accessibilityLabel={`Begin ${hero.title}, ${fmtDuration(hero.duration_sec)}`} testID="reset-begin" />
             </View>
             <View style={s.alts}>
               {pick.alts.map((a) => (
@@ -182,7 +180,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }
             <Text style={s.reply}>{chip.reply}</Text>
             <Text style={s.cap}>{aboutLabel(track.duration_sec)}</Text>
             <Text style={s.title}>{track.title}</Text>
-            <View style={s.acts}><PrimaryButton label="Begin" palette={P} onPress={() => play(track)} /></View>
+            <View style={s.acts}><BeginButton duration={fmtDuration(track.duration_sec)} onPress={() => play(track)} /></View>
             <Pressable onPress={backToPick} style={s.quiet}><Text style={s.quietT}>Something else</Text></Pressable>
           </>
         ) : null}
@@ -218,7 +216,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp }
               <Text style={s.reply}>Let's try one more angle.</Text>
               <Text style={s.cap}>{aboutLabel(offer.duration_sec)}</Text>
               <Text style={s.title}>{offer.title}</Text>
-              <View style={s.acts}><PrimaryButton label="Begin" palette={P} onPress={() => play(offer)} /></View>
+              <View style={s.acts}><BeginButton duration={fmtDuration(offer.duration_sec)} onPress={() => play(offer)} /></View>
               <Pressable onPress={backToPick} style={s.quiet}><Text style={s.quietT}>Not now</Text></Pressable>
             </>
           ) : (

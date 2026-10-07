@@ -14,10 +14,11 @@ import { injectMomentCss } from '../css/injectMomentCss'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { FONT, RESET_PALETTE as P } from '../theme/resetPalette'
 import { webStyle } from '../utils/webStyle'
+import { fmtDuration } from '../utils/duration'
 
 type Nav = StackNavigationProp<MainStackParamList, 'ResetExplore'>
 
-const fmt = (sec: number) => { const r = Math.round(sec); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}` }
+const fmt = fmtDuration
 
 function groups() {
   const listed = new Set(EXPLORE_GROUPS.flatMap((g) => g.ids))

@@ -95,3 +95,9 @@ describe('related', () => {
     expect(nextRelated(QUICK_RESET_ID).id).toBe(QUICK_RESET_ID)
   })
 })
+
+import { fmtDuration } from '../moment/utils/duration'
+describe('fmtDuration', () => {
+  it.each([[59.8, '1:00'], [60, '1:00'], [59.4, '0:59'], [74.2, '1:14'], [89.7, '1:30'], [0, '0:00']])('%f → %s', (s, o) =>
+    expect(fmtDuration(s as number)).toBe(o))
+})
