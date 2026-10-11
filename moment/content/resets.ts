@@ -35,15 +35,26 @@ export interface ResetTrack {
   /** Blocks where this track is the hero or an alt (order = priority within block). */
   time_blocks: TimeBlock[]
   intents: IntentId[]
-  /** Hero for its first time_block. */
+  /** Hero A for its first time_block. */
   is_hero: boolean
+  /** Hero B for its first time_block — alternates with A by day of year. */
+  hero_b: boolean
+  /** Weekly window (e.g. sun17-mon11); empty = always available. */
+  window: string
+  /** YYYY-MM-DD the track was added (drives the "New" pill). */
+  added: string
   /** Title names a time of day ("Start Your Day…") — never offered outside time_blocks. */
   time_locked: boolean
   /** Offered after "About the same" — first not-done-today wins. */
   related: string[]
 }
 
-export const QUICK_RESET_ID = '60-second-reset'
+/** Always-available quick reset on Moment and the honest fallback. */
+export const QUICK_RESET_ID = 'just-need-a-reset'
+/** Breath-led 60-Second Reset — stays in Explore; legacy listen ids map here. */
+export const BREATHER_ID = '60-second-reset'
+/** "New" pill lasts this long after `added`. */
+export const NEW_DAYS = 14
 
 export const RESETS: ResetTrack[] = TRACKS.map((t) => ({
   id: t.id,
@@ -53,6 +64,9 @@ export const RESETS: ResetTrack[] = TRACKS.map((t) => ({
   time_blocks: t.time_blocks,
   intents: t.intents,
   is_hero: t.is_hero,
+  hero_b: t.hero_b,
+  window: t.window,
+  added: t.added,
   time_locked: t.time_locked,
   related: t.related,
 }))
@@ -97,16 +111,29 @@ export const CHIP_PRIORITY: Record<TimeBlock, IntentId[]> = {
   night: ['cant_switch_off', 'worried_mistake', 'setback', 'someone_upset', 'self_doubt', 'waiting', 'decision', 'criticised'],
 }
 
-/** Explore group labels; membership + order come from the CSV (explore_group, explore_rank). */
+/** Explore shelves (docs/content-v2/PLAN.md §1(d)); keys stay work|mind|life, copy is how employees think.
+ * Membership + order come from the CSV (explore_group, explore_rank). No "More resets" shelf: new tracks
+ * sort into their shelf and carry a "New" pill for NEW_DAYS. */
 const GROUP_META: { key: string; title: string; sub: string }[] = [
-  { key: 'work', title: 'Work', sub: 'For the middle of it' },
-  { key: 'mind', title: 'Mind', sub: 'When it gets heavy' },
-  { key: 'life', title: 'Life', sub: 'Letting the day go' },
-  { key: 'more', title: 'More resets', sub: 'Newly added' },
+  { key: 'work', title: 'During the workday', sub: 'Meetings, messages, priorities, focus' },
+  { key: 'mind', title: 'When it gets to you', sub: 'Criticism, doubt, setbacks, mistakes' },
+  { key: 'life', title: 'Switching off', sub: 'End of day, nights, Monday' },
 ]
+/** Rows per shelf on Explore home; the rest sit behind "See all". */
+export const SHELF_ROWS = 5
 export const EXPLORE_GROUPS: { key: string; title: string; sub: string; ids: string[] }[] = GROUP_META.map((g) => ({
   ...g,
-  ids: TRACKS.filter((t) => (GROUP_META.some((m) => m.key === t.explore_group) ? t.explore_group : 'more') === g.key)
+  ids: TRACKS.filter((t) => (GROUP_META.some((m) => m.key === t.explore_group) ? t.explore_group : 'mind') === g.key)
+    .filter((t) => t.id !== QUICK_RESET_ID)
     .sort((a, b) => a.explore_rank - b.explore_rank)
     .map((t) => t.id),
 })).filter((g) => g.ids.length > 0)
+
+/** True for NEW_DAYS days from `added` (local date). */
+export function isNew(t: Pick<ResetTrack, 'added'>, now: Date = new Date()): boolean {
+  if (!t.added) return false
+  const [y, m, d] = t.added.split('-').map(Number)
+  const start = new Date(y, m - 1, d).getTime()
+  const age = (now.getTime() - start) / 86400000
+  return age >= 0 && age < NEW_DAYS
+}

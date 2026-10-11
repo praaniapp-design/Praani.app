@@ -24,7 +24,7 @@ Each row is one track. The columns are:
 | `source` | The file name you dropped in step 1 | `when-a-meeting-runs-over.wav` |
 | `time_blocks` | When it fits the day. Any of `morning`, `midday`, `afternoon`, `evening`, `night`, separated by `\|`. Leave it empty if it fits any time | `midday\|afternoon` |
 | `time_locked` | `yes` if the title names a time of day (like "Start Your Day…"). Then the app only offers it in those time blocks | `no` |
-| `is_hero` | `yes` if it should be the main track for its first time block. Each block has exactly one hero | `no` |
+| `is_hero` | `yes` if it should be the main track (hero A) for its first time block. Each block has exactly one hero | `no` |
 | `intents` | Quick-chip ids it answers (optional). See the chip list in `moment/content/resets.ts` | `urgent` |
 | `moods` | Moods from "What's on your mind?", separated by `\|` | `overwhelmed\|scattered` |
 | `situations` | Situations it helps with. List the main one first | `too_much\|cant_focus` |
@@ -35,6 +35,9 @@ Each row is one track. The columns are:
 | `transcript_first_line` | The first spoken line, for search and QA | `The meeting ran long, and…` |
 | `status` | `live` to ship, `draft` to keep it out of the app for now | `live` |
 | `notes` | Anything for the team | |
+| `hero_b` | `yes` for the second hero of its first time block. A plays on even days of the year, B on odd days, and if today's hero is done the other one is promoted. At most one per block | `yes` |
+| `window` | Weekly window, local time, `<day><hour>-<day><hour>`. Outside it the track is hidden everywhere. On Monday morning an open window track becomes the hero; at other open times it is alt #1 | `sun17-mon11` |
+| `added` | Date added, `YYYY-MM-DD`. Explore shows a "New" pill for 14 days | `2026-10-11` |
 
 The allowed mood / situation / need words are listed in `moment/content/mind.ts`. If you
 mistype one, step 3 stops and tells you which row is wrong.

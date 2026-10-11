@@ -1,11 +1,13 @@
 /**
  * Guided "What's on your mind?" routing — derives options from tags and scores tracks.
  * Score: primary situation 5 (secondary 3) · mood 3 · need 2.5 · time fit 0.5 · done today −2 · outcome history ±0.75.
+ * Within the matched situation, a track not played today (and not the last played) is preferred, so second
+ * tracks get heard; ties keep manifest order, so the existing primary track wins on first use.
  * Time-locked tracks ("Start Your Day…", "The Day Is Over"…) are removed entirely outside their time blocks.
  */
 import { MIND_TAGS, NEEDS, SITUATIONS, type MindTags, type MoodId, type NeedId, type SituationId } from '../content/mind'
-import { QUICK_RESET_ID, RESETS, type ResetTrack } from '../content/resets'
-import { availableAt, pickReset, timeBlockFor } from './routeReset'
+import { BREATHER_ID, QUICK_RESET_ID, RESETS, type ResetTrack } from '../content/resets'
+import { availableAt, pickReset, preferFresh, quickReset, timeBlockFor } from './routeReset'
 import type { ResetEntry } from '../state/resetStore'
 
 export type Tagged = ResetTrack & MindTags
@@ -54,21 +56,31 @@ export function recommend(a: MindAnswers, ctx: MindContext, tracks = taggedTrack
   if (DIRECT_MOODS.has(a.mood) && !a.situation) {
     const hero = pickReset(ctx.now, ctx.doneToday ?? new Set(), tracks).hero
     const byId = Object.fromEntries(tracks.map((t) => [t.id, t]))
-    const track = byId[hero.id] ?? tracks.find((t) => t.id === QUICK_RESET_ID)!
+    const track = byId[hero.id] ?? tracks.find((t) => t.id === QUICK_RESET_ID) ?? tracks[0]
     const alts = [QUICK_RESET_ID, ...track.related].map((id) => byId[id]).filter((t) => t && t.id !== track.id).slice(0, 2)
     return { track, alts, fit: 'strong', reflection: 'Just a reset, then. A short one for right now.' }
   }
+  const order = new Map(RESETS.map((t, i) => [t.id, i]))
+  const needHit = (t: Tagged) => (a.need && t.need.includes(a.need) ? 1 : 0)
+  const cmp = (x: { t: Tagged }, y: { t: Tagged }) => needHit(y.t) - needHit(x.t) || (order.get(x.t.id) ?? 999) - (order.get(y.t.id) ?? 999)
+  const quick = (tracks.find((t) => t.id === QUICK_RESET_ID) ?? tracks.find((t) => t.id === quickReset().id))!
   const ranked = tracks
-    .filter((t) => t.id !== QUICK_RESET_ID)
-    .map((t) => ({ t, s: scoreTrack(t, a, ctx) }))
-    .sort((x, y) => y.s - x.s || x.t.duration_sec - y.t.duration_sec)
-  const quick = tracks.find((t) => t.id === QUICK_RESET_ID)!
-  const top = ranked[0]
+    .filter((t) => t.id !== BREATHER_ID)
+    .map((t) => ({ t, s: scoreTrack(t, a, ctx), base: scoreTrack(t, a, { ...ctx, doneToday: undefined }) }))
+    .sort((x, y) => y.s - x.s || cmp(x, y))
+  // Situation pool in base-score order (repeat penalty ignored), then fresh-first.
+  const lastPlayed = ctx.log?.length ? ctx.log[ctx.log.length - 1].id : undefined
+  const sitPool = a.situation
+    ? ranked.filter((r) => r.t.situation.includes(a.situation!)).sort((x, y) => y.base - x.base || cmp(x, y))
+    : []
+  const freshPick = preferFresh(sitPool.map((r) => r.t), ctx.doneToday, lastPlayed)
+  const top = (freshPick && sitPool.find((r) => r.t.id === freshPick.id)) || ranked[0]
   const sitHit = !!a.situation && !!top && top.t.situation.includes(a.situation)
-  const fit: FitLevel = !top || top.s < 3 ? 'fallback' : sitHit ? 'strong' : 'close'
-  const track = fit === 'fallback' ? quick : top.t
-  const alts = ranked.filter((r) => r.t.id !== track.id && r.s >= 3).slice(0, 2).map((r) => r.t)
-  if (alts.length < 2 && track.id !== QUICK_RESET_ID) alts.push(quick)
+  const fit: FitLevel = !top || top.base < 3 ? 'fallback' : sitHit ? 'strong' : 'close'
+  const track = fit === 'fallback' || !top ? quick : top.t
+  const alts = [...sitPool, ...ranked].filter((r, i, arr) => arr.findIndex((x) => x.t.id === r.t.id) === i)
+    .filter((r) => r.t.id !== track.id && r.s >= 3).slice(0, 2).map((r) => r.t)
+  if (alts.length < 2 && track.id !== quick.id) alts.push(quick)
   return { track, alts: alts.slice(0, 2), fit, reflection: reflect(a, fit) }
 }
 

@@ -7,7 +7,7 @@
  * sit in saved routines/journeys resolve through LEGACY_ESSENTIAL_TO_RESET.
  */
 import ambientCatalog from '../../data/listen-essentials.json'
-import { QUICK_RESET_ID, RESETS, RESET_BY_ID, type ResetTrack } from '../../moment/content/resets'
+import { BREATHER_ID, RESETS, RESET_BY_ID, type ResetTrack } from '../../moment/content/resets'
 import { TRACKS } from '../../moment/content/tracks.generated'
 import { fmtDuration } from '../../moment/utils/duration'
 import type {
@@ -23,7 +23,7 @@ export const RESET_AUDIO_SCHEME = 'praani-reset://'
 
 /** Saved routines/journeys from older builds referenced Medito essentials — map them to our resets. */
 export const LEGACY_ESSENTIAL_TO_RESET: Record<string, string> = {
-  'essential-body-scan-3': QUICK_RESET_ID,
+  'essential-body-scan-3': BREATHER_ID,
   'essential-breathing-6': 'too-much-to-do',
   'essential-complete-19': 'the-day-is-over',
   'essential-after-slack': 'before-you-reply',
@@ -63,7 +63,7 @@ export function isPlayableEssentialsAudioUrl(url: string | null | undefined): bo
 }
 
 function categoryFor(t: ResetTrack): ListenEssentialCategory {
-  if (t.id === QUICK_RESET_ID) {
+  if (t.id === BREATHER_ID) {
     return 'QuickReset'
   }
   const g = TRACKS.find((x) => x.id === t.id)?.explore_group
@@ -146,7 +146,7 @@ export function findListenSession(
 export type ListenQuickIntent = 'calm' | 'focus' | 'sleep'
 
 const QUICK_ENTRY_SESSION_IDS: Record<ListenQuickIntent, string> = {
-  calm: QUICK_RESET_ID,
+  calm: BREATHER_ID,
   focus: 'when-you-cant-focus',
   sleep: 'the-day-is-over',
 }

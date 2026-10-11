@@ -13,7 +13,7 @@ import { ProgressRing } from './ProgressRing'
 import { useResetPlayer } from './useResetPlayer'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { injectMomentCss } from '../../css/injectMomentCss'
-import { CHIPS_VISIBLE, QUICK_RESET_ID, RESET_BY_ID, type IntentChip, type ResetTrack } from '../../content/resets'
+import { CHIPS_VISIBLE, RESET_BY_ID, type IntentChip, type ResetTrack } from '../../content/resets'
 import { availableChips, nextRelated, pickReset, trackForIntent } from '../../logic/routeReset'
 import { doneTodaySet, loadResetLog, recordCompletion, recordOutcome, type ResetEntry } from '../../state/resetStore'
 import { FONT, RESET_PALETTE as P } from '../../theme/resetPalette'
@@ -67,7 +67,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
   const [offer, setOffer] = useState<ResetTrack | null>(null)
   const now = nowProp ?? new Date()
   const done = useMemo(() => doneTodaySet(log, now), [log, now.getDate()]) // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = useMemo(() => pickReset(now, done), [done, now.getHours()]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = useMemo(() => pickReset(now, done), [done, now.getHours(), now.getDate()]) // eslint-disable-line react-hooks/exhaustive-deps
   const chips = useMemo(() => availableChips(now), [now.getHours()]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const onEnd = useCallback(() => {
@@ -118,7 +118,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
   }, [initialTrackId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const onChip = (c: IntentChip) => {
-    const t = trackForIntent(c.id, now)
+    const t = trackForIntent(c.id, now, undefined, done, log.length ? log[log.length - 1].id : undefined)
     if (!t) return
     setChip(c); setTrack(t); setPhase('reply')
   }
@@ -182,7 +182,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
       <View style={s.top}>
         <View style={s.kickRow}>
           <View style={s.kickDot} />
-          <Text style={s.kicker}>{phase === 'play' ? 'Reset' : BLOCK_LABEL[pick.block]}</Text>
+          <Text style={s.kicker}>{phase === 'play' ? 'Reset' : pick.slot === 'weekly' ? (now.getDay() === 1 ? 'Monday morning' : 'Before Monday') : BLOCK_LABEL[pick.block]}</Text>
         </View>
         {phase !== 'pick' ? (
           <Pressable onPress={backToPick} accessibilityRole="button" accessibilityLabel="Close" style={s.close}>
@@ -261,7 +261,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
                 <Text style={s.cap}>The audio didn't come through. Give it another try?</Text>
                 <View style={s.row}>
                   <Pill label="Try again" strong onPress={() => play(track)} />
-                  <Pill label={`${RESET_BY_ID[QUICK_RESET_ID].title} · ${fmtDuration(RESET_BY_ID[QUICK_RESET_ID].duration_sec)}`} onPress={() => play(RESET_BY_ID['60-second-reset'])} />
+                  <Pill label={`${pick.quick.title} · ${fmtDuration(pick.quick.duration_sec)}`} onPress={() => play(pick.quick)} />
                 </View>
               </>
             ) : (

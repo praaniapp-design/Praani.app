@@ -12,8 +12,9 @@ Listen to the same test script (§6) in each voice. The descriptors are Google's
 
 | Voice | Google label | Gender read | Why audition / risk |
 |---|---|---|---|
-| **Sulafat** | Warm | soft female, low-mid | Warmest of the set and conversational. Close to the existing voice's pitch range (~160–190 Hz median). **Primary.** |
-| **Achernar** | Soft | soft female | Gentle and intimate, very good for night. Risk: can drift sleepy/whispery at slow pace. **Backup.** |
+| **Callirrhoe** | Easy-going | female | Relaxed and conversational. Chosen by the founder for batch 1. **Primary**: all 9 batch-1 tracks are rendered in it (Gemini 2.5 Flash TTS). |
+| Sulafat | Warm | soft female, low-mid | Warmest of the set and conversational. Close to the existing voice's pitch range (~160–190 Hz median). Was the first pick before batch 1; now **backup #1**. |
+| Achernar | Soft | soft female | Gentle and intimate, very good for night. Risk: can drift sleepy/whispery at slow pace. Backup #2. |
 | Vindemiatrix | Gentle | female | Kind and composed, with a slightly more "narrator" feel. Good second backup. |
 | Despina | Smooth | female | Polished and even. Can sound like a corporate explainer. |
 | Aoede | Breezy | female | Light and friendly. May be too bright or casual for night tracks. |
@@ -23,7 +24,7 @@ Listen to the same test script (§6) in each voice. The descriptors are Google's
 | Iapetus | Clear | male | Very intelligible, a little neutral/informative. |
 | Enceladus | Breathy | male | Intimate but breathy. Risks sounding like a meditation app, so avoid it as primary. |
 
-**Decision:** the primary is **Sulafat** and the backup is **Achernar**. If a male or more neutral voice is ever wanted, use **Umbriel**. Do not mix voices inside the catalogue or inside a program.
+**Decision (updated 2026-10-11):** the primary is **Callirrhoe**, the voice every batch-1 track was rendered in (`_gen/tts_render_batch.py`). The backups are Sulafat, then Achernar. Batch 2 and all program intros must use Callirrhoe too. If a male or more neutral voice is ever wanted, use **Umbriel**. Do not mix voices inside the catalogue or inside a program.
 
 ## 3. Base style prompt (paste into the style/instructions field for every render)
 

@@ -31,6 +31,8 @@ const AUDIO_TS = path.join(ROOT, 'moment/content/resetAudio.ts')
 
 const MASTER = { version: 3, lufs: -16, tp: -1.5, /** limiter target below tp: MP3 encoding overshoots ~1 dB */ encodeHeadroom: 1.0, lra: 11, leadSec: 0.6, tailSec: 1.5, kbps: 64, rate: 44100 }
 const BLOCKS = ['morning', 'midday', 'afternoon', 'evening', 'night']
+/** Weekly window, local time: <day><hour>-<day><hour>, e.g. sun17-mon11. */
+const WINDOW_RE = /^(sun|mon|tue|wed|thu|fri|sat)([01]?\d|2[0-4])-(sun|mon|tue|wed|thu|fri|sat)([01]?\d|2[0-4])$/
 const args = new Set(process.argv.slice(2))
 const FORCE = args.has('--force')
 const CHECK = args.has('--check')
@@ -99,6 +101,10 @@ for (const r of rows) {
   for (const b of list(r.time_blocks)) if (!BLOCKS.includes(b)) fail(`${r.id}: unknown time block "${b}" (use ${BLOCKS.join('|')})`)
   if (yes(r.time_locked) && !list(r.time_blocks).length) fail(`${r.id}: time_locked needs at least one time block`)
   if (yes(r.is_hero) && !list(r.time_blocks).length) fail(`${r.id}: a hero needs a time block`)
+  if (yes(r.hero_b) && !list(r.time_blocks).length) fail(`${r.id}: hero_b needs a time block`)
+  if (yes(r.hero_b) && yes(r.is_hero)) fail(`${r.id}: is_hero and hero_b are exclusive`)
+  if (r.window && !WINDOW_RE.test(r.window)) fail(`${r.id}: window "${r.window}" must look like sun17-mon11`)
+  if (r.added && !/^\d{4}-\d{2}-\d{2}$/.test(r.added)) fail(`${r.id}: added must be YYYY-MM-DD`)
   const src = path.join(SRC_DIR, r.source || '')
   if (!r.source || !fs.existsSync(src)) fail(`${r.id}: source file not found: audio-source/resets/${r.source || '(empty)'}`)
 }
@@ -106,6 +112,8 @@ for (const r of rows) for (const rel of list(r.related)) if (!ids.has(rel)) fail
 for (const b of BLOCKS) {
   const heroes = rows.filter((r) => yes(r.is_hero) && list(r.time_blocks)[0] === b)
   if (heroes.length !== 1) fail(`time block ${b}: needs exactly one hero (has ${heroes.length})`)
+  const bs = rows.filter((r) => yes(r.hero_b) && list(r.time_blocks)[0] === b)
+  if (bs.length > 1) fail(`time block ${b}: at most one hero_b (has ${bs.length})`)
 }
 if (process.exitCode) process.exit(1)
 
@@ -140,6 +148,9 @@ for (const r of rows) {
     time_blocks: tb,
     time_locked: yes(r.time_locked),
     is_hero: yes(r.is_hero),
+    hero_b: yes(r.hero_b),
+    window: r.window || '',
+    added: r.added || '',
     intents: list(r.intents),
     mood: list(r.moods),
     situation: list(r.situations),
@@ -176,6 +187,12 @@ export interface GeneratedTrack {
   time_blocks: TimeBlock[]
   time_locked: boolean
   is_hero: boolean
+  /** Second hero for its first time_block; A plays on even days of the year, B on odd. */
+  hero_b: boolean
+  /** Weekly availability window (e.g. sun17-mon11); empty = always. */
+  window: string
+  /** Date added (YYYY-MM-DD) — drives the 14-day "New" pill. */
+  added: string
   intents: IntentId[]
   mood: MoodId[]
   situation: SituationId[]
@@ -188,7 +205,7 @@ export interface GeneratedTrack {
 export const TRACKS: GeneratedTrack[] = [
 ${manifest.map((m) => '  ' + JSON.stringify({
     id: m.id, title: m.title, file: m.file, duration_sec: m.duration_sec, time_blocks: m.time_blocks, time_locked: m.time_locked,
-    is_hero: m.is_hero, intents: m.intents, mood: m.mood, situation: m.situation, need: m.need,
+    is_hero: m.is_hero, hero_b: m.hero_b, window: m.window, added: m.added, intents: m.intents, mood: m.mood, situation: m.situation, need: m.need,
     explore_group: m.explore_group, explore_rank: m.explore_rank, related: m.related,
   }) + ',').join('\n')}
 ]

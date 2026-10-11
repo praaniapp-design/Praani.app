@@ -14,16 +14,11 @@ import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { store } from '../../redux/store'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../../utils/resetFlowNavigation'
 import { RESET_PALETTE } from '../theme/resetPalette'
+import { qaNow } from '../utils/qaNow'
 
 type Nav = StackNavigationProp<MainStackParamList, 'MomentHome'>
 
-function fixedNow(): Date | undefined {
-  // QA/screenshot hook: ?at=HH:MM (web only)
-  if (typeof window === 'undefined' || !window.location) return undefined
-  const m = /[?&]at=(\d{1,2}):(\d{2})/.exec(window.location.search)
-  if (!m) return undefined
-  const d = new Date(); d.setHours(+m[1], +m[2], 0, 0); return d
-}
+const fixedNow = qaNow
 
 export default function MomentHomeScreen(): React.ReactElement {
   const navigation = useNavigation<Nav>()
