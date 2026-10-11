@@ -17,14 +17,19 @@ describe('program data', () => {
     expect(programReady(wsr)).toBe(true)
     expect(FIRST_PROGRAM_ID).toBe(wsr.id)
   })
-  it('programs whose cores are not live yet are not ready', () => {
+  it('programs whose cores are not live yet, or not released, are not ready', () => {
     expect(programReady(PROGRAM_BY_ID['calm-before-meetings-5d'])).toBe(false)
+    expect(programReady({ ...PROGRAM_BY_ID['calm-before-meetings-5d'], released: true })).toBe(true)
+    expect(programReady({ ...wsr, days: [{ ...wsr.days[0], core: 'not-a-track' }] })).toBe(false)
   })
   it('clip ids follow program-<code>-day<N>-intro', () => {
     expect(introClipId(wsr, 3)).toBe('program-wsr-day3-intro')
     expect(completeClipId(wsr)).toBe('program-wsr-complete')
-    // No intro audio built yet → the generated clip map simply has no entry (text intro is used).
-    expect(PROGRAM_CLIPS[introClipId(wsr, 1)]).toBeUndefined()
+    // Batch 2: all seven WSR intros + the completion clip are built (type=program_intro).
+    for (let n = 1; n <= 7; n++) expect(PROGRAM_CLIPS[introClipId(wsr, n)]?.duration_sec).toBeGreaterThan(10)
+    expect(PROGRAM_CLIPS[completeClipId(wsr)]).toBeDefined()
+    // Programs without audio yet simply have no entry (text intro is used).
+    expect(PROGRAM_CLIPS['program-cbm-day1-intro']).toBeUndefined()
   })
   it('a day fits ~2 min: intro text ≤ 45 words, core ≤ 90 s', () => {
     for (const p of PROGRAMS.filter((x) => programReady(x)))

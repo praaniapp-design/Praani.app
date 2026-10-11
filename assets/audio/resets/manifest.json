@@ -1353,5 +1353,739 @@
     "lufs": -16.3,
     "true_peak": -1.9,
     "kbps": 64
+  },
+  {
+    "id": "get-the-afternoon-back",
+    "type": "reset",
+    "file": "get-the-afternoon-back.mp3",
+    "title": "Get the Afternoon Back",
+    "duration_sec": 64.1,
+    "time_block": "afternoon",
+    "time_blocks": [
+      "afternoon"
+    ],
+    "time_locked": true,
+    "is_hero": false,
+    "hero_b": true,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "drained"
+    ],
+    "mood": [
+      "drained",
+      "scattered",
+      "stuck"
+    ],
+    "situation": [
+      "low_energy",
+      "cant_focus"
+    ],
+    "need": [
+      "get_going",
+      "clear"
+    ],
+    "explore_group": "work",
+    "explore_rank": 19,
+    "related": [
+      "when-the-day-feels-heavy",
+      "when-you-feel-drained"
+    ],
+    "transcript_first_line": "It's past lunch, and the plan you made this morning has gone sideways.",
+    "source": "audio-source/resets/get-the-afternoon-back.flac",
+    "source_sha": "3660b9a6",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.5,
+    "kbps": 64
+  },
+  {
+    "id": "on-the-way-home",
+    "type": "reset",
+    "file": "on-the-way-home.mp3",
+    "title": "On the Way Home",
+    "duration_sec": 61.1,
+    "time_block": "evening",
+    "time_blocks": [
+      "evening"
+    ],
+    "time_locked": true,
+    "is_hero": false,
+    "hero_b": true,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "cant_switch_off"
+    ],
+    "mood": [
+      "drained",
+      "worried",
+      "upset"
+    ],
+    "situation": [
+      "switch_off"
+    ],
+    "need": [
+      "let_go",
+      "calm"
+    ],
+    "explore_group": "life",
+    "explore_rank": 5,
+    "related": [
+      "end-of-the-day-leave-work-where-it-is",
+      "after-a-difficult-interaction"
+    ],
+    "transcript_first_line": "You're on your way home.",
+    "source": "audio-source/resets/on-the-way-home.flac",
+    "source_sha": "4d803da2",
+    "master_version": 3,
+    "lufs": -16.2,
+    "true_peak": -1.6,
+    "kbps": 64
+  },
+  {
+    "id": "before-a-presentation",
+    "type": "reset",
+    "file": "before-a-presentation.mp3",
+    "title": "Before a Presentation",
+    "duration_sec": 60.7,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "big_meeting"
+    ],
+    "mood": [
+      "worried",
+      "doubting"
+    ],
+    "situation": [
+      "conversation_ahead"
+    ],
+    "need": [
+      "confident",
+      "calm"
+    ],
+    "explore_group": "work",
+    "explore_rank": 20,
+    "related": [
+      "before-an-important-meeting",
+      "when-you-doubt-yourself"
+    ],
+    "transcript_first_line": "In a few minutes, you'll be presenting.",
+    "source": "audio-source/resets/before-a-presentation.flac",
+    "source_sha": "f4271b88",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.9,
+    "kbps": 64
+  },
+  {
+    "id": "after-a-tough-appraisal",
+    "type": "reset",
+    "file": "after-a-tough-appraisal.mp3",
+    "title": "After a Tough Appraisal",
+    "duration_sec": 63.6,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "criticised"
+    ],
+    "mood": [
+      "upset",
+      "doubting",
+      "drained"
+    ],
+    "situation": [
+      "criticised",
+      "setback"
+    ],
+    "need": [
+      "let_go",
+      "clear"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 10,
+    "related": [
+      "when-you-feel-criticised",
+      "after-a-setback"
+    ],
+    "transcript_first_line": "The rating, or the feedback, wasn't what you expected.",
+    "source": "audio-source/resets/after-a-tough-appraisal.flac",
+    "source_sha": "d3f1f0e1",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.9,
+    "kbps": 64
+  },
+  {
+    "id": "going-back-and-forth",
+    "type": "reset",
+    "file": "going-back-and-forth.mp3",
+    "title": "When You Keep Going Back and Forth",
+    "duration_sec": 66.9,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "decision"
+    ],
+    "mood": [
+      "stuck",
+      "worried"
+    ],
+    "situation": [
+      "decision"
+    ],
+    "need": [
+      "clear",
+      "confident"
+    ],
+    "explore_group": "work",
+    "explore_rank": 21,
+    "related": [
+      "when-you-need-to-make-a-difficult-decision",
+      "when-everything-feels-urgent"
+    ],
+    "transcript_first_line": "You've decided, and undecided, more than once now.",
+    "source": "audio-source/resets/going-back-and-forth.flac",
+    "source_sha": "8d60efdd",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -1.6,
+    "kbps": 64
+  },
+  {
+    "id": "when-they-havent-replied",
+    "type": "reset",
+    "file": "when-they-havent-replied.mp3",
+    "title": "When They Haven't Replied Yet",
+    "duration_sec": 66.4,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "waiting"
+    ],
+    "mood": [
+      "worried",
+      "doubting"
+    ],
+    "situation": [
+      "waiting",
+      "about_to_reply"
+    ],
+    "need": [
+      "calm",
+      "let_go"
+    ],
+    "explore_group": "work",
+    "explore_rank": 22,
+    "related": [
+      "when-youre-waiting-for-an-answer",
+      "before-you-hit-send"
+    ],
+    "transcript_first_line": "You sent it.",
+    "source": "audio-source/resets/when-they-havent-replied.flac",
+    "source_sha": "810705ac",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -1.8,
+    "kbps": 64
+  },
+  {
+    "id": "when-your-manager-asks-for-more",
+    "type": "reset",
+    "file": "when-your-manager-asks-for-more.mp3",
+    "title": "When Your Manager Asks for More",
+    "duration_sec": 68.4,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "say_no"
+    ],
+    "mood": [
+      "overwhelmed",
+      "worried"
+    ],
+    "situation": [
+      "say_no",
+      "too_much"
+    ],
+    "need": [
+      "confident",
+      "clear"
+    ],
+    "explore_group": "work",
+    "explore_rank": 23,
+    "related": [
+      "saying-no-clearly",
+      "when-everyone-wants-it-now"
+    ],
+    "transcript_first_line": "Your manager has just added one more thing.",
+    "source": "audio-source/resets/when-your-manager-asks-for-more.flac",
+    "source_sha": "d6553ddb",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.6,
+    "kbps": 64
+  },
+  {
+    "id": "feeling-left-out-or-overlooked",
+    "type": "reset",
+    "file": "feeling-left-out-or-overlooked.mp3",
+    "title": "When You Feel Left Out or Overlooked",
+    "duration_sec": 68.8,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "self_doubt"
+    ],
+    "mood": [
+      "upset",
+      "doubting"
+    ],
+    "situation": [
+      "setback",
+      "criticised"
+    ],
+    "need": [
+      "let_go",
+      "confident"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 11,
+    "related": [
+      "when-you-doubt-yourself",
+      "after-a-setback"
+    ],
+    "transcript_first_line": "Your name wasn't on it.",
+    "source": "audio-source/resets/feeling-left-out-or-overlooked.flac",
+    "source_sha": "165b3e03",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.7,
+    "kbps": 64
+  },
+  {
+    "id": "when-plans-change-last-minute",
+    "type": "reset",
+    "file": "when-plans-change-last-minute.mp3",
+    "title": "When Plans Change at the Last Minute",
+    "duration_sec": 61.1,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "urgent"
+    ],
+    "mood": [
+      "upset",
+      "overwhelmed",
+      "scattered"
+    ],
+    "situation": [
+      "urgent",
+      "setback"
+    ],
+    "need": [
+      "calm",
+      "clear"
+    ],
+    "explore_group": "work",
+    "explore_rank": 24,
+    "related": [
+      "when-everything-feels-urgent",
+      "get-the-afternoon-back"
+    ],
+    "transcript_first_line": "The plan just changed, again.",
+    "source": "audio-source/resets/when-plans-change-last-minute.flac",
+    "source_sha": "81187f7e",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.1,
+    "kbps": 64
+  },
+  {
+    "id": "before-your-one-on-one",
+    "type": "reset",
+    "file": "before-your-one-on-one.mp3",
+    "title": "Before Your One-on-One",
+    "duration_sec": 63.5,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "hard_conversation"
+    ],
+    "mood": [
+      "worried",
+      "doubting"
+    ],
+    "situation": [
+      "conversation_ahead"
+    ],
+    "need": [
+      "confident",
+      "clear"
+    ],
+    "explore_group": "work",
+    "explore_rank": 25,
+    "related": [
+      "before-an-important-meeting",
+      "before-a-difficult-conversation"
+    ],
+    "transcript_first_line": "Your one-on-one is coming up.",
+    "source": "audio-source/resets/before-your-one-on-one.flac",
+    "source_sha": "fe1747ba",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.5,
+    "kbps": 64
+  },
+  {
+    "id": "working-late-again",
+    "type": "reset",
+    "file": "working-late-again.mp3",
+    "title": "Working Late Again",
+    "duration_sec": 64.1,
+    "time_block": "evening",
+    "time_blocks": [
+      "evening",
+      "night"
+    ],
+    "time_locked": true,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "cant_switch_off"
+    ],
+    "mood": [
+      "drained",
+      "overwhelmed"
+    ],
+    "situation": [
+      "switch_off",
+      "too_much"
+    ],
+    "need": [
+      "let_go",
+      "clear"
+    ],
+    "explore_group": "life",
+    "explore_rank": 6,
+    "related": [
+      "end-of-the-day-leave-work-where-it-is",
+      "before-sleep-park-tomorrow"
+    ],
+    "transcript_first_line": "It's later than you meant to be working.",
+    "source": "audio-source/resets/working-late-again.flac",
+    "source_sha": "c4402ce7",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.7,
+    "kbps": 64
+  },
+  {
+    "id": "when-you-compare-yourself",
+    "type": "reset",
+    "file": "when-you-compare-yourself.mp3",
+    "title": "When You Compare Yourself",
+    "duration_sec": 67.2,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [
+      "self_doubt"
+    ],
+    "mood": [
+      "doubting",
+      "upset"
+    ],
+    "situation": [
+      "setback"
+    ],
+    "need": [
+      "confident",
+      "let_go"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 12,
+    "related": [
+      "when-you-doubt-yourself",
+      "feeling-left-out-or-overlooked"
+    ],
+    "transcript_first_line": "Someone else's promotion, or post, just landed.",
+    "source": "audio-source/resets/when-you-compare-yourself.flac",
+    "source_sha": "23f45bc0",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.8,
+    "kbps": 64
+  },
+  {
+    "id": "program-wsr-day1-intro",
+    "type": "program_intro",
+    "file": "program-wsr-day1-intro.mp3",
+    "title": "7-Day Work Stress Reset · Day 1: Notice the Load",
+    "duration_sec": 17.7,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [],
+    "mood": [],
+    "situation": [],
+    "need": [],
+    "explore_group": "more",
+    "explore_rank": 999,
+    "related": [],
+    "transcript_first_line": "Day one. This week, one work moment a day, about two minutes each.",
+    "source": "audio-source/resets/wsr-d1-intro.flac",
+    "source_sha": "89680457",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.7,
+    "kbps": 64
+  },
+  {
+    "id": "program-wsr-day2-intro",
+    "type": "program_intro",
+    "file": "program-wsr-day2-intro.mp3",
+    "title": "7-Day Work Stress Reset · Day 2: Decide Before the Inbox",
+    "duration_sec": 15.8,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [],
+    "mood": [],
+    "situation": [],
+    "need": [],
+    "explore_group": "more",
+    "explore_rank": 999,
+    "related": [],
+    "transcript_first_line": "Day two. Yesterday you saw the load.",
+    "source": "audio-source/resets/wsr-d2-intro.flac",
+    "source_sha": "1906ff67",
+    "master_version": 3,
+    "lufs": -16.8,
+    "true_peak": -2.5,
+    "kbps": 64
+  },
+  {
+    "id": "program-wsr-day3-intro",
+    "type": "program_intro",
+    "file": "program-wsr-day3-intro.mp3",
+    "title": "7-Day Work Stress Reset · Day 3: Not Everything Is Urgent",
+    "duration_sec": 18.9,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [],
+    "mood": [],
+    "situation": [],
+    "need": [],
+    "explore_group": "more",
+    "explore_rank": 999,
+    "related": [],
+    "transcript_first_line": "Day three. A lot of work stress isn't the work itself.",
+    "source": "audio-source/resets/wsr-d3-intro.flac",
+    "source_sha": "aebb2243",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -1.9,
+    "kbps": 64
+  },
+  {
+    "id": "program-wsr-day4-intro",
+    "type": "program_intro",
+    "file": "program-wsr-day4-intro.mp3",
+    "title": "7-Day Work Stress Reset · Day 4: Between Meetings",
+    "duration_sec": 16.5,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [],
+    "mood": [],
+    "situation": [],
+    "need": [],
+    "explore_group": "more",
+    "explore_rank": 999,
+    "related": [],
+    "transcript_first_line": "Day four. Meetings drain you most when you carry one into the next.",
+    "source": "audio-source/resets/wsr-d4-intro.flac",
+    "source_sha": "0141d918",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.7,
+    "kbps": 64
+  },
+  {
+    "id": "program-wsr-day5-intro",
+    "type": "program_intro",
+    "file": "program-wsr-day5-intro.mp3",
+    "title": "7-Day Work Stress Reset · Day 5: Respond, Don't React",
+    "duration_sec": 14.9,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [],
+    "mood": [],
+    "situation": [],
+    "need": [],
+    "explore_group": "more",
+    "explore_rank": 999,
+    "related": [],
+    "transcript_first_line": "Day five. Some messages land hard, and the first reply is rarely the best one.",
+    "source": "audio-source/resets/wsr-d5-intro.flac",
+    "source_sha": "b904fed1",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "program-wsr-day6-intro",
+    "type": "program_intro",
+    "file": "program-wsr-day6-intro.mp3",
+    "title": "7-Day Work Stress Reset · Day 6: Hold a Line",
+    "duration_sec": 16.8,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [],
+    "mood": [],
+    "situation": [],
+    "need": [],
+    "explore_group": "more",
+    "explore_rank": 999,
+    "related": [],
+    "transcript_first_line": "Day six. Saying yes to everything is one of the quietest sources of stress.",
+    "source": "audio-source/resets/wsr-d6-intro.flac",
+    "source_sha": "379a4438",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.5,
+    "kbps": 64
+  },
+  {
+    "id": "program-wsr-day7-intro",
+    "type": "program_intro",
+    "file": "program-wsr-day7-intro.mp3",
+    "title": "7-Day Work Stress Reset · Day 7: Leave It at Work",
+    "duration_sec": 17.9,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [],
+    "mood": [],
+    "situation": [],
+    "need": [],
+    "explore_group": "more",
+    "explore_rank": 999,
+    "related": [],
+    "transcript_first_line": "Day seven. You've chosen first, asked when, paused, and held a line.",
+    "source": "audio-source/resets/wsr-d7-intro.flac",
+    "source_sha": "a8eae946",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -2.5,
+    "kbps": 64
+  },
+  {
+    "id": "program-wsr-complete",
+    "type": "program_intro",
+    "file": "program-wsr-complete.mp3",
+    "title": "7-Day Work Stress Reset · Complete",
+    "duration_sec": 21.8,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-11",
+    "intents": [],
+    "mood": [],
+    "situation": [],
+    "need": [],
+    "explore_group": "more",
+    "explore_rank": 999,
+    "related": [],
+    "transcript_first_line": "That's seven days.",
+    "source": "audio-source/resets/wsr-complete.flac",
+    "source_sha": "8c8e348a",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.7,
+    "kbps": 64
   }
 ]

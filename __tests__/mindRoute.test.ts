@@ -98,9 +98,12 @@ describe('time-locked tracks never leave their time window (every path × 5 time
       'before-sleep-park-tomorrow',
       'before-the-inbox-opens',
       'end-of-the-day-leave-work-where-it-is',
+      'get-the-afternoon-back',
       'midday-reset-without-losing-momentum',
+      'on-the-way-home',
       'start-your-day-with-clarity',
       'the-day-is-over',
+      'working-late-again',
     ])
   })
   for (const at of TIMES) {
@@ -133,7 +136,7 @@ describe('time-locked tracks never leave their time window (every path × 5 time
       expect(paths).toBeGreaterThan(60)
     })
   }
-  it('every noon path (94 in the audit, 138 with content-v2 batch 1) × 5 times: never a locked track outside its window', () => {
+  it('every noon path (94 in the audit, 138 with content-v2 batch 1, 167 with batch 2) × 5 times: never a locked track outside its window', () => {
     let checked = 0
     // The audit's 94 paths = every mood → situation → need combination with time locks ignored.
     const all = taggedTracks().map((t) => ({ ...t, time_locked: false, window: '' }))
@@ -152,7 +155,7 @@ describe('time-locked tracks never leave their time window (every path × 5 time
         }
       }
     }
-    expect(checked).toBe(138 * 5)
+    expect(checked).toBe(167 * 5)
   })
 })
 

@@ -54,11 +54,11 @@ describe('time boundaries', () => {
   it.each([
     [7, 'Start Your Day With Clarity', ['Before the Inbox Opens', "When You Can't Start"]],
     [12, 'Midday Reset Without Losing Momentum', ['Between Back-to-Back Meetings', 'Too Much to Do']],
-    [15, 'When the Day Feels Heavy', ['When You Feel Drained', "When You Can't Start"]],
+    [15, 'When the Day Feels Heavy', ['Get the Afternoon Back', 'When You Feel Drained']],
     [
       18,
       'End of the Day, Leave Work Where It Is',
-      ['After a Difficult Interaction', 'Saying No Clearly'],
+      ['On the Way Home', 'After a Difficult Interaction'],
     ],
     [23, 'The Day Is Over', ['Before Sleep, Park Tomorrow', "When You're Worried About a Mistake"]],
     [3, 'The Day Is Over', ['Before Sleep, Park Tomorrow', "When You're Worried About a Mistake"]],
@@ -118,7 +118,7 @@ describe('chips', () => {
     // "Can't switch off" only maps to End of the Day / The Day Is Over, so it hides at noon.
     expect(availableChips(at(12)).map((c) => c.id)).not.toContain('cant_switch_off')
     expect(availableChips(at(12)).length).toBe(INTENT_CHIPS.length - 1)
-    const without = RESETS.filter((r) => r.id !== 'saying-no-clearly')
+    const without = RESETS.filter((r) => !r.intents.includes('say_no'))
     expect(availableChips(at(12), without).map((c) => c.id)).not.toContain('say_no')
   })
   it('chips are ordered contextually per time block', () => {
@@ -170,14 +170,14 @@ describe('v2: two heroes per slot, alternating by day of year', () => {
     expect(slotHeroes('morning').b?.id).toBe('before-the-inbox-opens')
     expect(slotHeroes('midday').b?.id).toBe('between-back-to-back-meetings')
     expect(slotHeroes('night').b?.id).toBe('before-sleep-park-tomorrow')
-    expect(slotHeroes('afternoon').b).toBeUndefined()
-    expect(slotHeroes('evening').b).toBeUndefined()
+    expect(slotHeroes('afternoon').b?.id).toBe('get-the-afternoon-back')
+    expect(slotHeroes('evening').b?.id).toBe('on-the-way-home')
   })
   it.each([
     [7, 'Start Your Day With Clarity', 'Before the Inbox Opens'],
     [12, 'Midday Reset Without Losing Momentum', 'Between Back-to-Back Meetings'],
-    [15, 'When the Day Feels Heavy', 'When the Day Feels Heavy'],
-    [18, 'End of the Day, Leave Work Where It Is', 'End of the Day, Leave Work Where It Is'],
+    [15, 'When the Day Feels Heavy', 'Get the Afternoon Back'],
+    [18, 'End of the Day, Leave Work Where It Is', 'On the Way Home'],
     [23, 'The Day Is Over', 'Before Sleep, Park Tomorrow'],
   ])('%i:00 even day → %s, odd day → %s', (h, even, odd) => {
     const a = pickReset(on(2026, 10, 7, h as number)) // Wed, even

@@ -30,6 +30,8 @@ export interface Program {
   completion: string
   /** Release order on Explore. */
   order: number
+  /** false = cores may be live but intros/copy not yet reviewed; shows as "Soon". */
+  released?: boolean
   /** Days only open from this local hour (Switch Off After Work = evenings). */
   unlockHour?: number
 }
@@ -66,6 +68,7 @@ export const PROGRAMS: Program[] = [
   },
   {
     id: 'calm-before-meetings-5d',
+    released: false,
     code: 'cbm',
     title: 'Calm Before Meetings',
     sub: '5 days · about 2 min a day',
@@ -82,6 +85,7 @@ export const PROGRAMS: Program[] = [
   },
   {
     id: 'switch-off-after-work-5d',
+    released: false,
     code: 'soa',
     title: 'Switch Off After Work',
     sub: '5 evenings · about 2 min',
@@ -99,6 +103,7 @@ export const PROGRAMS: Program[] = [
   },
   {
     id: 'confidence-at-work-7d',
+    released: false,
     code: 'caw',
     title: 'Confidence at Work',
     sub: '7 days · about 2 min a day',
@@ -121,7 +126,7 @@ export const PROGRAM_BY_ID: Record<string, Program> = Object.fromEntries(PROGRAM
 
 /** Playable = every core reset is in the live catalogue. Others show on Explore as "Soon". */
 export function programReady(p: Program, have: Record<string, unknown> = RESET_BY_ID): boolean {
-  return p.days.every((d) => !!have[d.core])
+  return p.released !== false && p.days.every((d) => !!have[d.core])
 }
 
 /** The program Praani invites people into first. */
