@@ -39,9 +39,7 @@ type PickerKind = 'breathe' | 'yoga' | 'listen' | 'walk' | null
 
 const YOGA_PICKS = YOGA_COURSES.filter((c) => c.duration_minutes <= 20).slice(0, 12)
 
-const LISTEN_PICKS = getBundledEssentialsCatalog()
-  .sessions.filter((t) => (t.durationMs ?? 0) <= 12 * 60 * 1000)
-  .slice(0, 10)
+const LISTEN_PICKS = getBundledEssentialsCatalog().sessions
 
 const BREATHE_PICKS = getBeginnerTechniques().slice(0, 8)
 

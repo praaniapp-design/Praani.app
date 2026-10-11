@@ -55,14 +55,13 @@ describe('contentAccess entitlement truth table', () => {
       expect(canAccessCustomYogaSession(guest)).toBe(false)
     })
 
-    it('allows free essentials tracks and denies paid essentials', () => {
+    it('guided resets (the listen catalog) are open to guests', () => {
       const catalog = getBundledEssentialsCatalog()
-      const free = catalog.sessions.find((s) => s.isFree)
-      const paid = catalog.sessions.find((s) => !s.isFree)
-      expect(free).toBeTruthy()
-      expect(paid).toBeTruthy()
-      expect(canAccessEssentialsTrack(guest, free!.id)).toBe(true)
-      expect(canAccessEssentialsTrack(guest, paid!.id)).toBe(false)
+      expect(catalog.sessions.length).toBeGreaterThanOrEqual(23)
+      for (const s of catalog.sessions) {
+        expect(s.audioUrl).not.toMatch(/medito/i)
+        expect(canAccessEssentialsTrack(guest, s.id)).toBe(true)
+      }
     })
 
     it('allows playlist preview videos and denies other library videos', () => {

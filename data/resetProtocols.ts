@@ -81,7 +81,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
         label: 'Physiological sigh',
       },
       { modality: 'breathe', techniqueId: 'box', durationSec: 120, label: 'Box breathing' },
-      { modality: 'listen', soundTrackId: 'essential-body-scan-3', label: 'Body scan · 3 min' },
+      { modality: 'listen', soundTrackId: '60-second-reset', label: '60-Second Reset · 1:31' },
     ],
   },
   {
@@ -99,7 +99,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
   {
     id: 'morning-class-22',
     title: 'Morning class',
-    subtitle: 'Breathe → yoga → focus audio',
+    subtitle: 'Breathe → yoga → voice reset',
     totalMinutesLabel: '~19 min',
     bucket: '20',
     phases: ['morning'],
@@ -108,8 +108,8 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       { modality: 'yoga', courseId: 'morning-flow', label: 'Morning yoga' },
       {
         modality: 'listen',
-        soundTrackId: 'essential-breathing-6',
-        label: 'Breathing reset · 6 min',
+        soundTrackId: 'start-your-day-with-clarity',
+        label: 'Start Your Day With Clarity · 1:24',
       },
     ],
   },
@@ -126,8 +126,8 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       { modality: 'yoga', courseId: 'morning-flow', label: 'Morning yoga' },
       {
         modality: 'listen',
-        soundTrackId: 'essential-breathing-6',
-        label: 'Breathing reset · 6 min',
+        soundTrackId: 'start-your-day-with-clarity',
+        label: 'Start Your Day With Clarity · 1:24',
       },
     ],
   },
@@ -151,7 +151,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
   {
     id: 'evening-wind-18',
     title: 'Evening wind-down',
-    subtitle: 'Long exhale → yoga → sleep audio',
+    subtitle: 'Long exhale → yoga → voice reset',
     totalMinutesLabel: '~25 min',
     bucket: '20',
     phases: ['evening', 'night'],
@@ -160,15 +160,15 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       { modality: 'yoga', courseId: 'evening-unwind', label: 'Evening yoga' },
       {
         modality: 'listen',
-        soundTrackId: 'essential-breathing-6',
-        label: 'Breathing reset · 6 min',
+        soundTrackId: 'end-of-the-day-leave-work-where-it-is',
+        label: 'End of the Day · 1:12',
       },
     ],
   },
   {
     id: 'ritual-afternoon-15',
     title: 'Afternoon ritual',
-    subtitle: 'Breathe → yoga → body scan',
+    subtitle: 'Breathe → yoga → voice reset',
     totalMinutesLabel: '~15 min',
     bucket: '10',
     phases: ['afternoon'],
@@ -182,15 +182,15 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       { modality: 'yoga', courseId: 'energy-quick-8', label: 'Quick energy flow' },
       {
         modality: 'listen',
-        soundTrackId: 'essential-breathing-6',
-        label: 'Breathing reset · 6 min',
+        soundTrackId: 'when-the-day-feels-heavy',
+        label: 'When the Day Feels Heavy · 0:57',
       },
     ],
   },
   {
     id: 'ritual-night-20',
     title: 'Night wind-down',
-    subtitle: 'Long exhale → gentle yoga → body awareness',
+    subtitle: 'Long exhale → gentle yoga → voice reset',
     totalMinutesLabel: '~20 min',
     bucket: '20',
     phases: ['night'],
@@ -199,8 +199,8 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
       { modality: 'yoga', courseId: 'sleep-evening-10', label: 'Bedtime yoga' },
       {
         modality: 'listen',
-        soundTrackId: 'essential-complete-19',
-        label: 'Longer reset · 19 min',
+        soundTrackId: 'the-day-is-over',
+        label: 'The Day Is Over · 1:13',
       },
     ],
   },
@@ -219,7 +219,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
         label: 'Physiological sigh',
       },
       { modality: 'breathe', techniqueId: 'long-exhale', durationSec: 120, label: 'Long exhale' },
-      { modality: 'listen', soundTrackId: 'essential-body-scan-3', label: 'Body scan · 3 min' },
+      { modality: 'listen', soundTrackId: '60-second-reset', label: '60-Second Reset · 1:31' },
     ],
   },
 ]
@@ -231,8 +231,8 @@ export const DEFAULT_CUSTOM_ROUTINE: DailyRoutineStep[] = [
   { modality: 'yoga', courseId: 'morning-flow', label: 'Morning yoga' },
   {
     modality: 'listen',
-    soundTrackId: 'essential-breathing-6',
-    label: 'Breathing reset · 6 min',
+    soundTrackId: 'too-much-to-do',
+    label: 'Too Much to Do · 1:13',
   },
 ]
 

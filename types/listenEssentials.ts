@@ -35,17 +35,16 @@ export type ListenEssentialsCatalog = {
 
 export const LISTEN_CATEGORY_LABELS: Record<ListenEssentialCategory, string> = {
   QuickReset: 'Quick reset',
-  Focus: 'Focus',
-  Stress: 'Calm & unwind',
-  Sleep: 'Sleep & wind-down',
-  BodyScan: 'Body scan',
+  Focus: 'Work',
+  Stress: 'Mind',
+  Sleep: 'Letting the day go',
+  BodyScan: 'Body',
 }
 
-/** Surface Calm and Body scan before empty legacy categories. */
+/** Same order as Explore (Work · Mind · Life) — categories come from our reset groups. */
 export const LISTEN_CATEGORY_DISPLAY_ORDER: ListenEssentialCategory[] = [
-  'Stress',
-  'BodyScan',
-  'QuickReset',
-  'Sleep',
   'Focus',
+  'Stress',
+  'Sleep',
+  'QuickReset',
 ]

@@ -10,6 +10,10 @@ export interface ResetEntry {
   day: string
   at: number
   outcome?: ResetOutcome
+  /** Mood picked in "What's on your mind?" before this reset (local only). */
+  moodBefore?: string
+  /** Seconds of audio the reset ran for. */
+  sec?: number
 }
 
 const KEY = 'praani.resets.v1'
@@ -39,9 +43,16 @@ async function save(log: ResetEntry[]): Promise<void> {
   }
 }
 
-export async function recordCompletion(id: string, now = new Date()): Promise<ResetEntry[]> {
+export async function recordCompletion(
+  id: string,
+  now = new Date(),
+  extra: { moodBefore?: string; sec?: number } = {}
+): Promise<ResetEntry[]> {
   const log = await loadResetLog()
-  log.push({ id, day: dayKey(now), at: now.getTime() })
+  const e: ResetEntry = { id, day: dayKey(now), at: now.getTime() }
+  if (extra.moodBefore) e.moodBefore = extra.moodBefore
+  if (extra.sec) e.sec = Math.round(extra.sec)
+  log.push(e)
   await save(log)
   return log
 }
@@ -77,4 +88,26 @@ export async function setMindOnboardPending(v: boolean): Promise<void> {
 export async function takeMindOnboardPending(): Promise<boolean> {
   if (pendingMem) { pendingMem = false; void AsyncStorage.removeItem(ONBOARD_KEY).catch(() => undefined); return true }
   try { const v = await AsyncStorage.getItem(ONBOARD_KEY); if (v) await AsyncStorage.removeItem(ONBOARD_KEY); return v === '1' } catch { return false }
+}
+
+export interface ResetSummary {
+  /** Completed resets in range. */
+  total: number
+  /** Resets that got an outcome answer. */
+  answered: number
+  better: number
+  /** Most frequent "before" mood in range, if any. */
+  topMood: string | null
+}
+
+/** Before/after summary for Progress. `sinceDay` is an inclusive YYYY-MM-DD lower bound (null = all time). */
+export function summariseResets(log: ResetEntry[], sinceDay: string | null): ResetSummary {
+  const rows = log.filter((e) => (sinceDay ? e.day >= sinceDay : true))
+  const answered = rows.filter((e) => e.outcome)
+  const counts = new Map<string, number>()
+  for (const e of rows) if (e.moodBefore) counts.set(e.moodBefore, (counts.get(e.moodBefore) ?? 0) + 1)
+  let topMood: string | null = null
+  let best = 0
+  for (const [m, c] of counts) if (c > best) { best = c; topMood = m }
+  return { total: rows.length, answered: answered.length, better: answered.filter((e) => e.outcome === 'better').length, topMood }
 }

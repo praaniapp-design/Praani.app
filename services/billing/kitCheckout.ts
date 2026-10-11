@@ -201,7 +201,7 @@ export async function startMembershipCheckout(
   const captured = await pollForCapturedPayment(supabase, payment.razorpay_order_id)
   if (!captured) {
     throw new Error(
-      'Payment received — confirming with the bank. Wait a moment, then try again from Membership.'
+      'Payment received — we’re confirming it now. Give it a moment, then try again from Membership.'
     )
   }
 

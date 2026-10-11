@@ -1,10 +1,6 @@
 import type { ImageSourcePropType } from 'react-native'
 import { getYogaCourseCover } from './yoga-data'
-import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
-import {
-  resolveListenCoverUrl,
-  resolveListenMediaUrl,
-} from '../services/listen/resolveListenMediaUrl'
+import { findListenSession } from '../services/listen/listenEssentialsLoader'
 import type { DayPhase } from '../utils/homeTheme'
 import { getDayPhase } from '../utils/homeTheme'
 import type { MainStackParamList } from '../types'
@@ -126,17 +122,17 @@ export const WEEKLY_FEATURED: WeeklyDayDef[] = [
     shortLabel: 'T',
     day: {
       modality: 'meditate',
-      title: 'Breathing reset',
-      subtitle: '6 min · listen · guided calm',
+      title: 'Too Much to Do',
+      subtitle: '1 min · guided reset · sort what matters',
       tagline: 'Stay centered',
-      essentialsId: 'essential-breathing-6',
+      essentialsId: 'too-much-to-do',
     },
     evening: {
       modality: 'meditate',
-      title: 'Body scan',
-      subtitle: '3 min · listen · settle in',
+      title: '60-Second Reset',
+      subtitle: '1:31 · guided reset · settle in',
       tagline: 'Soft Thursday close',
-      essentialsId: 'essential-body-scan-3',
+      essentialsId: '60-second-reset',
     },
   },
   {
@@ -185,17 +181,17 @@ export const WEEKLY_FEATURED: WeeklyDayDef[] = [
     shortLabel: 'S',
     day: {
       modality: 'meditate',
-      title: 'Breathing reset',
-      subtitle: '6 min · listen · guided calm',
+      title: 'Too Much to Do',
+      subtitle: '1 min · guided reset · sort what matters',
       tagline: 'Restore before the week',
-      essentialsId: 'essential-breathing-6',
+      essentialsId: 'too-much-to-do',
     },
     evening: {
       modality: 'meditate',
-      title: 'Longer reset',
-      subtitle: '19 min · listen · full body awareness',
+      title: 'The Day Is Over',
+      subtitle: '1:13 · guided reset · let the week go',
       tagline: 'Sunday night rest',
-      essentialsId: 'essential-complete-19',
+      essentialsId: 'the-day-is-over',
     },
   },
 ]
@@ -230,25 +226,11 @@ function resolveNav(slot: FeaturedSlot): Pick<ResolvedFeaturedPractice, 'route' 
     }
   }
   if (slot.modality === 'meditate' && slot.essentialsId) {
-    const session = getBundledEssentialsCatalog().sessions.find((s) => s.id === slot.essentialsId)
+    const session = findListenSession(slot.essentialsId)
     if (session) {
-      const audioUrl = resolveListenMediaUrl(session.audioUrl)
-      return {
-        route: 'MeditoPlayer',
-        params: {
-          source: 'essentials',
-          trackId: session.id,
-          fileId: session.fileId,
-          audioUrl,
-          remoteAudioUrl: audioUrl,
-          title: session.title,
-          coverUrl: resolveListenCoverUrl(session.coverUrl) ?? '',
-          guideName: session.guideName ?? undefined,
-          hasBackgroundSound: session.hasBackgroundSound,
-        },
-      }
+      return { route: 'MomentHome', params: { trackId: session.id } }
     }
-    return { route: 'MeditoHome', params: undefined }
+    return { route: 'ResetExplore', params: undefined }
   }
   return { route: 'YogaHome', params: undefined }
 }

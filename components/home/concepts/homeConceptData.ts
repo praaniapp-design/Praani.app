@@ -22,7 +22,7 @@ export type HomeModalityConfig = {
   accentColor: string
   route: keyof Pick<
     MainStackParamList,
-    'YogaHome' | 'BreathingScreen' | 'MeditoHome' | 'HabitsHome' | 'WalkHome' | 'GuidedVideoHome'
+    'YogaHome' | 'BreathingScreen' | 'ResetExplore' | 'HabitsHome' | 'WalkHome' | 'GuidedVideoHome'
   >
   /** Optional params for GuidedVideoHome deep-links (e.g. yoga-only playlist). */
   routeParams?: MainStackParamList['GuidedVideoHome']
@@ -59,12 +59,12 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   },
   {
     id: 'meditate',
-    title: 'Meditate',
-    subtitle: 'Guided sessions',
-    duration: '10+ min',
+    title: 'Resets',
+    subtitle: 'Guided voice resets',
+    duration: '~1 min',
     image: require('../../../assets/images/home/meditate-practice-bright.webp'),
     accentColor: '#3D5A4C',
-    route: 'MeditoHome',
+    route: 'ResetExplore',
     icon: 'play-circle-outline',
   },
   {

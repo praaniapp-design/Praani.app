@@ -16,7 +16,7 @@ import {
   requireYogaCourse,
 } from '../../services/billing/requireMembershipAccess'
 
-// ─── Exactly three fixed chips — breathe / sleep meditation / yoga ─────────────
+// ─── Exactly three fixed chips — breathe / quick voice reset / yoga ─────────────
 // Props kept for API compatibility (phase, primaryNeed are no longer used)
 type Props = {
   phase: DayPhase
@@ -51,9 +51,9 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ navigation }) => {
 
   const handleSleepMeditation = () => {
     const catalog = getBundledEssentialsCatalog()
-    const session = getEssentialSessionById(catalog, 'essential-body-scan-3')
+    const session = getEssentialSessionById(catalog, '60-second-reset')
     if (!session) {
-      navigation.navigate('MeditoHome')
+      navigation.navigate('ResetExplore')
       return
     }
     const result = playEssentialsSession(navigation, session)
@@ -61,7 +61,7 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ navigation }) => {
       // Membership redirect already handled inside playEssentialsSession.
       if (result.message !== 'Membership required.') {
         Alert.alert('Unable to play', result.message)
-        navigation.navigate('MeditoHome')
+        navigation.navigate('ResetExplore')
       }
     }
   }
@@ -74,9 +74,9 @@ export const HomeQuickStartStrip: React.FC<Props> = ({ navigation }) => {
       onPress: handleBoxBreathe,
     },
     {
-      id: 'sleep-meditation',
+      id: 'quick-reset',
       icon: 'moon-outline' as const,
-      label: 'Body scan · 3m',
+      label: '60-Second Reset · 1:31',
       onPress: handleSleepMeditation,
     },
     {

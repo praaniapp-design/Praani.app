@@ -61,8 +61,8 @@ export const SEED_JOURNEY: Journey = {
     {
       id: 'seed-b3',
       type: 'listen',
-      activityId: 'essential-breathing-6',
-      activityLabel: 'Breathing meditation',
+      activityId: 'too-much-to-do',
+      activityLabel: 'Too Much to Do',
       activitySubtitle: 'Calm · 6 min',
       durationSec: 6 * 60,
     },

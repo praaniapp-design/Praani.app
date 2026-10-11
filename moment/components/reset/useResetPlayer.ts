@@ -13,7 +13,20 @@ async function sourceFor(id: string) {
   if (Platform.OS !== 'web') return mod
   const a = Asset.fromModule(mod)
   if (!a.downloaded) await a.downloadAsync().catch(() => undefined)
-  return { uri: a.localUri || a.uri }
+  const uri = a.localUri || a.uri
+  warmWebAudioCache(uri)
+  return { uri }
+}
+
+/** PWA: cache a reset the first time it plays (full GET), so it works offline next time. Matches workbox-config.js. */
+const RESET_AUDIO_CACHE = 'praani-reset-audio-v1'
+function warmWebAudioCache(uri: string) {
+  const g = globalThis as { caches?: CacheStorage }
+  if (!g.caches || !/^https?:|^\//.test(uri)) return
+  void g.caches
+    .open(RESET_AUDIO_CACHE)
+    .then(async (c) => { if (!(await c.match(uri))) await c.add(uri) })
+    .catch(() => undefined)
 }
 
 export function useResetPlayer(onEnd: () => void) {

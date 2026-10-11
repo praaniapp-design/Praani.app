@@ -3,10 +3,14 @@
     "id": "start-your-day-with-clarity",
     "file": "start-your-day-with-clarity.mp3",
     "title": "Start Your Day With Clarity",
-    "duration_sec": 82.6,
+    "duration_sec": 84.1,
     "time_block": "morning",
-    "transcript_first_line": "Before the day gets busy, take a moment to arrive.",
-    "source_hash": "3c41d9cb",
+    "time_blocks": [
+      "morning"
+    ],
+    "time_locked": true,
+    "is_hero": true,
+    "intents": [],
     "mood": [
       "okay",
       "overwhelmed",
@@ -19,56 +23,33 @@
     "need": [
       "clear",
       "get_going"
-    ]
-  },
-  {
-    "id": "too-much-to-do",
-    "file": "too-much-to-do.mp3",
-    "title": "Too Much to Do",
-    "duration_sec": 71.1,
-    "time_block": "anytime",
-    "transcript_first_line": "When everything feels important, it's hard to know where to start.",
-    "source_hash": "d999cef6",
-    "mood": [
-      "overwhelmed",
-      "scattered"
     ],
-    "situation": [
-      "too_much"
+    "explore_group": "work",
+    "explore_rank": 1,
+    "related": [
+      "when-you-cant-start",
+      "too-much-to-do"
     ],
-    "need": [
-      "clear",
-      "calm"
-    ]
-  },
-  {
-    "id": "before-an-important-meeting",
-    "file": "before-an-important-meeting.mp3",
-    "title": "Before an Important Meeting",
-    "duration_sec": 74.0,
-    "time_block": "anytime",
-    "transcript_first_line": "Before you go in, pause right where you are.",
-    "source_hash": "8c7e4fb2",
-    "mood": [
-      "worried",
-      "doubting"
-    ],
-    "situation": [
-      "conversation_ahead"
-    ],
-    "need": [
-      "calm",
-      "confident"
-    ]
+    "transcript_first_line": "Before the day gets busy, take a moment to arrive.",
+    "source": "audio-source/resets/start-your-day-with-clarity.flac",
+    "source_sha": "54d57249",
+    "master_version": 3,
+    "lufs": -16.8,
+    "true_peak": -1.5,
+    "kbps": 64
   },
   {
     "id": "midday-reset-without-losing-momentum",
     "file": "midday-reset-without-losing-momentum.mp3",
     "title": "Midday Reset Without Losing Momentum",
-    "duration_sec": 74.2,
+    "duration_sec": 76.1,
     "time_block": "midday",
-    "transcript_first_line": "It's the middle of the day, you've already handled a lot, and there's still more ahead.",
-    "source_hash": "f2110269",
+    "time_blocks": [
+      "midday"
+    ],
+    "time_locked": true,
+    "is_hero": true,
+    "intents": [],
     "mood": [
       "okay",
       "drained",
@@ -81,35 +62,111 @@
     "need": [
       "clear",
       "get_going"
-    ]
+    ],
+    "explore_group": "work",
+    "explore_rank": 2,
+    "related": [
+      "too-much-to-do",
+      "when-you-feel-drained"
+    ],
+    "transcript_first_line": "It's the middle of the day, you've already handled a lot, and there's still more ahead.",
+    "source": "audio-source/resets/midday-reset-without-losing-momentum.flac",
+    "source_sha": "c6cc6a4c",
+    "master_version": 3,
+    "lufs": -16.7,
+    "true_peak": -1.9,
+    "kbps": 64
   },
   {
-    "id": "after-a-difficult-interaction",
-    "file": "after-a-difficult-interaction.mp3",
-    "title": "After a Difficult Interaction",
-    "duration_sec": 86.5,
-    "time_block": "anytime",
-    "transcript_first_line": "That interaction may still be with you, maybe someone spoke sharply, maybe there was disagreement",
-    "source_hash": "b132bda2",
+    "id": "when-the-day-feels-heavy",
+    "file": "when-the-day-feels-heavy.mp3",
+    "title": "When the Day Feels Heavy",
+    "duration_sec": 57.1,
+    "time_block": "afternoon",
+    "time_blocks": [
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": true,
+    "intents": [],
     "mood": [
-      "upset"
+      "drained",
+      "overwhelmed"
     ],
     "situation": [
-      "someone_upset"
+      "low_energy",
+      "too_much"
     ],
     "need": [
-      "let_go",
+      "get_going",
+      "clear"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 2,
+    "related": [
+      "when-you-feel-drained",
+      "when-you-cant-focus"
+    ],
+    "transcript_first_line": "The day feels heavier than it did a few hours ago.",
+    "source": "audio-source/resets/when-the-day-feels-heavy.flac",
+    "source_sha": "ebd84b7c",
+    "master_version": 3,
+    "lufs": -16.8,
+    "true_peak": -2.3,
+    "kbps": 64
+  },
+  {
+    "id": "when-you-feel-drained",
+    "file": "when-you-feel-drained.mp3",
+    "title": "When You Feel Drained",
+    "duration_sec": 66.5,
+    "time_block": "afternoon",
+    "time_blocks": [
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "drained"
+    ],
+    "mood": [
+      "drained"
+    ],
+    "situation": [
+      "low_energy"
+    ],
+    "need": [
+      "get_going",
       "calm"
-    ]
+    ],
+    "explore_group": "mind",
+    "explore_rank": 3,
+    "related": [
+      "when-the-day-feels-heavy",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "And you've been working for a while, and your energy is lower than it was earlier.",
+    "source": "audio-source/resets/when-you-feel-drained.flac",
+    "source_sha": "0bc50397",
+    "master_version": 3,
+    "lufs": -16.7,
+    "true_peak": -2.3,
+    "kbps": 64
   },
   {
     "id": "end-of-the-day-leave-work-where-it-is",
     "file": "end-of-the-day-leave-work-where-it-is.mp3",
     "title": "End of the Day, Leave Work Where It Is",
-    "duration_sec": 70.9,
+    "duration_sec": 72.4,
     "time_block": "evening",
-    "transcript_first_line": "The workday is coming to an end, and your mind may still be carrying things with it.",
-    "source_hash": "9a6e2e25",
+    "time_blocks": [
+      "evening"
+    ],
+    "time_locked": true,
+    "is_hero": true,
+    "intents": [
+      "cant_switch_off"
+    ],
     "mood": [
       "overwhelmed",
       "worried",
@@ -121,16 +178,193 @@
     "need": [
       "let_go",
       "calm"
-    ]
+    ],
+    "explore_group": "life",
+    "explore_rank": 1,
+    "related": [
+      "the-day-is-over",
+      "after-a-difficult-interaction"
+    ],
+    "transcript_first_line": "The workday is coming to an end, and your mind may still be carrying things with it.",
+    "source": "audio-source/resets/end-of-the-day-leave-work-where-it-is.flac",
+    "source_sha": "3c8de2f4",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -2.1,
+    "kbps": 64
+  },
+  {
+    "id": "the-day-is-over",
+    "file": "the-day-is-over.mp3",
+    "title": "The Day Is Over",
+    "duration_sec": 73,
+    "time_block": "night",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": true,
+    "is_hero": true,
+    "intents": [
+      "cant_switch_off"
+    ],
+    "mood": [
+      "worried",
+      "drained",
+      "overwhelmed"
+    ],
+    "situation": [
+      "switch_off"
+    ],
+    "need": [
+      "let_go",
+      "calm"
+    ],
+    "explore_group": "life",
+    "explore_rank": 2,
+    "related": [
+      "when-youre-worried-about-a-mistake",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "The day is over, but your mind may still be working thinking about what happened today,",
+    "source": "audio-source/resets/the-day-is-over.flac",
+    "source_sha": "ea90f3a6",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "when-you-cant-start",
+    "file": "when-you-cant-start.mp3",
+    "title": "When You Can't Start",
+    "duration_sec": 62.2,
+    "time_block": "morning",
+    "time_blocks": [
+      "morning",
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "cant_start"
+    ],
+    "mood": [
+      "stuck",
+      "overwhelmed"
+    ],
+    "situation": [
+      "cant_start"
+    ],
+    "need": [
+      "get_going"
+    ],
+    "explore_group": "work",
+    "explore_rank": 5,
+    "related": [
+      "too-much-to-do",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "There's a task in front of you that you haven't started yet.",
+    "source": "audio-source/resets/when-you-cant-start.flac",
+    "source_sha": "be5358aa",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -2.3,
+    "kbps": 64
+  },
+  {
+    "id": "too-much-to-do",
+    "file": "too-much-to-do.mp3",
+    "title": "Too Much to Do",
+    "duration_sec": 72.9,
+    "time_block": "morning",
+    "time_blocks": [
+      "morning",
+      "midday"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "too_much"
+    ],
+    "mood": [
+      "overwhelmed",
+      "scattered"
+    ],
+    "situation": [
+      "too_much"
+    ],
+    "need": [
+      "clear",
+      "calm"
+    ],
+    "explore_group": "work",
+    "explore_rank": 3,
+    "related": [
+      "when-you-cant-start",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "When everything feels important, it's hard to know where to start.",
+    "source": "audio-source/resets/too-much-to-do.flac",
+    "source_sha": "b6bf3bf7",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.3,
+    "kbps": 64
+  },
+  {
+    "id": "before-an-important-meeting",
+    "file": "before-an-important-meeting.mp3",
+    "title": "Before an Important Meeting",
+    "duration_sec": 75.8,
+    "time_block": "midday",
+    "time_blocks": [
+      "midday"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "big_meeting"
+    ],
+    "mood": [
+      "worried",
+      "doubting"
+    ],
+    "situation": [
+      "conversation_ahead"
+    ],
+    "need": [
+      "calm",
+      "confident"
+    ],
+    "explore_group": "work",
+    "explore_rank": 7,
+    "related": [
+      "60-second-reset",
+      "before-you-reply"
+    ],
+    "transcript_first_line": "Before you go in, pause right where you are.",
+    "source": "audio-source/resets/before-an-important-meeting.flac",
+    "source_sha": "acbd163c",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -2.4,
+    "kbps": 64
   },
   {
     "id": "before-you-reply",
     "file": "before-you-reply.mp3",
     "title": "Before You Reply",
-    "duration_sec": 59.8,
-    "time_block": "anytime",
-    "transcript_first_line": "Before you reply, give yourself a moment.",
-    "source_hash": "85926c2c",
+    "duration_sec": 61.5,
+    "time_block": "afternoon",
+    "time_blocks": [
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "about_to_reply"
+    ],
     "mood": [
       "upset",
       "worried"
@@ -141,74 +375,71 @@
     "need": [
       "calm",
       "clear"
-    ]
+    ],
+    "explore_group": "work",
+    "explore_rank": 9,
+    "related": [
+      "after-a-difficult-interaction",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "Before you reply, give yourself a moment.",
+    "source": "audio-source/resets/before-you-reply.flac",
+    "source_sha": "1e6eb043",
+    "master_version": 3,
+    "lufs": -16.8,
+    "true_peak": -2.7,
+    "kbps": 64
   },
   {
-    "id": "when-youre-worried-about-a-mistake",
-    "file": "when-youre-worried-about-a-mistake.mp3",
-    "title": "When You're Worried About a Mistake",
-    "duration_sec": 67.8,
-    "time_block": "anytime",
-    "transcript_first_line": "Something didn't go the way you intended, maybe you made a mistake, maybe you missed something",
-    "source_hash": "0a4e69a7",
+    "id": "after-a-difficult-interaction",
+    "file": "after-a-difficult-interaction.mp3",
+    "title": "After a Difficult Interaction",
+    "duration_sec": 88.2,
+    "time_block": "evening",
+    "time_blocks": [
+      "evening"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [],
     "mood": [
-      "worried",
-      "doubting"
+      "upset"
     ],
     "situation": [
-      "mistake"
+      "someone_upset"
     ],
     "need": [
-      "calm",
-      "let_go"
-    ]
-  },
-  {
-    "id": "when-you-cant-start",
-    "file": "when-you-cant-start.mp3",
-    "title": "When You Can't Start",
-    "duration_sec": 60.6,
-    "time_block": "anytime",
-    "transcript_first_line": "There's a task in front of you that you haven't started yet.",
-    "source_hash": "90543881",
-    "mood": [
-      "stuck",
-      "overwhelmed"
-    ],
-    "situation": [
-      "cant_start"
-    ],
-    "need": [
-      "get_going"
-    ]
-  },
-  {
-    "id": "when-you-feel-drained",
-    "file": "when-you-feel-drained.mp3",
-    "title": "When You Feel Drained",
-    "duration_sec": 64.7,
-    "time_block": "afternoon",
-    "transcript_first_line": "And you've been working for a while, and your energy is lower than it was earlier.",
-    "source_hash": "51e209e7",
-    "mood": [
-      "drained"
-    ],
-    "situation": [
-      "low_energy"
-    ],
-    "need": [
-      "get_going",
+      "let_go",
       "calm"
-    ]
+    ],
+    "explore_group": "mind",
+    "explore_rank": 5,
+    "related": [
+      "when-someone-upset-you",
+      "before-you-reply"
+    ],
+    "transcript_first_line": "That interaction may still be with you, maybe someone spoke sharply, maybe there was disagreement",
+    "source": "audio-source/resets/after-a-difficult-interaction.flac",
+    "source_sha": "4fc9e195",
+    "master_version": 3,
+    "lufs": -16.8,
+    "true_peak": -2.1,
+    "kbps": 64
   },
   {
     "id": "saying-no-clearly",
     "file": "saying-no-clearly.mp3",
     "title": "Saying No Clearly",
-    "duration_sec": 69.6,
-    "time_block": "anytime",
-    "transcript_first_line": "Someone has asked you to take on one more thing.",
-    "source_hash": "6dcc27d9",
+    "duration_sec": 71.3,
+    "time_block": "evening",
+    "time_blocks": [
+      "evening"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "say_no"
+    ],
     "mood": [
       "overwhelmed",
       "worried"
@@ -220,58 +451,72 @@
     "need": [
       "confident",
       "clear"
-    ]
+    ],
+    "explore_group": "work",
+    "explore_rank": 10,
+    "related": [
+      "too-much-to-do",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "Someone has asked you to take on one more thing.",
+    "source": "audio-source/resets/saying-no-clearly.flac",
+    "source_sha": "6f886a78",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.1,
+    "kbps": 64
   },
   {
-    "id": "the-day-is-over",
-    "file": "the-day-is-over.mp3",
-    "title": "The Day Is Over",
-    "duration_sec": 71.5,
+    "id": "when-youre-worried-about-a-mistake",
+    "file": "when-youre-worried-about-a-mistake.mp3",
+    "title": "When You're Worried About a Mistake",
+    "duration_sec": 69.6,
     "time_block": "night",
-    "transcript_first_line": "The day is over, but your mind may still be working thinking about what happened today,",
-    "source_hash": "21352482",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "worried_mistake"
+    ],
     "mood": [
       "worried",
-      "drained",
-      "overwhelmed"
+      "doubting"
     ],
     "situation": [
-      "switch_off"
+      "mistake"
     ],
     "need": [
-      "let_go",
-      "calm"
-    ]
-  },
-  {
-    "id": "60-second-reset",
-    "file": "60-second-reset.mp3",
-    "title": "60-Second Reset",
-    "duration_sec": 89.7,
-    "time_block": "anytime",
-    "transcript_first_line": "Pause for a moment, you don't fix anything right now.",
-    "source_hash": "7efae08b",
-    "mood": [
-      "okay",
-      "overwhelmed",
-      "worried",
-      "drained",
-      "scattered",
-      "upset"
+      "calm",
+      "let_go"
     ],
-    "situation": [],
-    "need": [
-      "calm"
-    ]
+    "explore_group": "mind",
+    "explore_rank": 9,
+    "related": [
+      "the-day-is-over",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "Something didn't go the way you intended, maybe you made a mistake, maybe you missed something",
+    "source": "audio-source/resets/when-youre-worried-about-a-mistake.flac",
+    "source_sha": "7193a84a",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -2.7,
+    "kbps": 64
   },
   {
     "id": "when-someone-upset-you",
     "file": "when-someone-upset-you.mp3",
     "title": "When Someone Upset You",
-    "duration_sec": 62.1,
+    "duration_sec": 63.9,
     "time_block": "anytime",
-    "transcript_first_line": "That interaction may still be with you.",
-    "source_hash": "d0f9f360",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "someone_upset"
+    ],
     "mood": [
       "upset"
     ],
@@ -281,16 +526,33 @@
     "need": [
       "clear",
       "let_go"
-    ]
+    ],
+    "explore_group": "mind",
+    "explore_rank": 4,
+    "related": [
+      "after-a-difficult-interaction",
+      "before-you-reply"
+    ],
+    "transcript_first_line": "That interaction may still be with you.",
+    "source": "audio-source/resets/when-someone-upset-you.flac",
+    "source_sha": "36605b54",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -1.5,
+    "kbps": 64
   },
   {
     "id": "when-you-feel-criticised",
     "file": "when-you-feel-criticised.mp3",
     "title": "When You Feel Criticised",
-    "duration_sec": 61.3,
+    "duration_sec": 63,
     "time_block": "anytime",
-    "transcript_first_line": "That feedback may still be with you.",
-    "source_hash": "f3c3e25b",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "criticised"
+    ],
     "mood": [
       "upset",
       "doubting"
@@ -301,16 +563,33 @@
     "need": [
       "let_go",
       "clear"
-    ]
+    ],
+    "explore_group": "mind",
+    "explore_rank": 6,
+    "related": [
+      "when-you-doubt-yourself",
+      "before-you-reply"
+    ],
+    "transcript_first_line": "That feedback may still be with you.",
+    "source": "audio-source/resets/when-you-feel-criticised.flac",
+    "source_sha": "6d4ae480",
+    "master_version": 3,
+    "lufs": -16.7,
+    "true_peak": -2.1,
+    "kbps": 64
   },
   {
     "id": "when-you-cant-focus",
     "file": "when-you-cant-focus.mp3",
     "title": "When You Can't Focus",
-    "duration_sec": 64.8,
+    "duration_sec": 66.3,
     "time_block": "anytime",
-    "transcript_first_line": "You know what you need to work on, but your attention keeps moving somewhere else.",
-    "source_hash": "78688aa5",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "cant_focus"
+    ],
     "mood": [
       "scattered",
       "stuck"
@@ -321,37 +600,33 @@
     "need": [
       "clear",
       "get_going"
-    ]
-  },
-  {
-    "id": "when-the-day-feels-heavy",
-    "file": "when-the-day-feels-heavy.mp3",
-    "title": "When the Day Feels Heavy",
-    "duration_sec": 55.2,
-    "time_block": "afternoon",
-    "transcript_first_line": "The day feels heavier than it did a few hours ago.",
-    "source_hash": "00bc1320",
-    "mood": [
-      "drained",
-      "overwhelmed"
     ],
-    "situation": [
-      "low_energy",
-      "too_much"
+    "explore_group": "work",
+    "explore_rank": 6,
+    "related": [
+      "when-everything-feels-urgent",
+      "when-you-cant-start"
     ],
-    "need": [
-      "get_going",
-      "clear"
-    ]
+    "transcript_first_line": "You know what you need to work on, but your attention keeps moving somewhere else.",
+    "source": "audio-source/resets/when-you-cant-focus.flac",
+    "source_sha": "26e06ccf",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.6,
+    "kbps": 64
   },
   {
     "id": "when-you-doubt-yourself",
     "file": "when-you-doubt-yourself.mp3",
     "title": "When You Doubt Yourself",
-    "duration_sec": 70.1,
+    "duration_sec": 71.9,
     "time_block": "anytime",
-    "transcript_first_line": "You may be questioning yourself today wondering if you know enough whether you are handling",
-    "source_hash": "3b9308cc",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "self_doubt"
+    ],
     "mood": [
       "doubting",
       "worried"
@@ -363,16 +638,33 @@
     "need": [
       "confident",
       "get_going"
-    ]
+    ],
+    "explore_group": "mind",
+    "explore_rank": 7,
+    "related": [
+      "before-an-important-meeting",
+      "after-a-setback"
+    ],
+    "transcript_first_line": "You may be questioning yourself today wondering if you know enough whether you are handling",
+    "source": "audio-source/resets/when-you-doubt-yourself.flac",
+    "source_sha": "04bd0394",
+    "master_version": 3,
+    "lufs": -16.7,
+    "true_peak": -2.6,
+    "kbps": 64
   },
   {
     "id": "after-a-setback",
     "file": "after-a-setback.mp3",
     "title": "After a Setback",
-    "duration_sec": 61.4,
+    "duration_sec": 63.2,
     "time_block": "anytime",
-    "transcript_first_line": "That didn't go the way you wanted.",
-    "source_hash": "b6569a1e",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "setback"
+    ],
     "mood": [
       "upset",
       "doubting",
@@ -385,16 +677,33 @@
     "need": [
       "let_go",
       "get_going"
-    ]
+    ],
+    "explore_group": "mind",
+    "explore_rank": 8,
+    "related": [
+      "when-youre-worried-about-a-mistake",
+      "when-you-doubt-yourself"
+    ],
+    "transcript_first_line": "That didn't go the way you wanted.",
+    "source": "audio-source/resets/after-a-setback.flac",
+    "source_sha": "855c6042",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -2.4,
+    "kbps": 64
   },
   {
     "id": "when-youre-waiting-for-an-answer",
     "file": "when-youre-waiting-for-an-answer.mp3",
     "title": "When You're Waiting for an Answer",
-    "duration_sec": 59.9,
+    "duration_sec": 61.6,
     "time_block": "anytime",
-    "transcript_first_line": "You're waiting for an answer, and there's nothing more you can do about it right now.",
-    "source_hash": "e245d9ef",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "waiting"
+    ],
     "mood": [
       "worried",
       "scattered"
@@ -405,16 +714,33 @@
     "need": [
       "calm",
       "let_go"
-    ]
+    ],
+    "explore_group": "work",
+    "explore_rank": 12,
+    "related": [
+      "when-you-cant-focus",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "You're waiting for an answer, and there's nothing more you can do about it right now.",
+    "source": "audio-source/resets/when-youre-waiting-for-an-answer.flac",
+    "source_sha": "ee32b46c",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.4,
+    "kbps": 64
   },
   {
     "id": "before-a-difficult-conversation",
     "file": "before-a-difficult-conversation.mp3",
     "title": "Before a Difficult Conversation",
-    "duration_sec": 82.1,
+    "duration_sec": 83.9,
     "time_block": "anytime",
-    "transcript_first_line": "You need to have a difficult conversation.",
-    "source_hash": "1cd29477",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "hard_conversation"
+    ],
     "mood": [
       "worried",
       "upset"
@@ -425,16 +751,33 @@
     "need": [
       "confident",
       "clear"
-    ]
+    ],
+    "explore_group": "work",
+    "explore_rank": 8,
+    "related": [
+      "before-an-important-meeting",
+      "saying-no-clearly"
+    ],
+    "transcript_first_line": "You need to have a difficult conversation.",
+    "source": "audio-source/resets/before-a-difficult-conversation.flac",
+    "source_sha": "5a5d393f",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.4,
+    "kbps": 64
   },
   {
     "id": "when-you-need-to-make-a-difficult-decision",
     "file": "when-you-need-to-make-a-difficult-decision.mp3",
     "title": "When You Need to Make a Difficult Decision",
-    "duration_sec": 73.0,
+    "duration_sec": 74.7,
     "time_block": "anytime",
-    "transcript_first_line": "You have a decision to make and neither option feels completely clear.",
-    "source_hash": "24e1fe67",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "decision"
+    ],
     "mood": [
       "stuck",
       "worried"
@@ -445,16 +788,33 @@
     "need": [
       "clear",
       "confident"
-    ]
+    ],
+    "explore_group": "work",
+    "explore_rank": 11,
+    "related": [
+      "when-everything-feels-urgent",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "You have a decision to make and neither option feels completely clear.",
+    "source": "audio-source/resets/when-you-need-to-make-a-difficult-decision.flac",
+    "source_sha": "8c0d70a7",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -2.4,
+    "kbps": 64
   },
   {
     "id": "when-everything-feels-urgent",
     "file": "when-everything-feels-urgent.mp3",
     "title": "When Everything Feels Urgent",
-    "duration_sec": 64.9,
+    "duration_sec": 66.7,
     "time_block": "anytime",
-    "transcript_first_line": "Right now, everything feels urgent.",
-    "source_hash": "4919e4bb",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "urgent"
+    ],
     "mood": [
       "overwhelmed",
       "scattered"
@@ -466,6 +826,52 @@
     "need": [
       "clear",
       "calm"
-    ]
+    ],
+    "explore_group": "work",
+    "explore_rank": 4,
+    "related": [
+      "too-much-to-do",
+      "when-you-cant-focus"
+    ],
+    "transcript_first_line": "Right now, everything feels urgent.",
+    "source": "audio-source/resets/when-everything-feels-urgent.flac",
+    "source_sha": "62c3e232",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -2.6,
+    "kbps": 64
+  },
+  {
+    "id": "60-second-reset",
+    "file": "60-second-reset.mp3",
+    "title": "60-Second Reset",
+    "duration_sec": 91.4,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [],
+    "mood": [
+      "okay",
+      "overwhelmed",
+      "worried",
+      "drained",
+      "scattered",
+      "upset"
+    ],
+    "situation": [],
+    "need": [
+      "calm"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 1,
+    "related": [],
+    "transcript_first_line": "Pause for a moment, you don't fix anything right now.",
+    "source": "audio-source/resets/60-second-reset.flac",
+    "source_sha": "cf745e63",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.3,
+    "kbps": 64
   }
 ]

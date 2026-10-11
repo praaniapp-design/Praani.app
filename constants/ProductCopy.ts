@@ -16,7 +16,8 @@ export const ProductCopy = {
   membership: {
     title: 'Membership',
     headline: 'Keep your desk-day resets.',
-    subhead: 'Membership keeps Moments continuous. Corporate ₹1,999 / financial year — Welcome Kit worth ₹1,500 supports Soft Listening (earbuds).',
+    subhead:
+      'Membership keeps Moments continuous. Corporate ₹1,999 / financial year — Welcome Kit worth ₹1,500 supports Soft Listening (earbuds).',
     detailsHeadline: 'Almost there',
     detailsSubheadCorporate: 'Organization details and mobile, then continue to membership.',
     detailsSubheadPublic: 'Your name and mobile, then continue to membership.',
@@ -202,7 +203,7 @@ export const ProductCopy = {
       unavailable: 'Membership service is unavailable. Refresh and try again.',
       paymentFailed: 'Payment could not be completed.',
       paymentConfirming:
-        'Payment received — confirming with the bank. Wait a moment, then try again.',
+        'Payment received — we’re confirming it now. Give it a moment, then try again.',
       receiptFailed: 'Receipt could not be downloaded.',
       receiptNameRequired: 'Add your full name before downloading the receipt.',
       otpRequired: 'That code could not be verified. Request a new code and try again.',
@@ -308,9 +309,8 @@ export const ProductCopy = {
     mobileInvalid: 'Enter a valid 10-digit Indian mobile.',
     mobileUnverifiedHint: 'Not verified yet — you can change this number.',
     pitchTitle: 'Everything, for a year',
-    pitchPromise: 'Keep desk-day resets energy.',
-    pitchBody:
-      'Corporate ₹1,999 / year · Public ₹3,999 / 12 months.',
+    pitchPromise: 'Keep your desk-day resets going all year.',
+    pitchBody: 'Corporate ₹1,999 / year · Public ₹3,999 / 12 months.',
     pitchCorporateName: 'Corporate',
     pitchCorporatePrice: '₹1,999',
     pitchCorporatePeriod: '/ year',
@@ -476,7 +476,8 @@ export const ProductCopy = {
   paywall: {
     eyebrow: 'MEMBERSHIP',
     title: 'Keep your desk-day resets.',
-    subtitle: 'Membership keeps Moments continuous. Corporate ₹1,999 · Kit ₹1,500 (earbuds) supports Soft Listening.',
+    subtitle:
+      'Membership keeps Moments continuous. Corporate ₹1,999 · Kit ₹1,500 (earbuds) supports Soft Listening.',
     planNote: 'Corporate ₹1,999 per financial year · Public Access ₹3,999 per year.',
     cta: 'See membership',
     dismiss: 'Not now',

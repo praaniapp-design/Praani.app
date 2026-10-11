@@ -23,7 +23,11 @@
     "ios": {
       "supportsTablet": true,
       "buildNumber": "20",
-      "infoPlist": {},
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      },
       "bundleIdentifier": "com.praani.app"
     },
     "android": {

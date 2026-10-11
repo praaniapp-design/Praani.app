@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { NavigationContext } from '@react-navigation/native'
 import { Atmosphere } from '../Atmosphere'
 import { Orb } from '../Orb'
 import { BeginButton } from './BeginButton'
@@ -12,7 +13,7 @@ import { ResetFlow } from './ResetFlow'
 import { injectMomentCss } from '../../css/injectMomentCss'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { MOODS, type MoodId, type NeedId, type SituationId } from '../../content/mind'
-import { needsFor, recommend, situationsFor, type MindResult, type Tagged } from '../../logic/mindRoute'
+import { DIRECT_MOODS, needsFor, recommend, situationsFor, type MindResult, type Tagged } from '../../logic/mindRoute'
 import { doneTodaySet, loadResetLog, saveMindAnswers, type ResetEntry } from '../../state/resetStore'
 import { FONT, RESET_PALETTE as P } from '../../theme/resetPalette'
 import { fmtDuration } from '../../utils/duration'
@@ -26,8 +27,24 @@ type Props = {
   now?: Date
 }
 
-export function MindFlow({ onExit, onboarding, now: nowProp }: Props) {
+export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) {
   const reduced = useReducedMotion()
+  const nav = React.useContext(NavigationContext)
+  const exiting = useRef(false)
+  // Web: each step forward pushes a browser-history entry so the browser back button steps back
+  // inside the flow. `depth` counts entries we pushed; they're unwound before leaving the flow.
+  const web = Platform.OS === 'web' && typeof window !== 'undefined' && !!window.history
+  const depth = useRef(0)
+  const pendingExit = useRef(false)
+  const onExit = () => {
+    if (web && depth.current > 0) {
+      pendingExit.current = true
+      window.history.go(-depth.current)
+      return
+    }
+    exiting.current = true
+    exitProp()
+  }
   const [step, setStep] = useState<Step>(1)
   const [mood, setMood] = useState<MoodId | null>(null)
   const [situation, setSituation] = useState<SituationId | null>(null)
@@ -38,8 +55,8 @@ export function MindFlow({ onExit, onboarding, now: nowProp }: Props) {
 
   useEffect(() => { injectMomentCss(); loadResetLog().then(setLog) }, [])
 
-  const sits = useMemo(() => (mood ? situationsFor(mood) : []), [mood])
-  const needs = useMemo(() => (mood && situation ? needsFor(mood, situation) : []), [mood, situation])
+  const sits = useMemo(() => (mood ? situationsFor(mood, undefined, now) : []), [mood, now])
+  const needs = useMemo(() => (mood && situation ? needsFor(mood, situation, undefined, now) : []), [mood, situation, now])
   const result: MindResult | null = useMemo(
     () => (mood ? recommend({ mood, situation: situation ?? undefined, need: need ?? undefined }, { now, log, doneToday: doneTodaySet(log, now) }) : null),
     [mood, situation, need, now, log]
@@ -59,12 +76,70 @@ export function MindFlow({ onExit, onboarding, now: nowProp }: Props) {
     ],
   }
 
-  const back = () => {
+  const stepBack = () => {
     if (step === 1) onExit()
     else if (step === 2) setStep(1)
     else if (step === 3) setStep(2)
-    else if (step === 'result') setStep(needs.length ? 3 : 2)
+    else if (step === 'result') setStep(mood && DIRECT_MOODS.has(mood) ? 1 : needs.length ? 3 : 2)
   }
+
+  /** Header back: on web consume our history entry (popstate then steps back), else step back directly. */
+  const back = () => {
+    if (web && depth.current > 0 && step !== 1) window.history.back()
+    else stepBack()
+  }
+
+  // Hardware / browser back on steps 2–3, result or player steps back inside the flow instead of leaving it.
+  const stepRef = useRef(step)
+  stepRef.current = step
+  const backRef = useRef(stepBack)
+  backRef.current = stepBack
+  const exitRef = useRef(exitProp)
+  exitRef.current = exitProp
+
+  const order = (x: Step) => (x === 1 ? 1 : x === 2 ? 2 : x === 3 ? 3 : x === 'result' ? 4 : 5)
+  const prevOrder = useRef(order(step))
+  useEffect(() => {
+    const o = order(step)
+    if (web && o > prevOrder.current) {
+      window.history.pushState(window.history.state, '')
+      depth.current += 1
+    }
+    prevOrder.current = o
+  }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!web) return
+    // Capture phase on window runs before React Navigation's popstate listener, so it never sees our entries.
+    const onPop = (e: PopStateEvent) => {
+      if (pendingExit.current) {
+        e.stopImmediatePropagation()
+        pendingExit.current = false
+        depth.current = 0
+        exiting.current = true
+        exitRef.current()
+        return
+      }
+      if (depth.current > 0) {
+        e.stopImmediatePropagation()
+        depth.current -= 1
+        if (stepRef.current === 1) { exiting.current = true; exitRef.current() }
+        else if (stepRef.current === 'play') setStep('result')
+        else backRef.current()
+      }
+    }
+    window.addEventListener('popstate', onPop, true)
+    return () => window.removeEventListener('popstate', onPop, true)
+  }, [web])
+  useEffect(() => {
+    if (!nav) return
+    return nav.addListener('beforeRemove', (e) => {
+      const st = stepRef.current
+      if (exiting.current || st === 1) return
+      e.preventDefault()
+      if (st === 'play') setStep('result')
+      else backRef.current()
+    })
+  }, [nav])
 
   const play = (tr: Tagged) => {
     if (mood) void saveMindAnswers({ mood, situation: situation ?? undefined, need: need ?? undefined })
@@ -79,6 +154,7 @@ export function MindFlow({ onExit, onboarding, now: nowProp }: Props) {
         onClose={() => setStep('result')}
         onElse={() => { setSituation(null); setNeed(null); setStep(2); loadResetLog().then(setLog) }}
         onDone={onExit}
+        moodBefore={mood ?? undefined}
       />
     )
   }
@@ -112,8 +188,8 @@ export function MindFlow({ onExit, onboarding, now: nowProp }: Props) {
             <Text style={s.kicker}>{onboarding ? "Let's start with right now" : "What's on your mind?"}</Text>
             <Text style={s.q} accessibilityRole="header">{onboarding ? 'How are you feeling right now?' : 'How are you feeling?'}</Text>
             <View style={s.pills}>
-              {MOODS.filter((m) => situationsFor(m.id).length).map((m) => (
-                <Pill key={m.id} label={m.label} testID={`mood-${m.id}`} onPress={() => { setMood(m.id); setSituation(null); setNeed(null); setStep(2) }} />
+              {MOODS.filter((m) => DIRECT_MOODS.has(m.id) || situationsFor(m.id, undefined, now).length).map((m) => (
+                <Pill key={m.id} label={m.label} testID={`mood-${m.id}`} onPress={() => { setMood(m.id); setSituation(null); setNeed(null); setStep(DIRECT_MOODS.has(m.id) ? 'result' : 2) }} />
               ))}
             </View>
           </>
@@ -127,7 +203,7 @@ export function MindFlow({ onExit, onboarding, now: nowProp }: Props) {
               {sits.map((x) => (
                 <Pill key={x.id} label={x.label} testID={`sit-${x.id}`} onPress={() => {
                   setSituation(x.id); setNeed(null)
-                  setStep(needsFor(mood!, x.id).length ? 3 : 'result')
+                  setStep(needsFor(mood!, x.id, undefined, now).length ? 3 : 'result')
                 }} />
               ))}
             </View>

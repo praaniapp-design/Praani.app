@@ -5,9 +5,9 @@ import type { ImageSourcePropType } from 'react-native'
  * Each session id maps to a distinct asset so carousels never show the same image twice in a row.
  */
 export const ESSENTIALS_LOCAL_COVERS: Record<string, ImageSourcePropType> = {
-  'essential-body-scan-3': require('../assets/images/meditate6.jpg'),
-  'essential-breathing-6': require('../assets/images/meditate5.jpg'),
-  'essential-complete-19': require('../assets/images/rocks.jpg'),
+  '60-second-reset': require('../assets/images/meditate6.jpg'),
+  'too-much-to-do': require('../assets/images/meditate5.jpg'),
+  'the-day-is-over': require('../assets/images/rocks.jpg'),
 }
 
 /** Fallback pool when a session has no mapped cover — used to avoid blank greys. */

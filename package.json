@@ -34,7 +34,9 @@
     "lint": "eslint --ext .js,.jsx,.ts,.tsx ./",
     "typecheck": "tsc --noEmit",
     "theme:guard": "node scripts/check-theme-colors.js",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "build:resets": "node scripts/build-resets.js",
+    "check:resets": "node scripts/build-resets.js --check"
   },
   "jest": {
     "preset": "jest-expo",

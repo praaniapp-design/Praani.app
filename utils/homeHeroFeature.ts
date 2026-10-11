@@ -21,12 +21,12 @@ export const HOME_HERO_SLIDES: HomeFeature[] = [
   },
   {
     id: 'meditate-hero',
-    title: 'Meditation',
-    subtitle: 'Binaural audio · focus, calm & sleep',
+    title: 'Resets',
+    subtitle: 'One-minute guided voice resets',
     image: require('../assets/images/home/home-meditation-hero.webp'),
-    route: 'MeditoHome',
+    route: 'ResetExplore',
     accentColor: '#3D5A4C',
-    ctaLabel: 'Browse sessions',
+    ctaLabel: 'Explore resets',
   },
 ]
 

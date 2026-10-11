@@ -236,8 +236,8 @@ export const DEFAULT_CUSTOM_DAILY_FLOW: DailyRoutineStep[] = [
   { modality: 'walk', targetMinutes: 10, label: 'Walk · 10 min' },
   {
     modality: 'listen',
-    soundTrackId: 'essential-body-scan-3',
-    label: 'Body scan · 3 min',
+    soundTrackId: '60-second-reset',
+    label: '60-Second Reset · 1:31',
   },
 ]
 

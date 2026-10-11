@@ -2,7 +2,7 @@ import { getTechniqueById } from '../data/breathingTechniques'
 import { getGuidedVideoById } from '../data/guidedVideos'
 import { getYogaCourseById } from '../data/yoga-data'
 import type { DailyRoutineStep } from '../data/resetProtocols'
-import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
+import { findListenSession } from '../services/listen/listenEssentialsLoader'
 
 export type SoftTotal = {
   /** Known minutes summed from content that has a duration. */
@@ -24,7 +24,7 @@ function stepMinutes(step: DailyRoutineStep): number | null {
       return course?.duration_minutes ?? null
     }
     case 'listen': {
-      const session = getBundledEssentialsCatalog().sessions.find((s) => s.id === step.soundTrackId)
+      const session = findListenSession(step.soundTrackId)
       if (!session) {
         return null
       }
@@ -103,8 +103,8 @@ export function resolveStepTitle(step: DailyRoutineStep): string {
     case 'yoga':
       return getYogaCourseById(step.courseId)?.name ?? 'Yoga'
     case 'listen': {
-      const session = getBundledEssentialsCatalog().sessions.find((s) => s.id === step.soundTrackId)
-      return session?.title ?? 'Meditate'
+      const session = findListenSession(step.soundTrackId)
+      return session?.title ?? 'Reset'
     }
     case 'walk':
       return `Walk · ${step.targetMinutes} min`
@@ -134,7 +134,7 @@ export function resolveStepMeta(step: DailyRoutineStep): string | null {
       return `${course.level} · ${course.duration_minutes} min`
     }
     case 'listen': {
-      const session = getBundledEssentialsCatalog().sessions.find((s) => s.id === step.soundTrackId)
+      const session = findListenSession(step.soundTrackId)
       return session?.durationLabel ?? (mins != null ? `${mins} min` : null)
     }
     case 'walk':

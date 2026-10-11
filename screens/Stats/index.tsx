@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 
 import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
@@ -14,7 +14,9 @@ import { HabitIconWell } from '../../components/habits/HabitIconWell'
 import { MoodTrendChart } from '../../components/premium/MoodTrendChart'
 import { Icon } from '../../components/ui/Icon'
 import { useAppSelector } from '../../hooks'
-import { useProgressStats, formatMinutes } from '../../hooks/useProgressStats'
+import { useProgressStats, formatMinutes, rangeStart } from '../../hooks/useProgressStats'
+import { loadResetLog, summariseResets, type ResetEntry } from '../../moment/state/resetStore'
+import { MOODS } from '../../moment/content/mind'
 import type { ModalityKey, StatsRange } from '../../hooks/useProgressStats'
 import { computeHabitStreak, habitTodayKey, isHabitDoneOn } from '../../engine/habitEngine'
 import { BADGE_LABELS } from '../../engine/streakEngine'
@@ -63,6 +65,27 @@ export default function StatsScreen() {
 
   const [range, setRange] = React.useState<StatsRange>('week')
   const stats = useProgressStats(range)
+
+  // Guided-reset before/after (mood picked in "What's on your mind?" → how they felt after).
+  const [resetLog, setResetLog] = React.useState<ResetEntry[]>([])
+  useFocusEffect(
+    React.useCallback(() => {
+      let live = true
+      loadResetLog()
+        .then((l) => live && setResetLog(l))
+        .catch(() => undefined)
+      return () => {
+        live = false
+      }
+    }, [])
+  )
+  const resetSummary = React.useMemo(
+    () => summariseResets(resetLog, rangeStart(range)),
+    [resetLog, range]
+  )
+  const topMoodLabel = resetSummary.topMood
+    ? MOODS.find((m) => m.id === resetSummary.topMood)?.label ?? null
+    : null
 
   const badges = useAppSelector((s) => s.yoga?.badgesEarned ?? [])
   const moodCheckins = useAppSelector((s) => s.mood?.dailyCheckins ?? [])
@@ -223,6 +246,12 @@ export default function StatsScreen() {
 
           <Text style={styles.sectionLabel}>Mood</Text>
           {todayMoodLine ? <Text style={styles.moodTodayLine}>Today · {todayMoodLine}</Text> : null}
+          {resetSummary.answered > 0 ? (
+            <Text style={styles.moodTodayLine} testID="progress-reset-outcomes">
+              After resets · felt better {resetSummary.better} of {resetSummary.answered}
+              {topMoodLabel ? ` · most often before: ${topMoodLabel}` : ''}
+            </Text>
+          ) : null}
           {moodCheckins.length > 0 ? (
             <MoodTrendChart checkins={moodCheckins} width={chartWidth} />
           ) : (

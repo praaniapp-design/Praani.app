@@ -41,7 +41,7 @@ const BREATHE_PICKS = getVisibleTechniques().slice(0, 10)
 
 const MOVE_PICKS = YOGA_COURSES.filter((c) => c.duration_minutes <= 30).slice(0, 14)
 
-const LISTEN_PICKS = getBundledEssentialsCatalog().sessions.slice(0, 12)
+const LISTEN_PICKS = getBundledEssentialsCatalog().sessions
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type PickerKind = JourneyBlockType | null
@@ -261,12 +261,12 @@ export default function JourneyBuilderScreen({ navigation }: Props) {
         )}
 
         {picker === 'listen' && (
-          <PickerSection title="Add listen" onClose={() => setPicker(null)}>
+          <PickerSection title="Add a reset" onClose={() => setPicker(null)}>
             {LISTEN_PICKS.map((s) => (
               <PickerRow
                 key={s.id}
                 label={s.title}
-                sub={`${Math.max(1, Math.round((s.durationMs ?? 0) / 60000))} min`}
+                sub={`${s.durationLabel} · guided reset`}
                 onPress={() => addListen(s)}
               />
             ))}

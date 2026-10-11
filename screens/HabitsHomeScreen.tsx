@@ -41,7 +41,7 @@ type PracticeTile = {
   hint: string
   icon: string
   accent: string
-  route: keyof Pick<MainStackParamList, 'YogaHome' | 'BreathingScreen' | 'MeditoHome'>
+  route: keyof Pick<MainStackParamList, 'YogaHome' | 'BreathingScreen' | 'ResetExplore'>
   done: boolean
 }
 
@@ -147,7 +147,7 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
         hint: 'Listen',
         icon: 'play-circle-outline',
         accent: HabitTheme.accent,
-        route: 'MeditoHome',
+        route: 'ResetExplore',
         done: done.meditate,
       },
     ]

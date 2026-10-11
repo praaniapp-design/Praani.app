@@ -20,6 +20,7 @@ import type { MainStackParamList } from '../types'
 import { moodPillToCheckin } from '../utils/homeMoodPills'
 import type { HomeMoodPillId } from '../utils/homeMoodPills'
 import { startResetFlow } from '../utils/resetFlowNavigation'
+import { resolveResetId } from '../services/listen/listenEssentialsLoader'
 import { goBackOrHome } from '../utils/navigateToMain'
 import type { DailyRoutineStep } from '../data/resetProtocols'
 import {
@@ -105,11 +106,17 @@ function navigateFirstStep(
       }
       navigation.navigate('GuidedVideoPlayer', { videoId: step.videoId })
       return
-    case 'listen':
-      navigation.navigate('MeditoHome')
+    case 'listen': {
+      const trackId = resolveResetId(step.soundTrackId)
+      if (trackId) {
+        navigation.navigate('MomentHome', { trackId })
+      } else {
+        navigation.navigate('ResetExplore')
+      }
       return
+    }
     default:
-      navigation.navigate('MeditoHome')
+      navigation.navigate('ResetExplore')
   }
 }
 

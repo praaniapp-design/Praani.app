@@ -1,7 +1,13 @@
 import fs from 'fs'
 import path from 'path'
 import { RESETS, INTENT_CHIPS, QUICK_RESET_ID, type ResetTrack } from '../moment/content/resets'
-import { availableChips, nextRelated, pickReset, timeBlockFor, trackForIntent } from '../moment/logic/routeReset'
+import {
+  availableChips,
+  nextRelated,
+  pickReset,
+  timeBlockFor,
+  trackForIntent,
+} from '../moment/logic/routeReset'
 
 const at = (h: number, m = 0) => new Date(2026, 9, 7, h, m, 0)
 const titles = (ts: ResetTrack[]) => ts.map((t) => t.title)
@@ -29,16 +35,28 @@ describe('manifest', () => {
 
 describe('time boundaries', () => {
   it.each([
-    [4, 59, 'night'], [5, 0, 'morning'], [10, 59, 'morning'], [11, 0, 'midday'],
-    [13, 59, 'midday'], [14, 0, 'afternoon'], [16, 59, 'afternoon'], [17, 0, 'evening'],
-    [20, 59, 'evening'], [21, 0, 'night'], [0, 0, 'night'],
+    [4, 59, 'night'],
+    [5, 0, 'morning'],
+    [10, 59, 'morning'],
+    [11, 0, 'midday'],
+    [13, 59, 'midday'],
+    [14, 0, 'afternoon'],
+    [16, 59, 'afternoon'],
+    [17, 0, 'evening'],
+    [20, 59, 'evening'],
+    [21, 0, 'night'],
+    [0, 0, 'night'],
   ])('%i:%i → %s', (h, m, b) => expect(timeBlockFor(at(h, m))).toBe(b))
 
   it.each([
     [7, 'Start Your Day With Clarity', ["When You Can't Start", 'Too Much to Do']],
     [12, 'Midday Reset Without Losing Momentum', ['Too Much to Do', 'Before an Important Meeting']],
     [15, 'When the Day Feels Heavy', ['When You Feel Drained', "When You Can't Start"]],
-    [18, 'End of the Day, Leave Work Where It Is', ['After a Difficult Interaction', 'Saying No Clearly']],
+    [
+      18,
+      'End of the Day, Leave Work Where It Is',
+      ['After a Difficult Interaction', 'Saying No Clearly'],
+    ],
     [23, 'The Day Is Over', ["When You're Worried About a Mistake"]],
     [3, 'The Day Is Over', ["When You're Worried About a Mistake"]],
   ])('%i:00 hero + alts', (h, hero, alts) => {
@@ -58,7 +76,10 @@ describe('anti-repeat', () => {
     expect(p.promoted).toBe(true)
   })
   it('max 2 alts, all done keeps order', () => {
-    const p = pickReset(at(7), new Set(['start-your-day-with-clarity', 'when-you-cant-start', 'too-much-to-do']))
+    const p = pickReset(
+      at(7),
+      new Set(['start-your-day-with-clarity', 'when-you-cant-start', 'too-much-to-do'])
+    )
     expect(p.hero.title).toBe('Start Your Day With Clarity')
     expect(p.alts.length).toBeLessThanOrEqual(2)
   })
@@ -88,8 +109,11 @@ describe('chips', () => {
   ])('%s at %i → %s', (id, h, title) => {
     expect(trackForIntent(id as never, at(h as number))?.title).toBe(title)
   })
-  it('all 9 chips available; unmapped chips auto-hide', () => {
-    expect(availableChips(at(12)).length).toBe(INTENT_CHIPS.length)
+  it('all chips available in the evening; time-locked-only chips hide outside their window', () => {
+    expect(availableChips(at(19)).length).toBe(INTENT_CHIPS.length)
+    // "Can't switch off" only maps to End of the Day / The Day Is Over, so it hides at noon.
+    expect(availableChips(at(12)).map((c) => c.id)).not.toContain('cant_switch_off')
+    expect(availableChips(at(12)).length).toBe(INTENT_CHIPS.length - 1)
     const without = RESETS.filter((r) => r.id !== 'saying-no-clearly')
     expect(availableChips(at(12), without).map((c) => c.id)).not.toContain('say_no')
   })
@@ -103,7 +127,8 @@ describe('chips', () => {
     expect(nextRelated('when-the-day-feels-heavy').id).toBe('when-you-feel-drained')
     expect(nextRelated('when-someone-upset-you').id).toBe('after-a-difficult-interaction')
   })
-  it('every chip has a reply line', () => INTENT_CHIPS.forEach((c) => expect(c.reply.length).toBeGreaterThan(10)))
+  it('every chip has a reply line', () =>
+    INTENT_CHIPS.forEach((c) => expect(c.reply.length).toBeGreaterThan(10)))
 })
 
 describe('related', () => {
@@ -116,6 +141,12 @@ describe('related', () => {
 
 import { fmtDuration } from '../moment/utils/duration'
 describe('fmtDuration', () => {
-  it.each([[59.8, '1:00'], [60, '1:00'], [59.4, '0:59'], [74.2, '1:14'], [89.7, '1:30'], [0, '0:00']])('%f → %s', (s, o) =>
-    expect(fmtDuration(s as number)).toBe(o))
+  it.each([
+    [59.8, '1:00'],
+    [60, '1:00'],
+    [59.4, '0:59'],
+    [74.2, '1:14'],
+    [89.7, '1:30'],
+    [0, '0:00'],
+  ])('%f → %s', (s, o) => expect(fmtDuration(s as number)).toBe(o))
 })

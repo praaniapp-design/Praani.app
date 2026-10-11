@@ -193,28 +193,28 @@ export const CONTENT_EFFECT_PROFILES: ContentEffectProfile[] = [
 
   // ── Listen ───────────────────────────────────────────────────────────────
   p({
-    id: 'essential-body-scan-3',
+    id: '60-second-reset',
     modality: 'listen',
     mental: { calm: 2, rest: 1, stress_relief: 1 },
     physical: { grounding: 2, release: 1 },
     intensity: 'gentle',
-    why: 'Short body scan anchors attention in sensation, not rumination.',
+    why: 'A one-minute voice reset steadies attention without rumination.',
   }),
   p({
-    id: 'essential-breathing-6',
+    id: 'too-much-to-do',
     modality: 'listen',
     mental: { calm: 2, stress_relief: 2, focus: 1 },
     physical: { grounding: 1, release: 1 },
     intensity: 'gentle',
-    why: 'Guided breath practice for calm, focus, and soft regulation.',
+    why: 'Sorts a crowded list down to what matters next.',
   }),
   p({
-    id: 'essential-complete-19',
+    id: 'the-day-is-over',
     modality: 'listen',
     mental: { rest: 2, calm: 2, stress_relief: 1 },
     physical: { release: 2, grounding: 1 },
     intensity: 'gentle',
-    why: 'Longer full-body awareness for wind-down and deep settle.',
+    why: 'Closes the workday so the evening can be yours.',
   }),
 
   // ── Walk ─────────────────────────────────────────────────────────────────

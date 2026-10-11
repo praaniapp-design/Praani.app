@@ -69,6 +69,7 @@ describe('store migration persist v17 expectations', () => {
     expect(Object.keys(membershipPromptInitialState).sort()).toEqual(
       [
         'appOpenCount',
+        'deferredFirstCompletion',
         'dismissedUntil',
         'firstCompletionShown',
         'homeStripDismissedUntil',

@@ -10,6 +10,9 @@ import { StudioHubTabBar, useStudioHubTabBarPadding } from '../../components/nav
 import { ScreenScrollView } from '../../components/ScreenScrollView'
 import type { MainStackParamList } from '../../types'
 import { ResetFlow } from '../components/reset/ResetFlow'
+import { useAppDispatch } from '../../hooks/useAppDispatch'
+import { store } from '../../redux/store'
+import { advanceResetFlow, shouldAdvanceResetFlow } from '../../utils/resetFlowNavigation'
 import { RESET_PALETTE } from '../theme/resetPalette'
 
 type Nav = StackNavigationProp<MainStackParamList, 'MomentHome'>
@@ -28,6 +31,19 @@ export default function MomentHomeScreen(): React.ReactElement {
   const insets = useSafeAreaInsets()
   const tabPad = useStudioHubTabBarPadding()
   const [now] = React.useState(fixedNow)
+  const dispatch = useAppDispatch()
+  const p = route.params
+  // Opened as a Daily Flow / reset-stack step: when the reset is done, move to the next step.
+  const flow = p?.resetFlowId != null && p.resetStepIndex != null ? { resetFlowId: p.resetFlowId, resetStepIndex: p.resetStepIndex } : undefined
+  const onFlowDone = flow
+    ? () => {
+        if (shouldAdvanceResetFlow(flow, store.getState())) {
+          advanceResetFlow(dispatch, navigation as never, store.getState(), flow.resetStepIndex)
+        } else {
+          navigation.goBack()
+        }
+      }
+    : undefined
   return (
     <View style={styles.root} testID="moment-home-screen">
       <ScreenScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: tabPad + 8, flexGrow: 1 }}>
@@ -38,6 +54,7 @@ export default function MomentHomeScreen(): React.ReactElement {
           onExplore={() => navigation.navigate('ResetExplore')}
           onOpenMind={() => navigation.navigate('MindFlow', { entry: 'moment' })}
           now={now}
+          onDone={onFlowDone}
         />
       </ScreenScrollView>
       <StudioHubTabBar momentActive dark />

@@ -13,10 +13,14 @@ import { ProgressRing } from './ProgressRing'
 import { useResetPlayer } from './useResetPlayer'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { injectMomentCss } from '../../css/injectMomentCss'
-import { CHIPS_VISIBLE, RESET_BY_ID, type IntentChip, type ResetTrack } from '../../content/resets'
+import { CHIPS_VISIBLE, QUICK_RESET_ID, RESET_BY_ID, type IntentChip, type ResetTrack } from '../../content/resets'
 import { availableChips, nextRelated, pickReset, trackForIntent } from '../../logic/routeReset'
 import { doneTodaySet, loadResetLog, recordCompletion, recordOutcome, type ResetEntry } from '../../state/resetStore'
 import { FONT, RESET_PALETTE as P } from '../../theme/resetPalette'
+import { NavigationContext } from '@react-navigation/native'
+import { useAppDispatch } from '../../../hooks/useAppDispatch'
+import { completeSession } from '../../../redux/yogaSlice'
+import { markFirstCompletionDeferred } from '../../../redux/membershipPromptSlice'
 
 type Phase = 'pick' | 'reply' | 'play' | 'outcome' | 'done'
 
@@ -46,9 +50,13 @@ type Props = {
   onElse?: () => void
   /** After "Better" → done (embedded use). */
   onDone?: () => void
+  /** Mood chosen before this reset ("What's on your mind?"), stored with the completion. */
+  moodBefore?: string
 }
 
-export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, onOpenMind, onClose, onElse, onDone }: Props) {
+export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, onOpenMind, onClose, onElse, onDone, moodBefore }: Props) {
+  const dispatch = useAppDispatch()
+  const nav = React.useContext(NavigationContext)
   const reduced = useReducedMotion()
   const [log, setLog] = useState<ResetEntry[]>([])
   const [phase, setPhase] = useState<Phase>('pick')
@@ -74,9 +82,31 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
   useEffect(() => {
     if (phase === 'outcome' && playingId.current) {
       const id = playingId.current
-      recordCompletion(id).then(setLog)
+      playingId.current = null // log once per play
+      const t = RESET_BY_ID[id]
+      const sec = player.dur ? player.dur / 1000 : t?.duration_sec ?? 60
+      recordCompletion(id, new Date(), { moodBefore, sec }).then(setLog)
+      // Count it everywhere the app counts practice: Progress streak/sessions/minutes + soft membership invite.
+      dispatch(completeSession({
+        courseId: `reset:${id}`,
+        completedAt: new Date().toISOString(),
+        durationMinutes: Math.max(1, Math.round(sec / 60)),
+        uniquePoseSlugs: 0,
+        modality: 'meditate',
+      }))
+      dispatch(markFirstCompletionDeferred({ label: t?.title ?? 'Reset' }))
     }
-  }, [phase])
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Leaving the screen (tab bar, back, another route): pause the voice so nothing plays unseen.
+  // The player stays on 'play' (paused) so coming back shows Resume and the outcome is not lost.
+  const pauseRef = useRef(player.pause)
+  pauseRef.current = player.pause
+  useEffect(() => {
+    if (!nav) return
+    const unsub = nav.addListener('blur', () => pauseRef.current())
+    return unsub
+  }, [nav])
 
   const play = useCallback((t: ResetTrack) => {
     setTrack(t); playingId.current = t.id; setPhase('play'); setOffer(null)
@@ -96,7 +126,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
   const onOutcome = (o: 'better' | 'same' | 'else') => {
     if (track) recordOutcome(track.id, o).then(setLog)
     if (o === 'better') setPhase('done')
-    else if (o === 'same') { setOffer(nextRelated(track!.id, new Set([...done, track!.id]))); }
+    else if (o === 'same') { setOffer(nextRelated(track!.id, new Set([...done, track!.id]), undefined, now)); }
     else if (onElse) { void player.unload(); onElse() }
     else if (onOpenMind) { void player.unload(); setPhase('pick'); onOpenMind() }
     else { setChipsOpen(true); setChip(null); setPhase('pick') }
@@ -105,7 +135,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
   const backToPick = () => {
     void player.unload()
     if (onClose && phase !== 'done') { onClose(); return }
-    if (onDone && phase === 'done') { onDone(); return }
+    if (onDone && (phase === 'done' || (phase === 'outcome' && offer))) { onDone(); return }
     setPhase('pick'); setChip(null); setOffer(null)
   }
 
@@ -231,7 +261,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
                 <Text style={s.cap}>The audio didn't come through. Give it another try?</Text>
                 <View style={s.row}>
                   <Pill label="Try again" strong onPress={() => play(track)} />
-                  <Pill label="60-Second Reset" onPress={() => play(RESET_BY_ID['60-second-reset'])} />
+                  <Pill label={`${RESET_BY_ID[QUICK_RESET_ID].title} · ${fmtDuration(RESET_BY_ID[QUICK_RESET_ID].duration_sec)}`} onPress={() => play(RESET_BY_ID['60-second-reset'])} />
                 </View>
               </>
             ) : (

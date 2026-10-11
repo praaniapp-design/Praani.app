@@ -51,7 +51,9 @@ export type MainStackParamList = {
     resetStepIndex?: number
   }
   /** Moment sphere — routeReset guided resets (separate from Home scroll). */
-  MomentHome: { trackId?: string; chips?: boolean } | undefined
+  MomentHome:
+    | { trackId?: string; chips?: boolean; resetFlowId?: string; resetStepIndex?: number }
+    | undefined
   ResetExplore: undefined
   MindFlow: { entry?: 'moment' | 'home' | 'onboarding' } | undefined
   /** New Praani Moment session player (time-based DEMO content). */

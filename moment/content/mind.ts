@@ -2,6 +2,8 @@
  * "What's on your mind?" taxonomy — mood → situation → need.
  * Options are derived from track tags (see logic/mindRoute.ts), so adding a tagged track unlocks options.
  */
+import { TRACKS } from './tracks.generated'
+
 export type MoodId = 'overwhelmed' | 'worried' | 'upset' | 'drained' | 'scattered' | 'doubting' | 'stuck' | 'okay'
 export type SituationId =
   | 'too_much' | 'conversation_ahead' | 'someone_upset' | 'criticised' | 'mistake' | 'setback'
@@ -48,29 +50,7 @@ export const NEEDS: { id: NeedId; label: string; verb: string }[] = [
   { id: 'get_going', label: 'Get going', verb: 'get moving again' },
 ]
 
-/** Tags authored from docs/reset-transcripts. Every track must have an entry (tested). */
-export const MIND_TAGS: Record<string, MindTags> = {
-  'start-your-day-with-clarity': { mood: ['okay', 'overwhelmed', 'scattered'], situation: ['too_much', 'cant_start'], need: ['clear', 'get_going'] },
-  'midday-reset-without-losing-momentum': { mood: ['okay', 'drained', 'scattered'], situation: ['low_energy', 'too_much'], need: ['clear', 'get_going'] },
-  'when-the-day-feels-heavy': { mood: ['drained', 'overwhelmed'], situation: ['low_energy', 'too_much'], need: ['get_going', 'clear'] },
-  'when-you-feel-drained': { mood: ['drained'], situation: ['low_energy'], need: ['get_going', 'calm'] },
-  'end-of-the-day-leave-work-where-it-is': { mood: ['overwhelmed', 'worried', 'drained'], situation: ['switch_off'], need: ['let_go', 'calm'] },
-  'the-day-is-over': { mood: ['worried', 'drained', 'overwhelmed'], situation: ['switch_off'], need: ['let_go', 'calm'] },
-  'when-you-cant-start': { mood: ['stuck', 'overwhelmed'], situation: ['cant_start'], need: ['get_going'] },
-  'too-much-to-do': { mood: ['overwhelmed', 'scattered'], situation: ['too_much'], need: ['clear', 'calm'] },
-  'before-an-important-meeting': { mood: ['worried', 'doubting'], situation: ['conversation_ahead'], need: ['calm', 'confident'] },
-  'before-you-reply': { mood: ['upset', 'worried'], situation: ['about_to_reply'], need: ['calm', 'clear'] },
-  'after-a-difficult-interaction': { mood: ['upset'], situation: ['someone_upset'], need: ['let_go', 'calm'] },
-  'saying-no-clearly': { mood: ['overwhelmed', 'worried'], situation: ['say_no', 'too_much'], need: ['confident', 'clear'] },
-  'when-youre-worried-about-a-mistake': { mood: ['worried', 'doubting'], situation: ['mistake'], need: ['calm', 'let_go'] },
-  'when-someone-upset-you': { mood: ['upset'], situation: ['someone_upset'], need: ['clear', 'let_go'] },
-  'when-you-feel-criticised': { mood: ['upset', 'doubting'], situation: ['criticised'], need: ['let_go', 'clear'] },
-  'when-you-cant-focus': { mood: ['scattered', 'stuck'], situation: ['cant_focus'], need: ['clear', 'get_going'] },
-  'when-you-doubt-yourself': { mood: ['doubting', 'worried'], situation: ['conversation_ahead', 'criticised'], need: ['confident', 'get_going'] },
-  'after-a-setback': { mood: ['upset', 'doubting', 'drained'], situation: ['setback', 'mistake'], need: ['let_go', 'get_going'] },
-  'when-youre-waiting-for-an-answer': { mood: ['worried', 'scattered'], situation: ['waiting'], need: ['calm', 'let_go'] },
-  'before-a-difficult-conversation': { mood: ['worried', 'upset'], situation: ['conversation_ahead'], need: ['confident', 'clear'] },
-  'when-you-need-to-make-a-difficult-decision': { mood: ['stuck', 'worried'], situation: ['decision'], need: ['clear', 'confident'] },
-  'when-everything-feels-urgent': { mood: ['overwhelmed', 'scattered'], situation: ['urgent', 'too_much'], need: ['clear', 'calm'] },
-  '60-second-reset': { mood: ['okay', 'overwhelmed', 'worried', 'drained', 'scattered', 'upset'], situation: [], need: ['calm'] },
-}
+/** Tags per track — from the CSV (moods / situations / needs columns) via tracks.generated.ts. */
+export const MIND_TAGS: Record<string, MindTags> = Object.fromEntries(
+  TRACKS.map((t) => [t.id, { mood: t.mood, situation: t.situation, need: t.need }])
+)

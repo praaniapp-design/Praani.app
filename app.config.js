@@ -7,10 +7,6 @@ try {
 
 const appJson = require('./app.json')
 
-const meditoContentBaseUrl = process.env.MEDITO_CONTENT_BASE_URL || 'https://v2.api.medito.dev/'
-const meditoAuthUrl = process.env.MEDITO_AUTH_URL || 'https://auth.medito.dev/'
-const meditoAppKey = process.env.MEDITO_APP_KEY || 'Librarian1-Footer9-Untangled5-Supremacy2'
-
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || ''
 const supabaseAnonKey =
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
@@ -39,9 +35,6 @@ module.exports = {
   expo: {
     ...appJson.expo,
     extra: {
-      meditoContentBaseUrl,
-      meditoAuthUrl,
-      meditoAppKey,
       supabaseUrl,
       supabaseAnonKey,
       stripePublishableKey,

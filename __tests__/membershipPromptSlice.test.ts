@@ -115,10 +115,20 @@ describe('membershipPromptSlice', () => {
         })
       ).toBe(false)
 
+      // Never cold-Home commerce: no practice yet → no strip.
       expect(
         selectShowHomeStrip({
           billing: { isPro: false },
           membershipPrompt: { ...membershipPromptInitialState, appOpenCount: 2 },
+        })
+      ).toBe(false)
+
+      // One guided reset counts as practice (resets log into the shared session list).
+      expect(
+        selectShowHomeStrip({
+          billing: { isPro: false },
+          membershipPrompt: { ...membershipPromptInitialState, appOpenCount: 2 },
+          yoga: { completedSessions: [{ courseId: 'reset:too-much-to-do', modality: 'meditate' }] },
         })
       ).toBe(true)
     })

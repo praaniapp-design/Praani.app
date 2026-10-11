@@ -23,6 +23,11 @@ export function timeBlockFor(d: Date): TimeBlock {
   return 'night'
 }
 
+/** False when a time-locked track ("Start Your Day…") is outside its time blocks. */
+export function availableAt(t: Pick<ResetTrack, 'time_locked' | 'time_blocks'>, now: Date): boolean {
+  return !t.time_locked || t.time_blocks.includes(timeBlockFor(now))
+}
+
 /** Ordered candidates for a block: hero first, then alts in manifest order. */
 export function blockTracks(block: TimeBlock, tracks: ResetTrack[] = RESETS): ResetTrack[] {
   const inBlock = tracks.filter((t) => t.time_blocks.includes(block))
@@ -70,7 +75,7 @@ export function trackForIntent(
   now: Date,
   tracks: ResetTrack[] = RESETS
 ): ResetTrack | null {
-  const matches = tracks.filter((t) => t.intents.includes(intent))
+  const matches = tracks.filter((t) => t.intents.includes(intent) && availableAt(t, now))
   if (!matches.length) return null
   if (intent === 'cant_switch_off') {
     const h = now.getHours()
@@ -92,10 +97,11 @@ export function availableChips(now: Date, tracks: ResetTrack[] = RESETS): Intent
 export function nextRelated(
   justPlayed: string,
   doneToday: ReadonlySet<string> = new Set(),
-  tracks: ResetTrack[] = RESETS
+  tracks: ResetTrack[] = RESETS,
+  now: Date = new Date()
 ): ResetTrack {
   const byId = Object.fromEntries(tracks.map((t) => [t.id, t]))
-  const rel = (byId[justPlayed]?.related ?? []).map((id) => byId[id]).filter(Boolean) as ResetTrack[]
+  const rel = (byId[justPlayed]?.related ?? []).map((id) => byId[id]).filter((t) => t && availableAt(t, now)) as ResetTrack[]
   const pick =
     rel.find((t) => t.id !== justPlayed && !doneToday.has(t.id)) ??
     rel.find((t) => t.id !== justPlayed)

@@ -1,9 +1,5 @@
 import type { StackNavigationProp } from '@react-navigation/stack'
-import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
-import {
-  resolveListenCoverUrl,
-  resolveListenMediaUrl,
-} from '../services/listen/resolveListenMediaUrl'
+import { findListenSession, resolveResetId } from '../services/listen/listenEssentialsLoader'
 import { getTodayDailyFlow } from '../data/dailyFlowWeek'
 import { getMoodFlowById } from '../data/moodFlows'
 import { CUSTOM_FLOW_ID, getResetProtocolById } from '../data/resetProtocols'
@@ -80,9 +76,7 @@ function isResetStepOpenable(step: DailyRoutineStep | undefined): boolean {
     case 'guided_video':
       return Boolean(step.videoId && getGuidedVideoById(step.videoId))
     case 'listen': {
-      const session = getBundledEssentialsCatalog().sessions.find((t) => t.id === step.soundTrackId)
-      const audioUrl = session ? resolveListenMediaUrl(session.audioUrl) : null
-      return Boolean(session && audioUrl)
+      return resolveResetId(step.soundTrackId) != null
     }
     default:
       return false
@@ -147,23 +141,12 @@ export function navigateToResetStep(
       })
       return true
     case 'listen': {
-      const session = getBundledEssentialsCatalog().sessions.find((t) => t.id === step.soundTrackId)
-      const audioUrl = session ? resolveListenMediaUrl(session.audioUrl) : null
-      if (!session || !audioUrl) {
+      // Listen steps are our own guided resets, played in Moment.
+      const trackId = findListenSession(step.soundTrackId)?.id
+      if (!trackId) {
         return false
       }
-      replace('MeditoPlayer', {
-        audioUrl,
-        title: session.title,
-        coverUrl: resolveListenCoverUrl(session.coverUrl) ?? '',
-        hasBackgroundSound: session.hasBackgroundSound,
-        trackId: session.id,
-        fileId: session.fileId,
-        remoteAudioUrl: audioUrl,
-        source: 'essentials',
-        guideName: session.guideName ?? undefined,
-        ...flowParams,
-      })
+      replace('MomentHome', { trackId, ...flowParams })
       return true
     }
     default:
