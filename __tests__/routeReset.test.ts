@@ -57,8 +57,8 @@ describe('time boundaries', () => {
       'End of the Day, Leave Work Where It Is',
       ['After a Difficult Interaction', 'Saying No Clearly'],
     ],
-    [23, 'The Day Is Over', ["When You're Worried About a Mistake"]],
-    [3, 'The Day Is Over', ["When You're Worried About a Mistake"]],
+    [23, 'The Day Is Over', ["When You're Worried About a Mistake", 'Before Sleep, Park Tomorrow']],
+    [3, 'The Day Is Over', ["When You're Worried About a Mistake", 'Before Sleep, Park Tomorrow']],
   ])('%i:00 hero + alts', (h, hero, alts) => {
     const p = pickReset(at(h as number))
     expect(p.hero.title).toBe(hero)
@@ -72,13 +72,13 @@ describe('anti-repeat', () => {
   it('promotes next alt when hero done today', () => {
     const p = pickReset(at(7), new Set(['start-your-day-with-clarity']))
     expect(p.hero.title).toBe("When You Can't Start")
-    expect(titles(p.alts)).toEqual(['Too Much to Do', 'Start Your Day With Clarity'])
+    expect(titles(p.alts)).toEqual(['Too Much to Do', 'Before the Inbox Opens'])
     expect(p.promoted).toBe(true)
   })
   it('max 2 alts, all done keeps order', () => {
     const p = pickReset(
       at(7),
-      new Set(['start-your-day-with-clarity', 'when-you-cant-start', 'too-much-to-do'])
+      new Set(['start-your-day-with-clarity', 'when-you-cant-start', 'too-much-to-do', 'before-the-inbox-opens'])
     )
     expect(p.hero.title).toBe('Start Your Day With Clarity')
     expect(p.alts.length).toBeLessThanOrEqual(2)

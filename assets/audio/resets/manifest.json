@@ -873,5 +873,357 @@
     "lufs": -16.5,
     "true_peak": -2.3,
     "kbps": 64
+  },
+  {
+    "id": "before-the-inbox-opens",
+    "file": "before-the-inbox-opens.mp3",
+    "title": "Before the Inbox Opens",
+    "duration_sec": 67.4,
+    "time_block": "morning",
+    "time_blocks": [
+      "morning"
+    ],
+    "time_locked": true,
+    "is_hero": false,
+    "intents": [
+      "too_much"
+    ],
+    "mood": [
+      "okay",
+      "overwhelmed",
+      "scattered"
+    ],
+    "situation": [
+      "too_much",
+      "urgent"
+    ],
+    "need": [
+      "clear",
+      "get_going"
+    ],
+    "explore_group": "work",
+    "explore_rank": 15,
+    "related": [
+      "start-your-day-with-clarity",
+      "too-much-to-do"
+    ],
+    "transcript_first_line": "Your laptop is open, or about to be.",
+    "source": "audio-source/resets/before-the-inbox-opens.flac",
+    "source_sha": "b7f9f081",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.5,
+    "kbps": 64
+  },
+  {
+    "id": "between-back-to-back-meetings",
+    "file": "between-back-to-back-meetings.mp3",
+    "title": "Between Back-to-Back Meetings",
+    "duration_sec": 64.5,
+    "time_block": "midday",
+    "time_blocks": [
+      "midday",
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "big_meeting"
+    ],
+    "mood": [
+      "scattered",
+      "drained",
+      "overwhelmed"
+    ],
+    "situation": [
+      "conversation_ahead",
+      "too_much",
+      "low_energy"
+    ],
+    "need": [
+      "clear",
+      "get_going"
+    ],
+    "explore_group": "work",
+    "explore_rank": 14,
+    "related": [
+      "midday-reset-without-losing-momentum",
+      "before-an-important-meeting"
+    ],
+    "transcript_first_line": "One meeting just ended.",
+    "source": "audio-source/resets/between-back-to-back-meetings.flac",
+    "source_sha": "0e99b7bc",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.7,
+    "kbps": 64
+  },
+  {
+    "id": "before-sleep-park-tomorrow",
+    "file": "before-sleep-park-tomorrow.mp3",
+    "title": "Before Sleep, Park Tomorrow",
+    "duration_sec": 66.5,
+    "time_block": "night",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": true,
+    "is_hero": false,
+    "intents": [
+      "cant_switch_off"
+    ],
+    "mood": [
+      "worried",
+      "overwhelmed",
+      "scattered"
+    ],
+    "situation": [
+      "switch_off"
+    ],
+    "need": [
+      "let_go",
+      "calm"
+    ],
+    "explore_group": "life",
+    "explore_rank": 3,
+    "related": [
+      "the-day-is-over",
+      "when-youre-worried-about-a-mistake"
+    ],
+    "transcript_first_line": "It's late, and your mind has quietly started on tomorrow.",
+    "source": "audio-source/resets/before-sleep-park-tomorrow.flac",
+    "source_sha": "a416ba2d",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.2,
+    "kbps": 64
+  },
+  {
+    "id": "just-need-a-reset",
+    "file": "just-need-a-reset.mp3",
+    "title": "Just Need a Reset",
+    "duration_sec": 69.3,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [],
+    "mood": [
+      "okay",
+      "scattered",
+      "drained"
+    ],
+    "situation": [
+      "low_energy",
+      "cant_focus"
+    ],
+    "need": [
+      "calm",
+      "clear"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 1,
+    "related": [
+      "60-second-reset",
+      "when-you-feel-drained"
+    ],
+    "transcript_first_line": "Nothing's wrong, exactly.",
+    "source": "audio-source/resets/just-need-a-reset.flac",
+    "source_sha": "e088d147",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.7,
+    "kbps": 64
+  },
+  {
+    "id": "before-you-hit-send",
+    "file": "before-you-hit-send.mp3",
+    "title": "Before You Hit Send",
+    "duration_sec": 68.3,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "about_to_reply"
+    ],
+    "mood": [
+      "worried",
+      "doubting",
+      "scattered"
+    ],
+    "situation": [
+      "about_to_reply"
+    ],
+    "need": [
+      "clear",
+      "confident"
+    ],
+    "explore_group": "work",
+    "explore_rank": 13,
+    "related": [
+      "before-you-reply",
+      "when-youre-waiting-for-an-answer"
+    ],
+    "transcript_first_line": "Your message is written.",
+    "source": "audio-source/resets/before-you-hit-send.flac",
+    "source_sha": "1a7c81a1",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "when-everyone-wants-it-now",
+    "file": "when-everyone-wants-it-now.mp3",
+    "title": "When Everyone Wants It Now",
+    "duration_sec": 69.3,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "urgent"
+    ],
+    "mood": [
+      "overwhelmed",
+      "upset",
+      "scattered"
+    ],
+    "situation": [
+      "urgent",
+      "too_much"
+    ],
+    "need": [
+      "clear",
+      "confident"
+    ],
+    "explore_group": "work",
+    "explore_rank": 16,
+    "related": [
+      "when-everything-feels-urgent",
+      "saying-no-clearly"
+    ],
+    "transcript_first_line": "Three people want something from you.",
+    "source": "audio-source/resets/when-everyone-wants-it-now.flac",
+    "source_sha": "1eebb49e",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "too-many-tabs-open",
+    "file": "too-many-tabs-open.mp3",
+    "title": "When Your Head Has Too Many Tabs Open",
+    "duration_sec": 67.9,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "cant_focus"
+    ],
+    "mood": [
+      "scattered",
+      "overwhelmed",
+      "stuck"
+    ],
+    "situation": [
+      "cant_focus",
+      "too_much"
+    ],
+    "need": [
+      "clear",
+      "get_going"
+    ],
+    "explore_group": "work",
+    "explore_rank": 17,
+    "related": [
+      "when-you-cant-focus",
+      "too-much-to-do"
+    ],
+    "transcript_first_line": "You're trying to work on one thing, and your head is running ten others.",
+    "source": "audio-source/resets/too-many-tabs-open.flac",
+    "source_sha": "6878664a",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.5,
+    "kbps": 64
+  },
+  {
+    "id": "monday-dread",
+    "file": "monday-dread.mp3",
+    "title": "Monday Dread",
+    "duration_sec": 69.8,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [
+      "cant_start"
+    ],
+    "mood": [
+      "worried",
+      "drained",
+      "stuck"
+    ],
+    "situation": [
+      "cant_start",
+      "switch_off"
+    ],
+    "need": [
+      "get_going",
+      "calm"
+    ],
+    "explore_group": "life",
+    "explore_rank": 4,
+    "related": [
+      "start-your-day-with-clarity",
+      "the-day-is-over"
+    ],
+    "transcript_first_line": "It's that Sunday night, Monday morning feeling.",
+    "source": "audio-source/resets/monday-dread.flac",
+    "source_sha": "9f2c2318",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.1,
+    "kbps": 64
+  },
+  {
+    "id": "pick-the-one-thing",
+    "file": "pick-the-one-thing.mp3",
+    "title": "Pick the One Thing",
+    "duration_sec": 61.6,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "intents": [],
+    "mood": [
+      "overwhelmed",
+      "scattered"
+    ],
+    "situation": [
+      "urgent",
+      "too_much"
+    ],
+    "need": [
+      "clear",
+      "get_going"
+    ],
+    "explore_group": "work",
+    "explore_rank": 18,
+    "related": [
+      "when-everything-feels-urgent",
+      "when-everyone-wants-it-now"
+    ],
+    "transcript_first_line": "Your inbox is full, your phone keeps lighting up, and everything is asking for you at once.",
+    "source": "audio-source/resets/pick-the-one-thing.flac",
+    "source_sha": "0a8025f9",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.9,
+    "kbps": 64
   }
 ]

@@ -24,4 +24,13 @@ export const RESET_AUDIO: Record<string, number> = {
   'when-you-need-to-make-a-difficult-decision': require('../../assets/audio/resets/when-you-need-to-make-a-difficult-decision.mp3'),
   'when-everything-feels-urgent': require('../../assets/audio/resets/when-everything-feels-urgent.mp3'),
   '60-second-reset': require('../../assets/audio/resets/60-second-reset.mp3'),
+  'before-the-inbox-opens': require('../../assets/audio/resets/before-the-inbox-opens.mp3'),
+  'between-back-to-back-meetings': require('../../assets/audio/resets/between-back-to-back-meetings.mp3'),
+  'before-sleep-park-tomorrow': require('../../assets/audio/resets/before-sleep-park-tomorrow.mp3'),
+  'just-need-a-reset': require('../../assets/audio/resets/just-need-a-reset.mp3'),
+  'before-you-hit-send': require('../../assets/audio/resets/before-you-hit-send.mp3'),
+  'when-everyone-wants-it-now': require('../../assets/audio/resets/when-everyone-wants-it-now.mp3'),
+  'too-many-tabs-open': require('../../assets/audio/resets/too-many-tabs-open.mp3'),
+  'monday-dread': require('../../assets/audio/resets/monday-dread.mp3'),
+  'pick-the-one-thing': require('../../assets/audio/resets/pick-the-one-thing.mp3'),
 }
