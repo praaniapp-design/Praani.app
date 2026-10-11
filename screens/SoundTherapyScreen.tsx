@@ -23,6 +23,16 @@ import { useListenEssentials } from '../hooks/useListenEssentials'
 import type { MainStackParamList } from '../types'
 import { saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { Icon } from '../components/ui/Icon'
+import { useAppSelector } from '../hooks/useAppSelector'
+import { MEMBERSHIP_HEADPHONES_RUPEES } from '../constants/MembershipPricing'
+import {
+  DEFAULT_BED_TITLE,
+  bedTitle,
+  loadBedSettings,
+  onBedSettings,
+  saveBedSettings,
+  type BedSettings,
+} from '../moment/state/bedSettings'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'SoundTherapy'>
@@ -57,7 +67,7 @@ type Soundscape = {
   cover: (typeof SOUND_COVER_IMAGES)[keyof typeof SOUND_COVER_IMAGES] | undefined
 }
 
-export default function SoundTherapyScreen(_props: Props) {
+export default function SoundTherapyScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets()
   const scrollBottom = tabBarFloatingBottomInset(insets, 12)
   const { catalog } = useListenEssentials()
@@ -67,6 +77,27 @@ export default function SoundTherapyScreen(_props: Props) {
   const [playbackError, setPlaybackError] = useState<string | null>(null)
   const [volume, setVolume] = useState(0.7)
   const soundRef = useRef<Audio.Sound | null>(null)
+  const isMember = useAppSelector((st) => st.billing.isPro)
+  const [bed, setBed] = useState<BedSettings | null>(null)
+  useEffect(() => {
+    let live = true
+    void loadBedSettings().then((b) => live && setBed(b))
+    const off = onBedSettings((b) => setBed(b))
+    return () => {
+      live = false
+      off()
+    }
+  }, [])
+  const bedId = bed?.loop?.id ?? null
+  const chooseBed = useCallback(
+    (sc: { id: string; title: string; url: string }) =>
+      void saveBedSettings(
+        bedId === sc.id
+          ? { loop: null, enabled: true }
+          : { loop: { id: sc.id, title: sc.title, url: sc.url }, enabled: true }
+      ),
+    [bedId]
+  )
 
   const scapes = useMemo<Soundscape[]>(
     () =>
@@ -182,6 +213,63 @@ export default function SoundTherapyScreen(_props: Props) {
             <Text style={styles.sub}>Loops to play under your work: focus, calm, sleep.</Text>
           </View>
 
+          <View style={styles.bedCard} testID="sounds-bed-row">
+            <LinearGradient
+              colors={['#24392F', '#12201A']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.bedGlow} pointerEvents="none" />
+            <Text style={styles.bedEyebrow} numberOfLines={1}>
+              PLAY UNDER YOUR NEXT RESET
+            </Text>
+            <View style={styles.bedTop}>
+              <View style={styles.bedIcon}>
+                <Icon name="musical-notes" size={16} color="#E9F2EA" />
+              </View>
+              <View style={styles.bedMeta}>
+                <Text style={styles.bedTitle} numberOfLines={1}>
+                  {bed && !bed.enabled
+                    ? 'Background music is off'
+                    : bed
+                    ? bedTitle(bed)
+                    : DEFAULT_BED_TITLE}
+                </Text>
+                <Text style={styles.bedSub}>
+                  {bed?.loop
+                    ? 'Plays softly under the voice. Falls back to Cosmic Waves.'
+                    : 'Tap "Use as background" on any loop below.'}
+                </Text>
+              </View>
+              {bed?.loop ? (
+                <Pressable
+                  onPress={() => void saveBedSettings({ loop: null })}
+                  style={({ pressed }) => [styles.bedReset, pressed && styles.pressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Use Cosmic Waves under resets"
+                  testID="sounds-bed-default"
+                >
+                  <Text style={styles.bedResetT}>Default</Text>
+                </Pressable>
+              ) : null}
+            </View>
+            {!isMember ? (
+              <Pressable
+                onPress={() => navigation.navigate('KitJoin' as never)}
+                style={({ pressed }) => [styles.bedHint, pressed && styles.pressed]}
+                accessibilityRole="link"
+                testID="sounds-member-hint"
+              >
+                <Text style={styles.bedHintT} numberOfLines={2}>
+                  Membership: 44 resets, the 7-day course and free Praani earbuds (worth ₹
+                  {MEMBERSHIP_HEADPHONES_RUPEES.toLocaleString('en-IN')}).{' '}
+                  <Text style={styles.bedHintLink}>See membership</Text>
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+
           {playbackError ? (
             <Text style={styles.playbackError} accessibilityRole="alert">
               {playbackError}
@@ -286,6 +374,31 @@ export default function SoundTherapyScreen(_props: Props) {
                     <Text style={styles.tileSub}>
                       {isLoading ? 'Loading…' : isPlaying ? 'Playing · loops' : 'Loop'}
                     </Text>
+                    <Pressable
+                      onPress={() => chooseBed(sc)}
+                      hitSlop={6}
+                      style={({ pressed }) => [
+                        styles.bedPill,
+                        bedId === sc.id && styles.bedPillOn,
+                        pressed && styles.pressed,
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: bedId === sc.id }}
+                      accessibilityLabel={
+                        bedId === sc.id
+                          ? `${sc.title} plays under your resets. Tap to use Cosmic Waves`
+                          : `Use ${sc.title} as background for resets`
+                      }
+                      testID={`use-bed-${sc.id}`}
+                    >
+                      {bedId === sc.id ? <Icon name="checkmark" size={11} color="#12201A" /> : null}
+                      <Text
+                        style={[styles.bedPillT, bedId === sc.id && styles.bedPillTOn]}
+                        numberOfLines={1}
+                      >
+                        {bedId === sc.id ? 'Under resets' : 'Use as background'}
+                      </Text>
+                    </Pressable>
                   </View>
                 </Pressable>
               )
@@ -470,6 +583,105 @@ const styles = StyleSheet.create({
         }),
   },
   tileOn: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,.55)' },
+  bedCard: {
+    borderRadius: 22,
+    overflow: 'hidden',
+    padding: 16,
+    marginBottom: 20,
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 14px 30px rgba(18,32,26,.20), inset 0 1px 0 rgba(255,255,255,.10)',
+        } as object)
+      : {
+          shadowColor: '#12201A',
+          shadowOpacity: 0.2,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 3,
+        }),
+  },
+  bedGlow: {
+    position: 'absolute',
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    right: -50,
+    top: -90,
+    backgroundColor: 'rgba(159,208,176,.22)',
+    ...(Platform.OS === 'web' ? ({ filter: 'blur(26px)' } as object) : {}),
+  },
+  bedTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  bedIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,.10)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,.30)',
+  },
+  bedMeta: { flex: 1, minWidth: 0 },
+  bedEyebrow: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 10,
+    letterSpacing: 1.3,
+    color: 'rgba(200,230,210,.80)',
+  },
+  bedTitle: {
+    fontFamily: DisplayFonts.regular,
+    fontSize: 19,
+    lineHeight: 24,
+    color: '#FFFBF6',
+    letterSpacing: -0.2,
+    marginTop: 2,
+  },
+  bedSub: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 12,
+    lineHeight: 16,
+    color: 'rgba(255,251,246,.62)',
+    marginTop: 2,
+  },
+  bedReset: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,.40)',
+    backgroundColor: 'rgba(255,255,255,.08)',
+  },
+  bedResetT: { fontFamily: HomeFonts.semiBold, fontSize: 12, color: '#FFFBF6' },
+  bedHint: {
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(255,255,255,.14)',
+  },
+  bedHintT: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: 'rgba(255,251,246,.62)',
+  },
+  bedHintLink: { fontFamily: HomeFonts.semiBold, color: '#CDE6D4' },
+  bedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    marginTop: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,.12)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,.34)',
+    maxWidth: '100%',
+  },
+  bedPillOn: { backgroundColor: '#E6F1E8', borderColor: '#E6F1E8' },
+  bedPillT: { fontFamily: HomeFonts.semiBold, fontSize: 11, color: '#FFFBF6', letterSpacing: 0.1 },
+  bedPillTOn: { color: '#12201A' },
   tileGlow: {
     position: 'absolute',
     width: 120,

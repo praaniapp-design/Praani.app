@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform } from 'react-native'
 import { RESET_AUDIO } from '../../content/resetAudio'
 import { createBedSync, type BedSync, type Track } from '../../audio/bedSync'
-import { bedGain, loadBedSettings } from '../../state/bedSettings'
+import { bedGain, bedSources, loadBedSettings, type BedSettings } from '../../state/bedSettings'
 
 export type PlayerState = 'idle' | 'loading' | 'playing' | 'paused' | 'error' | 'ended'
 
@@ -55,18 +55,22 @@ function warmWebAudioCache(uri: string) {
 }
 
 /** Loop file first; the pre-faded one-shot as fallback. Null when neither loads (the voice plays alone). */
-async function loadBed(): Promise<Audio.Sound | null> {
-  for (const [mod, loop] of [
-    [BED_LOOP, true],
-    [BED_FADE, false],
-  ] as const) {
+/** The chosen Sounds loop (scaled down), else Cosmic Waves loop, else its pre-faded one-shot. Null = voice alone. */
+async function loadBed(
+  settings: BedSettings
+): Promise<{ sound: Audio.Sound; scale: number } | null> {
+  for (const src of bedSources(settings)) {
     try {
-      const { sound } = await Audio.Sound.createAsync(await sourceForModule(mod), {
+      const source =
+        src.kind === 'custom'
+          ? { uri: src.url }
+          : await sourceForModule(src.kind === 'cosmic-loop' ? BED_LOOP : BED_FADE)
+      const { sound } = await Audio.Sound.createAsync(source, {
         shouldPlay: false,
-        isLooping: loop,
+        isLooping: src.isLooping,
         volume: 0,
       })
-      return sound
+      return { sound, scale: src.scale }
     } catch {
       /* try next */
     }
@@ -139,11 +143,14 @@ export function useResetPlayer(onEnd: () => void, opts: { bed?: boolean } = {}) 
           playsInSilentModeIOS: true,
           staysActiveInBackground: true,
         }).catch(() => undefined)
-        const gain = withBed ? bedGain(await loadBedSettings()) : 0
-        const [src, bed] = await Promise.all([
+        const settings = await loadBedSettings()
+        const userGain = withBed ? bedGain(settings) : 0
+        const [src, bedPick] = await Promise.all([
           sourceFor(id),
-          gain > 0 ? loadBed() : Promise.resolve(null),
+          userGain > 0 ? loadBed(settings) : Promise.resolve(null),
         ])
+        const bed = bedPick?.sound ?? null
+        const gain = userGain * (bedPick?.scale ?? 1)
         const { sound: s } = await Audio.Sound.createAsync(
           src,
           { shouldPlay: false, progressUpdateIntervalMillis: 250 },

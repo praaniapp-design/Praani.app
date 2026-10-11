@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { markEarbudsMomentShown } from './earbudsSession'
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
@@ -54,6 +55,12 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
   useEffect(() => {
     dispatch(recordAppOpen())
   }, [dispatch])
+
+  useEffect(() => {
+    if (pendingFirst) {
+      markEarbudsMomentShown()
+    }
+  }, [pendingFirst])
 
   const paywallOn = isPaywallEnabled()
 

@@ -2,6 +2,11 @@
  * Guided-reset flow on the Moment screen: pick → (chip reply) → play → outcome.
  * All routing goes through moment/logic/routeReset (single picker).
  */
+import {
+  earbudsMomentShown,
+  onEarbudsMoment,
+  showPostResetInvite,
+} from '../../../components/billing/earbudsSession'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Animated,
@@ -111,6 +116,17 @@ export function ResetFlow({
 }: Props) {
   const dispatch = useAppDispatch()
   const isMember = useAppSelector((st) => st.billing.isPro)
+  const momentPending = useAppSelector((st) => st.membershipPrompt.pendingFirstCompletion)
+  // The first "Better" queues the earbuds moment (once, ever) unless it was already shown.
+  const momentWillShow = useAppSelector((st) => !st.membershipPrompt.firstCompletionShown)
+  const [momentSeen, setMomentSeen] = useState(earbudsMomentShown)
+  useEffect(() => onEarbudsMoment(() => setMomentSeen(true)), [])
+  const showInvite = showPostResetInvite({
+    isMember,
+    momentShownThisSession: momentSeen,
+    momentPending,
+    momentWillShow: momentWillShow && !onFinished,
+  })
   const nav = React.useContext(NavigationContext)
   const reduced = useReducedMotion()
   const [log, setLog] = useState<ResetEntry[]>([])
@@ -536,7 +552,7 @@ export function ResetFlow({
                 ))}
               </View>
             ) : null}
-            {!isMember ? (
+            {showInvite ? (
               <Pressable
                 onPress={() => nav?.navigate('KitJoin' as never)}
                 accessibilityRole="button"
