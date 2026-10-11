@@ -1,0 +1,4 @@
+id,title,source_file,time_block,is_hero,moods,situations,needs,explore_group,related,program_day,language,voice,status,notes
+when-the-day-feels-heavy,When the Day Feels Heavy,16-day-feels-heavy.wav,afternoon,yes,drained|overwhelmed,low_energy|too_much,get_going|clear,mind,when-you-feel-drained|when-you-cant-focus,,en-IN,praani-f1,live,Afternoon hero 2-5 pm
+when-youre-waiting-for-an-answer,When You're Waiting for an Answer,19-waiting.wav,anytime,no,worried|scattered,waiting,calm|let_go,work,when-you-cant-focus|60-second-reset,,en-IN,praani-f1,live,
+stress-reset-day-1,Day 1 - Notice the Load,p1-d1.wav,anytime,no,overwhelmed,too_much,clear,program,,7-day-work-stress-reset:1,en-IN,praani-f1,draft,Example program day
