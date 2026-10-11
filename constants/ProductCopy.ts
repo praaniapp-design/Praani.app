@@ -15,9 +15,8 @@ export const ProductCopy = {
   },
   membership: {
     title: 'Membership',
-    headline: 'A year of one-minute resets.',
-    subhead:
-      'Corporate ₹1,999 a year, about ₹5.5 a day, with free Praani earbuds worth ₹1,500.',
+    headline: 'A year of one‑minute resets.',
+    subhead: 'Corporate ₹1,999 a year, about ₹5.5 a day, with free Praani earbuds worth ₹1,500.',
     detailsHeadline: 'Almost there',
     detailsSubheadCorporate: 'Organization details and mobile, then continue to membership.',
     detailsSubheadPublic: 'Your name and mobile, then continue to membership.',
@@ -285,7 +284,7 @@ export const ProductCopy = {
   },
   profile: {
     title: 'Profile',
-    subtitle: 'Your desk-day continuity.',
+    subtitle: 'Membership, listening and privacy.',
     membership: 'Membership',
     annualPlan: 'Annual plan',
     memberHeadphones: 'Your free Praani earbuds',
@@ -492,7 +491,7 @@ export const ProductCopy = {
     firstCompleteEyebrow: 'YOUR FIRST RESET · DONE',
     firstCompleteTitle: 'Corporate membership includes free Praani earbuds.',
     firstCompleteBody:
-      'Worth ₹1,500, yours to keep. Membership is ₹1,999 a year, about ₹5.5 a day, for every reset, the 7-day course and What\'s on your mind.',
+      "Worth ₹1,500, yours to keep. Membership is ₹1,999 a year, about ₹5.5 a day, for every reset, the 7-day course and What's on your mind.",
     firstCompleteKitLine: 'Praani earbuds · worth ₹1,500',
     firstCompleteCta: 'See membership',
     firstCompleteDismiss: 'Not now',

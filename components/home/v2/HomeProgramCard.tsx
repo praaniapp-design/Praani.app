@@ -5,27 +5,91 @@ import { HomeStudioTheme as T } from '../../../constants/HomeStudioTheme'
 import type { Program } from '../../../moment/content/programs'
 import type { ProgramStatus } from '../../../moment/logic/programs'
 
-export function homeProgramCopy(p: Program, st: ProgramStatus): { eyebrow: string; title: string; sub: string; cta: string } {
-  if (!st.enrolled) return { eyebrow: `${p.days.length}-day course · about 2 min a day`, title: `Start the ${p.days.length}-day ${p.title}`, sub: p.goal, cta: 'Start Day 1' }
-  if (st.complete) return { eyebrow: `${p.title} · complete`, title: 'All seven days done', sub: 'Every reset from it is in Explore.', cta: 'See it' }
+export function homeProgramCopy(
+  p: Program,
+  st: ProgramStatus
+): { eyebrow: string; title: string; sub: string; cta: string } {
+  if (!st.enrolled) {
+    return {
+      eyebrow: `${p.days.length}-day course · about 2 min a day`,
+      title: `Start the ${p.days.length}-day ${p.title}`,
+      sub: p.goal,
+      cta: 'Start Day 1',
+    }
+  }
+  if (st.complete) {
+    return {
+      eyebrow: `${p.title} · complete`,
+      title: 'All seven days done',
+      sub: 'Every reset from it is in Explore.',
+      cta: 'See it',
+    }
+  }
   const day = p.days[(st.current ?? 1) - 1]
-  if (!st.openNow) return { eyebrow: `Day ${st.doneCount} of ${p.days.length} done · ${p.title}`, title: `Tomorrow: ${day.title}`, sub: st.closedReason === 'later_today' ? 'Opens this evening.' : 'Opens tomorrow morning.', cta: 'View days' }
-  return { eyebrow: `Day ${st.current} of ${p.days.length} · ${p.title}`, title: day.title, sub: day.action, cta: `Begin Day ${st.current}` }
+  if (!st.openNow) {
+    return {
+      eyebrow: `Day ${st.doneCount} of ${p.days.length} done · ${p.title}`,
+      title: `Tomorrow: ${day.title}`,
+      sub: st.closedReason === 'later_today' ? 'Opens this evening.' : 'Opens tomorrow morning.',
+      cta: 'View days',
+    }
+  }
+  return {
+    eyebrow: `Day ${st.current} of ${p.days.length} · ${p.title}`,
+    title: day.title,
+    sub: day.action,
+    cta: `Begin Day ${st.current}`,
+  }
 }
 
-export function HomeProgramCard({ p, st, onPress }: { p: Program; st: ProgramStatus; onPress: () => void }) {
+export function HomeProgramCard({
+  p,
+  st,
+  onPress,
+  compact,
+}: {
+  p: Program
+  st: ProgramStatus
+  onPress: () => void
+  compact?: boolean
+}) {
   const c = homeProgramCopy(p, st)
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${c.eyebrow}. ${c.title}. ${c.cta}`} testID="home-program-card"
-      style={({ pressed }) => [s.card, pressed && { transform: [{ scale: 0.988 }] }]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${c.eyebrow}. ${c.title}. ${c.cta}`}
+      testID="home-program-card"
+      style={({ pressed }) => [s.card, pressed && { transform: [{ scale: 0.988 }] }]}
+    >
       <View style={s.top}>
-        <Text style={s.eyebrow} numberOfLines={1}>{c.eyebrow}</Text>
+        <Text style={s.eyebrow} numberOfLines={1}>
+          {c.eyebrow}
+        </Text>
       </View>
-      <Text style={s.title}>{c.title}</Text>
-      <Text style={s.sub} numberOfLines={2}>{c.sub}</Text>
+      <Text
+        style={[s.title, compact && { fontSize: 18.5, lineHeight: 23 }]}
+        numberOfLines={compact ? 1 : 2}
+      >
+        {c.title}
+      </Text>
+      {compact ? null : (
+        <Text style={s.sub} numberOfLines={1}>
+          {c.sub}
+        </Text>
+      )}
       <View style={s.bottom}>
         <View style={s.segs}>
-          {p.days.map((d, i) => <View key={d.n} style={[s.seg, st.states[i] === 'done' && s.segDone, st.states[i] === 'open' && st.enrolled && s.segOpen]} />)}
+          {p.days.map((d, i) => (
+            <View
+              key={d.n}
+              style={[
+                s.seg,
+                st.states[i] === 'done' && s.segDone,
+                st.states[i] === 'open' && st.enrolled && s.segOpen,
+              ]}
+            />
+          ))}
         </View>
         <Text style={s.cta}>{c.cta} →</Text>
       </View>
@@ -35,15 +99,50 @@ export function HomeProgramCard({ p, st, onPress }: { p: Program; st: ProgramSta
 
 const s = StyleSheet.create({
   card: {
-    marginHorizontal: 20, marginBottom: 12, padding: 18, borderRadius: 24, backgroundColor: '#FFFFFF',
-    borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(26,43,37,.10)',
-    ...(Platform.OS === 'web' ? ({ boxShadow: '0 10px 28px rgba(31,76,63,.08), inset 0 1px 0 rgba(255,255,255,.9)' } as object) : { shadowColor: '#1F4C3F', shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
+    marginHorizontal: 20,
+    marginBottom: 10,
+    paddingVertical: 15,
+    paddingHorizontal: 18,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(26,43,37,.10)',
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 10px 28px rgba(31,76,63,.08), inset 0 1px 0 rgba(255,255,255,.9)',
+        } as object)
+      : {
+          shadowColor: '#1F4C3F',
+          shadowOpacity: 0.08,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 2,
+        }),
   },
   top: { flexDirection: 'row' },
-  eyebrow: { color: T.forest, fontFamily: 'Inter_600SemiBold', fontSize: 10.5, letterSpacing: 1.4, textTransform: 'uppercase' },
-  title: { color: T.ink, fontFamily: 'Fraunces_400Regular', fontSize: 21, lineHeight: 26, letterSpacing: -0.4, marginTop: 8 },
-  sub: { color: '#556B63', fontFamily: 'Inter_500Medium', fontSize: 13.5, lineHeight: 19, marginTop: 4 },
-  bottom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
+  eyebrow: {
+    color: T.forest,
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 10.5,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+  },
+  title: {
+    color: T.ink,
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 20,
+    lineHeight: 25,
+    letterSpacing: -0.4,
+    marginTop: 6,
+  },
+  sub: {
+    color: '#556B63',
+    fontFamily: 'Inter_500Medium',
+    fontSize: 13.5,
+    lineHeight: 19,
+    marginTop: 4,
+  },
+  bottom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
   segs: { flex: 1, flexDirection: 'row', gap: 4 },
   seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(46,94,78,.12)' },
   segDone: { backgroundColor: T.forest },

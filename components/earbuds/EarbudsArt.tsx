@@ -1,11 +1,25 @@
 /** Praani earbuds — vector product render (forest case, two buds, soft studio light). No photo asset needed. */
 import React from 'react'
-import Svg, { Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
+import Svg, {
+  Defs,
+  Ellipse,
+  G,
+  LinearGradient,
+  Path,
+  RadialGradient,
+  Rect,
+  Stop,
+} from 'react-native-svg'
 
 export function EarbudsArt({ size = 220 }: { size?: number }) {
   const h = size * 0.78
   return (
-    <Svg width={size} height={h} viewBox="0 0 260 203" accessibilityLabel="Praani earbuds in their case">
+    <Svg
+      width={size}
+      height={h}
+      viewBox="0 0 260 203"
+      accessibilityLabel="Praani earbuds in their case"
+    >
       <Defs>
         <RadialGradient id="halo" cx="50%" cy="58%" r="55%">
           <Stop offset="0" stopColor="#9FD0B0" stopOpacity={0.32} />
@@ -40,15 +54,35 @@ export function EarbudsArt({ size = 220 }: { size?: number }) {
       <Ellipse cx={130} cy={160} rx={3.2} ry={3.2} fill="#9FD0B0" opacity={0.9} />
       {/* left bud */}
       <G transform="translate(70 34) rotate(-14 30 30)">
-        <Path d="M14 30c0-14 10-24 23-24s21 10 21 22c0 10-6 17-14 19l-3 30c-.5 5-4 8-8.5 8s-8-3.5-8-8V52C17 48 14 40 14 30z" fill="url(#bud)" />
+        <Path
+          d="M14 30c0-14 10-24 23-24s21 10 21 22c0 10-6 17-14 19l-3 30c-.5 5-4 8-8.5 8s-8-3.5-8-8V52C17 48 14 40 14 30z"
+          fill="url(#bud)"
+        />
         <Ellipse cx={22} cy={30} rx={9} ry={10} fill="url(#tip)" />
-        <Path d="M30 10c8-2 16 2 19 9" stroke="#FFFFFF" strokeWidth={2.2} strokeLinecap="round" fill="none" opacity={0.8} />
+        <Path
+          d="M30 10c8-2 16 2 19 9"
+          stroke="#FFFFFF"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          fill="none"
+          opacity={0.8}
+        />
       </G>
       {/* right bud */}
       <G transform="translate(140 30) rotate(16 30 30)">
-        <Path d="M46 30c0-14-10-24-23-24S2 16 2 28c0 10 6 17 14 19l3 30c.5 5 4 8 8.5 8s8-3.5 8-8V52C43 48 46 40 46 30z" fill="url(#bud)" />
+        <Path
+          d="M46 30c0-14-10-24-23-24S2 16 2 28c0 10 6 17 14 19l3 30c.5 5 4 8 8.5 8s8-3.5 8-8V52C43 48 46 40 46 30z"
+          fill="url(#bud)"
+        />
         <Ellipse cx={38} cy={30} rx={9} ry={10} fill="url(#tip)" />
-        <Path d="M11 13c5-5 14-6 20-3" stroke="#FFFFFF" strokeWidth={2.2} strokeLinecap="round" fill="none" opacity={0.8} />
+        <Path
+          d="M11 13c5-5 14-6 20-3"
+          stroke="#FFFFFF"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          fill="none"
+          opacity={0.8}
+        />
       </G>
     </Svg>
   )

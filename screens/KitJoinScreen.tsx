@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { clearPendingEntryPath } from '../utils/pendingEntryPath'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
@@ -130,6 +131,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const signInMode = route.params?.mode === 'signIn'
   const verifyMobileMode = route.params?.mode === 'verifyMobile'
   const previewPostPay = isLocalPostPayPreview(route.params?.mode)
+
+  // Shared /membership link honoured — forget it so reloading '/' later stays on Home.
+  useEffect(() => {
+    clearPendingEntryPath('/membership')
+  }, [])
 
   // ── Redirect sign-in / verify-mobile to central OtpVerifyScreen ──────────
   // Trusted install: silent restore via empty-token login (same as Pay Now).

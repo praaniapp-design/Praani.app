@@ -69,4 +69,19 @@ export function takePendingEntryPath(): string | null {
   }
 }
 
+/** The shared link has been honoured (its screen is on screen now): drop it so a later reload of '/' stays on Home. */
+export function clearPendingEntryPath(prefix: '/membership' | '/join'): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+  try {
+    const stored = window.sessionStorage.getItem(STORAGE_KEY)
+    if (stored && (stored === prefix || stored.startsWith(prefix))) {
+      window.sessionStorage.removeItem(STORAGE_KEY)
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 capturePendingEntryPath()

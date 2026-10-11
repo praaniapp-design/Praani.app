@@ -19,10 +19,17 @@ export default function MindFlowScreen(): React.ReactElement {
   const route = useRoute<RouteProp<MainStackParamList, 'MindFlow'>>()
   const insets = useSafeAreaInsets()
   const [now] = React.useState(fixedNow)
-  const exit = () => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('MomentHome'))
+  const exit = () =>
+    navigation.canGoBack() ? navigation.goBack() : navigation.navigate('MomentHome')
   return (
     <View style={styles.root} testID="mind-flow-screen">
-      <ScreenScrollView contentContainerStyle={{ paddingTop: Math.max(insets.top, 8), paddingBottom: insets.bottom + 16, flexGrow: 1 }}>
+      <ScreenScrollView
+        contentContainerStyle={{
+          paddingTop: Math.max(insets.top, 8),
+          paddingBottom: insets.bottom + 16,
+          flexGrow: 1,
+        }}
+      >
         <MindFlow onExit={exit} onboarding={route.params?.entry === 'onboarding'} now={now} />
       </ScreenScrollView>
     </View>

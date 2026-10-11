@@ -71,7 +71,9 @@ export const RESETS: ResetTrack[] = TRACKS.map((t) => ({
   related: t.related,
 }))
 
-export const RESET_BY_ID: Record<string, ResetTrack> = Object.fromEntries(RESETS.map((r) => [r.id, r]))
+export const RESET_BY_ID: Record<string, ResetTrack> = Object.fromEntries(
+  RESETS.map((r) => [r.id, r])
+)
 
 export interface IntentChip {
   id: IntentId
@@ -82,33 +84,134 @@ export interface IntentChip {
 
 /** Chip order = display order. Chips with no mapped track auto-hide. */
 export const INTENT_CHIPS: IntentChip[] = [
-  { id: 'too_much', label: 'Too much to do', reply: "Sounds like a lot is landing at once. Let's narrow it down." },
+  {
+    id: 'too_much',
+    label: 'Too much to do',
+    reply: "Sounds like a lot is landing at once. Let's narrow it down.",
+  },
   { id: 'big_meeting', label: 'Big meeting coming', reply: "Let's steady you before you walk in." },
-  { id: 'someone_upset', label: 'Someone upset me', reply: "That's still with you. Let's give it somewhere to settle." },
+  {
+    id: 'someone_upset',
+    label: 'Someone upset me',
+    reply: "That's still with you. Let's give it somewhere to settle.",
+  },
   { id: 'about_to_reply', label: 'About to reply', reply: 'One breath before you hit send.' },
-  { id: 'worried_mistake', label: 'Worried about a mistake', reply: "Let's look at it with a steadier mind." },
-  { id: 'cant_start', label: "Can't get started", reply: "Starting is the hardest part. Let's make it smaller." },
-  { id: 'drained', label: 'Feeling drained', reply: "Running low. Let's refill a little before the next thing." },
+  {
+    id: 'worried_mistake',
+    label: 'Worried about a mistake',
+    reply: "Let's look at it with a steadier mind.",
+  },
+  {
+    id: 'cant_start',
+    label: "Can't get started",
+    reply: "Starting is the hardest part. Let's make it smaller.",
+  },
+  {
+    id: 'drained',
+    label: 'Feeling drained',
+    reply: "Running low. Let's refill a little before the next thing.",
+  },
   { id: 'say_no', label: 'Need to say no', reply: "Let's find the words, kindly and clearly." },
-  { id: 'cant_switch_off', label: "Can't switch off", reply: "Work's still running in your head. Let's set it down." },
-  { id: 'criticised', label: 'Got criticised', reply: "That stung. Let's find what's useful and leave the rest." },
-  { id: 'cant_focus', label: "Can't focus", reply: "Your attention keeps drifting. Let's bring it back to one thing." },
-  { id: 'self_doubt', label: 'Doubting myself', reply: "Doubt is loud right now. Let's look at what you actually know." },
-  { id: 'setback', label: 'Something went wrong', reply: "One result isn't the whole story. Let's take the lesson." },
-  { id: 'waiting', label: 'Waiting to hear back', reply: "It's out of your hands for now. Let's put the checking down." },
-  { id: 'decision', label: 'Tough decision', reply: "No option feels certain. Let's get clear on what matters most." },
-  { id: 'urgent', label: "Everything's urgent", reply: "When everything is urgent, nothing is. Let's find the first thing." },
-  { id: 'hard_conversation', label: 'Hard conversation ahead', reply: "Let's get clear on why you're having it before you walk in." },
+  {
+    id: 'cant_switch_off',
+    label: "Can't switch off",
+    reply: "Work's still running in your head. Let's set it down.",
+  },
+  {
+    id: 'criticised',
+    label: 'Got criticised',
+    reply: "That stung. Let's find what's useful and leave the rest.",
+  },
+  {
+    id: 'cant_focus',
+    label: "Can't focus",
+    reply: "Your attention keeps drifting. Let's bring it back to one thing.",
+  },
+  {
+    id: 'self_doubt',
+    label: 'Doubting myself',
+    reply: "Doubt is loud right now. Let's look at what you actually know.",
+  },
+  {
+    id: 'setback',
+    label: 'Something went wrong',
+    reply: "One result isn't the whole story. Let's take the lesson.",
+  },
+  {
+    id: 'waiting',
+    label: 'Waiting to hear back',
+    reply: "It's out of your hands for now. Let's put the checking down.",
+  },
+  {
+    id: 'decision',
+    label: 'Tough decision',
+    reply: "No option feels certain. Let's get clear on what matters most.",
+  },
+  {
+    id: 'urgent',
+    label: "Everything's urgent",
+    reply: "When everything is urgent, nothing is. Let's find the first thing.",
+  },
+  {
+    id: 'hard_conversation',
+    label: 'Hard conversation ahead',
+    reply: "Let's get clear on why you're having it before you walk in.",
+  },
 ]
 
 /** Contextual chip order per time block — UI shows the first CHIPS_VISIBLE, rest behind "More". */
 export const CHIPS_VISIBLE = 8
 export const CHIP_PRIORITY: Record<TimeBlock, IntentId[]> = {
-  morning: ['too_much', 'cant_start', 'big_meeting', 'urgent', 'cant_focus', 'self_doubt', 'hard_conversation', 'decision'],
-  midday: ['urgent', 'big_meeting', 'cant_focus', 'too_much', 'hard_conversation', 'about_to_reply', 'someone_upset', 'decision'],
-  afternoon: ['drained', 'cant_focus', 'about_to_reply', 'waiting', 'urgent', 'criticised', 'someone_upset', 'say_no'],
-  evening: ['cant_switch_off', 'someone_upset', 'setback', 'criticised', 'say_no', 'waiting', 'worried_mistake', 'decision'],
-  night: ['cant_switch_off', 'worried_mistake', 'setback', 'someone_upset', 'self_doubt', 'waiting', 'decision', 'criticised'],
+  morning: [
+    'too_much',
+    'cant_start',
+    'big_meeting',
+    'urgent',
+    'cant_focus',
+    'self_doubt',
+    'hard_conversation',
+    'decision',
+  ],
+  midday: [
+    'urgent',
+    'big_meeting',
+    'cant_focus',
+    'too_much',
+    'hard_conversation',
+    'about_to_reply',
+    'someone_upset',
+    'decision',
+  ],
+  afternoon: [
+    'drained',
+    'cant_focus',
+    'about_to_reply',
+    'waiting',
+    'urgent',
+    'criticised',
+    'someone_upset',
+    'say_no',
+  ],
+  evening: [
+    'cant_switch_off',
+    'someone_upset',
+    'setback',
+    'criticised',
+    'say_no',
+    'waiting',
+    'worried_mistake',
+    'decision',
+  ],
+  night: [
+    'cant_switch_off',
+    'worried_mistake',
+    'setback',
+    'someone_upset',
+    'self_doubt',
+    'waiting',
+    'decision',
+    'criticised',
+  ],
 }
 
 /** Explore shelves (docs/content-v2/PLAN.md §1(d)); keys stay work|mind|life, copy is how employees think.
@@ -121,16 +224,22 @@ const GROUP_META: { key: string; title: string; sub: string }[] = [
 ]
 /** Rows per shelf on Explore home; the rest sit behind "See all". */
 export const SHELF_ROWS = 5
-export const EXPLORE_GROUPS: { key: string; title: string; sub: string; ids: string[] }[] = GROUP_META.map((g) => ({
-  ...g,
-  ids: TRACKS.filter((t) => (GROUP_META.some((m) => m.key === t.explore_group) ? t.explore_group : 'mind') === g.key)
-    .sort((a, b) => a.explore_rank - b.explore_rank)
-    .map((t) => t.id),
-})).filter((g) => g.ids.length > 0)
+export const EXPLORE_GROUPS: { key: string; title: string; sub: string; ids: string[] }[] =
+  GROUP_META.map((g) => ({
+    ...g,
+    ids: TRACKS.filter(
+      (t) =>
+        (GROUP_META.some((m) => m.key === t.explore_group) ? t.explore_group : 'mind') === g.key
+    )
+      .sort((a, b) => a.explore_rank - b.explore_rank)
+      .map((t) => t.id),
+  })).filter((g) => g.ids.length > 0)
 
 /** True for NEW_DAYS days from `added` (local date). */
 export function isNew(t: Pick<ResetTrack, 'added'>, now: Date = new Date()): boolean {
-  if (!t.added) return false
+  if (!t.added) {
+    return false
+  }
   const [y, m, d] = t.added.split('-').map(Number)
   const start = new Date(y, m - 1, d).getTime()
   const age = (now.getTime() - start) / 86400000

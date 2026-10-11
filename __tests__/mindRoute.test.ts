@@ -168,10 +168,16 @@ describe('v2: second tracks get heard within a situation', () => {
   ])('%s / %s: primary first, then a fresh second track', (mood, sit, primary) => {
     const first = recommend({ mood: mood as never, situation: sit as never }, { now: wed })
     expect(first.track.id).toBe(primary)
-    const again = recommend({ mood: mood as never, situation: sit as never }, { now: wed, doneToday: new Set([primary]), log: [{ id: primary, day: 'x', at: 1 }] })
+    const again = recommend(
+      { mood: mood as never, situation: sit as never },
+      { now: wed, doneToday: new Set([primary]), log: [{ id: primary, day: 'x', at: 1 }] }
+    )
     expect(again.track.id).not.toBe(primary)
     expect(again.track.situation).toContain(sit)
-    const nextDay = recommend({ mood: mood as never, situation: sit as never }, { now: wed, log: [{ id: primary, day: 'y', at: 1 }] })
+    const nextDay = recommend(
+      { mood: mood as never, situation: sit as never },
+      { now: wed, log: [{ id: primary, day: 'y', at: 1 }] }
+    )
     expect(nextDay.track.id).not.toBe(primary)
   })
   it('falls back to Just Need a Reset as quick alt', () => {

@@ -168,16 +168,6 @@ export function WelcomeStartGate({
         testID="welcome-gate-panel"
       >
         <WebDiv className={Platform.OS === 'web' ? 'praani-glass praani-card-in' : undefined}>
-          <View style={styles.ctaBlock}>
-            <PrimaryButton
-              label={primaryLabel}
-              onPress={onStart}
-              palette={palette}
-              accessibilityLabel={primaryLabel}
-            />
-            {pendingNote ? <Text style={styles.pendingNote}>{pendingNote}</Text> : null}
-          </View>
-
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>{OB.nameLabel}</Text>
             <TextInput
@@ -210,6 +200,16 @@ export function WelcomeStartGate({
             </View>
             {verifiedHint ? <Text style={styles.verifiedHint}>{OB.verifiedHint}</Text> : null}
             {mobileError ? <Text style={styles.errorText}>{mobileError}</Text> : null}
+          </View>
+
+          <View style={[styles.ctaBlock, { marginTop: 18, marginBottom: 0 }]}>
+            <PrimaryButton
+              label={primaryLabel === 'Start' ? 'Start my first reset' : primaryLabel}
+              onPress={onStart}
+              palette={palette}
+              accessibilityLabel={primaryLabel === 'Start' ? 'Start my first reset' : primaryLabel}
+            />
+            {pendingNote ? <Text style={styles.pendingNote}>{pendingNote}</Text> : null}
           </View>
 
           <View style={styles.secondaryStack}>
@@ -336,6 +336,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingHorizontal: 2,
   },
+  optionalNote: { fontSize: 12, color: 'rgba(85,107,99,0.8)', marginTop: 10 },
   ctaBlock: {
     width: '100%',
     gap: 10,

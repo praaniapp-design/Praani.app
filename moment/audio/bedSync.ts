@@ -37,8 +37,16 @@ export interface BedSync {
   readonly bedVolume: number
 }
 
-export function createBedSync(o: { voice: Track; bed: Track | null; level: number; clock?: Clock }): BedSync {
-  const clock: Clock = o.clock ?? { setTimeout: (f, ms) => setTimeout(f, ms), clearTimeout: (h) => clearTimeout(h as ReturnType<typeof setTimeout>) }
+export function createBedSync(o: {
+  voice: Track
+  bed: Track | null
+  level: number
+  clock?: Clock
+}): BedSync {
+  const clock: Clock = o.clock ?? {
+    setTimeout: (f, ms) => setTimeout(f, ms),
+    clearTimeout: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+  }
   const level = Math.max(0, Math.min(1, o.level))
   const bed = level > 0 ? o.bed : null
   let phase: SyncPhase = 'idle'
@@ -46,22 +54,42 @@ export function createBedSync(o: { voice: Track; bed: Track | null; level: numbe
   let vol = 0
   let timer: unknown = null
   // A ramp or wait in progress, as remaining work so pause can freeze it.
-  let pending: { kind: 'preroll'; left: number } | { kind: 'ramp'; to: number; left: number; then?: () => void } | null = null
+  let pending:
+    | { kind: 'preroll'; left: number }
+    | { kind: 'ramp'; to: number; left: number; then?: () => void }
+    | null = null
 
-  const setVol = (v: number) => { vol = Math.max(0, Math.min(1, v)); bed?.setVolume(vol) }
-  const clear = () => { if (timer != null) clock.clearTimeout(timer); timer = null }
+  const setVol = (v: number) => {
+    vol = Math.max(0, Math.min(1, v))
+    bed?.setVolume(vol)
+  }
+  const clear = () => {
+    if (timer != null) {
+      clock.clearTimeout(timer)
+    }
+    timer = null
+  }
 
   function run() {
     clear()
     const p = pending
-    if (!p) return
+    if (!p) {
+      return
+    }
     if (p.kind === 'preroll') {
       const step = Math.min(RAMP_STEP_MS, p.left)
       timer = clock.setTimeout(() => {
         p.left -= step
         // fade-in rides alongside the pre-roll (FADE_IN_MS == PRE_ROLL_MS by default)
         setVol(level * Math.min(1, (PRE_ROLL_MS - p.left) / FADE_IN_MS))
-        if (p.left <= 0) { pending = null; setVol(level); phase = 'playing'; o.voice.play() } else run()
+        if (p.left <= 0) {
+          pending = null
+          setVol(level)
+          phase = 'playing'
+          o.voice.play()
+        } else {
+          run()
+        }
       }, step)
       return
     }
@@ -70,47 +98,91 @@ export function createBedSync(o: { voice: Track; bed: Track | null; level: numbe
       const frac = step / p.left
       p.left -= step
       setVol(vol + (p.to - vol) * frac)
-      if (p.left <= 0) { pending = null; setVol(p.to); p.then?.() } else run()
+      if (p.left <= 0) {
+        pending = null
+        setVol(p.to)
+        p.then?.()
+      } else {
+        run()
+      }
     }, step)
   }
 
   return {
-    get phase() { return phase },
-    get bedVolume() { return vol },
+    get phase() {
+      return phase
+    },
+    get bedVolume() {
+      return vol
+    },
     start() {
-      if (phase !== 'idle') return
-      if (!bed) { phase = 'playing'; o.voice.play(); return }
-      setVol(0); bed.play()
+      if (phase !== 'idle') {
+        return
+      }
+      if (!bed) {
+        phase = 'playing'
+        o.voice.play()
+        return
+      }
+      setVol(0)
+      bed.play()
       phase = 'preroll'
       pending = { kind: 'preroll', left: PRE_ROLL_MS }
       run()
     },
     pause() {
-      if (phase !== 'preroll' && phase !== 'playing' && phase !== 'tail') return
+      if (phase !== 'preroll' && phase !== 'playing' && phase !== 'tail') {
+        return
+      }
       clear()
-      before = phase; phase = 'paused'
-      if (before !== 'preroll' && before !== 'tail') o.voice.pause()
+      before = phase
+      phase = 'paused'
+      if (before !== 'preroll' && before !== 'tail') {
+        o.voice.pause()
+      }
       bed?.pause()
     },
     resume() {
-      if (phase !== 'paused') return
+      if (phase !== 'paused') {
+        return
+      }
       phase = before
       bed?.play()
-      if (phase === 'playing') o.voice.play()
+      if (phase === 'playing') {
+        o.voice.play()
+      }
       run()
     },
     voiceEnded() {
-      if (phase === 'stopped' || phase === 'done') return
-      if (!bed) { phase = 'done'; return }
+      if (phase === 'stopped' || phase === 'done') {
+        return
+      }
+      if (!bed) {
+        phase = 'done'
+        return
+      }
       clear()
       phase = 'tail'
-      pending = { kind: 'ramp', to: 0, left: FADE_OUT_MS, then: () => { bed.stop(); phase = 'done' } }
+      pending = {
+        kind: 'ramp',
+        to: 0,
+        left: FADE_OUT_MS,
+        then: () => {
+          bed.stop()
+          phase = 'done'
+        },
+      }
       run()
     },
     stop() {
-      if (phase === 'stopped') return
-      clear(); pending = null
-      o.voice.stop(); bed?.stop(); setVol(0)
+      if (phase === 'stopped') {
+        return
+      }
+      clear()
+      pending = null
+      o.voice.stop()
+      bed?.stop()
+      setVol(0)
       phase = 'stopped'
     },
   }

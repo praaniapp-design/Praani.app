@@ -1,6 +1,13 @@
 import fs from 'fs'
 import path from 'path'
-import { RESETS, INTENT_CHIPS, QUICK_RESET_ID, EXPLORE_GROUPS, isNew, type ResetTrack } from '../moment/content/resets'
+import {
+  RESETS,
+  INTENT_CHIPS,
+  QUICK_RESET_ID,
+  EXPLORE_GROUPS,
+  isNew,
+  type ResetTrack,
+} from '../moment/content/resets'
 import {
   availableChips,
   dayOfYear,
@@ -27,7 +34,9 @@ describe('manifest', () => {
       expect(t.file).toBe(j!.file)
       expect(fs.existsSync(path.join(__dirname, '../assets/audio/resets', t.file))).toBe(true)
     }
-    expect(RESETS.length).toBe(json.filter((j) => (j as { type?: string }).type !== 'program_intro').length)
+    expect(RESETS.length).toBe(
+      json.filter((j) => (j as { type?: string }).type !== 'program_intro').length
+    )
   })
   it('ids unique, related ids exist', () => {
     const ids = new Set(RESETS.map((r) => r.id))
@@ -53,7 +62,11 @@ describe('time boundaries', () => {
 
   it.each([
     [7, 'Start Your Day With Clarity', ['Before the Inbox Opens', "When You Can't Start"]],
-    [12, 'Midday Reset Without Losing Momentum', ['Between Back-to-Back Meetings', 'Too Much to Do']],
+    [
+      12,
+      'Midday Reset Without Losing Momentum',
+      ['Between Back-to-Back Meetings', 'Too Much to Do'],
+    ],
     [15, 'When the Day Feels Heavy', ['Get the Afternoon Back', 'When You Feel Drained']],
     [
       18,
@@ -82,7 +95,12 @@ describe('anti-repeat', () => {
   it('max 2 alts, all done keeps order', () => {
     const p = pickReset(
       at(7),
-      new Set(['start-your-day-with-clarity', 'when-you-cant-start', 'too-much-to-do', 'before-the-inbox-opens'])
+      new Set([
+        'start-your-day-with-clarity',
+        'when-you-cant-start',
+        'too-much-to-do',
+        'before-the-inbox-opens',
+      ])
     )
     expect(p.hero.title).toBe('Start Your Day With Clarity')
     expect(p.alts.length).toBeLessThanOrEqual(2)
@@ -138,9 +156,19 @@ describe('chips', () => {
 describe('related', () => {
   it('skips done-today and falls back to quick', () => {
     expect(nextRelated('too-much-to-do').id).toBe('when-you-cant-start')
-    expect(nextRelated('too-much-to-do', new Set(['when-you-cant-start'])).id).toBe('60-second-reset')
-    expect(nextRelated('when-you-cant-start', new Set(['too-much-to-do', '60-second-reset'])).id).toBe('too-much-to-do')
-    expect(nextRelated('when-youre-waiting-for-an-answer', new Set(), RESETS.map((r) => ({ ...r, related: [] })) ).id).toBe(QUICK_RESET_ID)
+    expect(nextRelated('too-much-to-do', new Set(['when-you-cant-start'])).id).toBe(
+      '60-second-reset'
+    )
+    expect(
+      nextRelated('when-you-cant-start', new Set(['too-much-to-do', '60-second-reset'])).id
+    ).toBe('too-much-to-do')
+    expect(
+      nextRelated(
+        'when-youre-waiting-for-an-answer',
+        new Set(),
+        RESETS.map((r) => ({ ...r, related: [] }))
+      ).id
+    ).toBe(QUICK_RESET_ID)
   })
 })
 
@@ -217,7 +245,7 @@ describe('v2: Monday Dread window (Sun 17:00 – Mon 11:00)', () => {
     expect(p.slot).toBe('weekly')
     expect(p.promoted).toBe(false)
   })
-  it('Monday morning, Dread done → the day\'s slot hero', () => {
+  it("Monday morning, Dread done → the day's slot hero", () => {
     const p = pickReset(on(2026, 10, 12, 8), new Set(['monday-dread']))
     expect(['start-your-day-with-clarity', 'before-the-inbox-opens']).toContain(p.hero.id)
   })
@@ -229,12 +257,22 @@ describe('v2: Monday Dread window (Sun 17:00 – Mon 11:00)', () => {
     expect(n.alts[0].id).toBe('monday-dread')
   })
   it('never shown outside the window (Moment, chips, mind guide)', () => {
-    for (const d of [on(2026, 10, 12, 12), on(2026, 10, 13, 7), on(2026, 10, 11, 9), on(2026, 10, 9, 22)]) {
+    for (const d of [
+      on(2026, 10, 12, 12),
+      on(2026, 10, 13, 7),
+      on(2026, 10, 11, 9),
+      on(2026, 10, 9, 22),
+    ]) {
       const p = pickReset(d)
       expect([p.hero, ...p.alts, p.quick].map((t) => t.id)).not.toContain('monday-dread')
-      expect(trackForIntent('cant_start', d, RESETS, new Set(['when-you-cant-start']))?.id).not.toBe('monday-dread')
+      expect(
+        trackForIntent('cant_start', d, RESETS, new Set(['when-you-cant-start']))?.id
+      ).not.toBe('monday-dread')
     }
-    expect(trackForIntent('cant_start', on(2026, 10, 12, 8), RESETS, new Set(['when-you-cant-start']))?.id).toBe('monday-dread')
+    expect(
+      trackForIntent('cant_start', on(2026, 10, 12, 8), RESETS, new Set(['when-you-cant-start']))
+        ?.id
+    ).toBe('monday-dread')
   })
 })
 
@@ -254,10 +292,25 @@ describe('v2: quick reset', () => {
 
 describe('v2: chips prefer a track not played today / not last played', () => {
   it.each([
-    ['urgent', 'When Everything Feels Urgent', 'when-everything-feels-urgent', 'When Everyone Wants It Now'],
-    ['cant_focus', "When You Can't Focus", 'when-you-cant-focus', 'When Your Head Has Too Many Tabs Open'],
+    [
+      'urgent',
+      'When Everything Feels Urgent',
+      'when-everything-feels-urgent',
+      'When Everyone Wants It Now',
+    ],
+    [
+      'cant_focus',
+      "When You Can't Focus",
+      'when-you-cant-focus',
+      'When Your Head Has Too Many Tabs Open',
+    ],
     ['about_to_reply', 'Before You Reply', 'before-you-reply', 'Before You Hit Send'],
-    ['big_meeting', 'Before an Important Meeting', 'before-an-important-meeting', 'Between Back-to-Back Meetings'],
+    [
+      'big_meeting',
+      'Before an Important Meeting',
+      'before-an-important-meeting',
+      'Between Back-to-Back Meetings',
+    ],
   ])('%s: first use → %s; after it → %s', (intent, first, firstId, second) => {
     expect(trackForIntent(intent as never, at(12))?.title).toBe(first)
     expect(trackForIntent(intent as never, at(12), RESETS, new Set([firstId]))?.title).toBe(second)
@@ -266,7 +319,9 @@ describe('v2: chips prefer a track not played today / not last played', () => {
   })
   it('all done today → still avoids the last played', () => {
     const done = new Set(['before-you-reply', 'before-you-hit-send'])
-    expect(trackForIntent('about_to_reply', at(12), RESETS, done, 'before-you-hit-send')?.id).toBe('before-you-reply')
+    expect(trackForIntent('about_to_reply', at(12), RESETS, done, 'before-you-hit-send')?.id).toBe(
+      'before-you-reply'
+    )
   })
 })
 
@@ -279,12 +334,16 @@ describe('v2: Explore "New" pill + shelves', () => {
     expect(isNew(RESETS.find((r) => r.id === 'too-much-to-do')!, on(2026, 10, 11, 9))).toBe(false)
   })
   it('three shelves, no "More resets"; every track shelved exactly once', () => {
-    expect(EXPLORE_GROUPS.map((g) => g.title)).toEqual(['During the workday', 'When it gets to you', 'Switching off'])
+    expect(EXPLORE_GROUPS.map((g) => g.title)).toEqual([
+      'During the workday',
+      'When it gets to you',
+      'Switching off',
+    ])
     const ids = EXPLORE_GROUPS.flatMap((g) => g.ids)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids.length).toBe(RESETS.length)
   })
-  it('each shelf\'s first 5 rows mix new + existing (≥2 new, ≥2 existing)', () => {
+  it("each shelf's first 5 rows mix new + existing (≥2 new, ≥2 existing)", () => {
     const d = on(2026, 10, 14, 9)
     for (const g of EXPLORE_GROUPS) {
       const top = g.ids.slice(0, 5).map((id) => RESETS.find((r) => r.id === id)!)

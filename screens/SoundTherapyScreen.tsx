@@ -3,7 +3,6 @@ import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
 import { GRID_MAX_WIDTH, webMaxWidth } from '../constants/responsive'
 import {
   ActivityIndicator,
-  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -83,6 +82,10 @@ export default function SoundTherapyScreen(_props: Props) {
   const activeScape = useMemo(
     () => scapes.find((s) => s.id === playingId) ?? null,
     [playingId, scapes]
+  )
+  const activeIndex = Math.max(
+    0,
+    scapes.findIndex((s) => s.id === playingId)
   )
 
   const stop = useCallback(async () => {
@@ -176,7 +179,7 @@ export default function SoundTherapyScreen(_props: Props) {
         >
           <View style={styles.header}>
             <Text style={styles.title}>Sounds</Text>
-            <Text style={styles.sub}>Background loops for focus, calm, and sleep</Text>
+            <Text style={styles.sub}>Loops to play under your work: focus, calm, sleep.</Text>
           </View>
 
           {playbackError ? (
@@ -188,11 +191,13 @@ export default function SoundTherapyScreen(_props: Props) {
           {activeScape ? (
             <View style={styles.playerCard}>
               <View style={styles.playerTop}>
-                {activeScape.cover ? (
-                  <Image source={activeScape.cover} style={styles.playerArt} resizeMode="cover" />
-                ) : (
-                  <View style={[styles.playerArt, styles.playerArtFallback]} />
-                )}
+                <LinearGradient
+                  colors={[
+                    SCAPE_ART[activeIndex % SCAPE_ART.length][0],
+                    SCAPE_ART[activeIndex % SCAPE_ART.length][1],
+                  ]}
+                  style={styles.playerArt}
+                />
                 <View style={styles.playerMeta}>
                   <Text style={styles.playerEyebrow}>NOW PLAYING</Text>
                   <Text style={styles.playerTitle} numberOfLines={2}>
@@ -236,55 +241,51 @@ export default function SoundTherapyScreen(_props: Props) {
 
           <Text style={styles.sectionLabel}>All sounds</Text>
 
-          <View style={styles.list}>
-            {scapes.map((s) => {
-              const isPlaying = playingId === s.id
-              const isLoading = loadingId === s.id
+          <View style={styles.grid}>
+            {scapes.map((sc, i) => {
+              const isPlaying = playingId === sc.id
+              const isLoading = loadingId === sc.id
+              const [c1, c2, glow] = SCAPE_ART[i % SCAPE_ART.length]
               return (
                 <Pressable
-                  key={s.id}
+                  key={sc.id}
                   style={({ pressed }) => [
-                    styles.row,
-                    isPlaying && styles.rowOn,
+                    styles.tile,
+                    isPlaying && styles.tileOn,
                     pressed && styles.pressed,
                   ]}
-                  onPress={() => void toggle(s.id, s.url)}
+                  onPress={() => void toggle(sc.id, sc.url)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isPlaying }}
-                  accessibilityLabel={isPlaying ? `Pause ${s.title}` : `Play ${s.title}`}
+                  accessibilityLabel={isPlaying ? `Pause ${sc.title}` : `Play ${sc.title}`}
                 >
-                  {s.cover ? (
-                    <Image source={s.cover} style={styles.rowArt} resizeMode="cover" />
-                  ) : (
-                    <View style={[styles.rowArt, styles.rowArtFallback]} />
-                  )}
-
-                  <View style={styles.rowCopy}>
-                    <Text
-                      style={[styles.rowTitle, isPlaying && styles.rowTitleOn]}
-                      numberOfLines={1}
-                    >
-                      {s.title}
-                    </Text>
-                    <Text style={styles.rowSub}>
-                      {isLoading ? 'Loading…' : isPlaying ? 'Playing now' : 'Tap to play'}
-                    </Text>
-                  </View>
-
-                  <View style={[styles.rowAction, isPlaying && styles.rowActionOn]}>
+                  <LinearGradient
+                    colors={[c1, c2]}
+                    start={{ x: 0.1, y: 0 }}
+                    end={{ x: 0.9, y: 1 }}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={[styles.tileGlow, { backgroundColor: glow }]} pointerEvents="none" />
+                  <View style={[styles.tileGlow2, { borderColor: glow }]} pointerEvents="none" />
+                  <View style={[styles.tilePlay, isPlaying && styles.tilePlayOn]}>
                     {isLoading ? (
-                      <ActivityIndicator
-                        size="small"
-                        color={isPlaying ? '#FFFFFF' : PraaniTheme.primary}
-                      />
+                      <ActivityIndicator size="small" color="#FFFFFF" />
                     ) : (
                       <Icon
                         name={isPlaying ? 'pause' : 'play'}
-                        size={18}
-                        color={isPlaying ? '#FFFFFF' : PraaniTheme.primary}
+                        size={15}
+                        color="#FFFFFF"
                         style={!isPlaying ? styles.playNudge : undefined}
                       />
                     )}
+                  </View>
+                  <View style={styles.tileCopy}>
+                    <Text style={styles.tileTitle} numberOfLines={2}>
+                      {sc.title}
+                    </Text>
+                    <Text style={styles.tileSub}>
+                      {isLoading ? 'Loading…' : isPlaying ? 'Playing · loops' : 'Loop'}
+                    </Text>
                   </View>
                 </Pressable>
               )
@@ -297,6 +298,22 @@ export default function SoundTherapyScreen(_props: Props) {
 }
 
 const PLAY_FILL = PraaniTheme.primary
+
+/** Abstract art per loop (no stock people): [top, bottom, glow]. Forest-led, one warm accent. */
+const SCAPE_ART: [string, string, string][] = [
+  ['#38515A', '#16262B', 'rgba(150,196,214,.40)'], // rain
+  ['#2E5961', '#10282C', 'rgba(140,214,210,.38)'], // waves
+  ['#2F5E4E', '#0F2A22', 'rgba(159,208,176,.40)'], // river
+  ['#6A4630', '#24150E', 'rgba(232,170,110,.42)'], // fireplace
+  ['#4A5A48', '#1A2419', 'rgba(214,224,170,.34)'], // chimes
+  ['#4B4A63', '#1B1A2A', 'rgba(190,180,230,.34)'],
+  ['#3F5B50', '#14241E', 'rgba(200,230,210,.34)'],
+  ['#5A4E3E', '#211B14', 'rgba(230,200,150,.34)'],
+  ['#3E5A3A', '#142212', 'rgba(190,230,160,.34)'],
+  ['#2B3C55', '#0E1626', 'rgba(150,170,230,.36)'],
+  ['#4A4A4A', '#1A1A1A', 'rgba(220,220,220,.26)'],
+  ['#36505E', '#122028', 'rgba(170,210,230,.34)'],
+]
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
@@ -431,6 +448,77 @@ const styles = StyleSheet.create({
     letterSpacing: 1.4,
     color: HomeStudioTheme.textMuted,
     marginBottom: 10,
+  },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  tile: {
+    width: '48.4%',
+    aspectRatio: 1.08,
+    borderRadius: 22,
+    overflow: 'hidden',
+    padding: 14,
+    justifyContent: 'flex-end',
+    ...(Platform.OS === 'web'
+      ? ({
+          boxShadow: '0 12px 28px rgba(26,43,37,.16), inset 0 1px 0 rgba(255,255,255,.10)',
+        } as object)
+      : {
+          shadowColor: '#1A2B25',
+          shadowOpacity: 0.16,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 3,
+        }),
+  },
+  tileOn: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,.55)' },
+  tileGlow: {
+    position: 'absolute',
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    top: -26,
+    left: -20,
+    opacity: 0.9,
+    ...(Platform.OS === 'web' ? ({ filter: 'blur(18px)' } as object) : {}),
+  },
+  tileGlow2: {
+    position: 'absolute',
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    right: -60,
+    bottom: -70,
+    borderWidth: StyleSheet.hairlineWidth,
+    opacity: 0.8,
+  },
+  tilePlay: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,.14)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,.35)',
+  },
+  tilePlayOn: { backgroundColor: 'rgba(255,255,255,.28)' },
+  tileCopy: {},
+  tileTitle: {
+    color: '#FFFBF6',
+    fontFamily: DisplayFonts.regular,
+    fontSize: 18,
+    lineHeight: 22,
+    letterSpacing: -0.2,
+    paddingRight: 8,
+  },
+  tileSub: {
+    color: 'rgba(255,251,246,.66)',
+    fontFamily: HomeFonts.medium,
+    fontSize: 11.5,
+    marginTop: 2,
+    letterSpacing: 0.4,
   },
   list: {
     gap: 8,

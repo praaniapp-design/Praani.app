@@ -15,9 +15,13 @@ const BED_FADE = require('../../../assets/audio/bed/bed-fade.mp3')
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 async function sourceForModule(mod: number) {
-  if (Platform.OS !== 'web') return mod
+  if (Platform.OS !== 'web') {
+    return mod
+  }
   const a = Asset.fromModule(mod)
-  if (!a.downloaded) await a.downloadAsync().catch(() => undefined)
+  if (!a.downloaded) {
+    await a.downloadAsync().catch(() => undefined)
+  }
   const uri = a.localUri || a.uri
   warmWebAudioCache(uri)
   return { uri }
@@ -25,37 +29,64 @@ async function sourceForModule(mod: number) {
 
 async function sourceFor(id: string) {
   const mod = RESET_AUDIO[id]
-  if (mod === undefined) throw new Error('no audio')
+  if (mod === undefined) {
+    throw new Error('no audio')
+  }
   return sourceForModule(mod)
 }
 
 /** PWA: cache audio the first time it plays (full GET), so it works offline next time. Matches workbox-config.js. */
+/* global CacheStorage */
 const RESET_AUDIO_CACHE = 'praani-reset-audio-v1'
 function warmWebAudioCache(uri: string) {
+  // eslint-disable-next-line no-undef
   const g = globalThis as { caches?: CacheStorage }
-  if (!g.caches || !/^https?:|^\//.test(uri)) return
+  if (!g.caches || !/^https?:|^\//.test(uri)) {
+    return
+  }
   void g.caches
     .open(RESET_AUDIO_CACHE)
-    .then(async (c) => { if (!(await c.match(uri))) await c.add(uri) })
+    .then(async (c) => {
+      if (!(await c.match(uri))) {
+        await c.add(uri)
+      }
+    })
     .catch(() => undefined)
 }
 
 /** Loop file first; the pre-faded one-shot as fallback. Null when neither loads (the voice plays alone). */
 async function loadBed(): Promise<Audio.Sound | null> {
-  for (const [mod, loop] of [[BED_LOOP, true], [BED_FADE, false]] as const) {
+  for (const [mod, loop] of [
+    [BED_LOOP, true],
+    [BED_FADE, false],
+  ] as const) {
     try {
-      const { sound } = await Audio.Sound.createAsync(await sourceForModule(mod), { shouldPlay: false, isLooping: loop, volume: 0 })
+      const { sound } = await Audio.Sound.createAsync(await sourceForModule(mod), {
+        shouldPlay: false,
+        isLooping: loop,
+        volume: 0,
+      })
       return sound
-    } catch { /* try next */ }
+    } catch {
+      /* try next */
+    }
   }
   return null
 }
 
 const asTrack = (s: Audio.Sound): Track => ({
-  play: () => { s.playAsync().catch(() => undefined) },
-  pause: () => { s.pauseAsync().catch(() => undefined) },
-  stop: () => { s.stopAsync().catch(() => undefined) },
-  setVolume: (v) => { s.setVolumeAsync(v).catch(() => undefined) },
+  play: () => {
+    s.playAsync().catch(() => undefined)
+  },
+  pause: () => {
+    s.pauseAsync().catch(() => undefined)
+  },
+  stop: () => {
+    s.stopAsync().catch(() => undefined)
+  },
+  setVolume: (v) => {
+    s.setVolumeAsync(v).catch(() => undefined)
+  },
 })
 
 export function useResetPlayer(onEnd: () => void, opts: { bed?: boolean } = {}) {
@@ -74,50 +105,113 @@ export function useResetPlayer(onEnd: () => void, opts: { bed?: boolean } = {}) 
   /** force=false lets a bed that is already fading out finish its 1.5 s tail; force=true (leaving the screen) cuts both. */
   const unload = useCallback(async (force = false) => {
     gen.current++
-    const s = sound.current, b = bedRef.current, y = sync.current
-    sound.current = null; bedRef.current = null; sync.current = null
+    const s = sound.current,
+      b = bedRef.current,
+      y = sync.current
+    sound.current = null
+    bedRef.current = null
+    sync.current = null
     if (y && b && !force && y.phase === 'tail') {
-      setTimeout(() => { void b.unloadAsync().catch(() => undefined) }, 1700)
+      setTimeout(() => {
+        void b.unloadAsync().catch(() => undefined)
+      }, 1700)
     } else {
       y?.stop()
-      if (b) await b.unloadAsync().catch(() => undefined)
+      if (b) {
+        await b.unloadAsync().catch(() => undefined)
+      }
     }
-    if (s) await s.unloadAsync().catch(() => undefined)
+    if (s) {
+      await s.unloadAsync().catch(() => undefined)
+    }
   }, [])
 
-  const load = useCallback(async (id: string, fallbackDur: number) => {
-    await unload(true)
-    const my = ++gen.current
-    ended.current = false
-    setState('loading'); setPos(0); setDur(fallbackDur * 1000)
-    try {
-      await Audio.setAudioModeAsync({ playsInSilentModeIOS: true, staysActiveInBackground: true }).catch(() => undefined)
-      const gain = withBed ? bedGain(await loadBedSettings()) : 0
-      const [src, bed] = await Promise.all([sourceFor(id), gain > 0 ? loadBed() : Promise.resolve(null)])
-      const { sound: s } = await Audio.Sound.createAsync(src, { shouldPlay: false, progressUpdateIntervalMillis: 250 },
-        (st: AVPlaybackStatus) => {
-          if (!st.isLoaded) { if ('error' in st && st.error) setState('error'); return }
-          if (ended.current) return
-          setPos(st.positionMillis)
-          if (st.durationMillis) setDur(st.durationMillis)
-          if (st.didJustFinish) { ended.current = true; sync.current?.voiceEnded(); setState('ended'); endRef.current() }
-          else if (sync.current?.phase === 'playing') setState(st.isPlaying ? 'playing' : 'paused')
+  const load = useCallback(
+    async (id: string, fallbackDur: number) => {
+      await unload(true)
+      const my = ++gen.current
+      ended.current = false
+      setState('loading')
+      setPos(0)
+      setDur(fallbackDur * 1000)
+      try {
+        await Audio.setAudioModeAsync({
+          playsInSilentModeIOS: true,
+          staysActiveInBackground: true,
+        }).catch(() => undefined)
+        const gain = withBed ? bedGain(await loadBedSettings()) : 0
+        const [src, bed] = await Promise.all([
+          sourceFor(id),
+          gain > 0 ? loadBed() : Promise.resolve(null),
+        ])
+        const { sound: s } = await Audio.Sound.createAsync(
+          src,
+          { shouldPlay: false, progressUpdateIntervalMillis: 250 },
+          (st: AVPlaybackStatus) => {
+            if (!st.isLoaded) {
+              if ('error' in st && st.error) {
+                setState('error')
+              }
+              return
+            }
+            if (ended.current) {
+              return
+            }
+            setPos(st.positionMillis)
+            if (st.durationMillis) {
+              setDur(st.durationMillis)
+            }
+            if (st.didJustFinish) {
+              ended.current = true
+              sync.current?.voiceEnded()
+              setState('ended')
+              endRef.current()
+            } else if (sync.current?.phase === 'playing') {
+              setState(st.isPlaying ? 'playing' : 'paused')
+            }
+          }
+        )
+        if (my !== gen.current) {
+          void s.unloadAsync()
+          void bed?.unloadAsync()
+          return
+        }
+        sound.current = s
+        bedRef.current = bed
+        sync.current = createBedSync({
+          voice: asTrack(s),
+          bed: bed ? asTrack(bed) : null,
+          level: gain,
         })
-      if (my !== gen.current) { void s.unloadAsync(); void bed?.unloadAsync(); return }
-      sound.current = s; bedRef.current = bed
-      sync.current = createBedSync({ voice: asTrack(s), bed: bed ? asTrack(bed) : null, level: gain })
-      sync.current.start()
-      setState('playing')
-    } catch {
-      setState('error')
-    }
-  }, [unload, withBed])
+        sync.current.start()
+        setState('playing')
+      } catch {
+        setState('error')
+      }
+    },
+    [unload, withBed]
+  )
 
-  const pause = useCallback(() => { sync.current?.pause(); if (sync.current) setState('paused') }, [])
-  const resume = useCallback(() => { sync.current?.resume(); if (sync.current) setState('playing') }, [])
+  const pause = useCallback(() => {
+    sync.current?.pause()
+    if (sync.current) {
+      setState('paused')
+    }
+  }, [])
+  const resume = useCallback(() => {
+    sync.current?.resume()
+    if (sync.current) {
+      setState('playing')
+    }
+  }, [])
 
   // Leaving the screen (unmount): stop voice and bed together.
-  useEffect(() => () => { void unload(true) }, [unload])
+  useEffect(
+    () => () => {
+      void unload(true)
+    },
+    [unload]
+  )
 
   return { state, pos, dur, load, pause, resume, unload }
 }

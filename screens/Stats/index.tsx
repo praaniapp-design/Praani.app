@@ -254,80 +254,71 @@ export default function StatsScreen() {
           ) : null}
           {moodCheckins.length > 0 ? (
             <MoodTrendChart checkins={moodCheckins} width={chartWidth} />
-          ) : (
+          ) : resetSummary.answered > 0 ? null : (
             <EmptyBlock
-              title="No check-ins yet"
-              body="When you log how you feel from Home, a quiet 7-day trend appears here."
+              title="Your before-and-after shows up here"
+              body="Tell Praani what's on your mind, do a reset, and say how you feel after. It stays on your phone."
             />
           )}
 
-          <View style={styles.sectionHead}>
-            <Text style={[styles.sectionLabel, styles.sectionHeadLabel]}>Habits</Text>
-            <Pressable
-              onPress={() => openStack('HabitsDashboard')}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Open habit insights"
-            >
-              <Text style={styles.sectionLink}>Insights</Text>
-            </Pressable>
-          </View>
+          {/* Habits only once someone has made one: new users never see an empty feature here. */}
+          {activeHabits.length > 0 ? (
+            <>
+              <View style={styles.sectionHead}>
+                <Text style={[styles.sectionLabel, styles.sectionHeadLabel]}>Habits</Text>
+                <Pressable
+                  onPress={() => openStack('HabitsDashboard')}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Open habit insights"
+                >
+                  <Text style={styles.sectionLink}>Insights</Text>
+                </Pressable>
+              </View>
 
-          <View style={styles.card}>
-            {activeHabits.length === 0 ? (
-              <Pressable
-                onPress={() => openStack('HabitsHome')}
-                style={styles.emptyInner}
-                accessibilityRole="button"
-              >
-                <Text style={styles.emptyTitle}>No habits yet</Text>
-                <Text style={styles.emptyBody}>
-                  A short checklist keeps desk-day consistency visible — optional, never required.
-                </Text>
-                <Text style={styles.sectionLink}>Open Habits</Text>
-              </Pressable>
-            ) : (
-              <>
-                <View style={styles.habitsHead}>
-                  <Text style={styles.habitsHeadValue}>
-                    {habitsDoneToday}/{activeHabits.length}
-                  </Text>
-                  <Text style={styles.habitsHeadLabel}>done today</Text>
-                </View>
-                {activeHabits.slice(0, 4).map((habit, i) => {
-                  const days = completions[habit.id] ?? []
-                  const done = isHabitDoneOn(days, today)
-                  return (
-                    <Pressable
-                      key={habit.id}
-                      onPress={() => openStack('HabitsHome')}
-                      style={[styles.habitRow, i > 0 && styles.habitRowBorder]}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Open habits for ${habit.title}`}
-                    >
-                      <HabitIconWell
-                        name={habit.icon}
-                        color={HABIT_COLOR_MAP[habit.colorKey]}
-                        size={36}
-                        muted={done}
-                      />
-                      <View style={styles.habitMeta}>
-                        <Text style={styles.habitTitle} numberOfLines={1}>
-                          {habit.title}
-                        </Text>
-                        <Text style={styles.habitSub}>
-                          {done ? `${computeHabitStreak(days)}-day streak` : 'Not done today'}
-                        </Text>
-                      </View>
-                      <View style={[styles.habitCheck, done && styles.habitCheckOn]}>
-                        {done ? <Icon name="checkmark" size={13} color="#FFFFFF" /> : null}
-                      </View>
-                    </Pressable>
-                  )
-                })}
-              </>
-            )}
-          </View>
+              <View style={styles.card}>
+                <>
+                  <View style={styles.habitsHead}>
+                    <Text style={styles.habitsHeadValue}>
+                      {habitsDoneToday}/{activeHabits.length}
+                    </Text>
+                    <Text style={styles.habitsHeadLabel}>done today</Text>
+                  </View>
+                  {activeHabits.slice(0, 4).map((habit, i) => {
+                    const days = completions[habit.id] ?? []
+                    const done = isHabitDoneOn(days, today)
+                    return (
+                      <Pressable
+                        key={habit.id}
+                        onPress={() => openStack('HabitsHome')}
+                        style={[styles.habitRow, i > 0 && styles.habitRowBorder]}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Open habits for ${habit.title}`}
+                      >
+                        <HabitIconWell
+                          name={habit.icon}
+                          color={HABIT_COLOR_MAP[habit.colorKey]}
+                          size={36}
+                          muted={done}
+                        />
+                        <View style={styles.habitMeta}>
+                          <Text style={styles.habitTitle} numberOfLines={1}>
+                            {habit.title}
+                          </Text>
+                          <Text style={styles.habitSub}>
+                            {done ? `${computeHabitStreak(days)}-day streak` : 'Not done today'}
+                          </Text>
+                        </View>
+                        <View style={[styles.habitCheck, done && styles.habitCheckOn]}>
+                          {done ? <Icon name="checkmark" size={13} color="#FFFFFF" /> : null}
+                        </View>
+                      </Pressable>
+                    )
+                  })}
+                </>
+              </View>
+            </>
+          ) : null}
 
           {badges.length > 0 ? (
             <>
@@ -559,10 +550,12 @@ const styles = StyleSheet.create({
   },
   sectionHead: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop: 28,
+    marginBottom: 12,
   },
-  sectionHeadLabel: { flex: 1 },
+  sectionHeadLabel: { flex: 1, marginTop: 0, marginBottom: 0 },
   sectionLink: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,

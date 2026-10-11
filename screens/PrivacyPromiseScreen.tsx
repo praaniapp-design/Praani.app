@@ -12,8 +12,19 @@ export default function PrivacyPromiseScreen(): React.ReactElement {
   const insets = useSafeAreaInsets()
   return (
     <View style={s.root} testID="privacy-screen">
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, paddingHorizontal: 24 }}>
-        <Pressable onPress={() => goBackOrHome(navigation as never)} style={s.back} accessibilityRole="button" accessibilityLabel="Back">
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: insets.top + 8,
+          paddingBottom: insets.bottom + 40,
+          paddingHorizontal: 24,
+        }}
+      >
+        <Pressable
+          onPress={() => goBackOrHome(navigation as never)}
+          style={s.back}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
           <Text style={s.backT}>‹ You</Text>
         </Pressable>
         <View style={{ marginTop: 28 }}>

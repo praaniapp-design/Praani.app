@@ -1,4 +1,11 @@
-import { PROGRAMS, PROGRAM_BY_ID, completeClipId, introClipId, programReady, FIRST_PROGRAM_ID } from '../moment/content/programs'
+import {
+  PROGRAMS,
+  PROGRAM_BY_ID,
+  completeClipId,
+  introClipId,
+  programReady,
+  FIRST_PROGRAM_ID,
+} from '../moment/content/programs'
 import { RESET_BY_ID } from '../moment/content/resets'
 import { completeDay, enroll, programStatus } from '../moment/logic/programs'
 import { PROGRAM_CLIPS } from '../moment/content/tracks.generated'
@@ -26,17 +33,20 @@ describe('program data', () => {
     expect(introClipId(wsr, 3)).toBe('program-wsr-day3-intro')
     expect(completeClipId(wsr)).toBe('program-wsr-complete')
     // Batch 2: all seven WSR intros + the completion clip are built (type=program_intro).
-    for (let n = 1; n <= 7; n++) expect(PROGRAM_CLIPS[introClipId(wsr, n)]?.duration_sec).toBeGreaterThan(10)
+    for (let n = 1; n <= 7; n++) {
+      expect(PROGRAM_CLIPS[introClipId(wsr, n)]?.duration_sec).toBeGreaterThan(10)
+    }
     expect(PROGRAM_CLIPS[completeClipId(wsr)]).toBeDefined()
     // Programs without audio yet simply have no entry (text intro is used).
     expect(PROGRAM_CLIPS['program-cbm-day1-intro']).toBeUndefined()
   })
   it('a day fits ~2 min: intro text ≤ 45 words, core ≤ 90 s', () => {
-    for (const p of PROGRAMS.filter((x) => programReady(x)))
+    for (const p of PROGRAMS.filter((x) => programReady(x))) {
       for (const day of p.days) {
         expect(day.intro.split(/\s+/).length).toBeLessThanOrEqual(45)
         expect(RESET_BY_ID[day.core].duration_sec).toBeLessThanOrEqual(90)
       }
+    }
   })
   it('never mentions money words', () => {
     expect(JSON.stringify(PROGRAMS)).not.toMatch(/reimburs|bank/i)
@@ -52,7 +62,13 @@ describe('program unlocks', () => {
     let e = enroll(wsr, d(12))
     e = completeDay(wsr, e, 1, d(12, 9), 'better')
     let st = programStatus(wsr, e, d(12, 22))
-    expect(st).toMatchObject({ current: 2, openNow: false, closedReason: 'tomorrow', doneToday: true, doneCount: 1 })
+    expect(st).toMatchObject({
+      current: 2,
+      openNow: false,
+      closedReason: 'tomorrow',
+      doneToday: true,
+      doneCount: 1,
+    })
     // trying to do day 2 the same day is ignored
     expect(completeDay(wsr, e, 2, d(12, 23))).toBe(e)
     st = programStatus(wsr, e, d(13, 0))
@@ -76,7 +92,9 @@ describe('program unlocks', () => {
   })
   it('7 days → complete', () => {
     let e = enroll(wsr, d(1))
-    for (let n = 1; n <= 7; n++) e = completeDay(wsr, e, n, d(n))
+    for (let n = 1; n <= 7; n++) {
+      e = completeDay(wsr, e, n, d(n))
+    }
     const st = programStatus(wsr, e, d(8))
     expect(st.complete).toBe(true)
     expect(st.current).toBeNull()

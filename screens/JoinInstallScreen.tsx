@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect } from 'react'
+import { clearPendingEntryPath } from '../utils/pendingEntryPath'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { JoinInstallGateway } from '../components/pwa/JoinInstallGateway'
 import { usePwaInstall } from '../hooks/usePwaInstall'
@@ -16,6 +17,10 @@ export default function JoinInstallScreen({ navigation }: Props): React.ReactEle
   const goHome = useCallback(() => {
     navigateToMain(navigation)
   }, [navigation])
+
+  useEffect(() => {
+    clearPendingEntryPath('/join')
+  }, [])
 
   useEffect(() => {
     void logEvent('join_view')

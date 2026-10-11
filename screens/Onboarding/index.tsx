@@ -44,7 +44,10 @@ import { PraaniBudsStep } from '../../components/onboarding/PraaniBudsStep'
 import { PrivacyPromise } from '../../components/privacy/PrivacyPromise'
 import { PrimaryButton } from '../../moment/components/PrimaryButton'
 
-import { WelcomeAtmosphere, welcomeGatePalette } from '../../components/onboarding/WelcomeAtmosphere'
+import {
+  WelcomeAtmosphere,
+  welcomeGatePalette,
+} from '../../components/onboarding/WelcomeAtmosphere'
 import { WelcomeStartGate } from '../../components/onboarding/WelcomeStartGate'
 import { reportError } from '../../services/monitoring/reportError'
 import { toUserFacingError } from '../../utils/userFacingError'
@@ -73,7 +76,11 @@ function welcomePrimaryLabel(
 
 /** QA hook (web): ?buds=1 shows the corporate earbuds step. */
 function qaFlag(k: string): boolean {
-  return typeof window !== 'undefined' && !!window.location && new RegExp(`[?&]${k}=1`).test(window.location.search)
+  return (
+    typeof window !== 'undefined' &&
+    !!window.location &&
+    new RegExp(`[?&]${k}=1`).test(window.location.search)
+  )
 }
 
 export default function OnboardingFlow() {
@@ -105,7 +112,9 @@ export default function OnboardingFlow() {
 
   // Interactive paths: privacy promise → (corporate) Praani buds → Home → first reset.
   const corporateRef = useRef(qaFlag('buds'))
-  const handOff = useCallback(() => { setStep('promise') }, [])
+  const handOff = useCallback(() => {
+    setStep('promise')
+  }, [])
   const afterPromise = () => (corporateRef.current ? setStep('buds') : finishOnboarding())
 
   const persistName = () => {
@@ -325,7 +334,9 @@ export default function OnboardingFlow() {
               accessToken: '',
               installId: await getOrCreateInstallId(),
             })
-            if (profile?.memberType === 'corporate') corporateRef.current = true
+            if (profile?.memberType === 'corporate') {
+              corporateRef.current = true
+            }
             dispatch(
               setMemberSessionActive({
                 phone: phoneTrust.verifiedPhone!,
@@ -364,7 +375,9 @@ export default function OnboardingFlow() {
         installId,
       })
       clearPhoneOtpSession()
-      if (profile?.memberType === 'corporate') corporateRef.current = true
+      if (profile?.memberType === 'corporate') {
+        corporateRef.current = true
+      }
       dispatch(
         setMemberSessionActive({
           phone,
@@ -450,7 +463,13 @@ export default function OnboardingFlow() {
             ) : step === 'promise' ? (
               <View style={styles.stepSoft} testID="onboarding-privacy">
                 <PrivacyPromise ink={welcomeGatePalette.ink} muted={welcomeGatePalette.muted} />
-                <PrimaryButton label="Continue" onPress={afterPromise} palette={welcomeGatePalette} style={{ marginTop: 26, alignSelf: 'stretch' }} accessibilityLabel="Continue" />
+                <PrimaryButton
+                  label="Continue"
+                  onPress={afterPromise}
+                  palette={welcomeGatePalette}
+                  style={{ marginTop: 26, alignSelf: 'stretch' }}
+                  accessibilityLabel="Continue"
+                />
               </View>
             ) : step === 'buds' ? (
               <View style={styles.stepSoft} testID="onboarding-buds">
@@ -492,9 +511,7 @@ export default function OnboardingFlow() {
                 mobileError={mobileError}
                 verifiedHint={phoneTrust.isTrustedOnThisInstall}
                 primaryLabel={welcomePrimaryLabel(entryKind, mobile.length)}
-                pendingNote={
-                  entryKind === 'membership' ? ProductCopy.profile.pitchBody : null
-                }
+                pendingNote={entryKind === 'membership' ? ProductCopy.profile.pitchBody : null}
                 onChangeName={setName}
                 onChangeMobile={(t) => {
                   setMobile(t.replace(/\D/g, '').slice(0, 10))

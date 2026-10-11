@@ -62,7 +62,13 @@ export function StudioHeader({
 
         <View style={styles.rightCluster}>
           {onBuds ? (
-            <Pressable onPress={onBuds} accessibilityRole="button" accessibilityLabel="Free Praani earbuds with corporate membership" style={styles.buds} testID="home-buds-badge">
+            <Pressable
+              onPress={onBuds}
+              accessibilityRole="button"
+              accessibilityLabel="Free Praani earbuds with corporate membership"
+              style={styles.buds}
+              testID="home-buds-badge"
+            >
               <View style={styles.budsDot} />
               <Text style={styles.budsT}>Free earbuds</Text>
             </Pressable>
@@ -128,7 +134,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  buds: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, minHeight: 30, borderRadius: 999, backgroundColor: 'rgba(176,138,90,.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(176,138,90,.45)' },
+  buds: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    minHeight: 30,
+    borderRadius: 999,
+    backgroundColor: 'rgba(176,138,90,.12)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(176,138,90,.45)',
+  },
   budsDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#B08A5A' },
   budsT: { color: '#7A6448', fontFamily: HomeFonts.medium, fontSize: 12 },
   streak: {

@@ -3,7 +3,11 @@ import type { Program } from '../content/programs'
 import { dayKey } from '../state/dayKey'
 
 export type DayOutcome = 'better' | 'same'
-export interface DayRecord { day: string; at: number; outcome?: DayOutcome }
+export interface DayRecord {
+  day: string
+  at: number
+  outcome?: DayOutcome
+}
 export interface Enrollment {
   programId: string
   startedAt: number
@@ -39,7 +43,17 @@ export function programStatus(p: Program, e: Enrollment | undefined, now: Date):
   const today = dayKey(now)
   if (!e) {
     const hourOk = p.unlockHour === undefined || now.getHours() >= p.unlockHour
-    return { enrolled: false, current: 1, openNow: hourOk, closedReason: hourOk ? undefined : 'later_today', doneCount: 0, total, complete: false, doneToday: false, states: p.days.map((_, i) => (i === 0 && hourOk ? 'open' : 'locked')) }
+    return {
+      enrolled: false,
+      current: 1,
+      openNow: hourOk,
+      closedReason: hourOk ? undefined : 'later_today',
+      doneCount: 0,
+      total,
+      complete: false,
+      doneToday: false,
+      states: p.days.map((_, i) => (i === 0 && hourOk ? 'open' : 'locked')),
+    }
   }
   const doneCount = p.days.filter((d) => e.days[d.n]).length
   const firstOpen = p.days.find((d) => !e.days[d.n])
@@ -48,10 +62,28 @@ export function programStatus(p: Program, e: Enrollment | undefined, now: Date):
   const doneToday = Object.values(e.days).some((r) => r.day === today)
   let openNow = current !== null
   let closedReason: ProgramStatus['closedReason']
-  if (current !== null && prev && prev.day >= today) { openNow = false; closedReason = 'tomorrow' }
-  if (openNow && p.unlockHour !== undefined && now.getHours() < p.unlockHour) { openNow = false; closedReason = 'later_today' }
-  const states: DayState[] = p.days.map((d) => (e.days[d.n] ? 'done' : d.n === current && openNow ? 'open' : 'locked'))
-  return { enrolled: true, current, openNow, closedReason, doneCount, total, complete: current === null, doneToday, states }
+  if (current !== null && prev && prev.day >= today) {
+    openNow = false
+    closedReason = 'tomorrow'
+  }
+  if (openNow && p.unlockHour !== undefined && now.getHours() < p.unlockHour) {
+    openNow = false
+    closedReason = 'later_today'
+  }
+  const states: DayState[] = p.days.map((d) =>
+    e.days[d.n] ? 'done' : d.n === current && openNow ? 'open' : 'locked'
+  )
+  return {
+    enrolled: true,
+    current,
+    openNow,
+    closedReason,
+    doneCount,
+    total,
+    complete: current === null,
+    doneToday,
+    states,
+  }
 }
 
 export function enroll(p: Program, now: Date): Enrollment {
@@ -59,11 +91,19 @@ export function enroll(p: Program, now: Date): Enrollment {
 }
 
 /** Record day n as done today. Ignores a day that isn't the open one (no skipping ahead). */
-export function completeDay(p: Program, e: Enrollment, n: number, now: Date, outcome?: DayOutcome): Enrollment {
+export function completeDay(
+  p: Program,
+  e: Enrollment,
+  n: number,
+  now: Date,
+  outcome?: DayOutcome
+): Enrollment {
   const st = programStatus(p, e, now)
   if (st.current !== n || !st.openNow) {
     // Allow attaching an outcome to a day already finished today.
-    if (e.days[n] && outcome && e.days[n].day === dayKey(now)) return { ...e, days: { ...e.days, [n]: { ...e.days[n], outcome } } }
+    if (e.days[n] && outcome && e.days[n].day === dayKey(now)) {
+      return { ...e, days: { ...e.days, [n]: { ...e.days[n], outcome } } }
+    }
     return e
   }
   const days = { ...e.days, [n]: { day: dayKey(now), at: now.getTime(), outcome } }

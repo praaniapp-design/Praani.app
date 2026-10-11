@@ -1,7 +1,10 @@
 /** "Background music" setting (You tab). Default ON at 100%; level is 50–100%. Local only. */
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-export interface BedSettings { enabled: boolean; level: number }
+export interface BedSettings {
+  enabled: boolean
+  level: number
+}
 export const BED_DEFAULTS: BedSettings = { enabled: true, level: 1 }
 export const BED_LEVELS = [0.5, 0.75, 1] as const
 const KEY = 'praani.bed.v1'
@@ -13,12 +16,16 @@ export const clampLevel = (l: number) => Math.max(0.5, Math.min(1, Number.isFini
 export const bedGain = (s: BedSettings) => (s.enabled ? clampLevel(s.level) : 0)
 
 export async function loadBedSettings(): Promise<BedSettings> {
-  if (mem) return mem
+  if (mem) {
+    return mem
+  }
   try {
     const raw = await AsyncStorage.getItem(KEY)
     const v = raw ? (JSON.parse(raw) as Partial<BedSettings>) : {}
     mem = { enabled: v.enabled !== false, level: clampLevel(v.level ?? 1) }
-  } catch { mem = { ...BED_DEFAULTS } }
+  } catch {
+    mem = { ...BED_DEFAULTS }
+  }
   return mem
 }
 
@@ -30,5 +37,12 @@ export async function saveBedSettings(patch: Partial<BedSettings>): Promise<BedS
   return mem
 }
 
-export function onBedSettings(f: (s: BedSettings) => void): () => void { subs.add(f); return () => { subs.delete(f) } }
-export function __resetBedMem() { mem = null }
+export function onBedSettings(f: (s: BedSettings) => void): () => void {
+  subs.add(f)
+  return () => {
+    subs.delete(f)
+  }
+}
+export function __resetBedMem() {
+  mem = null
+}

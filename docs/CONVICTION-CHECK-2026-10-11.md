@@ -1,5 +1,70 @@
 # Conviction check — 11 Oct 2026
 
+## Final pass (23:55 IST): a brand-new corporate employee on fresh storage
+
+Setup: 6 full runs. Viewports 390×844 and 360×740, each at Tue 09:30, Wed 15:00 and Thu 21:30.
+Each run goes: cold start → Welcome → privacy → mood → situation → need → first reset (with the music bed) → Better → earbuds moment → See membership → back → reload `/` → Home → What's on your mind → Explore → program Day 1 (intro → reset → action → done) → Home → Progress → Sounds → You → next day (Home, program, Moment).
+Script: `scripts/shot-final-journey.mjs`. Shots: `shots/final-NN-<step>-<day>-<width>.png` (186 files).
+Results: 0 page errors. The scan of every screen's text found no meditation, Medito, reimbursement, bank, undefined or NaN.
+
+Scores are out of 10 for Clarity / Premium / Conviction.
+
+| # | Step | Shot | Clarity | Premium | Conviction |
+|---|---|---|---|---|---|
+| 01 | Welcome | `final-01-welcome-*` | 9 | 9 | 8 |
+| 02 | Welcome form: fields, then "Start my first reset" | `final-02-welcome-gate-*` | 9 | 8 | 7 |
+| 03 | Privacy promise | `final-03-privacy-promise-*` | 9 | 8 | 8 |
+| 04–07 | Mind flow: mood → situation → need → pick | `final-04..07-*` | 9 | 9 | 8 |
+| 08 | Reset playing (bed music, "Best with earbuds in") | `final-08-reset-playing-*` | 9 | 9 | 8 |
+| 09–10 | Outcome → "Good. Back to what matters." + soft earbuds invite | `final-09/10-*` | 9 | 9 | 9 |
+| 11 | Earbuds moment | `final-11-earbuds-moment-*` | 9 | 9 | 9 |
+| 12 | Membership: value stack, earbuds, ₹5.5 a day, Corporate vs Public | `final-12-membership*` | 9 | 8 | 9 |
+| 13–14 | Back / reload `/` → Home (no longer reopens membership) | `final-13/14-*` | 9 | 8 | 9 |
+| 15–16 | Home → What's on your mind | `final-15/16-*` | 9 | 9 | 8 |
+| 17–18 | Explore: Programs → Right now → shelves | `final-17/18-*` | 9 | 9 | 8 |
+| 19–23 | Program Day 1: intro audio → reset → action → day done | `final-19..23-*` | 9 | 9 | 8 |
+| 24 | Home after Day 1 ("Tomorrow: …") | `final-24-*` | 9 | 8 | 9 |
+| 25 | Progress | `final-25-progress-*` | 8 | 7 | 7 |
+| 26 | Sounds (new dark tile grid, no stock photos) | `final-26-sounds-*` | 8 | 8 | 6 |
+| 27 | You (membership, music bed, privacy, credit) | `final-27-you-*` | 8 | 7 | 8 |
+| 28–30 | Returning user, day 2: new hero, Day 2 open | `final-28..30-*` | 9 | 8 | 9 |
+
+**Average:** clarity 8.8 · premium 8.4 · conviction 8.2.
+
+### Fixes made in the final pass
+1. **Reload of `/` after `/membership` reopened membership.** A stale shared-link marker in session storage was never cleared. Membership and `/join` now clear it when they open.
+2. **Back from membership after the first reset showed the pick screen again** (a loop). The mind flow now ignores browser history when another screen is on top. Once a reset has reached "Better", backing out goes Home.
+3. **Home "Today's movement" was cut off.** It is now fully visible at 360×740 as well as 390×844:
+   - compact tiles (icon + label) with tighter hero, mind and program cards;
+   - the proof line moved inside the hero card, next to Begin;
+   - on short screens the program card drops its sub-line;
+   - the extra membership strip is gone (the header earbuds badge and the post-reset invite cover it).
+4. **Sounds tab:** the flat list with stock yoga photos is now a premium dark tile grid with abstract art per loop. Subline: "Loops to play under your work: focus, calm, sleep." Audio is unchanged.
+5. **Welcome form:** fields now come before the button, and "Start" became "Start my first reset".
+6. **Duplicate duration:** the reason line no longer repeats it ("· 67 sec" next to "Begin 1:07").
+7. **Progress:**
+   - The Habits block is hidden until the user has a habit (new users never see "No habits yet").
+   - The Insights link is vertically aligned with its section label.
+   - The mood empty state now points to What's on your mind, not the removed check-in.
+8. **Membership headline:** "one‑minute" uses a non-breaking hyphen, so it no longer splits as "one- / minute" at 360.
+9. **You subtitle:** "Membership, listening and privacy."
+10. **Lint:** removed unused chip state and imports in ResetFlow and three other files.
+11. **QA hook:** the `?at=` / `?day=` pin now survives the welcome URL replace. This is screenshot-only.
+
+### Remaining gaps (honest)
+- **Earbuds visual:** it is an SVG illustration, not a photographic product render.
+- **Kit status:** "Delivered" depends on the backend claim status.
+- **Programs held as "Soon":** Calm Before Meetings, Switch Off After Work and Confidence at Work have live cores, but stay hidden (`released: false`) until their intros are rendered and reviewed.
+- **QA clock vs Progress:** Progress counts sessions by the real device date, while the QA runs pin Moment and Home to Tue/Wed/Thu. So in the screenshots the Progress streak and day dots can disagree with the pinned day. Real users are unaffected.
+- **Sounds sells little:** it has no reset or earbuds framing (conviction 6). A "Play under a reset" link would help.
+- **Duplicate earbuds message:** after the first reset, the soft invite card sits under the earbuds modal, so the message shows twice in a row (once as the modal, then the card behind it). Acceptable, but could be quieter.
+- **Lint baseline:** pre-existing prettier and lint debt remains in older screens; it was not touched.
+
+---
+
+## Earlier pass (22:30 IST, 1–5 scale)
+
+
 **Question:** after the first minute, does a corporate employee feel that ₹1,999 a year is an easy yes?
 **What decides it:** (1) the app helps right away, (2) free Praani earbuds (Welcome Kit, worth ₹1,500).
 **Rules kept:** no fake reviews, testimonials or invented stats. Proof chips only use the user's own on-device history. The words reimbursement and bank appear nowhere a user can see them. When billing is off, the path stays honest ("Checkout opens when payment is live"), so there is no checkout button that goes nowhere.

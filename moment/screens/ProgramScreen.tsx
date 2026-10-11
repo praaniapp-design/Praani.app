@@ -18,13 +18,24 @@ import { ResetFlow } from '../components/reset/ResetFlow'
 import { MomentAura, Stagger, injectPremiumCss } from '../components/reset/premium'
 import { useResetPlayer } from '../components/reset/useResetPlayer'
 import { RESET_AUDIO } from '../content/resetAudio'
-import { FIRST_PROGRAM_ID, PROGRAM_BY_ID, completeClipId, introClipId, type Program } from '../content/programs'
+import {
+  FIRST_PROGRAM_ID,
+  PROGRAM_BY_ID,
+  completeClipId,
+  introClipId,
+  type Program,
+} from '../content/programs'
 import { RESET_BY_ID } from '../content/resets'
 import { PROGRAM_CLIPS } from '../content/tracks.generated'
 import { injectMomentCss } from '../css/injectMomentCss'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { programStatus, type DayOutcome } from '../logic/programs'
-import { finishProgramDay, loadPrograms, startProgram, type ProgramState } from '../state/programStore'
+import {
+  finishProgramDay,
+  loadPrograms,
+  startProgram,
+  type ProgramState,
+} from '../state/programStore'
 import { FONT, RESET_PALETTE as P } from '../theme/resetPalette'
 import { fmtDuration } from '../utils/duration'
 import { qaNow } from '../utils/qaNow'
@@ -36,7 +47,16 @@ export const hasClip = (id: string) => !!PROGRAM_CLIPS[id] && RESET_AUDIO[id] !=
 
 function Tick({ on }: { on: boolean }) {
   return on ? (
-    <Svg width={14} height={14} viewBox="0 0 14 14"><Path d="M2.5 7.4 5.6 10.4 11.5 3.8" stroke="#0E2A21" strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+    <Svg width={14} height={14} viewBox="0 0 14 14">
+      <Path
+        d="M2.5 7.4 5.6 10.4 11.5 3.8"
+        stroke="#0E2A21"
+        strokeWidth={1.8}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
   ) : null
 }
 
@@ -48,14 +68,32 @@ function DayList({ p, states, current }: { p: Program; states: string[]; current
         const isCur = d.n === current
         return (
           <View key={d.n} style={[s.dayRow, i === p.days.length - 1 && { borderBottomWidth: 0 }]}>
-            <View style={[s.dayDot, st === 'done' && s.dayDotDone, isCur && st !== 'done' && s.dayDotCur]}>
-              {st === 'done' ? <Tick on /> : <Text style={[s.dayN, isCur && { color: P.ink }]}>{d.n}</Text>}
+            <View
+              style={[
+                s.dayDot,
+                st === 'done' && s.dayDotDone,
+                isCur && st !== 'done' && s.dayDotCur,
+              ]}
+            >
+              {st === 'done' ? (
+                <Tick on />
+              ) : (
+                <Text style={[s.dayN, isCur && { color: P.ink }]}>{d.n}</Text>
+              )}
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[s.dayT, st === 'locked' && !isCur && { color: 'rgba(241,245,238,.55)' }]}>{d.title}</Text>
-              <Text style={s.dayS} numberOfLines={1}>{RESET_BY_ID[d.core]?.title ?? 'Coming soon'}</Text>
+              <Text
+                style={[s.dayT, st === 'locked' && !isCur && { color: 'rgba(241,245,238,.55)' }]}
+              >
+                {d.title}
+              </Text>
+              <Text style={s.dayS} numberOfLines={1}>
+                {RESET_BY_ID[d.core]?.title ?? 'Coming soon'}
+              </Text>
             </View>
-            <Text style={s.dayDur}>{RESET_BY_ID[d.core] ? fmtDuration(RESET_BY_ID[d.core].duration_sec + 15) : ''}</Text>
+            <Text style={s.dayDur}>
+              {RESET_BY_ID[d.core] ? fmtDuration(RESET_BY_ID[d.core].duration_sec + 15) : ''}
+            </Text>
           </View>
         )
       })}
@@ -69,12 +107,17 @@ export default function ProgramScreen(): React.ReactElement {
   const insets = useSafeAreaInsets()
   const reduced = useReducedMotion()
   const [now] = useState(() => qaNow() ?? new Date())
-  const p = PROGRAM_BY_ID[route.params?.programId ?? FIRST_PROGRAM_ID] ?? PROGRAM_BY_ID[FIRST_PROGRAM_ID]
+  const p =
+    PROGRAM_BY_ID[route.params?.programId ?? FIRST_PROGRAM_ID] ?? PROGRAM_BY_ID[FIRST_PROGRAM_ID]
   const [state, setState] = useState<ProgramState | null>(null)
   const [phase, setPhase] = useState<Phase>('overview')
   const [dayN, setDayN] = useState(1)
   const [outcome, setOutcome] = useState<DayOutcome | null>(null)
-  useEffect(() => { injectMomentCss(); injectPremiumCss(); loadPrograms().then(setState) }, [])
+  useEffect(() => {
+    injectMomentCss()
+    injectPremiumCss()
+    loadPrograms().then(setState)
+  }, [])
 
   const e = state?.enrollments[p.id]
   const st = useMemo(() => programStatus(p, e, now), [p, e, now])
@@ -83,21 +126,45 @@ export default function ProgramScreen(): React.ReactElement {
 
   // Intro clip: auto-play when built; otherwise the text intro carries the day.
   const advanceRef = useRef<() => void>(() => undefined)
-  const clip = useResetPlayer(() => { setTimeout(() => advanceRef.current(), reduced ? 0 : 900) })
+  const clip = useResetPlayer(() => {
+    setTimeout(() => advanceRef.current(), reduced ? 0 : 900)
+  })
   const introId = introClipId(p, dayN)
   const introAudio = hasClip(introId)
-  const phaseRef = useRef(phase); phaseRef.current = phase
-  advanceRef.current = () => { if (phaseRef.current === 'intro') setPhase('reset') }
+  const phaseRef = useRef(phase)
+  phaseRef.current = phase
+  advanceRef.current = () => {
+    if (phaseRef.current === 'intro') {
+      setPhase('reset')
+    }
+  }
   useEffect(() => {
-    if (phase === 'intro' && introAudio) void clip.load(introId, PROGRAM_CLIPS[introId].duration_sec)
-    if (phase === 'complete' && hasClip(completeClipId(p))) void clip.load(completeClipId(p), PROGRAM_CLIPS[completeClipId(p)].duration_sec)
-    if (phase !== 'intro' && phase !== 'complete') void clip.unload()
+    if (phase === 'intro' && introAudio) {
+      void clip.load(introId, PROGRAM_CLIPS[introId].duration_sec)
+    }
+    if (phase === 'complete' && hasClip(completeClipId(p))) {
+      void clip.load(completeClipId(p), PROGRAM_CLIPS[completeClipId(p)].duration_sec)
+    }
+    if (phase !== 'intro' && phase !== 'complete') {
+      void clip.unload()
+    }
   }, [phase, introId]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { void clip.unload() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const clipRef = useRef(clip)
+  clipRef.current = clip
+  useEffect(
+    () => () => {
+      void clipRef.current.unload()
+    },
+    []
+  )
 
   const begin = useCallback(async () => {
-    if (!st.enrolled || st.complete) setState(await startProgram(p.id, now))
-    setDayN(st.complete ? 1 : st.current ?? 1); setOutcome(null); setPhase('intro')
+    if (!st.enrolled || st.complete) {
+      setState(await startProgram(p.id, now))
+    }
+    setDayN(st.complete ? 1 : st.current ?? 1)
+    setOutcome(null)
+    setPhase('intro')
   }, [st, p.id, now])
 
   const onCoreFinished = useCallback(async () => {
@@ -113,12 +180,20 @@ export default function ProgramScreen(): React.ReactElement {
     setTimeout(() => setPhase(done.complete ? 'complete' : 'dayDone'), reduced ? 0 : 650)
   }
 
-  const exit = () => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('MomentHome'))
+  const exit = () =>
+    navigation.canGoBack() ? navigation.goBack() : navigation.navigate('MomentHome')
 
   if (phase === 'reset' && core) {
     return (
       <View style={s.root} testID="program-reset">
-        <ResetFlow key={`${p.id}-${dayN}`} initialTrackId={core.id} now={now} onFinished={() => void onCoreFinished()} onClose={() => setPhase('intro')} playKicker={`Day ${dayN} of ${p.days.length}`} />
+        <ResetFlow
+          key={`${p.id}-${dayN}`}
+          initialTrackId={core.id}
+          now={now}
+          onFinished={() => void onCoreFinished()}
+          onClose={() => setPhase('intro')}
+          playKicker={`Day ${dayN} of ${p.days.length}`}
+        />
       </View>
     )
   }
@@ -128,32 +203,89 @@ export default function ProgramScreen(): React.ReactElement {
   return (
     <View style={s.root} testID={`program-${phase}`}>
       <MomentAura reduced={reduced} />
-      <ScreenScrollView contentContainerStyle={{ paddingTop: Math.max(insets.top, 12) + 4, paddingBottom: insets.bottom + 32, paddingHorizontal: 22, flexGrow: 1 }}>
+      <ScreenScrollView
+        contentContainerStyle={{
+          paddingTop: Math.max(insets.top, 12) + 4,
+          paddingBottom: insets.bottom + 32,
+          paddingHorizontal: 22,
+          flexGrow: 1,
+        }}
+      >
         <View style={s.top}>
-          <View style={s.kickRow}><View style={s.kickDot} /><Text style={s.kicker}>{phase === 'overview' ? 'Program' : `Day ${dayN} of ${p.days.length}`}</Text></View>
-          <Pressable onPress={phase === 'intro' ? () => setPhase('overview') : exit} style={s.close} accessibilityRole="button"><Text style={s.closeT}>{phase === 'intro' ? '‹ Days' : 'Close'}</Text></Pressable>
+          <View style={s.kickRow}>
+            <View style={s.kickDot} />
+            <Text style={s.kicker}>
+              {phase === 'overview' ? 'Program' : `Day ${dayN} of ${p.days.length}`}
+            </Text>
+          </View>
+          <Pressable
+            onPress={phase === 'intro' ? () => setPhase('overview') : exit}
+            style={s.close}
+            accessibilityRole="button"
+          >
+            <Text style={s.closeT}>{phase === 'intro' ? '‹ Days' : 'Close'}</Text>
+          </Pressable>
         </View>
 
         {phase === 'overview' ? (
           <View style={s.body}>
-            <Stagger i={0} reduced={reduced}><Text style={s.eyebrow}>{p.sub}</Text></Stagger>
+            <Stagger i={0} reduced={reduced}>
+              <Text style={s.eyebrow}>{p.sub}</Text>
+            </Stagger>
             <Stagger i={1} reduced={reduced}>
-              <Text style={s.h1}>{p.title.split(' ').slice(0, -1).join(' ')} <Text style={s.h1i}>{p.title.split(' ').slice(-1)[0]}</Text></Text>
+              <Text style={s.h1}>
+                {p.title.split(' ').slice(0, -1).join(' ')}{' '}
+                <Text style={s.h1i}>{p.title.split(' ').slice(-1)[0]}</Text>
+              </Text>
               <Text style={s.goal}>{p.goal}</Text>
             </Stagger>
             <Stagger i={2} reduced={reduced} style={{ width: '100%' }}>
               <View style={s.progressLine}>
-                {p.days.map((d, i) => <View key={d.n} style={[s.seg, st.states[i] === 'done' && s.segDone, st.states[i] === 'open' && s.segOpen]} />)}
+                {p.days.map((d, i) => (
+                  <View
+                    key={d.n}
+                    style={[
+                      s.seg,
+                      st.states[i] === 'done' && s.segDone,
+                      st.states[i] === 'open' && s.segOpen,
+                    ]}
+                  />
+                ))}
               </View>
               <Text style={s.progressT} testID="program-progress">
-                {st.complete ? 'All days done' : st.enrolled ? `${st.doneCount} of ${st.total} done` : `${st.total} days · one a day · about 2 minutes each`}
+                {st.complete
+                  ? 'All days done'
+                  : st.enrolled
+                  ? `${st.doneCount} of ${st.total} done`
+                  : `${st.total} days · one a day · about 2 minutes each`}
               </Text>
             </Stagger>
             <Stagger i={3} reduced={reduced} style={{ marginTop: 22, alignItems: 'center' }}>
               {st.openNow || st.complete ? (
-                <BeginButton label={st.complete ? 'Start again' : st.enrolled ? `Begin Day ${st.current}` : 'Start Day 1'} duration={fmtDuration((RESET_BY_ID[p.days[(st.current ?? 1) - 1].core]?.duration_sec ?? 60) + 15)} onPress={() => void begin()} testID="program-begin" />
+                <BeginButton
+                  label={
+                    st.complete
+                      ? 'Start again'
+                      : st.enrolled
+                      ? `Begin Day ${st.current}`
+                      : 'Start Day 1'
+                  }
+                  duration={fmtDuration(
+                    (RESET_BY_ID[p.days[(st.current ?? 1) - 1].core]?.duration_sec ?? 60) + 15
+                  )}
+                  onPress={() => void begin()}
+                  testID="program-begin"
+                />
               ) : (
-                <View style={s.lockPill}><Text style={s.lockT}>{st.closedReason === 'later_today' ? `Day ${st.current} opens at ${p.unlockHour! > 12 ? p.unlockHour! - 12 : p.unlockHour} pm` : `Day ${st.current} opens tomorrow`}</Text></View>
+                <View style={s.lockPill}>
+                  <Text style={s.lockT}>
+                    {st.closedReason === 'later_today'
+                      ? `Day ${st.current} opens at ${
+                          p.unlockHour! > 12 ? p.unlockHour! - 12 : p.unlockHour
+                        } pm`
+                      : `Day ${st.current} opens tomorrow`}
+                  </Text>
+                </View>
               )}
             </Stagger>
             <Stagger i={4} reduced={reduced} style={{ width: '100%' }}>
@@ -165,21 +297,47 @@ export default function ProgramScreen(): React.ReactElement {
         {phase === 'intro' ? (
           <View style={s.body}>
             <View style={s.stage}>
-              {introAudio ? <ProgressRing size={236} progress={clip.dur ? clip.pos / clip.dur : 0} color="rgba(225,236,226,.85)" track="rgba(225,236,226,.10)" /> : null}
+              {introAudio ? (
+                <ProgressRing
+                  size={236}
+                  progress={clip.dur ? clip.pos / clip.dur : 0}
+                  color="rgba(225,236,226,.85)"
+                  track="rgba(225,236,226,.10)"
+                />
+              ) : null}
               <Orb palette={P} size={176} night />
             </View>
-            <Stagger i={0} reduced={reduced}><Text style={s.dayTitle}>{day.title}</Text></Stagger>
-            <Stagger i={1} reduced={reduced}><Text style={s.intro} testID="program-intro-text">{day.intro}</Text></Stagger>
+            <Stagger i={0} reduced={reduced}>
+              <Text style={s.dayTitle}>{day.title}</Text>
+            </Stagger>
+            <Stagger i={1} reduced={reduced}>
+              <Text style={s.intro} testID="program-intro-text">
+                {day.intro}
+              </Text>
+            </Stagger>
             <Stagger i={2} reduced={reduced} style={{ marginTop: 24, alignItems: 'center' }}>
-              <BeginButton label={introAudio && clip.state === 'playing' ? 'Skip to reset' : 'Continue'} duration={core ? fmtDuration(core.duration_sec) : ''} onPress={() => setPhase('reset')} testID="program-continue" />
-              <Text style={s.cap}>{introAudio ? (clip.state === 'playing' ? `Intro · ${fmtDuration(Math.max(0, introSec - clip.pos / 1000))}` : 'Intro') : `Then: ${core?.title ?? ''}`}</Text>
+              <BeginButton
+                label={introAudio && clip.state === 'playing' ? 'Skip to reset' : 'Continue'}
+                duration={core ? fmtDuration(core.duration_sec) : ''}
+                onPress={() => setPhase('reset')}
+                testID="program-continue"
+              />
+              <Text style={s.cap}>
+                {introAudio
+                  ? clip.state === 'playing'
+                    ? `Intro · ${fmtDuration(Math.max(0, introSec - clip.pos / 1000))}`
+                    : 'Intro'
+                  : `Then: ${core?.title ?? ''}`}
+              </Text>
             </Stagger>
           </View>
         ) : null}
 
         {phase === 'action' ? (
           <View style={s.body}>
-            <Stagger i={0} reduced={reduced}><Text style={s.eyebrow}>Today's action</Text></Stagger>
+            <Stagger i={0} reduced={reduced}>
+              <Text style={s.eyebrow}>Today's action</Text>
+            </Stagger>
             <Stagger i={1} reduced={reduced} style={{ width: '100%' }}>
               <View style={s.actionCard} testID="program-action">
                 <Text style={s.actionT}>{day.action}</Text>
@@ -189,19 +347,44 @@ export default function ProgramScreen(): React.ReactElement {
             <Stagger i={2} reduced={reduced} style={{ alignItems: 'center', width: '100%' }}>
               <Text style={s.feelQ}>How do you feel now?</Text>
               <View style={s.row}>
-                <Pill label="Better" strong onPress={() => void onFeel('better')} testID="program-better" />
-                <Pill label="About the same" onPress={() => void onFeel('same')} testID="program-same" />
+                <Pill
+                  label="Better"
+                  strong
+                  onPress={() => void onFeel('better')}
+                  testID="program-better"
+                />
+                <Pill
+                  label="About the same"
+                  onPress={() => void onFeel('same')}
+                  testID="program-same"
+                />
               </View>
-              {outcome ? <Text style={s.cap}>{outcome === 'better' ? 'Good. Noted.' : 'Thanks. Tomorrow tries a different angle.'}</Text> : null}
+              {outcome ? (
+                <Text style={s.cap}>
+                  {outcome === 'better'
+                    ? 'Good. Noted.'
+                    : 'Thanks. Tomorrow tries a different angle.'}
+                </Text>
+              ) : null}
             </Stagger>
           </View>
         ) : null}
 
         {phase === 'dayDone' ? (
           <View style={s.body}>
-            <View style={s.stage}><Orb palette={P} size={150} night flare /></View>
-            <Stagger i={0} reduced={reduced}><Text style={s.h1c}>Day {dayN} <Text style={s.h1i}>done.</Text></Text></Stagger>
-            <Stagger i={1} reduced={reduced}><Text style={s.goal}>{next ? `Tomorrow: ${next.title}. It opens in the morning.` : ''}</Text></Stagger>
+            <View style={s.stage}>
+              <Orb palette={P} size={150} night flare />
+            </View>
+            <Stagger i={0} reduced={reduced}>
+              <Text style={s.h1c}>
+                Day {dayN} <Text style={s.h1i}>done.</Text>
+              </Text>
+            </Stagger>
+            <Stagger i={1} reduced={reduced}>
+              <Text style={s.goal}>
+                {next ? `Tomorrow: ${next.title}. It opens in the morning.` : ''}
+              </Text>
+            </Stagger>
             <Stagger i={2} reduced={reduced} style={{ width: '100%' }}>
               <DayList p={p} states={st.states} current={st.current} />
             </Stagger>
@@ -213,11 +396,21 @@ export default function ProgramScreen(): React.ReactElement {
 
         {phase === 'complete' ? (
           <View style={s.body} testID="program-complete-copy">
-            <View style={s.stage}><Orb palette={P} size={190} night flare /></View>
-            <Stagger i={0} reduced={reduced}><Text style={s.eyebrow}>{p.title} · complete</Text></Stagger>
-            <Stagger i={1} reduced={reduced}><Text style={s.complete}>{p.completion}</Text></Stagger>
+            <View style={s.stage}>
+              <Orb palette={P} size={190} night flare />
+            </View>
+            <Stagger i={0} reduced={reduced}>
+              <Text style={s.eyebrow}>{p.title} · complete</Text>
+            </Stagger>
+            <Stagger i={1} reduced={reduced}>
+              <Text style={s.complete}>{p.completion}</Text>
+            </Stagger>
             <Stagger i={2} reduced={reduced} style={{ marginTop: 22, alignItems: 'center' }}>
-              <Pill label="Back to Moment" strong onPress={() => navigation.navigate('MomentHome')} />
+              <Pill
+                label="Back to Moment"
+                strong
+                onPress={() => navigation.navigate('MomentHome')}
+              />
             </Stagger>
           </View>
         ) : null}
@@ -228,42 +421,193 @@ export default function ProgramScreen(): React.ReactElement {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#08120E', overflow: 'hidden' },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44, zIndex: 2 },
+  top: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    height: 44,
+    zIndex: 2,
+  },
   kickRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   kickDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D6C4AA' },
-  kicker: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 10.5, letterSpacing: 1.8, textTransform: 'uppercase' },
+  kicker: {
+    color: P.muted,
+    fontFamily: FONT.uiBold,
+    fontSize: 10.5,
+    letterSpacing: 1.8,
+    textTransform: 'uppercase',
+  },
   close: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
   closeT: { color: P.muted, fontFamily: FONT.ui, fontSize: 13.5 },
   body: { alignItems: 'center', width: '100%', maxWidth: 440, alignSelf: 'center', marginTop: 10 },
   stage: { height: 250, alignItems: 'center', justifyContent: 'center' },
-  eyebrow: { color: 'rgba(214,196,170,.78)', fontFamily: FONT.uiBold, fontSize: 10, letterSpacing: 2.4, textTransform: 'uppercase', textAlign: 'center', marginTop: 18 },
-  h1: { color: P.ink, fontFamily: FONT.display, fontSize: 38, lineHeight: 44, letterSpacing: -1, textAlign: 'center', marginTop: 10 },
-  h1c: { color: P.ink, fontFamily: FONT.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, textAlign: 'center' },
+  eyebrow: {
+    color: 'rgba(214,196,170,.78)',
+    fontFamily: FONT.uiBold,
+    fontSize: 10,
+    letterSpacing: 2.4,
+    textTransform: 'uppercase',
+    textAlign: 'center',
+    marginTop: 18,
+  },
+  h1: {
+    color: P.ink,
+    fontFamily: FONT.display,
+    fontSize: 38,
+    lineHeight: 44,
+    letterSpacing: -1,
+    textAlign: 'center',
+    marginTop: 10,
+  },
+  h1c: {
+    color: P.ink,
+    fontFamily: FONT.display,
+    fontSize: 34,
+    lineHeight: 40,
+    letterSpacing: -0.8,
+    textAlign: 'center',
+  },
   h1i: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#BFDCC7' },
-  goal: { color: 'rgba(225,236,226,.74)', fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 16, lineHeight: 23, textAlign: 'center', marginTop: 10, paddingHorizontal: 8 },
+  goal: {
+    color: 'rgba(225,236,226,.74)',
+    fontFamily: FONT.displayItalic,
+    fontStyle: 'italic',
+    fontSize: 16,
+    lineHeight: 23,
+    textAlign: 'center',
+    marginTop: 10,
+    paddingHorizontal: 8,
+  },
   progressLine: { flexDirection: 'row', gap: 5, marginTop: 26, width: '100%' },
   seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(225,236,226,.12)' },
   segDone: { backgroundColor: '#9FD0B0' },
   segOpen: { backgroundColor: 'rgba(214,196,170,.7)' },
-  progressT: { color: P.muted, fontFamily: FONT.ui, fontSize: 12.5, textAlign: 'center', marginTop: 10 },
-  lockPill: { paddingHorizontal: 22, paddingVertical: 14, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(225,236,226,.22)', backgroundColor: 'rgba(255,255,255,.04)' },
+  progressT: {
+    color: P.muted,
+    fontFamily: FONT.ui,
+    fontSize: 12.5,
+    textAlign: 'center',
+    marginTop: 10,
+  },
+  lockPill: {
+    paddingHorizontal: 22,
+    paddingVertical: 14,
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(225,236,226,.22)',
+    backgroundColor: 'rgba(255,255,255,.04)',
+  },
   lockT: { color: '#CFE6D5', fontFamily: FONT.uiBold, fontSize: 13.5, letterSpacing: 0.2 },
-  days: { marginTop: 26, width: '100%', borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(225,236,226,.14)', backgroundColor: 'rgba(255,255,255,.035)', overflow: 'hidden' },
-  dayRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, paddingHorizontal: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(225,236,226,.09)' },
-  dayDot: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(225,236,226,.22)' },
+  days: {
+    marginTop: 26,
+    width: '100%',
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(225,236,226,.14)',
+    backgroundColor: 'rgba(255,255,255,.035)',
+    overflow: 'hidden',
+  },
+  dayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(225,236,226,.09)',
+  },
+  dayDot: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(225,236,226,.22)',
+  },
   dayDotDone: { backgroundColor: '#9FD0B0', borderColor: '#9FD0B0' },
   dayDotCur: { borderColor: 'rgba(214,196,170,.85)', borderWidth: 1.2 },
   dayN: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 12 },
   dayT: { color: P.ink, fontFamily: FONT.display, fontSize: 16.5, letterSpacing: -0.2 },
   dayS: { color: P.muted, fontFamily: FONT.ui, fontSize: 12, marginTop: 2 },
-  dayDur: { color: 'rgba(225,236,226,.7)', fontFamily: FONT.ui, fontSize: 12, fontVariant: ['tabular-nums'] },
-  dayTitle: { color: P.ink, fontFamily: FONT.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.8, textAlign: 'center' },
-  intro: { color: 'rgba(241,245,238,.86)', fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 18, lineHeight: 27, textAlign: 'center', marginTop: 14, paddingHorizontal: 6 },
-  cap: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', marginTop: 14, textAlign: 'center' },
-  actionCard: { marginTop: 16, width: '100%', paddingVertical: 26, paddingHorizontal: 22, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(214,196,170,.38)', backgroundColor: 'rgba(214,196,170,.07)', ...(Platform.OS === 'web' ? ({ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.06), 0 24px 50px rgba(0,0,0,.3)' } as object) : {}) },
-  actionT: { color: P.ink, fontFamily: FONT.display, fontSize: 25, lineHeight: 32, letterSpacing: -0.5, textAlign: 'center' },
-  actionS: { color: 'rgba(225,236,226,.62)', fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 14, textAlign: 'center', marginTop: 12 },
-  feelQ: { color: P.ink, fontFamily: FONT.display, fontSize: 20, marginTop: 30, textAlign: 'center' },
+  dayDur: {
+    color: 'rgba(225,236,226,.7)',
+    fontFamily: FONT.ui,
+    fontSize: 12,
+    fontVariant: ['tabular-nums'],
+  },
+  dayTitle: {
+    color: P.ink,
+    fontFamily: FONT.display,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -0.8,
+    textAlign: 'center',
+  },
+  intro: {
+    color: 'rgba(241,245,238,.86)',
+    fontFamily: FONT.displayItalic,
+    fontStyle: 'italic',
+    fontSize: 18,
+    lineHeight: 27,
+    textAlign: 'center',
+    marginTop: 14,
+    paddingHorizontal: 6,
+  },
+  cap: {
+    color: P.muted,
+    fontFamily: FONT.uiBold,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    marginTop: 14,
+    textAlign: 'center',
+  },
+  actionCard: {
+    marginTop: 16,
+    width: '100%',
+    paddingVertical: 26,
+    paddingHorizontal: 22,
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(214,196,170,.38)',
+    backgroundColor: 'rgba(214,196,170,.07)',
+    ...(Platform.OS === 'web'
+      ? ({ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.06), 0 24px 50px rgba(0,0,0,.3)' } as object)
+      : {}),
+  },
+  actionT: {
+    color: P.ink,
+    fontFamily: FONT.display,
+    fontSize: 25,
+    lineHeight: 32,
+    letterSpacing: -0.5,
+    textAlign: 'center',
+  },
+  actionS: {
+    color: 'rgba(225,236,226,.62)',
+    fontFamily: FONT.displayItalic,
+    fontStyle: 'italic',
+    fontSize: 14,
+    textAlign: 'center',
+    marginTop: 12,
+  },
+  feelQ: {
+    color: P.ink,
+    fontFamily: FONT.display,
+    fontSize: 20,
+    marginTop: 30,
+    textAlign: 'center',
+  },
   row: { flexDirection: 'row', gap: 10, marginTop: 14, flexWrap: 'wrap', justifyContent: 'center' },
-  complete: { color: P.ink, fontFamily: FONT.display, fontSize: 22, lineHeight: 31, letterSpacing: -0.3, textAlign: 'center', marginTop: 14, paddingHorizontal: 4 },
+  complete: {
+    color: P.ink,
+    fontFamily: FONT.display,
+    fontSize: 22,
+    lineHeight: 31,
+    letterSpacing: -0.3,
+    textAlign: 'center',
+    marginTop: 14,
+    paddingHorizontal: 4,
+  },
 })

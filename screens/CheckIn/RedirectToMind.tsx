@@ -4,7 +4,13 @@ import { useEffect } from 'react'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { MainStackParamList } from '../../types'
 
-export default function CheckInRedirect({ navigation }: { navigation: StackNavigationProp<MainStackParamList, 'CheckIn'> }) {
-  useEffect(() => { navigation.replace('MindFlow', { entry: 'home' }) }, [navigation])
+export default function CheckInRedirect({
+  navigation,
+}: {
+  navigation: StackNavigationProp<MainStackParamList, 'CheckIn'>
+}) {
+  useEffect(() => {
+    navigation.replace('MindFlow', { entry: 'home' })
+  }, [navigation])
   return null
 }

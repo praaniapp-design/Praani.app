@@ -6,14 +6,16 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { StudioHubTabBar, useStudioHubTabBarPadding } from '../../components/navigation/StudioHubTabBar'
+import {
+  StudioHubTabBar,
+  useStudioHubTabBarPadding,
+} from '../../components/navigation/StudioHubTabBar'
 import { ScreenScrollView } from '../../components/ScreenScrollView'
 import type { MainStackParamList } from '../../types'
 import { ResetFlow } from '../components/reset/ResetFlow'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { store } from '../../redux/store'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../../utils/resetFlowNavigation'
-import { RESET_PALETTE } from '../theme/resetPalette'
 import { qaNow } from '../utils/qaNow'
 
 type Nav = StackNavigationProp<MainStackParamList, 'MomentHome'>
@@ -29,7 +31,10 @@ export default function MomentHomeScreen(): React.ReactElement {
   const dispatch = useAppDispatch()
   const p = route.params
   // Opened as a Daily Flow / reset-stack step: when the reset is done, move to the next step.
-  const flow = p?.resetFlowId != null && p.resetStepIndex != null ? { resetFlowId: p.resetFlowId, resetStepIndex: p.resetStepIndex } : undefined
+  const flow =
+    p?.resetFlowId != null && p.resetStepIndex != null
+      ? { resetFlowId: p.resetFlowId, resetStepIndex: p.resetStepIndex }
+      : undefined
   const onFlowDone = flow
     ? () => {
         if (shouldAdvanceResetFlow(flow, store.getState())) {
@@ -41,7 +46,9 @@ export default function MomentHomeScreen(): React.ReactElement {
     : undefined
   return (
     <View style={styles.root} testID="moment-home-screen">
-      <ScreenScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: tabPad + 8, flexGrow: 1 }}>
+      <ScreenScrollView
+        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: tabPad + 8, flexGrow: 1 }}
+      >
         <ResetFlow
           key={route.params?.trackId ?? 'home'}
           initialTrackId={route.params?.trackId}

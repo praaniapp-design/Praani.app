@@ -13,8 +13,20 @@ import { ResetFlow } from './ResetFlow'
 import { injectMomentCss } from '../../css/injectMomentCss'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { MOODS, type MoodId, type NeedId, type SituationId } from '../../content/mind'
-import { DIRECT_MOODS, needsFor, recommend, situationsFor, type MindResult, type Tagged } from '../../logic/mindRoute'
-import { doneTodaySet, loadResetLog, saveMindAnswers, type ResetEntry } from '../../state/resetStore'
+import {
+  DIRECT_MOODS,
+  needsFor,
+  recommend,
+  situationsFor,
+  type MindResult,
+  type Tagged,
+} from '../../logic/mindRoute'
+import {
+  doneTodaySet,
+  loadResetLog,
+  saveMindAnswers,
+  type ResetEntry,
+} from '../../state/resetStore'
 import { FONT, RESET_PALETTE as P } from '../../theme/resetPalette'
 import { fmtDuration } from '../../utils/duration'
 
@@ -53,20 +65,40 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
   const [log, setLog] = useState<ResetEntry[]>([])
   const now = useMemo(() => nowProp ?? new Date(), [nowProp])
 
-  useEffect(() => { injectMomentCss(); loadResetLog().then(setLog) }, [])
+  useEffect(() => {
+    injectMomentCss()
+    loadResetLog().then(setLog)
+  }, [])
 
   const sits = useMemo(() => (mood ? situationsFor(mood, undefined, now) : []), [mood, now])
-  const needs = useMemo(() => (mood && situation ? needsFor(mood, situation, undefined, now) : []), [mood, situation, now])
+  const needs = useMemo(
+    () => (mood && situation ? needsFor(mood, situation, undefined, now) : []),
+    [mood, situation, now]
+  )
   const result: MindResult | null = useMemo(
-    () => (mood ? recommend({ mood, situation: situation ?? undefined, need: need ?? undefined }, { now, log, doneToday: doneTodaySet(log, now) }) : null),
+    () =>
+      mood
+        ? recommend(
+            { mood, situation: situation ?? undefined, need: need ?? undefined },
+            { now, log, doneToday: doneTodaySet(log, now) }
+          )
+        : null,
     [mood, situation, need, now, log]
   )
 
   const t = useRef(new Animated.Value(1)).current
   useEffect(() => {
-    if (reduced) { t.setValue(1); return }
+    if (reduced) {
+      t.setValue(1)
+      return
+    }
     t.setValue(0)
-    Animated.timing(t, { toValue: 1, duration: 760, easing: Easing.bezier(0.16, 1, 0.3, 1), useNativeDriver: Platform.OS !== 'web' }).start()
+    Animated.timing(t, {
+      toValue: 1,
+      duration: 760,
+      easing: Easing.bezier(0.16, 1, 0.3, 1),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start()
   }, [step, reduced, t])
   const enter = {
     opacity: t,
@@ -77,16 +109,24 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
   }
 
   const stepBack = () => {
-    if (step === 1) onExit()
-    else if (step === 2) setStep(1)
-    else if (step === 3) setStep(2)
-    else if (step === 'result') setStep(mood && DIRECT_MOODS.has(mood) ? 1 : needs.length ? 3 : 2)
+    if (step === 1) {
+      onExit()
+    } else if (step === 2) {
+      setStep(1)
+    } else if (step === 3) {
+      setStep(2)
+    } else if (step === 'result') {
+      setStep(mood && DIRECT_MOODS.has(mood) ? 1 : needs.length ? 3 : 2)
+    }
   }
 
   /** Header back: on web consume our history entry (popstate then steps back), else step back directly. */
   const back = () => {
-    if (web && depth.current > 0 && step !== 1) window.history.back()
-    else stepBack()
+    if (web && depth.current > 0 && step !== 1) {
+      window.history.back()
+    } else {
+      stepBack()
+    }
   }
 
   // Hardware / browser back on steps 2–3, result or player steps back inside the flow instead of leaving it.
@@ -107,10 +147,20 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
     }
     prevOrder.current = o
   }, [step]) // eslint-disable-line react-hooks/exhaustive-deps
+  const navRef = useRef(nav)
+  /** A reset in this flow reached "Better": backing out goes home, never to the pick again. */
+  const finishedRef = useRef(false)
+  navRef.current = nav
   useEffect(() => {
-    if (!web) return
+    if (!web) {
+      return
+    }
     // Capture phase on window runs before React Navigation's popstate listener, so it never sees our entries.
-    const onPop = (e: PopStateEvent) => {
+    const onPop = (e: Event) => {
+      // Another screen is on top (e.g. Membership from the earbuds moment): its back belongs to the navigator.
+      if (navRef.current && !navRef.current.isFocused()) {
+        return
+      }
       if (pendingExit.current) {
         e.stopImmediatePropagation()
         pendingExit.current = false
@@ -122,28 +172,52 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
       if (depth.current > 0) {
         e.stopImmediatePropagation()
         depth.current -= 1
-        if (stepRef.current === 1) { exiting.current = true; exitRef.current() }
-        else if (stepRef.current === 'play') setStep('result')
-        else backRef.current()
+        if (stepRef.current === 1) {
+          exiting.current = true
+          exitRef.current()
+        } else if (stepRef.current === 'play') {
+          if (finishedRef.current) {
+            exiting.current = true
+            exitRef.current()
+          } else {
+            setStep('result')
+          }
+        } else {
+          backRef.current()
+        }
       }
     }
     window.addEventListener('popstate', onPop, true)
     return () => window.removeEventListener('popstate', onPop, true)
   }, [web])
   useEffect(() => {
-    if (!nav) return
+    if (!nav) {
+      return
+    }
     return nav.addListener('beforeRemove', (e) => {
       const st = stepRef.current
-      if (exiting.current || st === 1) return
+      if (exiting.current || st === 1) {
+        return
+      }
       e.preventDefault()
-      if (st === 'play') setStep('result')
-      else backRef.current()
+      if (st === 'play' && finishedRef.current) {
+        exiting.current = true
+        return
+      }
+      if (st === 'play') {
+        setStep('result')
+      } else {
+        backRef.current()
+      }
     })
   }, [nav])
 
   const play = (tr: Tagged) => {
-    if (mood) void saveMindAnswers({ mood, situation: situation ?? undefined, need: need ?? undefined })
-    setPlayId(tr.id); setStep('play')
+    if (mood) {
+      void saveMindAnswers({ mood, situation: situation ?? undefined, need: need ?? undefined })
+    }
+    setPlayId(tr.id)
+    setStep('play')
   }
 
   if (step === 'play' && playId) {
@@ -152,8 +226,17 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
         key={playId}
         initialTrackId={playId}
         onClose={() => setStep('result')}
-        onElse={() => { setSituation(null); setNeed(null); setStep(2); loadResetLog().then(setLog) }}
+        onElse={() => {
+          setSituation(null)
+          setNeed(null)
+          setStep(2)
+          loadResetLog().then(setLog)
+        }}
         onDone={onExit}
+        now={now}
+        onReachedDone={() => {
+          finishedRef.current = true
+        }}
         moodBefore={mood ?? undefined}
       />
     )
@@ -165,7 +248,12 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
     <View style={s.root} testID={`mind-step-${step}`}>
       <Atmosphere palette={P} band="night" />
       <View style={s.top}>
-        <Pressable onPress={back} style={s.nav} accessibilityRole="button" accessibilityLabel={step === 1 ? 'Close' : 'Back'}>
+        <Pressable
+          onPress={back}
+          style={s.nav}
+          accessibilityRole="button"
+          accessibilityLabel={step === 1 ? 'Close' : 'Back'}
+        >
           <Text style={s.navT}>{step === 1 ? (onboarding ? '' : 'Close') : '‹ Back'}</Text>
         </Pressable>
         <View style={s.dots} accessibilityLabel={`Step ${Math.min(idx + 1, 3)} of 3`}>
@@ -174,8 +262,12 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
           ))}
         </View>
         {onboarding ? (
-          <Pressable onPress={onExit} style={s.nav} accessibilityRole="button"><Text style={s.navT}>Skip for now</Text></Pressable>
-        ) : <View style={s.nav} />}
+          <Pressable onPress={onExit} style={s.nav} accessibilityRole="button">
+            <Text style={s.navT}>Skip for now</Text>
+          </Pressable>
+        ) : (
+          <View style={s.nav} />
+        )}
       </View>
 
       <View style={s.orb}>
@@ -185,11 +277,27 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
       <Animated.View style={[s.body, enter]} key={String(step)}>
         {step === 1 ? (
           <>
-            <Text style={s.kicker}>{onboarding ? "Let's start with right now" : "What's on your mind?"}</Text>
-            <Text style={s.q} accessibilityRole="header">{onboarding ? 'How are you feeling right now?' : 'How are you feeling?'}</Text>
+            <Text style={s.kicker}>
+              {onboarding ? "Let's start with right now" : "What's on your mind?"}
+            </Text>
+            <Text style={s.q} accessibilityRole="header">
+              {onboarding ? 'How are you feeling right now?' : 'How are you feeling?'}
+            </Text>
             <View style={s.pills}>
-              {MOODS.filter((m) => DIRECT_MOODS.has(m.id) || situationsFor(m.id, undefined, now).length).map((m) => (
-                <Pill key={m.id} label={m.label} testID={`mood-${m.id}`} onPress={() => { setMood(m.id); setSituation(null); setNeed(null); setStep(DIRECT_MOODS.has(m.id) ? 'result' : 2) }} />
+              {MOODS.filter(
+                (m) => DIRECT_MOODS.has(m.id) || situationsFor(m.id, undefined, now).length
+              ).map((m) => (
+                <Pill
+                  key={m.id}
+                  label={m.label}
+                  testID={`mood-${m.id}`}
+                  onPress={() => {
+                    setMood(m.id)
+                    setSituation(null)
+                    setNeed(null)
+                    setStep(DIRECT_MOODS.has(m.id) ? 'result' : 2)
+                  }}
+                />
               ))}
             </View>
           </>
@@ -198,13 +306,21 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
         {step === 2 ? (
           <>
             <Text style={s.kicker}>{MOODS.find((m) => m.id === mood)?.label}</Text>
-            <Text style={s.q} accessibilityRole="header">What's behind it?</Text>
+            <Text style={s.q} accessibilityRole="header">
+              What's behind it?
+            </Text>
             <View style={s.pills}>
               {sits.map((x) => (
-                <Pill key={x.id} label={x.label} testID={`sit-${x.id}`} onPress={() => {
-                  setSituation(x.id); setNeed(null)
-                  setStep(needsFor(mood!, x.id, undefined, now).length ? 3 : 'result')
-                }} />
+                <Pill
+                  key={x.id}
+                  label={x.label}
+                  testID={`sit-${x.id}`}
+                  onPress={() => {
+                    setSituation(x.id)
+                    setNeed(null)
+                    setStep(needsFor(mood!, x.id, undefined, now).length ? 3 : 'result')
+                  }}
+                />
               ))}
             </View>
           </>
@@ -213,10 +329,20 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
         {step === 3 ? (
           <>
             <Text style={s.kicker}>{sits.find((x) => x.id === situation)?.label}</Text>
-            <Text style={s.q} accessibilityRole="header">What would help most?</Text>
+            <Text style={s.q} accessibilityRole="header">
+              What would help most?
+            </Text>
             <View style={s.pills}>
               {needs.map((n) => (
-                <Pill key={n.id} label={n.label} testID={`need-${n.id}`} onPress={() => { setNeed(n.id); setStep('result') }} />
+                <Pill
+                  key={n.id}
+                  label={n.label}
+                  testID={`need-${n.id}`}
+                  onPress={() => {
+                    setNeed(n.id)
+                    setStep('result')
+                  }}
+                />
               ))}
             </View>
           </>
@@ -226,15 +352,27 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
           <>
             <Text style={s.reflect}>{result.reflection}</Text>
             <Text style={s.cap}>For this · {fmtDuration(result.track.duration_sec)}</Text>
-            <Text style={s.title} accessibilityRole="header">{result.track.title}</Text>
+            <Text style={s.title} accessibilityRole="header">
+              {result.track.title}
+            </Text>
             <View style={{ marginTop: 22 }}>
-              <BeginButton duration={fmtDuration(result.track.duration_sec)} onPress={() => play(result.track)} testID="mind-begin" />
+              <BeginButton
+                duration={fmtDuration(result.track.duration_sec)}
+                onPress={() => play(result.track)}
+                testID="mind-begin"
+              />
             </View>
             {result.alts.length ? (
               <View style={s.alts}>
                 <Text style={s.orTry}>or try</Text>
                 {result.alts.map((a) => (
-                  <Pressable key={a.id} onPress={() => play(a)} style={s.altRow} accessibilityRole="button" accessibilityLabel={a.title}>
+                  <Pressable
+                    key={a.id}
+                    onPress={() => play(a)}
+                    style={s.altRow}
+                    accessibilityRole="button"
+                    accessibilityLabel={a.title}
+                  >
                     <Text style={s.altT}>{a.title}</Text>
                     <Text style={s.altD}>{fmtDuration(a.duration_sec)}</Text>
                   </Pressable>
@@ -249,8 +387,20 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, minHeight: '100%' as unknown as number, paddingHorizontal: 24, paddingBottom: 32, overflow: 'hidden' },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 48, marginTop: 6 },
+  root: {
+    flex: 1,
+    minHeight: '100%' as unknown as number,
+    paddingHorizontal: 24,
+    paddingBottom: 32,
+    overflow: 'hidden',
+  },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 48,
+    marginTop: 6,
+  },
   nav: { minWidth: 88, minHeight: 44, justifyContent: 'center' },
   navT: { color: P.muted, fontFamily: FONT.ui, fontSize: 13.5 },
   dots: { flexDirection: 'row', gap: 8 },
@@ -259,15 +409,69 @@ const s = StyleSheet.create({
   dotOn: { width: 22, backgroundColor: '#CFE6D5' },
   orb: { alignItems: 'center', justifyContent: 'center', height: 190, marginTop: 4 },
   body: { alignItems: 'center', maxWidth: 430, width: '100%', alignSelf: 'center' },
-  kicker: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 10.5, letterSpacing: 1.8, textTransform: 'uppercase', textAlign: 'center' },
-  q: { color: P.ink, fontFamily: FONT.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.8, textAlign: 'center', marginTop: 10, marginBottom: 26 },
+  kicker: {
+    color: P.muted,
+    fontFamily: FONT.uiBold,
+    fontSize: 10.5,
+    letterSpacing: 1.8,
+    textTransform: 'uppercase',
+    textAlign: 'center',
+  },
+  q: {
+    color: P.ink,
+    fontFamily: FONT.display,
+    fontSize: 34,
+    lineHeight: 40,
+    letterSpacing: -0.8,
+    textAlign: 'center',
+    marginTop: 10,
+    marginBottom: 26,
+  },
   pills: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
-  reflect: { color: P.ink, opacity: 0.88, fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 18, lineHeight: 26, textAlign: 'center', paddingHorizontal: 8 },
-  cap: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', marginTop: 18 },
-  title: { color: P.ink, fontFamily: FONT.display, fontSize: 31, lineHeight: 37, letterSpacing: -0.7, textAlign: 'center', marginTop: 8 },
+  reflect: {
+    color: P.ink,
+    opacity: 0.88,
+    fontFamily: FONT.displayItalic,
+    fontStyle: 'italic',
+    fontSize: 18,
+    lineHeight: 26,
+    textAlign: 'center',
+    paddingHorizontal: 8,
+  },
+  cap: {
+    color: P.muted,
+    fontFamily: FONT.uiBold,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    marginTop: 18,
+  },
+  title: {
+    color: P.ink,
+    fontFamily: FONT.display,
+    fontSize: 31,
+    lineHeight: 37,
+    letterSpacing: -0.7,
+    textAlign: 'center',
+    marginTop: 8,
+  },
   alts: { width: '100%', marginTop: 24 },
-  orTry: { color: P.muted, fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 14, textAlign: 'center', marginBottom: 6 },
-  altRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingVertical: 13, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: P.line },
+  orTry: {
+    color: P.muted,
+    fontFamily: FONT.displayItalic,
+    fontStyle: 'italic',
+    fontSize: 14,
+    textAlign: 'center',
+    marginBottom: 6,
+  },
+  altRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    paddingVertical: 13,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: P.line,
+  },
   altT: { color: P.ink, fontFamily: FONT.display, fontSize: 16.5, flex: 1, paddingRight: 12 },
   altD: { color: P.muted, fontFamily: FONT.ui, fontSize: 12 },
 })

@@ -148,19 +148,67 @@ export default function MainNavigator() {
         component={PoseDetailScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen name="MindFlow" component={MindFlowScreen} options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1612' } }} />
-      <Stack.Screen name="Program" component={ProgramScreen} options={{ headerShown: false, cardStyle: { backgroundColor: '#08120E' } }} />
-      <Stack.Screen name="PrivacyPromise" component={PrivacyPromiseScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="ResetExplore" component={ResetExploreScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="MindFlow"
+        component={MindFlowScreen}
+        options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1612' } }}
+      />
+      <Stack.Screen
+        name="Program"
+        component={ProgramScreen}
+        options={{ headerShown: false, cardStyle: { backgroundColor: '#08120E' } }}
+      />
+      <Stack.Screen
+        name="PrivacyPromise"
+        component={PrivacyPromiseScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="ResetExplore"
+        component={ResetExploreScreen}
+        options={{ headerShown: false }}
+      />
       {/* Legacy listen routes → Explore (old deep links / callers keep working). */}
-      <Stack.Screen name="MeditoHome" component={LegacyListenRedirect} options={{ headerShown: false }} />
-      <Stack.Screen name="MeditoExplore" component={LegacyListenRedirect} options={{ headerShown: false }} />
-      <Stack.Screen name="MeditoPackDetail" component={LegacyListenRedirect} options={{ headerShown: false }} />
-      <Stack.Screen name="MeditoTrackDetail" component={LegacyListenRedirect} options={{ headerShown: false }} />
-      <Stack.Screen name="MeditoBackgroundSounds" component={LegacyListenRedirect} options={{ headerShown: false }} />
-      <Stack.Screen name="MeditoPlayer" component={LegacyListenRedirect} options={{ headerShown: false }} />
-      <Stack.Screen name="MeditoDownloads" component={LegacyListenRedirect} options={{ headerShown: false }} />
-      <Stack.Screen name="MeditoFavorites" component={LegacyListenRedirect} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="MeditoHome"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoExplore"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoPackDetail"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoTrackDetail"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoBackgroundSounds"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoPlayer"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoDownloads"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MeditoFavorites"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name="SoundTherapy"
         component={SoundTherapyScreen}

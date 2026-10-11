@@ -63,7 +63,6 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
               </View>
             ) : null}
 
-
             <Button label={ctaLabel} onPress={onContinue} fullWidth />
             <Button label={P.dismiss} onPress={onClose} variant="ghost" fullWidth />
           </ScrollView>
