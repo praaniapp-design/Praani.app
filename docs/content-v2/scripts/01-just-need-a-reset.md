@@ -16,7 +16,7 @@ marked pauses:   4.25 s
 est. duration:   74 s at 120 wpm (range 71–77 s at 125–115 wpm) + 2.1 s mastering pad = ~76 s file
 words to avoid:  close your eyes, deep breath, breathe in/out, feet on the floor, relax, peace, journey, 'you deserve'
 final action:    Name the one next thing in a few words and start it.
-voice:           see ../VOICE-SPEC.md (primary Sulafat, backup Achernar)
+voice:           Callirrhoe · gemini-2.5-flash-preview-tts (see ../VOICE-SPEC.md)
 ```
 
 ## Script by section (with direction)

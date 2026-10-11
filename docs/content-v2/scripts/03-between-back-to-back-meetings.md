@@ -16,7 +16,7 @@ marked pauses:   4.00 s
 est. duration:   69 s at 120 wpm (range 66–72 s at 125–115 wpm) + 2.1 s mastering pad = ~71 s file
 words to avoid:  deep breath, close your eyes, feet on the floor, 'be present', mindful
 final action:    Write next step + owner for the meeting that ended; name one outcome for the next.
-voice:           see ../VOICE-SPEC.md (primary Sulafat, backup Achernar)
+voice:           Callirrhoe · gemini-2.5-flash-preview-tts (see ../VOICE-SPEC.md)
 ```
 
 ## Script by section (with direction)

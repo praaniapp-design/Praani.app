@@ -3,6 +3,7 @@
  * No PII: track id, local date key, timestamp, outcome only.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { dayKey } from './dayKey'
 
 export type ResetOutcome = 'better' | 'same' | 'else'
 export interface ResetEntry {
@@ -19,11 +20,7 @@ export interface ResetEntry {
 const KEY = 'praani.resets.v1'
 const MAX = 200
 
-export function dayKey(d: Date): string {
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${m}-${dd}`
-}
+export { dayKey }
 
 export async function loadResetLog(): Promise<ResetEntry[]> {
   try {
@@ -110,4 +107,22 @@ export function summariseResets(log: ResetEntry[], sinceDay: string | null): Res
   let best = 0
   for (const [m, c] of counts) if (c > best) { best = c; topMood = m }
   return { total: rows.length, answered: answered.length, better: answered.filter((e) => e.outcome === 'better').length, topMood }
+}
+
+// ---- "Best with earbuds in" hint: first 3 plays only ----
+const BUDS_KEY = 'praani.budsHint.v1'
+export const BUDS_HINT_PLAYS = 3
+let budsMem: number | null = null
+export async function budsHintCount(): Promise<number> {
+  if (budsMem !== null) return budsMem
+  try { budsMem = Number(await AsyncStorage.getItem(BUDS_KEY)) || 0 } catch { budsMem = 0 }
+  return budsMem
+}
+/** Call once per reset play; resolves true when the hint should show for this play. */
+export async function takeBudsHint(): Promise<boolean> {
+  const n = await budsHintCount()
+  if (n >= BUDS_HINT_PLAYS) return false
+  budsMem = n + 1
+  try { await AsyncStorage.setItem(BUDS_KEY, String(n + 1)) } catch { /* memory only */ }
+  return true
 }

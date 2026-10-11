@@ -104,7 +104,7 @@ Batch 1 (scripts in `scripts/`) = ranks 1–8. Batch 2 = 9–16. Batch 3 = 17–
 | 13 **B2** | **When You Keep Going Back and Forth** (`going-back-and-forth`) | stuck, worried | decision | clear, confident | anytime | — | 60–75 s | Reversible vs irreversible decisions + satisficing + a decision deadline ('I decide by 4 pm with what I know'). | Second decision track, for rumination after the options are already clear. The existing one is about clarifying options. |
 | 14 **B2** | **When They Haven't Replied Yet** (`when-they-havent-replied`) | worried, doubting | waiting, about_to_reply | calm, let_go | anytime | — | 60–75 s | Ambiguity breeds negative interpretation: generate two neutral explanations, set a specific follow-up time, return to work. | Second waiting track, for the social side of waiting ('seen' with no reply from the manager or client). The existing one is about outcomes. |
 | 15 **B2** | **When Your Manager Asks for More** (`when-your-manager-asks-for-more`) | overwhelmed, worried | say_no, too_much | confident, clear | anytime | — | 60–75 s | Upward trade-off framing ('which of these should move?'): turns no into a prioritisation question; respects hierarchy (high power distance) while protecting capacity. | Second say_no track. Saying no to a manager is much harder than saying no to a peer in Indian workplaces. Prevents silent overload and burnout. |
-| 16 **B2** | **Feeling Left Out or Overlooked** (`feeling-left-out-or-overlooked`) | upset, doubting | setback, criticised | let_go, confident | anytime | — | 60–75 s | Separate fact from story; ask one direct, non-accusing question; make one contribution visible this week. | Credit taken, not invited, passed over: quiet drivers of disengagement and attrition that nobody else addresses. |
+| 16 **B2** | **When You Feel Left Out or Overlooked** (`feeling-left-out-or-overlooked`) | upset, doubting | setback, criticised | let_go, confident | anytime | — | 60–75 s | Separate fact from story; ask one direct, non-accusing question; make one contribution visible this week. | Credit taken, not invited, passed over: quiet drivers of disengagement and attrition that nobody else addresses. |
 | 17 **B3** | **When Plans Change at the Last Minute** (`when-plans-change-last-minute`) | upset, overwhelmed, scattered | urgent, setback | calm, clear | anytime | — | 60–75 s | Brief acceptance step (name the frustration) and then re-plan in three questions: what still stands, what's changed, what's first. | Shifting client and leadership priorities are endemic in services and IT firms. Shortens the frustration to recovery time. |
 | 18 **B3** | **Before Your One-on-One** (`before-your-one-on-one`) | worried, doubting | conversation_ahead | confident, clear | anytime | — | 60–75 s | Agenda ownership: walk in with one update, one ask, one question; avoids passive status-only meetings. | Better 1:1s are the single biggest lever on manager relationships, so HR teams care about this one. |
 | 19 **B3** | **Working Late Again** (`working-late-again`) | drained, overwhelmed | switch_off, too_much | let_go, clear | evening, night | — | 60–75 s | Stopping rule: choose a good-enough stopping point, write where to restart (closes the loop), fix a hard stop time. | Late-night work spirals into burnout. A gentle, practical stop without preaching work-life balance. |
@@ -212,7 +212,7 @@ Same format for every program: **intro (≤20 s, includes the spoken action) →
 ## 5. Tagging: what's possible now vs. proposed
 
 Everything in `tracks-v2.csv` uses **existing** ids. Two situation ids are worth adding later (CTO, ~10 lines in `mind.ts` + labels). They are not needed for launch:
-- `overlooked`: "Feeling left out or overlooked" → Feeling Left Out or Overlooked, When You Compare Yourself
+- `overlooked`: "Feeling left out or overlooked" → When You Feel Left Out or Overlooked, When You Compare Yourself
 - `meetings`: "Back-to-back meetings" → Between Back-to-Back Meetings, Before Your One-on-One
 Until then these tracks are tagged `setback|criticised` and `conversation_ahead|too_much` respectively, and they route correctly.
 
@@ -252,3 +252,33 @@ Found in review of the batch-1 renders. Fix these in the batch-2 re-render or th
 1. **Voice consistency.** The 23 existing tracks use one recorded voice, and the new ones will be Gemini TTS. **Default:** the v2 voice is **Callirrhoe** (see VOICE-SPEC.md); audition it against 3 existing tracks. If the mismatch is jarring, re-render the existing 23 later with the v2 voice from the existing transcripts (wording unchanged, only feet/floor cues swapped). That would also fix pace and end-silence. Until you approve that, the existing tracks stay untouched.
 2. **60-Second Reset:** **default** is to keep it in the library, rename it "One-Minute Breather" (it is breath-led and ~90 s), and replace it as the quick-reset fallback with Just Need a Reset.
 3. **Monday Dread on Sunday evening.** **Default:** yes, offered from Sun 17:00 alongside an 8 pm Sunday nudge (notification copy: "Sunday feeling? One minute for Monday.").
+
+## 9. Batch 2 (scripted 2026-10-11, status `ready_to_render`)
+All 12 remaining ranked resets (ranks 9–20) are scripted in `scripts/batch2/NN-id.md`. Every one is 122–139 words, with a calibrated mastered length of 61–68 s (hard max 80 s). The about_to_reply second track was already covered in batch 1 by Before You Hit Send, so it is not repeated here. The 7-Day Work Stress Reset is final in `scripts/batch2/program-01-work-stress-reset-7d-FINAL.md`, with one render-ready file per clip in `scripts/batch2/program-wsr/`.
+
+**Grounding-cue registry (one primary cue per track, no reuse):**
+| Cue | Used by |
+|---|---|
+| feet on floor / shoulders / breath / body contact / hands relax | existing 23 (retired for v2) |
+| shoulder roll + one object + chair | 01 Just Need a Reset |
+| hands off keyboard onto desk | 02 Before You Hit Send |
+| unclench jaw (+ shoulders, flagged in §7a) | 03 Between Back-to-Back Meetings |
+| cup warmth / palms on desk | 04 Before the Inbox Opens |
+| heavy hands in bed | 05 Before Sleep, Park Tomorrow |
+| farthest point away from screen | 06 When Everyone Wants It Now |
+| palms flat on desk surface | 07 Too Many Tabs, Pick the One Thing |
+| chair/bed takes your weight | 08 Monday Dread |
+| **stand up, sit back down** | 09 Get the Afternoon Back |
+| **three sounds around you** (commute-safe, eyes open) | 10 On the Way Home |
+| **fingertips pressed together, release** | 11 Before a Presentation |
+| **slow sip of water, notice the coolness** | 12 After a Tough Appraisal |
+| **turn head slowly side to side** | 13 When You Keep Going Back and Forth |
+| **rub palms together until warm** | 14 When They Haven't Replied Yet |
+| **sit up taller, back long** | 15 When Your Manager Asks for More |
+| **open hands, palms up** | 16 When You Feel Left Out or Overlooked |
+| **roll wrists once each way** | 17 When Plans Change at the Last Minute |
+| **smooth a frowning forehead** | 18 Before Your One-on-One |
+| **turn screen brightness down a notch** | 19 Working Late Again |
+| **arms out, fingers laced, push away** | 20 When You Compare Yourself |
+
+**Status note:** `scripts/build-resets.js` only skips `draft`. A `ready_to_render` (or `review`) row pasted into `docs/track-intake-template.csv` is built as live and fails if its audio file is missing. Paste batch-2 rows into the template only after their FLACs are in `audio-source/resets/`. Two batch-2 rows link to each other in `related` (17 → 09, 20 → 16), so ship batch 2 as one set.

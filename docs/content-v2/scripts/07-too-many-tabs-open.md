@@ -16,7 +16,7 @@ marked pauses:   4.25 s
 est. duration:   72 s at 120 wpm (range 70–75 s at 125–115 wpm) + 2.1 s mastering pad = ~74 s file
 words to avoid:  deep breath, feet on the floor, 'be mindful', 'declutter your mind', focus harder
 final action:    Write three open items, close unrelated tabs, 25 minutes on one task.
-voice:           see ../VOICE-SPEC.md (primary Sulafat, backup Achernar)
+voice:           Callirrhoe · gemini-2.5-flash-preview-tts (see ../VOICE-SPEC.md)
 ```
 
 ## Script by section (with direction)

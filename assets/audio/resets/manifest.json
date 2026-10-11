@@ -1,6 +1,7 @@
 [
   {
     "id": "start-your-day-with-clarity",
+    "type": "reset",
     "file": "start-your-day-with-clarity.mp3",
     "title": "Start Your Day With Clarity",
     "duration_sec": 84.1,
@@ -43,6 +44,7 @@
   },
   {
     "id": "midday-reset-without-losing-momentum",
+    "type": "reset",
     "file": "midday-reset-without-losing-momentum.mp3",
     "title": "Midday Reset Without Losing Momentum",
     "duration_sec": 76.1,
@@ -70,7 +72,7 @@
       "get_going"
     ],
     "explore_group": "work",
-    "explore_rank": 2,
+    "explore_rank": 11,
     "related": [
       "too-much-to-do",
       "when-you-feel-drained"
@@ -85,6 +87,7 @@
   },
   {
     "id": "when-the-day-feels-heavy",
+    "type": "reset",
     "file": "when-the-day-feels-heavy.mp3",
     "title": "When the Day Feels Heavy",
     "duration_sec": 57.1,
@@ -111,7 +114,7 @@
       "clear"
     ],
     "explore_group": "mind",
-    "explore_rank": 2,
+    "explore_rank": 1,
     "related": [
       "when-you-feel-drained",
       "when-you-cant-focus"
@@ -126,6 +129,7 @@
   },
   {
     "id": "when-you-feel-drained",
+    "type": "reset",
     "file": "when-you-feel-drained.mp3",
     "title": "When You Feel Drained",
     "duration_sec": 66.5,
@@ -152,7 +156,7 @@
       "calm"
     ],
     "explore_group": "mind",
-    "explore_rank": 3,
+    "explore_rank": 6,
     "related": [
       "when-the-day-feels-heavy",
       "60-second-reset"
@@ -167,6 +171,7 @@
   },
   {
     "id": "end-of-the-day-leave-work-where-it-is",
+    "type": "reset",
     "file": "end-of-the-day-leave-work-where-it-is.mp3",
     "title": "End of the Day, Leave Work Where It Is",
     "duration_sec": 72.4,
@@ -210,6 +215,7 @@
   },
   {
     "id": "the-day-is-over",
+    "type": "reset",
     "file": "the-day-is-over.mp3",
     "title": "The Day Is Over",
     "duration_sec": 73,
@@ -238,7 +244,7 @@
       "calm"
     ],
     "explore_group": "life",
-    "explore_rank": 2,
+    "explore_rank": 3,
     "related": [
       "when-youre-worried-about-a-mistake",
       "60-second-reset"
@@ -253,6 +259,7 @@
   },
   {
     "id": "when-you-cant-start",
+    "type": "reset",
     "file": "when-you-cant-start.mp3",
     "title": "When You Can't Start",
     "duration_sec": 62.2,
@@ -280,7 +287,7 @@
       "get_going"
     ],
     "explore_group": "work",
-    "explore_rank": 5,
+    "explore_rank": 12,
     "related": [
       "too-much-to-do",
       "60-second-reset"
@@ -295,6 +302,7 @@
   },
   {
     "id": "too-much-to-do",
+    "type": "reset",
     "file": "too-much-to-do.mp3",
     "title": "Too Much to Do",
     "duration_sec": 72.9,
@@ -338,6 +346,7 @@
   },
   {
     "id": "before-an-important-meeting",
+    "type": "reset",
     "file": "before-an-important-meeting.mp3",
     "title": "Before an Important Meeting",
     "duration_sec": 75.8,
@@ -365,7 +374,7 @@
       "confident"
     ],
     "explore_group": "work",
-    "explore_rank": 7,
+    "explore_rank": 6,
     "related": [
       "60-second-reset",
       "before-you-reply"
@@ -380,6 +389,7 @@
   },
   {
     "id": "before-you-reply",
+    "type": "reset",
     "file": "before-you-reply.mp3",
     "title": "Before You Reply",
     "duration_sec": 61.5,
@@ -407,7 +417,7 @@
       "clear"
     ],
     "explore_group": "work",
-    "explore_rank": 9,
+    "explore_rank": 8,
     "related": [
       "after-a-difficult-interaction",
       "60-second-reset"
@@ -422,6 +432,7 @@
   },
   {
     "id": "after-a-difficult-interaction",
+    "type": "reset",
     "file": "after-a-difficult-interaction.mp3",
     "title": "After a Difficult Interaction",
     "duration_sec": 88.2,
@@ -446,7 +457,7 @@
       "calm"
     ],
     "explore_group": "mind",
-    "explore_rank": 5,
+    "explore_rank": 8,
     "related": [
       "when-someone-upset-you",
       "before-you-reply"
@@ -461,6 +472,7 @@
   },
   {
     "id": "saying-no-clearly",
+    "type": "reset",
     "file": "saying-no-clearly.mp3",
     "title": "Saying No Clearly",
     "duration_sec": 71.3,
@@ -489,7 +501,7 @@
       "clear"
     ],
     "explore_group": "work",
-    "explore_rank": 10,
+    "explore_rank": 15,
     "related": [
       "too-much-to-do",
       "60-second-reset"
@@ -504,6 +516,7 @@
   },
   {
     "id": "when-youre-worried-about-a-mistake",
+    "type": "reset",
     "file": "when-youre-worried-about-a-mistake.mp3",
     "title": "When You're Worried About a Mistake",
     "duration_sec": 69.6,
@@ -531,7 +544,7 @@
       "let_go"
     ],
     "explore_group": "mind",
-    "explore_rank": 9,
+    "explore_rank": 11,
     "related": [
       "the-day-is-over",
       "60-second-reset"
@@ -546,6 +559,7 @@
   },
   {
     "id": "when-someone-upset-you",
+    "type": "reset",
     "file": "when-someone-upset-you.mp3",
     "title": "When Someone Upset You",
     "duration_sec": 63.9,
@@ -570,7 +584,7 @@
       "let_go"
     ],
     "explore_group": "mind",
-    "explore_rank": 4,
+    "explore_rank": 3,
     "related": [
       "after-a-difficult-interaction",
       "before-you-reply"
@@ -585,6 +599,7 @@
   },
   {
     "id": "when-you-feel-criticised",
+    "type": "reset",
     "file": "when-you-feel-criticised.mp3",
     "title": "When You Feel Criticised",
     "duration_sec": 63,
@@ -610,7 +625,7 @@
       "clear"
     ],
     "explore_group": "mind",
-    "explore_rank": 6,
+    "explore_rank": 5,
     "related": [
       "when-you-doubt-yourself",
       "before-you-reply"
@@ -625,6 +640,7 @@
   },
   {
     "id": "when-you-cant-focus",
+    "type": "reset",
     "file": "when-you-cant-focus.mp3",
     "title": "When You Can't Focus",
     "duration_sec": 66.3,
@@ -650,7 +666,7 @@
       "get_going"
     ],
     "explore_group": "work",
-    "explore_rank": 6,
+    "explore_rank": 13,
     "related": [
       "when-everything-feels-urgent",
       "when-you-cant-start"
@@ -665,6 +681,7 @@
   },
   {
     "id": "when-you-doubt-yourself",
+    "type": "reset",
     "file": "when-you-doubt-yourself.mp3",
     "title": "When You Doubt Yourself",
     "duration_sec": 71.9,
@@ -691,7 +708,7 @@
       "get_going"
     ],
     "explore_group": "mind",
-    "explore_rank": 7,
+    "explore_rank": 9,
     "related": [
       "before-an-important-meeting",
       "after-a-setback"
@@ -706,6 +723,7 @@
   },
   {
     "id": "after-a-setback",
+    "type": "reset",
     "file": "after-a-setback.mp3",
     "title": "After a Setback",
     "duration_sec": 63.2,
@@ -733,7 +751,7 @@
       "get_going"
     ],
     "explore_group": "mind",
-    "explore_rank": 8,
+    "explore_rank": 10,
     "related": [
       "when-youre-worried-about-a-mistake",
       "when-you-doubt-yourself"
@@ -748,6 +766,7 @@
   },
   {
     "id": "when-youre-waiting-for-an-answer",
+    "type": "reset",
     "file": "when-youre-waiting-for-an-answer.mp3",
     "title": "When You're Waiting for an Answer",
     "duration_sec": 61.6,
@@ -773,7 +792,7 @@
       "let_go"
     ],
     "explore_group": "work",
-    "explore_rank": 12,
+    "explore_rank": 17,
     "related": [
       "when-you-cant-focus",
       "60-second-reset"
@@ -788,6 +807,7 @@
   },
   {
     "id": "before-a-difficult-conversation",
+    "type": "reset",
     "file": "before-a-difficult-conversation.mp3",
     "title": "Before a Difficult Conversation",
     "duration_sec": 83.9,
@@ -813,7 +833,7 @@
       "clear"
     ],
     "explore_group": "work",
-    "explore_rank": 8,
+    "explore_rank": 14,
     "related": [
       "before-an-important-meeting",
       "saying-no-clearly"
@@ -828,6 +848,7 @@
   },
   {
     "id": "when-you-need-to-make-a-difficult-decision",
+    "type": "reset",
     "file": "when-you-need-to-make-a-difficult-decision.mp3",
     "title": "When You Need to Make a Difficult Decision",
     "duration_sec": 74.7,
@@ -853,7 +874,7 @@
       "confident"
     ],
     "explore_group": "work",
-    "explore_rank": 11,
+    "explore_rank": 16,
     "related": [
       "when-everything-feels-urgent",
       "60-second-reset"
@@ -868,6 +889,7 @@
   },
   {
     "id": "when-everything-feels-urgent",
+    "type": "reset",
     "file": "when-everything-feels-urgent.mp3",
     "title": "When Everything Feels Urgent",
     "duration_sec": 66.7,
@@ -894,7 +916,7 @@
       "calm"
     ],
     "explore_group": "work",
-    "explore_rank": 4,
+    "explore_rank": 5,
     "related": [
       "too-much-to-do",
       "when-you-cant-focus"
@@ -909,6 +931,7 @@
   },
   {
     "id": "60-second-reset",
+    "type": "reset",
     "file": "60-second-reset.mp3",
     "title": "60-Second Reset",
     "duration_sec": 91.4,
@@ -933,7 +956,7 @@
       "calm"
     ],
     "explore_group": "mind",
-    "explore_rank": 1,
+    "explore_rank": 7,
     "related": [],
     "transcript_first_line": "Pause for a moment, you don't fix anything right now.",
     "source": "audio-source/resets/60-second-reset.flac",
@@ -945,6 +968,7 @@
   },
   {
     "id": "before-the-inbox-opens",
+    "type": "reset",
     "file": "before-the-inbox-opens.mp3",
     "title": "Before the Inbox Opens",
     "duration_sec": 67.4,
@@ -974,7 +998,7 @@
       "get_going"
     ],
     "explore_group": "work",
-    "explore_rank": 15,
+    "explore_rank": 2,
     "related": [
       "start-your-day-with-clarity",
       "too-much-to-do"
@@ -989,6 +1013,7 @@
   },
   {
     "id": "between-back-to-back-meetings",
+    "type": "reset",
     "file": "between-back-to-back-meetings.mp3",
     "title": "Between Back-to-Back Meetings",
     "duration_sec": 64.5,
@@ -1020,7 +1045,7 @@
       "get_going"
     ],
     "explore_group": "work",
-    "explore_rank": 14,
+    "explore_rank": 4,
     "related": [
       "midday-reset-without-losing-momentum",
       "before-an-important-meeting"
@@ -1035,6 +1060,7 @@
   },
   {
     "id": "before-sleep-park-tomorrow",
+    "type": "reset",
     "file": "before-sleep-park-tomorrow.mp3",
     "title": "Before Sleep, Park Tomorrow",
     "duration_sec": 66.5,
@@ -1063,7 +1089,7 @@
       "calm"
     ],
     "explore_group": "life",
-    "explore_rank": 3,
+    "explore_rank": 2,
     "related": [
       "the-day-is-over",
       "when-youre-worried-about-a-mistake"
@@ -1078,6 +1104,7 @@
   },
   {
     "id": "just-need-a-reset",
+    "type": "reset",
     "file": "just-need-a-reset.mp3",
     "title": "Just Need a Reset",
     "duration_sec": 69.3,
@@ -1103,7 +1130,7 @@
       "clear"
     ],
     "explore_group": "mind",
-    "explore_rank": 1,
+    "explore_rank": 4,
     "related": [
       "60-second-reset",
       "when-you-feel-drained"
@@ -1118,6 +1145,7 @@
   },
   {
     "id": "before-you-hit-send",
+    "type": "reset",
     "file": "before-you-hit-send.mp3",
     "title": "Before You Hit Send",
     "duration_sec": 68.3,
@@ -1144,7 +1172,7 @@
       "confident"
     ],
     "explore_group": "work",
-    "explore_rank": 13,
+    "explore_rank": 9,
     "related": [
       "before-you-reply",
       "when-youre-waiting-for-an-answer"
@@ -1159,6 +1187,7 @@
   },
   {
     "id": "when-everyone-wants-it-now",
+    "type": "reset",
     "file": "when-everyone-wants-it-now.mp3",
     "title": "When Everyone Wants It Now",
     "duration_sec": 69.3,
@@ -1186,7 +1215,7 @@
       "confident"
     ],
     "explore_group": "work",
-    "explore_rank": 16,
+    "explore_rank": 7,
     "related": [
       "when-everything-feels-urgent",
       "saying-no-clearly"
@@ -1201,6 +1230,7 @@
   },
   {
     "id": "too-many-tabs-open",
+    "type": "reset",
     "file": "too-many-tabs-open.mp3",
     "title": "When Your Head Has Too Many Tabs Open",
     "duration_sec": 67.9,
@@ -1227,8 +1257,8 @@
       "clear",
       "get_going"
     ],
-    "explore_group": "work",
-    "explore_rank": 17,
+    "explore_group": "mind",
+    "explore_rank": 2,
     "related": [
       "when-you-cant-focus",
       "too-much-to-do"
@@ -1243,6 +1273,7 @@
   },
   {
     "id": "monday-dread",
+    "type": "reset",
     "file": "monday-dread.mp3",
     "title": "Monday Dread",
     "duration_sec": 69.8,
@@ -1285,6 +1316,7 @@
   },
   {
     "id": "pick-the-one-thing",
+    "type": "reset",
     "file": "pick-the-one-thing.mp3",
     "title": "Pick the One Thing",
     "duration_sec": 61.6,
@@ -1309,7 +1341,7 @@
       "get_going"
     ],
     "explore_group": "work",
-    "explore_rank": 18,
+    "explore_rank": 10,
     "related": [
       "when-everything-feels-urgent",
       "when-everyone-wants-it-now"

@@ -16,7 +16,7 @@ marked pauses:   2.50 s
 est. duration:   73 s at 120 wpm (range 70–76 s at 125–115 wpm) + 2.1 s mastering pad = ~75 s file
 words to avoid:  deep breath, close your eyes, 'Monday blues are a mindset', TGIF, hustle, feet on the floor, 'new week new you'
 final action:    Name the first thing you'll do when you sit down on Monday.
-voice:           see ../VOICE-SPEC.md (primary Sulafat, backup Achernar)
+voice:           Callirrhoe · gemini-2.5-flash-preview-tts (see ../VOICE-SPEC.md)
 ```
 
 ## Script by section (with direction)

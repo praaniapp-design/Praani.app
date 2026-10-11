@@ -16,7 +16,7 @@ marked pauses:   5.00 s
 est. duration:   72 s at 120 wpm (range 69–75 s at 125–115 wpm) + 2.1 s mastering pad = ~74 s file
 words to avoid:  close your eyes, deep breath, drift off, sleep well, peaceful, let go of everything, feet on the floor
 final action:    Write tomorrow's items in a note, phone face down out of reach.
-voice:           see ../VOICE-SPEC.md (primary Sulafat, backup Achernar)
+voice:           Callirrhoe · gemini-2.5-flash-preview-tts (see ../VOICE-SPEC.md)
 ```
 
 ## Script by section (with direction)

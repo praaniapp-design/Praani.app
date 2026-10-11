@@ -193,3 +193,20 @@ const s = StyleSheet.create({
   chipT: { color: P.ink, fontFamily: FONT.ui, fontSize: 12.5, lineHeight: 16 },
   chipD: { color: 'rgba(214,200,178,.75)', fontFamily: FONT.ui, fontSize: 11, marginTop: 1 },
 })
+
+/** Subtle pre-play cue — shown for the first few plays only (see takeBudsHint). */
+export function BudsHint({ member }: { member?: boolean }) {
+  const label = member ? 'Put your Praani buds in' : 'Best with earbuds in'
+  return (
+    <View style={bh.row} accessibilityRole="text" accessibilityLabel={label} testID="buds-hint">
+      <Svg width={14} height={14} viewBox="0 0 16 16">
+        <Path d="M5.2 2.5a2.7 2.7 0 0 0-2.7 2.7v1.6a2.7 2.7 0 0 0 2.7 2.7h.3v3.6c0 .6.5 1 1 1s1-.4 1-1V5.2a2.7 2.7 0 0 0-2.3-2.7zM10.8 2.5a2.7 2.7 0 0 1 2.7 2.7v1.6a2.7 2.7 0 0 1-2.7 2.7h-.3v3.6c0 .6-.5 1-1 1s-1-.4-1-1V5.2a2.7 2.7 0 0 1 2.3-2.7z" fill="none" stroke="rgba(207,230,213,.75)" strokeWidth={1.1} strokeLinejoin="round" />
+      </Svg>
+      <Text style={bh.t}>{label}</Text>
+    </View>
+  )
+}
+const bh = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 12, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,.045)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(225,236,226,.14)' },
+  t: { color: 'rgba(225,236,226,.72)', fontFamily: 'Inter_500Medium', fontSize: 12, letterSpacing: 0.2 },
+})

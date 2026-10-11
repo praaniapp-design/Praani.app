@@ -1,5 +1,7 @@
 # 7-Day Work Stress Reset — Day 1–7 intros
 
+> **Superseded** by `batch2/program-01-work-stress-reset-7d-FINAL.md` and `batch2/program-wsr/*.md` (final intros, measured cores).
+
 ```spec
 program id:      work-stress-reset-7d
 format/day:      intro clip (≤20 s, spoken action included) → core reset (≤75 s) → text card with the action + Better/Same check-in

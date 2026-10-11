@@ -4,7 +4,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
-import { GlassChip, MindHeroCard, MomentAura, SphereStage, Stagger, injectPremiumCss } from './premium'
+import { BudsHint, GlassChip, MindHeroCard, MomentAura, SphereStage, Stagger, injectPremiumCss } from './premium'
 import { Orb } from '../Orb'
 import { BeginButton } from './BeginButton'
 import { fmtDuration } from '../../utils/duration'
@@ -15,12 +15,15 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { injectMomentCss } from '../../css/injectMomentCss'
 import { CHIPS_VISIBLE, RESET_BY_ID, type IntentChip, type ResetTrack } from '../../content/resets'
 import { availableChips, nextRelated, pickReset, trackForIntent } from '../../logic/routeReset'
-import { doneTodaySet, loadResetLog, recordCompletion, recordOutcome, type ResetEntry } from '../../state/resetStore'
+import { pickReason } from '../../logic/reason'
+import { proofChips } from '../../logic/proof'
+import { takeBudsHint, doneTodaySet, loadResetLog, recordCompletion, recordOutcome, type ResetEntry } from '../../state/resetStore'
 import { FONT, RESET_PALETTE as P } from '../../theme/resetPalette'
 import { NavigationContext } from '@react-navigation/native'
 import { useAppDispatch } from '../../../hooks/useAppDispatch'
+import { useAppSelector } from '../../../hooks/useAppSelector'
 import { completeSession } from '../../../redux/yogaSlice'
-import { markFirstCompletionDeferred } from '../../../redux/membershipPromptSlice'
+import { markFirstCompletionDeferred, queueFirstCompletion } from '../../../redux/membershipPromptSlice'
 
 type Phase = 'pick' | 'reply' | 'play' | 'outcome' | 'done'
 
@@ -52,10 +55,15 @@ type Props = {
   onDone?: () => void
   /** Mood chosen before this reset ("What's on your mind?"), stored with the completion. */
   moodBefore?: string
+  /** Embedded use (programs): called when the track ends, instead of the outcome screen. */
+  onFinished?: (trackId: string) => void
+  /** Kicker while playing (programs: "Day 3 of 7"). */
+  playKicker?: string
 }
 
-export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, onOpenMind, onClose, onElse, onDone, moodBefore }: Props) {
+export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, onOpenMind, onClose, onElse, onDone, moodBefore, onFinished, playKicker }: Props) {
   const dispatch = useAppDispatch()
+  const isMember = useAppSelector((st) => st.billing.isPro)
   const nav = React.useContext(NavigationContext)
   const reduced = useReducedMotion()
   const [log, setLog] = useState<ResetEntry[]>([])
@@ -68,6 +76,8 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
   const now = nowProp ?? new Date()
   const done = useMemo(() => doneTodaySet(log, now), [log, now.getDate()]) // eslint-disable-line react-hooks/exhaustive-deps
   const pick = useMemo(() => pickReset(now, done), [done, now.getHours(), now.getDate()]) // eslint-disable-line react-hooks/exhaustive-deps
+  const reason = useMemo(() => pickReason(pick, now), [pick, now.getHours()]) // eslint-disable-line react-hooks/exhaustive-deps
+  const proofs = useMemo(() => proofChips(log, now), [log]) // eslint-disable-line react-hooks/exhaustive-deps
   const chips = useMemo(() => availableChips(now), [now.getHours()]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const onEnd = useCallback(() => {
@@ -95,6 +105,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
         modality: 'meditate',
       }))
       dispatch(markFirstCompletionDeferred({ label: t?.title ?? 'Reset' }))
+      if (onFinished) { void player.unload(); onFinished(id) }
     }
   }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -108,8 +119,10 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
     return unsub
   }, [nav])
 
+  const [budsHint, setBudsHint] = useState(false)
   const play = useCallback((t: ResetTrack) => {
     setTrack(t); playingId.current = t.id; setPhase('play'); setOffer(null)
+    void takeBudsHint().then(setBudsHint)
     void player.load(t.id, t.duration_sec)
   }, [player])
 
@@ -125,7 +138,11 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
 
   const onOutcome = (o: 'better' | 'same' | 'else') => {
     if (track) recordOutcome(track.id, o).then(setLog)
-    if (o === 'better') setPhase('done')
+    if (o === 'better') {
+      setPhase('done')
+      // First-run: let "that was for me" land, then the earbuds moment (shown once; members never see it).
+      if (!isMember && !onFinished) setTimeout(() => dispatch(queueFirstCompletion({ label: track?.title ?? 'Reset' })), reduced ? 400 : 1600)
+    }
     else if (o === 'same') { setOffer(nextRelated(track!.id, new Set([...done, track!.id]), undefined, now)); }
     else if (onElse) { void player.unload(); onElse() }
     else if (onOpenMind) { void player.unload(); setPhase('pick'); onOpenMind() }
@@ -182,7 +199,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
       <View style={s.top}>
         <View style={s.kickRow}>
           <View style={s.kickDot} />
-          <Text style={s.kicker}>{phase === 'play' ? 'Reset' : pick.slot === 'weekly' ? (now.getDay() === 1 ? 'Monday morning' : 'Before Monday') : BLOCK_LABEL[pick.block]}</Text>
+          <Text style={s.kicker}>{phase === 'play' ? playKicker ?? 'Reset' : pick.slot === 'weekly' ? (now.getDay() === 1 ? 'Monday morning' : 'Before Monday') : BLOCK_LABEL[pick.block]}</Text>
         </View>
         {phase !== 'pick' ? (
           <Pressable onPress={backToPick} accessibilityRole="button" accessibilityLabel="Close" style={s.close}>
@@ -213,13 +230,12 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
           <>
             <Stagger i={1} reduced={reduced} style={{ alignItems: 'center', width: '100%' }}>
               <View style={s.eyebrowRow}>
-                <Text style={s.eyebrow}>{pick.promoted ? 'Next for you' : 'For right now'}</Text>
-                <View style={s.eyeDot} />
-                <Text style={s.eyebrow}>{aboutLabel(hero.duration_sec)}</Text>
+                <Text style={s.eyebrow} testID="pick-picked">{reason.picked}</Text>
               </View>
               <Text style={[s.title, s.titleHero, short && { fontSize: 26, lineHeight: 30, marginTop: 6 }]} accessibilityRole="header" accessibilityLabel={hero.title}>
                 {splitAccent(hero.title)[0]}<Text style={s.titleAccent}>{splitAccent(hero.title)[1]}</Text>
               </Text>
+              <Text style={s.because} testID="pick-because">{reason.because}</Text>
             </Stagger>
             <Stagger i={2} reduced={reduced} style={{ marginTop: short ? 12 : 18 }}>
               <BeginButton duration={fmtDuration(hero.duration_sec)} onPress={() => play(hero)} accessibilityLabel={`Begin ${hero.title}, ${fmtDuration(hero.duration_sec)}`} testID="reset-begin" />
@@ -267,6 +283,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
             ) : (
               <>
                 <Text style={s.cap}>{player.state === 'loading' ? 'Settling in…' : `${mmss(player.dur - player.pos)} left`}</Text>
+                {budsHint ? <BudsHint member={isMember} /> : null}
                 <View style={s.row}>
                   <Pill
                     label={player.state === 'paused' ? 'Resume' : 'Pause'}
@@ -278,7 +295,7 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
           </>
         ) : null}
 
-        {phase === 'outcome' ? (
+        {phase === 'outcome' && onFinished ? null : phase === 'outcome' ? (
           offer ? (
             <>
               <Text style={s.reply}>Let's try one more angle.</Text>
@@ -302,6 +319,19 @@ export function ResetFlow({ initialTrackId, openChips, onExplore, now: nowProp, 
         {phase === 'done' ? (
           <>
             <Text style={s.title}>Good. Back to what matters.</Text>
+            {proofs.length ? (
+              <View style={s.proofRow} testID="post-reset-proof">
+                {proofs.map((p) => <View key={p.id} style={s.proof}><Text style={s.proofT}>{p.text}</Text></View>)}
+              </View>
+            ) : null}
+            {!isMember ? (
+              <Pressable onPress={() => nav?.navigate('KitJoin' as never)} accessibilityRole="button" testID="post-reset-invite"
+                accessibilityLabel="Membership includes free Praani earbuds, worth ₹1,500. See membership" style={s.invite}>
+                <Text style={s.inviteEye}>Praani membership</Text>
+                <Text style={s.inviteT}>Every reset, the 7-day course, and <Text style={s.titleAccent}>free Praani earbuds</Text> worth ₹1,500.</Text>
+                <Text style={s.inviteCta}>₹1,999 a year · see what's included →</Text>
+              </Pressable>
+            ) : null}
             <Pressable onPress={backToPick} style={s.quiet}><Text style={s.quietT}>Done</Text></Pressable>
           </>
         ) : null}
@@ -330,6 +360,14 @@ const s = StyleSheet.create({
   quickT: { fontFamily: FONT.displayItalic, fontStyle: 'italic' },
   kickRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   kickDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#D8A878', ...(Platform.OS === 'web' ? ({ boxShadow: '0 0 8px rgba(216,168,120,.8)' } as object) : {}) },
+  because: { color: 'rgba(225,236,226,.66)', fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 14.5, textAlign: 'center', marginTop: 6 },
+  invite: { marginTop: 22, paddingVertical: 14, paddingHorizontal: 18, borderRadius: 20, maxWidth: 360, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(214,196,170,.32)', backgroundColor: 'rgba(214,196,170,.06)' },
+  inviteEye: { color: 'rgba(214,196,170,.8)', fontFamily: FONT.uiBold, fontSize: 9.5, letterSpacing: 2, textTransform: 'uppercase', textAlign: 'center' },
+  inviteT: { color: P.ink, fontFamily: FONT.display, fontSize: 16, lineHeight: 22, textAlign: 'center', marginTop: 6 },
+  inviteCta: { color: 'rgba(225,236,226,.62)', fontFamily: FONT.ui, fontSize: 12.5, textAlign: 'center', marginTop: 8 },
+  proofRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16 },
+  proof: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(159,208,176,.10)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(159,208,176,.35)' },
+  proofT: { color: '#CFE6D5', fontFamily: FONT.ui, fontSize: 12.5 },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   eyebrow: { color: 'rgba(214,196,170,.72)', fontFamily: FONT.uiBold, fontSize: 9.5, letterSpacing: 2.4, textTransform: 'uppercase' },
   eyeDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: 'rgba(214,196,170,.6)' },

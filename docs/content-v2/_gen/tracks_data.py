@@ -45,7 +45,7 @@ T = [
 (15,"when-your-manager-asks-for-more","When Your Manager Asks for More","","no","","say_no","overwhelmed|worried","say_no|too_much","confident|clear","work",22,"saying-no-clearly|when-everyone-wants-it-now","Your manager has just added one more thing.",2,"60–75",
  "Upward trade-off framing ('which of these should move?'): turns no into a prioritisation question; respects hierarchy (high power distance) while protecting capacity.",
  "Second say_no track. Saying no to a manager is much harder than saying no to a peer in Indian workplaces. Prevents silent overload and burnout."),
-(16,"feeling-left-out-or-overlooked","Feeling Left Out or Overlooked","","no","","self_doubt","upset|doubting","setback|criticised","let_go|confident","mind",11,"when-you-doubt-yourself|after-a-setback","Your name wasn't on it.",2,"60–75",
+(16,"feeling-left-out-or-overlooked","When You Feel Left Out or Overlooked","","no","","self_doubt","upset|doubting","setback|criticised","let_go|confident","mind",11,"when-you-doubt-yourself|after-a-setback","Your name wasn't on it.",2,"60–75",
  "Separate fact from story; ask one direct, non-accusing question; make one contribution visible this week.",
  "Credit taken, not invited, passed over: quiet drivers of disengagement and attrition that nobody else addresses."),
 (17,"when-plans-change-last-minute","When Plans Change at the Last Minute","","no","","urgent","upset|overwhelmed|scattered","urgent|setback","calm|clear","work",23,"when-everything-feels-urgent|get-the-afternoon-back","The plan just changed, again.",3,"60–75",

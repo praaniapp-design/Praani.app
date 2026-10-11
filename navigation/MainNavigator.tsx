@@ -16,9 +16,11 @@ import { PoseLibraryScreen } from '../screens/PoseLibraryScreen'
 import { PoseDetailScreen } from '../screens/PoseDetailScreen'
 import ResetExploreScreen from '../moment/screens/ResetExploreScreen'
 import MindFlowScreen from '../moment/screens/MindFlowScreen'
+import ProgramScreen from '../moment/screens/ProgramScreen'
+import PrivacyPromiseScreen from '../screens/PrivacyPromiseScreen'
 import { LegacyListenRedirect } from './LegacyListenRedirect'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
-import CheckInScreen from '../screens/CheckIn'
+import CheckInScreen from '../screens/CheckIn/RedirectToMind'
 import MoodJourneyScreen from '../screens/MoodJourneyScreen'
 import MindGuideHubScreen from '../screens/MindGuideHubScreen'
 import MindGuideSessionScreen from '../screens/MindGuideSessionScreen'
@@ -147,6 +149,8 @@ export default function MainNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen name="MindFlow" component={MindFlowScreen} options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1612' } }} />
+      <Stack.Screen name="Program" component={ProgramScreen} options={{ headerShown: false, cardStyle: { backgroundColor: '#08120E' } }} />
+      <Stack.Screen name="PrivacyPromise" component={PrivacyPromiseScreen} options={{ headerShown: false }} />
       <Stack.Screen name="ResetExplore" component={ResetExploreScreen} options={{ headerShown: false }} />
       {/* Legacy listen routes → Explore (old deep links / callers keep working). */}
       <Stack.Screen name="MeditoHome" component={LegacyListenRedirect} options={{ headerShown: false }} />

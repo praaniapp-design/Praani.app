@@ -18,7 +18,7 @@ const runtimeCaching = [
     handler: 'NetworkOnly',
   },
   {
-    // Guided resets (our own, same-origin mp3s): not precached. Cached the first time a reset plays
+    // Guided resets + the music bed (assets/audio/bed, our own same-origin mp3s): not precached. Cached the first time a reset plays
     // (the player warms this cache with a full GET); rangeRequests lets <audio> seek inside the cached file.
     // eslint-disable-next-line no-undef -- runs inside the service worker
     urlPattern: ({ url }) => url.origin === self.location.origin && /\.mp3$/i.test(url.pathname),

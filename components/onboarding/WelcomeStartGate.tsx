@@ -126,10 +126,10 @@ export function WelcomeStartGate({
         style={[styles.title, phase === 'gate' && styles.titleCompact]}
         accessibilityRole="header"
       >
-        Move. Breathe.{'\n'}Find calm.
+        One-minute resets{'\n'}for your <Text style={styles.titleItalic}>workday.</Text>
       </Text>
       <Text style={[styles.sub, phase === 'gate' && styles.subCompact]}>
-        One Moment for right now — yoga, breath, resets, and sound.
+        Voice-guided help for stress, focus and switching off — made for people at work.
       </Text>
     </Animated.View>
   )
@@ -302,6 +302,11 @@ const styles = StyleSheet.create({
     color: palette.ink,
     textAlign: 'center',
     marginBottom: 14,
+  },
+  titleItalic: {
+    fontFamily: DisplayFonts.italic,
+    fontStyle: 'italic',
+    color: palette.deep,
   },
   titleCompact: {
     fontSize: 32,

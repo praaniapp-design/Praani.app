@@ -29,7 +29,7 @@ for s in SCRIPTS:
     f"est. duration:   {e:.0f} s at 120 wpm (range {lo:.0f}–{hi:.0f} s at 125–115 wpm) + 2.1 s mastering pad = ~{e+2.1:.0f} s file",
     f"words to avoid:  {s['avoid']}",
     f"final action:    {s['action']}",
-    "voice:           see ../VOICE-SPEC.md (primary Sulafat, backup Achernar)",
+    "voice:           Callirrhoe · gemini-2.5-flash-preview-tts (see ../VOICE-SPEC.md)",
     "```","","## Script by section (with direction)",""]
     for name,direc,text in s['sections']:
         md+= [f"### {name} — *{direc}*  ({words(text)} words, ~{est(text):.0f} s)","",text,""]

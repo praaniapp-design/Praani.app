@@ -16,7 +16,7 @@ marked pauses:   3.50 s
 est. duration:   72 s at 120 wpm (range 70–76 s at 125–115 wpm) + 2.1 s mastering pad = ~75 s file
 words to avoid:  deep breath, calm down, relax, 'trust yourself', feet on the floor
 final action:    Run the three checks, fix only what fails, send.
-voice:           see ../VOICE-SPEC.md (primary Sulafat, backup Achernar)
+voice:           Callirrhoe · gemini-2.5-flash-preview-tts (see ../VOICE-SPEC.md)
 ```
 
 ## Script by section (with direction)

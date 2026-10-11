@@ -16,7 +16,7 @@ marked pauses:   2.25 s
 est. duration:   72 s at 120 wpm (range 69–75 s at 125–115 wpm) + 2.1 s mastering pad = ~74 s file
 words to avoid:  deep breath, feet on the floor, boundaries (jargon), 'push back', hustle, 'you've got this'
 final action:    Send one 'by when exactly?' or one trade-off message now.
-voice:           see ../VOICE-SPEC.md (primary Sulafat, backup Achernar)
+voice:           Callirrhoe · gemini-2.5-flash-preview-tts (see ../VOICE-SPEC.md)
 ```
 
 ## Script by section (with direction)

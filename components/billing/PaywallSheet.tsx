@@ -19,6 +19,8 @@ type Props = {
   freeProgress?: string | null
 }
 
+import { MembershipValueStack } from '../membership/MembershipValueStack'
+
 const P = ProductCopy.paywall
 
 export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Props) {
@@ -50,12 +52,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
             <Text style={styles.sub}>{P.subtitle}</Text>
             {freeProgress ? <Text style={styles.progress}>{freeProgress}</Text> : null}
 
-            {P.valueProps.map((line) => (
-              <View key={line} style={styles.bulletRow}>
-                <Icon name="checkmark-circle" size={18} color={PraaniTheme.primary} />
-                <Text style={styles.bullet}>{line}</Text>
-              </View>
-            ))}
+            <MembershipValueStack compact />
 
             {!phoneKnown ? (
               <View style={styles.phoneHint}>
@@ -66,9 +63,6 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
               </View>
             ) : null}
 
-            <View style={styles.plans}>
-              <Text style={styles.planNote}>{P.planNote}</Text>
-            </View>
 
             <Button label={ctaLabel} onPress={onContinue} fullWidth />
             <Button label={P.dismiss} onPress={onClose} variant="ghost" fullWidth />

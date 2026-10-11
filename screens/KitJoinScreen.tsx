@@ -5,6 +5,7 @@ import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
 import { FormField, FormSection } from '../components/membership/FormPrimitives'
+import { MembershipValueStack } from '../components/membership/MembershipValueStack'
 import {
   PostPayFulfillmentForm,
   type PostPayFulfillmentErrors,
@@ -1199,7 +1200,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         : C.signInSubtitle
       : flow === 'plan'
       ? billingOff
-        ? 'Corporate ₹1,999 / financial year · Public ₹3,999 / year. Checkout opens when payment is live.'
+        ? 'Corporate ₹1,999 a year (about ₹5.5 a day) with free Praani earbuds · Public ₹3,999. Checkout opens when payment is live.'
         : C.subhead
       : flow === 'details'
       ? billingOff
@@ -1655,6 +1656,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         {flow === 'plan' ? (
           <>
             <StepRail active="plan" />
+            <MembershipValueStack />
             <PlanSelector value={memberType} onChange={setMemberType} />
             <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
             {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}

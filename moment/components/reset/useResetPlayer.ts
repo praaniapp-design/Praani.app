@@ -1,15 +1,20 @@
-/** expo-av wrapper for guided resets — web-safe, graceful load failure, pause/resume. */
+/** expo-av wrapper for guided resets — web-safe, graceful load failure, pause/resume, music bed underneath. */
 import { Audio, type AVPlaybackStatus } from 'expo-av'
 import { Asset } from 'expo-asset'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AppState, Platform } from 'react-native'
+import { Platform } from 'react-native'
 import { RESET_AUDIO } from '../../content/resetAudio'
+import { createBedSync, type BedSync, type Track } from '../../audio/bedSync'
+import { bedGain, loadBedSettings } from '../../state/bedSettings'
 
 export type PlayerState = 'idle' | 'loading' | 'playing' | 'paused' | 'error' | 'ended'
 
-async function sourceFor(id: string) {
-  const mod = RESET_AUDIO[id]
-  if (mod === undefined) throw new Error('no audio')
+/* eslint-disable @typescript-eslint/no-var-requires */
+const BED_LOOP = require('../../../assets/audio/bed/bed-loop.mp3')
+const BED_FADE = require('../../../assets/audio/bed/bed-fade.mp3')
+/* eslint-enable @typescript-eslint/no-var-requires */
+
+async function sourceForModule(mod: number) {
   if (Platform.OS !== 'web') return mod
   const a = Asset.fromModule(mod)
   if (!a.downloaded) await a.downloadAsync().catch(() => undefined)
@@ -18,7 +23,13 @@ async function sourceFor(id: string) {
   return { uri }
 }
 
-/** PWA: cache a reset the first time it plays (full GET), so it works offline next time. Matches workbox-config.js. */
+async function sourceFor(id: string) {
+  const mod = RESET_AUDIO[id]
+  if (mod === undefined) throw new Error('no audio')
+  return sourceForModule(mod)
+}
+
+/** PWA: cache audio the first time it plays (full GET), so it works offline next time. Matches workbox-config.js. */
 const RESET_AUDIO_CACHE = 'praani-reset-audio-v1'
 function warmWebAudioCache(uri: string) {
   const g = globalThis as { caches?: CacheStorage }
@@ -29,48 +40,84 @@ function warmWebAudioCache(uri: string) {
     .catch(() => undefined)
 }
 
-export function useResetPlayer(onEnd: () => void) {
+/** Loop file first; the pre-faded one-shot as fallback. Null when neither loads (the voice plays alone). */
+async function loadBed(): Promise<Audio.Sound | null> {
+  for (const [mod, loop] of [[BED_LOOP, true], [BED_FADE, false]] as const) {
+    try {
+      const { sound } = await Audio.Sound.createAsync(await sourceForModule(mod), { shouldPlay: false, isLooping: loop, volume: 0 })
+      return sound
+    } catch { /* try next */ }
+  }
+  return null
+}
+
+const asTrack = (s: Audio.Sound): Track => ({
+  play: () => { s.playAsync().catch(() => undefined) },
+  pause: () => { s.pauseAsync().catch(() => undefined) },
+  stop: () => { s.stopAsync().catch(() => undefined) },
+  setVolume: (v) => { s.setVolumeAsync(v).catch(() => undefined) },
+})
+
+export function useResetPlayer(onEnd: () => void, opts: { bed?: boolean } = {}) {
+  const withBed = opts.bed !== false
   const sound = useRef<Audio.Sound | null>(null)
+  const bedRef = useRef<Audio.Sound | null>(null)
+  const sync = useRef<BedSync | null>(null)
+  const ended = useRef(false)
+  const gen = useRef(0)
   const [state, setState] = useState<PlayerState>('idle')
   const [pos, setPos] = useState(0)
   const [dur, setDur] = useState(0)
   const endRef = useRef(onEnd)
   endRef.current = onEnd
 
-  const unload = useCallback(async () => {
-    const s = sound.current
-    sound.current = null
+  /** force=false lets a bed that is already fading out finish its 1.5 s tail; force=true (leaving the screen) cuts both. */
+  const unload = useCallback(async (force = false) => {
+    gen.current++
+    const s = sound.current, b = bedRef.current, y = sync.current
+    sound.current = null; bedRef.current = null; sync.current = null
+    if (y && b && !force && y.phase === 'tail') {
+      setTimeout(() => { void b.unloadAsync().catch(() => undefined) }, 1700)
+    } else {
+      y?.stop()
+      if (b) await b.unloadAsync().catch(() => undefined)
+    }
     if (s) await s.unloadAsync().catch(() => undefined)
   }, [])
 
   const load = useCallback(async (id: string, fallbackDur: number) => {
-    await unload()
+    await unload(true)
+    const my = ++gen.current
+    ended.current = false
     setState('loading'); setPos(0); setDur(fallbackDur * 1000)
     try {
       await Audio.setAudioModeAsync({ playsInSilentModeIOS: true, staysActiveInBackground: true }).catch(() => undefined)
-      const src = await sourceFor(id)
-      const { sound: s } = await Audio.Sound.createAsync(src, { shouldPlay: true, progressUpdateIntervalMillis: 250 },
+      const gain = withBed ? bedGain(await loadBedSettings()) : 0
+      const [src, bed] = await Promise.all([sourceFor(id), gain > 0 ? loadBed() : Promise.resolve(null)])
+      const { sound: s } = await Audio.Sound.createAsync(src, { shouldPlay: false, progressUpdateIntervalMillis: 250 },
         (st: AVPlaybackStatus) => {
           if (!st.isLoaded) { if ('error' in st && st.error) setState('error'); return }
+          if (ended.current) return
           setPos(st.positionMillis)
           if (st.durationMillis) setDur(st.durationMillis)
-          if (st.didJustFinish) { setState('ended'); endRef.current() }
-          else setState(st.isPlaying ? 'playing' : 'paused')
+          if (st.didJustFinish) { ended.current = true; sync.current?.voiceEnded(); setState('ended'); endRef.current() }
+          else if (sync.current?.phase === 'playing') setState(st.isPlaying ? 'playing' : 'paused')
         })
-      sound.current = s
+      if (my !== gen.current) { void s.unloadAsync(); void bed?.unloadAsync(); return }
+      sound.current = s; bedRef.current = bed
+      sync.current = createBedSync({ voice: asTrack(s), bed: bed ? asTrack(bed) : null, level: gain })
+      sync.current.start()
+      setState('playing')
     } catch {
       setState('error')
     }
-  }, [unload])
+  }, [unload, withBed])
 
-  const pause = useCallback(() => { sound.current?.pauseAsync().catch(() => undefined) }, [])
-  const resume = useCallback(() => { sound.current?.playAsync().catch(() => setState('error')) }, [])
+  const pause = useCallback(() => { sync.current?.pause(); if (sync.current) setState('paused') }, [])
+  const resume = useCallback(() => { sync.current?.resume(); if (sync.current) setState('playing') }, [])
 
-  // Background tab on web: keep playing (audio element continues). On native, OS handles via staysActiveInBackground.
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', () => undefined)
-    return () => { sub.remove(); void unload() }
-  }, [unload])
+  // Leaving the screen (unmount): stop voice and bed together.
+  useEffect(() => () => { void unload(true) }, [unload])
 
   return { state, pos, dur, load, pause, resume, unload }
 }

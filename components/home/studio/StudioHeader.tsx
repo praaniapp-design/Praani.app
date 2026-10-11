@@ -1,5 +1,5 @@
 import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { PraaniWordmark } from '../../../components/brand/PraaniWordmark'
 import { HomeStreakArc } from '../HomeStreakArc'
 import { HomeStudioTheme } from '../../../constants/HomeStudioTheme'
@@ -15,6 +15,10 @@ type Props = {
   completedSessions: { completedAt: string }[]
   daysThisWeek: number
   compact?: boolean
+  /** Time-aware line under the greeting (replaces the generic promise). */
+  line?: string
+  /** Non-members: small "Free earbuds" badge → membership. */
+  onBuds?: () => void
 }
 
 function titleCaseName(raw: string): string {
@@ -36,12 +40,15 @@ export function StudioHeader({
   completedSessions,
   daysThisWeek,
   compact = false,
+  line,
+  onBuds,
 }: Props): React.ReactElement {
   const greeting = DAY_PHASE_LABEL[dayPhase]
   const trimmed = displayName?.trim()
   const name = trimmed ? titleCaseName(trimmed) : null
   const brandSize = compact ? 32 : 38
-  const showStreak = currentStreak > 0
+  const { width } = useWindowDimensions()
+  const showStreak = currentStreak > 0 && !(onBuds && width < 400)
 
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]} accessibilityRole="header">
@@ -50,11 +57,17 @@ export function StudioHeader({
           fontSize={brandSize}
           color={HomeStudioTheme.ink}
           style={styles.brand}
-          showTagline
+          showTagline={!onBuds}
         />
 
         <View style={styles.rightCluster}>
-          {completedSessions.length > 0 || currentStreak > 0 ? (
+          {onBuds ? (
+            <Pressable onPress={onBuds} accessibilityRole="button" accessibilityLabel="Free Praani earbuds with corporate membership" style={styles.buds} testID="home-buds-badge">
+              <View style={styles.budsDot} />
+              <Text style={styles.budsT}>Free earbuds</Text>
+            </Pressable>
+          ) : null}
+          {!onBuds && (completedSessions.length > 0 || currentStreak > 0) ? (
             <HomeStreakArc completedSessions={completedSessions} currentStreak={currentStreak} />
           ) : null}
           {showStreak ? (
@@ -82,9 +95,9 @@ export function StudioHeader({
       <Text
         style={[styles.promise, compact && styles.promiseCompact]}
         accessibilityRole="text"
-        accessibilityLabel={HomeStudioTheme.copy.appPromise}
+        accessibilityLabel={line ?? HomeStudioTheme.copy.appPromise}
       >
-        {HomeStudioTheme.copy.appPromise}
+        {line ?? HomeStudioTheme.copy.appPromise}
       </Text>
     </View>
   )
@@ -115,6 +128,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  buds: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, minHeight: 30, borderRadius: 999, backgroundColor: 'rgba(176,138,90,.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(176,138,90,.45)' },
+  budsDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#B08A5A' },
+  budsT: { color: '#7A6448', fontFamily: HomeFonts.medium, fontSize: 12 },
   streak: {
     flexDirection: 'row',
     alignItems: 'center',

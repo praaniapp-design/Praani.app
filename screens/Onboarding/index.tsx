@@ -40,13 +40,17 @@ import { clearPhoneOtpSession, phoneOtpSessionMatches } from '../../services/aut
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
 import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
+import { PraaniBudsStep } from '../../components/onboarding/PraaniBudsStep'
+import { PrivacyPromise } from '../../components/privacy/PrivacyPromise'
+import { PrimaryButton } from '../../moment/components/PrimaryButton'
+
 import { WelcomeAtmosphere, welcomeGatePalette } from '../../components/onboarding/WelcomeAtmosphere'
 import { WelcomeStartGate } from '../../components/onboarding/WelcomeStartGate'
 import { reportError } from '../../services/monitoring/reportError'
 import { toUserFacingError } from '../../utils/userFacingError'
 import { pendingEntryKind, peekPendingEntryPath } from '../../utils/pendingEntryPath'
 
-type Step = 'welcome' | 'install' | 'signIn' | 'otp'
+type Step = 'welcome' | 'install' | 'signIn' | 'otp' | 'promise' | 'buds'
 
 const OB = ProductCopy.onboarding
 const DEFAULT_MINUTES: AvailableMinutes = 5
@@ -65,6 +69,11 @@ function welcomePrimaryLabel(
     return OB.verifyCta
   }
   return 'Start'
+}
+
+/** QA hook (web): ?buds=1 shows the corporate earbuds step. */
+function qaFlag(k: string): boolean {
+  return typeof window !== 'undefined' && !!window.location && new RegExp(`[?&]${k}=1`).test(window.location.search)
 }
 
 export default function OnboardingFlow() {
@@ -94,6 +103,11 @@ export default function OnboardingFlow() {
     dispatch(markDeviceWelcomeComplete())
   }, [dispatch, applyDefaultGoal])
 
+  // Interactive paths: privacy promise → (corporate) Praani buds → Home → first reset.
+  const corporateRef = useRef(qaFlag('buds'))
+  const handOff = useCallback(() => { setStep('promise') }, [])
+  const afterPromise = () => (corporateRef.current ? setStep('buds') : finishOnboarding())
+
   const persistName = () => {
     const trimmedName = nameRef.current.trim()
     if (trimmedName.length >= 2) {
@@ -114,7 +128,7 @@ export default function OnboardingFlow() {
 
   // Already trusted on this install → silent Home (member restore when possible).
   useEffect(() => {
-    if (step === 'install') {
+    if (step === 'install' || step === 'promise' || step === 'buds') {
       return
     }
     if (!phoneTrust.isTrustedOnThisInstall || !phoneTrust.verifiedPhone) {
@@ -178,7 +192,7 @@ export default function OnboardingFlow() {
     if (!opts?.skipLead) {
       saveLead({ phone: mobile || null, phoneVerified: false })
     }
-    finishOnboarding()
+    handOff()
   }
 
   const onInstallDone = () => {
@@ -208,7 +222,7 @@ export default function OnboardingFlow() {
         })
       )
       saveLead({ phone: digits, phoneVerified: true })
-      finishOnboarding()
+      handOff()
       return
     }
 
@@ -220,7 +234,7 @@ export default function OnboardingFlow() {
         })
       )
       saveLead({ phone: digits, phoneVerified: true })
-      finishOnboarding()
+      handOff()
       return
     }
 
@@ -280,7 +294,7 @@ export default function OnboardingFlow() {
         mobile: phone,
         phoneVerified: true,
       })
-      finishOnboarding()
+      handOff()
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Verification failed. Please try again.'
       setMobileError(msg)
@@ -311,6 +325,7 @@ export default function OnboardingFlow() {
               accessToken: '',
               installId: await getOrCreateInstallId(),
             })
+            if (profile?.memberType === 'corporate') corporateRef.current = true
             dispatch(
               setMemberSessionActive({
                 phone: phoneTrust.verifiedPhone!,
@@ -327,7 +342,7 @@ export default function OnboardingFlow() {
             })
           )
         }
-        finishOnboarding()
+        handOff()
       })()
       return
     }
@@ -349,6 +364,7 @@ export default function OnboardingFlow() {
         installId,
       })
       clearPhoneOtpSession()
+      if (profile?.memberType === 'corporate') corporateRef.current = true
       dispatch(
         setMemberSessionActive({
           phone,
@@ -360,7 +376,7 @@ export default function OnboardingFlow() {
         mobile: phone,
         phoneVerified: true,
       })
-      finishOnboarding()
+      handOff()
     } catch (e) {
       const msg = toUserFacingError(e, 'Could not sign in. Check the number and try again.')
       setMobileError(msg)
@@ -430,6 +446,15 @@ export default function OnboardingFlow() {
                 >
                   <Text style={styles.skipText}>{OB.signInBack}</Text>
                 </Pressable>
+              </View>
+            ) : step === 'promise' ? (
+              <View style={styles.stepSoft} testID="onboarding-privacy">
+                <PrivacyPromise ink={welcomeGatePalette.ink} muted={welcomeGatePalette.muted} />
+                <PrimaryButton label="Continue" onPress={afterPromise} palette={welcomeGatePalette} style={{ marginTop: 26, alignSelf: 'stretch' }} accessibilityLabel="Continue" />
+              </View>
+            ) : step === 'buds' ? (
+              <View style={styles.stepSoft} testID="onboarding-buds">
+                <PraaniBudsStep onDone={finishOnboarding} />
               </View>
             ) : step === 'install' ? (
               <View style={styles.stepSoft}>

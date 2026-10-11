@@ -1,0 +1,128 @@
+/**
+ * Programs — short multi-day sequences of existing resets (docs/content-v2/PLAN.md §1(c), §3).
+ * Day = intro clip (audio when present, text otherwise) → core reset → one-line action card → Better/Same.
+ * One day unlocks per calendar day. Intro audio lands later as CSV rows with type=program_intro and ids
+ * `program-<code>-day<N>-intro` / `program-<code>-complete`; the day plays them automatically once built.
+ * Source copy: docs/content-v2/scripts/program-01-work-stress-reset-7d-intros.md.
+ */
+import { RESET_BY_ID } from './resets'
+
+export interface ProgramDay {
+  n: number
+  title: string
+  /** Spoken intro, text version (shown always, read when the clip is missing). */
+  intro: string
+  /** Core reset track id. */
+  core: string
+  /** One-line action for the day. */
+  action: string
+}
+
+export interface Program {
+  id: string
+  /** Short code used in clip ids: program-<code>-day<N>-intro. */
+  code: string
+  title: string
+  /** Card line, e.g. "7 days · 2 min a day". */
+  sub: string
+  goal: string
+  days: ProgramDay[]
+  completion: string
+  /** Release order on Explore. */
+  order: number
+  /** Days only open from this local hour (Switch Off After Work = evenings). */
+  unlockHour?: number
+}
+
+export const introClipId = (p: Pick<Program, 'code'>, n: number) => `program-${p.code}-day${n}-intro`
+export const completeClipId = (p: Pick<Program, 'code'>) => `program-${p.code}-complete`
+
+export const PROGRAMS: Program[] = [
+  {
+    id: 'work-stress-reset-7d',
+    code: 'wsr',
+    title: 'Work Stress Reset',
+    sub: '7 days · about 2 min a day',
+    goal: 'A week of small tools for the seven most common stress points of a workday.',
+    order: 1,
+    completion:
+      "Seven days done. You now have a reset for the inbox, the urgent asks, the meetings, the replies, the yeses, and the end of the day. They're all in Explore, ready whenever work gets loud.",
+    days: [
+      { n: 1, title: 'Notice the Load', core: 'too-much-to-do', action: 'Write the three things taking up the most space in your head.',
+        intro: 'Day one. This week is about carrying work without it carrying you. Today, we just see the load clearly. After this reset, write down the three things taking up the most space in your head.' },
+      { n: 2, title: 'Decide Before the Inbox', core: 'before-the-inbox-opens', action: 'Before you open mail tomorrow, write your one thing and its time.',
+        intro: 'Day two. Yesterday you saw the load. Today, you choose what comes first, before anyone else does. Tomorrow morning, before you open mail, write your one thing.' },
+      { n: 3, title: 'Not Everything Is Urgent', core: 'when-everyone-wants-it-now', action: 'Ask one person: by when exactly do you need this?',
+        intro: "Day three. A lot of stress at work isn't the work. It's everyone's urgency landing at once. Today's action is small. Ask one person, by when exactly do you need this?" },
+      { n: 4, title: 'Between Meetings', core: 'between-back-to-back-meetings', action: 'After every meeting today: one line, next step and owner.',
+        intro: 'Day four. Meetings drain you more when you carry one into the next. Today, after every meeting, write one line. The next step, and who owns it.' },
+      { n: 5, title: "Respond, Don't React", core: 'before-you-reply', action: 'Wait ten minutes before answering one message that stings.',
+        intro: 'Day five. Some messages land hard. The first reply is rarely the best one. Today, pick one message that stings, and wait ten minutes before you answer it.' },
+      { n: 6, title: 'Hold a Line', core: 'saying-no-clearly', action: "Say 'Let me check what I have and come back to you' once today.",
+        intro: 'Day six. Saying yes to everything is one of the quietest sources of stress. Today, use one sentence at least once. Let me check what I have, and come back to you.' },
+      { n: 7, title: 'Leave It at Work', core: 'end-of-the-day-leave-work-where-it-is', action: 'Choose your shutdown line and say it when you close the laptop.',
+        intro: 'Day seven. This week you practised choosing first, asking when, pausing, and holding a line. Today, close the day on purpose. Pick a line for when you shut the laptop. Something like, done for today.' },
+    ],
+  },
+  {
+    id: 'calm-before-meetings-5d',
+    code: 'cbm',
+    title: 'Calm Before Meetings',
+    sub: '5 days · about 2 min a day',
+    goal: 'Walk into any meeting, presentation or hard conversation steadier.',
+    order: 2,
+    completion: "Five days, five meetings' worth of practice. You have a way into any room, and a way out of it.",
+    days: [
+      { n: 1, title: 'Walk In Steady', core: 'before-an-important-meeting', action: 'Before your next meeting, write the one outcome you want.', intro: "Day one. Most meeting nerves come from not knowing what you're walking in for." },
+      { n: 2, title: 'The First Thirty Seconds', core: 'before-a-presentation', action: 'Say your opening line out loud once before you present.', intro: 'Day two. If the first thirty seconds go well, the rest usually follows.' },
+      { n: 3, title: 'Say the Hard Thing', core: 'before-a-difficult-conversation', action: 'Write the one sentence you must say, before the conversation.', intro: "Day three. Some conversations you've been putting off." },
+      { n: 4, title: 'Your One-on-One', core: 'before-your-one-on-one', action: 'Bring one update, one ask, one question to your next 1:1.', intro: 'Day four. Your one-on-one is your meeting too.' },
+      { n: 5, title: "When It Didn't Land", core: 'when-you-feel-criticised', action: 'Write one thing that went well and one thing to change.', intro: 'Day five. Not every meeting goes to plan.' },
+    ],
+  },
+  {
+    id: 'switch-off-after-work-5d',
+    code: 'soa',
+    title: 'Switch Off After Work',
+    sub: '5 evenings · about 2 min',
+    goal: "Five evenings to build a clear end to the workday.",
+    order: 3,
+    unlockHour: 17,
+    completion: "Five evenings. You've closed the laptop, come home, stopped on time, parked tomorrow and ended the day. Keep the one that worked best and do it tonight too.",
+    days: [
+      { n: 1, title: 'Close the Laptop', core: 'end-of-the-day-leave-work-where-it-is', action: 'Say your shutdown line when you close the laptop.', intro: 'Evening one. Work ends when you decide it does, not when the inbox is empty.' },
+      { n: 2, title: 'The Way Home', core: 'on-the-way-home', action: 'No work apps on the way home today.', intro: 'Evening two. The space between work and home is where switching off starts.' },
+      { n: 3, title: "When You're Still Working", core: 'working-late-again', action: "Set a stop time and write where you'll restart.", intro: 'Evening three. Some days run late.' },
+      { n: 4, title: 'Park Tomorrow', core: 'before-sleep-park-tomorrow', action: "Write tomorrow's list before bed.", intro: 'Evening four. Tomorrow keeps you up only when it has nowhere to go.' },
+      { n: 5, title: 'The Day Is Over', core: 'the-day-is-over', action: "Charge your phone outside arm's reach tonight.", intro: 'Evening five. The last one.' },
+    ],
+  },
+  {
+    id: 'confidence-at-work-7d',
+    code: 'caw',
+    title: 'Confidence at Work',
+    sub: '7 days · about 2 min a day',
+    goal: 'Separate your performance from your worth, handle feedback, and get seen.',
+    order: 4,
+    completion: "Seven days. You've looked at what you actually know, taken the useful part of feedback, and made your work visible. That's what confidence at work looks like. It's a practice, not a feeling.",
+    days: [
+      { n: 1, title: 'What You Actually Know', core: 'when-you-doubt-yourself', action: 'Write three things you did well this month.', intro: "Day one. Confidence isn't feeling sure. It's acting on what you know." },
+      { n: 2, title: 'Feedback Without the Sting', core: 'when-you-feel-criticised', action: 'From one piece of feedback, write the one useful line.', intro: 'Day two. Feedback stings, and some of it is still useful.' },
+      { n: 3, title: 'After the Appraisal', core: 'after-a-tough-appraisal', action: 'Write two questions to ask your manager.', intro: 'Day three. A rating is information about this cycle, not about you.' },
+      { n: 4, title: 'Being Seen', core: 'feeling-left-out-or-overlooked', action: 'Share one piece of your work with one person who should see it.', intro: "Day four. Good work that nobody sees doesn't count for much at review time." },
+      { n: 5, title: 'Saying No Upward', core: 'when-your-manager-asks-for-more', action: "Ask 'which of these should move?' once this week.", intro: 'Day five. Saying no to your manager is a skill, not a risk.' },
+      { n: 6, title: 'Your Own Measure', core: 'when-you-compare-yourself', action: "Write one line: what you can do now that you couldn't a year ago.", intro: "Day six. Someone else's progress isn't your scoreboard." },
+      { n: 7, title: 'After a Setback', core: 'after-a-setback', action: 'Name the lesson in one sentence, then let the rest go.', intro: 'Day seven. Confident people still have setbacks. They just recover faster.' },
+    ],
+  },
+]
+
+export const PROGRAM_BY_ID: Record<string, Program> = Object.fromEntries(PROGRAMS.map((p) => [p.id, p]))
+
+/** Playable = every core reset is in the live catalogue. Others show on Explore as "Soon". */
+export function programReady(p: Program, have: Record<string, unknown> = RESET_BY_ID): boolean {
+  return p.days.every((d) => !!have[d.core])
+}
+
+/** The program Praani invites people into first. */
+export const FIRST_PROGRAM_ID = 'work-stress-reset-7d'

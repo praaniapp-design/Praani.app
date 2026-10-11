@@ -6,6 +6,7 @@ import { StackNavigationProp } from '@react-navigation/stack'
 
 import { AccountSection } from '../../components/billing/AccountSection'
 import { MembershipPitchCard } from '../../components/billing/MembershipPitchCard'
+import { BackgroundMusicCard } from '../../components/settings/BackgroundMusicCard'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
@@ -82,7 +83,7 @@ function headphoneSubtitle(claimStatus: string | null): string {
     return P.memberHeadphonesPending
   }
   if (claimStatus === 'shipped') {
-    return M.claimStatusShipped
+    return 'On its way'
   }
   if (claimStatus === 'delivered') {
     return M.claimStatusDelivered
@@ -313,6 +314,21 @@ export default function ProfileScreen({ navigation }: Props) {
           ) : (
             <MembershipPitchCard onJoin={openMembership} />
           )}
+
+          <Text style={styles.sectionLabel}>Listening</Text>
+          <HabitGlassCard style={styles.listCard}>
+            <BackgroundMusicCard />
+          </HabitGlassCard>
+
+          <HabitGlassCard style={styles.listCard}>
+            <ProfileRow
+              icon="lock-closed-outline"
+              title="Private by design"
+              subtitle="What you share stays on your phone. Your company never sees your answers."
+              onPress={() => openMain().navigate('PrivacyPromise')}
+              isLast
+            />
+          </HabitGlassCard>
 
           <Text style={styles.sectionLabel}>{P.app}</Text>
           <HabitGlassCard style={styles.listCard}>

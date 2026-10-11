@@ -6,7 +6,7 @@
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Path } from 'react-native-svg'
 import { StudioHubTabBar, useStudioHubTabBarPadding } from '../../components/navigation/StudioHubTabBar'
@@ -19,6 +19,10 @@ import { EXPLORE_GROUPS, RESET_BY_ID, SHELF_ROWS, isNew, type ResetTrack } from 
 import { injectMomentCss } from '../css/injectMomentCss'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { availableAt, pickReset } from '../logic/routeReset'
+import { clockLabel } from '../logic/reason'
+import { programStatus, type ProgramStatus } from '../logic/programs'
+import { PROGRAMS, programReady, type Program } from '../content/programs'
+import { loadPrograms, type ProgramState } from '../state/programStore'
 import { doneTodaySet, loadResetLog, type ResetEntry } from '../state/resetStore'
 import { FONT, RESET_PALETTE as P } from '../theme/resetPalette'
 import { fmtDuration } from '../utils/duration'
@@ -37,6 +41,16 @@ function lineFor(t: ResetTrack): string {
   return (sit && SIT_LABEL[sit]) || 'Any time you need it'
 }
 
+const DAY_NAME: Record<string, string> = { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' }
+/** "sun17-mon11" → "Opens Sunday 5 pm". */
+export function opensLabel(win: string): string {
+  const m = /^([a-z]{3})(\d{1,2})-/.exec(win)
+  if (!m) return 'Opens soon'
+  const h = +m[2]
+  const hh = h === 0 ? '12 am' : h < 12 ? `${h} am` : h === 12 ? '12 pm' : `${h - 12} pm`
+  return `Opens ${DAY_NAME[m[1]] ?? ''} ${hh}`.replace('  ', ' ')
+}
+
 function Rise({ i, children }: { i: number; children: React.ReactNode }) {
   const reduced = useReducedMotion()
   const a = useRef(new Animated.Value(reduced ? 1 : 0)).current
@@ -47,11 +61,12 @@ function Rise({ i, children }: { i: number; children: React.ReactNode }) {
   return <Animated.View style={{ opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>{children}</Animated.View>
 }
 
-function Row({ t, onPress, now, done, lead, last }: { t: ResetTrack; onPress: () => void; now: Date; done: boolean; lead?: 'hero' | 'quick'; last?: boolean }) {
+function Row({ t, onPress, now, done, lead, last, closed }: { t: ResetTrack; onPress: () => void; now: Date; done: boolean; lead?: 'hero' | 'quick'; last?: boolean; closed?: boolean }) {
   const fresh = isNew(t, now)
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${t.title}, ${fmtDuration(t.duration_sec)}${fresh ? ', new' : ''}${done ? ', played today' : ''}`}
-      style={({ pressed }) => [s.row, last && { borderBottomWidth: 0 }, pressed && { backgroundColor: 'rgba(255,255,255,.05)', transform: [{ scale: 0.99 }] }]}>
+      disabled={closed}
+      style={({ pressed }) => [s.row, last && { borderBottomWidth: 0 }, closed && { opacity: 0.55 }, pressed && { backgroundColor: 'rgba(255,255,255,.05)', transform: [{ scale: 0.99 }] }]}>
       <View style={[s.lead, lead === 'hero' && s.leadHero]}>
         {WEB && lead === 'hero' ? <WebDiv style={[StyleSheet.absoluteFillObject as object, { borderRadius: 17 }, webStyle({ backgroundImage: `radial-gradient(circle at 34% 30%, ${P.c1} 0%, ${P.c2} 42%, ${P.c3} 100%)` })]} /> : null}
         {lead === 'quick'
@@ -64,7 +79,7 @@ function Row({ t, onPress, now, done, lead, last }: { t: ResetTrack; onPress: ()
         </View>
         <View style={s.metaLine}>
           {fresh ? <View style={s.newPill}><Text style={s.newT}>New</Text></View> : null}
-          <Text style={s.rowS} numberOfLines={1}>{lead === 'quick' ? 'Nothing wrong, just a reset' : lineFor(t)}</Text>
+          <Text style={s.rowS} numberOfLines={1}>{lead === 'quick' ? 'Nothing wrong, just a reset' : closed ? opensLabel(t.window) : lineFor(t)}</Text>
         </View>
       </View>
       <View style={s.right}>
@@ -73,6 +88,22 @@ function Row({ t, onPress, now, done, lead, last }: { t: ResetTrack; onPress: ()
           ? <Svg width={14} height={14} viewBox="0 0 14 14"><Path d="M2.5 7.4 5.6 10.4 11.5 3.8" stroke="#9FD0B0" strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
           : <View style={{ height: 14 }} />}
       </View>
+    </Pressable>
+  )
+}
+
+function ProgramCard({ p, ready, st, onPress }: { p: Program; ready: boolean; st: ProgramStatus; onPress: () => void }) {
+  const label = !ready ? 'Soon' : st.complete ? 'Done' : st.enrolled ? `Day ${st.current} of ${st.total}` : `${p.days.length} days`
+  return (
+    <Pressable onPress={onPress} disabled={!ready} accessibilityRole="button" accessibilityLabel={`${p.title}, ${label}`}
+      style={({ pressed }) => [s.pCard, !ready && { opacity: 0.6 }, pressed && { transform: [{ scale: 0.98 }] }]}>
+      {WEB ? <WebDiv style={[StyleSheet.absoluteFillObject as object, { borderRadius: 24 }, webStyle({ backgroundImage: ready ? 'radial-gradient(120% 90% at 85% 0%, rgba(111,162,133,.45) 0%, rgba(31,76,63,.35) 45%, rgba(14,42,33,.2) 100%)' : 'none', boxShadow: ready ? 'inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.3)' : 'none' })]} /> : null}
+      <View style={[s.pPill, !ready && s.pPillSoon]}><Text style={s.pPillT}>{label}</Text></View>
+      <Text style={s.pT}>{p.title}</Text>
+      <Text style={s.pS} numberOfLines={2}>{p.goal}</Text>
+      {ready && st.enrolled ? (
+        <View style={s.pSegs}>{p.days.map((d, k) => <View key={d.n} style={[s.pSeg, st.states[k] === 'done' && { backgroundColor: '#9FD0B0' }]} />)}</View>
+      ) : <Text style={s.pFoot}>{ready ? p.sub : 'Coming soon'}</Text>}
     </Pressable>
   )
 }
@@ -99,15 +130,16 @@ export default function ResetExploreScreen(): React.ReactElement {
   const [now] = useState(() => qaNow() ?? new Date())
   const [log, setLog] = useState<ResetEntry[]>([])
   const [open, setOpen] = useState<Record<string, boolean>>({})
-  useEffect(() => { injectMomentCss(); loadResetLog().then(setLog) }, [])
+  const [progs, setProgs] = useState<ProgramState | null>(null)
+  useEffect(() => { injectMomentCss(); loadResetLog().then(setLog); loadPrograms().then(setProgs) }, [])
   const done = useMemo(() => doneTodaySet(log, now), [log, now])
   const pick = useMemo(() => pickReset(now, done), [now, done])
   const rightNow = [pick.hero, ...pick.alts].slice(0, 3)
   const go = (t: ResetTrack) => navigation.navigate('MomentHome', { trackId: t.id })
-  // Windowed tracks (Monday Dread) only show inside their window.
+  // Windowed tracks (Monday Dread) stay listed outside their window, dimmed with when they open.
   const shelves = EXPLORE_GROUPS.map((g) => ({
     ...g,
-    tracks: g.ids.map((id) => RESET_BY_ID[id]).filter((t): t is ResetTrack => !!t && (!t.window || availableAt(t, now))),
+    tracks: g.ids.map((id) => RESET_BY_ID[id]).filter((t): t is ResetTrack => !!t),
   }))
   let i = 0
   return (
@@ -119,7 +151,23 @@ export default function ResetExploreScreen(): React.ReactElement {
         <Text style={s.h1}>Resets for the{'\n'}<Text style={s.h1i}>moment you're in</Text></Text>
 
         <Rise i={i++}>
-          <Section title="Right now" sub={pick.slot === 'weekly' && now.getDay() === 1 ? 'Monday morning' : BLOCK_LABEL[pick.block]}>
+          <View style={s.group}>
+            <View style={s.gHead}>
+              <Text style={s.gT}>Programs</Text>
+              <Text style={s.gS}>A few minutes a day, one day at a time</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 20 }} style={{ marginHorizontal: -20, paddingLeft: 20 }} testID="explore-programs">
+              {PROGRAMS.slice().sort((a, b) => a.order - b.order).slice(0, 5).map((p) => {
+                const ready = programReady(p)
+                const pst = programStatus(p, progs?.enrollments[p.id], now)
+                return <ProgramCard key={p.id} p={p} ready={ready} st={pst} onPress={() => ready && navigation.navigate('Program', { programId: p.id })} />
+              })}
+            </ScrollView>
+          </View>
+        </Rise>
+
+        <Rise i={i++}>
+          <Section title="Right now" sub={`Picked for your ${clockLabel(now)}`}>
             {rightNow.map((t, k) => <Row key={t.id} t={t} now={now} done={done.has(t.id)} lead={k === 0 ? 'hero' : undefined} last={k === rightNow.length - 1} onPress={() => go(t)} />)}
           </Section>
         </Rise>
@@ -131,7 +179,10 @@ export default function ResetExploreScreen(): React.ReactElement {
           return (
             <Rise key={g.key} i={i++}>
               <Section title={g.title} sub={g.sub}>
-                {rows.map((t, k) => <Row key={t.id} t={t} now={now} done={done.has(t.id)} last={k === rows.length - 1 && more <= 0} onPress={() => go(t)} />)}
+                {rows.map((t, k) => {
+                  const closed = !!t.window && !availableAt(t, now)
+                  return <Row key={t.id} t={t} now={now} done={done.has(t.id)} closed={closed} last={k === rows.length - 1 && more <= 0} onPress={() => (closed ? undefined : go(t))} />
+                })}
                 {more > 0 ? (
                   <Pressable onPress={() => setOpen((o) => ({ ...o, [g.key]: !all }))} accessibilityRole="button" style={({ pressed }) => [s.seeAll, pressed && { opacity: 0.7 }]}>
                     <Text style={s.seeAllT}>{all ? 'Show fewer' : `See all · ${g.tracks.length}`}</Text>
@@ -177,6 +228,15 @@ const s = StyleSheet.create({
   newT: { color: '#E8D7BC', fontFamily: FONT.uiBold, fontSize: 9, letterSpacing: 1.2, textTransform: 'uppercase' },
   right: { alignItems: 'flex-end', gap: 4, minWidth: 36 },
   dur: { color: 'rgba(225,236,226,.78)', fontFamily: FONT.ui, fontSize: 12.5, fontVariant: ['tabular-nums'] },
+  pCard: { width: 236, minHeight: 176, padding: 18, borderRadius: 24, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,.045)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(225,236,226,.16)' },
+  pPill: { alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: 'rgba(214,196,170,.16)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(214,196,170,.45)' },
+  pPillSoon: { backgroundColor: 'transparent', borderColor: 'rgba(225,236,226,.25)' },
+  pPillT: { color: '#E8D7BC', fontFamily: FONT.uiBold, fontSize: 10, letterSpacing: 1.1, textTransform: 'uppercase' },
+  pT: { color: P.ink, fontFamily: FONT.display, fontSize: 21, lineHeight: 25, letterSpacing: -0.4, marginTop: 14 },
+  pS: { color: 'rgba(225,236,226,.68)', fontFamily: FONT.ui, fontSize: 12.5, lineHeight: 18, marginTop: 6 },
+  pFoot: { color: 'rgba(225,236,226,.55)', fontFamily: FONT.displayItalic, fontStyle: 'italic', fontSize: 13, marginTop: 'auto' as unknown as number, paddingTop: 12 },
+  pSegs: { flexDirection: 'row', gap: 4, marginTop: 'auto' as unknown as number, paddingTop: 14 },
+  pSeg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(225,236,226,.14)' },
   seeAll: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 13, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(225,236,226,.09)' },
   seeAllT: { color: '#CFE6D5', fontFamily: FONT.uiBold, fontSize: 12.5, letterSpacing: 0.3 },
 })

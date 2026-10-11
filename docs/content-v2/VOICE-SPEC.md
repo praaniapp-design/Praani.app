@@ -1,6 +1,6 @@
 # Praani Voice Spec v2: Google Gemini TTS
 
-This spec applies to every v2 reset and program clip. The model is Gemini TTS through **Google AI Studio → Generate speech**, single speaker. If your AI Studio has the newer `gemini-3.1-flash-tts-preview`, use it. Otherwise use `gemini-2.5-pro-preview-tts` for finals, because it follows style prompts better, and `gemini-2.5-flash-preview-tts` for quick auditions. Keep **one voice, one model and one style prompt for the whole catalogue**, and record the model in each track's notes.
+This spec applies to every v2 reset and program clip. **Locked (founder, 2026-10-11): voice `Callirrhoe`, model `gemini-2.5-flash-preview-tts`, single speaker**, which is what all 9 batch-1 tracks were rendered with (`_gen/tts_render_batch.py`). Batch 2, every program intro and the completion clips use exactly the same voice, model and render prompt. Only switch model (e.g. to `gemini-2.5-pro-preview-tts` or `gemini-3.1-flash-tts-preview`) for the *whole* catalogue at once, after an A/B against batch 1. Record voice and model in each track's CSV notes.
 
 ## 1. The sound we want
 A capable colleague, maybe a senior someone trusts, talking to one person at their desk. It is warm and grounded, with an unhurried pace and a slight smile in the voice, and clear rather than breathy. It must **not sound sleepy**, not like a meditation teacher, not like a radio ad, and not like a customer-care IVR. The accent is neutral Indian English, the kind you hear from an educated urban professional in Bengaluru, Mumbai or Delhi, without heavy regional colour.
@@ -26,7 +26,15 @@ Listen to the same test script (§6) in each voice. The descriptors are Google's
 
 **Decision (updated 2026-10-11):** the primary is **Callirrhoe**, the voice every batch-1 track was rendered in (`_gen/tts_render_batch.py`). The backups are Sulafat, then Achernar. Batch 2 and all program intros must use Callirrhoe too. If a male or more neutral voice is ever wanted, use **Umbriel**. Do not mix voices inside the catalogue or inside a program.
 
-## 3. Base style prompt (paste into the style/instructions field for every render)
+## 3. Render prompt
+
+**3a. Production prompt (locked, used by `_gen/tts_render_batch.py`; batch 2 must use it unchanged):**
+```
+Say this like a calm, warm, capable colleague speaking to someone at their desk. Unhurried, grounded and kind, not sleepy, not a meditation teacher, neutral Indian English. Pause briefly at the end of each line.
+```
+The script strips the soft style tags (`[gently]`, `[warmly]`, `[a little firmer]`, `[steady]`, `[brighter]`), sends one sentence per line, then stretches the silences after render to these targets: sentence 0.55 s · short 0.6 s · medium 0.85 s · long 1.2 s · 2×long 2.4 s · 3×long 3.0 s. That is why rendered tracks come in at about **0.91×** the script estimate plus the 2.1 s pads. The section tags still direct a human reviewer and the long-form prompt below.
+
+**3b. Long-form style prompt (AI Studio manual renders and re-takes only)**, pasted into the style/instructions field:
 
 ```
 You are a calm, capable senior colleague speaking to one person at their desk in an Indian office.

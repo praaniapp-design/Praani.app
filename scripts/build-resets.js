@@ -31,6 +31,9 @@ const AUDIO_TS = path.join(ROOT, 'moment/content/resetAudio.ts')
 
 const MASTER = { version: 3, lufs: -16, tp: -1.5, /** limiter target below tp: MP3 encoding overshoots ~1 dB */ encodeHeadroom: 1.0, lra: 11, leadSec: 0.6, tailSec: 1.5, kbps: 64, rate: 44100 }
 const BLOCKS = ['morning', 'midday', 'afternoon', 'evening', 'night']
+/** Row types: a routable reset, or a program clip (intro / completion) that only programs play. */
+const TYPES = ['reset', 'program_intro']
+const isClip = (r) => (r.type || 'reset') === 'program_intro'
 /** Weekly window, local time: <day><hour>-<day><hour>, e.g. sun17-mon11. */
 const WINDOW_RE = /^(sun|mon|tue|wed|thu|fri|sat)([01]?\d|2[0-4])-(sun|mon|tue|wed|thu|fri|sat)([01]?\d|2[0-4])$/
 const args = new Set(process.argv.slice(2))
@@ -98,6 +101,9 @@ for (const r of rows) {
   if (ids.has(r.id)) fail(`${r.id}: duplicate id`)
   ids.add(r.id)
   if (!r.title) fail(`${r.id}: title is empty`)
+  if (!TYPES.includes(r.type || 'reset')) fail(`${r.id}: unknown type "${r.type}" (use ${TYPES.join('|')})`)
+  if (isClip(r) && (list(r.time_blocks).length || yes(r.is_hero) || yes(r.hero_b) || list(r.intents).length || list(r.moods).length))
+    fail(`${r.id}: program_intro rows carry no routing tags (time_blocks, hero, intents, moods)`)
   for (const b of list(r.time_blocks)) if (!BLOCKS.includes(b)) fail(`${r.id}: unknown time block "${b}" (use ${BLOCKS.join('|')})`)
   if (yes(r.time_locked) && !list(r.time_blocks).length) fail(`${r.id}: time_locked needs at least one time block`)
   if (yes(r.is_hero) && !list(r.time_blocks).length) fail(`${r.id}: a hero needs a time block`)
@@ -108,9 +114,10 @@ for (const r of rows) {
   const src = path.join(SRC_DIR, r.source || '')
   if (!r.source || !fs.existsSync(src)) fail(`${r.id}: source file not found: audio-source/resets/${r.source || '(empty)'}`)
 }
+for (const r of rows.filter(isClip)) if (!/^program-[a-z0-9]+-(day\d+-intro|complete)$/.test(r.id)) fail(`${r.id}: program clip ids look like program-wsr-day1-intro or program-wsr-complete`)
 for (const r of rows) for (const rel of list(r.related)) if (!ids.has(rel)) fail(`${r.id}: related "${rel}" is not a track id`)
 for (const b of BLOCKS) {
-  const heroes = rows.filter((r) => yes(r.is_hero) && list(r.time_blocks)[0] === b)
+  const heroes = rows.filter((r) => !isClip(r) && yes(r.is_hero) && list(r.time_blocks)[0] === b)
   if (heroes.length !== 1) fail(`time block ${b}: needs exactly one hero (has ${heroes.length})`)
   const bs = rows.filter((r) => yes(r.hero_b) && list(r.time_blocks)[0] === b)
   if (bs.length > 1) fail(`time block ${b}: at most one hero_b (has ${bs.length})`)
@@ -141,6 +148,7 @@ for (const r of rows) {
   const tb = list(r.time_blocks)
   manifest.push({
     id: r.id,
+    type: r.type || 'reset',
     file: `${r.id}.mp3`,
     title: r.title,
     duration_sec: stats.duration_sec,
@@ -203,12 +211,17 @@ export interface GeneratedTrack {
 }
 
 export const TRACKS: GeneratedTrack[] = [
-${manifest.map((m) => '  ' + JSON.stringify({
+${manifest.filter((m) => m.type === 'reset').map((m) => '  ' + JSON.stringify({
     id: m.id, title: m.title, file: m.file, duration_sec: m.duration_sec, time_blocks: m.time_blocks, time_locked: m.time_locked,
     is_hero: m.is_hero, hero_b: m.hero_b, window: m.window, added: m.added, intents: m.intents, mood: m.mood, situation: m.situation, need: m.need,
     explore_group: m.explore_group, explore_rank: m.explore_rank, related: m.related,
   }) + ',').join('\n')}
 ]
+
+/** Program clips (type=program_intro) that have audio. Programs fall back to the text intro when an id is missing. */
+export const PROGRAM_CLIPS: Record<string, { duration_sec: number }> = {
+${manifest.filter((m) => m.type === 'program_intro').map((m) => `  '${m.id}': { duration_sec: ${m.duration_sec} },`).join('\n')}
+}
 `
 const audioTs = `${banner}/** Metro needs literal require paths, so this map is generated. */
 export const RESET_AUDIO: Record<string, number> = {

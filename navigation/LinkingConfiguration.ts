@@ -72,6 +72,8 @@ const linkingScreens = {
       MomentHome: 'moment',
       ResetExplore: 'resets',
       MindFlow: 'mind',
+      Program: 'program/:programId?',
+      PrivacyPromise: 'privacy-promise',
       MomentSession: 'moment/session/:sessionId',
       YogaHome: 'yoga',
       YogaExplore: 'yoga/explore',

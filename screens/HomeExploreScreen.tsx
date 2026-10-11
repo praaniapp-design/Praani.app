@@ -66,8 +66,8 @@ export function HomeExploreScreen({ navigation, route }: Props): React.ReactElem
             </Text>
           </TouchableOpacity>
         ) : null}
-        <TouchableOpacity style={styles.linkRow} onPress={() => navigation.navigate('CheckIn')}>
-          <Text style={styles.linkText}>Full daily check-in →</Text>
+        <TouchableOpacity style={styles.linkRow} onPress={() => navigation.navigate('MindFlow', { entry: 'home' })}>
+          <Text style={styles.linkText}>What's on your mind? →</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

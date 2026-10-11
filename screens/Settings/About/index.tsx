@@ -1,6 +1,7 @@
 import * as Application from 'expo-application'
 import Constants from 'expo-constants'
 import * as React from 'react'
+import { BED_CREDIT } from '../../../components/settings/BackgroundMusicCard'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
@@ -61,6 +62,9 @@ export default function About(): React.ReactElement {
             </Text>
             .
           </Text>
+
+          <Text style={styles.heading}>Credits</Text>
+          <Text style={styles.body}>{BED_CREDIT}</Text>
 
           <Text style={styles.heading}>{A.policies}</Text>
           <Pressable onPress={() => openLegal('terms')} accessibilityRole="button">

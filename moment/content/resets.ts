@@ -124,7 +124,6 @@ export const SHELF_ROWS = 5
 export const EXPLORE_GROUPS: { key: string; title: string; sub: string; ids: string[] }[] = GROUP_META.map((g) => ({
   ...g,
   ids: TRACKS.filter((t) => (GROUP_META.some((m) => m.key === t.explore_group) ? t.explore_group : 'mind') === g.key)
-    .filter((t) => t.id !== QUICK_RESET_ID)
     .sort((a, b) => a.explore_rank - b.explore_rank)
     .map((t) => t.id),
 })).filter((g) => g.ids.length > 0)

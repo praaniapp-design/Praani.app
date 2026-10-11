@@ -27,7 +27,7 @@ describe('manifest', () => {
       expect(t.file).toBe(j!.file)
       expect(fs.existsSync(path.join(__dirname, '../assets/audio/resets', t.file))).toBe(true)
     }
-    expect(RESETS.length).toBe(json.length)
+    expect(RESETS.length).toBe(json.filter((j) => (j as { type?: string }).type !== 'program_intro').length)
   })
   it('ids unique, related ids exist', () => {
     const ids = new Set(RESETS.map((r) => r.id))
@@ -278,11 +278,19 @@ describe('v2: Explore "New" pill + shelves', () => {
     expect(isNew(t, on(2026, 10, 25, 0))).toBe(false)
     expect(isNew(RESETS.find((r) => r.id === 'too-much-to-do')!, on(2026, 10, 11, 9))).toBe(false)
   })
-  it('three shelves, no "More resets"; every track except the quick reset is shelved once', () => {
+  it('three shelves, no "More resets"; every track shelved exactly once', () => {
     expect(EXPLORE_GROUPS.map((g) => g.title)).toEqual(['During the workday', 'When it gets to you', 'Switching off'])
     const ids = EXPLORE_GROUPS.flatMap((g) => g.ids)
     expect(new Set(ids).size).toBe(ids.length)
-    expect(ids.length).toBe(RESETS.length - 1)
-    expect(ids).not.toContain(QUICK_RESET_ID)
+    expect(ids.length).toBe(RESETS.length)
+  })
+  it('each shelf\'s first 5 rows mix new + existing (≥2 new, ≥2 existing)', () => {
+    const d = on(2026, 10, 14, 9)
+    for (const g of EXPLORE_GROUPS) {
+      const top = g.ids.slice(0, 5).map((id) => RESETS.find((r) => r.id === id)!)
+      const fresh = top.filter((t) => isNew(t, d)).length
+      expect(fresh).toBeGreaterThanOrEqual(2)
+      expect(top.length - fresh).toBeGreaterThanOrEqual(2)
+    }
   })
 })
