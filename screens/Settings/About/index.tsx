@@ -2,6 +2,7 @@ import * as Application from 'expo-application'
 import Constants from 'expo-constants'
 import * as React from 'react'
 import { BED_CREDIT } from '../../../components/settings/BackgroundMusicCard'
+import { SOUND_CREDITS } from '../../../services/sounds/soundLoops'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
@@ -65,6 +66,11 @@ export default function About(): React.ReactElement {
 
           <Text style={styles.heading}>Credits</Text>
           <Text style={styles.body}>{BED_CREDIT}</Text>
+          <Text style={styles.body} testID="about-sound-credits">
+            {`Sounds: ${SOUND_CREDITS.join(
+              '; '
+            )}. Brown noise is a Praani original. All CC0, from Freesound and the Free Music Archive.`}
+          </Text>
 
           <Text style={styles.heading}>{A.policies}</Text>
           <Pressable onPress={() => openLegal('terms')} accessibilityRole="button">

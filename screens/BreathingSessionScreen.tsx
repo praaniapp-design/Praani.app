@@ -30,38 +30,19 @@ import { store } from '../redux/store'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 import { leaveToMainOrBack } from '../utils/navigateToMain'
+import { SOUND_LOOP_BY_ID, resolveSoundLoopId, soundUrl } from '../services/sounds/soundLoops'
 import { completeSession } from '../redux/yogaSlice'
 import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
 
-
 type Scape = { id: string; title: string; url: string | null }
 
+/** Bundled loops only (services/sounds/soundLoops). First entry is the default. */
 const CURATED_SCAPES: Scape[] = [
-  {
-    id: 'chimes-and-tones',
-    title: 'Chimes',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/chimes-and-tones-60024.mp3',
-  },
-  {
-    id: 'peaceful-moment',
-    title: 'Peace',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/peaceful-moment-30024.mp3',
-  },
-  {
-    id: 'rain',
-    title: 'Rain',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/rain-30024.mp3',
-  },
-  {
-    id: 'safe-haven',
-    title: 'Safe',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/safe-haven-30024.mp3',
-  },
-  {
-    id: 'waves',
-    title: 'Waves',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/waves-30024.mp3',
-  },
+  ...['calm', 'rain', 'waves', 'river', 'night'].map((id) => ({
+    id,
+    title: SOUND_LOOP_BY_ID[id].short,
+    url: soundUrl(id),
+  })),
   { id: 'off', title: 'Off', url: null },
 ]
 
@@ -145,7 +126,14 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
         setSoundOn(enabled)
         toggleAnim.setValue(enabled ? 1 : 0)
         if (s.selectedSoundscapeId) {
-          const match = CURATED_SCAPES.find((c) => c.id === s.selectedSoundscapeId)
+          const id =
+            s.selectedSoundscapeId === 'off'
+              ? 'off'
+              : resolveSoundLoopId(s.selectedSoundscapeId) ?? DEFAULT_SCAPE.id
+          const loop = SOUND_LOOP_BY_ID[id]
+          const match =
+            CURATED_SCAPES.find((c) => c.id === id) ??
+            (loop ? { id, title: loop.short, url: soundUrl(id) } : undefined)
           if (match) {
             setSelectedScape(match)
           }

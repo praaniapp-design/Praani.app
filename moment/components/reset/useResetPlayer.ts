@@ -6,6 +6,7 @@ import { Platform } from 'react-native'
 import { RESET_AUDIO } from '../../content/resetAudio'
 import { createBedSync, type BedSync, type Track } from '../../audio/bedSync'
 import { bedGain, bedSources, loadBedSettings, type BedSettings } from '../../state/bedSettings'
+import { soundSource } from '../../../services/sounds/soundLoops'
 
 export type PlayerState = 'idle' | 'loading' | 'playing' | 'paused' | 'error' | 'ended'
 
@@ -54,7 +55,6 @@ function warmWebAudioCache(uri: string) {
     .catch(() => undefined)
 }
 
-/** Loop file first; the pre-faded one-shot as fallback. Null when neither loads (the voice plays alone). */
 /** The chosen Sounds loop (scaled down), else Cosmic Waves loop, else its pre-faded one-shot. Null = voice alone. */
 async function loadBed(
   settings: BedSettings
@@ -63,7 +63,7 @@ async function loadBed(
     try {
       const source =
         src.kind === 'custom'
-          ? { uri: src.url }
+          ? await soundSource(src.url)
           : await sourceForModule(src.kind === 'cosmic-loop' ? BED_LOOP : BED_FADE)
       const { sound } = await Audio.Sound.createAsync(source, {
         shouldPlay: false,

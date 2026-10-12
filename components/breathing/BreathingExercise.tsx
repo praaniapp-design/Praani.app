@@ -12,6 +12,7 @@ import {
   Vibration,
 } from 'react-native'
 import { Audio } from 'expo-av'
+import { soundSource } from '../../services/sounds/soundLoops'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SkiaBreathOrb } from '../skia/SkiaBreathOrb'
@@ -401,10 +402,11 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
         if (cancelled) {
           return
         }
-        const { sound } = await Audio.Sound.createAsync(
-          { uri: url },
-          { isLooping: true, volume: 0.3, shouldPlay: true }
-        )
+        const { sound } = await Audio.Sound.createAsync(await soundSource(url), {
+          isLooping: true,
+          volume: 0.3,
+          shouldPlay: true,
+        })
         if (cancelled) {
           // Effect was cleaned up while we were loading — discard
           await sound.unloadAsync().catch(() => {})

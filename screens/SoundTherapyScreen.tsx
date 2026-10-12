@@ -21,6 +21,7 @@ import { tabBarFloatingBottomInset } from '../constants/TabTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { SOUND_COVER_IMAGES } from '../data/soundTherapy'
+import { soundSource } from '../services/sounds/soundLoops'
 import { useListenEssentials } from '../hooks/useListenEssentials'
 import type { MainStackParamList } from '../types'
 import { saveBreatheSettings } from '../services/breathe/breatheSettings'
@@ -40,21 +41,28 @@ type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'SoundTherapy'>
 }
 
-const COVER_KEYS = [
-  'rocks',
-  'meditate3',
-  'meditate5',
-  'tea',
-  'meditate1',
-  'sleep',
-  'meditate2',
-  'sleep2',
-  'meditate4',
-  'love',
-  'meditate6',
-  'rocks',
-  'tea',
-]
+/** Cover + abstract art per loop id (kept from the old 13-loop grid: rain, waves, river, fireplace, chimes, night, noise, café). */
+const COVER_BY_ID: Record<string, string> = {
+  rain: 'rocks',
+  waves: 'meditate3',
+  river: 'meditate5',
+  fireplace: 'tea',
+  calm: 'meditate1',
+  night: 'love',
+  'brown-noise': 'meditate6',
+  cafe: 'tea',
+}
+const ART_BY_ID: Record<string, number> = {
+  rain: 0,
+  waves: 1,
+  river: 2,
+  fireplace: 3,
+  calm: 4,
+  cafe: 7,
+  night: 9,
+  'brown-noise': 10,
+}
+const artFor = (id: string, i: number) => SCAPE_ART[(ART_BY_ID[id] ?? i) % SCAPE_ART.length]
 
 const VOLUMES = [
   { id: 'soft', label: 'Soft', value: 0.45 },
@@ -67,6 +75,7 @@ type Soundscape = {
   title: string
   url: string
   cover: (typeof SOUND_COVER_IMAGES)[keyof typeof SOUND_COVER_IMAGES] | undefined
+  art: [string, string, string]
 }
 
 export default function SoundTherapyScreen({ navigation }: Props) {
@@ -107,7 +116,8 @@ export default function SoundTherapyScreen({ navigation }: Props) {
         id: a.id,
         title: a.title,
         url: a.audioUrl,
-        cover: SOUND_COVER_IMAGES[COVER_KEYS[i % COVER_KEYS.length]],
+        cover: SOUND_COVER_IMAGES[COVER_BY_ID[a.id] ?? 'rocks'],
+        art: artFor(a.id, i),
       })),
     [catalog.ambient]
   )
@@ -115,10 +125,6 @@ export default function SoundTherapyScreen({ navigation }: Props) {
   const activeScape = useMemo(
     () => scapes.find((s) => s.id === playingId) ?? null,
     [playingId, scapes]
-  )
-  const activeIndex = Math.max(
-    0,
-    scapes.findIndex((s) => s.id === playingId)
   )
 
   const stop = useCallback(async () => {
@@ -161,10 +167,11 @@ export default function SoundTherapyScreen({ navigation }: Props) {
       setPlaybackError(null)
       setLoadingId(id)
       try {
-        const { sound } = await Audio.Sound.createAsync(
-          { uri: url },
-          { isLooping: true, volume, shouldPlay: true }
-        )
+        const { sound } = await Audio.Sound.createAsync(await soundSource(url), {
+          isLooping: true,
+          volume,
+          shouldPlay: true,
+        })
         soundRef.current = sound
         setPlayingId(id)
         const title = scapes.find((s) => s.id === id)?.title ?? id
@@ -175,7 +182,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
         })
       } catch {
         setPlayingId(null)
-        setPlaybackError('Could not play this soundscape. Check your connection and try again.')
+        setPlaybackError('Could not play this sound. Try again in a moment.')
       } finally {
         setLoadingId(null)
       }
@@ -282,10 +289,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
             <View style={styles.playerCard}>
               <View style={styles.playerTop}>
                 <LinearGradient
-                  colors={[
-                    SCAPE_ART[activeIndex % SCAPE_ART.length][0],
-                    SCAPE_ART[activeIndex % SCAPE_ART.length][1],
-                  ]}
+                  colors={[activeScape.art[0], activeScape.art[1]]}
                   style={styles.playerArt}
                 />
                 <View style={styles.playerMeta}>
@@ -332,10 +336,10 @@ export default function SoundTherapyScreen({ navigation }: Props) {
           <Text style={styles.sectionLabel}>All sounds</Text>
 
           <View style={styles.grid}>
-            {scapes.map((sc, i) => {
+            {scapes.map((sc) => {
               const isPlaying = playingId === sc.id
               const isLoading = loadingId === sc.id
-              const [c1, c2, glow] = SCAPE_ART[i % SCAPE_ART.length]
+              const [c1, c2, glow] = sc.art
               return (
                 <Pressable
                   key={sc.id}

@@ -1,5 +1,6 @@
 /** "Background music" setting (You tab). Default ON at 100%; level is 50–100%. Local only. */
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { bedScaleFor, resolveSoundLoopId, soundUrl } from '../../services/sounds/soundLoops'
 
 /** A Sounds loop chosen as the reset bed ("Use as background"). Absent = Cosmic Waves. */
 export interface BedLoop {
@@ -29,10 +30,11 @@ export async function loadBedSettings(): Promise<BedSettings> {
   try {
     const raw = await AsyncStorage.getItem(KEY)
     const v = raw ? (JSON.parse(raw) as Partial<BedSettings>) : {}
+    const loop = migrateLoop(v.loop)
     mem = {
       enabled: v.enabled !== false,
       level: clampLevel(v.level ?? 1),
-      ...(validLoop(v.loop) ? { loop: v.loop } : {}),
+      ...(loop ? { loop } : {}),
     }
   } catch {
     mem = { ...BED_DEFAULTS }
@@ -40,11 +42,31 @@ export async function loadBedSettings(): Promise<BedSettings> {
   return mem
 }
 
+/** Only our bundled Sounds loops (praani-sound://<id>) can play under a reset. */
 const validLoop = (l: unknown): l is BedLoop =>
   !!l &&
   typeof (l as BedLoop).id === 'string' &&
   typeof (l as BedLoop).url === 'string' &&
-  /^https?:\/\//.test((l as BedLoop).url)
+  resolveSoundLoopId((l as BedLoop).url) !== null &&
+  (l as BedLoop).url.startsWith('praani-sound://')
+
+/** Saved picks from older builds pointed at stream URLs; map them to the bundled loop (or drop). */
+function migrateLoop(l: unknown): BedLoop | undefined {
+  if (validLoop(l)) {
+    return l
+  }
+  if (!l || typeof (l as BedLoop).url !== 'string') {
+    return undefined
+  }
+  const id = resolveSoundLoopId((l as BedLoop).id) ?? resolveSoundLoopId((l as BedLoop).url)
+  return id
+    ? {
+        id,
+        title: typeof (l as BedLoop).title === 'string' ? (l as BedLoop).title : id,
+        url: soundUrl(id),
+      }
+    : undefined
+}
 
 export const DEFAULT_BED_TITLE = 'Cosmic Waves'
 export const bedTitle = (s: BedSettings) => s.loop?.title ?? DEFAULT_BED_TITLE
@@ -82,8 +104,11 @@ export function __resetBedMem() {
   mem = null
 }
 
-/** Sounds loops are mastered loud (ambient, not ducked like Cosmic Waves at −30 LUFS): scale them under the voice. */
-export const SOUND_LOOP_BED_SCALE = 0.25
+/**
+ * Sounds loops are mastered to about −24 LUFS; Cosmic Waves and the voice-relative target are −30 LUFS
+ * (14 dB under the −16 LUFS voice). Default scale 0.5 (−6 dB); per-loop values live in services/sounds/soundLoops.
+ */
+export { DEFAULT_BED_SCALE as SOUND_LOOP_BED_SCALE } from '../../services/sounds/soundLoops'
 
 export type BedSource =
   | { kind: 'custom'; url: string; isLooping: true; scale: number }
@@ -97,6 +122,9 @@ export function bedSources(s: BedSettings): BedSource[] {
     { kind: 'cosmic-fade', isLooping: false, scale: 1 },
   ]
   return s.loop
-    ? [{ kind: 'custom', url: s.loop.url, isLooping: true, scale: SOUND_LOOP_BED_SCALE }, ...base]
+    ? [
+        { kind: 'custom', url: s.loop.url, isLooping: true, scale: bedScaleFor(s.loop.url) },
+        ...base,
+      ]
     : base
 }

@@ -18,7 +18,7 @@ const runtimeCaching = [
     handler: 'NetworkOnly',
   },
   {
-    // Guided resets + the music bed (assets/audio/bed, our own same-origin mp3s): not precached. Cached the first time a reset plays
+    // Guided resets, the music bed (assets/audio/bed) and the Sounds loops (assets/audio/sounds): our own same-origin mp3s, not precached. Cached the first time a reset plays
     // (the player warms this cache with a full GET); rangeRequests lets <audio> seek inside the cached file.
     // eslint-disable-next-line no-undef -- runs inside the service worker
     urlPattern: ({ url }) => url.origin === self.location.origin && /\.mp3$/i.test(url.pathname),
@@ -27,23 +27,8 @@ const runtimeCaching = [
       cacheName: 'praani-reset-audio-v1',
       rangeRequests: true,
       expiration: {
-        maxEntries: 60,
+        maxEntries: 150,
         maxAgeSeconds: 60 * 60 * 24 * 60,
-      },
-      cacheableResponse: {
-        statuses: [200],
-      },
-    },
-  },
-  {
-    // Sound-tab ambient loops + Breathe soundscape (kept by founder decision).
-    urlPattern: /^https:\/\/.*\.medito\.app\/.*/i,
-    handler: 'CacheFirst',
-    options: {
-      cacheName: 'listen-media',
-      expiration: {
-        maxEntries: 120,
-        maxAgeSeconds: 60 * 60 * 24 * 30,
       },
       cacheableResponse: {
         statuses: [200],

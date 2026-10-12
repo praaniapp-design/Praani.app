@@ -7,6 +7,7 @@ import {
   saveBedSettings,
   SOUND_LOOP_BED_SCALE,
 } from '../moment/state/bedSettings'
+import { bedScaleFor } from '../services/sounds/soundLoops'
 import {
   __resetEarbudsSession,
   earbudsMomentShown,
@@ -15,7 +16,7 @@ import {
   showPostResetInvite,
 } from '../components/billing/earbudsSession'
 
-const rain = { id: 'rain', title: 'Gentle Rain', url: 'https://cdn.example.com/rain.mp3' }
+const rain = { id: 'rain', title: 'Gentle Rain', url: 'praani-sound://rain' }
 
 describe('Sounds loop as reset bed', () => {
   beforeEach(async () => {
@@ -31,11 +32,12 @@ describe('Sounds loop as reset bed', () => {
     const s = await saveBedSettings({ loop: rain })
     expect(bedTitle(s)).toBe('Gentle Rain')
     const src = bedSources(s)
+    expect(SOUND_LOOP_BED_SCALE).toBe(0.5)
     expect(src[0]).toEqual({
       kind: 'custom',
       url: rain.url,
       isLooping: true,
-      scale: SOUND_LOOP_BED_SCALE,
+      scale: bedScaleFor(rain.url),
     })
     expect(src.slice(1).map((x) => x.kind)).toEqual(['cosmic-loop', 'cosmic-fade'])
   })
@@ -50,9 +52,29 @@ describe('Sounds loop as reset bed', () => {
     expect(d.loop).toBeUndefined()
     expect(bedTitle(d)).toBe('Cosmic Waves')
   })
-  it('ignores invalid loops (non-http url)', async () => {
+  it('ignores invalid loops (anything but a bundled praani-sound:// loop)', async () => {
     const s = await saveBedSettings({ loop: { id: 'x', title: 'X', url: 'file:///etc/x' } })
     expect(s.loop).toBeUndefined()
+    const r = await saveBedSettings({
+      loop: { id: 'rain', title: 'Rain', url: 'https://cdn.example.com/rain.mp3' },
+    })
+    expect(r.loop).toBeUndefined()
+  })
+  it('migrates a saved stream-URL pick from older builds to the bundled loop', async () => {
+    await AsyncStorage.setItem(
+      'praani.bed.v1',
+      JSON.stringify({
+        enabled: true,
+        level: 1,
+        loop: {
+          id: 'french-cafe',
+          title: 'French cafe',
+          url: 'https://old.example/backgroundsounds/french-cafe-24024.mp3',
+        },
+      })
+    )
+    const s = await loadBedSettings()
+    expect(s.loop).toEqual({ id: 'cafe', title: 'French cafe', url: 'praani-sound://cafe' })
   })
 })
 
