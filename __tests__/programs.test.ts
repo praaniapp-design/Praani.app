@@ -25,8 +25,9 @@ describe('program data', () => {
     expect(FIRST_PROGRAM_ID).toBe(wsr.id)
   })
   it('programs whose cores are not live yet, or not released, are not ready', () => {
-    expect(programReady(PROGRAM_BY_ID['calm-before-meetings-5d'])).toBe(false)
-    expect(programReady({ ...PROGRAM_BY_ID['calm-before-meetings-5d'], released: true })).toBe(true)
+    expect(programReady(PROGRAM_BY_ID['calm-before-meetings-5d'])).toBe(true)
+    expect(programReady(PROGRAM_BY_ID['switch-off-after-work-5d'])).toBe(false)
+    expect(programReady({ ...PROGRAM_BY_ID['calm-before-meetings-5d'], released: false })).toBe(false)
     expect(programReady({ ...wsr, days: [{ ...wsr.days[0], core: 'not-a-track' }] })).toBe(false)
   })
   it('clip ids follow program-<code>-day<N>-intro', () => {
@@ -38,7 +39,14 @@ describe('program data', () => {
     }
     expect(PROGRAM_CLIPS[completeClipId(wsr)]).toBeDefined()
     // Programs without audio yet simply have no entry (text intro is used).
-    expect(PROGRAM_CLIPS['program-cbm-day1-intro']).toBeUndefined()
+    const cbm = PROGRAM_BY_ID['calm-before-meetings-5d']
+    for (const d of cbm.days) expect(PROGRAM_CLIPS[introClipId(cbm, d.n)]).toBeDefined()
+    expect(PROGRAM_CLIPS[completeClipId(cbm)]).toBeDefined()
+    // Switch Off: day 1 + completion shipped early; days 2–5 still use the text intro.
+    expect(PROGRAM_CLIPS['program-soa-day1-intro']).toBeDefined()
+    expect(PROGRAM_CLIPS['program-soa-complete']).toBeDefined()
+    expect(PROGRAM_CLIPS['program-soa-day2-intro']).toBeUndefined()
+    expect(PROGRAM_CLIPS['program-caw-day1-intro']).toBeUndefined()
   })
   it('a day fits ~2 min: intro text ≤ 45 words, core ≤ 90 s', () => {
     for (const p of PROGRAMS.filter((x) => programReady(x))) {

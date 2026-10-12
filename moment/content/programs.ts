@@ -111,49 +111,54 @@ export const PROGRAMS: Program[] = [
   },
   {
     id: 'calm-before-meetings-5d',
-    released: false,
+    released: true,
     code: 'cbm',
     title: 'Calm Before Meetings',
     sub: '5 days · about 2 min a day',
     goal: 'Walk into any meeting, presentation or hard conversation steadier.',
     order: 2,
     completion:
-      "Five days, five meetings' worth of practice. You have a way into any room, and a way out of it.",
+      "Five days, five meetings' worth of practice. You now have a way into any room, and a way out of it when it doesn't land. Use the step that helped most before your next meeting.",
     days: [
       {
         n: 1,
         title: 'Walk In Steady',
         core: 'before-an-important-meeting',
         action: 'Before your next meeting, write the one outcome you want.',
-        intro: "Day one. Most meeting nerves come from not knowing what you're walking in for.",
+        intro:
+          "Day one. Most meeting nerves come from not knowing what you're walking in for. So today, before your next meeting, write down the one outcome you want from it. Just one.",
       },
       {
         n: 2,
         title: 'The First Thirty Seconds',
         core: 'before-a-presentation',
         action: 'Say your opening line out loud once before you present.',
-        intro: 'Day two. If the first thirty seconds go well, the rest usually follows.',
+        intro:
+          'Day two. If the first thirty seconds of a presentation go well, the rest usually follows. Today, before you present, say your opening line out loud once. Even quietly, at your desk.',
       },
       {
         n: 3,
         title: 'Say the Hard Thing',
         core: 'before-a-difficult-conversation',
         action: 'Write the one sentence you must say, before the conversation.',
-        intro: "Day three. Some conversations you've been putting off.",
+        intro:
+          "Day three. Some conversations you've been putting off. Today, before you have one, write the one sentence you must say. If nothing else gets said, that one should.",
       },
       {
         n: 4,
         title: 'Your One-on-One',
         core: 'before-your-one-on-one',
         action: 'Bring one update, one ask, one question to your next 1:1.',
-        intro: 'Day four. Your one-on-one is your meeting too.',
+        intro:
+          "Day four. Your one-on-one is your meeting too, not just your manager's. Before the next one, note three things. One update, one ask, and one question. Bring them with you.",
       },
       {
         n: 5,
         title: "When It Didn't Land",
         core: 'when-you-feel-criticised',
         action: 'Write one thing that went well and one thing to change.',
-        intro: 'Day five. Not every meeting goes to plan.',
+        intro:
+          "Day five. Not every meeting goes to plan, and that's part of the work. After this reset, write two lines. One thing that went well. And one thing you'd change next time.",
       },
     ],
   },
@@ -167,14 +172,15 @@ export const PROGRAMS: Program[] = [
     order: 3,
     unlockHour: 17,
     completion:
-      "Five evenings. You've closed the laptop, come home, stopped on time, parked tomorrow and ended the day. Keep the one that worked best and do it tonight too.",
+      "Five evenings. You've closed the laptop, come home, stopped on time, parked tomorrow, and ended the day. Keep the one that worked best, and do it tonight too.",
     days: [
       {
         n: 1,
         title: 'Close the Laptop',
         core: 'end-of-the-day-leave-work-where-it-is',
         action: 'Say your shutdown line when you close the laptop.',
-        intro: 'Evening one. Work ends when you decide it does, not when the inbox is empty.',
+        intro:
+          "Evening one. Work ends when you decide it does, not when the inbox is empty. Today, choose a shutdown line, something like, that's it for today. Say it when you close the laptop.",
       },
       {
         n: 2,

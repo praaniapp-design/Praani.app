@@ -53,4 +53,12 @@ export const RESET_AUDIO: Record<string, number> = {
   'program-wsr-day6-intro': require('../../assets/audio/resets/program-wsr-day6-intro.mp3'),
   'program-wsr-day7-intro': require('../../assets/audio/resets/program-wsr-day7-intro.mp3'),
   'program-wsr-complete': require('../../assets/audio/resets/program-wsr-complete.mp3'),
+  'program-cbm-day1-intro': require('../../assets/audio/resets/program-cbm-day1-intro.mp3'),
+  'program-cbm-day2-intro': require('../../assets/audio/resets/program-cbm-day2-intro.mp3'),
+  'program-cbm-day3-intro': require('../../assets/audio/resets/program-cbm-day3-intro.mp3'),
+  'program-cbm-day4-intro': require('../../assets/audio/resets/program-cbm-day4-intro.mp3'),
+  'program-cbm-day5-intro': require('../../assets/audio/resets/program-cbm-day5-intro.mp3'),
+  'program-cbm-complete': require('../../assets/audio/resets/program-cbm-complete.mp3'),
+  'program-soa-day1-intro': require('../../assets/audio/resets/program-soa-day1-intro.mp3'),
+  'program-soa-complete': require('../../assets/audio/resets/program-soa-complete.mp3'),
 }
