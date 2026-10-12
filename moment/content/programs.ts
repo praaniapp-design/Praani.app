@@ -164,7 +164,7 @@ export const PROGRAMS: Program[] = [
   },
   {
     id: 'switch-off-after-work-5d',
-    released: false,
+    released: true,
     code: 'soa',
     title: 'Switch Off After Work',
     sub: '5 evenings · about 2 min',
@@ -214,7 +214,7 @@ export const PROGRAMS: Program[] = [
   },
   {
     id: 'confidence-at-work-7d',
-    released: false,
+    released: true,
     code: 'caw',
     title: 'Confidence at Work',
     sub: '7 days · about 2 min a day',

@@ -26,7 +26,8 @@ describe('program data', () => {
   })
   it('programs whose cores are not live yet, or not released, are not ready', () => {
     expect(programReady(PROGRAM_BY_ID['calm-before-meetings-5d'])).toBe(true)
-    expect(programReady(PROGRAM_BY_ID['switch-off-after-work-5d'])).toBe(false)
+    expect(programReady(PROGRAM_BY_ID['switch-off-after-work-5d'])).toBe(true)
+    expect(programReady(PROGRAM_BY_ID['confidence-at-work-7d'])).toBe(true)
     expect(programReady({ ...PROGRAM_BY_ID['calm-before-meetings-5d'], released: false })).toBe(
       false
     )
@@ -44,11 +45,15 @@ describe('program data', () => {
     const cbm = PROGRAM_BY_ID['calm-before-meetings-5d']
     for (const d of cbm.days) expect(PROGRAM_CLIPS[introClipId(cbm, d.n)]).toBeDefined()
     expect(PROGRAM_CLIPS[completeClipId(cbm)]).toBeDefined()
-    // Switch Off: day 1 + completion shipped early; days 2–5 still use the text intro.
-    expect(PROGRAM_CLIPS['program-soa-day1-intro']).toBeDefined()
-    expect(PROGRAM_CLIPS['program-soa-complete']).toBeDefined()
-    expect(PROGRAM_CLIPS['program-soa-day2-intro']).toBeUndefined()
-    expect(PROGRAM_CLIPS['program-caw-day1-intro']).toBeUndefined()
+    // Every released program ships a voiced intro for each day + a completion clip.
+    for (const p of PROGRAMS.filter((x) => programReady(x))) {
+      for (const day of p.days) {
+        expect(PROGRAM_CLIPS[introClipId(p, day.n)]?.duration_sec).toBeGreaterThan(10)
+      }
+      expect(PROGRAM_CLIPS[completeClipId(p)]).toBeDefined()
+    }
+    expect(PROGRAM_CLIPS['program-soa-day5-intro']).toBeDefined()
+    expect(PROGRAM_CLIPS['program-caw-day7-intro']).toBeDefined()
   })
   it('a day fits ~2 min: intro text ≤ 45 words, core ≤ 90 s', () => {
     for (const p of PROGRAMS.filter((x) => programReady(x))) {
@@ -138,9 +143,11 @@ describe('membership course copy', () => {
     expect(rel.map((p: { id: string }) => p.id)).toEqual([
       'work-stress-reset-7d',
       'calm-before-meetings-5d',
+      'switch-off-after-work-5d',
+      'confidence-at-work-7d',
     ])
     expect(coursesPhrase()).toBe('short courses like the 7-Day Work Stress Reset')
-    expect(coursesShort()).toBe('2 short courses')
+    expect(coursesShort()).toBe('4 short courses')
     expect(coursesPhrase(rel.slice(0, 1))).toBe('the 7-Day Work Stress Reset')
     expect(coursesShort(rel.slice(0, 1))).toBe('the 7-day course')
   })
