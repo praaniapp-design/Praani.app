@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { RESETS } from '../moment/content/resets'
+import { coursesShort } from '../moment/content/programs'
 import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
 import { GRID_MAX_WIDTH, webMaxWidth } from '../constants/responsive'
 import {
@@ -262,8 +264,8 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                 testID="sounds-member-hint"
               >
                 <Text style={styles.bedHintT} numberOfLines={2}>
-                  Membership: 44 resets, the 7-day course and free Praani earbuds (worth ₹
-                  {MEMBERSHIP_HEADPHONES_RUPEES.toLocaleString('en-IN')}).{' '}
+                  Membership: {RESETS.length} resets, {coursesShort()} and free Praani earbuds
+                  (worth ₹{MEMBERSHIP_HEADPHONES_RUPEES.toLocaleString('en-IN')}).{' '}
                   <Text style={styles.bedHintLink}>See membership</Text>
                 </Text>
               </Pressable>

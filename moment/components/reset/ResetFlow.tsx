@@ -2,6 +2,7 @@
  * Guided-reset flow on the Moment screen: pick → (chip reply) → play → outcome.
  * All routing goes through moment/logic/routeReset (single picker).
  */
+import { coursesShort } from '../../content/programs'
 import {
   earbudsMomentShown,
   onEarbudsMoment,
@@ -562,7 +563,7 @@ export function ResetFlow({
               >
                 <Text style={s.inviteEye}>Praani membership</Text>
                 <Text style={s.inviteT}>
-                  Every reset, the 7-day course, and{' '}
+                  Every reset, {coursesShort()}, and{' '}
                   <Text style={s.titleAccent}>free Praani earbuds</Text> worth ₹1,500.
                 </Text>
                 <Text style={s.inviteCta}>₹1,999 a year · see what's included →</Text>

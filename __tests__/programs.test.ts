@@ -27,7 +27,9 @@ describe('program data', () => {
   it('programs whose cores are not live yet, or not released, are not ready', () => {
     expect(programReady(PROGRAM_BY_ID['calm-before-meetings-5d'])).toBe(true)
     expect(programReady(PROGRAM_BY_ID['switch-off-after-work-5d'])).toBe(false)
-    expect(programReady({ ...PROGRAM_BY_ID['calm-before-meetings-5d'], released: false })).toBe(false)
+    expect(programReady({ ...PROGRAM_BY_ID['calm-before-meetings-5d'], released: false })).toBe(
+      false
+    )
     expect(programReady({ ...wsr, days: [{ ...wsr.days[0], core: 'not-a-track' }] })).toBe(false)
   })
   it('clip ids follow program-<code>-day<N>-intro', () => {
@@ -126,5 +128,26 @@ describe('program store', () => {
     store.__resetProgramMem()
     const again = await store.loadPrograms()
     expect(again.enrollments[wsr.id].days[1]).toBeDefined()
+  })
+})
+
+describe('membership course copy', () => {
+  const { coursesPhrase, coursesShort, releasedPrograms } = require('../moment/content/programs')
+  it('derives from released programs', () => {
+    const rel = releasedPrograms()
+    expect(rel.map((p: { id: string }) => p.id)).toEqual([
+      'work-stress-reset-7d',
+      'calm-before-meetings-5d',
+    ])
+    expect(coursesPhrase()).toBe('short courses like the 7-Day Work Stress Reset')
+    expect(coursesShort()).toBe('2 short courses')
+    expect(coursesPhrase(rel.slice(0, 1))).toBe('the 7-Day Work Stress Reset')
+    expect(coursesShort(rel.slice(0, 1))).toBe('the 7-day course')
+  })
+  it('no stale "the 7-day course" in membership copy', () => {
+    const { ProductCopy } = require('../constants/ProductCopy')
+    const s = JSON.stringify(ProductCopy)
+    expect(s).not.toMatch(/the 7-day course/)
+    expect(s).toMatch(/short courses like the 7-Day Work Stress Reset/)
   })
 })

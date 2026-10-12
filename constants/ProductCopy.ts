@@ -8,6 +8,10 @@
  * 4. Numbers over adjectives.
  * 5. No reassurance padding.
  */
+
+import { coursesPhrase } from '../moment/content/programs'
+
+const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 export const ProductCopy = {
   brand: {
     tagline: 'Desk-day reset',
@@ -482,7 +486,7 @@ export const ProductCopy = {
     dismiss: 'Not now',
     valueProps: [
       'One-minute workplace resets, and growing',
-      '7-Day Work Stress Reset course',
+      capFirst(coursesPhrase()),
       'Free Praani earbuds worth ₹1,500 (corporate)',
     ] as const,
     freeProgress: '{used} of {total} free in {modality}',
@@ -490,8 +494,7 @@ export const ProductCopy = {
     exhaustedBody: 'Membership keeps {modality} continuous — same desk-day resets.',
     firstCompleteEyebrow: 'YOUR FIRST RESET · DONE',
     firstCompleteTitle: 'Corporate membership includes free Praani earbuds.',
-    firstCompleteBody:
-      "Worth ₹1,500, yours to keep. Membership is ₹1,999 a year, about ₹5.5 a day, for every reset, the 7-day course and What's on your mind.",
+    firstCompleteBody: `Worth ₹1,500, yours to keep. Membership is ₹1,999 a year, about ₹5.5 a day, for every reset, ${coursesPhrase()}, and What's on your mind.`,
     firstCompleteKitLine: 'Praani earbuds · worth ₹1,500',
     firstCompleteCta: 'See membership',
     firstCompleteDismiss: 'Not now',

@@ -287,3 +287,26 @@ export function programReady(p: Program, have: Record<string, unknown> = RESET_B
 
 /** The program Praani invites people into first. */
 export const FIRST_PROGRAM_ID = 'work-stress-reset-7d'
+
+/** Released + playable programs, in display order. Membership copy derives counts from this. */
+export const releasedPrograms = (): Program[] =>
+  PROGRAMS.filter((p) => programReady(p)).sort((a, b) => a.order - b.order)
+
+/** "7-Day Work Stress Reset" style name. */
+export const programName = (p: Program) => `${p.days.length}-Day ${p.title}`
+
+/** Copy for what membership includes: "the 7-Day Work Stress Reset" (one program) or
+ *  "short courses like the 7-Day Work Stress Reset" (several). */
+export function coursesPhrase(list: Program[] = releasedPrograms()): string {
+  const first = list.find((p) => p.id === FIRST_PROGRAM_ID) ?? list[0]
+  if (!first) return 'short courses'
+  return list.length > 1
+    ? `short courses like the ${programName(first)}`
+    : `the ${programName(first)}`
+}
+
+/** Compact: "2 short courses" / "the 7-day course" (tight cards). */
+export function coursesShort(list: Program[] = releasedPrograms()): string {
+  if (list.length > 1) return `${list.length} short courses`
+  return list[0] ? `the ${list[0].days.length}-day course` : 'short courses'
+}

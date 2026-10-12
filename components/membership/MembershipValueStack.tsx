@@ -12,7 +12,7 @@ import {
   MEMBERSHIP_HEADPHONES_RUPEES,
 } from '../../constants/MembershipPricing'
 import { RESETS } from '../../moment/content/resets'
-import { PROGRAMS, programReady } from '../../moment/content/programs'
+import { programName, releasedPrograms } from '../../moment/content/programs'
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
 /** ₹1,999 / 365 → "₹5.5". */
@@ -22,14 +22,21 @@ export function perDay(rupees: number): string {
 
 export function valueItems(): { t: string; s: string }[] {
   const n = RESETS.length
-  const prog = PROGRAMS.find((p) => programReady(p))
+  const progs = releasedPrograms()
   return [
     {
       t: `${n} one-minute workplace resets`,
       s: 'Meetings, messages, pressure, switching off · and growing',
     },
-    ...(prog
-      ? [{ t: `${prog.days.length}-Day ${prog.title}`, s: 'A short course, about 2 minutes a day' }]
+    ...(progs.length > 1
+      ? [
+          {
+            t: `${progs.length} short courses`,
+            s: `${progs.map(programName).join(' · ')} · about 2 min a day`,
+          },
+        ]
+      : progs.length
+      ? [{ t: programName(progs[0]), s: 'A short course, about 2 minutes a day' }]
       : []),
     { t: "What's on your mind?", s: 'Three taps to the reset for exactly what is happening' },
     { t: 'Progress & mood insights', s: 'See what actually helps you' },
