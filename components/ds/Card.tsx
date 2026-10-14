@@ -22,5 +22,5 @@ export function Card({ style, onPress, accessibilityLabel, testID, children, ...
 
 const s = StyleSheet.create({
   card: { borderRadius: 24, borderWidth: 1, borderColor: 'rgba(143,209,168,0.08)', backgroundColor: C.surface, padding: 24, overflow: 'hidden' },
-  web: { backgroundImage: 'linear-gradient(180deg,rgba(238,243,238,0.035) 0%,rgba(238,243,238,0) 60%)' },
+  web: { backgroundImage: 'linear-gradient(180deg,rgba(238,243,238,0.035) 0%,rgba(238,243,238,0) 60%)' } as object,
 })

@@ -84,7 +84,7 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
         </View>
         <EarbudsArt size={compact ? 96 : 112} />
       </View>
-      <View style={s.terms} accessibilityLabel="Membership terms">
+      <View style={s.terms}>
         {MEMBERSHIP_TERMS.map((t) => (
           <Text key={t} style={s.termT}>{t}</Text>
         ))}
