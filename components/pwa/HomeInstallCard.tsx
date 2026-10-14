@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     fontFamily: DisplayFonts.bold,
     fontSize: 20,
     lineHeight: 24,
-    color: '#0B1411',
+    color: '#EEF3EE',
     letterSpacing: -0.3,
   },
   subtitle: {

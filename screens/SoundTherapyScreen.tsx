@@ -370,6 +370,12 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                       />
                     )}
                   </View>
+                  <LinearGradient
+                    colors={['rgba(5,10,8,0)', 'rgba(5,10,8,0.55)', 'rgba(5,10,8,0.85)']}
+                    locations={[0, 0.45, 1]}
+                    style={styles.tileScrim}
+                    pointerEvents="none"
+                  />
                   <View style={styles.tileCopy}>
                     <Text style={styles.tileTitle} numberOfLines={2}>
                       {sc.title}
@@ -394,7 +400,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                       }
                       testID={`use-bed-${sc.id}`}
                     >
-                      {bedId === sc.id ? <Icon name="checkmark" size={11} color="#12201A" /> : null}
+                      {bedId === sc.id ? <Icon name="checkmark" size={11} color="#8FD1A8" /> : null}
                       <Text
                         style={[styles.bedPillT, bedId === sc.id && styles.bedPillTOn]}
                         numberOfLines={1}
@@ -635,7 +641,7 @@ const styles = StyleSheet.create({
     fontFamily: DisplayFonts.regular,
     fontSize: 19,
     lineHeight: 24,
-    color: '#0B1411',
+    color: '#EEF3EE',
     letterSpacing: -0.2,
     marginTop: 2,
   },
@@ -654,7 +660,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,.40)',
     backgroundColor: 'rgba(255,255,255,.08)',
   },
-  bedResetT: { fontFamily: HomeFonts.semiBold, fontSize: 12, color: '#0B1411' },
+  bedResetT: { fontFamily: HomeFonts.semiBold, fontSize: 12, color: '#EEF3EE' },
   bedHint: {
     marginTop: 12,
     paddingTop: 10,
@@ -663,7 +669,7 @@ const styles = StyleSheet.create({
   },
   bedHintT: {
     fontFamily: HomeFonts.medium,
-    fontSize: 11.5,
+    fontSize: 13,
     lineHeight: 16,
     color: 'rgba(255,251,246,.62)',
   },
@@ -683,7 +689,7 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   bedPillOn: { backgroundColor: '#14231D', borderColor: 'rgba(220,235,225,0.12)' },
-  bedPillT: { fontFamily: HomeFonts.semiBold, fontSize: 11, color: '#0B1411', letterSpacing: 0.1 },
+  bedPillT: { fontFamily: HomeFonts.semiBold, fontSize: 11, color: '#EEF3EE', letterSpacing: 0.1 },
   bedPillTOn: { color: '#12201A' },
   tileGlow: {
     position: 'absolute',
@@ -720,8 +726,9 @@ const styles = StyleSheet.create({
   },
   tilePlayOn: { backgroundColor: 'rgba(238,243,238,0.05)' },
   tileCopy: {},
+  tileScrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '70%' },
   tileTitle: {
-    color: '#0B1411',
+    color: '#EEF3EE',
     fontFamily: DisplayFonts.regular,
     fontSize: 18,
     lineHeight: 22,
@@ -729,9 +736,9 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   tileSub: {
-    color: 'rgba(255,251,246,.66)',
+    color: 'rgba(238,243,238,.78)',
     fontFamily: HomeFonts.medium,
-    fontSize: 11.5,
+    fontSize: 13,
     marginTop: 2,
     letterSpacing: 0.4,
   },

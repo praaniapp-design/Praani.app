@@ -447,9 +447,8 @@ const styles = StyleSheet.create({
     borderColor: HomeStudioTheme.glassBorder,
     padding: 20,
   },
-  heroCardMuted: {
-    opacity: 0.72,
-  },
+  // New users: the empty streak card is hidden; the Open Moment card is the one focal point.
+  heroCardMuted: { display: 'none' },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   heroNumber: {
     fontFamily: NumericFonts.bold,
