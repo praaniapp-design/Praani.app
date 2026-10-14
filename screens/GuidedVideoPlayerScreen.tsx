@@ -422,7 +422,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
         <Animated.View
           style={[
             styles.stageWrap,
-            landscapeFullscreen && styles.stageWrapLandscape,
+            landscapeFullscreen ? styles.stageWrapLandscape : styles.stageWrapPortrait,
             !landscapeFullscreen && {
               opacity: enterOpacity,
               transform: [{ translateY: enterY }],
@@ -533,7 +533,8 @@ const styles = StyleSheet.create({
   chromePressed: { opacity: 0.78 },
   durationText: { paddingHorizontal: 8 },
   dsTitle: { marginTop: 8 },
-  upNext: { paddingHorizontal: 24, paddingBottom: 24 },
+  upNext: { paddingHorizontal: 24, paddingTop: 16 },
+  stageWrapPortrait: { flex: 0 },
   dsWhisper: { marginTop: 8 },
   titleBlock: {
     paddingHorizontal: 0,
