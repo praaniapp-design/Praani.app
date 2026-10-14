@@ -123,3 +123,15 @@ Chosen wording: **"Your answers stay on this phone. Praani has no employer view.
 - Explore 9.0. Unlock copy now derives from `nextOpensLabel` (exact to programs.ts).
 - Harsh 25-route review: 0 light blocks; fixed "corporate membership" Welcome Kit copy.
 - Open: video player chrome still legacy (8.5).
+
+## Fourth pass: visual review, every shot opened and read (15 Oct 2026)
+Fixes (each one re-shot and checked again):
+- Routing: `/program/calm-before-meetings` silently fell back to Work Stress Reset (the real id is `-5d`). `resolveProgram` now accepts the slug as well. A test covers all 4 programs (by id and by slug), and all 4 routes were shot.
+- Routing: a stale `praani.pendingEntry` (a Welcome Kit link) was replayed when you later opened `/profile/about`. A new deep link now clears it.
+- Video player: moved to ds (Atmosphere, eyebrow/title, 24px). The light transport wash is now a dark scrim. The time labels and track were at 0.06 alpha (invisible); now 0.72/0.22. Removed the poster ident that overlapped the scrubber and the promise line that repeated the title.
+- Sweep leftovers: 0.06-alpha text in the end overlay, pitch-card arrow and builder hint. White-on-mint text on the legacy Button, the pitch CTA and the 404 button is now #0B1411.
+- Copy: the work-email plan (₹1,999) runs until 31 March (FY end, per `membershipPeriod.ts`). Others pay ₹3,999 for 12 months. Earbuds come only with the work-email plan. The value stack, pitch, home strip, Sounds, the Kit gate and the plan names now say exactly this. "Corporate membership" is gone from UI copy (still in the legal policy, flagged for review).
+- Declutter: Moment drops its chip row and signature. Explore states the shared "Running low on energy" once. Program days drop subtitles that repeat the title. Breathe shows each duration once, in sentence case. Sounds drops "Loop" ×8. Profile drops the duplicate Guest badge and gets a real privacy icon. Progress hides zero tiles, mood and the footer for new users, plus a one-bar breakdown.
+- Spacing: Sounds, Progress and Profile headers get 32–40px top padding. Explore and Sounds use 24px margins.
+
+Scores after the visual pass: Home 9.2, Moment 9.2, Membership 9.1, Program (×4) 9.0, Day done 9.0, Outcome 9.0, Explore 9.0, Breathe 9.0, Desk yoga hub 9.0, Desk course 9.0, Sounds 9.0, Privacy 9.0, Progress 9.0, Profile 9.0, Welcome 9.0, Kit gate 8.8 (legacy type), Video player 8.8 headless (stage is empty without YouTube; empty space below), About/legal 8.8 (long-form text), 404 8.8.
