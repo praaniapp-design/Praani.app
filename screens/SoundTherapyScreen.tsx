@@ -439,8 +439,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   scroll: {
-    paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingHorizontal: 24,
+    paddingTop: 40,
   },
   header: {
     marginBottom: 20,

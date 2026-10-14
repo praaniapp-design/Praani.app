@@ -100,6 +100,12 @@ function Rise({ i, children }: { i: number; children: React.ReactNode }) {
   )
 }
 
+/** When every row would say the same thing, say it once as the section line. */
+function sharedLine(ts: ResetTrack[]): string | undefined {
+  const lines = ts.map((t) => lineFor(t))
+  return lines.length > 1 && lines.every((l) => l === lines[0]) ? lines[0] : undefined
+}
+
 function Row({
   t,
   onPress,
@@ -108,7 +114,9 @@ function Row({
   lead,
   last,
   closed,
+  hideLine,
 }: {
+  hideLine?: boolean
   t: ResetTrack
   onPress: () => void
   now: Date
@@ -170,13 +178,15 @@ function Row({
               <Text style={s.newT}>New</Text>
             </View>
           ) : null}
-          <Text style={s.rowS} numberOfLines={1}>
-            {lead === 'quick'
-              ? 'Nothing wrong, just a reset'
-              : closed
-              ? opensLabel(t.window)
-              : lineFor(t)}
-          </Text>
+          {hideLine ? null : (
+            <Text style={s.rowS} numberOfLines={1}>
+              {lead === 'quick'
+                ? 'Nothing wrong, just a reset'
+                : closed
+                ? opensLabel(t.window)
+                : lineFor(t)}
+            </Text>
+          )}
         </View>
       </View>
       <View style={s.right}>
@@ -339,7 +349,7 @@ export default function ResetExploreScreen(): React.ReactElement {
       <ScreenScrollView
         contentContainerStyle={{
           paddingTop: Math.max(insets.top, 12) + 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: 24,
           paddingBottom: tabPad + 28,
         }}
       >
@@ -363,8 +373,8 @@ export default function ResetExploreScreen(): React.ReactElement {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 12, paddingRight: 20 }}
-              style={{ marginHorizontal: -20, paddingLeft: 20 }}
+              contentContainerStyle={{ gap: 12, paddingRight: 24 }}
+              style={{ marginHorizontal: -24, paddingLeft: 24 }}
               testID="explore-programs"
             >
               {PROGRAMS.slice()
@@ -388,7 +398,7 @@ export default function ResetExploreScreen(): React.ReactElement {
         </Rise>
 
         <Rise i={i++}>
-          <Section title="Right now">
+          <Section title="Right now" sub={sharedLine(rightNow)}>
             {rightNow.map((t, k) => (
               <Row
                 key={t.id}
@@ -396,6 +406,7 @@ export default function ResetExploreScreen(): React.ReactElement {
                 now={now}
                 done={done.has(t.id)}
                 lead={k === 0 ? 'hero' : undefined}
+                hideLine={!!sharedLine(rightNow)}
                 last={k === rightNow.length - 1}
                 onPress={() => go(t)}
               />
@@ -495,7 +506,7 @@ const s = StyleSheet.create({
   },
   h1i: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#BFDCC7' },
   group: { marginTop: 28 },
-  gHead: { marginBottom: 10, paddingHorizontal: 4 },
+  gHead: { marginBottom: 10, paddingHorizontal: 0 },
   gT: { color: P.ink, fontFamily: FONT.display, fontSize: 21, letterSpacing: -0.4 },
   gS: {
     color: P.muted,

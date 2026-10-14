@@ -15,6 +15,8 @@ type Props = {
 }
 
 const C = Theme.color
+/** Drop a leading "N min · " so the duration is shown once. */
+const noDur = (t?: string) => (t ?? '').replace(/^\s*\d+\s*min\s*·\s*/i, '')
 const mins = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`
 
 function Rise({ i, children }: { i: number; children: React.ReactNode }) {
@@ -35,7 +37,13 @@ export default function BreathingScreen({ navigation }: Props) {
   const rest = [
     ...quick
       .slice(1)
-      .map((q) => ({ id: q.id, t: q.title, s: q.subtitle, tech: q.techniqueId, d: q.durationSec })),
+      .map((q) => ({
+        id: q.id,
+        t: q.title,
+        s: noDur(q.subtitle),
+        tech: q.techniqueId,
+        d: q.durationSec,
+      })),
     ...all
       .filter((t) => !quick.some((q) => q.techniqueId === t.id))
       .map((t) => ({ id: t.id, t: t.name, s: t.useWhen || t.timingLabel, tech: t.id, d: 120 })),
@@ -65,13 +73,13 @@ export default function BreathingScreen({ navigation }: Props) {
           <Rise i={1}>
             <View style={{ marginTop: 40 }}>
               <Text variant="eyebrow" tone="secondary">
-                Start here · {mins(hero.durationSec)}
+                Start here
               </Text>
               <Text variant="title" style={{ marginTop: 8 }}>
                 {hero.title}
               </Text>
               <Text variant="body" tone="secondary" style={{ marginTop: 4 }}>
-                {hero.subtitle}
+                {noDur(hero.subtitle)}
               </Text>
               <Button
                 label="Begin"

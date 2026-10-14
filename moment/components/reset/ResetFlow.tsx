@@ -21,7 +21,6 @@ import {
 } from 'react-native'
 import {
   BudsHint,
-  GlassChip,
   MindHeroCard,
   MomentAura,
   SphereStage,
@@ -423,33 +422,7 @@ export function ResetFlow({
                 <MindHeroCard onPress={onOpenMind} compact={narrow || short} />
               </Stagger>
             ) : null}
-            <Stagger i={4} reduced={reduced} style={{ width: '100%' }}>
-              <View style={s.chipRow}>
-                <GlassChip
-                  compact={narrow}
-                  icon="quick"
-                  label={pick.quick.title}
-                  duration={fmtDuration(pick.quick.duration_sec)}
-                  onPress={() => play(pick.quick)}
-                />
-                {pick.alts[0] ? (
-                  <GlassChip
-                    compact={narrow}
-                    icon="play"
-                    label={pick.alts[0].title}
-                    duration={fmtDuration(pick.alts[0].duration_sec)}
-                    onPress={() => play(pick.alts[0])}
-                  />
-                ) : null}
-              </View>
-            </Stagger>
-            {short ? null : (
-              <Stagger i={5} reduced={reduced}>
-                <Text style={s.signature}>
-                  praani <Text style={s.sigDim}>· resets for the working day</Text>
-                </Text>
-              </Stagger>
-            )}
+            {/* One headline, one Begin, one mind card. Alternatives live on Explore. */}
           </>
         ) : null}
 

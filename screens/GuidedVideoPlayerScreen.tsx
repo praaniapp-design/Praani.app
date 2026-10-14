@@ -422,7 +422,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
         <Animated.View
           style={[
             styles.stageWrap,
-            landscapeFullscreen ? styles.stageWrapLandscape : styles.stageWrapPortrait,
+            landscapeFullscreen && styles.stageWrapLandscape,
             !landscapeFullscreen && {
               opacity: enterOpacity,
               transform: [{ translateY: enterY }],
@@ -475,11 +475,6 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
             </View>
           ) : null}
         </Animated.View>
-        {showChrome && !ended && nextTitle ? (
-          <DsText variant="caption" tone="secondary" style={styles.upNext} numberOfLines={1}>
-            {`Next: ${nextTitle}`}
-          </DsText>
-        ) : null}
         {resetCtx && !landscapeFullscreen ? (
           <View style={styles.resetFlowDock} pointerEvents="box-none">
             <ResetFlowNavBar
@@ -533,8 +528,6 @@ const styles = StyleSheet.create({
   chromePressed: { opacity: 0.78 },
   durationText: { paddingHorizontal: 8 },
   dsTitle: { marginTop: 8 },
-  upNext: { paddingHorizontal: 24, paddingTop: 16 },
-  stageWrapPortrait: { flex: 0 },
   dsWhisper: { marginTop: 8 },
   titleBlock: {
     paddingHorizontal: 0,
