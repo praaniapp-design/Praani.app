@@ -403,6 +403,7 @@ const styles = StyleSheet.create({
     ...ScreenTitle,
     color: PraaniTheme.ink,
     marginTop: PraaniTheme.spacing.md,
+    marginBottom: 16,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,

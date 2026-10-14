@@ -202,7 +202,7 @@ function Row({
               strokeLinejoin="round"
             />
           </Svg>
-        ) : (
+        ) : hideLine ? null : (
           <View style={{ height: 14 }} />
         )}
       </View>
