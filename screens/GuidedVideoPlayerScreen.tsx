@@ -394,7 +394,16 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
               <DsText variant="title" numberOfLines={2} style={styles.dsTitle}>
                 {video.title}
               </DsText>
-              {video.promise ? (
+              {video.promise &&
+              !video.promise
+                .toLowerCase()
+                .replace(/[^a-z]/g, '')
+                .includes(
+                  video.title
+                    .toLowerCase()
+                    .replace(/^\d+-min /, '')
+                    .replace(/[^a-z]/g, '')
+                ) ? (
                 <DsText
                   variant="caption"
                   tone="secondary"
@@ -466,6 +475,11 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
             </View>
           ) : null}
         </Animated.View>
+        {showChrome && !ended && nextTitle ? (
+          <DsText variant="caption" tone="secondary" style={styles.upNext} numberOfLines={1}>
+            {`Next: ${nextTitle}`}
+          </DsText>
+        ) : null}
         {resetCtx && !landscapeFullscreen ? (
           <View style={styles.resetFlowDock} pointerEvents="box-none">
             <ResetFlowNavBar
@@ -519,6 +533,7 @@ const styles = StyleSheet.create({
   chromePressed: { opacity: 0.78 },
   durationText: { paddingHorizontal: 8 },
   dsTitle: { marginTop: 8 },
+  upNext: { paddingHorizontal: 24, paddingBottom: 24 },
   dsWhisper: { marginTop: 8 },
   titleBlock: {
     paddingHorizontal: 0,

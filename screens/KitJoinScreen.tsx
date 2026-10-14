@@ -1206,7 +1206,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         : C.signInSubtitle
       : flow === 'plan'
       ? billingOff
-        ? 'Free earbuds included. Checkout opens soon.'
+        ? 'Checkout opens soon.'
         : C.subhead
       : flow === 'details'
       ? billingOff
@@ -1302,7 +1302,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     const planName = memberType === 'corporate' ? C.planCorporate : C.planStandard
     const kitLine =
       memberType === 'corporate'
-        ? 'Corporate includes a free Welcome Kit worth ₹1,500 (earbuds).'
+        ? 'Includes free earbuds worth ₹1,500.'
         : 'Public Access — full studio for 12 months.'
     return (
       <Animated.View style={{ flex: 1, opacity: flowFade }}>
@@ -1342,9 +1342,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               Work email ₹1,999 until 31 March, or ₹3,999 for 12 months.
             </Text>
             {memberType === 'corporate' ? (
-              <Text style={styles.deferredKit}>
-                Welcome Kit worth ₹1,500 (earbuds) — free with Corporate membership.
-              </Text>
+              <Text style={styles.deferredKit}>Free earbuds worth ₹1,500 come with this plan.</Text>
             ) : null}
           </StudioCard>
         </StudioFormShell>

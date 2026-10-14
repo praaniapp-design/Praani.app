@@ -34,7 +34,7 @@ export function valueItems(): { t: string; s: string }[] {
 /** Plain terms, shown before paying. Billing is a one-time Razorpay order (services/billing/kitCheckout.ts). */
 export const MEMBERSHIP_TERMS = [
   'One payment. Does not renew automatically, so there is nothing to cancel.',
-  'Earbuds come with the work-email plan and ship after payment.',
+  'Earbuds ship to your address after payment.',
 ]
 
 function Check() {

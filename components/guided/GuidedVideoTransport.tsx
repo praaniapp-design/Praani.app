@@ -98,7 +98,7 @@ export function GuidedVideoTransport({
   return (
     <View style={styles.wrap} pointerEvents="box-none">
       <LinearGradient
-        colors={['rgba(26, 43, 37, 0)', 'rgba(220,235,225,0.44)', 'rgba(220,235,225,0.82)']}
+        colors={['rgba(5,10,8,0)', 'rgba(5,10,8,0.55)', 'rgba(5,10,8,0.88)']}
         locations={[0, 0.42, 1]}
         style={styles.fade}
         pointerEvents="none"
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   time: {
     fontFamily: NumericFonts.medium,
     fontSize: 12,
-    color: 'rgba(238,243,238,0.06)',
+    color: 'rgba(238,243,238,0.72)',
     fontVariant: ['tabular-nums'],
     minWidth: 38,
   },
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   barTrack: {
     height: 2,
     borderRadius: 999,
-    backgroundColor: 'rgba(238,243,238,0.05)',
+    backgroundColor: 'rgba(238,243,238,0.22)',
     overflow: 'hidden',
   },
   barFill: {
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     width: 4,
     height: '100%',
     borderRadius: 999,
-    backgroundColor: 'rgba(238,243,238,0.05)',
+    backgroundColor: 'rgba(238,243,238,0.22)',
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },

@@ -25,4 +25,17 @@ for (const r of R) {
   const lum = await page.evaluate(() => { let light = 0; for (const el of document.querySelectorAll('div')) { const r = el.getBoundingClientRect(); if (r.width < 120 || r.height < 60 || r.bottom < 0 || r.top > innerHeight) continue; const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g); if (!c) continue; const [R, G, Bc, A = 1] = c.map(Number); if (A > 0.5 && 0.2126 * R + 0.7152 * G + 0.0722 * Bc > 170) light++ } return light })
   console.log(r, 'lightBlocks=' + lum, '::', (await page.locator('body').innerText()).replace(/\n+/g, ' | ').slice(0, 160))
 }
+// Desk yoga course detail + player (reached by tapping, not a URL).
+if (!process.env.R || process.env.R.includes('desk')) {
+  await page.goto(`${B}/video?at=15:30&day=2026-10-14`, { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(4000)
+  await page.getByText(/^Open$/).locator('visible=true').first().click({ timeout: 5000 }).catch(() => {})
+  await page.waitForTimeout(2500)
+  await page.screenshot({ path: 'shots/theme-a-route-desk-course.png' })
+  console.log('desk-course ::', (await page.locator('body').innerText()).replace(/\n+/g, ' | ').slice(0, 200))
+  await page.getByText(/^(Begin|Continue)$/).locator('visible=true').first().click({ timeout: 5000 }).catch(() => {})
+  await page.waitForTimeout(4000)
+  await page.screenshot({ path: 'shots/theme-a-route-desk-player.png' })
+  console.log('desk-player ::', (await page.locator('body').innerText()).replace(/\n+/g, ' | ').slice(0, 200))
+}
 await browser.close()

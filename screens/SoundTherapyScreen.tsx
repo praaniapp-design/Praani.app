@@ -243,9 +243,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                     : DEFAULT_BED_TITLE}
                 </Text>
                 <Text style={styles.bedSub}>
-                  {bed?.loop
-                    ? 'Plays under every reset.'
-                    : 'Plays under every reset.'}
+                  {bed?.loop ? 'Plays under every reset.' : 'Plays under every reset.'}
                 </Text>
               </View>
               {bed?.loop ? (
@@ -268,8 +266,8 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                 testID="sounds-member-hint"
               >
                 <Text style={styles.bedHintT} numberOfLines={2}>
-                  Free earbuds with membership
-                  (worth ₹{MEMBERSHIP_HEADPHONES_RUPEES.toLocaleString('en-IN')}).{' '}
+                  Free earbuds with the work-email plan (worth ₹
+                  {MEMBERSHIP_HEADPHONES_RUPEES.toLocaleString('en-IN')}).{' '}
                   <Text style={styles.bedHintLink}>See membership</Text>
                 </Text>
               </Pressable>
