@@ -155,6 +155,6 @@ describe('membership course copy', () => {
     const { ProductCopy } = require('../constants/ProductCopy')
     const s = JSON.stringify(ProductCopy)
     expect(s).not.toMatch(/the 7-day course/)
-    expect(s).toMatch(/short courses like the 7-Day Work Stress Reset/)
+    expect(s).toMatch(/Short courses like the 7-Day Work Stress Reset/)
   })
 })
