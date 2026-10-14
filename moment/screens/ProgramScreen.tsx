@@ -46,6 +46,14 @@ type Phase = 'overview' | 'intro' | 'reset' | 'action' | 'dayDone' | 'complete'
 
 export const hasClip = (id: string) => !!PROGRAM_CLIPS[id] && RESET_AUDIO[id] !== undefined
 
+/** True when the reset title just repeats the day title, so we show it once. */
+const norm = (x?: string) => (x ?? '').toLowerCase().replace(/[^a-z]/g, '')
+function echoes(a: string, b?: string): boolean {
+  const x = norm(a)
+  const y = norm(b)
+  return !!y && (x.includes(y) || y.includes(x))
+}
+
 function Tick({ on }: { on: boolean }) {
   return on ? (
     <Svg width={14} height={14} viewBox="0 0 14 14">
@@ -88,9 +96,11 @@ function DayList({ p, states, current }: { p: Program; states: string[]; current
               >
                 {d.title}
               </Text>
-              <Text style={s.dayS} numberOfLines={1}>
-                {RESET_BY_ID[d.core]?.title ?? 'Coming soon'}
-              </Text>
+              {echoes(d.title, RESET_BY_ID[d.core]?.title) ? null : (
+                <Text style={s.dayS} numberOfLines={1}>
+                  {RESET_BY_ID[d.core]?.title ?? 'Coming soon'}
+                </Text>
+              )}
             </View>
             <Text style={s.dayDur}>
               {RESET_BY_ID[d.core] ? fmtDuration(RESET_BY_ID[d.core].duration_sec + 15) : ''}
