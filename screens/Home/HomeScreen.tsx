@@ -142,7 +142,7 @@ export default function HomeScreen(): React.ReactElement {
           ['yoga_videos', 'Desk yoga'],
         ] as const
       ).map(([id, label]) => (
-        <PressScale key={id} onPress={() => openModality(id)} accessibilityLabel={label} style={s.moveBtn}>
+        <PressScale key={id} onPress={() => openModality(id)} accessibilityLabel={label} containerStyle={{ flex: 1 }} style={s.moveBtn}>
           <Text variant="caption" tone="secondary">
             {label}
           </Text>
@@ -180,7 +180,7 @@ export default function HomeScreen(): React.ReactElement {
         <Rise i={1}>
           <Text variant="caption" tone="secondary">{hello}</Text>
         </Rise>
-        <Rise i={2} style={{ marginTop: 40 }}>
+        <Rise i={2} style={{ marginTop: 48 }}>
           <Text variant="eyebrow" tone="secondary">For your {reason.picked.replace(/^.*for your /i, '')}</Text>
           <Text variant="display" style={{ marginTop: 12 }} testID="home-reset-hero">{pick.hero.title}</Text>
           <Text variant="body" tone="secondary" style={{ marginTop: 12 }}>{reason.because}</Text>
@@ -262,8 +262,8 @@ const s = StyleSheet.create({
   proof: { marginTop: 12, textAlign: 'center' },
   list: { marginTop: 32, borderTopWidth: 1, borderTopColor: C.hairline },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 18, borderBottomWidth: 1, borderBottomColor: C.hairline, minHeight: 64 },
-  move: { flexDirection: 'row', gap: 8, marginTop: 32 },
-  moveBtn: { flex: 1, borderRadius: 999, borderWidth: 1, borderColor: C.hairline, alignItems: 'center', justifyContent: 'center' },
+  move: { flexDirection: 'row', gap: 8, marginTop: 24 },
+  moveBtn: { minHeight: 44, borderRadius: 999, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 24 },
   chip: { paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: C.border, justifyContent: 'center' },
 })

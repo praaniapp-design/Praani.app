@@ -10,7 +10,7 @@ try {
 }
 
 /** Press feedback: spring to 0.97 + light haptic on native. Enforces 44px min tap target. */
-export function PressScale({ style, children, onPressIn, onPressOut, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+export function PressScale({ style, containerStyle, children, onPressIn, onPressOut, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; containerStyle?: StyleProp<ViewStyle>; children: React.ReactNode }) {
   const v = useRef(new Animated.Value(1)).current
   const to = (x: number) => Animated.spring(v, { toValue: x, useNativeDriver: Platform.OS !== 'web', speed: 40, bounciness: 4 }).start()
   return (
@@ -18,6 +18,7 @@ export function PressScale({ style, children, onPressIn, onPressOut, ...rest }: 
       accessibilityRole="button"
       hitSlop={6}
       {...rest}
+      style={containerStyle}
       onPressIn={(e) => {
         to(0.97)
         haptics?.impactAsync?.(haptics.ImpactFeedbackStyle?.Light).catch?.(() => {})
