@@ -19,6 +19,8 @@ import {
   StudioHubTabBar,
   useStudioHubTabBarPadding,
 } from '../components/navigation/StudioHubTabBar'
+import { Button as DsButton, Screen as DsScreen, Text as DsText } from '../components/ds'
+import { Theme } from '../constants/theme'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
@@ -151,6 +153,57 @@ function PlaylistView({
         <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={HabitTheme.text} />
         <Text style={styles.missing}>This collection is unavailable.</Text>
       </SafeAreaView>
+    )
+  }
+
+  if (isCourse) {
+    const next = progress.nextVideo ?? videos[0]
+    const done = progress.completedIds.size
+    return (
+      <DsScreen bottomInset={tabPad + 48}>
+        <HeaderBackButton
+          onPress={() => goBackOrHome(navigation)}
+          color={Theme.color.textPrimary}
+        />
+        <DsText variant="eyebrow">{`${done} of ${videos.length} done`}</DsText>
+        <DsText variant="display">{playlist.title}</DsText>
+        {next ? (
+          <View style={dsStyles.cta}>
+            <DsButton
+              label={progress.allComplete ? 'Practise again' : done ? 'Continue' : 'Begin'}
+              meta={next.durationLabel}
+              play
+              onPress={() => openVideo(next)}
+            />
+          </View>
+        ) : null}
+        <View style={dsStyles.list}>
+          {videos.map((v, i) => {
+            const st = lessonState(v)
+            return (
+              <Pressable
+                key={v.id}
+                onPress={() => openVideo(v)}
+                style={dsStyles.row}
+                accessibilityRole="button"
+                accessibilityLabel={`${v.title}, ${v.durationLabel}${
+                  st === 'completed' ? ', done' : st === 'locked' ? ', members' : ''
+                }`}
+              >
+                <DsText variant="caption" style={dsStyles.num}>
+                  {st === 'completed' ? '✓' : String(i + 1)}
+                </DsText>
+                <View style={dsStyles.rowBody}>
+                  <DsText variant="body">{v.title}</DsText>
+                  <DsText variant="caption">
+                    {st === 'locked' ? `${v.durationLabel} · Members` : v.durationLabel}
+                  </DsText>
+                </View>
+              </Pressable>
+            )
+          })}
+        </View>
+      </DsScreen>
     )
   }
 
@@ -707,4 +760,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: GuidedSessionTheme.accentSoft,
   },
+})
+
+const dsStyles = StyleSheet.create({
+  cta: { marginTop: 24 },
+  list: { marginTop: 32 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 64,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(238,243,238,0.12)',
+  },
+  num: { width: 32 },
+  rowBody: { flex: 1, gap: 2 },
 })
