@@ -238,7 +238,7 @@ function ProgramCard({
             { borderRadius: 24 },
             webStyle({
               backgroundImage: ready
-                ? 'radial-gradient(120% 90% at 85% 0%, rgba(111,162,133,.45) 0%, rgba(31,76,63,.35) 45%, rgba(14,42,33,.2) 100%)'
+                ? 'radial-gradient(120% 90% at 85% 0%, rgba(111,162,133,.45) 0%, rgba(0,0,0,0.35) 45%, rgba(14,42,33,.2) 100%)'
                 : 'none',
               boxShadow: ready
                 ? 'inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.3)'

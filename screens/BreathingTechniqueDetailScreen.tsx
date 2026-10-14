@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(220,235,225,0.74)',
+    backgroundColor: 'rgba(5,10,8,0.74)',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: BreatheTheme.radius.pill,

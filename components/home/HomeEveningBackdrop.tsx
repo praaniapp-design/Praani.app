@@ -87,10 +87,10 @@ const PHASE_THEMES: Record<DayPhase, PhaseTheme> = {
       start: { x: 0.25, y: 0.1 },
       end: { x: 1, y: 1 },
     },
-    spotlight: { color: '#2E5E4E', opacity: 0.38 },
+    spotlight: { color: '#8FD1A8', opacity: 0.38 },
     auroras: [
       { color: '#FBF6EC', opacity: 0.08, size: 280, top: -60, right: -110, blur: 85 },
-      { color: '#2E5E4E', opacity: 0.22, size: 420, bottom: -220, left: -60, blur: 100 },
+      { color: '#8FD1A8', opacity: 0.22, size: 420, bottom: -220, left: -60, blur: 100 },
     ],
     vignette: ['transparent', 'rgba(8, 16, 14, 0.5)', 'rgba(6, 12, 11, 0.96)'],
     shimmer: 'rgba(251, 246, 236, 0.05)',
@@ -110,10 +110,10 @@ const PHASE_THEMES: Record<DayPhase, PhaseTheme> = {
       start: { x: 0.2, y: 0.3 },
       end: { x: 1, y: 1 },
     },
-    spotlight: { color: '#2E5E4E', opacity: 0.42 },
+    spotlight: { color: '#8FD1A8', opacity: 0.42 },
     auroras: [
       { color: '#3D8F75', opacity: 0.18, size: 320, top: -50, right: -120, blur: 88 },
-      { color: '#2E5E4E', opacity: 0.24, size: 440, bottom: -230, left: -80, blur: 105 },
+      { color: '#8FD1A8', opacity: 0.24, size: 440, bottom: -230, left: -80, blur: 105 },
     ],
     vignette: ['transparent', 'rgba(7, 14, 12, 0.52)', 'rgba(5, 10, 9, 0.97)'],
     shimmer: 'rgba(251, 246, 236, 0.05)',
@@ -133,10 +133,10 @@ const PHASE_THEMES: Record<DayPhase, PhaseTheme> = {
       start: { x: 0.15, y: 0.25 },
       end: { x: 0.95, y: 1 },
     },
-    spotlight: { color: '#2E5E4E', opacity: 0.34 },
+    spotlight: { color: '#8FD1A8', opacity: 0.34 },
     auroras: [
       { color: '#0E2A24', opacity: 0.35, size: 300, top: -50, right: -110, blur: 88 },
-      { color: '#2E5E4E', opacity: 0.2, size: 460, bottom: -230, left: -85, blur: 108 },
+      { color: '#8FD1A8', opacity: 0.2, size: 460, bottom: -230, left: -85, blur: 108 },
     ],
     vignette: ['transparent', 'rgba(6, 12, 11, 0.55)', 'rgba(4, 8, 7, 0.97)'],
     shimmer: 'rgba(251, 246, 236, 0.04)',
@@ -156,10 +156,10 @@ const PHASE_THEMES: Record<DayPhase, PhaseTheme> = {
       start: { x: 0.2, y: 0.3 },
       end: { x: 1, y: 1 },
     },
-    spotlight: { color: '#2E5E4E', opacity: 0.28 },
+    spotlight: { color: '#8FD1A8', opacity: 0.28 },
     auroras: [
       { color: '#0E2A24', opacity: 0.4, size: 300, top: -45, right: -100, blur: 85 },
-      { color: '#2E5E4E', opacity: 0.16, size: 400, bottom: -200, left: -75, blur: 100 },
+      { color: '#8FD1A8', opacity: 0.16, size: 400, bottom: -200, left: -75, blur: 100 },
     ],
     vignette: ['transparent', 'rgba(4, 8, 7, 0.6)', 'rgba(2, 5, 4, 0.98)'],
     shimmer: 'rgba(251, 246, 236, 0.035)',
@@ -499,13 +499,13 @@ export function HomeEveningBackdrop({ phase = 'evening' }: Props): React.ReactEl
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
-        colors={['rgba(46, 94, 78, 0.08)', 'transparent']}
+        colors={['rgba(143,209,168,0.08)', 'transparent']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0.7 }}
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
-        colors={['transparent', 'rgba(46, 94, 78, 0.05)']}
+        colors={['transparent', 'rgba(143,209,168,0.05)']}
         start={{ x: 0.3, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}

@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.35)',
+    backgroundColor: 'rgba(238,243,238,0.05)',
   },
   dotActive: {
     width: 22,

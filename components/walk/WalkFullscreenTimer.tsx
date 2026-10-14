@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
     height: 200,
     marginLeft: -100,
     marginTop: -100 - 84,
-    borderColor: 'rgba(46, 94, 78, 0.28)',
-    backgroundColor: 'rgba(46, 94, 78, 0.06)',
+    borderColor: 'rgba(143,209,168,0.28)',
+    backgroundColor: 'rgba(143,209,168,0.06)',
   },
   ringProgressTrack: {
     width: 240,
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   },
   ringProgressFill: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(46, 94, 78, 0.14)',
+    backgroundColor: 'rgba(143,209,168,0.14)',
   },
   center: {
     alignItems: 'center',

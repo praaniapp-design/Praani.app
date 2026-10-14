@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(220,235,225,0.45)',
+    backgroundColor: 'rgba(5,10,8,0.45)',
   },
   sheet: {
     borderTopLeftRadius: 28,

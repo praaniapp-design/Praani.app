@@ -14,7 +14,7 @@ const BreatheTheme = {
   textMuted: PraaniTheme.muted,
   accent: PraaniTheme.primary,
   accentPurple: '#6B4E9B',
-  accentSoft: 'rgba(46, 94, 78, 0.12)',
+  accentSoft: 'rgba(143,209,168,0.12)',
   success: PraaniTheme.primary,
   warning: PraaniTheme.sub,
   /** Rhythm preview + session phase tints */

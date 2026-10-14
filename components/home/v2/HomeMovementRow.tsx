@@ -105,7 +105,7 @@ const s = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(220,235,225,.10)',
     minHeight: 44,
-    ...(Platform.OS === 'web' ? ({ boxShadow: '0 6px 18px rgba(31,76,63,.06)' } as object) : {}),
+    ...(Platform.OS === 'web' ? ({ boxShadow: '0 6px 18px rgba(0,0,0,0.06)' } as object) : {}),
   },
   icon: {
     width: 28,
@@ -113,7 +113,7 @@ const s = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(46,94,78,.08)',
+    backgroundColor: 'rgba(143,209,168,0.08)',
   },
   t: { color: T.ink, fontFamily: 'Fraunces_400Regular', fontSize: 14 },
   s: { color: '#9DB0A6', fontFamily: 'Inter_500Medium', fontSize: 12, marginTop: 2 },

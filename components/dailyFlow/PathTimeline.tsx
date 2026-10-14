@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     width: 2,
     flex: 1,
     minHeight: 16,
-    backgroundColor: 'rgba(46, 94, 78, 0.28)',
+    backgroundColor: 'rgba(143,209,168,0.28)',
     marginVertical: 4,
   },
   card: {

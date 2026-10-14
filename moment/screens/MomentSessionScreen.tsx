@@ -411,7 +411,7 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
             accessibilityRole="button"
             accessibilityLabel={ERRORS.backHome}
           >
-            <Text style={[styles.exitText, { color: palette.deep }]}>{ERRORS.backHome}</Text>
+            <Text style={[styles.exitText, { color: palette.ink }]}>{ERRORS.backHome}</Text>
           </Pressable>
         </View>
       </View>
@@ -1298,7 +1298,7 @@ const styles = StyleSheet.create({
   },
   softDone: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(220,235,225,0.78)',
+    backgroundColor: 'rgba(5,10,8,0.78)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 28,

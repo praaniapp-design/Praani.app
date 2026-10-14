@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     marginBottom: PraaniTheme.spacing.sm,
     borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(46, 94, 78, 0.16)',
+    borderColor: 'rgba(143,209,168,0.16)',
     backgroundColor: 'rgba(238,243,238,0.06)',
     flexDirection: 'row',
     alignItems: 'center',

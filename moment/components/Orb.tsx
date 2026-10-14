@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     width: '46%',
     height: '30%',
     borderRadius: 9999,
-    backgroundColor: 'rgba(255,255,255,0.45)',
+    backgroundColor: 'rgba(238,243,238,0.05)',
     transform: [{ rotate: '-22deg' }],
   },
   speck: {

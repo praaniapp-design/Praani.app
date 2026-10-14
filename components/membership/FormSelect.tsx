@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
   placeholder: { color: PraaniTheme.muted },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(220,235,225,0.4)',
+    backgroundColor: 'rgba(5,10,8,0.4)',
     justifyContent: 'flex-end',
   },
   sheet: {

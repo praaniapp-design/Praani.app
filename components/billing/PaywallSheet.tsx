@@ -75,7 +75,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(220,235,225,0.35)',
+    backgroundColor: 'rgba(5,10,8,0.35)',
     justifyContent: 'flex-end',
   },
   sheet: {

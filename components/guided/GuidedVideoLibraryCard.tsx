@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    backgroundColor: 'rgba(220,235,225,0.7)',
+    backgroundColor: 'rgba(5,10,8,0.7)',
   },
   indexText: {
     fontFamily: HomeFonts.bold,

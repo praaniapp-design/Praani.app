@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(255,255,255,.35)',
   },
-  tilePlayOn: { backgroundColor: 'rgba(255,255,255,.28)' },
+  tilePlayOn: { backgroundColor: 'rgba(238,243,238,0.05)' },
   tileCopy: {},
   tileTitle: {
     color: '#0B1411',

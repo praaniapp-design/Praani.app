@@ -175,7 +175,7 @@ export function WelcomeStartGate({
               value={name}
               onChangeText={(t) => onChangeName(t.slice(0, 60))}
               placeholder={OB.namePlaceholder || 'Your name'}
-              placeholderTextColor="rgba(85,107,99,0.55)"
+              placeholderTextColor="rgba(157,176,166,0.55)"
               autoCapitalize="words"
               autoCorrect={false}
               returnKeyType="next"
@@ -192,7 +192,7 @@ export function WelcomeStartGate({
                 value={mobile}
                 onChangeText={onChangeMobile}
                 placeholder={OB.mobilePlaceholder || '10-digit mobile'}
-                placeholderTextColor="rgba(85,107,99,0.55)"
+                placeholderTextColor="rgba(157,176,166,0.55)"
                 keyboardType="number-pad"
                 maxLength={10}
                 accessibilityLabel={OB.mobileLabel}
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 999,
-    backgroundColor: 'rgba(46,94,78,0.11)',
+    backgroundColor: 'rgba(143,209,168,0.11)',
   },
   title: {
     fontFamily: DisplayFonts.semiBold,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   titleItalic: {
     fontFamily: DisplayFonts.italic,
     fontStyle: 'italic',
-    color: palette.deep,
+    color: palette.ink,
   },
   titleCompact: {
     fontSize: 32,
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingHorizontal: 2,
   },
-  optionalNote: { fontSize: 12, color: 'rgba(85,107,99,0.8)', marginTop: 10 },
+  optionalNote: { fontSize: 12, color: 'rgba(157,176,166,0.8)', marginTop: 10 },
   ctaBlock: {
     width: '100%',
     gap: 10,
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 18,
     paddingBottom: 14,
-    backgroundColor: 'rgba(255,255,255,0.36)',
+    backgroundColor: 'rgba(238,243,238,0.05)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(220,235,225,0.06)',
     marginBottom: 6,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
-    color: 'rgba(85,107,99,0.78)',
+    color: 'rgba(157,176,166,0.78)',
     marginBottom: 6,
   },
   fieldLabelSpaced: {
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   prefixText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: palette.deep,
+    color: palette.ink,
   },
   phoneInput: {
     flex: 1,
@@ -414,13 +414,13 @@ const styles = StyleSheet.create({
   verifiedHint: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
-    color: palette.deep,
+    color: palette.ink,
     marginTop: 8,
   },
   errorText: {
     fontFamily: HomeFonts.regular,
     fontSize: 12,
-    color: '#B42318',
+    color: '#F2A097',
     marginTop: 8,
   },
   secondaryStack: {
@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
   skipText: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: 'rgba(85,107,99,0.85)',
+    color: 'rgba(157,176,166,0.85)',
     letterSpacing: 0.1,
   },
   signInText: {
@@ -449,6 +449,6 @@ const styles = StyleSheet.create({
   },
   signInEm: {
     fontFamily: HomeFonts.semiBold,
-    color: palette.deep,
+    color: palette.ink,
   },
 })

@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   budsLaterT: { color: 'rgba(225,236,226,.62)', fontFamily: 'Inter_500Medium', fontSize: 13.5 },
   exhaustedBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(220,235,225,0.45)',
+    backgroundColor: 'rgba(5,10,8,0.45)',
     justifyContent: 'center',
     padding: PraaniTheme.spacing.xl,
   },
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     padding: PraaniTheme.spacing.xl,
     gap: PraaniTheme.spacing.md,
     borderWidth: 1,
-    borderColor: 'rgba(46, 94, 78, 0.14)',
+    borderColor: 'rgba(143,209,168,0.14)',
     ...PraaniTheme.shadowCard,
   },
   firstEyebrow: {
@@ -313,12 +313,12 @@ const styles = StyleSheet.create({
   },
   kitChip: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(46, 94, 78, 0.08)',
+    backgroundColor: 'rgba(143,209,168,0.08)',
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderWidth: 1,
-    borderColor: 'rgba(46, 94, 78, 0.16)',
+    borderColor: 'rgba(143,209,168,0.16)',
     marginBottom: 4,
   },
   kitChipText: {

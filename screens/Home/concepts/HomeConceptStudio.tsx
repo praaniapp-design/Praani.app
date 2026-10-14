@@ -196,9 +196,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: 'rgba(46,94,78,.08)',
+    backgroundColor: 'rgba(143,209,168,0.08)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(46,94,78,.18)',
+    borderColor: 'rgba(143,209,168,0.18)',
   },
-  proofT: { color: '#2E5E4E', fontFamily: 'Inter_500Medium', fontSize: 12.5 },
+  proofT: { color: '#8FD1A8', fontFamily: 'Inter_500Medium', fontSize: 12.5 },
 })

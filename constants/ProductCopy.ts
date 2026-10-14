@@ -20,7 +20,7 @@ export const ProductCopy = {
   membership: {
     title: 'Membership',
     headline: 'A year of one‑minute resets.',
-    subhead: 'Corporate ₹1,999 a year, about ₹5.5 a day, with free Praani earbuds worth ₹1,500.',
+    subhead: 'Free Praani earbuds included.',
     detailsHeadline: 'Almost there',
     detailsSubheadCorporate: 'Organization details and mobile, then continue to membership.',
     detailsSubheadPublic: 'Your name and mobile, then continue to membership.',

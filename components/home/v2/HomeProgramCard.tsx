@@ -109,7 +109,7 @@ const s = StyleSheet.create({
     borderColor: 'rgba(220,235,225,.10)',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 10px 28px rgba(31,76,63,.08), inset 0 1px 0 rgba(238,243,238,0.06)',
+          boxShadow: '0 10px 28px rgba(0,0,0,0.08), inset 0 1px 0 rgba(238,243,238,0.06)',
         } as object)
       : {
           shadowColor: '#1F4C3F',
@@ -144,7 +144,7 @@ const s = StyleSheet.create({
   },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
   segs: { flex: 1, flexDirection: 'row', gap: 4 },
-  seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(46,94,78,.12)' },
+  seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(143,209,168,0.12)' },
   segDone: { backgroundColor: T.forest },
   segOpen: { backgroundColor: '#B08A5A' },
   cta: { color: T.forest, fontFamily: 'Inter_600SemiBold', fontSize: 13.5 },

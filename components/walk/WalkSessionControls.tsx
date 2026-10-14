@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
         shadowRadius: 14,
       },
       android: { elevation: 6 },
-      web: { boxShadow: '0 8px 24px rgba(46, 94, 78, 0.22)' },
+      web: { boxShadow: '0 8px 24px rgba(143,209,168,0.22)' },
       default: {},
     }),
   },

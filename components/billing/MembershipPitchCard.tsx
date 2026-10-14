@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.96 },
   wash: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(232, 237, 233, 0.35)',
+    backgroundColor: 'rgba(238,243,238,0.04)',
   },
   eyebrow: {
     fontFamily: HomeFonts.bold,
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   planFeatured: {
-    borderColor: 'rgba(46, 94, 78, 0.28)',
+    borderColor: 'rgba(143,209,168,0.28)',
     backgroundColor: 'rgba(238,243,238,0.06)',
     ...Platform.select({
       web: {

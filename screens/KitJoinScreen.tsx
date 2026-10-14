@@ -1206,7 +1206,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         : C.signInSubtitle
       : flow === 'plan'
       ? billingOff
-        ? 'Corporate ₹1,999 a year (about ₹5.5 a day) with free Praani earbuds · Public ₹3,999. Checkout opens when payment is live.'
+        ? 'Free earbuds included. Checkout opens soon.'
         : C.subhead
       : flow === 'details'
       ? billingOff

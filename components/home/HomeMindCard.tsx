@@ -58,7 +58,7 @@ const s = StyleSheet.create({
     borderColor: 'rgba(220,235,225,.10)',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 10px 28px rgba(31,76,63,.10), inset 0 1px 0 rgba(238,243,238,0.06)',
+          boxShadow: '0 10px 28px rgba(0,0,0,0.10), inset 0 1px 0 rgba(238,243,238,0.06)',
         } as object)
       : {
           shadowColor: '#1F4C3F',

@@ -103,7 +103,7 @@ const st = StyleSheet.create({
     marginBottom: 20,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  markLight: { backgroundColor: 'rgba(238,243,238,0.06)', borderColor: 'rgba(46,94,78,.18)' },
+  markLight: { backgroundColor: 'rgba(238,243,238,0.06)', borderColor: 'rgba(143,209,168,0.18)' },
   markDark: { backgroundColor: 'rgba(255,255,255,.05)', borderColor: 'rgba(225,236,226,.2)' },
   h: {
     fontFamily: 'Fraunces_400Regular',

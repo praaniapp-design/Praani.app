@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   },
   centerLabel: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.2,
     color: STUDIO_TAB_INACTIVE,
     marginTop: 2,
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: HomeFonts.medium,
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.2,
   },
   labelOn: {

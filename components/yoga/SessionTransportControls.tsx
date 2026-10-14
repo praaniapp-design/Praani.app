@@ -48,7 +48,7 @@ export const SessionTransportControls: React.FC<SessionTransportControlsProps> =
   const sideBg = frosted ? YogaSessionTheme.chromeBg : YogaTheme.surface
   const sideBorder = frosted ? PraaniTheme.primary : YogaTheme.border
   const iconOn = frosted ? PraaniTheme.primary : YogaTheme.text
-  const iconOff = frosted ? 'rgba(46, 94, 78, 0.72)' : YogaTheme.textMuted
+  const iconOff = frosted ? 'rgba(143,209,168,0.72)' : YogaTheme.textMuted
 
   return (
     <View style={styles.row}>
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
         shadowRadius: 14,
       },
       android: { elevation: 6 },
-      web: { boxShadow: '0 8px 24px rgba(46, 94, 78, 0.22)' },
+      web: { boxShadow: '0 8px 24px rgba(143,209,168,0.22)' },
       default: {},
     }),
   },

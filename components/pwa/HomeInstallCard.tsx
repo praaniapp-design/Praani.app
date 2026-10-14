@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       web: {
-        boxShadow: '0 14px 36px rgba(46, 94, 78, 0.28)',
+        boxShadow: '0 14px 36px rgba(143,209,168,0.28)',
       },
       default: {
         elevation: 6,

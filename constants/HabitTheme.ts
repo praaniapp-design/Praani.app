@@ -3,7 +3,7 @@ import type { HabitColorKey } from '../redux/habitsSlice'
 
 export const HabitTheme = {
   bg: PraaniTheme.canvas,
-  bgElevated: '#F7F2EB',
+  bgElevated: '#1B2E26',
   card: PraaniTheme.card,
   cardElevated: PraaniTheme.card,
   cardBorder: PraaniTheme.border,
@@ -12,12 +12,12 @@ export const HabitTheme = {
   textSecondary: PraaniTheme.sub,
   textMuted: PraaniTheme.muted,
   accent: PraaniTheme.primary,
-  accentSoft: 'rgba(46, 94, 78, 0.12)',
-  accentGlow: 'rgba(46, 94, 78, 0.22)',
+  accentSoft: 'rgba(143,209,168,0.12)',
+  accentGlow: 'rgba(143,209,168,0.22)',
   success: PraaniTheme.primary,
   hairline: PraaniTheme.border,
-  gradientCard: ['#FFFFFF', '#F8F4EE'] as const,
-  gradientAccent: ['rgba(46, 94, 78, 0.2)', 'rgba(46, 94, 78, 0.04)'] as const,
+  gradientCard: ['#172821', '#121F1A'] as const,
+  gradientAccent: ['rgba(143,209,168,0.16)', 'rgba(143,209,168,0.03)'] as const,
 } as const
 
 export const HABIT_COLOR_MAP: Record<HabitColorKey, string> = {
