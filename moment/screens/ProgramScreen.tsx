@@ -367,7 +367,7 @@ export default function ProgramScreen(): React.ReactElement {
                 </Text>
               ) : null}
               {dayN < p.days.length ? (
-                <Text style={[s.cap, { marginTop: 16 }]} testID="program-next-day">
+                <Text style={s.nextDay} testID="program-next-day">
                   Day {dayN + 1} opens tomorrow morning.
                 </Text>
               ) : null}
@@ -558,6 +558,14 @@ const s = StyleSheet.create({
     textAlign: 'center',
     marginTop: 14,
     paddingHorizontal: 6,
+  },
+  nextDay: {
+    color: P.muted,
+    fontFamily: FONT.ui,
+    fontSize: 15,
+    lineHeight: 22,
+    marginTop: 24,
+    textAlign: 'center',
   },
   cap: {
     color: P.muted,
