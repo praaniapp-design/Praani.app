@@ -114,3 +114,12 @@ Chosen wording: **"Your answers stay on this phone. Praani has no employer view.
 | Desk yoga | 9.0 |
 | Walk | 8.6 (stats/recent blocks still legacy components) |
 | Desk yoga playlist detail and video player | 8.0 (legacy layout, themed) |
+
+## Third pass (15 Oct 2026)
+- Progress: empty streak card hidden for new users; one headline + Open Moment. 9.0
+- Sounds: labels on bottom scrim, legible over photos. 9.0
+- Walk: one quiet stats line + hairline recent list on ds. 9.0
+- Desk yoga course detail: ds headline, one Begin/Continue, hairline lessons. 9.0
+- Explore 9.0. Unlock copy now derives from `nextOpensLabel` (exact to programs.ts).
+- Harsh 25-route review: 0 light blocks; fixed "corporate membership" Welcome Kit copy.
+- Open: video player chrome still legacy (8.5).

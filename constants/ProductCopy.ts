@@ -241,7 +241,7 @@ export const ProductCopy = {
     statePlaceholder: 'Select state / UT',
     stateSearch: 'Search state or UT',
     payFirstTitle: 'Membership required',
-    payFirstBody: 'Claim your Welcome Kit after corporate membership.',
+    payFirstBody: 'Free earbuds come with membership.',
     payFirstCta: 'See membership',
     alreadyClaimedTitle: 'Already claimed',
     alreadyClaimedBody: 'Your Welcome Kit for this membership is already on file.',
