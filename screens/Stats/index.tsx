@@ -221,7 +221,7 @@ export default function StatsScreen() {
                 <StatTile value={`${stats.activeDays}`} label="Active days" />
               </View>
 
-              {modalityTotal > 0 ? (
+              {MODALITIES.filter((m) => stats.byModality[m.key] > 0).length > 1 ? (
                 <>
                   <Text style={styles.sectionLabel}>Where your time goes</Text>
                   <View style={styles.card}>

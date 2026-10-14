@@ -16,7 +16,10 @@ type Props = {
 
 const C = Theme.color
 /** Drop a leading "N min · " so the duration is shown once. */
-const noDur = (t?: string) => (t ?? '').replace(/^\s*\d+\s*min\s*·\s*/i, '')
+const noDur = (t?: string) => {
+  const x = (t ?? '').replace(/^\s*\d+\s*min\s*·\s*/i, '')
+  return x.charAt(0).toUpperCase() + x.slice(1)
+}
 const mins = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`
 
 function Rise({ i, children }: { i: number; children: React.ReactNode }) {
@@ -35,15 +38,13 @@ export default function BreathingScreen({ navigation }: Props) {
   }
 
   const rest = [
-    ...quick
-      .slice(1)
-      .map((q) => ({
-        id: q.id,
-        t: q.title,
-        s: noDur(q.subtitle),
-        tech: q.techniqueId,
-        d: q.durationSec,
-      })),
+    ...quick.slice(1).map((q) => ({
+      id: q.id,
+      t: q.title,
+      s: noDur(q.subtitle),
+      tech: q.techniqueId,
+      d: q.durationSec,
+    })),
     ...all
       .filter((t) => !quick.some((q) => q.techniqueId === t.id))
       .map((t) => ({ id: t.id, t: t.name, s: t.useWhen || t.timingLabel, tech: t.id, d: 120 })),
