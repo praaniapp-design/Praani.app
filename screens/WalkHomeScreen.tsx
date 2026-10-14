@@ -1,13 +1,12 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Button, Text as DsText } from '../components/ds'
+import Theme from '../constants/theme'
 import React, { useMemo } from 'react'
-import { Platform, StyleSheet, Text, View } from 'react-native'
+import { Platform, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
-import { HabitGlassCard } from '../components/habits/HabitGlassCard'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
-import { Icon } from '../components/ui/Icon'
 import {
   StudioHubTabBar,
   useStudioHubTabBarPadding,
@@ -21,7 +20,6 @@ import type { MainStackParamList } from '../types'
 import { navigateToMain } from '../utils/navigateToMain'
 import { practiceDayKey } from '../utils/practiceDayKey'
 import { isoDay } from '../engine/streakEngine'
-import { formatElapsed } from '../engine/walk/walkMetrics'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'WalkHome'>
@@ -93,48 +91,29 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
             style={{ marginTop: 32, marginBottom: 32 }}
           />
 
-          <View style={styles.statRow}>
-            <HabitGlassCard style={styles.statTile}>
-              <Text style={styles.statValue}>{walksThisWeek}</Text>
-              <Text style={styles.statLabel}>This week</Text>
-            </HabitGlassCard>
-            <HabitGlassCard style={styles.statTile}>
-              <Text style={styles.statValue}>{walks.length}</Text>
-              <Text style={styles.statLabel}>All sessions</Text>
-            </HabitGlassCard>
-          </View>
+          {walks.length > 0 ? (
+            <DsText variant="caption" tone="secondary">
+              {walksThisWeek} this week · {walks.length} in total
+            </DsText>
+          ) : null}
 
-          <Text style={styles.sectionLabel}>Recent</Text>
-          {recent.length === 0 ? (
-            <HabitGlassCard style={styles.emptyCard}>
-              <Text style={styles.emptyTitle}>No walks yet</Text>
-              <Text style={styles.emptyBody}>
-                When you finish a session, it appears here and on Progress.
-              </Text>
-            </HabitGlassCard>
-          ) : (
-            <HabitGlassCard style={styles.listCard}>
+          {recent.length > 0 ? (
+            <View style={styles.dsList}>
               {recent.map((w, i) => (
-                <View key={`${w.completedAt}-${i}`} style={[styles.row, i > 0 && styles.rowBorder]}>
-                  <View style={styles.rowIcon}>
-                    <Icon name="walk-outline" size={18} color={HabitTheme.accent} />
-                  </View>
-                  <View style={styles.rowMeta}>
-                    <Text style={styles.rowTitle}>{formatWalkWhen(w.completedAt)}</Text>
-                    <Text style={styles.rowSub}>
+                <View key={`${w.completedAt}-${i}`} style={styles.dsRow}>
+                  <View style={{ flex: 1 }}>
+                    <DsText variant="heading">{formatWalkWhen(w.completedAt)}</DsText>
+                    <DsText variant="caption" tone="secondary" style={{ marginTop: 2 }}>
                       {w.durationMinutes} min
                       {w.estimatedSteps != null
-                        ? ` · ${w.estimatedSteps.toLocaleString()} estimated steps`
+                        ? ` · about ${w.estimatedSteps.toLocaleString()} steps`
                         : ''}
-                    </Text>
+                    </DsText>
                   </View>
-                  <Text style={styles.rowTime}>
-                    {formatElapsed((w.durationMinutes ?? 0) * 60_000)}
-                  </Text>
                 </View>
               ))}
-            </HabitGlassCard>
-          )}
+            </View>
+          ) : null}
         </ScreenScrollView>
         <StudioHubTabBar />
       </SafeAreaView>
@@ -143,6 +122,15 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
 }
 
 const styles = StyleSheet.create({
+  dsList: { marginTop: 32, borderTopWidth: 1, borderTopColor: Theme.color.hairline },
+  dsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: Theme.color.hairline,
+    minHeight: 64,
+  },
   root: { flex: 1, backgroundColor: HabitTheme.bg },
   safe: { flex: 1 },
   header: {
