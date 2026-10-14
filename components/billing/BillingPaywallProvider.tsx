@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   budsLaterT: { color: 'rgba(225,236,226,.62)', fontFamily: 'Inter_500Medium', fontSize: 13.5 },
   exhaustedBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(26, 43, 37, 0.45)',
+    backgroundColor: 'rgba(220,235,225,0.45)',
     justifyContent: 'center',
     padding: PraaniTheme.spacing.xl,
   },

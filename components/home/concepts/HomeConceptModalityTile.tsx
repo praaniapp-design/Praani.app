@@ -202,7 +202,7 @@ export function HomeConceptModalityTile({
         </View>
         {isPortrait || isEditorialTall ? (
           <View style={styles.chevron}>
-            <Icon name="chevron-forward" size={20} color="rgba(255,255,255,0.9)" />
+            <Icon name="chevron-forward" size={20} color="rgba(238,243,238,0.06)" />
           </View>
         ) : null}
       </Pressable>
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 18,
     overflow: 'hidden',
-    backgroundColor: '#1C1917',
+    backgroundColor: '#EEF3EE',
     minHeight: 140,
     ...Platform.select({
       ios: {

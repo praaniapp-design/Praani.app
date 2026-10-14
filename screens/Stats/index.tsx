@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
   emptyHeroCta: {
     alignSelf: 'flex-start',
     marginTop: 4,
-    backgroundColor: '#FFF8EF',
+    backgroundColor: '#14231D',
     borderRadius: 999,
     paddingHorizontal: 18,
     paddingVertical: 12,

@@ -14,7 +14,7 @@ export function AppBootstrapScreen() {
   return (
     <View style={styles.root} accessibilityRole="progressbar" accessibilityLabel="Loading Praani">
       {Platform.OS === 'web' ? (
-        <View style={[StyleSheet.absoluteFill, { backgroundImage: 'radial-gradient(80% 50% at 50% 34%, #e3ede2 0%, #f3f2ec 62%, #f5f3ee 100%)' } as object]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundImage: 'radial-gradient(80% 50% at 50% 34%, #1D3A2E 0%, #0B1411 62%, #0B1411 100%)' } as object]} />
       ) : null}
       <Animated.View style={{ opacity: op }}>
         <PraaniLogo size={64} />
@@ -24,5 +24,5 @@ export function AppBootstrapScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F3EE' },
+  root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0B1411' },
 })

@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(26, 43, 37, 0.45)',
+    backgroundColor: 'rgba(220,235,225,0.45)',
   },
   sheet: {
     borderTopLeftRadius: 28,
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
     ...Platform.select({
       web: {
-        boxShadow: '0 -12px 40px rgba(26, 43, 37, 0.18)',
+        boxShadow: '0 -12px 40px rgba(220,235,225,0.18)',
       },
       default: {
         elevation: 12,

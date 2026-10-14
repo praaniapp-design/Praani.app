@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 8,
     bottom: 8,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: BreatheTheme.radius.pill,

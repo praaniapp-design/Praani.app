@@ -1298,7 +1298,7 @@ const styles = StyleSheet.create({
   },
   softDone: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(26, 43, 37, 0.78)',
+    backgroundColor: 'rgba(220,235,225,0.78)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 28,
@@ -1354,14 +1354,14 @@ const styles = StyleSheet.create({
     minWidth: 200,
     paddingHorizontal: 28,
     borderRadius: 999,
-    backgroundColor: '#FFF8EF',
+    backgroundColor: '#14231D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   softDonePrimaryText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
-    color: '#1A2B25',
+    color: '#EEF3EE',
     letterSpacing: -0.1,
   },
   softDoneSecondary: {

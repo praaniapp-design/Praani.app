@@ -2049,7 +2049,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderWidth: 1,
     borderColor: PraaniTheme.border,
   },

@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
   },
   mindEyebrow: {
     fontFamily: HomeFonts.bold,

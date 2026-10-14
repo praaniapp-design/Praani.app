@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     paddingHorizontal: 14,
     fontFamily: HomeFonts.medium,
     fontSize: 15,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   },
   list: { gap: 8, marginTop: 4 },
   row: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,

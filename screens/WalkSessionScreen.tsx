@@ -540,7 +540,7 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
             />
 
             <LinearGradient
-              colors={['transparent', 'rgba(255, 251, 246, 0.55)', 'rgba(255, 251, 246, 0.88)']}
+              colors={['transparent', 'rgba(11,20,17,0.55)', 'rgba(11,20,17,0.88)']}
               locations={[0, 0.4, 1]}
               style={styles.controlsFade}
               pointerEvents="none"
@@ -678,7 +678,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#E8E0D4' },
+  root: { flex: 1, backgroundColor: '#14231D' },
   safe: { flex: 1 },
   header: {
     flexDirection: 'row',
@@ -705,9 +705,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
     borderWidth: 1.5,
-    borderColor: 'rgba(26, 43, 37, 0.22)',
+    borderColor: 'rgba(220,235,225,0.22)',
     ...PraaniTheme.shadowCard,
   },
   metaPillText: {
@@ -722,9 +722,9 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderWidth: 1.5,
-    borderColor: 'rgba(26, 43, 37, 0.28)',
+    borderColor: 'rgba(220,235,225,0.28)',
     ...PraaniTheme.shadowCard,
   },
   closePressed: { opacity: 0.75 },
@@ -936,9 +936,9 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 8,
     borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderWidth: 1.5,
-    borderColor: 'rgba(26, 43, 37, 0.18)',
+    borderColor: 'rgba(220,235,225,0.18)',
     ...PraaniTheme.shadowCard,
   },
   dockMetric: {

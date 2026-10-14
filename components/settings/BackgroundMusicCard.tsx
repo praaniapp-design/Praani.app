@@ -32,7 +32,7 @@ export function BackgroundMusicCard() {
           value={s.enabled}
           onValueChange={(v) => set({ enabled: v })}
           accessibilityLabel="Background music"
-          trackColor={{ true: PraaniTheme.primary, false: 'rgba(26,43,37,.18)' }}
+          trackColor={{ true: PraaniTheme.primary, false: 'rgba(220,235,225,.18)' }}
           thumbColor="#FFFFFF"
         />
       </View>
@@ -92,7 +92,7 @@ const st = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(26,43,37,.18)',
+    borderColor: 'rgba(220,235,225,.18)',
   },
   chipOn: { backgroundColor: PraaniTheme.primary, borderColor: PraaniTheme.primary },
   chipT: { color: PraaniTheme.ink, fontFamily: HomeFonts.medium, fontSize: 13 },

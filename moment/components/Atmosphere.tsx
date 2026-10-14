@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   star: {
     position: 'absolute',
     borderRadius: 99,
-    backgroundColor: '#fff',
+    backgroundColor: '#14231D',
   },
   grain: {
     ...StyleSheet.absoluteFillObject,

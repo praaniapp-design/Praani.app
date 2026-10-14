@@ -275,7 +275,7 @@ export function ProfileIdentityCard({
 
 const styles = StyleSheet.create({
   identityCard: {
-    backgroundColor: 'rgba(255,255,255,0.82)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
     borderRadius: PraaniTheme.radius.card,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: PraaniTheme.line,
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     borderColor: PraaniTheme.primary,
   },
   badgeGuest: {
-    backgroundColor: 'rgba(255,255,255,0.7)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
     borderColor: PraaniTheme.line,
   },
   badgeText: {

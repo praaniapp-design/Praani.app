@@ -840,7 +840,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: YogaTheme.textMuted,
     fontWeight: '600',
-    textShadowColor: 'rgba(244, 246, 249, 0.95)',
+    textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 6,
   },

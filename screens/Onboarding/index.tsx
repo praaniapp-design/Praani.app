@@ -554,10 +554,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingVertical: 20,
     paddingHorizontal: 16,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255,255,255,0.58)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(26,43,37,0.09)',
   },
   stepPlain: {
     width: '100%',

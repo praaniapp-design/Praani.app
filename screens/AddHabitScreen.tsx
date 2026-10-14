@@ -255,7 +255,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
             <LinearGradient
-              colors={['rgba(255, 251, 246, 0)', 'rgba(255, 251, 246, 0.92)', HabitTheme.bg]}
+              colors={['rgba(255, 251, 246, 0)', 'rgba(11,20,17,0.92)', HabitTheme.bg]}
               style={styles.footerFade}
               pointerEvents="none"
             />

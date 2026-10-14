@@ -164,14 +164,14 @@ const styles = StyleSheet.create({
     fontFamily: DisplayFonts.bold,
     fontSize: 20,
     lineHeight: 24,
-    color: '#FFFBF6',
+    color: '#0B1411',
     letterSpacing: -0.3,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
     lineHeight: 18,
-    color: 'rgba(255,251,246,0.88)',
+    color: 'rgba(11,20,17,0.88)',
   },
   action: {
     alignSelf: 'stretch',

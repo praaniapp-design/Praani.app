@@ -145,7 +145,7 @@ function WebOrb({
                   width: 1.6,
                   height: 1.6,
                   borderRadius: '50%',
-                  backgroundColor: '#fff',
+                  backgroundColor: '#14231D',
                   animation: reduced
                     ? 'none'
                     : `praani-twinkle ${3.5 + (i % 3)}s ease-in-out ${-i * 0.4}s infinite`,
@@ -320,6 +320,6 @@ const styles = StyleSheet.create({
     width: 2,
     height: 2,
     borderRadius: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#14231D',
   },
 });

@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   track: {
     height: 4,
     flexDirection: 'row',
-    backgroundColor: 'rgba(26, 43, 37, 0.14)',
+    backgroundColor: 'rgba(220,235,225,0.14)',
     borderRadius: 999,
     overflow: 'hidden',
   },

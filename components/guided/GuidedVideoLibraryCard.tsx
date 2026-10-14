@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#EDE7DD',
+    backgroundColor: '#14231D',
   },
   thumb: {
     width: '100%',
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    backgroundColor: 'rgba(26, 43, 37, 0.7)',
+    backgroundColor: 'rgba(220,235,225,0.7)',
   },
   indexText: {
     fontFamily: HomeFonts.bold,

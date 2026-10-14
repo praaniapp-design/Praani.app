@@ -98,7 +98,7 @@ export function GuidedVideoTransport({
   return (
     <View style={styles.wrap} pointerEvents="box-none">
       <LinearGradient
-        colors={['rgba(26, 43, 37, 0)', 'rgba(26, 43, 37, 0.44)', 'rgba(26, 43, 37, 0.82)']}
+        colors={['rgba(26, 43, 37, 0)', 'rgba(220,235,225,0.44)', 'rgba(220,235,225,0.82)']}
         locations={[0, 0.42, 1]}
         style={styles.fade}
         pointerEvents="none"
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   time: {
     fontFamily: NumericFonts.medium,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.92)',
+    color: 'rgba(238,243,238,0.06)',
     fontVariant: ['tabular-nums'],
     minWidth: 38,
   },
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: 'rgba(26, 43, 37, 0.9)',
+    backgroundColor: 'rgba(220,235,225,0.9)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingBottom: 20,
     borderRadius: 18,
-    backgroundColor: 'rgba(26, 43, 37, 0.93)',
+    backgroundColor: 'rgba(220,235,225,0.93)',
     borderWidth: 1,
     borderColor: PraaniTheme.border,
     zIndex: 8,

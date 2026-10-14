@@ -135,7 +135,7 @@ body {
 }
 .praani-orb-flare {
   inset: -34%;
-  background: radial-gradient(closest-side, rgba(255,255,255,.95) 0%, var(--c1) 22%, var(--glow) 46%, transparent 100%);
+  background: radial-gradient(closest-side, rgba(238,243,238,0.06) 0%, var(--c1) 22%, var(--glow) 46%, transparent 100%);
   opacity: 0;
 }
 .praani-orb-flare.go {

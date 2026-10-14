@@ -105,18 +105,18 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderWidth: 1.5,
-    borderColor: 'rgba(26, 43, 37, 0.22)',
+    borderColor: 'rgba(220,235,225,0.22)',
     ...Platform.select({
       ios: {
-        shadowColor: '#1A2B25',
+        shadowColor: '#EEF3EE',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.14,
         shadowRadius: 6,
       },
       android: { elevation: 4 },
-      web: { boxShadow: '0 2px 10px rgba(26, 43, 37, 0.16)' },
+      web: { boxShadow: '0 2px 10px rgba(220,235,225,0.16)' },
       default: {},
     }),
   },
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     ...Platform.select({
       ios: {
-        shadowColor: '#1A2B25',
+        shadowColor: '#EEF3EE',
         shadowOffset: { width: 0, height: 14 },
         shadowOpacity: 0.28,
         shadowRadius: 28,

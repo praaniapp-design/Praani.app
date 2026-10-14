@@ -116,7 +116,7 @@ export function StudioMoodCheckIn({
         {showRightFade ? (
           <LinearGradient
             pointerEvents="none"
-            colors={['rgba(255,251,246,0)', '#FFFBF6']}
+            colors={['rgba(255,251,246,0)', '#0B1411']}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
             style={styles.rightFade}
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: HomeStudioTheme.muted,
     borderWidth: 1,
-    borderColor: '#E0E5E1',
+    borderColor: 'rgba(220,235,225,0.12)',
   },
   pillActive: {
     backgroundColor: HomeStudioTheme.leaf,

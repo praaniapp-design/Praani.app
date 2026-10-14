@@ -350,13 +350,13 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
       {!landscapeFullscreen ? (
         <>
           <LinearGradient
-            colors={['rgba(255,251,246,0.82)', 'rgba(255,251,246,0.28)', 'transparent']}
+            colors={['rgba(11,20,17,0.82)', 'rgba(11,20,17,0.28)', 'transparent']}
             locations={[0, 0.5, 1]}
             style={styles.topWash}
             pointerEvents="none"
           />
           <LinearGradient
-            colors={['transparent', 'rgba(26,43,37,0.16)', 'rgba(26,43,37,0.42)']}
+            colors={['transparent', 'rgba(220,235,225,0.16)', 'rgba(220,235,225,0.42)']}
             locations={[0, 0.5, 1]}
             style={styles.bottomWash}
             pointerEvents="none"
@@ -502,7 +502,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#E8E0D4' },
+  root: { flex: 1, backgroundColor: '#14231D' },
   rootLandscape: { backgroundColor: '#0B1412' },
   safe: { flex: 1 },
   topWash: {
@@ -544,17 +544,17 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderWidth: 1.5,
-    borderColor: 'rgba(26, 43, 37, 0.28)',
+    borderColor: 'rgba(220,235,225,0.28)',
     ...PraaniTheme.shadowCard,
   },
   chromePressed: { opacity: 0.78 },
   durationPill: {
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: 'rgba(26, 43, 37, 0.18)',
-    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(220,235,225,0.18)',
+    backgroundColor: '#14231D',
     paddingHorizontal: 14,
     paddingVertical: 10,
     minHeight: 40,

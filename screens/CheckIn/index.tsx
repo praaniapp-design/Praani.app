@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E0E5E1',
+    borderColor: 'rgba(220,235,225,0.12)',
     backgroundColor: HomeStudioTheme.muted,
   },
   chipOn: {
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     backgroundColor: HomeStudioTheme.muted,
     borderWidth: 1,
-    borderColor: '#E0E5E1',
+    borderColor: 'rgba(220,235,225,0.12)',
   },
   stressDotOn: {
     backgroundColor: HomeStudioTheme.leaf,

@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   },
   list: { gap: 8 },
   row: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,

@@ -1,24 +1,28 @@
 /**
- * The privacy promise — onboarding step + You → Privacy. Every line is true today:
- * moods, "What's on your mind?" answers, reset and program history live only in this device's storage
- * (moment/state/resetStore.ts, programStore.ts). Nothing of it is sent to an employer.
+ * Privacy copy — only what the code shows today:
+ * - "What's on your mind?" answers and reset/program history live in device storage
+ *   (moment/state/resetStore.ts, programStore.ts) and are not uploaded.
+ * - When signed in, mood + practice totals back up to the member's own Praani account
+ *   (services/sync/userStateSync.ts, practiceDailyRollup.ts) for cross-device sync.
+ * - There is no employer/company view or report anywhere in the app or backend.
+ * Do not claim more than this.
  */
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import Svg, { Circle, Path, Rect } from 'react-native-svg'
 
-export const PRIVACY_HEADLINE = 'What you share stays on your phone.'
-export const PRIVACY_SUB = 'Your company never sees your answers.'
+export const PRIVACY_HEADLINE = 'Your answers stay on this phone.'
+export const PRIVACY_SUB = 'Praani has no employer view.'
 export const PRIVACY_POINTS = [
   {
-    t: 'Your answers stay on this phone',
-    s: "Moods, what's on your mind, and what you play are saved on this device only.",
+    t: 'Answers stay here',
+    s: "What's on your mind and what you play are saved on this device.",
   },
   {
-    t: 'Nobody at work sees them',
-    s: 'Not your manager, not HR, not your company. There is no employer view of your answers.',
+    t: 'No company view',
+    s: 'There is no dashboard or report for your employer.',
   },
-  { t: 'Yours to clear', s: 'Delete it any time from You → Manage data.' },
+  { t: 'Backup is yours', s: 'Signed in, your progress backs up to your own account. Clear it in You.' },
 ]
 
 export function PrivacyMark({ dark }: { dark?: boolean }) {
@@ -62,8 +66,8 @@ export function PrivacyPromise({
     <View style={st.wrap} testID="privacy-promise">
       <PrivacyMark dark={dark} />
       <Text style={[st.h, { color: ink }]} accessibilityRole="header">
-        What you share{'\n'}
-        <Text style={st.hi}>stays on your phone.</Text>
+        Your answers{'\n'}
+        <Text style={st.hi}>stay on this phone.</Text>
       </Text>
       <Text style={[st.sub, { color: muted }]}>{PRIVACY_SUB}</Text>
       <View style={[st.list, dark ? st.listDark : st.listLight]}>
@@ -99,7 +103,7 @@ const st = StyleSheet.create({
     marginBottom: 20,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  markLight: { backgroundColor: 'rgba(255,255,255,.7)', borderColor: 'rgba(46,94,78,.18)' },
+  markLight: { backgroundColor: 'rgba(238,243,238,0.06)', borderColor: 'rgba(46,94,78,.18)' },
   markDark: { backgroundColor: 'rgba(255,255,255,.05)', borderColor: 'rgba(225,236,226,.2)' },
   h: {
     fontFamily: 'Fraunces_400Regular',
@@ -123,7 +127,7 @@ const st = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
-  listLight: { backgroundColor: 'rgba(255,255,255,.72)', borderColor: 'rgba(26,43,37,.1)' },
+  listLight: { backgroundColor: 'rgba(238,243,238,0.06)', borderColor: 'rgba(220,235,225,.1)' },
   listDark: { backgroundColor: 'rgba(255,255,255,.04)', borderColor: 'rgba(225,236,226,.14)' },
   row: {
     flexDirection: 'row',
@@ -132,7 +136,7 @@ const st = StyleSheet.create({
     paddingHorizontal: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  rowLight: { borderBottomColor: 'rgba(26,43,37,.08)' },
+  rowLight: { borderBottomColor: 'rgba(220,235,225,.08)' },
   rowDark: { borderBottomColor: 'rgba(225,236,226,.09)' },
   dot: { width: 7, height: 7, borderRadius: 4, marginTop: 7 },
   rt: { fontFamily: 'Fraunces_400Regular', fontSize: 16.5, letterSpacing: -0.2 },

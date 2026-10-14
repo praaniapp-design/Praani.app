@@ -21,28 +21,20 @@ export function perDay(rupees: number): string {
 }
 
 export function valueItems(): { t: string; s: string }[] {
-  const n = RESETS.length
   const progs = releasedPrograms()
   return [
-    {
-      t: `${n} one-minute workplace resets`,
-      s: 'Meetings, messages, pressure, switching off · and growing',
-    },
-    ...(progs.length > 1
-      ? [
-          {
-            t: `${progs.length} short courses`,
-            s: `${progs.map(programName).join(' · ')} · about 2 min a day`,
-          },
-        ]
-      : progs.length
-      ? [{ t: programName(progs[0]), s: 'A short course, about 2 minutes a day' }]
-      : []),
-    { t: "What's on your mind?", s: 'Three taps to the reset for exactly what is happening' },
-    { t: 'Progress & mood insights', s: 'See what actually helps you' },
-    { t: 'Private by design', s: 'Your answers stay on your phone' },
+    { t: `${RESETS.length} one-minute resets`, s: 'For meetings, pressure and switching off' },
+    { t: progs.length > 1 ? `${progs.length} short courses` : 'A short course', s: 'About 2 minutes a day' },
+    { t: "What's on your mind?", s: 'Three taps to the right reset' },
   ]
 }
+
+/** Plain terms, shown before paying. Billing is a one-time Razorpay order (services/billing/kitCheckout.ts). */
+export const MEMBERSHIP_TERMS = [
+  'One payment for 12 months of full access.',
+  'Does not renew automatically. Nothing to cancel.',
+  'Earbuds kit ships to your address after payment.',
+]
 
 function Check() {
   return (
@@ -63,7 +55,15 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
   return (
     <View style={s.card} testID="membership-value-stack">
       <View style={s.glow} pointerEvents="none" />
-      <Text style={s.eyebrow}>A year of Praani includes</Text>
+      <View style={s.priceRow}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.price} accessibilityRole="header">
+            {inr(MEMBERSHIP_CORPORATE_RUPEES)}
+            <Text style={s.per}> / year</Text>
+          </Text>
+          <Text style={s.day}>Corporate plan · public price {inr(MEMBERSHIP_FULL_RUPEES)}</Text>
+        </View>
+      </View>
       <View style={s.items}>
         {valueItems().map((v) => (
           <View key={v.t} style={s.item}>
@@ -79,43 +79,23 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
       </View>
       <View style={s.kit}>
         <View style={{ flex: 1 }}>
-          <Text style={s.kitEyebrow}>Corporate members</Text>
           <Text style={s.kitT}>Free Praani earbuds</Text>
-          <Text style={s.kitS}>Worth {inr(MEMBERSHIP_HEADPHONES_RUPEES)}, yours to keep</Text>
+          <Text style={s.kitS}>Welcome Kit worth {inr(MEMBERSHIP_HEADPHONES_RUPEES)}, yours to keep</Text>
         </View>
-        <EarbudsArt size={compact ? 108 : 128} />
+        <EarbudsArt size={compact ? 96 : 112} />
       </View>
-      <View style={s.priceRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.price}>
-            {inr(MEMBERSHIP_CORPORATE_RUPEES)}
-            <Text style={s.per}> / year</Text>
-          </Text>
-          <Text style={s.day}>
-            ≈ {perDay(MEMBERSHIP_CORPORATE_RUPEES)} a day · the earbuds alone are worth{' '}
-            {inr(MEMBERSHIP_HEADPHONES_RUPEES)}
-          </Text>
-        </View>
-      </View>
-      <View style={s.compare}>
-        <View style={[s.cmp, s.cmpOn]}>
-          <Text style={s.cmpName}>Corporate</Text>
-          <Text style={s.cmpPrice}>{inr(MEMBERSHIP_CORPORATE_RUPEES)}</Text>
-          <Text style={s.cmpNote}>with free earbuds</Text>
-        </View>
-        <View style={s.cmp}>
-          <Text style={s.cmpName}>Public</Text>
-          <Text style={[s.cmpPrice, { color: 'rgba(241,245,238,.7)' }]}>
-            {inr(MEMBERSHIP_FULL_RUPEES)}
-          </Text>
-          <Text style={s.cmpNote}>full access</Text>
-        </View>
+      <View style={s.terms} accessibilityLabel="Membership terms">
+        {MEMBERSHIP_TERMS.map((t) => (
+          <Text key={t} style={s.termT}>{t}</Text>
+        ))}
       </View>
     </View>
   )
 }
 
 const s = StyleSheet.create({
+  terms: { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(220,235,225,0.10)', gap: 6 },
+  termT: { fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20, color: '#9DB0A6' },
   card: {
     marginBottom: 18,
     padding: 20,

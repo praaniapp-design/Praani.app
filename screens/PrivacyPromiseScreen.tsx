@@ -37,5 +37,5 @@ export default function PrivacyPromiseScreen(): React.ReactElement {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: HomeStudioTheme.canvas },
   back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  backT: { color: '#556B63', fontFamily: 'Inter_500Medium', fontSize: 14 },
+  backT: { color: '#9DB0A6', fontFamily: 'Inter_500Medium', fontSize: 14 },
 })

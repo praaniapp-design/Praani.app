@@ -202,7 +202,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#F6F1EA', PraaniTheme.canvas]}
+        colors={[PraaniTheme.canvas, '#0F1C17', PraaniTheme.canvas]}
         locations={[0, 0.42, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 14,
-    backgroundColor: '#EDE7DD',
+    backgroundColor: '#14231D',
   },
   playerArtFallback: {
     backgroundColor: HomeStudioTheme.muted,
@@ -578,10 +578,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 12px 28px rgba(26,43,37,.16), inset 0 1px 0 rgba(255,255,255,.10)',
+          boxShadow: '0 12px 28px rgba(220,235,225,.16), inset 0 1px 0 rgba(255,255,255,.10)',
         } as object)
       : {
-          shadowColor: '#1A2B25',
+          shadowColor: '#EEF3EE',
           shadowOpacity: 0.16,
           shadowRadius: 14,
           shadowOffset: { width: 0, height: 6 },
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
     fontFamily: DisplayFonts.regular,
     fontSize: 19,
     lineHeight: 24,
-    color: '#FFFBF6',
+    color: '#0B1411',
     letterSpacing: -0.2,
     marginTop: 2,
   },
@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,.40)',
     backgroundColor: 'rgba(255,255,255,.08)',
   },
-  bedResetT: { fontFamily: HomeFonts.semiBold, fontSize: 12, color: '#FFFBF6' },
+  bedResetT: { fontFamily: HomeFonts.semiBold, fontSize: 12, color: '#0B1411' },
   bedHint: {
     marginTop: 12,
     paddingTop: 10,
@@ -685,8 +685,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,.34)',
     maxWidth: '100%',
   },
-  bedPillOn: { backgroundColor: '#E6F1E8', borderColor: '#E6F1E8' },
-  bedPillT: { fontFamily: HomeFonts.semiBold, fontSize: 11, color: '#FFFBF6', letterSpacing: 0.1 },
+  bedPillOn: { backgroundColor: '#14231D', borderColor: 'rgba(220,235,225,0.12)' },
+  bedPillT: { fontFamily: HomeFonts.semiBold, fontSize: 11, color: '#0B1411', letterSpacing: 0.1 },
   bedPillTOn: { color: '#12201A' },
   tileGlow: {
     position: 'absolute',
@@ -724,7 +724,7 @@ const styles = StyleSheet.create({
   tilePlayOn: { backgroundColor: 'rgba(255,255,255,.28)' },
   tileCopy: {},
   tileTitle: {
-    color: '#FFFBF6',
+    color: '#0B1411',
     fontFamily: DisplayFonts.regular,
     fontSize: 18,
     lineHeight: 22,
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 12,
-    backgroundColor: '#EDE7DD',
+    backgroundColor: '#14231D',
   },
   rowArtFallback: {
     backgroundColor: HomeStudioTheme.muted,

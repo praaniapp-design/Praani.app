@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     width: '46%',
     height: '30%',
     borderRadius: 9999,
-    backgroundColor: 'rgba(255,255,255,0.42)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
     opacity: 0.55,
     transform: [{ rotate: '-22deg' }],
   },

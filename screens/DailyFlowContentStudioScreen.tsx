@@ -65,7 +65,7 @@ export function DailyFlowContentStudioScreen({ navigation, route }: Props): Reac
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#F6F1EA', PraaniTheme.canvas]}
+        colors={[PraaniTheme.canvas, '#0F1C17', PraaniTheme.canvas]}
         locations={[0, 0.4, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"

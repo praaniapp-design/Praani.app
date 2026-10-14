@@ -85,7 +85,7 @@ export function HomeMovementRow({ onOpen }: { onOpen: (id: Id) => void }) {
 const s = StyleSheet.create({
   wrap: { marginHorizontal: 20, marginTop: 4, marginBottom: 10 },
   h: {
-    color: '#556B63',
+    color: '#9DB0A6',
     fontFamily: 'Inter_600SemiBold',
     fontSize: 11,
     letterSpacing: 1.4,
@@ -101,9 +101,9 @@ const s = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 6,
     borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(26,43,37,.10)',
+    borderColor: 'rgba(220,235,225,.10)',
     minHeight: 44,
     ...(Platform.OS === 'web' ? ({ boxShadow: '0 6px 18px rgba(31,76,63,.06)' } as object) : {}),
   },
@@ -116,5 +116,5 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(46,94,78,.08)',
   },
   t: { color: T.ink, fontFamily: 'Fraunces_400Regular', fontSize: 14 },
-  s: { color: '#556B63', fontFamily: 'Inter_500Medium', fontSize: 12, marginTop: 2 },
+  s: { color: '#9DB0A6', fontFamily: 'Inter_500Medium', fontSize: 12, marginTop: 2 },
 })

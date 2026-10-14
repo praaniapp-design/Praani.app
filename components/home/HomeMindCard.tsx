@@ -53,12 +53,12 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(26,43,37,.10)',
+    borderColor: 'rgba(220,235,225,.10)',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 10px 28px rgba(31,76,63,.10), inset 0 1px 0 rgba(255,255,255,.9)',
+          boxShadow: '0 10px 28px rgba(31,76,63,.10), inset 0 1px 0 rgba(238,243,238,0.06)',
         } as object)
       : {
           shadowColor: '#1F4C3F',
@@ -84,7 +84,7 @@ const s = StyleSheet.create({
     letterSpacing: -0.4,
   },
   sub: {
-    color: '#556B63',
+    color: '#9DB0A6',
     fontFamily: 'Fraunces_400Regular_Italic',
     fontStyle: 'italic',
     fontSize: 14,
@@ -98,5 +98,5 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: HomeStudioTheme.forest,
   },
-  arrowT: { color: '#FFFBF6', fontSize: 17 },
+  arrowT: { color: '#0B1411', fontSize: 17 },
 })

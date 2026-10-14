@@ -535,7 +535,7 @@ export function HomeEveningBackdrop({ phase = 'evening' }: Props): React.ReactEl
         />
       </Animated.View>
       <LinearGradient
-        colors={['transparent', 'rgba(255, 255, 255, 0.15)', 'rgba(26, 43, 37, 0.05)']}
+        colors={['transparent', 'rgba(255, 255, 255, 0.15)', 'rgba(220,235,225,0.05)']}
         locations={[0, 0.55, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -558,7 +558,7 @@ export function HomeEveningBackdrop({ phase = 'evening' }: Props): React.ReactEl
       ) : null}
 
       <LinearGradient
-        colors={['transparent', 'rgba(255, 255, 255, 0.92)']}
+        colors={['transparent', 'rgba(238,243,238,0.06)']}
         locations={[0.32, 1]}
         style={styles.bottomInk}
       />

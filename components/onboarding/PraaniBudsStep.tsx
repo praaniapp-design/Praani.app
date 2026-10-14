@@ -20,7 +20,7 @@ export function PraaniBudsStep({ onDone }: { onDone: () => void }) {
         Your <Text style={s.hi}>Praani buds</Text>
       </Text>
       <Text style={s.sub}>
-        Pair your earbuds for the best experience. Resets sound closer and stay private at your
+        Pair your earbuds for the best experience. Resets sound closer at your
         desk.
       </Text>
       <View style={s.steps}>

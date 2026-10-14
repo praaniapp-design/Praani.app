@@ -20,7 +20,7 @@ type Props = {
 
 export function HomeConceptShell({
   children,
-  backgroundColor = '#FDFAF6',
+  backgroundColor = '#0B1411',
   header,
   footer,
   contentStyle,

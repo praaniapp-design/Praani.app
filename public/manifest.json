@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#2E5E4E",
-  "background_color": "#FFFBF6",
+  "theme_color": "#0B1411",
+  "background_color": "#0B1411",
   "lang": "en",
   "dir": "ltr",
   "categories": [
@@ -17,25 +17,25 @@
   ],
   "icons": [
     {
-      "src": "/icons/icon-192.png?v=17ce8b30fd",
+      "src": "/icons/icon-192.png?v=2589ff36ba",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png?v=17ce8b30fd",
+      "src": "/icons/icon-512.png?v=2589ff36ba",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512-maskable.png?v=17ce8b30fd",
+      "src": "/icons/icon-512-maskable.png?v=2589ff36ba",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icons/icon-192-maskable.png?v=17ce8b30fd",
+      "src": "/icons/icon-192-maskable.png?v=2589ff36ba",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"

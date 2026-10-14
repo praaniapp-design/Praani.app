@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: {
         boxShadow:
-          '0 0 0 1px rgba(26,43,37,0.04), 0 18px 40px -28px rgba(26,43,37,0.28), inset 0 1px 0 rgba(255,255,255,0.72)',
+          '0 0 0 1px rgba(220,235,225,0.04), 0 18px 40px -28px rgba(220,235,225,0.28), inset 0 1px 0 rgba(238,243,238,0.06)',
         cursor: 'pointer',
       },
       default: {},
@@ -116,17 +116,17 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: PraaniTheme.line,
-    backgroundColor: 'rgba(255,255,255,0.78)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
     paddingHorizontal: 14,
     paddingVertical: 12,
     gap: 6,
   },
   planFeatured: {
     borderColor: 'rgba(46, 94, 78, 0.28)',
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
     ...Platform.select({
       web: {
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.85)',
+        boxShadow: 'inset 0 1px 0 rgba(238,243,238,0.06)',
       },
       default: {},
     }),
@@ -201,6 +201,6 @@ const styles = StyleSheet.create({
   ctaArrow: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.85)',
+    color: 'rgba(238,243,238,0.06)',
   },
 })

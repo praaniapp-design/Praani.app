@@ -323,8 +323,8 @@ export default function ProfileScreen({ navigation }: Props) {
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="lock-closed-outline"
-              title="Private by design"
-              subtitle="What you share stays on your phone. Your company never sees your answers."
+              title="Privacy"
+              subtitle="Answers stay on this phone. No employer view."
               onPress={() => openMain().navigate('PrivacyPromise')}
               isLast
             />
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     marginBottom: 18,
     borderColor: PraaniTheme.line,
-    backgroundColor: 'rgba(255,255,255,0.72)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
   },
   statusHeroCard: {
     backgroundColor: PraaniTheme.card,

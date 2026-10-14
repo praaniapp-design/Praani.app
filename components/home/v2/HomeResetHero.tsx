@@ -1,4 +1,4 @@
-/** Home "For right now" — the one reset Praani picked, with the reason. Light studio card, no sphere. */
+/** Home "For right now" — the one reset Praani picked, with the reason. Evergreen card, no sphere. */
 import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
@@ -62,8 +62,8 @@ export function HomeResetHero({
             s.begin,
             Platform.OS === 'web'
               ? ({
-                  backgroundImage: 'linear-gradient(180deg,#3F7D65,#1F4C3F)',
-                  boxShadow: '0 10px 24px rgba(31,76,63,.28), inset 0 1px 0 rgba(255,255,255,.22)',
+                  backgroundImage: 'linear-gradient(180deg,#9EDAB4,#7FC39A)',
+                  boxShadow: '0 8px 28px rgba(143,209,168,.22), inset 0 1px 0 rgba(255,255,255,.35)',
                 } as object)
               : null,
           ]}
@@ -71,7 +71,7 @@ export function HomeResetHero({
           <Svg width={11} height={12} viewBox="0 0 11 12">
             <Path
               d="M1.5 1.2v9.6c0 .5.5.8.9.5l7.4-4.8c.4-.3.4-.8 0-1.1L2.4.7c-.4-.3-.9 0-.9.5z"
-              fill="#FFFBF6"
+              fill="#0B1411"
             />
           </Svg>
           <Text style={s.beginT}>Begin</Text>
@@ -89,19 +89,19 @@ export function HomeResetHero({
 
 const s = StyleSheet.create({
   card: {
-    marginHorizontal: 20,
-    marginBottom: 10,
-    paddingVertical: 17,
-    paddingHorizontal: 20,
-    borderRadius: 26,
+    marginHorizontal: 24,
+    marginBottom: 16,
+    paddingVertical: 24,
+    paddingHorizontal: 24,
+    borderRadius: 24,
     overflow: 'hidden',
-    backgroundColor: '#F4F1E8',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(26,43,37,.10)',
+    backgroundColor: '#14231D',
+    borderWidth: 1,
+    borderColor: 'rgba(143,209,168,.10)',
     ...(Platform.OS === 'web'
       ? ({
-          backgroundImage: 'linear-gradient(160deg,#FBF8F1 0%,#EEF1E8 100%)',
-          boxShadow: '0 14px 34px rgba(31,76,63,.10), inset 0 1px 0 rgba(255,255,255,.9)',
+          backgroundImage: 'radial-gradient(120% 90% at 85% 0%,rgba(143,209,168,.12) 0%,rgba(20,35,29,0) 60%),linear-gradient(180deg,#172821 0%,#121F1A 100%)',
+          boxShadow: 'inset 0 1px 0 rgba(238,243,238,0.05)',
         } as object)
       : {
           shadowColor: '#1F4C3F',
@@ -118,39 +118,39 @@ const s = StyleSheet.create({
     width: 200,
     height: 200,
     borderRadius: 100,
-    backgroundColor: 'rgba(111,162,133,.16)',
+    backgroundColor: 'transparent',
   },
   eyeRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#B08A5A' },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#E9C98B' },
   eyebrow: {
     flexShrink: 1,
-    color: '#7A6448',
+    color: '#9DB0A6',
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 10.5,
-    letterSpacing: 1.6,
+    fontSize: 11,
+    letterSpacing: 1.3,
     textTransform: 'uppercase',
   },
   title: {
     color: T.ink,
     fontFamily: 'Fraunces_400Regular',
-    fontSize: 25,
-    lineHeight: 30,
+    fontSize: 30,
+    lineHeight: 36,
     letterSpacing: -0.6,
-    marginTop: 8,
+    marginTop: 12,
   },
   because: {
-    color: '#556B63',
+    color: '#9DB0A6',
     fontFamily: 'Fraunces_400Regular_Italic',
     fontStyle: 'italic',
-    fontSize: 15,
-    marginTop: 6,
+    fontSize: 16,
+    marginTop: 8,
   },
-  ctaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 13 },
+  ctaRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 24 },
   proof: {
     flex: 1,
-    color: '#2E5E4E',
+    color: '#9DB0A6',
     fontFamily: 'Inter_500Medium',
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 17,
   },
   begin: {
@@ -159,17 +159,17 @@ const s = StyleSheet.create({
     gap: 9,
     paddingLeft: 16,
     paddingRight: 14,
-    minHeight: 46,
+    minHeight: 50,
     borderRadius: 999,
     backgroundColor: T.forest,
   },
-  beginT: { color: '#FFFBF6', fontFamily: 'Fraunces_400Regular', fontSize: 17 },
+  beginT: { color: '#0B1411', fontFamily: 'Fraunces_400Regular', fontSize: 17 },
   beginD: {
-    color: 'rgba(255,251,246,.75)',
+    color: 'rgba(11,20,17,.72)',
     fontFamily: 'Inter_500Medium',
     fontSize: 12.5,
     paddingLeft: 9,
     borderLeftWidth: StyleSheet.hairlineWidth,
-    borderLeftColor: 'rgba(255,251,246,.35)',
+    borderLeftColor: 'rgba(11,20,17,.25)',
   },
 })

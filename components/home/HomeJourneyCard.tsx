@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   emptyBody: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
-    color: 'rgba(255,255,255,0.85)',
+    color: 'rgba(238,243,238,0.06)',
     lineHeight: 18,
     marginTop: 8,
   },
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   chainMin: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: 'rgba(255,255,255,0.85)',
+    color: 'rgba(238,243,238,0.06)',
   },
   bottomRow: {
     flexDirection: 'row',
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 24,
     paddingHorizontal: 20,
     paddingVertical: 12,

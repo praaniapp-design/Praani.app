@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 18,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,

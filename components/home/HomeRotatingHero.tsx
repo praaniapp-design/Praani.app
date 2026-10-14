@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   greetingLabel: {
     fontFamily: HomeFonts.semiBold,
-    color: 'rgba(255,255,255,0.78)',
+    color: 'rgba(238,243,238,0.06)',
     fontSize: 11,
     letterSpacing: 2.5,
   },
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontFamily: HomeFonts.bold,
-    color: 'rgba(255,255,255,0.72)',
+    color: 'rgba(238,243,238,0.06)',
     fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    color: 'rgba(255,255,255,0.9)',
+    color: 'rgba(238,243,238,0.06)',
     fontSize: 15,
     marginBottom: 4,
   },
@@ -259,6 +259,6 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     width: 22,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
   },
 })

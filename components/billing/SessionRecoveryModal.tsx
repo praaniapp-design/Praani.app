@@ -157,7 +157,7 @@ export function SessionRecoveryModal(): React.ReactElement | null {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(26, 43, 37, 0.55)',
+    backgroundColor: 'rgba(220,235,225,0.55)',
     justifyContent: 'center',
     padding: PraaniTheme.spacing.xl,
   },

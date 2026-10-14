@@ -61,7 +61,7 @@ export const YogaCourseDetailScreen: React.FC<Props> = ({ route, navigation }) =
       <View style={styles.heroWrap}>
         <Image source={cover} style={styles.heroImage} resizeMode="cover" />
         <LinearGradient
-          colors={['transparent', 'rgba(26, 43, 37, 0.42)']}
+          colors={['transparent', 'rgba(220,235,225,0.42)']}
           style={styles.heroGradient}
         >
           <View style={styles.heroBadges}>

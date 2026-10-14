@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   sectionSpaced: { marginTop: 18 },
   list: { gap: 8 },
   row: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
   },
   durChipOn: {
     backgroundColor: HomeStudioTheme.leaf,

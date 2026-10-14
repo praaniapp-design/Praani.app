@@ -134,13 +134,13 @@ const styles = StyleSheet.create({
     borderWidth: 2.5,
     ...Platform.select({
       ios: {
-        shadowColor: '#1A2B25',
+        shadowColor: '#EEF3EE',
         shadowOffset: { width: 0, height: 3 },
         shadowOpacity: 0.12,
         shadowRadius: 8,
       },
       android: { elevation: 4 },
-      web: { boxShadow: '0 4px 14px rgba(26, 43, 37, 0.12)' },
+      web: { boxShadow: '0 4px 14px rgba(220,235,225,0.12)' },
       default: {},
     }),
   },

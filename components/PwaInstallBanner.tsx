@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     ...Platform.select({
-      web: { boxShadow: '0 12px 40px rgba(26, 43, 37, 0.12)' },
+      web: { boxShadow: '0 12px 40px rgba(220,235,225,0.12)' },
       default: {},
     }),
   },

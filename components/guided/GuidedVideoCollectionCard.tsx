@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     height: 78,
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: '#EDE7DD',
+    backgroundColor: '#14231D',
   },
   thumbImg: {
     width: '100%',

@@ -23,70 +23,17 @@ export type Palette = {
 };
 
 /** Anchors from HomeStudioTheme: canvas #FFFBF6, forest #2E5E4E, ink #1A2B25, sub #556B63 */
-const STUDIO_LINE = { line: 'rgba(26,43,37,.10)', chip: 'rgba(255,255,255,.72)' };
+const STUDIO_LINE = { line: 'rgba(220,235,225,.10)', chip: 'rgba(238,243,238,0.06)' };
 
+import { RESET_PALETTE } from './resetPalette';
+/** Evergreen Night across every band (constants/theme.ts). Slight per-band tint only. */
+const band = (bg2: string): { n: Palette; s: Partial<Palette> } => ({ n: { ...RESET_PALETTE, bg2 }, s: {} });
 export const PALETTES: Record<TimeBand, { n: Palette; s: Partial<Palette> }> = {
-  dawn: {
-    n: {
-      bg1: '#FFFBF6', bg2: '#E8F0E6', c1: '#F4FAEC', c2: '#B5CFA8', c3: '#5A8A6A',
-      deep: '#2E5E4E', deep2: '#1A2B25', glow: 'rgba(46,94,78,.42)',
-      ink: '#1A2B25', muted: '#556B63', btn1: '#3E7A64', btn2: '#2E5E4E', btnInk: '#FFFBF6',
-      ...STUDIO_LINE,
-    },
-    s: {
-      bg2: '#E4EDE6', c1: '#F0F7F0', c2: '#A8C9B0', c3: '#4E7A62', deep: '#265448',
-      deep2: '#15241F', glow: 'rgba(46,94,78,.32)', btn1: '#5A8A72', btn2: '#3E6E5A',
-    },
-  },
-  midday: {
-    n: {
-      bg1: '#FFFBF6', bg2: '#E1EAD6', c1: '#F4FAEC', c2: '#AECB9C', c3: '#2E5E4E',
-      deep: '#1F4C3F', deep2: '#12231A', glow: 'rgba(46,94,78,.48)',
-      ink: '#1A2B25', muted: '#556B63', btn1: '#3E7A64', btn2: '#2E5E4E', btnInk: '#FFFBF6',
-      ...STUDIO_LINE,
-    },
-    s: {
-      bg2: '#DAEAE3', c1: '#EFFAF6', c2: '#A2CFBF', c3: '#33665C', deep: '#1A4338',
-      deep2: '#0E221E', glow: 'rgba(46,94,78,.36)', btn1: '#4E8A78', btn2: '#33665C',
-    },
-  },
-  afternoon: {
-    n: {
-      bg1: '#FFFBF6', bg2: '#E4E9D4', c1: '#F6F8E8', c2: '#B4C898', c3: '#3E6A4B',
-      deep: '#2E5E4E', deep2: '#182210', glow: 'rgba(62,106,75,.45)',
-      ink: '#1A2B25', muted: '#556B63', btn1: '#4A7A58', btn2: '#2E5E4E', btnInk: '#FFFBF6',
-      ...STUDIO_LINE,
-    },
-    s: {
-      bg2: '#DEE9D7', c1: '#F3F8EC', c2: '#A8C9A6', c3: '#3D6446', deep: '#265448',
-      deep2: '#112015', glow: 'rgba(46,94,78,.36)', btn1: '#5A8A6A', btn2: '#3D6446',
-    },
-  },
-  evening: {
-    n: {
-      bg1: '#FBF8F2', bg2: '#E4E8D8', c1: '#F2F6E8', c2: '#A8B892', c3: '#3E6A4B',
-      deep: '#2E5E4E', deep2: '#1A2B25', glow: 'rgba(46,94,78,.44)',
-      ink: '#1A2B25', muted: '#556B63', btn1: '#3E7A64', btn2: '#2E5E4E', btnInk: '#FFFBF6',
-      line: 'rgba(26,43,37,.10)', chip: 'rgba(255,255,255,.68)',
-    },
-    s: {
-      bg2: '#E0E6DA', c1: '#EEF4EA', c2: '#9CB890', c3: '#3D6446', deep: '#265448',
-      deep2: '#15241F', glow: 'rgba(46,94,78,.34)', btn1: '#4E8A72', btn2: '#3D6446',
-    },
-  },
-  night: {
-    n: {
-      // Soft sage studio night — forest/sage, not blue sky
-      bg1: '#F3F6F3', bg2: '#D5E3DA', c1: '#E8F2EB', c2: '#7BA08A', c3: '#2E5E4E',
-      deep: '#1F4C3F', deep2: '#12231A', glow: 'rgba(46,94,78,.50)',
-      ink: '#1A2B25', muted: '#556B63', btn1: '#3E7A64', btn2: '#2E5E4E', btnInk: '#FFFBF6',
-      line: 'rgba(26,43,37,.11)', chip: 'rgba(255,255,255,.70)',
-    },
-    s: {
-      bg2: '#CDE0D4', c1: '#E2EFE6', c2: '#6E9580', c3: '#265448', deep: '#1A4338',
-      deep2: '#0E1F18', glow: 'rgba(46,94,78,.38)', btn1: '#4E8A72', btn2: '#265448',
-    },
-  },
+  dawn: band('#1D3A2E'),
+  midday: band('#1B3A2D'),
+  afternoon: band('#1C382C'),
+  evening: band('#1A3329'),
+  night: band('#163026'),
 };
 
 export const TIME_BANDS: TimeBand[] = ['dawn', 'midday', 'afternoon', 'evening', 'night'];

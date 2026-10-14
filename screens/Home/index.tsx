@@ -1,13 +1,7 @@
-import { StackNavigationProp } from '@react-navigation/stack'
 import React from 'react'
-import HomeConceptStudio from './concepts/HomeConceptStudio'
-import type { HomeParamList } from '../../types'
+import HomeScreen from './HomeScreen'
 
-interface Props {
-  navigation: StackNavigationProp<HomeParamList, 'HomeScreen'>
-}
-
-/** Main Home tab — Premium Studio marketing home */
-export default function Home({ navigation }: Props): React.ReactElement {
-  return <HomeConceptStudio navigation={navigation} />
+/** Main Home tab — Evergreen Night home (screens/Home/HomeScreen.tsx). */
+export default function Home(): React.ReactElement {
+  return <HomeScreen />
 }

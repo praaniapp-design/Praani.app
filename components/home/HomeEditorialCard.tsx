@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: 'rgba(21, 34, 56, 0.05)',

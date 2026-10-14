@@ -69,7 +69,7 @@ export function StudioLibraryCard({
       accessibilityRole="button"
       accessibilityLabel={`${modality.title}. ${modality.subtitle}. ${cta}`}
     >
-      <View style={[styles.photoFrame, { backgroundColor: '#E7E1D8' }]}>
+      <View style={[styles.photoFrame, { backgroundColor: '#14231D' }]}>
         <Image source={modality.image} style={styles.photo} resizeMode="cover" />
       </View>
 
@@ -101,20 +101,20 @@ export function StudioLibraryCard({
 const styles = StyleSheet.create({
   card: {
     borderRadius: 24,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderWidth: 1,
-    borderColor: '#EAECE7',
+    borderColor: '#1B2E26',
     overflow: 'hidden',
     marginBottom: 14,
     ...Platform.select({
       ios: {
-        shadowColor: '#1A2B25',
+        shadowColor: '#EEF3EE',
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.06,
         shadowRadius: 24,
       },
       android: { elevation: 3 },
-      web: { boxShadow: '0 4px 16px rgba(26,43,37,0.06)' },
+      web: { boxShadow: '0 4px 16px rgba(220,235,225,0.06)' },
       default: {},
     }),
   },

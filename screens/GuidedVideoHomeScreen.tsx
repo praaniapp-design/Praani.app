@@ -513,7 +513,7 @@ export function GuidedVideoHomeScreen({ navigation, route }: Props): React.React
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#F6F1EA', GuidedSessionTheme.bg]}
+        colors={[PraaniTheme.canvas, '#0F1C17', GuidedSessionTheme.bg]}
         locations={[0, 0.42, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"

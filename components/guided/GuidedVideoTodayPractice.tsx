@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     aspectRatio: 16 / 9,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#EDE7DD',
+    backgroundColor: '#14231D',
   },
   thumb: {
     width: '100%',

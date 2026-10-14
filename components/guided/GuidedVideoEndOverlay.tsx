@@ -112,14 +112,14 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.bold,
     fontSize: 18,
-    color: 'rgba(255,255,255,0.9)',
+    color: 'rgba(238,243,238,0.06)',
     textAlign: 'center',
   },
   body: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: 'rgba(255,255,255,0.62)',
+    color: 'rgba(238,243,238,0.06)',
     textAlign: 'center',
     marginTop: 8,
     marginBottom: 24,
