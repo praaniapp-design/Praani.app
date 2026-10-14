@@ -74,3 +74,43 @@ Chosen wording: **"Your answers stay on this phone. Praani has no employer view.
 - Rewriting the legacy modality hubs (Breathe/Walk/Yoga/Video/Habits/Daily flow) on `components/ds`.
 - Medito-era `listen/*` routes still exist in navigation; `listen` already lands on Explore.
 - Native iOS/Android not tested.
+
+## Second pass (15 Oct, 01:16–02:00 IST)
+
+- **Retired from the user path.** Routes still resolve and never crash; they redirect (`navigation/LegacyListenRedirect.tsx`, `makeRedirect`):
+  - Habits, Daily flow (composer/add/studio), Reset picker, Routine editor, Journey builder → Home.
+  - Explore studio and `listen/*` → reset Explore.
+  - Clear your head and Mood journey → "What's on your mind?".
+  - Yoga hub and Yoga explore → Desk yoga.
+  - Progress no longer shows the old habits block.
+- **Rebuilt on `components/ds`:** Breathe hub (`screens/BreathingScreen.tsx`), Desk yoga hub (`components/guided/DeskMoveHub.tsx`, workplace video courses only), and the Walk header and CTA.
+- **Onboarding:** the intro and the start gate are now one screen (one tap less before the first reset).
+- **Course outcome:** "Day N+1 opens tomorrow morning." under "How do you feel now?".
+- **Declutter:**
+  - Membership: price → what's included → earbuds → terms, then the plan picker. The public price appears once.
+  - Profile membership card: one line.
+  - Explore: eyebrow and sub lines removed.
+  - Course overview: duplicate "7 days · one a day…" line removed.
+  - Progress footnote trimmed.
+- **Screenshots:** `scripts/shot-theme-a-routes.mjs` grows the viewport to the real scroll container's height, so `shots/theme-a-route-*-full.png` are true full-page captures. 25 routes; 0 light blocks.
+
+### Self-scores after pass 2 (design judgement)
+
+| Screen | Score |
+|---|---|
+| Home | 9.2 |
+| Welcome (merged) | 9.0 |
+| Mind flow | 9.0 |
+| Player | 9.0 |
+| Moment | 9.0 |
+| Course overview / day / action / done | 9.0 |
+| Membership | 9.0 |
+| Privacy | 9.0 |
+| Progress | 8.8 (zero-state still shows an empty streak card under the CTA) |
+| Sounds | 8.8 (tile labels sit on photo backgrounds) |
+| You | 9.0 |
+| Explore | 8.9 (long library by design) |
+| Breathe | 9.0 |
+| Desk yoga | 9.0 |
+| Walk | 8.6 (stats/recent blocks still legacy components) |
+| Desk yoga playlist detail and video player | 8.0 (legacy layout, themed) |
