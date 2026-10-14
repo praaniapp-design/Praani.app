@@ -29,7 +29,7 @@ import { RESET_BY_ID } from '../content/resets'
 import { PROGRAM_CLIPS } from '../content/tracks.generated'
 import { injectMomentCss } from '../css/injectMomentCss'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { programStatus, type DayOutcome } from '../logic/programs'
+import { nextOpensLabel, programStatus, type DayOutcome } from '../logic/programs'
 import {
   finishProgramDay,
   loadPrograms,
@@ -283,7 +283,7 @@ export default function ProgramScreen(): React.ReactElement {
                       ? `Day ${st.current} opens at ${
                           p.unlockHour! > 12 ? p.unlockHour! - 12 : p.unlockHour
                         } pm`
-                      : `Day ${st.current} opens tomorrow`}
+                      : `Day ${st.current} opens ${nextOpensLabel(p)}`}
                   </Text>
                 </View>
               )}
@@ -368,7 +368,7 @@ export default function ProgramScreen(): React.ReactElement {
               ) : null}
               {dayN < p.days.length ? (
                 <Text style={s.nextDay} testID="program-next-day">
-                  Day {dayN + 1} opens tomorrow morning.
+                  Day {dayN + 1} opens {nextOpensLabel(p)}.
                 </Text>
               ) : null}
             </Stagger>
@@ -387,7 +387,7 @@ export default function ProgramScreen(): React.ReactElement {
             </Stagger>
             <Stagger i={1} reduced={reduced}>
               <Text style={s.goal}>
-                {next ? `Tomorrow: ${next.title}. It opens in the morning.` : ''}
+                {next ? `Next: ${next.title}. Opens ${nextOpensLabel(p)}.` : ''}
               </Text>
             </Stagger>
             <Stagger i={2} reduced={reduced} style={{ width: '100%' }}>

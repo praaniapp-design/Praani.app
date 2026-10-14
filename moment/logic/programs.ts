@@ -110,3 +110,11 @@ export function completeDay(
   const complete = p.days.every((d) => days[d.n])
   return { ...e, days, completedAt: complete ? now.getTime() : e.completedAt }
 }
+
+/** Exactly when the next day unlocks: the next local calendar day, at unlockHour if the program has one. */
+export function nextOpensLabel(p: Pick<Program, 'unlockHour'>): string {
+  if (p.unlockHour === undefined) return 'tomorrow'
+  const h = p.unlockHour
+  const hh = h % 12 === 0 ? 12 : h % 12
+  return `tomorrow at ${hh} ${h < 12 ? 'am' : 'pm'}`
+}

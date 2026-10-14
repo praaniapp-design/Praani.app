@@ -3,7 +3,7 @@ import React from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { HomeStudioTheme as T } from '../../../constants/HomeStudioTheme'
 import type { Program } from '../../../moment/content/programs'
-import type { ProgramStatus } from '../../../moment/logic/programs'
+import { nextOpensLabel, type ProgramStatus } from '../../../moment/logic/programs'
 
 export function homeProgramCopy(
   p: Program,
@@ -30,7 +30,10 @@ export function homeProgramCopy(
     return {
       eyebrow: `Day ${st.doneCount} of ${p.days.length} done · ${p.title}`,
       title: `Tomorrow: ${day.title}`,
-      sub: st.closedReason === 'later_today' ? 'Opens this evening.' : 'Opens tomorrow morning.',
+      sub:
+        st.closedReason === 'later_today'
+          ? `Opens today at ${nextOpensLabel(p).replace('tomorrow at ', '')}.`
+          : `Opens ${nextOpensLabel(p)}.`,
       cta: 'View days',
     }
   }
