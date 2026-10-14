@@ -31,6 +31,7 @@ import {
 import { Orb } from '../Orb'
 import { BeginButton } from './BeginButton'
 import { fmtDuration } from '../../utils/duration'
+import { PlaybackControls } from './PlaybackControls'
 import { Pill } from './Pill'
 import { ProgressRing } from './ProgressRing'
 import { useResetPlayer } from './useResetPlayer'
@@ -68,7 +69,6 @@ const BLOCK_LABEL = {
   night: 'Tonight',
 } as const
 
-const mmss = (ms: number) => fmtDuration(ms / 1000)
 /** Split title so the last word can carry an italic accent (text stays exact). */
 function splitAccent(title: string): [string, string] {
   const i = title.lastIndexOf(' ')
@@ -483,18 +483,16 @@ export function ResetFlow({
               </>
             ) : (
               <>
-                <Text style={s.cap}>
-                  {player.state === 'loading'
-                    ? 'Settling in…'
-                    : `${mmss(player.dur - player.pos)} left`}
-                </Text>
+                {player.state === 'loading' ? <Text style={s.cap}>Settling in…</Text> : null}
                 {budsHint ? <BudsHint member={isMember} /> : null}
-                <View style={s.row}>
-                  <Pill
-                    label={player.state === 'paused' ? 'Resume' : 'Pause'}
-                    onPress={player.state === 'paused' ? player.resume : player.pause}
-                  />
-                </View>
+                <PlaybackControls
+                  state={player.state}
+                  pos={player.pos}
+                  dur={player.dur}
+                  onPause={player.pause}
+                  onResume={player.resume}
+                  onBack={() => void player.back()}
+                />
               </>
             )}
           </>

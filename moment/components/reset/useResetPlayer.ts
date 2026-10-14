@@ -212,6 +212,16 @@ export function useResetPlayer(onEnd: () => void, opts: { bed?: boolean } = {}) 
     }
   }, [])
 
+  /** Jump back (default 10 s) in the voice track; the music bed keeps flowing. */
+  const back = useCallback(async (ms = 10000) => {
+    const s = sound.current
+    if (!s) return
+    const st = await s.getStatusAsync().catch(() => null)
+    const at = st && st.isLoaded ? st.positionMillis : 0
+    await s.setPositionAsync(Math.max(0, at - ms)).catch(() => undefined)
+    setPos(Math.max(0, at - ms))
+  }, [])
+
   // Leaving the screen (unmount): stop voice and bed together.
   useEffect(
     () => () => {
@@ -220,5 +230,5 @@ export function useResetPlayer(onEnd: () => void, opts: { bed?: boolean } = {}) 
     [unload]
   )
 
-  return { state, pos, dur, load, pause, resume, unload }
+  return { state, pos, dur, load, pause, resume, back, unload }
 }
