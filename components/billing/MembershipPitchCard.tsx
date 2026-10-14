@@ -172,11 +172,11 @@ const styles = StyleSheet.create({
   cta: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   ctaArrow: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: 'rgba(238,243,238,0.06)',
+    color: '#0B1411',
   },
 })

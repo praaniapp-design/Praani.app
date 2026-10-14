@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   pillTxt: { fontWeight: '700', fontSize: 15, color: YogaTheme.textSecondary },
   pillTxtOn: { color: '#FFFFFF' },
   pillHint: { fontSize: 11, color: YogaTheme.textMuted, marginTop: 4 },
-  pillHintOn: { color: 'rgba(238,243,238,0.06)' },
+  pillHintOn: { color: 'rgba(238,243,238,0.72)' },
   preview: {
     backgroundColor: YogaTheme.surfaceMuted,
     borderRadius: YogaTheme.radius.lg,

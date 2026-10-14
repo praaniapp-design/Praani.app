@@ -28,7 +28,7 @@ export default function PrivacyPromiseScreen(): React.ReactElement {
           <Text style={s.backT}>‹ You</Text>
         </Pressable>
         <View style={{ marginTop: 28 }}>
-          <PrivacyPromise ink={HomeStudioTheme.ink} muted="#556B63" />
+          <PrivacyPromise ink={HomeStudioTheme.ink} muted="#9DB0A6" />
         </View>
       </ScrollView>
     </View>

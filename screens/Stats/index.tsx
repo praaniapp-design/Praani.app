@@ -145,9 +145,7 @@ export default function StatsScreen() {
         >
           <Text style={styles.title}>Progress</Text>
           <Text style={styles.subtitle}>
-            {nothingYet
-              ? 'Nothing yet.'
-              : 'Your resets, adding up.'}
+            {nothingYet ? 'Nothing yet.' : 'Your resets, adding up.'}
           </Text>
 
           {nothingYet ? (
@@ -158,9 +156,7 @@ export default function StatsScreen() {
               accessibilityLabel="Open Moment — about 90 seconds"
             >
               <Text style={styles.emptyHeroTitle}>One Moment for right now.</Text>
-              <Text style={styles.emptyHeroBody}>
-                About a minute. Your streak starts here.
-              </Text>
+              <Text style={styles.emptyHeroBody}>About a minute. Your streak starts here.</Text>
               <View style={styles.emptyHeroCta}>
                 <Text style={styles.emptyHeroCtaText}>Open Moment</Text>
               </View>
@@ -200,65 +196,71 @@ export default function StatsScreen() {
             </View>
           </View>
 
-          <View style={styles.segment}>
-            {RANGES.map((r) => (
-              <Pressable
-                key={r.id}
-                onPress={() => setRange(r.id)}
-                style={[styles.segmentItem, range === r.id && styles.segmentItemOn]}
-                accessibilityRole="button"
-                accessibilityLabel={r.label}
-                accessibilityState={{ selected: range === r.id }}
-              >
-                <Text style={[styles.segmentText, range === r.id && styles.segmentTextOn]}>
-                  {r.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <View style={styles.statRow}>
-            <StatTile value={`${stats.sessions}`} label="Sessions" />
-            <StatTile value={formatMinutes(stats.minutes)} label="Practised" />
-            <StatTile value={`${stats.activeDays}`} label="Active days" />
-          </View>
-
-          {modalityTotal > 0 ? (
+          {nothingYet ? null : (
             <>
-              <Text style={styles.sectionLabel}>Where your time goes</Text>
-              <View style={styles.card}>
-                {MODALITIES.filter((m) => stats.byModality[m.key] > 0).map((m, i) => {
-                  const count = stats.byModality[m.key]
-                  const pct = Math.round((count / modalityTotal) * 100)
-                  return (
-                    <View key={m.key} style={[styles.barRow, i > 0 && styles.barRowSpaced]}>
-                      <Text style={styles.barLabel}>{m.label}</Text>
-                      <View style={styles.barTrack}>
-                        <View style={[styles.barFill, { width: `${Math.max(pct, 4)}%` }]} />
-                      </View>
-                      <Text style={styles.barValue}>{count}</Text>
-                    </View>
-                  )
-                })}
+              <View style={styles.segment}>
+                {RANGES.map((r) => (
+                  <Pressable
+                    key={r.id}
+                    onPress={() => setRange(r.id)}
+                    style={[styles.segmentItem, range === r.id && styles.segmentItemOn]}
+                    accessibilityRole="button"
+                    accessibilityLabel={r.label}
+                    accessibilityState={{ selected: range === r.id }}
+                  >
+                    <Text style={[styles.segmentText, range === r.id && styles.segmentTextOn]}>
+                      {r.label}
+                    </Text>
+                  </Pressable>
+                ))}
               </View>
-            </>
-          ) : null}
 
-          <Text style={styles.sectionLabel}>Mood</Text>
-          {todayMoodLine ? <Text style={styles.moodTodayLine}>Today · {todayMoodLine}</Text> : null}
-          {resetSummary.answered > 0 ? (
-            <Text style={styles.moodTodayLine} testID="progress-reset-outcomes">
-              After resets · felt better {resetSummary.better} of {resetSummary.answered}
-              {topMoodLabel ? ` · most often before: ${topMoodLabel}` : ''}
-            </Text>
-          ) : null}
-          {moodCheckins.length > 0 ? (
-            <MoodTrendChart checkins={moodCheckins} width={chartWidth} />
-          ) : resetSummary.answered > 0 ? null : (
-            <EmptyBlock
-              title="Your before-and-after shows up here"
-              body="Tell Praani what's on your mind, do a reset, and say how you feel after. It stays on your phone."
-            />
+              <View style={styles.statRow}>
+                <StatTile value={`${stats.sessions}`} label="Sessions" />
+                <StatTile value={formatMinutes(stats.minutes)} label="Practised" />
+                <StatTile value={`${stats.activeDays}`} label="Active days" />
+              </View>
+
+              {modalityTotal > 0 ? (
+                <>
+                  <Text style={styles.sectionLabel}>Where your time goes</Text>
+                  <View style={styles.card}>
+                    {MODALITIES.filter((m) => stats.byModality[m.key] > 0).map((m, i) => {
+                      const count = stats.byModality[m.key]
+                      const pct = Math.round((count / modalityTotal) * 100)
+                      return (
+                        <View key={m.key} style={[styles.barRow, i > 0 && styles.barRowSpaced]}>
+                          <Text style={styles.barLabel}>{m.label}</Text>
+                          <View style={styles.barTrack}>
+                            <View style={[styles.barFill, { width: `${Math.max(pct, 4)}%` }]} />
+                          </View>
+                          <Text style={styles.barValue}>{count}</Text>
+                        </View>
+                      )
+                    })}
+                  </View>
+                </>
+              ) : null}
+
+              <Text style={styles.sectionLabel}>Mood</Text>
+              {todayMoodLine ? (
+                <Text style={styles.moodTodayLine}>Today · {todayMoodLine}</Text>
+              ) : null}
+              {resetSummary.answered > 0 ? (
+                <Text style={styles.moodTodayLine} testID="progress-reset-outcomes">
+                  After resets · felt better {resetSummary.better} of {resetSummary.answered}
+                  {topMoodLabel ? ` · most often before: ${topMoodLabel}` : ''}
+                </Text>
+              ) : null}
+              {moodCheckins.length > 0 ? (
+                <MoodTrendChart checkins={moodCheckins} width={chartWidth} />
+              ) : resetSummary.answered > 0 ? null : (
+                <EmptyBlock
+                  title="Your before-and-after shows up here"
+                  body="Tell Praani what's on your mind, do a reset, and say how you feel after. It stays on your phone."
+                />
+              )}
+            </>
           )}
 
           {/* Habits only once someone has made one: new users never see an empty feature here. */}
@@ -335,12 +337,6 @@ export default function StatsScreen() {
               </View>
             </>
           ) : null}
-
-          {nothingYet ? (
-            <Text style={styles.footHint}>
-              Progress fills as you go.
-            </Text>
-          ) : null}
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -368,7 +364,7 @@ function EmptyBlock({ title, body }: { title: string; body: string }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: 20 },
+  scroll: { paddingHorizontal: 24, paddingTop: 32 },
 
   eyebrow: {
     fontFamily: HomeFonts.bold,
@@ -670,14 +666,6 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.medium,
     fontSize: 13,
     color: PraaniTheme.sub,
-    textAlign: 'center',
-    lineHeight: 19,
-  },
-  footHint: {
-    marginTop: 24,
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: PraaniTheme.muted,
     textAlign: 'center',
     lineHeight: 19,
   },

@@ -321,7 +321,7 @@ export default function ProfileScreen({ navigation }: Props) {
 
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
-              icon="lock-closed-outline"
+              icon="shield-checkmark-outline"
               title="Privacy"
               subtitle="Answers stay on this phone. No employer view."
               onPress={() => openMain().navigate('PrivacyPromise')}
@@ -398,7 +398,7 @@ export default function ProfileScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: PraaniTheme.spacing.xl },
+  scroll: { paddingHorizontal: 24, paddingTop: 32 },
   title: {
     ...ScreenTitle,
     color: PraaniTheme.ink,

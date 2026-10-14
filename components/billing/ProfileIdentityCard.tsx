@@ -262,11 +262,11 @@ export function ProfileIdentityCard({
             </View>
           )}
         </View>
-        <View style={[styles.badge, isPro ? styles.badgePro : styles.badgeGuest]}>
-          <Text style={[styles.badgeText, isPro ? styles.badgeTextPro : styles.badgeTextGuest]}>
-            {isPro ? P.memberBadge : P.guestBadge}
-          </Text>
-        </View>
+        {isPro ? (
+          <View style={[styles.badge, styles.badgePro]}>
+            <Text style={[styles.badgeText, styles.badgeTextPro]}>{P.memberBadge}</Text>
+          </View>
+        ) : null}
       </View>
       {lastSyncError ? <Text style={styles.warn}>{P.syncError}</Text> : null}
     </View>
@@ -446,17 +446,12 @@ const styles = StyleSheet.create({
     backgroundColor: PraaniTheme.primaryLight,
     borderColor: PraaniTheme.primary,
   },
-  badgeGuest: {
-    backgroundColor: 'rgba(238,243,238,0.06)',
-    borderColor: PraaniTheme.line,
-  },
   badgeText: {
     fontFamily: HomeFonts.bold,
     fontSize: PraaniTheme.type.caption.fontSize,
     letterSpacing: 0.3,
   },
   badgeTextPro: { color: PraaniTheme.primary },
-  badgeTextGuest: { color: PraaniTheme.sub },
   muted: {
     fontFamily: HomeFonts.medium,
     fontSize: PraaniTheme.type.body.fontSize,
