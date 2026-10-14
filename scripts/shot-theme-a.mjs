@@ -125,7 +125,7 @@ if (FULL) {
   // Returning user, next day
   const next = new Date(DAY + 'T12:00:00'); next.setDate(next.getDate() + 1)
   const d2 = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`
-  await page.goto(`${B}/?at=${AT}&day=${d2}`, { waitUntil: 'domcontentloaded' }); await wait(5000)
+  await page.goto(`${B}/?at=${process.env.D2AT || AT}&day=${d2}`, { waitUntil: 'domcontentloaded' }); await wait(5000)
   await snap('day2-home')
   await page.goto(`${B}/program/work-stress-reset-7d`, { waitUntil: 'domcontentloaded' }); await wait(4000)
   await snap('day2-program')

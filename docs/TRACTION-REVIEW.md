@@ -25,4 +25,4 @@ No metrics are invented here. "Expected effect" is design reasoning, to be check
 
 1. **Merge Welcome "Continue" and the name/mobile gate into one screen.** The two taps to reach the first reset add a step before any value.
 2. **Show a "Day 2 opens tomorrow morning" line on the outcome screen of a course day,** in addition to the day-done screen.
-3. **Evening Home:** after 17:00, if a course day is still open today, make it the focal pick instead of the time hero.
+3. ~~Evening Home~~: **built**: after 17:00, an open course day not yet done today becomes the focal pick (`courseFocal` in `screens/Home/HomeScreen.tsx`); the time hero moves to the quiet list.

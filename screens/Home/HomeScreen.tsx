@@ -154,6 +154,10 @@ export default function HomeScreen(): React.ReactElement {
       ? `Day ${pst.current ?? pst.doneCount} of ${pst.total} · ${program.title}`
       : course.title
 
+  // Evening pull: an open, not-yet-done course day takes the focal slot after 17:00.
+  const courseFocal =
+    pst.enrolled && !pst.complete && pst.openNow && !pst.doneToday && now.getHours() >= 17
+
   const header = (
     <View style={s.header}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -237,6 +241,42 @@ export default function HomeScreen(): React.ReactElement {
           <Row title="What's on your mind?" sub="Three taps to the right reset" onPress={mind} />
           {showProgram ? <Row title={courseLine} sub={course.cta} onPress={openCourse} /> : null}
         </Rise>
+      </>
+    )
+  } else if (variant === 'b' && courseFocal) {
+    // B, evening with an open course day: the day is the one focal pick.
+    body = (
+      <>
+        <Rise i={1}>
+          <Text variant="caption" tone="secondary">
+            {hello}
+          </Text>
+        </Rise>
+        <Rise i={2} style={{ marginTop: 48 }}>
+          <Text
+            variant="eyebrow"
+            tone="secondary"
+          >{`Day ${pst.current} of ${pst.total} · ${program.title}`}</Text>
+          <Text variant="display" style={{ marginTop: 12 }} testID="home-course-hero">
+            {course.title}
+          </Text>
+          <Text variant="body" tone="secondary" style={{ marginTop: 12 }}>
+            About 2 minutes.
+          </Text>
+        </Rise>
+        <Rise i={3} style={{ marginTop: 32 }}>
+          <Button label={course.cta} play onPress={openCourse} testID="home-begin" />
+        </Rise>
+        <Rise i={4} style={[s.list, { marginTop: 48 }]}>
+          <Row
+            title="What's on your mind?"
+            sub="Three taps to the right reset"
+            onPress={mind}
+            testID="home-mind"
+          />
+          <Row title={pick.hero.title} sub={`For right now · ${dur}`} onPress={begin} />
+        </Rise>
+        <Rise i={5}>{movement}</Rise>
       </>
     )
   } else if (variant === 'b') {
