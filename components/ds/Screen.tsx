@@ -6,10 +6,21 @@ import Theme from '../../constants/theme'
 /** Deep-forest screen: subtle radial glow + 2–3% grain (web), 24px margins. */
 export function Atmosphere() {
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: Theme.color.bg }]}>
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundColor: Theme.color.bg }]}
+    >
       {Platform.OS === 'web' ? (
         <>
-          <View style={[StyleSheet.absoluteFill, { backgroundImage: 'radial-gradient(120% 55% at 50% 0%,#1A3529 0%,rgba(11,20,17,0) 62%)' } as object]} />
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                backgroundImage:
+                  'radial-gradient(120% 55% at 50% 0%,#1A3529 0%,rgba(11,20,17,0) 62%)',
+              } as object,
+            ]}
+          />
           <View
             style={[
               StyleSheet.absoluteFill,
@@ -26,14 +37,31 @@ export function Atmosphere() {
   )
 }
 
-export function Screen({ children, scroll = true, contentStyle, bottomInset = 120 }: { children: React.ReactNode; scroll?: boolean; contentStyle?: ViewStyle; bottomInset?: number }) {
+export function Screen({
+  children,
+  scroll = true,
+  contentStyle,
+  bottomInset = 120,
+}: {
+  children: React.ReactNode
+  scroll?: boolean
+  contentStyle?: ViewStyle
+  bottomInset?: number
+}) {
   const insets = useSafeAreaInsets()
-  const pad = { paddingTop: insets.top + 16, paddingBottom: insets.bottom + bottomInset, paddingHorizontal: 24 }
+  const pad = {
+    paddingTop: insets.top + 16,
+    paddingBottom: insets.bottom + bottomInset,
+    paddingHorizontal: 24,
+  }
   return (
     <View style={s.root}>
       <Atmosphere />
       {scroll ? (
-        <ScrollView contentContainerStyle={[pad, contentStyle]} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={[pad, contentStyle]}
+          showsVerticalScrollIndicator={false}
+        >
           {children}
         </ScrollView>
       ) : (

@@ -286,7 +286,6 @@ export default function ProfileScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.title}>{P.title}</Text>
-          <Text style={styles.subtitle}>{P.subtitle}</Text>
 
           <AccountSection
             onJoinPress={isPro ? undefined : openMembership}

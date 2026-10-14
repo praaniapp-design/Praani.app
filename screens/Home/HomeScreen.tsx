@@ -24,10 +24,18 @@ import { proofChips } from '../../moment/logic/proof'
 import { pickReason } from '../../moment/logic/reason'
 import { pickReset } from '../../moment/logic/routeReset'
 import { loadPrograms, type ProgramState } from '../../moment/state/programStore'
-import { doneTodaySet, loadResetLog, takeMindOnboardPending, type ResetEntry } from '../../moment/state/resetStore'
+import {
+  doneTodaySet,
+  loadResetLog,
+  takeMindOnboardPending,
+  type ResetEntry,
+} from '../../moment/state/resetStore'
 import { fmtDuration } from '../../moment/utils/duration'
 import { qaNow } from '../../moment/utils/qaNow'
-import { releaseDeferredFirstCompletion, selectShowMobileNudge } from '../../redux/membershipPromptSlice'
+import {
+  releaseDeferredFirstCompletion,
+  selectShowMobileNudge,
+} from '../../redux/membershipPromptSlice'
 import { isBillingExplicitlyDisabled } from '../../services/billing/billingConfig'
 import { selectPhoneTrust } from '../../services/billing/phoneTrust'
 import { homeProgramCopy } from '../../components/home/v2/HomeProgramCard'
@@ -43,7 +51,13 @@ function variantFromUrl(): HomeVariant {
 
 function greetingFor(d: Date) {
   const h = d.getHours()
-  return h >= 5 && h < 12 ? 'Good morning' : h < 17 && h >= 12 ? 'Good afternoon' : h >= 17 && h < 22 ? 'Good evening' : 'Hello'
+  return h >= 5 && h < 12
+    ? 'Good morning'
+    : h < 17 && h >= 12
+    ? 'Good afternoon'
+    : h >= 17 && h < 22
+    ? 'Good evening'
+    : 'Hello'
 }
 
 const C = Theme.color
@@ -54,7 +68,19 @@ function Rise({ i, children, style }: { i: number; children: React.ReactNode; st
 }
 
 /** Quiet list row: title + one short line + chevron. */
-function Row({ title, sub, onPress, testID, label }: { title: string; sub?: string; onPress: () => void; testID?: string; label?: string }) {
+function Row({
+  title,
+  sub,
+  onPress,
+  testID,
+  label,
+}: {
+  title: string
+  sub?: string
+  onPress: () => void
+  testID?: string
+  label?: string
+}) {
   return (
     <PressScale onPress={onPress} testID={testID} accessibilityLabel={label ?? title} style={s.row}>
       <View style={{ flex: 1 }}>
@@ -65,7 +91,12 @@ function Row({ title, sub, onPress, testID, label }: { title: string; sub?: stri
           </Text>
         ) : null}
       </View>
-      <Text variant="heading" tone="secondary" accessibilityElementsHidden importantForAccessibility="no">
+      <Text
+        variant="heading"
+        tone="secondary"
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      >
         ›
       </Text>
     </PressScale>
@@ -89,7 +120,9 @@ export default function HomeScreen(): React.ReactElement {
     }, [])
   )
   useEffect(() => {
-    void takeMindOnboardPending().then((v) => v && navigateMain('MindFlow', { entry: 'onboarding' }))
+    void takeMindOnboardPending().then(
+      (v) => v && navigateMain('MindFlow', { entry: 'onboarding' })
+    )
   }, [navigateMain])
   useEffect(() => {
     dispatch(releaseDeferredFirstCompletion())
@@ -98,7 +131,8 @@ export default function HomeScreen(): React.ReactElement {
   const pick = useMemo(() => pickReset(now, doneTodaySet(log, now)), [now, log])
   const reason = useMemo(() => pickReason(pick, now), [pick, now])
   const proof = useMemo(() => proofChips(log, now)[0]?.text, [log, now])
-  const program = PROGRAM_BY_ID[programs?.active ?? FIRST_PROGRAM_ID] ?? PROGRAM_BY_ID[FIRST_PROGRAM_ID]
+  const program =
+    PROGRAM_BY_ID[programs?.active ?? FIRST_PROGRAM_ID] ?? PROGRAM_BY_ID[FIRST_PROGRAM_ID]
   const enrollment = programs?.enrollments[program.id]
   const pst = programStatus(program, enrollment, now)
   const course = homeProgramCopy(program, pst)
@@ -115,7 +149,10 @@ export default function HomeScreen(): React.ReactElement {
   const mind = () => navigateMain('MindFlow', { entry: 'home' })
   const openCourse = () => navigateMain('Program', { programId: program.id })
   const dur = fmtDuration(pick.hero.duration_sec)
-  const courseLine = pst.enrolled && !pst.complete ? `Day ${pst.current ?? pst.doneCount} of ${pst.total} · ${program.title}` : course.title
+  const courseLine =
+    pst.enrolled && !pst.complete
+      ? `Day ${pst.current ?? pst.doneCount} of ${pst.total} · ${program.title}`
+      : course.title
 
   const header = (
     <View style={s.header}>
@@ -124,7 +161,12 @@ export default function HomeScreen(): React.ReactElement {
         <Text variant="heading">praani</Text>
       </View>
       {!isPro ? (
-        <PressScale onPress={() => navigateMain('KitJoin')} accessibilityLabel="Free earbuds with membership" style={s.buds} testID="home-buds">
+        <PressScale
+          onPress={() => navigateMain('KitJoin')}
+          accessibilityLabel="Free earbuds with membership"
+          style={s.buds}
+          testID="home-buds"
+        >
           <Text variant="caption" tone="warm">
             Free earbuds
           </Text>
@@ -142,7 +184,13 @@ export default function HomeScreen(): React.ReactElement {
           ['yoga_videos', 'Desk yoga'],
         ] as const
       ).map(([id, label]) => (
-        <PressScale key={id} onPress={() => openModality(id)} accessibilityLabel={label} containerStyle={{ flex: 1 }} style={s.moveBtn}>
+        <PressScale
+          key={id}
+          onPress={() => openModality(id)}
+          accessibilityLabel={label}
+          containerStyle={{ flex: 1 }}
+          style={s.moveBtn}
+        >
           <Text variant="caption" tone="secondary">
             {label}
           </Text>
@@ -157,14 +205,32 @@ export default function HomeScreen(): React.ReactElement {
     body = (
       <>
         <Rise i={1}>
-          <Text variant="display" style={s.h}>{hello}</Text>
+          <Text variant="display" style={s.h}>
+            {hello}
+          </Text>
         </Rise>
         <Rise i={2}>
-          <Card onPress={begin} accessibilityLabel={`${pick.hero.title}. ${reason.because}. Begin, ${dur}`} testID="home-reset-hero">
-            <Text variant="eyebrow" tone="secondary">For right now</Text>
-            <Text variant="title" style={{ marginTop: 12 }}>{pick.hero.title}</Text>
-            <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>{reason.because}</Text>
-            <Button label="Begin" meta={dur} play onPress={begin} style={{ marginTop: 24, alignSelf: 'flex-start' }} />
+          <Card
+            onPress={begin}
+            accessibilityLabel={`${pick.hero.title}. ${reason.because}. Begin, ${dur}`}
+            testID="home-reset-hero"
+          >
+            <Text variant="eyebrow" tone="secondary">
+              For right now
+            </Text>
+            <Text variant="title" style={{ marginTop: 12 }}>
+              {pick.hero.title}
+            </Text>
+            <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
+              {reason.because}
+            </Text>
+            <Button
+              label="Begin"
+              meta={dur}
+              play
+              onPress={begin}
+              style={{ marginTop: 24, alignSelf: 'flex-start' }}
+            />
           </Card>
         </Rise>
         <Rise i={3} style={s.list}>
@@ -178,20 +244,51 @@ export default function HomeScreen(): React.ReactElement {
     body = (
       <>
         <Rise i={1}>
-          <Text variant="caption" tone="secondary">{hello}</Text>
+          <Text variant="caption" tone="secondary">
+            {hello}
+          </Text>
         </Rise>
         <Rise i={2} style={{ marginTop: 48 }}>
-          <Text variant="eyebrow" tone="secondary">For your {reason.picked.replace(/^.*for your /i, '')}</Text>
-          <Text variant="display" style={{ marginTop: 12 }} testID="home-reset-hero">{pick.hero.title}</Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: 12 }}>{reason.because}</Text>
+          <Text variant="eyebrow" tone="secondary">
+            For your {reason.picked.replace(/^.*for your /i, '')}
+          </Text>
+          <Text variant="display" style={{ marginTop: 12 }} testID="home-reset-hero">
+            {pick.hero.title}
+          </Text>
+          <Text variant="body" tone="secondary" style={{ marginTop: 12 }}>
+            {reason.because}
+          </Text>
         </Rise>
         <Rise i={3} style={{ marginTop: 32 }}>
-          <Button label="Begin" meta={dur} play onPress={begin} accessibilityLabel={`Begin ${pick.hero.title}, ${dur}`} testID="home-begin" />
-          {proof ? <Text variant="caption" tone="secondary" style={s.proof}>{proof}</Text> : null}
+          <Button
+            label="Begin"
+            meta={dur}
+            play
+            onPress={begin}
+            accessibilityLabel={`Begin ${pick.hero.title}, ${dur}`}
+            testID="home-begin"
+          />
+          {proof ? (
+            <Text variant="caption" tone="secondary" style={s.proof}>
+              {proof}
+            </Text>
+          ) : null}
         </Rise>
         <Rise i={4} style={[s.list, { marginTop: 48 }]}>
-          <Row title="What's on your mind?" sub="Three taps to the right reset" onPress={mind} testID="home-mind" />
-          {showProgram ? <Row title={courseLine} sub={pst.enrolled ? course.cta : `${program.days.length} days · about 2 min a day`} onPress={openCourse} testID="home-course" /> : null}
+          <Row
+            title="What's on your mind?"
+            sub="Three taps to the right reset"
+            onPress={mind}
+            testID="home-mind"
+          />
+          {showProgram ? (
+            <Row
+              title={courseLine}
+              sub={pst.enrolled ? course.cta : `${program.days.length} days · about 2 min a day`}
+              onPress={openCourse}
+              testID="home-course"
+            />
+          ) : null}
         </Rise>
         <Rise i={5}>{movement}</Rise>
       </>
@@ -201,8 +298,12 @@ export default function HomeScreen(): React.ReactElement {
     body = (
       <>
         <Rise i={1}>
-          <Text variant="caption" tone="secondary">{hello}</Text>
-          <Text variant="display" style={{ marginTop: 24 }}>What's on your mind?</Text>
+          <Text variant="caption" tone="secondary">
+            {hello}
+          </Text>
+          <Text variant="display" style={{ marginTop: 24 }}>
+            What's on your mind?
+          </Text>
         </Rise>
         <Rise i={2} style={s.chips}>
           {MIND_MOODS.slice(0, 6).map((m) => (
@@ -223,16 +324,26 @@ export default function HomeScreen(): React.ReactElement {
       <>
         <Rise i={1}>
           <Text variant="display">{hello}</Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>Today, two minutes.</Text>
+          <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
+            Today, two minutes.
+          </Text>
         </Rise>
         <Rise i={2} style={{ marginTop: 32, gap: 16 }}>
           <Card onPress={begin} accessibilityLabel={`Now: ${pick.hero.title}`}>
-            <Text variant="eyebrow" tone="secondary">Now · {dur}</Text>
-            <Text variant="heading" style={{ marginTop: 8 }}>{pick.hero.title}</Text>
+            <Text variant="eyebrow" tone="secondary">
+              Now · {dur}
+            </Text>
+            <Text variant="heading" style={{ marginTop: 8 }}>
+              {pick.hero.title}
+            </Text>
           </Card>
           <Card onPress={openCourse} accessibilityLabel={courseLine}>
-            <Text variant="eyebrow" tone="secondary">Course</Text>
-            <Text variant="heading" style={{ marginTop: 8 }}>{courseLine}</Text>
+            <Text variant="eyebrow" tone="secondary">
+              Course
+            </Text>
+            <Text variant="heading" style={{ marginTop: 8 }}>
+              {courseLine}
+            </Text>
           </Card>
           <Button label="Begin" meta={dur} play onPress={begin} />
         </Rise>
@@ -249,21 +360,54 @@ export default function HomeScreen(): React.ReactElement {
         <Rise i={0}>{header}</Rise>
         <View style={{ marginTop: 32 }}>{body}</View>
         <BillingSyncErrorStrip />
-        {showMobileNudge && !previewSoftGates && !phoneTrust.isTrustedOnThisInstall ? <MobileVerifyNudgeStrip /> : null}
+        {showMobileNudge && !previewSoftGates && !phoneTrust.isTrustedOnThisInstall ? (
+          <MobileVerifyNudgeStrip />
+        ) : null}
       </Screen>
     </View>
   )
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
-  buds: { paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(233,201,139,.28)', justifyContent: 'center' },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 44,
+  },
+  buds: {
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(233,201,139,.28)',
+    justifyContent: 'center',
+  },
   h: { marginBottom: 24 },
   proof: { marginTop: 12, textAlign: 'center' },
   list: { marginTop: 32, borderTopWidth: 1, borderTopColor: C.hairline },
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 18, borderBottomWidth: 1, borderBottomColor: C.hairline, minHeight: 64 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: C.hairline,
+    minHeight: 64,
+  },
   move: { flexDirection: 'row', gap: 8, marginTop: 24 },
-  moveBtn: { minHeight: 44, borderRadius: 999, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+  moveBtn: {
+    minHeight: 44,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: C.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 24 },
-  chip: { paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: C.border, justifyContent: 'center' },
+  chip: {
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: C.border,
+    justifyContent: 'center',
+  },
 })

@@ -141,12 +141,11 @@ export default function StatsScreen() {
           contentContainerStyle={[styles.scroll, webMaxWidth(), { paddingBottom: scrollBottom }]}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.eyebrow}>YOUR DESK DAY</Text>
           <Text style={styles.title}>Progress</Text>
           <Text style={styles.subtitle}>
             {nothingYet
               ? 'Finish one Moment — your streak starts here.'
-              : 'Quiet proof your resets are stacking.'}
+              : 'Your resets, adding up.'}
           </Text>
 
           {nothingYet ? (

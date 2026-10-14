@@ -219,7 +219,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
         >
           <View style={styles.header}>
             <Text style={styles.title}>Sounds</Text>
-            <Text style={styles.sub}>Loops to play under your work: focus, calm, sleep.</Text>
+            <Text style={styles.sub}>Play one under your work.</Text>
           </View>
 
           <View style={styles.bedCard} testID="sounds-bed-row">
@@ -230,9 +230,6 @@ export default function SoundTherapyScreen({ navigation }: Props) {
               style={StyleSheet.absoluteFill}
             />
             <View style={styles.bedGlow} pointerEvents="none" />
-            <Text style={styles.bedEyebrow} numberOfLines={1}>
-              PLAY UNDER YOUR NEXT RESET
-            </Text>
             <View style={styles.bedTop}>
               <View style={styles.bedIcon}>
                 <Icon name="musical-notes" size={16} color="#E9F2EA" />
@@ -247,8 +244,8 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                 </Text>
                 <Text style={styles.bedSub}>
                   {bed?.loop
-                    ? 'Plays softly under the voice. Falls back to Cosmic Waves.'
-                    : 'Tap "Use as background" on any loop below.'}
+                    ? 'Plays under every reset.'
+                    : 'Plays under every reset.'}
                 </Text>
               </View>
               {bed?.loop ? (
@@ -271,7 +268,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                 testID="sounds-member-hint"
               >
                 <Text style={styles.bedHintT} numberOfLines={2}>
-                  Membership: {RESETS.length} resets, {coursesShort()} and free Praani earbuds
+                  Free earbuds with membership
                   (worth ₹{MEMBERSHIP_HEADPHONES_RUPEES.toLocaleString('en-IN')}).{' '}
                   <Text style={styles.bedHintLink}>See membership</Text>
                 </Text>

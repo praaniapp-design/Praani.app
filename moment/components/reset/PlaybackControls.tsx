@@ -38,18 +38,42 @@ export function PlaybackControls({
         <View style={[s.fill, { width: `${pct * 100}%` }]} />
       </View>
       <View style={s.times}>
-        <Text variant="caption" tone="secondary">{mmss(pos)}</Text>
-        <Text variant="caption" tone="secondary">{mmss(dur - pos)} left</Text>
+        <Text variant="caption" tone="secondary">
+          {mmss(pos)}
+        </Text>
+        <Text variant="caption" tone="secondary">
+          {mmss(dur - pos)} left
+        </Text>
       </View>
       <View style={s.row}>
         <View style={s.col}>
-          <PressScale onPress={onBack} accessibilityLabel="Back 10 seconds" style={s.ghost} testID="player-back10">
+          <PressScale
+            onPress={onBack}
+            accessibilityLabel="Back 10 seconds"
+            style={s.ghost}
+            testID="player-back10"
+          >
             <Svg width={22} height={22} viewBox="0 0 24 24">
-              <Path d="M11 5 6 9l5 4" stroke={C.textPrimary} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              <Path d="M6.5 9H14a5 5 0 1 1 0 10h-3" stroke={C.textPrimary} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+              <Path
+                d="M11 5 6 9l5 4"
+                stroke={C.textPrimary}
+                strokeWidth={1.8}
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <Path
+                d="M6.5 9H14a5 5 0 1 1 0 10h-3"
+                stroke={C.textPrimary}
+                strokeWidth={1.8}
+                fill="none"
+                strokeLinecap="round"
+              />
             </Svg>
           </PressScale>
-          <Text variant="caption" tone="secondary" style={s.lab}>Back 10s</Text>
+          <Text variant="caption" tone="secondary" style={s.lab}>
+            Back 10s
+          </Text>
         </View>
         <View style={s.col}>
           <PressScale
@@ -60,7 +84,10 @@ export function PlaybackControls({
           >
             <Svg width={22} height={22} viewBox="0 0 24 24">
               {paused ? (
-                <Path d="M8 5.5v13c0 .7.8 1.1 1.4.7l10-6.5c.5-.3.5-1.1 0-1.4l-10-6.5C8.8 4.4 8 4.8 8 5.5z" fill={C.onAccent} />
+                <Path
+                  d="M8 5.5v13c0 .7.8 1.1 1.4.7l10-6.5c.5-.3.5-1.1 0-1.4l-10-6.5C8.8 4.4 8 4.8 8 5.5z"
+                  fill={C.onAccent}
+                />
               ) : (
                 <>
                   <Rect x={6.5} y={5} width={3.6} height={14} rx={1.4} fill={C.onAccent} />
@@ -69,7 +96,9 @@ export function PlaybackControls({
               )}
             </Svg>
           </PressScale>
-          <Text variant="caption" tone="secondary" style={s.lab}>{paused ? 'Play' : 'Pause'}</Text>
+          <Text variant="caption" tone="secondary" style={s.lab}>
+            {paused ? 'Play' : 'Pause'}
+          </Text>
         </View>
         <View style={s.col} />
       </View>
@@ -84,7 +113,23 @@ const s = StyleSheet.create({
   times: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
   row: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', marginTop: 16 },
   col: { width: 96, alignItems: 'center' },
-  ghost: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
-  main: { width: 68, height: 68, borderRadius: 34, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', marginTop: -8 },
+  ghost: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 1,
+    borderColor: C.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  main: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: C.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -8,
+  },
   lab: { marginTop: 8 },
 })

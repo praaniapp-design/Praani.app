@@ -7,7 +7,9 @@ export const easeOut = Easing.bezier(0.22, 1, 0.36, 1)
 export const easeIdle = Easing.bezier(0.65, 0, 0.35, 1)
 
 let reduce = false
-AccessibilityInfo.isReduceMotionEnabled?.().then((v) => (reduce = !!v)).catch(() => {})
+AccessibilityInfo.isReduceMotionEnabled?.()
+  .then((v) => (reduce = !!v))
+  .catch(() => {})
 export const prefersReducedMotion = () => reduce
 
 /** Staggered entrance: fade + 12px rise, 520ms, 60ms per index. */
@@ -15,7 +17,13 @@ export function useEntrance(index = 0) {
   const v = useRef(new Animated.Value(reduce ? 1 : 0)).current
   useEffect(() => {
     if (reduce) return
-    Animated.timing(v, { toValue: 1, duration: 520, delay: index * 60, easing: easeOut, useNativeDriver: native }).start()
+    Animated.timing(v, {
+      toValue: 1,
+      duration: 520,
+      delay: index * 60,
+      easing: easeOut,
+      useNativeDriver: native,
+    }).start()
   }, [v, index])
   return {
     opacity: v,
@@ -31,8 +39,18 @@ export function useBreath() {
     const half = Theme.motion.sphereBreathMs / 2
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(v, { toValue: 1, duration: half, easing: easeIdle, useNativeDriver: native }),
-        Animated.timing(v, { toValue: 0, duration: half, easing: easeIdle, useNativeDriver: native }),
+        Animated.timing(v, {
+          toValue: 1,
+          duration: half,
+          easing: easeIdle,
+          useNativeDriver: native,
+        }),
+        Animated.timing(v, {
+          toValue: 0,
+          duration: half,
+          easing: easeIdle,
+          useNativeDriver: native,
+        }),
       ])
     )
     loop.start()

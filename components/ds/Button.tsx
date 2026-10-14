@@ -38,14 +38,25 @@ export function Button({
       <View style={s.row}>
         {play ? (
           <Svg width={12} height={13} viewBox="0 0 11 12">
-            <Path d="M1.5 1.2v9.6c0 .5.5.8.9.5l7.4-4.8c.4-.3.4-.8 0-1.1L2.4.7c-.4-.3-.9 0-.9.5z" fill={on ? C.onAccent : C.textPrimary} />
+            <Path
+              d="M1.5 1.2v9.6c0 .5.5.8.9.5l7.4-4.8c.4-.3.4-.8 0-1.1L2.4.7c-.4-.3-.9 0-.9.5z"
+              fill={on ? C.onAccent : C.textPrimary}
+            />
           </Svg>
         ) : null}
-        <Text variant="body" tone={on ? 'onAccent' : kind === 'quiet' ? 'secondary' : 'primary'} style={s.label}>
+        <Text
+          variant="body"
+          tone={on ? 'onAccent' : kind === 'quiet' ? 'secondary' : 'primary'}
+          style={s.label}
+        >
           {label}
         </Text>
         {meta ? (
-          <Text variant="caption" tone={on ? 'onAccent' : 'secondary'} style={[s.meta, on && { opacity: 0.7 }]}>
+          <Text
+            variant="caption"
+            tone={on ? 'onAccent' : 'secondary'}
+            style={[s.meta, on && { opacity: 0.7 }]}
+          >
             {meta}
           </Text>
         ) : null}

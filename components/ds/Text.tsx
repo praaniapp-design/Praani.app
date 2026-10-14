@@ -12,8 +12,18 @@ export function Text({
   italic,
   style,
   ...rest
-}: TextProps & { variant?: Variant; tone?: 'primary' | 'secondary' | 'accent' | 'warm' | 'onAccent'; italic?: boolean }) {
-  const color = { primary: C.textPrimary, secondary: C.textSecondary, accent: C.accent, warm: C.warm, onAccent: C.onAccent }[tone]
+}: TextProps & {
+  variant?: Variant
+  tone?: 'primary' | 'secondary' | 'accent' | 'warm' | 'onAccent'
+  italic?: boolean
+}) {
+  const color = {
+    primary: C.textPrimary,
+    secondary: C.textSecondary,
+    accent: C.accent,
+    warm: C.warm,
+    onAccent: C.onAccent,
+  }[tone]
   return (
     <RNText
       accessibilityRole={variant === 'display' || variant === 'title' ? 'header' : undefined}
@@ -30,6 +40,12 @@ const s = StyleSheet.create({
   price: { fontFamily: Theme.fonts.display, fontSize: 44, lineHeight: 48, letterSpacing: -0.8 },
   body: { fontFamily: Theme.fonts.text, fontSize: 16, lineHeight: 24 },
   caption: { fontFamily: Theme.fonts.textMedium, fontSize: 14, lineHeight: 20 },
-  eyebrow: { fontFamily: Theme.fonts.textSemiBold, fontSize: 11, lineHeight: 14, letterSpacing: 1.2, textTransform: 'uppercase' },
+  eyebrow: {
+    fontFamily: Theme.fonts.textSemiBold,
+    fontSize: 11,
+    lineHeight: 14,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
   italic: { fontFamily: Theme.fonts.displayItalic, fontStyle: 'italic' },
 })
