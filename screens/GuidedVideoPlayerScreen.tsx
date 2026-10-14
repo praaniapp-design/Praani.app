@@ -10,24 +10,21 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { GuidedVideoCrisisDisclaimer } from '../components/guided/GuidedVideoCrisisDisclaimer'
 import { GuidedVideoEndOverlay } from '../components/guided/GuidedVideoEndOverlay'
 import { GuidedVideoStage } from '../components/guided/GuidedVideoStage'
-import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
+import { Atmosphere, Text as DsText } from '../components/ds'
+import Theme from '../constants/theme'
 import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { store } from '../redux/store'
-import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
-import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
-import { HabitTheme } from '../constants/HabitTheme'
-import { PraaniTheme } from '../constants/HomeStudioTheme'
+import { HomeFonts } from '../constants/HomeTypography'
 import {
   getGuidedPlaylist,
   getGuidedVideoById,
@@ -51,7 +48,6 @@ type Props = {
 }
 
 const COURSE_AUTOPLAY_MS = 1800
-const GUIDED_ATMOSPHERE = require('../assets/session/guided-atmosphere.png')
 
 async function unlockPortraitWeb(): Promise<void> {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
@@ -295,8 +291,11 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 
   if (!video) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <HeaderBackButton onPress={() => leaveToMainOrBack(navigation)} color={PraaniTheme.ink} />
+      <SafeAreaView style={[styles.safe, styles.root]}>
+        <HeaderBackButton
+          onPress={() => leaveToMainOrBack(navigation)}
+          color={Theme.color.textPrimary}
+        />
         <Text style={styles.missing}>
           {videoId
             ? 'This video is no longer in the catalogue.'
@@ -346,23 +345,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   return (
     <View style={[styles.root, landscapeFullscreen && styles.rootLandscape]}>
       <StatusBar hidden={landscapeFullscreen} />
-      {!landscapeFullscreen ? <PlayerAtmosphereBackground source={GUIDED_ATMOSPHERE} /> : null}
-      {!landscapeFullscreen ? (
-        <>
-          <LinearGradient
-            colors={['rgba(11,20,17,0.82)', 'rgba(11,20,17,0.28)', 'transparent']}
-            locations={[0, 0.5, 1]}
-            style={styles.topWash}
-            pointerEvents="none"
-          />
-          <LinearGradient
-            colors={['transparent', 'rgba(220,235,225,0.16)', 'rgba(220,235,225,0.42)']}
-            locations={[0, 0.5, 1]}
-            style={styles.bottomWash}
-            pointerEvents="none"
-          />
-        </>
-      ) : null}
+      {!landscapeFullscreen ? <Atmosphere /> : null}
       <SafeAreaView
         style={styles.safe}
         edges={landscapeFullscreen ? [] : ['top', 'left', 'right', 'bottom']}
@@ -384,13 +367,13 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
                 accessibilityRole="button"
                 accessibilityLabel="Go back"
               >
-                <Icon name="chevron-back" size={26} color={PraaniTheme.ink} />
+                <Icon name="chevron-back" size={26} color={Theme.color.textPrimary} />
               </Pressable>
 
               <View style={styles.topActions}>
-                <View style={styles.durationPill}>
-                  <Text style={styles.durationText}>{video.durationLabel}</Text>
-                </View>
+                <DsText variant="caption" tone="secondary" style={styles.durationText}>
+                  {video.durationLabel}
+                </DsText>
                 <Pressable
                   onPress={onClosePress}
                   style={({ pressed }) => [styles.chromeBtn, pressed && styles.chromePressed]}
@@ -398,25 +381,28 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
                   accessibilityLabel="Close"
                   hitSlop={4}
                 >
-                  <Icon name="close" size={26} color={PraaniTheme.ink} />
+                  <Icon name="close" size={26} color={Theme.color.textPrimary} />
                 </Pressable>
               </View>
             </View>
 
             <View style={styles.titleBlock}>
-              <Text style={styles.kicker} numberOfLines={1}>
+              <DsText variant="eyebrow" numberOfLines={1}>
                 {kicker}
                 {progressSuffix}
-              </Text>
-              <Text style={styles.topTitle} numberOfLines={2}>
+              </DsText>
+              <DsText variant="title" numberOfLines={2} style={styles.dsTitle}>
                 {video.title}
-              </Text>
-              {video.contextLabel || video.promise ? (
-                <Text style={styles.whisper} numberOfLines={1}>
-                  {video.contextLabel ? `${video.contextLabel}` : null}
-                  {video.contextLabel && video.promise ? ' · ' : null}
+              </DsText>
+              {video.promise ? (
+                <DsText
+                  variant="caption"
+                  tone="secondary"
+                  numberOfLines={1}
+                  style={styles.dsWhisper}
+                >
                   {video.promise}
-                </Text>
+                </DsText>
               ) : null}
             </View>
           </Animated.View>
@@ -502,28 +488,12 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#14231D' },
+  root: { flex: 1, backgroundColor: Theme.color.bg },
   rootLandscape: { backgroundColor: '#0B1412' },
   safe: { flex: 1 },
-  topWash: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 260,
-    zIndex: 1,
-  },
-  bottomWash: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 280,
-    zIndex: 1,
-  },
   chromeBlock: {
     zIndex: 2,
-    paddingHorizontal: 14,
+    paddingHorizontal: 24,
     paddingTop: 8,
     paddingBottom: 2,
   },
@@ -544,54 +514,15 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#14231D',
-    borderWidth: 1.5,
-    borderColor: 'rgba(220,235,225,0.28)',
-    ...PraaniTheme.shadowCard,
+    backgroundColor: Theme.color.surface,
   },
   chromePressed: { opacity: 0.78 },
-  durationPill: {
-    borderRadius: 999,
-    borderWidth: 1.5,
-    borderColor: 'rgba(220,235,225,0.18)',
-    backgroundColor: '#14231D',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    minHeight: 40,
-    justifyContent: 'center',
-    ...PraaniTheme.shadowCard,
-  },
-  durationText: {
-    fontFamily: NumericFonts.semiBold,
-    fontSize: 13,
-    color: PraaniTheme.ink,
-    letterSpacing: 0.2,
-  },
+  durationText: { paddingHorizontal: 8 },
+  dsTitle: { marginTop: 8 },
+  dsWhisper: { marginTop: 8 },
   titleBlock: {
-    paddingHorizontal: 4,
+    paddingHorizontal: 0,
     paddingBottom: 2,
-  },
-  kicker: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    color: GuidedSessionTheme.accent,
-    marginBottom: 6,
-    textTransform: 'uppercase',
-  },
-  topTitle: {
-    fontFamily: DisplayFonts.semiBold,
-    fontSize: 28,
-    lineHeight: 34,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.5,
-  },
-  whisper: {
-    marginTop: 6,
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    lineHeight: 18,
-    color: PraaniTheme.sub,
   },
   exitLandscapeBtn: {
     position: 'absolute',
@@ -635,7 +566,7 @@ const styles = StyleSheet.create({
   missing: {
     fontFamily: HomeFonts.medium,
     fontSize: 15,
-    color: HabitTheme.textMuted,
+    color: Theme.color.textSecondary,
     padding: 24,
   },
 })
