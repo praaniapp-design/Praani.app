@@ -25,6 +25,8 @@ import { getMoodFlowById } from '../../data/moodFlows'
 import { checkinToMoodPill, HOME_MOOD_PILLS } from '../../utils/homeMoodPills'
 import { practiceDayKey } from '../../utils/practiceDayKey'
 
+/** Habits are retired from the user path (routes redirect Home). */
+const SHOW_LEGACY_HABITS = false as boolean
 const RANGES: { id: StatsRange; label: string }[] = [
   { id: 'week', label: 'Week' },
   { id: 'month', label: 'Month' },
@@ -260,7 +262,7 @@ export default function StatsScreen() {
           )}
 
           {/* Habits only once someone has made one: new users never see an empty feature here. */}
-          {activeHabits.length > 0 ? (
+          {SHOW_LEGACY_HABITS && activeHabits.length > 0 ? (
             <>
               <View style={styles.sectionHead}>
                 <Text style={[styles.sectionLabel, styles.sectionHeadLabel]}>Habits</Text>

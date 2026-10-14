@@ -1,13 +1,28 @@
-/** Old Listen/meditation routes are retired — send anyone landing here to reset Explore. */
+/** Retired routes: anything landing on an old screen is sent to its workplace-reset equivalent. */
 import { useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import React, { useEffect } from 'react'
 import { View } from 'react-native'
 import type { MainStackParamList } from '../types'
-import { RESET_PALETTE } from '../moment/theme/resetPalette'
+import Theme from '../constants/theme'
 
-export function LegacyListenRedirect(): React.ReactElement {
-  const nav = useNavigation<StackNavigationProp<MainStackParamList>>()
-  useEffect(() => { nav.replace('ResetExplore') }, [nav])
-  return <View style={{ flex: 1, backgroundColor: RESET_PALETTE.bg1 }} />
+type Target = 'ResetExplore' | 'MindFlow' | 'Main'
+
+export function makeRedirect(target: Target) {
+  function Redirect(): React.ReactElement {
+    const nav = useNavigation<StackNavigationProp<MainStackParamList>>()
+    useEffect(() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const n = nav as any
+      if (target === 'MindFlow') n.replace('MindFlow', { entry: 'home' })
+      else n.replace(target)
+    }, [nav])
+    return <View style={{ flex: 1, backgroundColor: Theme.color.bg }} />
+  }
+  Redirect.displayName = `RedirectTo${target}`
+  return Redirect
 }
+
+export const LegacyListenRedirect = makeRedirect('ResetExplore')
+export const RedirectToMind = makeRedirect('MindFlow')
+export const RedirectToHome = makeRedirect('Main')

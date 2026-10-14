@@ -18,22 +18,9 @@ import ResetExploreScreen from '../moment/screens/ResetExploreScreen'
 import MindFlowScreen from '../moment/screens/MindFlowScreen'
 import ProgramScreen from '../moment/screens/ProgramScreen'
 import PrivacyPromiseScreen from '../screens/PrivacyPromiseScreen'
-import { LegacyListenRedirect } from './LegacyListenRedirect'
+import { LegacyListenRedirect, RedirectToHome, RedirectToMind } from './LegacyListenRedirect'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import CheckInScreen from '../screens/CheckIn/RedirectToMind'
-import MoodJourneyScreen from '../screens/MoodJourneyScreen'
-import MindGuideHubScreen from '../screens/MindGuideHubScreen'
-import MindGuideSessionScreen from '../screens/MindGuideSessionScreen'
-import { HomeExploreScreen } from '../screens/HomeExploreScreen'
-import DailyResetPickerScreen from '../screens/DailyResetPickerScreen'
-import DailyRoutineEditorScreen from '../screens/DailyRoutineEditorScreen'
-import DailyFlowComposerScreen from '../screens/DailyFlowComposerScreen'
-import DailyFlowAddSessionScreen from '../screens/DailyFlowAddSessionScreen'
-import DailyFlowContentStudioScreen from '../screens/DailyFlowContentStudioScreen'
-import JourneyBuilderScreen from '../screens/JourneyBuilderScreen'
-import { HabitsHomeScreen } from '../screens/HabitsHomeScreen'
-import { HabitsDashboardScreen } from '../screens/HabitsDashboardScreen'
-import { AddHabitScreen } from '../screens/AddHabitScreen'
 import { WalkHomeScreen } from '../screens/WalkHomeScreen'
 import { WalkSessionScreen } from '../screens/WalkSessionScreen'
 import { GuidedVideoHomeScreen } from '../screens/GuidedVideoHomeScreen'
@@ -60,8 +47,6 @@ const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
 const SafeGuidedVideoPlayer = withSessionErrorBoundary(GuidedVideoPlayerScreen)
 const SafeYogaJourneyDetail = withSessionErrorBoundary(YogaJourneyDetailScreen)
 const SafeYogaCourseDetail = withSessionErrorBoundary(YogaCourseDetailScreen)
-const SafeMindGuideSession = withSessionErrorBoundary(MindGuideSessionScreen)
-const SafeMoodJourney = withSessionErrorBoundary(MoodJourneyScreen)
 
 export default function MainNavigator() {
   return (
@@ -221,32 +206,28 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="MoodJourney"
-        component={SafeMoodJourney}
+        component={RedirectToMind}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="MindGuideHub"
-        component={MindGuideHubScreen}
+        component={RedirectToMind}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="MindGuideSession"
-        component={SafeMindGuideSession}
+        component={RedirectToMind}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name="HabitsHome"
-        component={HabitsHomeScreen}
-        options={{ headerShown: false }}
-      />
+      <Stack.Screen name="HabitsHome" component={RedirectToHome} options={{ headerShown: false }} />
       <Stack.Screen
         name="HabitsDashboard"
-        component={HabitsDashboardScreen}
+        component={RedirectToHome}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="AddHabit"
-        component={AddHabitScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen name="WalkHome" component={WalkHomeScreen} options={{ headerShown: false }} />
@@ -257,37 +238,37 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="HomeExplore"
-        component={HomeExploreScreen}
+        component={LegacyListenRedirect}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="DailyResetPicker"
-        component={DailyResetPickerScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="DailyRoutineEditor"
-        component={DailyRoutineEditorScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="DailyFlowComposer"
-        component={DailyFlowComposerScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="DailyFlowAddSession"
-        component={DailyFlowAddSessionScreen}
+        component={RedirectToHome}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="DailyFlowContentStudio"
-        component={DailyFlowContentStudioScreen}
+        component={RedirectToHome}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="JourneyBuilder"
-        component={JourneyBuilderScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
