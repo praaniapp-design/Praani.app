@@ -31,7 +31,6 @@ import { EXPLORE_GROUPS, RESET_BY_ID, SHELF_ROWS, isNew, type ResetTrack } from 
 import { injectMomentCss } from '../css/injectMomentCss'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { availableAt, pickReset } from '../logic/routeReset'
-import { clockLabel } from '../logic/reason'
 import { programStatus, type ProgramStatus } from '../logic/programs'
 import { PROGRAMS, programReady, type Program } from '../content/programs'
 import { loadPrograms, type ProgramState } from '../state/programStore'
@@ -351,7 +350,6 @@ export default function ResetExploreScreen(): React.ReactElement {
         >
           <Text style={s.backT}>‹ Moment</Text>
         </Pressable>
-        <Text style={s.kicker}>Explore</Text>
         <Text style={s.h1}>
           Resets for the{'\n'}
           <Text style={s.h1i}>moment you're in</Text>
@@ -361,7 +359,6 @@ export default function ResetExploreScreen(): React.ReactElement {
           <View style={s.group}>
             <View style={s.gHead}>
               <Text style={s.gT}>Programs</Text>
-              <Text style={s.gS}>A few minutes a day, one day at a time</Text>
             </View>
             <ScrollView
               horizontal
@@ -391,7 +388,7 @@ export default function ResetExploreScreen(): React.ReactElement {
         </Rise>
 
         <Rise i={i++}>
-          <Section title="Right now" sub={`Picked for your ${clockLabel(now)}`}>
+          <Section title="Right now">
             {rightNow.map((t, k) => (
               <Row
                 key={t.id}

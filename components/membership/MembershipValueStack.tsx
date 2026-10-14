@@ -6,7 +6,10 @@ import React from 'react'
 import { Platform, StyleSheet, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { EarbudsArt } from '../earbuds/EarbudsArt'
-import { MEMBERSHIP_HEADPHONES_RUPEES } from '../../constants/MembershipPricing'
+import {
+  MEMBERSHIP_CORPORATE_RUPEES,
+  MEMBERSHIP_HEADPHONES_RUPEES,
+} from '../../constants/MembershipPricing'
 import { RESETS } from '../../moment/content/resets'
 import { releasedPrograms } from '../../moment/content/programs'
 
@@ -54,7 +57,11 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
   return (
     <View style={s.card} testID="membership-value-stack">
       <View style={s.glow} pointerEvents="none" />
-      <Text style={s.incl}>Included</Text>
+      <Text style={s.price} accessibilityRole="header">
+        {inr(MEMBERSHIP_CORPORATE_RUPEES)}
+        <Text style={s.per}> / year</Text>
+      </Text>
+      <Text style={[s.day, { marginBottom: 16 }]}>Everything below, for 12 months.</Text>
       <View style={s.items}>
         {valueItems().map((v) => (
           <View key={v.t} style={s.item}>

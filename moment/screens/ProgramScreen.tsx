@@ -257,7 +257,7 @@ export default function ProgramScreen(): React.ReactElement {
                   ? 'All days done'
                   : st.enrolled
                   ? `${st.doneCount} of ${st.total} done`
-                  : `${st.total} days · one a day · about 2 minutes each`}
+                  : 'One day at a time'}
               </Text>
             </Stagger>
             <Stagger i={3} reduced={reduced} style={{ marginTop: 22, alignItems: 'center' }}>
