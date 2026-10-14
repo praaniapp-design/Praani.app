@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics'
 import { LinearGradient } from 'expo-linear-gradient'
+import { Button, Text as DsText } from '../components/ds'
 import React, { useMemo } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { HabitGlassCard } from '../components/habits/HabitGlassCard'
@@ -17,7 +18,6 @@ import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { useAppSelector } from '../hooks/useAppSelector'
 import type { MainStackParamList } from '../types'
-import { formatHomeDate } from '../utils/homeMoodPills'
 import { navigateToMain } from '../utils/navigateToMain'
 import { practiceDayKey } from '../utils/practiceDayKey'
 import { isoDay } from '../engine/streakEngine'
@@ -80,32 +80,18 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
         </View>
 
         <ScreenScrollView contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}>
-          <Text style={styles.dateLine}>{formatHomeDate()}</Text>
-          <Text style={styles.heroTitle}>Walk</Text>
-          <Text style={styles.heroSub}>
-            An intentional session — not a day-long step count. Start when you mean to move.
-          </Text>
-
-          <Pressable
+          <DsText variant="display" style={{ marginTop: 8 }}>
+            Walk
+          </DsText>
+          <DsText variant="body" tone="secondary" style={{ marginTop: 8 }}>
+            A short walk, phone in your pocket.
+          </DsText>
+          <Button
+            label="Start walk"
             onPress={onStart}
-            style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-            accessibilityRole="button"
             accessibilityLabel="Start walk session"
-          >
-            <Icon name="walk-outline" size={22} color="#FFFFFF" />
-            <Text style={styles.ctaText}>Start walk</Text>
-          </Pressable>
-
-          <HabitGlassCard style={styles.guideCard}>
-            <Text style={styles.guideTitle}>Before you begin</Text>
-            <Text style={styles.guideLine}>
-              Best accuracy in a pocket; hand works when you walk naturally.
-            </Text>
-            <Text style={styles.guideLine}>Leave this screen open while you walk.</Text>
-            <Text style={styles.guideLine}>
-              Steps and distance are estimated with a confidence score.
-            </Text>
-          </HabitGlassCard>
+            style={{ marginTop: 32, marginBottom: 32 }}
+          />
 
           <View style={styles.statRow}>
             <HabitGlassCard style={styles.statTile}>

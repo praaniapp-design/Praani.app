@@ -6,8 +6,6 @@ import BreathingSessionScreen from '../screens/BreathingSessionScreen'
 import MomentHomeScreen from '../moment/screens/MomentHomeScreen'
 import MomentSessionScreen from '../moment/screens/MomentSessionScreen'
 import BreathingTechniqueDetailScreen from '../screens/BreathingTechniqueDetailScreen'
-import { YogaHomeScreen } from '../screens/YogaHomeScreen'
-import { YogaExploreScreen } from '../screens/YogaExploreScreen'
 import { YogaCourseDetailScreen } from '../screens/YogaCourseDetailScreen'
 import { GuidedSessionScreen } from '../screens/GuidedSessionScreen'
 import { YogaSessionBuilderScreen } from '../screens/YogaSessionBuilderScreen'
@@ -18,7 +16,12 @@ import ResetExploreScreen from '../moment/screens/ResetExploreScreen'
 import MindFlowScreen from '../moment/screens/MindFlowScreen'
 import ProgramScreen from '../moment/screens/ProgramScreen'
 import PrivacyPromiseScreen from '../screens/PrivacyPromiseScreen'
-import { LegacyListenRedirect, RedirectToHome, RedirectToMind } from './LegacyListenRedirect'
+import {
+  LegacyListenRedirect,
+  RedirectToDeskYoga,
+  RedirectToHome,
+  RedirectToMind,
+} from './LegacyListenRedirect'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import CheckInScreen from '../screens/CheckIn/RedirectToMind'
 import { WalkHomeScreen } from '../screens/WalkHomeScreen'
@@ -97,10 +100,14 @@ export default function MainNavigator() {
           cardStyle: sessionCardStyle,
         }}
       />
-      <Stack.Screen name="YogaHome" component={YogaHomeScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="YogaHome"
+        component={RedirectToDeskYoga}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name="YogaExplore"
-        component={YogaExploreScreen}
+        component={RedirectToDeskYoga}
         options={{ headerShown: false }}
       />
       <Stack.Screen

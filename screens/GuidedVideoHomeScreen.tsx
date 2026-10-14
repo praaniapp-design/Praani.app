@@ -9,6 +9,7 @@ import { HOME_MORE_MODALITIES } from '../components/home/concepts/homeConceptDat
 import type { HomeModalityConfig } from '../components/home/concepts/homeConceptData'
 import { GuidedVideoCollectionCard } from '../components/guided/GuidedVideoCollectionCard'
 import { GuidedVideoSectionHeader } from '../components/guided/GuidedVideoSectionHeader'
+import { DeskMoveHub } from '../components/guided/DeskMoveHub'
 import { GuidedVideoHero } from '../components/guided/GuidedVideoHero'
 import { GuidedVideoJourneyProgress } from '../components/guided/GuidedVideoJourneyProgress'
 import { GuidedVideoLibraryCard } from '../components/guided/GuidedVideoLibraryCard'
@@ -521,6 +522,11 @@ export function GuidedVideoHomeScreen({ navigation, route }: Props): React.React
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         {playlistId ? (
           <PlaylistView playlistId={playlistId} navigation={navigation} tabPad={tabPad} />
+        ) : library === 'yoga' || !library ? (
+          <DeskMoveHub
+            onOpen={(id) => navigation.navigate('GuidedVideoHome', { playlistId: id })}
+            onBack={() => goBackOrHome(navigation)}
+          />
         ) : (
           <HubView navigation={navigation} tabPad={tabPad} library={library} />
         )}
