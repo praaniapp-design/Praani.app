@@ -6,13 +6,9 @@ import React from 'react'
 import { Platform, StyleSheet, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { EarbudsArt } from '../earbuds/EarbudsArt'
-import {
-  MEMBERSHIP_CORPORATE_RUPEES,
-  MEMBERSHIP_FULL_RUPEES,
-  MEMBERSHIP_HEADPHONES_RUPEES,
-} from '../../constants/MembershipPricing'
+import { MEMBERSHIP_HEADPHONES_RUPEES } from '../../constants/MembershipPricing'
 import { RESETS } from '../../moment/content/resets'
-import { programName, releasedPrograms } from '../../moment/content/programs'
+import { releasedPrograms } from '../../moment/content/programs'
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
 /** ₹1,999 / 365 → "₹5.5". */
@@ -24,7 +20,10 @@ export function valueItems(): { t: string; s: string }[] {
   const progs = releasedPrograms()
   return [
     { t: `${RESETS.length} one-minute resets`, s: 'For meetings, pressure and switching off' },
-    { t: progs.length > 1 ? `${progs.length} short courses` : 'A short course', s: 'About 2 minutes a day' },
+    {
+      t: progs.length > 1 ? `${progs.length} short courses` : 'A short course',
+      s: 'About 2 minutes a day',
+    },
     { t: "What's on your mind?", s: 'Three taps to the right reset' },
   ]
 }
@@ -55,15 +54,7 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
   return (
     <View style={s.card} testID="membership-value-stack">
       <View style={s.glow} pointerEvents="none" />
-      <View style={s.priceRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.price} accessibilityRole="header">
-            {inr(MEMBERSHIP_CORPORATE_RUPEES)}
-            <Text style={s.per}> / year</Text>
-          </Text>
-          <Text style={s.day}>Corporate plan · public price {inr(MEMBERSHIP_FULL_RUPEES)}</Text>
-        </View>
-      </View>
+      <Text style={s.incl}>Included</Text>
       <View style={s.items}>
         {valueItems().map((v) => (
           <View key={v.t} style={s.item}>
@@ -80,13 +71,17 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
       <View style={s.kit}>
         <View style={{ flex: 1 }}>
           <Text style={s.kitT}>Free Praani earbuds</Text>
-          <Text style={s.kitS}>Welcome Kit worth {inr(MEMBERSHIP_HEADPHONES_RUPEES)}, yours to keep</Text>
+          <Text style={s.kitS}>
+            Welcome Kit worth {inr(MEMBERSHIP_HEADPHONES_RUPEES)}, yours to keep
+          </Text>
         </View>
         <EarbudsArt size={compact ? 96 : 112} />
       </View>
       <View style={s.terms}>
         {MEMBERSHIP_TERMS.map((t) => (
-          <Text key={t} style={s.termT}>{t}</Text>
+          <Text key={t} style={s.termT}>
+            {t}
+          </Text>
         ))}
       </View>
     </View>
@@ -94,7 +89,20 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
 }
 
 const s = StyleSheet.create({
-  terms: { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(220,235,225,0.10)', gap: 6 },
+  incl: {
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 22,
+    lineHeight: 28,
+    color: '#EEF3EE',
+    marginBottom: 8,
+  },
+  terms: {
+    marginTop: 16,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(220,235,225,0.10)',
+    gap: 6,
+  },
   termT: { fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20, color: '#9DB0A6' },
   card: {
     marginBottom: 18,

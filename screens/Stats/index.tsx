@@ -338,7 +338,7 @@ export default function StatsScreen() {
 
           {nothingYet ? (
             <Text style={styles.footHint}>
-              Green Moment · Daily Flow on Home · Walk on Home chips — Progress fills as you go.
+              Progress fills as you go.
             </Text>
           ) : null}
         </ScrollView>

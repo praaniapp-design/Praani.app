@@ -23,32 +23,8 @@ export function MembershipPitchCard({ onJoin }: Props): React.ReactElement {
       accessibilityLabel={`${P.pitchTitle}. ${P.pitchPromise}. ${P.joinCta}`}
     >
       <View style={styles.wash} pointerEvents="none" />
-      <Text style={styles.eyebrow}>{P.membership}</Text>
       <Text style={styles.title}>{P.pitchTitle}</Text>
       <Text style={styles.promise}>{P.pitchPromise}</Text>
-
-      <View style={styles.plans}>
-        <View style={[styles.plan, styles.planFeatured]}>
-          <View style={styles.planTop}>
-            <Text style={styles.planName}>{P.pitchCorporateName}</Text>
-            <View style={styles.priceRow}>
-              <Text style={styles.planPrice}>{P.pitchCorporatePrice}</Text>
-              <Text style={styles.planPeriod}>{P.pitchCorporatePeriod}</Text>
-            </View>
-          </View>
-          <Text style={styles.kitLine}>{P.pitchCorporateKit}</Text>
-        </View>
-
-        <View style={styles.plan}>
-          <View style={styles.planTop}>
-            <Text style={styles.planNameMuted}>{P.pitchPublicName}</Text>
-            <View style={styles.priceRow}>
-              <Text style={styles.planPricePublic}>{P.pitchPublicPrice}</Text>
-              <Text style={styles.planPeriodMuted}>{P.pitchPublicPeriod}</Text>
-            </View>
-          </View>
-        </View>
-      </View>
 
       <View style={styles.ctaRow}>
         <Text style={styles.cta}>{P.joinCta}</Text>

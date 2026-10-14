@@ -312,7 +312,7 @@ export const ProductCopy = {
     mobileInvalid: 'Enter a valid 10-digit Indian mobile.',
     mobileUnverifiedHint: 'Not verified yet — you can change this number.',
     pitchTitle: 'Everything, for a year',
-    pitchPromise: 'Free Praani earbuds included.',
+    pitchPromise: '₹1,999 a year, free Praani earbuds included.',
     pitchBody: 'Corporate ₹1,999 / year · Public ₹3,999 / 12 months.',
     pitchCorporateName: 'Corporate',
     pitchCorporatePrice: '₹1,999',
