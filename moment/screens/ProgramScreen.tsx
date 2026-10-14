@@ -23,6 +23,7 @@ import {
   PROGRAM_BY_ID,
   completeClipId,
   introClipId,
+  resolveProgram,
   type Program,
 } from '../content/programs'
 import { RESET_BY_ID } from '../content/resets'
@@ -107,8 +108,7 @@ export default function ProgramScreen(): React.ReactElement {
   const insets = useSafeAreaInsets()
   const reduced = useReducedMotion()
   const [now] = useState(() => qaNow() ?? new Date())
-  const p =
-    PROGRAM_BY_ID[route.params?.programId ?? FIRST_PROGRAM_ID] ?? PROGRAM_BY_ID[FIRST_PROGRAM_ID]
+  const p = resolveProgram(route.params?.programId) ?? PROGRAM_BY_ID[FIRST_PROGRAM_ID]
   const [state, setState] = useState<ProgramState | null>(null)
   const [phase, setPhase] = useState<Phase>('overview')
   const [dayN, setDayN] = useState(1)

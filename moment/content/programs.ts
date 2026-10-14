@@ -310,3 +310,10 @@ export function coursesShort(list: Program[] = releasedPrograms()): string {
   if (list.length > 1) return `${list.length} short courses`
   return list[0] ? `the ${list[0].days.length}-day course` : 'short courses'
 }
+
+/** Resolve a route param to a program: exact id, or the slug without its "-Nd" suffix. */
+export function resolveProgram(param?: string | null): Program | undefined {
+  if (!param) return PROGRAM_BY_ID[FIRST_PROGRAM_ID]
+  const key = String(param).trim().toLowerCase()
+  return PROGRAM_BY_ID[key] ?? PROGRAMS.find((p) => p.id.replace(/-\d+d$/, '') === key)
+}

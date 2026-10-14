@@ -1,7 +1,7 @@
 // Every reachable route at 390px after onboarding, viewport + full scroll. node scripts/shot-theme-a-routes.mjs
 import { chromium } from 'playwright'
 const B = 'http://localhost:8082'
-const R = (process.env.R || 'breathe,walk,video,yoga,sound,listen,clear-head,habits,checkin,mood-journey,daily-flow,reset,explore,membership,membership/headphones,profile/about,privacy-promise,legal/privacy,stats,profile,mind,moment,resets,program/calm-before-meetings,nope-404').split(',')
+const R = (process.env.R || 'breathe,walk,video,yoga,sound,listen,clear-head,habits,checkin,mood-journey,daily-flow,reset,explore,membership,membership/headphones,profile/about,privacy-promise,legal/privacy,stats,profile,mind,moment,resets,program/work-stress-reset-7d,program/calm-before-meetings,program/switch-off-after-work-5d,program/confidence-at-work-7d,nope-404').split(',')
 const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome' })
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
 const page = await ctx.newPage()
