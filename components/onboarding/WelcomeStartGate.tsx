@@ -1,7 +1,6 @@
 /**
- * Premium welcome — two crafted beats with Moment continuity:
- * 1) Intro splash (brand + promise + Continue)
- * 2) Start gate (Start CTA + calm optional fields + Skip / Sign in)
+ * Premium welcome — one screen (intro merged into the gate, 15 Oct 2026):
+ * Start gate (Start CTA + calm optional fields + Skip / Sign in)
  */
 import React, { useEffect, useRef, useState } from 'react'
 import {
@@ -56,7 +55,8 @@ export function WelcomeStartGate({
   onSignIn,
 }: Props): React.ReactElement {
   const reduced = usePrefersReducedMotion()
-  const [phase, setPhase] = useState<Phase>('intro')
+  // One screen: brand + promise + optional name/mobile + Start (the separate intro beat was an extra tap).
+  const [phase, setPhase] = useState<Phase>('gate')
   const heroOp = useRef(new Animated.Value(reduced ? 1 : 0)).current
   const heroY = useRef(new Animated.Value(reduced ? 0 : 16)).current
   const gateOp = useRef(new Animated.Value(0)).current
@@ -66,6 +66,8 @@ export function WelcomeStartGate({
     if (reduced) {
       heroOp.setValue(1)
       heroY.setValue(0)
+      gateOp.setValue(1)
+      gateY.setValue(0)
       return
     }
     Animated.parallel([
@@ -82,6 +84,8 @@ export function WelcomeStartGate({
         useNativeDriver: true,
       }),
     ]).start()
+    openGate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced, heroOp, heroY])
 
   const openGate = () => {

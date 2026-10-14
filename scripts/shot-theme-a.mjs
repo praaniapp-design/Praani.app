@@ -54,8 +54,6 @@ async function clickFirstOption(skip = /Skip|Close|Back|‹|Not now|Home|Sounds|
 await page.goto(`${B}/?at=${AT}&day=${DAY}`, { waitUntil: 'domcontentloaded', timeout: 180000 })
 await wait(7000)
 await snap('welcome')
-await clickText(/^Continue$/)
-await snap('welcome-gate')
 await clickText(/^Start my first reset$|^Start$/)
 await snap('privacy-promise')
 await clickText(/^Continue$/)

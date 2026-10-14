@@ -341,7 +341,7 @@ export default function ProgramScreen(): React.ReactElement {
             <Stagger i={1} reduced={reduced} style={{ width: '100%' }}>
               <View style={s.actionCard} testID="program-action">
                 <Text style={s.actionT}>{day.action}</Text>
-                <Text style={s.actionS}>One small thing. Do it once today.</Text>
+                <Text style={s.actionS}>Do it once today.</Text>
               </View>
             </Stagger>
             <Stagger i={2} reduced={reduced} style={{ alignItems: 'center', width: '100%' }}>
@@ -364,6 +364,11 @@ export default function ProgramScreen(): React.ReactElement {
                   {outcome === 'better'
                     ? 'Good. Noted.'
                     : 'Thanks. Tomorrow tries a different angle.'}
+                </Text>
+              ) : null}
+              {dayN < p.days.length ? (
+                <Text style={[s.cap, { marginTop: 16 }]} testID="program-next-day">
+                  Day {dayN + 1} opens tomorrow morning.
                 </Text>
               ) : null}
             </Stagger>
