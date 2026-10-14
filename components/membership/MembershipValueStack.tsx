@@ -33,9 +33,8 @@ export function valueItems(): { t: string; s: string }[] {
 
 /** Plain terms, shown before paying. Billing is a one-time Razorpay order (services/billing/kitCheckout.ts). */
 export const MEMBERSHIP_TERMS = [
-  'One payment for 12 months of full access.',
-  'Does not renew automatically. Nothing to cancel.',
-  'Earbuds kit ships to your address after payment.',
+  'One payment. Does not renew automatically, so there is nothing to cancel.',
+  'Earbuds come with the work-email plan and ship after payment.',
 ]
 
 function Check() {
@@ -59,9 +58,11 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
       <View style={s.glow} pointerEvents="none" />
       <Text style={s.price} accessibilityRole="header">
         {inr(MEMBERSHIP_CORPORATE_RUPEES)}
-        <Text style={s.per}> / year</Text>
+        <Text style={s.per}> with a work email</Text>
       </Text>
-      <Text style={[s.day, { marginBottom: 16 }]}>Everything below, for 12 months.</Text>
+      <Text style={[s.day, { marginBottom: 16 }]}>
+        Access until 31 March. Without a work email, ₹3,999 for 12 months.
+      </Text>
       <View style={s.items}>
         {valueItems().map((v) => (
           <View key={v.t} style={s.item}>
@@ -79,7 +80,7 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
         <View style={{ flex: 1 }}>
           <Text style={s.kitT}>Free Praani earbuds</Text>
           <Text style={s.kitS}>
-            Welcome Kit worth {inr(MEMBERSHIP_HEADPHONES_RUPEES)}, yours to keep
+            With the work-email plan, worth {inr(MEMBERSHIP_HEADPHONES_RUPEES)}
           </Text>
         </View>
         <EarbudsArt size={compact ? 96 : 112} />

@@ -1339,8 +1339,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         >
           <StudioCard>
             <Text style={styles.deferredLead}>
-              Continuity for desk-day Moments — Corporate ₹1,999 / financial year or Public ₹3,999 /
-              year.
+              Work email ₹1,999 until 31 March, or ₹3,999 for 12 months.
             </Text>
             {memberType === 'corporate' ? (
               <Text style={styles.deferredKit}>

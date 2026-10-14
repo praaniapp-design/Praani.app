@@ -564,7 +564,7 @@ export function ResetFlow({
                   Every reset, {coursesShort()}, and{' '}
                   <Text style={s.titleAccent}>free Praani earbuds</Text> worth ₹1,500.
                 </Text>
-                <Text style={s.inviteCta}>₹1,999 a year · see what's included →</Text>
+                <Text style={s.inviteCta}>₹1,999 with a work email · see what's included →</Text>
               </Pressable>
             ) : null}
             <Pressable onPress={backToPick} style={s.quiet}>
