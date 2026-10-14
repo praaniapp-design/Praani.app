@@ -144,7 +144,7 @@ export default function StatsScreen() {
           <Text style={styles.title}>Progress</Text>
           <Text style={styles.subtitle}>
             {nothingYet
-              ? 'Finish one Moment — your streak starts here.'
+              ? 'Nothing yet.'
               : 'Your resets, adding up.'}
           </Text>
 
@@ -155,10 +155,9 @@ export default function StatsScreen() {
               accessibilityRole="button"
               accessibilityLabel="Open Moment — about 90 seconds"
             >
-              <Text style={styles.emptyHeroEyebrow}>START HERE</Text>
               <Text style={styles.emptyHeroTitle}>One Moment for right now.</Text>
               <Text style={styles.emptyHeroBody}>
-                Tap the green Moment button — about 90 seconds. Today's plan stays on Home.
+                About a minute. Your streak starts here.
               </Text>
               <View style={styles.emptyHeroCta}>
                 <Text style={styles.emptyHeroCtaText}>Open Moment</Text>
@@ -396,9 +395,11 @@ const styles = StyleSheet.create({
   },
 
   emptyHero: {
-    backgroundColor: PraaniTheme.ink,
+    backgroundColor: '#14231D',
+    borderWidth: 1,
+    borderColor: 'rgba(143,209,168,0.08)',
     borderRadius: 24,
-    padding: 22,
+    padding: 24,
     marginBottom: 14,
     gap: 8,
   },
@@ -425,7 +426,7 @@ const styles = StyleSheet.create({
   emptyHeroCta: {
     alignSelf: 'flex-start',
     marginTop: 4,
-    backgroundColor: '#14231D',
+    backgroundColor: '#8FD1A8',
     borderRadius: 999,
     paddingHorizontal: 18,
     paddingVertical: 12,
@@ -433,7 +434,7 @@ const styles = StyleSheet.create({
   emptyHeroCtaText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: PraaniTheme.ink,
+    color: '#0B1411',
     letterSpacing: -0.1,
   },
 

@@ -1,0 +1,76 @@
+# Theme A "Evergreen Night": app-wide audit (15 Oct 2026)
+
+**Source of truth:** `constants/theme.ts`. Legacy theme files (`HomeStudioTheme`, `PraaniTheme`, `AppTheme`, `HabitTheme`, `YogaSessionTheme`, `Breathe*`, `moment/theme/tokens.ts` palettes, `resetPalette`) now derive from it or are set to its values. So the old light tokens can't come back through a screen that still imports them.
+
+**Design system:** `components/ds/` contains:
+- `Text`: display/title/heading/body/caption/eyebrow/price.
+- `Button`: primary mint / secondary hairline / quiet.
+- `Card`: 24 radius, 8% mint hairline, inner gradient.
+- `Screen` + `Atmosphere`: radial glow + 2.5% grain, 24px margins.
+- `Sheet`.
+- `PressScale`: spring to 0.97, light haptic on native, 44px minimum.
+- `useEntrance`: 520ms, 12px rise, 60ms stagger.
+- `useBreath`: 8s sphere breath with counter-phase halo.
+
+All motion respects reduce-motion.
+
+**Method:**
+- Playwright at 390px with a fresh profile.
+- `scripts/shot-theme-a.mjs` covers the full new-user journey (30 frames).
+- `scripts/shot-theme-a-routes.mjs` visits 25 routes, takes a viewport shot and a scrolled-to-bottom shot of each, and runs an automatic "light block" detector: a box of 120×60px or larger with background luminance >170 counts as a hit.
+- **Final result: 0 light blocks on every route.**
+
+| Screen / state | Shot | Theme | Declutter | Contrast / tap | Notes / fixes |
+|---|---|---|---|---|---|
+| Boot / loading | (html shell) | ✅ | ✅ | ✅ | `public/index.html`, `AppBootstrapScreen`, manifest, splash all `#0B1411` |
+| Welcome | theme-a-01 | ✅ | ✅ | ✅ | |
+| Welcome gate (name/mobile) | theme-a-02 | ✅ | ✅ | ✅ | Grey form card fixed (light rgba). Placeholder/labels lifted to AA |
+| Privacy promise | theme-a-03, route-privacy-promise | ✅ | ✅ | ✅ | Card removed; honest copy (see below) |
+| Mind flow 1–3 + pick | theme-a-04..07, 15, 16 | ✅ | ✅ | ✅ | |
+| Reset player | theme-a-08 | ✅ | ✅ | ✅ | New PlaybackControls: progress, Back 10s, labelled Play/Pause, 52/68px targets |
+| Outcome / done | theme-a-09, 10 | ✅ | ✅ | ✅ | |
+| Earbuds moment (after first reset) | theme-a-11 | ✅ | ✅ | ✅ | Copy cut to one title + one line |
+| Membership (Plan) | theme-a-12, route-membership | ✅ | ✅ | ✅ | Price first; 3 benefits + earbuds kit; terms visible (one payment, 12 months, no auto-renew, kit ships after payment) |
+| Welcome Kit claim (locked) | route-membership_headphones | ✅ | ✅ | ✅ | |
+| Home | theme-a-14, home-variant-b | ✅ | ✅ | ✅ | Rebuilt on ds; 4 variants reviewed, B shipped. No sphere |
+| Explore / resets | theme-a-17, 18, route-resets | ✅ | ◐ | ✅ | Kept; programs shelf + "Right now" list |
+| Program overview / intro / reset / action / day done | theme-a-19..23, 29 | ✅ | ✅ | ✅ | |
+| Moment (centre button) | theme-a-30, route-moment | ✅ | ✅ | ✅ | Sphere lives here |
+| Progress (empty + active) | theme-a-25, route-stats | ✅ | ✅ | ✅ | Empty card was `PraaniTheme.ink` (now light) → dark card, mint CTA, copy shortened |
+| Sounds | theme-a-26, route-sound | ✅ | ✅ | ✅ | Eyebrow and explanations removed |
+| You / Profile | theme-a-27, route-profile | ✅ | ✅ | ✅ | Light listening card + grey membership card fixed; subtitle removed; privacy row honest |
+| Breathe, Walk, Yoga, Video library | route-breathe/walk/yoga/video | ✅ | ◐ | ✅ | Legacy modality hubs: dark; copy still longer than the core path |
+| Clear your head, Habits, Daily flow, Reset picker, Explore studio, Mood journey | route-* | ✅ | ◐ | ✅ | Legacy, off the main path (reachable from Home movement / deep links) |
+| Sheets, dialogs, overlays | ConfirmDialog, PaywallSheet, BillingPaywallProvider, SessionRecoveryModal, CheckoutPreparing, IosAddToHome, FormSelect | ✅ | — | ✅ | Light scrims fixed |
+| Offline banner | — | ✅ | — | ✅ | Was ink-on-light |
+| 404 | route-nope-404 | ✅ | ✅ | ✅ | |
+
+◐ means themed and readable, but not yet cut to the one-headline / one-line rule.
+
+## Privacy wording
+
+What the code does:
+- Moment answers and reset/course history live in device storage (`moment/state/resetStore.ts`, `programStore.ts`).
+- When signed in, mood and practice totals sync to the member's own Supabase rows (`services/sync/userStateSync.ts`, `practiceDailyRollup.ts`).
+- There is no employer or company view anywhere.
+
+Chosen wording: **"Your answers stay on this phone. Praani has no employer view."**, plus a line that signed-in progress backs up to the member's own account.
+
+"Stays on your phone" is not used for everything, and neither is "we never share", because cloud sync exists and a promise about future behaviour can't be shown in code. Places changed:
+- `PrivacyPromise.tsx`
+- `Profile/index.tsx`
+- `MembershipValueStack.tsx`
+- `PraaniBudsStep.tsx`
+
+## Accessibility
+
+- Text tokens on `#0B1411`: primary 16.9:1, secondary 8.3:1, muted 5.0:1, accent 10.6:1 (all AA).
+- Body text is 15–16px in ds and the core path; tab labels raised to 12px.
+- Icon buttons in ds/player/Home carry `accessibilityLabel`.
+- The legacy modality hubs still contain some 11–13px captions; next pass.
+
+## Not done / next
+
+- Rewriting the legacy modality hubs (Breathe/Walk/Yoga/Video/Habits/Daily flow) on `components/ds`.
+- Medito-era `listen/*` routes still exist in navigation; `listen` already lands on Explore.
+- Native iOS/Android not tested.

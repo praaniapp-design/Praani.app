@@ -24,7 +24,7 @@ export function OfflineBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: PraaniTheme.ink,
+    backgroundColor: '#1B2E26',
     paddingHorizontal: 16,
     paddingBottom: 10,
     zIndex: 999,
