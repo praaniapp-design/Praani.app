@@ -17,8 +17,16 @@ function currentEntry(): string | null {
 /** Remember a shared membership or kit link before welcome replaces the URL. */
 export function capturePendingEntryPath(): void {
   try {
+    if (typeof window === 'undefined') {
+      return
+    }
     const entry = currentEntry()
-    if (!entry || typeof window === 'undefined') {
+    if (!entry) {
+      // A fresh visit to another deep link wins over an older shared link from this tab.
+      const path = window.location.pathname.replace(/\/$/, '')
+      if (path && path !== '/') {
+        window.sessionStorage.removeItem(STORAGE_KEY)
+      }
       return
     }
     window.sessionStorage.setItem(STORAGE_KEY, entry)
