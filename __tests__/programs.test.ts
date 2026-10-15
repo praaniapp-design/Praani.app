@@ -45,8 +45,8 @@ describe('program data', () => {
     const cbm = PROGRAM_BY_ID['calm-before-meetings-5d']
     for (const d of cbm.days) expect(PROGRAM_CLIPS[introClipId(cbm, d.n)]).toBeDefined()
     expect(PROGRAM_CLIPS[completeClipId(cbm)]).toBeDefined()
-    // Every released program ships a voiced intro for each day + a completion clip.
-    for (const p of PROGRAMS.filter((x) => programReady(x))) {
+    // Every released program except the text-only Focus and Start ships a voiced intro for each day + a completion clip.
+    for (const p of PROGRAMS.filter((x) => programReady(x) && x.id !== 'focus-and-start-5d')) {
       for (const day of p.days) {
         expect(PROGRAM_CLIPS[introClipId(p, day.n)]?.duration_sec).toBeGreaterThan(10)
       }
@@ -62,6 +62,24 @@ describe('program data', () => {
         expect(RESET_BY_ID[day.core].duration_sec).toBeLessThanOrEqual(90)
       }
     }
+  })
+  it('on-screen intro carries the spoken script, not a stub', () => {
+    for (const p of PROGRAMS.filter((x) => programReady(x))) {
+      for (const day of p.days) {
+        expect(day.intro.split(/\s+/).length).toBeGreaterThanOrEqual(20)
+      }
+    }
+  })
+  it('Focus and Start is built from existing resets', () => {
+    const f = PROGRAM_BY_ID['focus-and-start-5d']
+    expect(f.days.map((d: { core: string }) => d.core)).toEqual([
+      'when-you-cant-start',
+      'too-many-tabs-open',
+      'when-you-cant-focus',
+      'pick-the-one-thing',
+      'when-everything-feels-urgent',
+    ])
+    expect(programReady(f)).toBe(true)
   })
   it('never mentions money words', () => {
     expect(JSON.stringify(PROGRAMS)).not.toMatch(/reimburs|bank/i)
@@ -145,9 +163,10 @@ describe('membership course copy', () => {
       'calm-before-meetings-5d',
       'switch-off-after-work-5d',
       'confidence-at-work-7d',
+      'focus-and-start-5d',
     ])
     expect(coursesPhrase()).toBe('short courses like the 7-Day Work Stress Reset')
-    expect(coursesShort()).toBe('4 short courses')
+    expect(coursesShort()).toBe('5 short courses')
     expect(coursesPhrase(rel.slice(0, 1))).toBe('the 7-Day Work Stress Reset')
     expect(coursesShort(rel.slice(0, 1))).toBe('the 7-day course')
   })

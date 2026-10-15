@@ -129,7 +129,7 @@ export const WEEKLY_FEATURED: WeeklyDayDef[] = [
     },
     evening: {
       modality: 'meditate',
-      title: '60-Second Reset',
+      title: 'A Short Reset',
       subtitle: '1:31 · guided reset · settle in',
       tagline: 'Soft Thursday close',
       essentialsId: '60-second-reset',

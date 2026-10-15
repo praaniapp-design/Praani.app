@@ -134,7 +134,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
       {
         modality: 'listen',
         soundTrackId: '60-second-reset',
-        label: '60-Second Reset',
+        label: 'A Short Reset',
       },
     ],
   },

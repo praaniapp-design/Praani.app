@@ -237,7 +237,7 @@ export const DEFAULT_CUSTOM_DAILY_FLOW: DailyRoutineStep[] = [
   {
     modality: 'listen',
     soundTrackId: '60-second-reset',
-    label: '60-Second Reset · 1:31',
+    label: 'A Short Reset · 1:31',
   },
 ]
 

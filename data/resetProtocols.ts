@@ -81,7 +81,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
         label: 'Physiological sigh',
       },
       { modality: 'breathe', techniqueId: 'box', durationSec: 120, label: 'Box breathing' },
-      { modality: 'listen', soundTrackId: '60-second-reset', label: '60-Second Reset · 1:31' },
+      { modality: 'listen', soundTrackId: '60-second-reset', label: 'A Short Reset · 1:31' },
     ],
   },
   {
@@ -219,7 +219,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
         label: 'Physiological sigh',
       },
       { modality: 'breathe', techniqueId: 'long-exhale', durationSec: 120, label: 'Long exhale' },
-      { modality: 'listen', soundTrackId: '60-second-reset', label: '60-Second Reset · 1:31' },
+      { modality: 'listen', soundTrackId: '60-second-reset', label: 'A Short Reset · 1:31' },
     ],
   },
 ]

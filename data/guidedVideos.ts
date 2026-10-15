@@ -765,6 +765,16 @@ const CURATED_ALL: GuidedVideo[] = [
 ]
 const CURATED_CACHE = new Map<GuidedPlaylistId, GuidedVideo[]>()
 
+/** Full imported catalogue for a playlist, before workday curation (tests, audits, restore). */
+export function rawVideosForPlaylist(playlistId: GuidedPlaylistId): GuidedVideo[] {
+  return RAW_SORTED(playlistId)
+}
+
+/** Every yoga-library playlist, including those kept out of the Desk yoga hub. */
+export function allYogaLibraryPlaylists(): GuidedPlaylist[] {
+  return GUIDED_PLAYLISTS.filter((p) => p.library === 'yoga')
+}
+
 /** Playlist videos. Desk yoga + stretch go through the workday curation; other playlists are unchanged. */
 export function videosForPlaylist(playlistId: GuidedPlaylistId): GuidedVideo[] {
   if (!isCuratedPlaylist(playlistId)) {

@@ -51,7 +51,7 @@ export interface ResetTrack {
 
 /** Always-available quick reset on Moment and the honest fallback. */
 export const QUICK_RESET_ID = 'just-need-a-reset'
-/** Breath-led 60-Second Reset — stays in Explore; legacy listen ids map here. */
+/** Breath-led "A Short Reset" (was 60-Second Reset; audio runs 1:31) — stays in Explore; legacy listen ids map here. */
 export const BREATHER_ID = '60-second-reset'
 /** "New" pill lasts this long after `added`. */
 export const NEW_DAYS = 14
