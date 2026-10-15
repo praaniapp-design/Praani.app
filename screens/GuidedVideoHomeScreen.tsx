@@ -579,6 +579,7 @@ export function GuidedVideoHomeScreen({ navigation, route }: Props): React.React
           <DeskMoveHub
             onOpen={(id) => navigation.navigate('GuidedVideoHome', { playlistId: id })}
             onBack={() => goBackOrHome(navigation)}
+            onOpenSession={(courseId) => navigation.navigate('YogaCourseDetail', { courseId })}
           />
         ) : (
           <HubView navigation={navigation} tabPad={tabPad} library={library} />
