@@ -129,7 +129,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   privacy: {
     id: 'privacy',
     title: 'Privacy policy',
-    summary: `Last updated ${LEGAL_UPDATED_ON}. How Praani collects, uses, and stores personal data.`,
+    summary: `Last updated ${LEGAL_UPDATED_ON}. What stays on your phone, what we store, and who can see it.`,
     sections: [
       {
         heading: 'Who this covers',
@@ -138,53 +138,67 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         ],
       },
       {
-        heading: 'What we collect',
+        heading: 'What stays on your phone',
         paragraphs: [
-          'Account: mobile number, name, optional company name, and work email if you choose corporate membership or a Welcome Kit. If you set a PIN — at signup or later in the app — we store a one-way hash of the PIN (never the PIN itself) and your date of birth so you can reset it.',
+          'Your answers to check-ins and questions stay on your phone. We do not upload them.',
+          'Praani has no employer view. Nobody at your company can see your practice, mood or answers, and we do not share individual practice with employers.',
+        ],
+      },
+      {
+        heading: 'What we store when you sign in',
+        paragraphs: [
+          'Account: mobile number, name, and optional company name. If you use the corporate employee plan or claim a Welcome Kit, we also keep your work email. If you set a PIN, we store a one-way hash of it (never the PIN itself) and your date of birth so you can reset it.',
+          'Progress: when you are signed in, your mood check-ins and practice totals back up to your own Praani account so you can continue on another device.',
           'Payments: Razorpay processes the card or UPI payment. We store order and payment identifiers, plan, amount, and membership end date. We do not store your card number.',
-          'Shipping: if you claim a Welcome Kit, we collect the delivery address and related fields you submit.',
-          'Practice: yoga, mood, routine, and similar progress may stay on your device and, when you are signed in, sync to your account so you can continue on another device. Habits and some journey data may remain on the device only.',
-          'App operation: basic device and browser information needed to run the web app, install prompts, and (if you opt in) push notifications. Praani does not use advertising trackers and does not sell your data.',
+          'Shipping: if you claim a Welcome Kit, we collect the delivery address and related details you submit.',
+          'App operation: basic device and browser information needed to run the web app and, if you opt in, push notifications. Praani does not use advertising trackers and does not sell your data.',
+        ],
+      },
+      {
+        heading: 'Who can see it',
+        paragraphs: [
+          'Someone at Praani who has access to our database can technically see a signed-in member’s mood and practice totals. We use that access only to run, secure and support the service, not to share with employers.',
+          'Our providers see only what they need to do their job: Razorpay for payment, email delivery for confirmation and shipping mail, and the hosting and database services that run praani.app.',
+          'We may disclose information if Indian law requires it.',
         ],
       },
       {
         heading: 'Why we use it',
         paragraphs: [
-          'To create and secure your account, take payment, unlock membership, send work-email confirmation, ship the Welcome Kit, issue a receipt, provide support, prevent abuse, and improve the studio.',
+          'To create and secure your account, take payment, unlock membership, confirm your work email, ship the Welcome Kit, issue a receipt, give support, prevent abuse, and improve Praani.',
           'We do not use your data to show third-party ads.',
         ],
       },
       {
-        heading: 'Who we share with',
+        heading: 'Helplines',
         paragraphs: [
-          'Razorpay, to process payment. Email delivery, to send confirmation and shipping mail. Hosting and database providers that run praani.app. We share only what that provider needs to do that job.',
-          'We may disclose information if Indian law requires it.',
+          'Helpline numbers in the app are for information only. Praani does not operate them and cannot respond in a crisis. If you are in danger or distress, call a local emergency number or a helpline right away.',
         ],
       },
       {
         heading: 'How long we keep it',
         paragraphs: [
           'Account and payment records are kept while membership may need to be verified, refunded, or audited, and then as long as tax or bookkeeping rules require.',
-          'You can clear practice data on a device in Profile. To correct or delete personal data we hold in the cloud, email support. We will say if the law requires us to keep a record (for example a payment).',
+          'To correct or delete personal data we hold in the cloud, email support. We will tell you if the law requires us to keep a record, such as a payment.',
         ],
       },
       {
         heading: 'Your choices',
         paragraphs: [
           'You may access, correct, or request deletion of your personal data by emailing support. You may withdraw consent for optional items such as work email or push notifications.',
-          'You may also clear local progress in Profile → Manage data. That does not delete the cloud account.',
+          'You can clear what is saved on your phone in Profile → Manage data. That does not delete your cloud account.',
         ],
       },
       {
         heading: 'Security',
         paragraphs: [
-          'If you set a PIN, it is stored as a hash. Payments go through Razorpay. No method is perfect; keep your PIN and email access to yourself.',
+          'If you set a PIN, it is stored as a hash. Payments go through Razorpay. No method is perfect, so keep your PIN and email access to yourself.',
         ],
       },
       {
         heading: 'Children',
         paragraphs: [
-          'Praani is not directed at children under 18. We do not knowingly keep accounts for them. If you believe we have, email support and we will delete the account.',
+          'Praani is not for children under 18. We do not knowingly keep accounts for them. If you believe we have, email support and we will delete the account.',
         ],
       },
       {
