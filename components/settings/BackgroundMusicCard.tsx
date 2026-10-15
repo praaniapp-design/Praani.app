@@ -102,7 +102,7 @@ const st = StyleSheet.create({
   credit: {
     color: PraaniTheme.muted,
     fontFamily: HomeFonts.regular,
-    fontSize: 11.5,
+    fontSize: 14,
     paddingHorizontal: 16,
     paddingBottom: 14,
     paddingTop: 2,

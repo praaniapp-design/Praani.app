@@ -32,9 +32,13 @@ export const PoseIllustration: React.FC<PoseIllustrationProps> = ({
     )
   }
 
+  /** Evergreen Night: tint the colour illustrations to a mint/neutral monochrome on web. */
   const groundStyle: ImageStyle | null =
-    contentPosition === 'bottom' && Platform.OS === 'web'
-      ? ({ objectPosition: 'center bottom' } as ImageStyle)
+    Platform.OS === 'web'
+      ? ({
+          filter: 'grayscale(1) sepia(0.35) hue-rotate(75deg) saturate(1.4) brightness(1.15)',
+          ...(contentPosition === 'bottom' ? { objectPosition: 'center bottom' } : null),
+        } as ImageStyle)
       : null
 
   return (

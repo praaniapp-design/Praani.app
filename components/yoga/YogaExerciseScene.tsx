@@ -154,7 +154,6 @@ const styles = StyleSheet.create({
     height: '100%',
     ...Platform.select({
       web: {
-        filter: 'grayscale(1) sepia(0.35) hue-rotate(75deg) saturate(1.4) brightness(1.15)',
         objectFit: 'contain',
         objectPosition: 'center bottom',
       },

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Animated, Platform, StyleSheet, View } from 'react-native'
+import { Animated, StyleSheet, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { POSE_MAP, getNeighbors } from '../data/yoga-data'
@@ -154,11 +154,6 @@ const s = StyleSheet.create({
   heroImg: {
     width: 176,
     height: 176,
-    ...(Platform.OS === 'web'
-      ? ({
-          filter: 'grayscale(1) sepia(0.35) hue-rotate(75deg) saturate(1.4) brightness(1.15)',
-        } as object)
-      : null),
   },
   eyebrow: { textAlign: 'center' },
   title: { textAlign: 'center', marginTop: 8 },
