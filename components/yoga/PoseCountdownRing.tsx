@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: '#9DB0A6',
     marginTop: 2,
     letterSpacing: 1.4,

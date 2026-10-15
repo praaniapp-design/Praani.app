@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   reassure: {
     marginTop: 16,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textMuted,
     textAlign: 'center',
   },
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   quiet: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   pressed: { opacity: 0.9 },

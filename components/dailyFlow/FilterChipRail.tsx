@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
   },
   chipTextOn: {

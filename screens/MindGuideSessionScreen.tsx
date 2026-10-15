@@ -308,13 +308,13 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.muted,
     letterSpacing: 0.3,
   },
   situationEyebrow: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     letterSpacing: 0.2,
     marginTop: 8,
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   },
   stepNumText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
   },
   stepText: {
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
   accHeadText: { flex: 1 },
   accLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.1,
     color: PraaniTheme.muted,
     marginBottom: 3,
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   },
   resourceDetail: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 2,
   },

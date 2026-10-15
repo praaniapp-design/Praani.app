@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   labelCompact: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     color: YogaSessionTheme.chromeMuted,
     letterSpacing: 0.8,
   },
@@ -87,5 +87,5 @@ const styles = StyleSheet.create({
     color: YogaSessionTheme.chromeInk,
     letterSpacing: -0.2,
   },
-  sub: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 2 },
+  sub: { fontSize: 14, color: YogaTheme.textMuted, marginTop: 2 },
 })

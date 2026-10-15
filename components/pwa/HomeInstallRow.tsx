@@ -72,13 +72,13 @@ const styles = StyleSheet.create({
   },
   body: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
   },
   dismiss: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.muted,
   },
 })

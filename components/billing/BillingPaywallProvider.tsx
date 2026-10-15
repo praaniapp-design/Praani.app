@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   budsEyebrow: {
     color: 'rgba(233,201,139,.85)',
     fontFamily: 'Inter_700Bold',
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 2.2,
     textTransform: 'uppercase',
   },
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   budsChipText: {
     color: '#E9C98B',
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.3,
   },
   budsCta: {
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   },
   budsCtaT: { color: '#0B1411', fontFamily: 'Fraunces_400Regular', fontSize: 18 },
   budsLater: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
-  budsLaterT: { color: 'rgba(225,236,226,.62)', fontFamily: 'Inter_500Medium', fontSize: 13.5 },
+  budsLaterT: { color: 'rgba(225,236,226,.62)', fontFamily: 'Inter_500Medium', fontSize: 14 },
   exhaustedBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(5,10,8,0.45)',
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   },
   kitChipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.primary,
     letterSpacing: -0.1,
   },

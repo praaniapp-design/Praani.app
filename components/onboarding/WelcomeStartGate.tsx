@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingHorizontal: 2,
   },
-  optionalNote: { fontSize: 12, color: 'rgba(157,176,166,0.8)', marginTop: 10 },
+  optionalNote: { fontSize: 14, color: 'rgba(157,176,166,0.8)', marginTop: 10 },
   ctaBlock: {
     width: '100%',
     gap: 10,
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   },
   pendingNote: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: palette.muted,
     textAlign: 'center',
@@ -417,13 +417,13 @@ const styles = StyleSheet.create({
   },
   verifiedHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: palette.ink,
     marginTop: 8,
   },
   errorText: {
     fontFamily: HomeFonts.regular,
-    fontSize: 12,
+    fontSize: 14,
     color: '#F2A097',
     marginTop: 8,
   },

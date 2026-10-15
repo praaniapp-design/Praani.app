@@ -50,7 +50,7 @@ export function EarbudsArt({ size = 220 }: { size?: number }) {
       <Rect x={62} y={98} width={136} height={86} rx={40} fill="url(#case)" />
       <Path d="M62 128c0-20 18-34 40-34h56c22 0 40 14 40 34v2H62z" fill="url(#lid)" />
       <Rect x={62} y={128} width={136} height={2.2} fill="#0B1612" opacity={0.5} />
-      <Rect x={76} y={104} width={108} height={7} rx={3.5} fill="#FFFFFF" opacity={0.12} />
+      <Rect x={76} y={104} width={108} height={7} rx={3.5} fill="#EEF3EE" opacity={0.12} />
       <Ellipse cx={130} cy={160} rx={3.2} ry={3.2} fill="#9FD0B0" opacity={0.9} />
       {/* left bud */}
       <G transform="translate(70 34) rotate(-14 30 30)">
@@ -61,7 +61,7 @@ export function EarbudsArt({ size = 220 }: { size?: number }) {
         <Ellipse cx={22} cy={30} rx={9} ry={10} fill="url(#tip)" />
         <Path
           d="M30 10c8-2 16 2 19 9"
-          stroke="#FFFFFF"
+          stroke="#EEF3EE"
           strokeWidth={2.2}
           strokeLinecap="round"
           fill="none"
@@ -77,7 +77,7 @@ export function EarbudsArt({ size = 220 }: { size?: number }) {
         <Ellipse cx={38} cy={30} rx={9} ry={10} fill="url(#tip)" />
         <Path
           d="M11 13c5-5 14-6 20-3"
-          stroke="#FFFFFF"
+          stroke="#EEF3EE"
           strokeWidth={2.2}
           strokeLinecap="round"
           fill="none"

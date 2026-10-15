@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
     backgroundColor: YogaTheme.accentLight,
     borderColor: YogaTheme.accent,
   },
-  pillText: { fontSize: 13, fontWeight: '600', color: YogaTheme.textSecondary },
+  pillText: { fontSize: 14, fontWeight: '600', color: YogaTheme.textSecondary },
   pillTextActive: { color: YogaTheme.accent },
 })

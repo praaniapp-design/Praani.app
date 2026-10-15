@@ -164,13 +164,13 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     marginTop: 4,
   },
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.4,
     color: HabitTheme.textMuted,
     marginBottom: 12,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   },
   cardStreak: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     marginTop: 2,
   },

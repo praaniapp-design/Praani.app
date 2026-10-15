@@ -92,7 +92,7 @@ function DayList({ p, states, current }: { p: Program; states: string[]; current
             </View>
             <View style={{ flex: 1 }}>
               <Text
-                style={[s.dayT, st === 'locked' && !isCur && { color: 'rgba(241,245,238,.55)' }]}
+                style={[s.dayT, st === 'locked' && !isCur && { color: 'rgba(238,243,238,.55)' }]}
               >
                 {d.title}
               </Text>
@@ -448,18 +448,18 @@ const s = StyleSheet.create({
   kicker: {
     color: P.muted,
     fontFamily: FONT.uiBold,
-    fontSize: 10.5,
+    fontSize: 11,
     letterSpacing: 1.8,
     textTransform: 'uppercase',
   },
   close: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
-  closeT: { color: P.muted, fontFamily: FONT.ui, fontSize: 13.5 },
+  closeT: { color: P.muted, fontFamily: FONT.ui, fontSize: 14 },
   body: { alignItems: 'center', width: '100%', maxWidth: 440, alignSelf: 'center', marginTop: 10 },
   stage: { height: 250, alignItems: 'center', justifyContent: 'center' },
   eyebrow: {
     color: 'rgba(233,201,139,.78)',
     fontFamily: FONT.uiBold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 2.4,
     textTransform: 'uppercase',
     textAlign: 'center',
@@ -500,7 +500,7 @@ const s = StyleSheet.create({
   progressT: {
     color: P.muted,
     fontFamily: FONT.ui,
-    fontSize: 12.5,
+    fontSize: 14,
     textAlign: 'center',
     marginTop: 10,
   },
@@ -512,7 +512,7 @@ const s = StyleSheet.create({
     borderColor: 'rgba(225,236,226,.22)',
     backgroundColor: 'rgba(255,255,255,.04)',
   },
-  lockT: { color: '#8FD1A8', fontFamily: FONT.uiBold, fontSize: 13.5, letterSpacing: 0.2 },
+  lockT: { color: '#8FD1A8', fontFamily: FONT.uiBold, fontSize: 14, letterSpacing: 0.2 },
   days: {
     marginTop: 26,
     width: '100%',
@@ -542,13 +542,13 @@ const s = StyleSheet.create({
   },
   dayDotDone: { backgroundColor: '#8FD1A8', borderColor: '#8FD1A8' },
   dayDotCur: { borderColor: 'rgba(233,201,139,.85)', borderWidth: 1.2 },
-  dayN: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 12 },
+  dayN: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 14 },
   dayT: { color: P.ink, fontFamily: FONT.display, fontSize: 16.5, letterSpacing: -0.2 },
-  dayS: { color: P.muted, fontFamily: FONT.ui, fontSize: 12, marginTop: 2 },
+  dayS: { color: P.muted, fontFamily: FONT.ui, fontSize: 14, marginTop: 2 },
   dayDur: {
     color: 'rgba(225,236,226,.7)',
     fontFamily: FONT.ui,
-    fontSize: 12,
+    fontSize: 14,
     fontVariant: ['tabular-nums'],
   },
   dayTitle: {
@@ -560,7 +560,7 @@ const s = StyleSheet.create({
     textAlign: 'center',
   },
   intro: {
-    color: 'rgba(241,245,238,.86)',
+    color: 'rgba(238,243,238,.86)',
     fontFamily: FONT.displayItalic,
     fontStyle: 'italic',
     fontSize: 18,

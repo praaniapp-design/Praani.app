@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   dev: {
     fontFamily: HomeFonts.regular,
-    fontSize: 12,
+    fontSize: 14,
     color: YogaTheme.textMuted,
     marginBottom: 16,
     textAlign: 'center',

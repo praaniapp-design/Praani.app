@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   hint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 9,
+    fontSize: 11,
     color: PraaniTheme.muted,
     marginTop: 2,
     textTransform: 'uppercase',

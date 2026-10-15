@@ -144,17 +144,17 @@ const styles = StyleSheet.create({
   },
   planPeriod: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   planPeriodMuted: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.muted,
   },
   kitLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.primary,
   },

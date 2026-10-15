@@ -487,11 +487,11 @@ export default function ResetExploreScreen(): React.ReactElement {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: P.bg1 },
   back: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
-  backT: { color: P.muted, fontFamily: FONT.ui, fontSize: 13.5 },
+  backT: { color: P.muted, fontFamily: FONT.ui, fontSize: 14 },
   kicker: {
     color: 'rgba(233,201,139,.72)',
     fontFamily: FONT.uiBold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 2.4,
     textTransform: 'uppercase',
     marginTop: 8,
@@ -512,7 +512,7 @@ const s = StyleSheet.create({
     color: P.muted,
     fontFamily: FONT.displayItalic,
     fontStyle: 'italic',
-    fontSize: 13.5,
+    fontSize: 14,
     marginTop: 2,
   },
   panel: {
@@ -561,7 +561,7 @@ const s = StyleSheet.create({
     flexShrink: 1,
   },
   metaLine: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 3 },
-  rowS: { color: P.muted, fontFamily: FONT.ui, fontSize: 12, flexShrink: 1 },
+  rowS: { color: P.muted, fontFamily: FONT.ui, fontSize: 14, flexShrink: 1 },
   newPill: {
     paddingHorizontal: 7,
     paddingVertical: 1.5,
@@ -573,7 +573,7 @@ const s = StyleSheet.create({
   newT: {
     color: '#E9C98B',
     fontFamily: FONT.uiBold,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
@@ -581,7 +581,7 @@ const s = StyleSheet.create({
   dur: {
     color: 'rgba(225,236,226,.78)',
     fontFamily: FONT.ui,
-    fontSize: 12.5,
+    fontSize: 14,
     fontVariant: ['tabular-nums'],
   },
   pCard: {
@@ -607,7 +607,7 @@ const s = StyleSheet.create({
   pPillT: {
     color: '#E9C98B',
     fontFamily: FONT.uiBold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
   },
@@ -622,7 +622,7 @@ const s = StyleSheet.create({
   pS: {
     color: 'rgba(225,236,226,.68)',
     fontFamily: FONT.ui,
-    fontSize: 12.5,
+    fontSize: 14,
     lineHeight: 18,
     marginTop: 6,
   },
@@ -630,7 +630,7 @@ const s = StyleSheet.create({
     color: 'rgba(225,236,226,.55)',
     fontFamily: FONT.displayItalic,
     fontStyle: 'italic',
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 'auto' as unknown as number,
     paddingTop: 12,
   },
@@ -645,5 +645,5 @@ const s = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: 'rgba(225,236,226,.09)',
   },
-  seeAllT: { color: '#8FD1A8', fontFamily: FONT.uiBold, fontSize: 12.5, letterSpacing: 0.3 },
+  seeAllT: { color: '#8FD1A8', fontFamily: FONT.uiBold, fontSize: 14, letterSpacing: 0.3 },
 })

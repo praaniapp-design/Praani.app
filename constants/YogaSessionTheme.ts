@@ -23,7 +23,7 @@ const YogaSessionTheme = {
   surfaceInstructionBorder: PraaniTheme.border,
   labelAccent: PraaniTheme.primary,
   ringTrack: 'rgba(143,209,168,0.16)',
-  ringFill: 'rgba(255, 255, 255, 0.94)',
+  ringFill: 'rgba(20,35,29,0.72)',
   coachingText: PraaniTheme.ink,
   poseName: PraaniTheme.ink,
   poseCategory: PraaniTheme.sub,

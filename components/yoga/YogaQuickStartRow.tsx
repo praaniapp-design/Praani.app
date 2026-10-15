@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: YogaTheme.textSecondary,
     lineHeight: 17,
     marginBottom: 12,
@@ -82,5 +82,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 999,
   },
-  ctaText: { fontFamily: HomeFonts.bold, fontSize: 12, color: '#0B1411' },
+  ctaText: { fontFamily: HomeFonts.bold, fontSize: 14, color: '#0B1411' },
 })

@@ -25,7 +25,7 @@ export function SectionLabel({ children, style, containerStyle, inline }: Props)
 const styles = StyleSheet.create({
   label: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     color: YogaTheme.textMuted,
     letterSpacing: 0.8,
     textTransform: 'uppercase',

@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     lineHeight: 16,
     marginBottom: 10,
@@ -109,5 +109,5 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textMuted,
     marginBottom: 4,
   },
-  action: { fontFamily: HomeFonts.bold, fontSize: 13, color: HomeStudioTheme.leaf },
+  action: { fontFamily: HomeFonts.bold, fontSize: 14, color: HomeStudioTheme.leaf },
 })

@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   text: {
     fontFamily: HomeFonts.medium,
     color: '#EEF3EE',
-    fontSize: 13,
+    fontSize: 14,
     textAlign: 'center',
     lineHeight: 18,
     letterSpacing: -0.1,

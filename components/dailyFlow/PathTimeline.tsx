@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   },
   numText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: '#0B1411',
   },
   line: {
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   kind: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     letterSpacing: 0.3,
   },
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 2,
   },
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   editHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
   },
   thumb: {

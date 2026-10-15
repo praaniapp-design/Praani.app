@@ -742,12 +742,12 @@ const styles = StyleSheet.create({
   },
   heroMeta: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   policyLink: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
     marginTop: 4,
   },
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
   },
   accountMeta: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   emailCard: {
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
   },
   emailCardTitle: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 16,
     color: PraaniTheme.muted,
     letterSpacing: 0.8,
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   spinner: { marginVertical: 24 },
   verifyBody: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
     marginTop: 2,
@@ -805,7 +805,7 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
   inboxCallout: {
@@ -821,13 +821,13 @@ const styles = StyleSheet.create({
   inboxCalloutText: {
     flex: 1,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
     color: PraaniTheme.ink,
   },
   otpLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginBottom: 6,
   },
@@ -853,14 +853,14 @@ const styles = StyleSheet.create({
   },
   shipRequired: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
     marginBottom: 14,
   },
   footer: { gap: 8 },
   formError: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.danger,
     textAlign: 'center',
   },
@@ -889,7 +889,7 @@ const styles = StyleSheet.create({
   },
   timelineCardTitle: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     color: PraaniTheme.muted,
@@ -927,7 +927,7 @@ const styles = StyleSheet.create({
   timelineDotNum: {
     color: PraaniTheme.sub,
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
   },
   timelineNodeLabel: {
     fontFamily: HomeFonts.medium,

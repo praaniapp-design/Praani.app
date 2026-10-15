@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   },
   stepN: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.forest,
   },
   stepCopy: {
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   },
   stepDetail: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: HomeStudioTheme.textSecondary,
   },
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   },
   hint: {
     fontFamily: HomeFonts.regular,
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 16,
     color: HomeStudioTheme.textMuted,
     textAlign: 'center',

@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   categoryLabel: {
-    fontSize: 12,
+    fontSize: 14,
     color: YogaTheme.textSecondary,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     backgroundColor: YogaTheme.accent,
   },
   breathLabel: {
-    fontSize: 13,
+    fontSize: 14,
     color: YogaTheme.accent,
     fontWeight: '600',
   },

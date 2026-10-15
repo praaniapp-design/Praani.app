@@ -140,7 +140,7 @@ const s = StyleSheet.create({
   eyebrow: {
     color: 'rgba(233,201,139,.85)',
     fontFamily: 'Inter_700Bold',
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 2.2,
     textTransform: 'uppercase',
   },
@@ -159,7 +159,7 @@ const s = StyleSheet.create({
   sub: {
     color: 'rgba(225,236,226,.62)',
     fontFamily: 'Inter_500Medium',
-    fontSize: 12.5,
+    fontSize: 14,
     marginTop: 2,
   },
   kit: {
@@ -177,7 +177,7 @@ const s = StyleSheet.create({
   kitEyebrow: {
     color: 'rgba(233,201,139,.85)',
     fontFamily: 'Inter_700Bold',
-    fontSize: 9.5,
+    fontSize: 11,
     letterSpacing: 1.8,
     textTransform: 'uppercase',
   },
@@ -191,7 +191,7 @@ const s = StyleSheet.create({
   kitS: {
     color: 'rgba(225,236,226,.72)',
     fontFamily: 'Inter_500Medium',
-    fontSize: 12.5,
+    fontSize: 14,
     marginTop: 3,
   },
   priceRow: { flexDirection: 'row', marginTop: 18 },
@@ -200,7 +200,7 @@ const s = StyleSheet.create({
   day: {
     color: 'rgba(225,236,226,.72)',
     fontFamily: 'Inter_500Medium',
-    fontSize: 12.5,
+    fontSize: 14,
     marginTop: 4,
   },
   compare: { flexDirection: 'row', gap: 10, marginTop: 14 },
@@ -215,7 +215,7 @@ const s = StyleSheet.create({
   cmpName: {
     color: 'rgba(225,236,226,.7)',
     fontFamily: 'Inter_700Bold',
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
   },

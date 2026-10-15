@@ -204,7 +204,7 @@ const s = StyleSheet.create({
   dur: {
     color: 'rgba(240,248,242,.78)',
     fontFamily: FONT.ui,
-    fontSize: 13.5,
+    fontSize: 14,
     letterSpacing: 0.3,
     fontVariant: ['tabular-nums'],
   },

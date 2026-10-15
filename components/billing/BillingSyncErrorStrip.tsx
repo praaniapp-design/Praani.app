@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.danger ?? '#F2A097',
   },

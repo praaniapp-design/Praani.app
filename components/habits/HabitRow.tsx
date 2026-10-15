@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   streak: {
     fontFamily: NumericFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     marginTop: 3,
   },

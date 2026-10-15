@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   bucketLabelActive: { color: HomeStudioTheme.cream },
   bucketHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: AppTheme.hub.textMuted,
     marginTop: 2,
   },
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   cardDuration: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
   },
   cardSub: {
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   },
   cardSteps: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: AppTheme.hub.textMuted,
     marginBottom: 10,
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   },
   editBtnSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: AppTheme.hub.textSecondary,
     textAlign: 'center',
   },

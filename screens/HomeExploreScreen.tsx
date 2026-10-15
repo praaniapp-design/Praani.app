@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   },
   programEyebrow: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.4,
     color: PraaniTheme.muted,
     marginBottom: 6,
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   },
   programSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 4,
   },

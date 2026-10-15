@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 4,
     marginBottom: 10,

@@ -402,7 +402,7 @@ const s = StyleSheet.create({
     marginTop: 6,
   },
   nav: { minWidth: 88, minHeight: 44, justifyContent: 'center' },
-  navT: { color: P.muted, fontFamily: FONT.ui, fontSize: 13.5 },
+  navT: { color: P.muted, fontFamily: FONT.ui, fontSize: 14 },
   dots: { flexDirection: 'row', gap: 8 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(225,236,226,.18)' },
   dotDone: { backgroundColor: 'rgba(225,236,226,.5)' },
@@ -412,7 +412,7 @@ const s = StyleSheet.create({
   kicker: {
     color: P.muted,
     fontFamily: FONT.uiBold,
-    fontSize: 10.5,
+    fontSize: 11,
     letterSpacing: 1.8,
     textTransform: 'uppercase',
     textAlign: 'center',
@@ -473,5 +473,5 @@ const s = StyleSheet.create({
     borderTopColor: P.line,
   },
   altT: { color: P.ink, fontFamily: FONT.display, fontSize: 16.5, flex: 1, paddingRight: 12 },
-  altD: { color: P.muted, fontFamily: FONT.ui, fontSize: 12 },
+  altD: { color: P.muted, fontFamily: FONT.ui, fontSize: 14 },
 })

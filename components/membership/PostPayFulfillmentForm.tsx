@@ -157,14 +157,14 @@ const styles = StyleSheet.create({
   },
   addressHint: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
     marginBottom: 10,
   },
   fieldError: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.danger,
     marginTop: -8,
     marginBottom: 10,

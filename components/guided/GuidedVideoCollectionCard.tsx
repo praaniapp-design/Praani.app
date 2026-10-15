@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   copy: { flex: 1, minWidth: 0 },
   kindLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.4,
     color: GuidedSessionTheme.leaf,
     marginBottom: 3,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: GuidedSessionTheme.textMuted,
     marginBottom: 8,
@@ -152,12 +152,12 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 10,
+    fontSize: 11,
     color: GuidedSessionTheme.textSecondary,
   },
   meta: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: GuidedSessionTheme.leaf,
   },
   chevronWell: {

@@ -134,14 +134,14 @@ const styles = StyleSheet.create({
   phoneHintText: {
     flex: 1,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.primary,
   },
   plans: { marginTop: 12, marginBottom: 8 },
   planNote: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
   },

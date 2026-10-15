@@ -1840,7 +1840,7 @@ const styles = StyleSheet.create({
   footer: { gap: 8 },
   error: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.danger,
     textAlign: 'center',
   },
@@ -1879,7 +1879,7 @@ const styles = StyleSheet.create({
   stepDotTextOn: { color: '#0B1411' },
   stepLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.muted,
   },
   stepLabelOn: {
@@ -2004,7 +2004,7 @@ const styles = StyleSheet.create({
   },
   heroActionSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     lineHeight: 18,
   },
@@ -2027,7 +2027,7 @@ const styles = StyleSheet.create({
   },
   claimedBadgeText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
   linkBtn: { paddingVertical: 10 },
@@ -2082,7 +2082,7 @@ const styles = StyleSheet.create({
   },
   silentSignInHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.muted,
     textAlign: 'center',
@@ -2112,7 +2112,7 @@ const styles = StyleSheet.create({
   },
   payNote: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
     textAlign: 'center',

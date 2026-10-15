@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   disclaimerText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
     color: PraaniTheme.ink,
   },
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   chipTextActive: { color: '#0B1411' },
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   footnote: {
     marginTop: 24,
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.muted,
     textAlign: 'center',
   },

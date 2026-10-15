@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.8,
     color: GuidedSessionTheme.leaf,
     marginBottom: 4,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: HomeStudioTheme.textSecondary,
     marginBottom: 8,
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 10,
+    fontSize: 11,
     color: HomeStudioTheme.textSecondary,
     letterSpacing: 0.2,
   },
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 1.2,
     color: PraaniTheme.ink,
     marginBottom: 8,
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   metaLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textMuted,
     marginBottom: 12,
   },

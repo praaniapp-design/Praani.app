@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   sidePressed: { opacity: 0.82, transform: [{ scale: 0.96 }] },
   sideCaption: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.ink,
     letterSpacing: 0.4,
     textTransform: 'uppercase',

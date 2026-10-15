@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   intent: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 2,
     lineHeight: 18,

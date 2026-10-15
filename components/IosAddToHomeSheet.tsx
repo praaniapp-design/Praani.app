@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   },
   appName: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     letterSpacing: 0.4,
     marginBottom: 4,
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   },
   stepBadgeText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     color: '#0B1411',
   },
   stepIcon: {
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   stepDetail: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 16,
     color: PraaniTheme.sub,
   },

@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: BreatheSessionTheme.accentTeal,
     letterSpacing: 0.2,
     marginBottom: 2,
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 7,
     fontFamily: HomeFonts.bold,
-    fontSize: 9,
+    fontSize: 11,
     color: BreatheSessionTheme.textSoft,
     letterSpacing: 0.5,
   },

@@ -72,7 +72,7 @@ const st = StyleSheet.create({
     paddingBottom: 10,
   },
   title: { color: PraaniTheme.ink, fontFamily: HomeFonts.semiBold, fontSize: 15 },
-  sub: { color: PraaniTheme.muted, fontFamily: HomeFonts.regular, fontSize: 13, marginTop: 2 },
+  sub: { color: PraaniTheme.muted, fontFamily: HomeFonts.regular, fontSize: 14, marginTop: 2 },
   levels: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -83,7 +83,7 @@ const st = StyleSheet.create({
   levelL: {
     color: PraaniTheme.muted,
     fontFamily: HomeFonts.medium,
-    fontSize: 12.5,
+    fontSize: 14,
     marginRight: 4,
   },
   chip: {
@@ -97,7 +97,7 @@ const st = StyleSheet.create({
     borderColor: 'rgba(220,235,225,.18)',
   },
   chipOn: { backgroundColor: PraaniTheme.primary, borderColor: PraaniTheme.primary },
-  chipT: { color: PraaniTheme.ink, fontFamily: HomeFonts.medium, fontSize: 13 },
+  chipT: { color: PraaniTheme.ink, fontFamily: HomeFonts.medium, fontSize: 14 },
   chipTOn: { color: '#0B1411' },
   credit: {
     color: PraaniTheme.muted,

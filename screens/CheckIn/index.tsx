@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   },
   progress: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     letterSpacing: 0.2,
   },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     marginBottom: 16,
   },

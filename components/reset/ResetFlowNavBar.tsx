@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   },
   backBtnText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.ink,
   },
   btnDisabled: { opacity: 0.45 },
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   nextBtnText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: '#EEF3EE',
   },
 })

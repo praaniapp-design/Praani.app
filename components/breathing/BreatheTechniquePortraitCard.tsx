@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   },
   levelText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     color: BreatheTheme.accentPurple,
   },
   title: {

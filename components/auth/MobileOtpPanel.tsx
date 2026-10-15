@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
   },
   noticeText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.primary,
     textAlign: 'center',
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
   phoneInput: { flex: 1, letterSpacing: 0.4 },
   otpHint: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
     marginTop: -2,
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
   },
   reassureText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   hero: { width: '100%', marginBottom: 8, position: 'relative' },
@@ -733,7 +733,7 @@ const styles = StyleSheet.create({
   },
   brandTag: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   heroTitle: {
@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
   },
   busyHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
     textAlign: 'center',
@@ -799,7 +799,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.danger,
     marginTop: 4,
@@ -816,7 +816,7 @@ const styles = StyleSheet.create({
   },
   errorBannerText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.danger,
     textAlign: 'center',

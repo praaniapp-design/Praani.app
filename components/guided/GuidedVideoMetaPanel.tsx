@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   benefitText: {
     flex: 1,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
     color: GuidedSessionTheme.textMuted,
   },
@@ -117,12 +117,12 @@ const styles = StyleSheet.create({
   upNextTitle: {
     flex: 1,
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: GuidedSessionTheme.text,
   },
   upNextEnd: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: GuidedSessionTheme.textSecondary,
     paddingTop: 2,
   },

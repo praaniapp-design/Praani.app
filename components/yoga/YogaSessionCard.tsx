@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   },
   benefit: {
     color: YogaTheme.textSecondary,
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: HomeFonts.medium,
     lineHeight: 17,
   },

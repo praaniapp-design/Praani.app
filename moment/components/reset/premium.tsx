@@ -455,7 +455,7 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,.04)',
   },
   previewT: { color: 'rgba(225,236,226,.72)', fontFamily: FONT.ui, fontSize: 11 },
-  previewMore: { color: 'rgba(225,236,226,.45)', fontFamily: FONT.ui, fontSize: 11, marginLeft: 2 },
+  previewMore: { color: 'rgba(225,236,226,.7)', fontFamily: FONT.ui, fontSize: 11, marginLeft: 2 },
   chip: {
     flex: 1,
     flexDirection: 'row',
@@ -478,7 +478,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(207,230,213,.10)',
   },
-  chipT: { color: P.ink, fontFamily: FONT.ui, fontSize: 12.5, lineHeight: 16 },
+  chipT: { color: P.ink, fontFamily: FONT.ui, fontSize: 14, lineHeight: 16 },
   chipD: { color: 'rgba(233,201,139,.75)', fontFamily: FONT.ui, fontSize: 11, marginTop: 1 },
 })
 
@@ -516,7 +516,7 @@ const bh = StyleSheet.create({
   t: {
     color: 'rgba(225,236,226,.72)',
     fontFamily: 'Inter_500Medium',
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.2,
   },
 })

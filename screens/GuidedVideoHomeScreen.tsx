@@ -742,13 +742,13 @@ const styles = StyleSheet.create({
   },
   libHeadSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: GuidedSessionTheme.textSecondary,
   },
   libHeadMeta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: GuidedSessionTheme.leaf,
     marginTop: 6,
   },

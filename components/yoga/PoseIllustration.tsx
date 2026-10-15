@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   },
   fallbackHint: {
     marginTop: 6,
-    fontSize: 12,
+    fontSize: 14,
     color: YogaTheme.textSecondary,
     textAlign: 'center',
   },

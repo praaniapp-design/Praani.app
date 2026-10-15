@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 20 },
   dateLine: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.accent,
     letterSpacing: 0.2,
     marginTop: 4,
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     marginTop: 4,
   },
@@ -259,13 +259,13 @@ const styles = StyleSheet.create({
   },
   rowSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     marginTop: 2,
   },
   rowTime: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.textSecondary,
   },
 })

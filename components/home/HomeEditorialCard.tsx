@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: '#9DB0A6',
   },
   arrowIcon: {

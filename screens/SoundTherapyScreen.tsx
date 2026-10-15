@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
   },
   playerEyebrow: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.4,
     color: PraaniTheme.primary,
     marginBottom: 4,
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
   },
   playerHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textMuted,
     marginTop: 2,
   },
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   },
   volumeLabel: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginBottom: 10,
   },
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
   },
   volChipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   volChipTextOn: {
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
   bedMeta: { flex: 1, minWidth: 0 },
   bedEyebrow: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.3,
     color: 'rgba(200,230,210,.80)',
   },
@@ -642,9 +642,9 @@ const styles = StyleSheet.create({
   },
   bedSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 16,
-    color: 'rgba(255,251,246,.62)',
+    color: 'rgba(238,243,238,.62)',
     marginTop: 2,
   },
   bedReset: {
@@ -655,7 +655,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,.40)',
     backgroundColor: 'rgba(255,255,255,.08)',
   },
-  bedResetT: { fontFamily: HomeFonts.semiBold, fontSize: 12, color: '#EEF3EE' },
+  bedResetT: { fontFamily: HomeFonts.semiBold, fontSize: 14, color: '#EEF3EE' },
   bedHint: {
     marginTop: 12,
     paddingTop: 10,
@@ -664,9 +664,9 @@ const styles = StyleSheet.create({
   },
   bedHintT: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 16,
-    color: 'rgba(255,251,246,.62)',
+    color: 'rgba(238,243,238,.62)',
   },
   bedHintLink: { fontFamily: HomeFonts.semiBold, color: '#8FD1A8' },
   bedPill: {
@@ -733,7 +733,7 @@ const styles = StyleSheet.create({
   tileSub: {
     color: 'rgba(238,243,238,.78)',
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 2,
     letterSpacing: 0.4,
   },
@@ -779,7 +779,7 @@ const styles = StyleSheet.create({
   },
   rowSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textMuted,
     marginTop: 2,
   },

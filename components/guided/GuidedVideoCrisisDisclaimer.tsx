@@ -49,14 +49,14 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.2,
     color: '#F2A097',
     marginBottom: 6,
   },
   body: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: GuidedSessionTheme.text,
     marginBottom: 10,
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: '#F2A097',
   },
   linkDetail: {

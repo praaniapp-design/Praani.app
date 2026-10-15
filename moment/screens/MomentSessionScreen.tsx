@@ -413,13 +413,13 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
   }
 
   /** Close always stops ambient — no ghost bed after leave (Wave 4 / QA S4.0a). */
-  const hubHome = () => {
+  const hubHome = useCallback(() => {
     const hub = getMomentSessionState().hubReturnTo
     if (hub) {
       getMomentSessionState().setHubReturnTo(null)
     }
     leaveToMainOrBack(navigation)
-  }
+  }, [navigation])
 
   const exit = () => {
     finishing.current = true // block late finish/timer after Close
@@ -436,7 +436,7 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
     }
     dispatch(queueFirstCompletion({ label: session.title }))
     hubHome()
-  }, [dispatch, session])
+  }, [dispatch, session, hubHome])
 
   /** Soft done secondary — another Moment, defer invite until Home return. */
   const softDoneAnother = useCallback(() => {
@@ -1104,7 +1104,7 @@ const styles = StyleSheet.create({
     color: CREAM,
     fontFamily: 'Fraunces_400Regular_Italic',
     fontStyle: 'italic',
-    fontSize: 12,
+    fontSize: 14,
     opacity: 0.7,
     textAlign: 'center',
     lineHeight: 16,
@@ -1135,7 +1135,7 @@ const styles = StyleSheet.create({
   phaseSub: {
     marginTop: 10,
     fontFamily: 'Inter_500Medium',
-    fontSize: 13,
+    fontSize: 14,
     letterSpacing: 0.6,
     color: CREAM,
     opacity: 0.55,
@@ -1146,7 +1146,7 @@ const styles = StyleSheet.create({
   calmMeta: {
     marginTop: 12,
     fontFamily: 'Inter_500Medium',
-    fontSize: 12.5,
+    fontSize: 14,
     letterSpacing: 0.6,
     color: CREAM,
     opacity: 0.48,
@@ -1185,7 +1185,7 @@ const styles = StyleSheet.create({
   stepChipText: {
     fontFamily: 'Inter_500Medium',
     fontWeight: '500',
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.8,
     color: CREAM,
     opacity: 0.5,
@@ -1294,7 +1294,7 @@ const styles = StyleSheet.create({
   },
   offlineNote: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 12,
+    fontSize: 14,
     color: CREAM,
     opacity: 0.55,
     marginBottom: 2,
@@ -1308,7 +1308,7 @@ const styles = StyleSheet.create({
   },
   audioFailSub: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 12,
+    fontSize: 14,
     color: CREAM,
     opacity: 0.5,
     textAlign: 'center',
@@ -1333,7 +1333,7 @@ const styles = StyleSheet.create({
   actionDisabled: { opacity: 0.4 },
   count: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 12.5,
+    fontSize: 14,
     letterSpacing: 0.35,
     color: CREAM,
     opacity: 0.42,
@@ -1366,7 +1366,7 @@ const styles = StyleSheet.create({
   },
   metaHint: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.3,
     color: CREAM,
     opacity: 0.48,
@@ -1400,7 +1400,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 13,
+    fontSize: 14,
     letterSpacing: 0.2,
     color: CREAM,
     opacity: 0.92,
@@ -1454,7 +1454,7 @@ const styles = StyleSheet.create({
   },
   softDoneWhisper: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: 'rgba(255,248,239,0.55)',
     textAlign: 'center',

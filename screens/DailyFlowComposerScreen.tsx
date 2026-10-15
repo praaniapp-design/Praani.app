@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   },
   pathBannerSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 2,
     lineHeight: 16,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   },
   coachText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.forest,
     lineHeight: 19,
   },
@@ -454,12 +454,12 @@ const styles = StyleSheet.create({
   },
   coachFix: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
   },
   coachKeep: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
   },
   sectionLabel: {
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
   },
   templateSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 4,
     lineHeight: 18,

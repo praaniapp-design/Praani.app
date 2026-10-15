@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   root: { flexGrow: 1 },
   section: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginBottom: 8,
   },
@@ -198,13 +198,13 @@ const styles = StyleSheet.create({
   },
   rowMeta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     marginTop: 2,
   },
   rowBenefit: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 4,
   },

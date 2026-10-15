@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   },
   metaChipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.ink,
   },
   heroStart: {
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   sectionHint: {
     paddingHorizontal: YogaTheme.spacing.lg,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginBottom: 12,
     lineHeight: 18,
@@ -473,20 +473,20 @@ const styles = StyleSheet.create({
   },
   classLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 3,
     lineHeight: 18,
   },
   classMeta: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     marginTop: 6,
   },
   seeMembership: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
   },
   lockChip: {

@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   phaseOn: {
     fontFamily: 'Fraunces_400Regular_Italic',
     fontStyle: 'italic',
-    fontSize: 13,
+    fontSize: 14,
     letterSpacing: 0.8,
     textTransform: 'none',
   },
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     color: CREAM,
     opacity: 0.48,
     fontFamily: 'Inter_400Regular',
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 17,
     letterSpacing: 0.12,
     textAlign: 'center',

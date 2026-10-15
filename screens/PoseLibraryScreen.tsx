@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   },
   rowMeta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: YogaTheme.textMuted,
     marginTop: 2,
   },

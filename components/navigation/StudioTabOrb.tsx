@@ -71,7 +71,7 @@ export function StudioTabOrb({
 const styles = StyleSheet.create({
   ring: {
     backgroundColor: '#14231D',
-    borderColor: '#FFFFFF',
+    borderColor: '#EEF3EE',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'visible',

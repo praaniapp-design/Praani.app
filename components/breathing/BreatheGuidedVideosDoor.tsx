@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: BreatheTheme.textSecondary,
     marginTop: 2,
   },

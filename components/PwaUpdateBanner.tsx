@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 16,
     color: PraaniTheme.sub,
   },
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   btnText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: '#0B1411',
   },
 })

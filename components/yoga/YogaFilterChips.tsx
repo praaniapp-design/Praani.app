@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: YogaTheme.textSecondary,
   },
   labelActive: { color: YogaTheme.accent },

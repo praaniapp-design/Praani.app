@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.ink,
     letterSpacing: 2.4,
     textTransform: 'uppercase',
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   goalCaption: {
     marginTop: 10,
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     letterSpacing: 0.3,
     textShadowColor: 'rgba(0,0,0,0.5)',

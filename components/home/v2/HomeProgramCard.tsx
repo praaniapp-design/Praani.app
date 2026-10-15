@@ -126,7 +126,7 @@ const s = StyleSheet.create({
   eyebrow: {
     color: T.forest,
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 10.5,
+    fontSize: 11,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
   },
@@ -141,7 +141,7 @@ const s = StyleSheet.create({
   sub: {
     color: '#9DB0A6',
     fontFamily: 'Inter_500Medium',
-    fontSize: 13.5,
+    fontSize: 14,
     lineHeight: 19,
     marginTop: 4,
   },
@@ -150,5 +150,5 @@ const s = StyleSheet.create({
   seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(143,209,168,0.12)' },
   segDone: { backgroundColor: T.forest },
   segOpen: { backgroundColor: '#E9C98B' },
-  cta: { color: T.forest, fontFamily: 'Inter_600SemiBold', fontSize: 13.5 },
+  cta: { color: T.forest, fontFamily: 'Inter_600SemiBold', fontSize: 14 },
 })

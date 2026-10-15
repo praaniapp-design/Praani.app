@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   field: { marginBottom: 14 },
   label: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginBottom: 6,
   },

@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
   },
   heroActionBtnSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   planPill: {

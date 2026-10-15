@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
   },
   heroSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 2,
   },
@@ -508,7 +508,7 @@ const styles = StyleSheet.create({
   segmentItemOn: { backgroundColor: PraaniTheme.card },
   segmentText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   segmentTextOn: { color: PraaniTheme.ink },
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 4,
   },
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
   sectionHeadLabel: { flex: 1, marginTop: 0, marginBottom: 0 },
   sectionLink: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
 
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
 
   moodTodayLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginBottom: 12,
   },
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   },
   habitsHeadLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   habitRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
@@ -622,7 +622,7 @@ const styles = StyleSheet.create({
   },
   habitSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 2,
   },
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
   },
   badgeChipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
 
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
   },
   emptyBody: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     textAlign: 'center',
     lineHeight: 19,

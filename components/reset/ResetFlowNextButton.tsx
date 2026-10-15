@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: '#EEF3EE',
   },
 })

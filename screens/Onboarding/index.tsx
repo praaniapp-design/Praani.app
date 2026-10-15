@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontFamily: HomeFonts.regular,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.danger,
     marginTop: 2,
     textAlign: 'center',

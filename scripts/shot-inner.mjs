@@ -38,13 +38,19 @@ await go('video'); await click(/^Open$/); await page.waitForTimeout(1500); await
 // Breathe count-in + complete
 await go('breathe/box?durationSec=120', 2500); await page.getByRole('button', { name: 'Start' }).first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(700); await shot('15-breathe-countin')
 // Walk saved/confirm
-await go('walk'); await click(/^Start walk$/); await page.waitForTimeout(5000)
-await page.getByLabel(/End|Stop/i).first().click({ timeout: 3000 }).catch(() => console.log('  ! no end')); await page.waitForTimeout(1200); await shot('16-walk-confirm')
-await click(/^(End walk|End|Yes|Save)/); await page.waitForTimeout(2000); await shot('17-walk-saved')
+await go('walk'); await click(/^Start walk$/); await page.waitForTimeout(800); await click(/^Start walk$/); await page.waitForTimeout(5000)
+await page.getByLabel('End walk').first().click({ timeout: 3000 }).catch(() => console.log('  ! no end')); await page.waitForTimeout(1200); await shot('16-walk-confirm')
+await page.waitForTimeout(300); await page.screenshot({ path: out('16b-walk-confirm-b') }); await click(/^(End walk|End now|End|Yes|Save)$/); await page.waitForTimeout(2000); await shot('17-walk-saved')
 // Yoga screens by deep link
 await go('yoga/course/morning-flow'); await shot('18-yoga-course')
 await go('yoga/journey/starter-5'); await shot('19-yoga-journey')
 await go('yoga/pose/archer'); await shot('20-yoga-pose')
-await click(/^(Begin|Start)/); await page.waitForTimeout(3000); await shot('21-yoga-session')
+const yogaStart = async () => { await go('yoga/course/morning-flow'); await click(/^Start session$/); await page.waitForTimeout(1500); await shot('21-yoga-ready'); await click(/^Start session$/) }
+await yogaStart(); await page.waitForTimeout(1200); await shot('22-yoga-countin'); await page.waitForTimeout(5500); await shot('23-yoga-session')
+await page.waitForTimeout(4000); await page.screenshot({ path: out('24-yoga-session-later') })
+await page.getByLabel('Open full pose information').first().click({ timeout: 3000 }).catch(() => console.log('  ! no info')); await page.waitForTimeout(1200); await shot('25-yoga-pose-sheet')
+// End overlay harness (temporary build flag)
+await go('video'); await click(/^Open$/); await page.waitForTimeout(1500); await click(/^(Begin|Continue)$/); await page.waitForTimeout(500)
+await page.goto(page.url() + (page.url().includes('?') ? '&' : '?') + '__ended=1', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3500); await shot('26-video-end-overlay')
 console.log('errors', errs)
 await browser.close()

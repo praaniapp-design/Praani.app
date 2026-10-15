@@ -143,5 +143,5 @@ const st = StyleSheet.create({
   rowDark: { borderBottomColor: 'rgba(225,236,226,.09)' },
   dot: { width: 7, height: 7, borderRadius: 4, marginTop: 7 },
   rt: { fontFamily: 'Fraunces_400Regular', fontSize: 16.5, letterSpacing: -0.2 },
-  rs: { fontFamily: 'Inter_500Medium', fontSize: 13, lineHeight: 19, marginTop: 3 },
+  rs: { fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 19, marginTop: 3 },
 })

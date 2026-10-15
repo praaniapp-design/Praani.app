@@ -368,18 +368,18 @@ const styles = StyleSheet.create({
   },
   verifyPillButtonText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     color: '#0B1411',
   },
   unverifiedHint: {
     fontFamily: HomeFonts.regular,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.muted,
     marginTop: 2,
   },
   verifyCta: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
     marginTop: 4,
   },
@@ -408,17 +408,17 @@ const styles = StyleSheet.create({
   editActions: { flexDirection: 'row', gap: 16 },
   editLink: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
   editMuted: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.muted,
   },
   mobileErr: {
     fontFamily: HomeFonts.regular,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.danger,
   },
   status: {

@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   },
   indexText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     color: '#EEF3EE',
     letterSpacing: 0.4,
   },
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   day: {
     flex: 1,
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textMuted,
     letterSpacing: 0.2,
   },
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textMuted,
     marginTop: 4,
   },

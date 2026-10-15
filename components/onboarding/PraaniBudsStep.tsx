@@ -68,7 +68,7 @@ const s = StyleSheet.create({
   eyebrow: {
     color: 'rgba(233,201,139,.85)',
     fontFamily: 'Inter_700Bold',
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 2.2,
     textTransform: 'uppercase',
   },
@@ -100,12 +100,12 @@ const s = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(233,201,139,.6)',
   },
-  nT: { color: '#E9C98B', fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  nT: { color: '#E9C98B', fontFamily: 'Inter_600SemiBold', fontSize: 14 },
   stepT: { color: '#EEF3EE', fontFamily: 'Inter_500Medium', fontSize: 14, flex: 1 },
   note: {
     color: 'rgba(225,236,226,.55)',
     fontFamily: 'Inter_500Medium',
-    fontSize: 12,
+    fontSize: 14,
     textAlign: 'center',
     marginTop: 16,
   },

@@ -1,22 +1,19 @@
-import React, { useMemo } from 'react'
-import { FlatList, StyleSheet, Text, TouchableOpacity, View, Platform } from 'react-native'
-import { ScreenScrollView } from '../components/ScreenScrollView'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import React from 'react'
+import { Animated, StyleSheet, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { useDispatch, useSelector } from 'react-redux'
-import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { getProgramById, nextUnlockedProgramDay, resolveProgramCourse } from '../data/yoga-data'
-import YogaTheme from '../constants/YogaTheme'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
-import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
+import { Button, PressScale, Screen, Sphere, Text, useEntrance } from '../components/ds'
+import Theme from '../constants/theme'
 import type { MainStackParamList } from '../types'
 import type { RootState } from '../redux/store'
 import type { LocalProgramDay } from '../data/yoga/local-programs'
 import { startProgram } from '../redux/yogaSlice'
-import { Icon } from '../components/ui/Icon'
 import { requireYogaCourse } from '../services/billing/requireMembershipAccess'
 import { goBackOrHome } from '../utils/navigateToMain'
+
+const C = Theme.color
 
 type Props = {
   route: RouteProp<MainStackParamList, 'YogaJourneyDetail'>
@@ -26,7 +23,6 @@ type Props = {
 export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const programId = route.params?.programId
   const dispatch = useDispatch()
-  const insets = useSafeAreaInsets()
   const program = programId ? getProgramById(programId) : undefined
   const activeProgram = useSelector((s: RootState) => s.yoga?.activeProgram ?? null)
 
@@ -34,215 +30,129 @@ export const YogaJourneyDetailScreen: React.FC<Props> = ({ route, navigation }) 
   const completedDays = isEnrolled ? activeProgram.completedDays : []
   const nextDay = program ? nextUnlockedProgramDay(program, completedDays) : 1
   const progressPct = program ? Math.round((completedDays.length / program.totalDays) * 100) : 0
-
-  const listHeader = useMemo(() => {
-    if (!program) {
-      return null
-    }
-    return (
-      <View style={styles.hero}>
-        <Text style={styles.title}>{program.name}</Text>
-        <Text style={styles.description}>{program.description}</Text>
-        <View style={styles.progressRing}>
-          <Text style={styles.progressPct}>{progressPct}%</Text>
-          <Text style={styles.progressLabel}>
-            {completedDays.length} of {program.totalDays} days
-          </Text>
-        </View>
-        {!isEnrolled ? (
-          <TouchableOpacity
-            style={styles.enrollBtn}
-            onPress={() => {
-              if (!programId) {
-                return
-              }
-              dispatch(startProgram(programId))
-            }}
-            activeOpacity={0.88}
-          >
-            <Text style={styles.enrollText}>Start day 1</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
-    )
-  }, [program, progressPct, completedDays.length, isEnrolled, dispatch, programId])
-
+  const e0 = useEntrance(0)
+  const e1 = useEntrance(1)
+  const back = (
+    <PressScale
+      onPress={() => goBackOrHome(navigation)}
+      accessibilityLabel="Back"
+      style={styles.back}
+    >
+      <Text variant="body">‹</Text>
+    </PressScale>
+  )
   if (!program) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <HeaderBackButton onPress={() => goBackOrHome(navigation)} />
-        <Text style={styles.title}>Journey not found</Text>
-      </SafeAreaView>
-    )
-  }
-
-  const renderDay = ({ item }: { item: LocalProgramDay }) => {
-    const done = completedDays.includes(String(item.dayIndex))
-    const isToday = isEnrolled && item.dayIndex === nextDay && !done
-    const locked = isEnrolled && item.dayIndex > nextDay
-    const course = resolveProgramCourse(item.courseId)
-
-    return (
-      <View style={[styles.dayRow, isToday && styles.dayRowToday]}>
-        <View style={styles.dayBadge}>
-          {done ? (
-            <Icon name="checkmark-circle" size={28} color={YogaTheme.accent} />
-          ) : (
-            <Text style={[styles.dayNum, isToday && styles.dayNumToday]}>{item.dayIndex}</Text>
-          )}
-        </View>
-        <View style={styles.dayInfo}>
-          <Text style={styles.dayTitle}>{course?.name ?? item.title}</Text>
-          {course ? (
-            <>
-              <Text style={styles.dayBenefit} numberOfLines={2}>
-                {course.benefit_headline}
-              </Text>
-              <Text style={styles.dayMeta}>
-                Day {item.dayIndex} · {course.duration_minutes} min · {course.level}
-              </Text>
-            </>
-          ) : (
-            <Text style={styles.dayMeta}>{item.title}</Text>
-          )}
-        </View>
-        {isToday ? (
-          <TouchableOpacity
-            style={styles.startDayBtn}
-            onPress={() => {
-              if (!requireYogaCourse(item.courseId)) {
-                return
-              }
-              navigation.navigate('GuidedSession', { courseId: item.courseId })
-            }}
-          >
-            <Text style={styles.startDayText}>Start</Text>
-          </TouchableOpacity>
-        ) : locked ? (
-          <Icon name="lock-closed" size={18} color={YogaTheme.textMuted} />
-        ) : done ? null : (
-          <TouchableOpacity
-            onPress={() => navigation.navigate('YogaCourseDetail', { courseId: item.courseId })}
-          >
-            <Text style={styles.previewLink}>Preview</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      <Screen>
+        {back}
+        <Text variant="title" style={{ marginTop: 24 }}>
+          Journey not found
+        </Text>
+      </Screen>
     )
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.topBar}>
-        <HeaderBackButton onPress={() => goBackOrHome(navigation)} />
+    <Screen>
+      {back}
+      <Animated.View style={[styles.hero, e0]}>
+        <Sphere size={96} />
+      </Animated.View>
+      <Animated.View style={e1}>
+        <Text variant="eyebrow" tone="accent" style={styles.c}>
+          {`${program.totalDays} DAYS · ${completedDays.length} DONE`}
+        </Text>
+        <Text variant="display" style={[styles.c, styles.title]}>
+          {program.name}
+        </Text>
+        <Text variant="body" tone="secondary" style={[styles.c, styles.sub]}>
+          {program.description}
+        </Text>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${progressPct}%` }]} />
+        </View>
+        {!isEnrolled ? (
+          <Button
+            label="Start day 1"
+            onPress={() => programId && dispatch(startProgram(programId))}
+            style={{ marginTop: 24 }}
+          />
+        ) : null}
+      </Animated.View>
+      <View style={{ marginTop: 32 }}>
+        {program.days.map((item: LocalProgramDay) => {
+          const done = completedDays.includes(String(item.dayIndex))
+          const isToday = isEnrolled && item.dayIndex === nextDay && !done
+          const locked = isEnrolled && item.dayIndex > nextDay
+          const course = resolveProgramCourse(item.courseId)
+          const act = () => {
+            if (locked) {
+              return
+            }
+            if (isToday) {
+              if (!requireYogaCourse(item.courseId)) {
+                return
+              }
+              navigation.navigate('GuidedSession', { courseId: item.courseId })
+            } else {
+              navigation.navigate('YogaCourseDetail', { courseId: item.courseId })
+            }
+          }
+          return (
+            <PressScale
+              key={String(item.dayIndex)}
+              onPress={act}
+              accessibilityLabel={`Day ${item.dayIndex}, ${course?.name ?? item.title}${
+                locked ? ', locked' : ''
+              }`}
+              style={[styles.row, isToday && styles.rowToday]}
+            >
+              <Text variant="body" tone={done || isToday ? 'accent' : 'secondary'} style={styles.n}>
+                {done ? '✓' : item.dayIndex}
+              </Text>
+              <View style={{ flex: 1 }}>
+                <Text variant="body" numberOfLines={1}>
+                  {course?.name ?? item.title}
+                </Text>
+                {course ? (
+                  <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+                    {course.duration_minutes} min · {course.level}
+                  </Text>
+                ) : null}
+              </View>
+              <Text variant="caption" tone={isToday ? 'accent' : 'secondary'}>
+                {locked ? 'Locked' : isToday ? 'Start' : done ? 'Done' : 'Preview'}
+              </Text>
+            </PressScale>
+          )
+        })}
       </View>
-      {Platform.OS === 'web' ? (
-        <ScreenScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-          {listHeader}
-          {program.days.map((item) => (
-            <View key={String(item.dayIndex)}>{renderDay({ item })}</View>
-          ))}
-        </ScreenScrollView>
-      ) : (
-        <FlatList
-          style={{ flex: 1 }}
-          data={program.days}
-          keyExtractor={(d) => String(d.dayIndex)}
-          ListHeaderComponent={listHeader}
-          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-          renderItem={renderDay}
-        />
-      )}
-    </SafeAreaView>
+    </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: YogaTheme.appBackground },
-  topBar: { paddingHorizontal: YogaTheme.spacing.md },
-  hero: {
-    paddingHorizontal: YogaTheme.spacing.lg,
-    paddingBottom: 20,
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -12 },
+  hero: { alignItems: 'center', height: 140, justifyContent: 'center' },
+  c: { textAlign: 'center' },
+  title: { marginTop: 8 },
+  sub: { marginTop: 12 },
+  track: {
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: C.hairline,
+    marginTop: 24,
+    overflow: 'hidden',
   },
-  title: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 30,
-    color: YogaTheme.textPrimary,
-    letterSpacing: -0.5,
-    marginBottom: 8,
-  },
-  description: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 15,
-    color: HomeStudioTheme.textSecondary,
-    lineHeight: 22,
-    marginBottom: 20,
-  },
-  progressRing: {
-    alignSelf: 'flex-start',
-    backgroundColor: YogaTheme.accentLight,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderRadius: YogaTheme.radius.lg,
-    marginBottom: 16,
-  },
-  progressPct: {
-    fontFamily: NumericFonts.bold,
-    fontSize: 32,
-    color: HomeStudioTheme.leaf,
-  },
-  progressLabel: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: HomeStudioTheme.textSecondary,
-    marginTop: 2,
-  },
-  enrollBtn: {
-    backgroundColor: YogaTheme.accent,
-    paddingVertical: 14,
-    borderRadius: YogaTheme.radius.pill,
-    alignItems: 'center',
-  },
-  enrollText: { color: '#0B1411', fontSize: 16, fontFamily: HomeFonts.bold },
-  dayRow: {
+  fill: { height: 3, backgroundColor: C.accent },
+  row: {
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: YogaTheme.spacing.lg,
-    marginBottom: 10,
-    padding: 14,
-    backgroundColor: YogaTheme.cardBackground,
-    borderRadius: YogaTheme.radius.md,
-    borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    gap: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: C.hairline,
   },
-  dayRowToday: {
-    borderColor: YogaTheme.accent,
-    backgroundColor: YogaTheme.accentLight,
-  },
-  dayBadge: { width: 36, alignItems: 'center', marginRight: 12 },
-  dayNum: { fontSize: 18, fontFamily: HomeFonts.bold, color: HomeStudioTheme.textMuted },
-  dayNumToday: { color: HomeStudioTheme.leaf },
-  dayInfo: { flex: 1 },
-  dayTitle: { fontSize: 15, fontFamily: HomeFonts.bold, color: YogaTheme.textPrimary },
-  dayBenefit: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: HomeStudioTheme.textSecondary,
-    marginTop: 3,
-    lineHeight: 18,
-  },
-  dayMeta: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 12,
-    color: HomeStudioTheme.textMuted,
-    marginTop: 4,
-  },
-  startDayBtn: {
-    backgroundColor: YogaTheme.accent,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: YogaTheme.radius.pill,
-  },
-  startDayText: { color: '#0B1411', fontFamily: HomeFonts.bold, fontSize: 14 },
-  previewLink: { fontSize: 13, fontFamily: HomeFonts.semiBold, color: HomeStudioTheme.leaf },
+  rowToday: { backgroundColor: 'rgba(143,209,168,0.06)' },
+  n: { width: 24, textAlign: 'center', fontFamily: 'Inter_500Medium' },
 })

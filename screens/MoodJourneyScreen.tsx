@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   },
   heroEyebrow: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.4,
     color: HomeStudioTheme.leaf,
     marginBottom: 8,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   },
   heroSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 6,
     lineHeight: 18,
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   },
   pathNumText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: '#0B1411',
   },
   pathLine: {
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   },
   pathKind: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     letterSpacing: 0.3,
   },
