@@ -1,6 +1,6 @@
 /**
  * Submit Welcome Kit claim after captured corporate payment.
- * Body: { fullName, organizationEmail, ecNo, branchAddress, mobile }
+ * Body: { fullName, organizationEmail, ecNo, street, line2, city, state, pin, mobile }
  *
  * Writes to public.welcome_kit_claims (renamed from headphone_claims).
  */
@@ -10,6 +10,8 @@ import {
   normalizeOrganizationEmail,
   organizationEmailDomain,
 } from '../_shared/organizationEmail.ts'
+import { cleanMobile, cleanPin, validateDelivery } from '../_shared/claimRules.ts'
+import { isIndianStateOrUt } from '../_shared/indianStates.ts'
 
 const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -58,16 +60,30 @@ Deno.serve(async (req) => {
   const fullName = clean(body?.fullName, 120)
   const organizationEmail = normalizeOrganizationEmail(clean(body?.organizationEmail, 160))
   const ecNo = clean(body?.ecNo, 64)
-  const branchAddress = clean(body?.branchAddress, 500)
-  const mobile = clean(body?.mobile, 20).replace(/\s+/g, '')
+  const street = clean(body?.street, 200)
+  const line2 = clean(body?.line2, 200)
+  const city = clean(body?.city, 80)
+  const state = clean(body?.state, 60)
+  const pin = cleanPin(body?.pin)
+  const mobile = cleanMobile(body?.mobile)
+  const deliveryErrors = validateDelivery(
+    { name: fullName, street, city, state, pin, mobile },
+    isIndianStateOrUt
+  )
+  const branchAddress = [street, line2, `${city}, ${state} ${pin}`].filter(Boolean).join('\n')
 
-  if (!organizationEmail || !ecNo || !branchAddress) {
+  if (!organizationEmail || !ecNo) {
     return new Response(JSON.stringify({ error: 'Required fields are missing.' }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }
-
+  if (Object.keys(deliveryErrors).length) {
+    return new Response(
+      JSON.stringify({ error: 'Check the delivery details.', fields: deliveryErrors }),
+      { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    )
+  }
   if (!isValidOrganizationEmail(organizationEmail)) {
     return new Response(JSON.stringify({ error: 'Use your organization email address.' }), {
       status: 400,
@@ -164,6 +180,11 @@ Deno.serve(async (req) => {
       organization_email: organizationEmail,
       ec_no: ecNo,
       branch_address: branchAddress,
+      address_line1: street,
+      address_line2: line2 || null,
+      city,
+      state,
+      pincode: pin,
       mobile: claimMobile,
       status: 'pending',
     })

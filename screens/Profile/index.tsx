@@ -21,6 +21,7 @@ import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
+import { normalizeClaimStatus } from '../../services/billing/claimRules'
 import { fetchOwnHeadphoneClaim } from '../../services/billing/kitCheckout'
 import { fetchMemberProfile } from '../../services/billing/memberAuth'
 import { selectPhoneTrust } from '../../services/billing/phoneTrust'
@@ -75,20 +76,22 @@ function ProfileRow({ icon, title, subtitle, onPress, isLast }: RowProps) {
   )
 }
 
-function headphoneSubtitle(claimStatus: string | null): string {
-  if (!claimStatus) {
+function headphoneSubtitle(rawStatus: string | null): string {
+  if (!rawStatus) {
     return P.memberHeadphonesClaim
   }
-  if (claimStatus === 'pending') {
-    return P.memberHeadphonesPending
+  switch (normalizeClaimStatus(rawStatus)) {
+    case 'pending':
+      return P.memberHeadphonesPending
+    case 'packed':
+      return 'Packed'
+    case 'shipped':
+      return 'On its way'
+    case 'delivered':
+      return M.claimStatusDelivered
+    default:
+      return 'Claim cancelled'
   }
-  if (claimStatus === 'shipped') {
-    return 'On its way'
-  }
-  if (claimStatus === 'delivered') {
-    return M.claimStatusDelivered
-  }
-  return claimStatus.charAt(0).toUpperCase() + claimStatus.slice(1)
 }
 
 function MembershipStatusCard({

@@ -23,6 +23,7 @@ type Props = {
   placeholder?: string
   searchable?: boolean
   searchPlaceholder?: string
+  error?: string | null
 }
 
 const webSelectStyle: Record<string, string | number> = {
@@ -45,16 +46,22 @@ function WebNativeSelect({
   options,
   onChange,
   placeholder,
+  label,
+  invalid,
 }: {
   value: string
   options: Option[]
   onChange: (value: string) => void
   placeholder: string
+  label?: string
+  invalid?: boolean
 }): React.ReactElement {
   return React.createElement(
     'select',
     {
       value,
+      'aria-label': label,
+      'aria-invalid': invalid ? true : undefined,
       size: 1,
       onChange: (e: { target: { value: string } }) => onChange(e.target.value),
       style: {
@@ -81,6 +88,7 @@ export function FormSelect({
   placeholder = 'Select',
   searchable = false,
   searchPlaceholder = 'Search',
+  error,
 }: Props): React.ReactElement {
   const [open, setOpen] = useState(false)
   const selected = options.find((o) => o.value === value)
@@ -94,7 +102,10 @@ export function FormSelect({
           options={options}
           onChange={onChange}
           placeholder={placeholder}
+          label={label}
+          invalid={Boolean(error)}
         />
+        {error ? <Text style={styles.fieldError}>{error}</Text> : null}
       </View>
     )
   }
@@ -106,13 +117,14 @@ export function FormSelect({
         style={styles.trigger}
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={`${label}${selected ? `: ${selected.label}` : ''}`}
       >
         <Text style={[styles.triggerText, !selected && styles.placeholder]} numberOfLines={1}>
           {selected?.label ?? placeholder}
         </Text>
         <Icon name="chevron-down" size={16} color={PraaniTheme.sub} />
       </Pressable>
+      {error ? <Text style={styles.fieldError}>{error}</Text> : null}
       <SelectSheet
         title={label}
         open={open}
@@ -392,6 +404,12 @@ export function DobPicker({ label, value, onChange }: DobProps): React.ReactElem
 
 const styles = StyleSheet.create({
   field: { marginBottom: 14 },
+  fieldError: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 13,
+    color: PraaniTheme.danger,
+    marginTop: 6,
+  },
   label: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,

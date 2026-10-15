@@ -91,6 +91,8 @@ export function FormField({
         maxLength={maxLength}
         autoCapitalize={autoCapitalize}
         editable={!locked}
+        accessibilityLabel={label}
+        accessibilityHint={error ?? undefined}
         secureTextEntry={secureTextEntry}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
