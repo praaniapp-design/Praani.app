@@ -4,7 +4,6 @@ export function displaySessionTitle(raw: unknown): string {
     return ''
   }
   return raw
-    .replace(/\bmedito\b/gi, '')
     .replace(/\s{2,}/g, ' ')
     .trim()
 }

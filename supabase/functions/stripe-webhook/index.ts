@@ -1,5 +1,5 @@
 /**
- * Stripe webhook: verify signature, upsert stripe_subscriptions for Medito-style entitlements.
+ * Stripe webhook: verify signature, upsert stripe_subscriptions for membership entitlements.
  * Secrets: STRIPE_WEBHOOK_SECRET, STRIPE_SECRET_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'

@@ -6,7 +6,7 @@ Ship target for this release is **web/PWA only**. These items are logged for a f
 |------|---------|---------|----------------------------|
 | Notifications | No `expo-notifications`; reminders web/PWA only | `hooks/useNotificationBootstrap.ts` | P0 |
 | Walk | Pedometer + `expo-sensors`; web uses DeviceMotion | `services/walk/adapters/*` | Verify on device |
-| Medito audio | `staysActiveInBackground: true` | `screens/MeditoPlayerScreen.tsx` | P1 — document product rule |
+| Listen audio | `staysActiveInBackground: true` | `screens/ListenPlayerScreen.tsx` | P1 — document product rule |
 | Skia orb | `SkiaBreathOrb.native.tsx` theme `primary` | `components/skia/SkiaBreathOrb.native.tsx` | P2 — fixed in R3 |
 | Haptics | Mostly guarded; tab bar unguarded on web only | `StudioTabBarView.tsx` | N/A web |
 | Analytics | Amplitude native; web stub | `utils/analytics.web.ts` | P2 |

@@ -2,7 +2,7 @@ import React from 'react'
 import { Platform } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import type { Animated } from 'react-native'
-import { BreathOrb } from '../medito/BreathOrb'
+import { BreathOrb } from '../listen/BreathOrb'
 
 type Props = {
   size?: number

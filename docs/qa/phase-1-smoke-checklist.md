@@ -19,7 +19,7 @@ For each row: open from Home (or noted entry) → exercise → header back → (
 |---|---------------|-------------|---------------|-----------------|--------|-------|
 | N1 | BreathingScreen → TechniqueDetail → Session | Pass (deep `/breathe/box`) | N/A web | Pass after F-011 | Pass (web) | Deep-link Done was stuck until `leaveSession` → Main |
 | N2 | YogaHome → Explore → CourseDetail → GuidedSession | Pass (deep `/yoga` opens YogaHome) | N/A | Pass | Partial (web) | Hub deep link only this pass |
-| N3 | MeditoHome → track → MeditoPlayer | Pass | N/A | Pass | Pass (web) | Prior F-010 + safe leave F-012 |
+| N3 | ListenHome → track → ListenPlayer | Pass | N/A | Pass | Pass (web) | Prior F-010 + safe leave F-012 |
 | N4 | WalkHome → WalkSession | Pass | N/A | Pass | Pass (web) | `/walk` → session → Go back → WalkHome |
 | N5 | Sounds (SoundTherapy) play → leave tab | Pass | N/A | Pass | Pass (web) | F-010 |
 | N6 | GuidedVideoHome → Player | Pass | N/A | Pass | Pass (web) | F-010; deep `/video/player/breath-478-sleep` |
@@ -45,7 +45,7 @@ Minimum sign-off:
 
 | Surface | Back stops | Tab away stops | Start other modality stops | Result |
 |---------|------------|----------------|----------------------------|--------|
-| MeditoPlayer (main + ambient) | Pass (web Close) | — | Pass → Video (F-014) | Pass (web) |
+| ListenPlayer (main + ambient) | Pass (web Close) | — | Pass → Video (F-014) | Pass (web) |
 | SoundTherapy | Pass | Pass → Home | Pass → Breathe (F-014) | Pass (web) |
 | BreathingSession (cues + bg music) | Pass (Close / resetExit) | — | — | Pass (web) |
 | GuidedVideoPlayer | Pass (0 iframes) | — | — | Pass (web) |

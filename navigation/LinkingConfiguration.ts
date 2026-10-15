@@ -16,9 +16,6 @@ function normalizeLegacyPath(path: string): string {
   if (trimmed.startsWith('settings/')) {
     return `profile/${trimmed.slice('settings/'.length)}`
   }
-  if (trimmed === 'medito' || trimmed.startsWith('medito/')) {
-    return `listen${trimmed.slice('medito'.length)}`
-  }
   if (trimmed === 'about') {
     return 'profile/about'
   }
@@ -87,14 +84,14 @@ const linkingScreens = {
       YogaSessionBuilder: 'yoga/builder',
       PoseLibrary: 'yoga/poses',
       PoseDetail: 'yoga/pose/:poseSlug',
-      MeditoHome: 'listen',
-      MeditoExplore: 'listen/explore',
-      MeditoPackDetail: 'listen/pack/:packId',
-      MeditoTrackDetail: 'listen/track/:trackId',
-      MeditoBackgroundSounds: 'listen/backgrounds',
-      MeditoPlayer: 'listen/player',
-      MeditoDownloads: 'listen/downloads',
-      MeditoFavorites: 'listen/favorites',
+      ListenHome: 'listen',
+      ListenExplore: 'listen/explore',
+      ListenPackDetail: 'listen/pack/:packId',
+      ListenTrackDetail: 'listen/track/:trackId',
+      ListenBackgroundSounds: 'listen/backgrounds',
+      ListenPlayer: 'listen/player',
+      ListenDownloads: 'listen/downloads',
+      ListenFavorites: 'listen/favorites',
       SoundTherapy: 'sound',
       CheckIn: 'checkin',
       MoodJourney: 'mood-journey',

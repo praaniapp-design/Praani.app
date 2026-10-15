@@ -8,7 +8,7 @@ export type BillingExtra = {
   stripePriceId: string
   stripeAnnualPriceId: string
   billingSiteUrl: string
-  freeMeditoTrackIds: string
+  freeListenTrackIds: string
   freeEssentialsTrackIds: string
   freeYogaCourseIds: string
   freeBreathingTechniqueIds: string
@@ -95,7 +95,7 @@ export function getBillingExtra(): BillingExtra {
       publicEnv('EXPO_PUBLIC_BILLING_SITE_URL'),
       AppConfig.siteUrl
     ),
-    freeMeditoTrackIds: extra.freeMeditoTrackIds ?? '',
+    freeListenTrackIds: extra.freeListenTrackIds ?? '',
     freeEssentialsTrackIds: extra.freeEssentialsTrackIds ?? '',
     freeYogaCourseIds: extra.freeYogaCourseIds ?? '',
     freeBreathingTechniqueIds: extra.freeBreathingTechniqueIds ?? '',

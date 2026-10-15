@@ -44,7 +44,7 @@ Each persona gets a **mandate**, **focus files**, and **pass/fail criteria**:
 | **UI/UX designer** | Information architecture, navigation depth, cognitive load, empty states, accessibility, paywall friction, PWA vs native parity | [`navigation/MainNavigator.tsx`](navigation/MainNavigator.tsx), [`navigation/BottomTabNavigator.tsx`](navigation/BottomTabNavigator.tsx), all hub + session screens under [`screens/`](screens/) |
 | **Certified yoga trainer (RYT-500 lens)** | Pose sequencing safety, hold times, transitions, contraindications, bilateral cues, desk-chair appropriateness | [`data/yoga/normalized_poses.json`](data/yoga/normalized_poses.json), [`data/yoga/flagship-courses.ts`](data/yoga/flagship-courses.ts), [`engine/posePathPlanner.ts`](engine/posePathPlanner.ts), [`screens/GuidedSessionScreen.tsx`](screens/GuidedSessionScreen.tsx), [`utils/yogaSessionCoaching.ts`](utils/yogaSessionCoaching.ts) |
 | **Breathwork / pranayama instructor** | Timing accuracy, safety notes, naming (e.g. "Balanced breath" vs alternate nostril), program order, dizziness guidance | [`data/breathingTechniques.ts`](data/breathingTechniques.ts), [`docs/breathe-cto-brief.md`](docs/breathe-cto-brief.md), [`components/breathing/BreathingExercise.tsx`](components/breathing/BreathingExercise.tsx) |
-| **Listen / meditation guide** | Session discovery, player UX, essentials vs extended library coherence, background sounds | [`data/listen-essentials.json`](data/listen-essentials.json), [`constants/ListenLibraryCopy.ts`](constants/ListenLibraryCopy.ts), [`screens/MeditoPlayerScreen.tsx`](screens/MeditoPlayerScreen.tsx) |
+| **Listen / meditation guide** | Session discovery, player UX, essentials vs extended library coherence, background sounds | [`data/listen-essentials.json`](data/listen-essentials.json), [`constants/ListenLibraryCopy.ts`](constants/ListenLibraryCopy.ts), [`screens/ListenPlayerScreen.tsx`](screens/ListenPlayerScreen.tsx) |
 | **E2E UX tester** | Walk every critical path; flag dead ends, wrong recommendations, broken deep links, gesture-back on locked sessions | [`utils/wellnessRecommender.ts`](utils/wellnessRecommender.ts), [`utils/resetFlowNavigation.ts`](utils/resetFlowNavigation.ts), [`navigation/LinkingConfiguration.ts`](navigation/LinkingConfiguration.ts) |
 
 Include a mermaid flow diagram for the review paths:
@@ -56,12 +56,12 @@ flowchart TD
   home --> reset[DailyResetPicker]
   home --> yoga[YogaHome]
   home --> breathe[BreathingScreen]
-  home --> listen[MeditoHome]
+  home --> listen[ListenHome]
   home --> sound[SoundTherapy]
   checkin --> session[Any Session Screen]
   reset --> breatheSession[BreathingSession]
   reset --> yogaSession[GuidedSession]
-  reset --> listenPlayer[MeditoPlayer]
+  reset --> listenPlayer[ListenPlayer]
   yogaSession --> complete[SessionCompleteStudio]
   breatheSession --> complete
   listenPlayer --> complete
@@ -167,7 +167,7 @@ Severity definitions:
 3. Home & flows: [`screens/Home/concepts/HomeConceptEditorial.tsx`](screens/Home/concepts/HomeConceptEditorial.tsx), [`utils/homePrescription.ts`](utils/homePrescription.ts), [`data/resetProtocols.ts`](data/resetProtocols.ts)
 4. Yoga deep dive: `normalized_poses.json` (sample 50 poses across difficulties), `flagship-courses.ts`, `GuidedSessionScreen.tsx`
 5. Breathe deep dive: `breathingTechniques.ts`, `BreathingSessionScreen.tsx`, `docs/breathe-cto-brief.md`
-6. Listen: `listen-essentials.json`, `MeditoPlayerScreen.tsx`
+6. Listen: `listen-essentials.json`, `ListenPlayerScreen.tsx`
 7. Progress/Profile: `Stats/index.tsx`, `Profile/index.tsx`, `Onboarding/index.tsx`, `CheckIn/index.tsx`
 8. Engine/tests: `sessionClock.ts`, `wellnessRecommender.ts`, `__tests__/` for expected behavior
 

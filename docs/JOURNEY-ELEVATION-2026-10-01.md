@@ -4,7 +4,7 @@
 **Remote only:** `bb109098/Praani-from-wellness` — never `wellness` / live praani.app  
 **Base:** `preview/profile-you-premium` (incl. welcome-premium + Walk contrast `e3fd298` + pm-to-100)  
 **Merged in:** `preview/meditation-video-premium` · `preview/yoga-session-premium`  
-**Hard locks held:** Home = old Wednesday Open / Daily Flow studio (NO Moment sphere on Home) · green center FAB → Moment · Walk on Home chips/cards · Corporate Welcome Kit ₹1,500 (earbuds) — never reimbursement/bank · OUT: Medito→R2 swap · Razorpay live keys (price UI OK; no dead checkout)
+**Hard locks held:** Home = old Wednesday Open / Daily Flow studio (NO Moment sphere on Home) · green center FAB → Moment · Walk on Home chips/cards · Corporate Welcome Kit ₹1,500 (earbuds) — never reimbursement/bank · OUT: Listen→R2 swap · Razorpay live keys (price UI OK; no dead checkout)
 
 **Local Expo:** `http://127.0.0.1:8082`  
 **Shareable tunnel:** `https://oecd-breath-abu-determining.trycloudflare.com`  
@@ -239,7 +239,7 @@ Severity on issues: **BLOCK** / **HIGH** / **MED**
 1. Progress mood chart atmosphere
 2. Meditation/yoga load skeletons
 3. Desk stills (CEO lock off)
-4. Soft Listening deeper audio (OUT: Medito R2)
+4. Soft Listening deeper audio (OUT: Listen R2)
 
 ---
 

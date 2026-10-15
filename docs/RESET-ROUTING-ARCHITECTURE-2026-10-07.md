@@ -42,7 +42,7 @@ Existing metadata: id, title, rail, durationSec, audio mode, kitTied, tag, perso
 - **pickMoment** (pure): zero history → Settle In; need chip (`NeedId`: eyes, walks, clear, focus, between, unwind, sleep in `moment/content/home.ts`) → fixed 1:1 map; otherwise `BAND_SEED[band]` + dawn/evening/quiet boosts, deskOnly walk penalty, tie → shorter. **No recency, no outcome feedback, no intent.**
 - **ranker.ts:** a second, richer ranker (prefs, sessionLog, lastDeclineAt, mutedKinds). Two pickers = drift risk; unify.
 - **Progress storage:** `moment/state/sessionStore.ts` is an **in-memory** store (sessionLog, completedCount, doneDots, homeMode). Nothing persists across reloads → anti-repeat and feedback learning are impossible until it persists (AsyncStorage/localStorage).
-- **Meditate library:** separate legacy world (`data/meditations.ts`, `MeditoPlayerScreen`, `catalog/essentials.json` streaming Medito CDN, `MeditateStudio`). Do not merge into reset routing; Explore can link to it as "Longer practices".
+- **Meditate library:** separate legacy world (`data/meditations.ts`, `ListenPlayerScreen`, `catalog/essentials.json` streaming Listen CDN, `MeditateStudio`). Do not merge into reset routing; Explore can link to it as "Longer practices".
 - Home: Daily Flow home (`DailyFlowComposerScreen` etc.), no sphere; FAB opens Moment.
 
 ## 2. Verdict on the founder proposal (blunt)

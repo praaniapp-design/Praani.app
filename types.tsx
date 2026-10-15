@@ -5,7 +5,7 @@
 
 import type { ScheduledPose, YogaProgramId } from './data/yoga-types'
 import type { DailyRoutineStep } from './data/resetProtocols'
-import type { MeditoPlayerParams } from './types/medito'
+import type { ListenPlayerParams } from './types/listen'
 import type { NavigatorScreenParams } from '@react-navigation/native'
 import type { StackScreenProps } from '@react-navigation/stack'
 import type { HomeMoodPillId } from './utils/homeMoodPills'
@@ -72,14 +72,14 @@ export type MainStackParamList = {
   YogaSessionBuilder: NO_PARAMS
   PoseLibrary: { category?: string; officeChair?: boolean; seniorShortlist?: boolean }
   PoseDetail: { poseSlug: string }
-  MeditoHome: undefined
-  MeditoExplore: undefined
-  MeditoPackDetail: { packId: string }
-  MeditoTrackDetail: { trackId: string }
-  MeditoPlayer: MeditoPlayerParams | undefined
-  MeditoBackgroundSounds: undefined
-  MeditoDownloads: undefined
-  MeditoFavorites: undefined
+  ListenHome: undefined
+  ListenExplore: undefined
+  ListenPackDetail: { packId: string }
+  ListenTrackDetail: { trackId: string }
+  ListenPlayer: ListenPlayerParams | undefined
+  ListenBackgroundSounds: undefined
+  ListenDownloads: undefined
+  ListenFavorites: undefined
   SoundTherapy: undefined
   CheckIn: undefined
   MoodJourney: { pillId: HomeMoodPillId }

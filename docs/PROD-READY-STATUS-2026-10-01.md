@@ -5,7 +5,7 @@
 **Local Expo:** `http://127.0.0.1:8082`  
 **Shareable tunnel:** `https://investigate-inline-independence-pdas.trycloudflare.com`  
 **Tunnel restart:** `scripts/restart-preview-tunnel.sh` (rewrites `/tmp/praani-8082-tunnel.url`)  
-**Out of scope (locked):** Medito audio / new R2 tracks · Razorpay / payment keys  
+**Out of scope (locked):** Listen audio / new R2 tracks · Razorpay / payment keys  
 
 ---
 
@@ -19,7 +19,7 @@
 | Walk on Home (not center FAB) | **PASS** |
 | Corporate Welcome Kit ₹1,500 · no bank / reimbursement | **PASS** |
 | Soft invite after ≥1 complete · not auto-open · not cold Home commerce | **PASS** |
-| Razorpay / Medito | **OUT OF SCOPE** — honest deferral UI only |
+| Razorpay / Listen | **OUT OF SCOPE** — honest deferral UI only |
 
 ---
 
@@ -67,7 +67,7 @@
 ## Still lagging — **Bala only**
 
 1. **Razorpay live keys + go-live** — flip `EXPO_PUBLIC_BILLING_DISABLED=false` after test payment works; wire real checkout (this build intentionally defers).  
-2. **Medito / new guided audio on R2** — essentials still map to existing 3 CDN tracks (out of scope).  
+2. **Listen / new guided audio on R2** — essentials still map to existing 3 CDN tracks (out of scope).  
 3. **Cloudflare Pages / durable public deploy credentials** — preview uses Expo `:8082` + trycloudflare; Pages/wrangler tokens not available to agents (do not use live praani.app).  
 4. **SMS / MSG91 production OTP** — if guest→member verify must work outside preview soft gates.  
 5. **Supabase production anon/service alignment** — `.env` URL/key empty in this workspace; sync works only when Bala provides configured project.

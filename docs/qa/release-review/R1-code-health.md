@@ -31,6 +31,6 @@
 
 ## Known shipping errors (baseline)
 
-- `navigate('Main')` — BreathingScreen, BreathingSessionScreen, MeditoPlayerScreen, GuidedVideoPlayerScreen, DailyFlowComposerScreen, YogaHomeScreen, MeditoHomeScreen
+- `navigate('Main')` — BreathingScreen, BreathingSessionScreen, ListenPlayerScreen, GuidedVideoPlayerScreen, DailyFlowComposerScreen, YogaHomeScreen, ListenHomeScreen
 - `data/yoga/studio-library.ts` — 17× missing `subtitle`
 - `screens/HabitsHomeScreen.tsx` — `"walk"` not in union

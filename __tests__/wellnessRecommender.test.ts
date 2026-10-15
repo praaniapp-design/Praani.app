@@ -165,10 +165,10 @@ describe('recommendation preset ids', () => {
     }
   })
 
-  it('every reset recommendation opens a real Praani reset (no Medito)', () => {
+  it('every reset recommendation opens a real Praani reset (no Listen)', () => {
     const catalogIds = new Set(getBundledEssentialsCatalog().sessions.map((s) => s.id))
     for (const rec of allMoodPillPresets()) {
-      expect(rec.route).not.toMatch(/Medito/)
+      expect(rec.route).not.toMatch(/Listen/)
       if (rec.route !== 'MomentHome') {
         continue
       }

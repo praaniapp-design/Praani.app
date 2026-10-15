@@ -260,7 +260,7 @@ For each modality: open hub → one item → start → **leave mid-session** →
 - [ ] `/` `/stats` `/profile` `/membership` `/membership/headphones` `/join`
 - [ ] `/breathe` `/yoga` `/listen` `/sound` `/walk` `/habits` `/video` `/clear-head`
 - [ ] `/legal/terms` (+ privacy, refund, shipping, health)
-- [ ] Legacy `/settings` `/medito` `/about`
+- [ ] Legacy `/settings` `/listen` `/about`
 - Expect: correct screen after gate, or safe Home — **never infinite blank**
 
 ### 6.2 PWA / install

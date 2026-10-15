@@ -8,7 +8,7 @@ Branch `preview/reset-routing` (from `preview/reset-audio`). Live praani.app / b
 - **Player** `moment/components/reset/useResetPlayer.ts` (expo-av, Expo Asset URI on web, soft retry copy on load failure, pause/resume, keeps playing in background tab; end → outcome).
 - **Moment screen** (green FAB, `/moment`) `moment/components/reset/ResetFlow.tsx`: dark forest atmosphere, 3D Orb, Fraunces title, time hero + alts + 60-Second Reset, "What's on your mind?" pills → reply line → Begin; playing: thin progress ring, sphere breathes only while voice plays, "m:ss left"; outcome: Better → "Good. Back to what matters." · About the same → next related · Something else → chips. Fade/rise transitions; reduced motion respected.
 - **Explore** `/resets` `moment/screens/ResetExploreScreen.tsx` — grouped cards from manifest, tap → same player + outcome.
-- **Medito removed**: 8 Medito screens, `components/medito/*` (except `BreathOrb`, used by Skia breath), `services/medito/*`, Medito hooks/utils, legacy meditation web service, medito tests. Old routes (`MeditoHome`, `MeditoPlayer`, `/listen/*` …) now map to `LegacyListenRedirect` → Explore. Sounds (`SoundTherapy`) + all sound assets kept. User-facing "Meditate/meditation" labels renamed (Resets / Raja Yoga / Breathing reset).
+- **Listen removed**: 8 Listen screens, `components/listen/*` (except `BreathOrb`, used by Skia breath), `services/listen/*`, Listen hooks/utils, legacy meditation web service, listen tests. Old routes (`ListenHome`, `ListenPlayer`, `/listen/*` …) now map to `LegacyListenRedirect` → Explore. Sounds (`SoundTherapy`) + all sound assets kept. User-facing "Meditate/meditation" labels renamed (Resets / Raja Yoga / Breathing reset).
 - QA hook: `/moment?at=HH:MM` (web) fixes the clock for screenshots.
 
 ## Add a track
@@ -20,8 +20,8 @@ Branch `preview/reset-routing` (from `preview/reset-audio`). Live praani.app / b
 
 ## Limits
 - Home not changed (FAB → Moment already; no Home hero line added).
-- Still contain the word "meditation": third-party video titles (YouTube/BK), legal docs, essentials catalog track titles, internal ids/types (`meditate` modality, `meditationSlice`, `types/medito.ts`) — kept to avoid breaking persisted state/legal copy.
-- `services/listen/*` essentials catalog (some Medito-CDN URLs) still used by Daily Flow / recommender; callers that navigated to the player now land on Explore.
+- Still contain the word "meditation": third-party video titles (YouTube/BK), legal docs, essentials catalog track titles, internal ids/types (`meditate` modality, `meditationSlice`, `types/listen.ts`) — kept to avoid breaking persisted state/legal copy.
+- `services/listen/*` essentials catalog (older third-party URLs, since removed) still used by Daily Flow / recommender; callers that navigated to the player now land on Explore.
 - 8 pre-existing test failures (membershipPromptSlice, storeMigration, listenEssentials) — identical on base branch.
 
 ## Batch 2 (tracks 13–22) — 2026-10-07

@@ -18,7 +18,7 @@
 | Count | File |
 |------:|------|
 | 17 | `data/yoga/studio-library.ts` (missing `subtitle`) |
-| 4 | `components/medito/ListenToolsSection.tsx` |
+| 4 | `components/listen/ListenToolsSection.tsx` |
 | 4 | `screens/Home/concepts/AuraSanctuaryHome.tsx` |
 | 3 | `data/listenQuickPicks.ts` |
 | 3 | `screens/Home/concepts/HomeConceptMinimal.tsx` |

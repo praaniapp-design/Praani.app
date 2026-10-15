@@ -5,7 +5,7 @@ import {
   canAccessCustomYogaSession,
   canAccessEssentialsTrack,
   canAccessGuidedVideo,
-  canAccessMeditoTrack,
+  canAccessListenTrack,
   canAccessYogaCourse,
 } from '../services/billing/contentAccess'
 import { openMembershipScreen } from '../services/billing/membershipNav'
@@ -24,9 +24,9 @@ export function useContentAccess() {
 
   const deny = useCallback((): false => denyToMembership(), [])
 
-  const tryMeditoTrack = useCallback(
+  const tryListenTrack = useCallback(
     (trackId: string, _title?: string): boolean => {
-      if (canAccessMeditoTrack(state, trackId)) {
+      if (canAccessListenTrack(state, trackId)) {
         return true
       }
       return deny()
@@ -82,13 +82,13 @@ export function useContentAccess() {
   )
 
   return {
-    canPlayMeditoTrack: (id: string) => canAccessMeditoTrack(state, id),
+    canPlayListenTrack: (id: string) => canAccessListenTrack(state, id),
     canPlayEssentialsTrack: (id: string) => canAccessEssentialsTrack(state, id),
     canStartYogaCourse: (id: string) => canAccessYogaCourse(state, id),
     canStartBreathing: (id: string) => canAccessBreathingTechnique(state, id),
     canUseCustomYoga: () => canAccessCustomYogaSession(state),
     canPlayGuidedVideo: (id: string) => canAccessGuidedVideo(state, id),
-    tryMeditoTrack,
+    tryListenTrack,
     tryEssentialsTrack,
     tryYogaCourse,
     tryBreathingTechnique,

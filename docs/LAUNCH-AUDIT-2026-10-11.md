@@ -9,7 +9,7 @@
 
 1. **The core works.** All 23 voice resets load, play, show the right length, and end on the "How do you feel now?" screen. The time-of-day hero is correct for morning, midday, afternoon, evening and night. There are no crashes, broken images or missing files.
 2. **The biggest bug: resets don't count.** Finish a reset, open Progress, and it still says "0 day streak, 0 sessions". The screen tells people "Finish one Moment, your streak starts here", so this breaks a promise on the first day. Fix it before anyone pays.
-3. **Old Medito audio is still inside the app.** Daily flow, Journey builder and the Home "Meditate" card still use 14 Medito "sessions". Many different titles ("After Slack", "Before 1:1", "Post-lunch") all play the same 2–3 Medito recordings from Medito's servers. Remove this before charging money. We would be mislabelling content and depending on someone else's licence.
+3. **Old Listen audio is still inside the app.** Daily flow, Journey builder and the Home "Meditate" card still use 14 Listen "sessions". Many different titles ("After Slack", "Before 1:1", "Post-lunch") all play the same 2–3 Listen recordings from Listen's servers. Remove this before charging money. We would be mislabelling content and depending on someone else's licence.
 4. **"What's on your mind?" sometimes gives the wrong time of day.** At 7 pm or 11 pm, 13 of the 94 possible answer paths recommend "Start Your Day With Clarity" or "Midday Reset". That's a small fix.
 5. **Too many doors.** A first-timer sees four different "how are you feeling" features, three things called "reset", and two pages called "Explore". After 1 minute they would say "it's a wellness app with yoga and calm stuff", not "1-minute voice resets for my workday". Cut and rename. Don't add more.
 6. **Audio needs one clean-up pass.** Every track stops dead with no silence at the end. One track is about 4 dB quieter than the rest. Five tracks peak slightly too hot for earbuds. The voice speaks fast (140–170 words a minute), and 17 of 23 tracks say "feel your feet on the floor". A script can fix loudness and padding in minutes. Pacing and phrasing are for future scripts.
@@ -45,7 +45,7 @@
 
 ### 2.1 The 8 known failing tests — do they matter for launch?
 - **`membershipPromptSlice` (1) + `storeMigration` (1):** these are **stale tests**. The app now waits until the user has practised before showing the membership strip, and added a `deferredFirstCompletion` key. Update the tests. But there's a **real bug inside**: "practised" only counts *yoga* sessions (`redux/membershipPromptSlice.ts:180`). Someone who only uses resets never qualifies, so they never see the membership invite. This ties to B1.
-- **`listenEssentials` (6):** these are stale tests for the **Medito essentials catalog** (`data/listen-essentials.json`, 14 items, expected 3). They don't matter by themselves, but they guard content that should be removed (B2). Delete the tests together with the catalog.
+- **`listenEssentials` (6):** these are stale tests for the **Listen essentials catalog** (`data/listen-essentials.json`, 14 items, expected 3). They don't matter by themselves, but they guard content that should be removed (B2). Delete the tests together with the catalog.
 - **Verdict:** none are launch blockers as tests. A red suite hides new regressions, so get to green in week 1.
 
 ---
@@ -58,10 +58,10 @@ Repro: fresh guest → Moment → Begin → let it end → "Better" → Progress
 Cause: completions go to `praani.resets.v1` (`moment/state/resetStore.ts`), but Stats, streakEngine and `selectShowHomeStrip` never read it.
 Fix: on `recordCompletion`, also dispatch to the redux session/streak store (or have Stats merge both sources). Count minutes and add mood before and after.
 
-**B2. Medito leftovers are still reachable and mislabelled.**
-`data/listen-essentials.json` / `catalog/essentials.json` hold 14 sessions with workplace titles ("essential-after-slack", "before-1on1", "post-lunch", "open-office"…). All of them point at **3 Medito CDN files** (`cdn.medito.app/...diana-165068/331076/1140976.mp3`).
-They show up in Daily flow ("Meditate · Body scan · 3 min"), `/reset` stacks ("sleep audio", "Breathing reset"), Journey builder (+ Listen), and Home quick-start. Home's "Meditate · Guided sessions · 10+ min" card (`components/home/concepts/homeConceptData.ts:61`) routes to `MeditoHome`, which redirects to the 1-minute resets, so the label is wrong.
-Risks: titles that don't match the audio, a third-party CDN outage, and **licence terms for a paid app (verify before launch)**. `workbox-config.js` still caches medito.dev/medito.app.
+**B2. Listen leftovers are still reachable and mislabelled.**
+`data/listen-essentials.json` / `catalog/essentials.json` hold 14 sessions with workplace titles ("essential-after-slack", "before-1on1", "post-lunch", "open-office"…). All of them point at **3 Listen CDN files** (`cdn.listen.app/...diana-165068/331076/1140976.mp3`).
+They show up in Daily flow ("Meditate · Body scan · 3 min"), `/reset` stacks ("sleep audio", "Breathing reset"), Journey builder (+ Listen), and Home quick-start. Home's "Meditate · Guided sessions · 10+ min" card (`components/home/concepts/homeConceptData.ts:61`) routes to `ListenHome`, which redirects to the 1-minute resets, so the label is wrong.
+Risks: titles that don't match the audio, a third-party CDN outage, and **licence terms for a paid app (verify before launch)**. `workbox-config.js` still caches listen.dev/listen.app.
 Fix: remove essentials from all composers, or swap them for our own tracks. Retitle the Home card "Resets · 1 min".
 
 ### HIGH
@@ -154,7 +154,7 @@ Observed path: Welcome (yoga/breath/resets/sound) → optional name + mobile →
 | 4 | **Reminders at work moments:** local notifications at 10:30 / 13:45 / 16:00 / 18:30 (user picks), "Before your 3 pm meeting" later via calendar | High | M | **1 (local)** / 2 (calendar) |
 | 5 | **Earbuds tie-in:** "Pair your Praani buds" onboarding step, "Put your buds in" pre-play cue, headphone-optimised mix, Welcome Kit claim status | High (justifies the bundle) | S | **1 (must)** |
 | 6 | **Privacy promise:** one screen saying "Your answers stay on this phone. Your employer never sees what you pick." Already true: mind answers are local only (`resetStore.ts`) | High for corporate | S | **1 (must)** |
-| 7 | **Remove Medito leftovers, lighter audio, stream instead of pre-cache** (B2, H4) | High (trust, data cost) | S | **1 (must)** |
+| 7 | **Remove Listen leftovers, lighter audio, stream instead of pre-cache** (B2, H4) | High (trust, data cost) | S | **1 (must)** |
 | 8 | **HR dashboard (anonymous, aggregated ≥10 users):** adoption, resets per week, top situations, "felt better" rate | Very high for B2B sale/renewal | L | 2 |
 | 9 | **Offline downloads** per program or track | Medium | M | 2 |
 | 10 | **Hindi + Tamil voice** for the top 10 tracks | Medium–High (reach) | M (recordings) | 2 |
@@ -253,7 +253,7 @@ Not recommended now: CBT/DBT chat (deferred, correctly). More yoga/video volume.
 | 2 | H1 time-lock routing + test · M1 back button · M2 mood hint pre-select · M3 "Okay" shortcut · M4 rename/trim 60-Second |
 | 3 | H2 pause-on-leave or mini-player · H3 `UIBackgroundModes` audio + interruption mode (expo-audio migration plan) |
 | 4 | H5 batch re-master all 23 (−16 LUFS, padding, 64 kbps) · H4 slim service-worker pre-cache · audio QA CI check |
-| 5 | M5/M6 copy fixes · M10 a11y fixes · L1 tap targets · B2 remove Medito essentials (**needs your OK**) |
+| 5 | M5/M6 copy fixes · M10 a11y fixes · L1 tap targets · B2 remove Listen essentials (**needs your OK**) |
 
 ### Week 2: value for ₹1,999 (I build, you record and decide)
 | Day | Work |
@@ -265,7 +265,7 @@ Not recommended now: CBT/DBT chat (deferred, correctly). More yoga/video volume.
 | 10 | Progress v2 (felt-better rate, mood trend) · Explore search/filter by situation · native EAS dev build smoke test (**needs EAS creds**) |
 
 ### Only the founder can provide
-- **Decisions:** (a) who pays: employee personally, or the employer from its wellness budget (this changes what we build: habit features vs HR dashboard); (b) approval to remove the Medito essentials and hide Habits/Daily flow/Journey/Video/Clear-head/Check-in from Home; (c) whether to rename "60-Second Reset" or trim it to 60 s; (d) the Welcome one-liner; (e) the first program choice (recommended: 7-Day Work Stress Reset).
+- **Decisions:** (a) who pays: employee personally, or the employer from its wellness budget (this changes what we build: habit features vs HR dashboard); (b) approval to remove the Listen essentials and hide Habits/Daily flow/Journey/Video/Clear-head/Check-in from Home; (c) whether to rename "60-Second Reset" or trim it to 60 s; (d) the Welcome one-liner; (e) the first program choice (recommended: 7-Day Work Stress Reset).
 - **Recordings:** program 1 (about 7 × 20-second intros + 2 new 2–3 min cores); second tracks for the weak situations (urgent, decision, waiting, can't focus, about to reply, say no); a general "just need a reset" track; future scripts paced at 110–130 wpm with varied grounding cues. Re-recording isn't needed for padding or loudness; the script handles that.
 - **Credentials/accounts:** Razorpay live keys; Expo/EAS + Apple Developer + Google Play; Cloudflare R2/Pages token for audio hosting and a stable preview URL; Supabase production access.
 - **Earbuds:** model, pairing name, Welcome Kit claim and shipping process, the photo/name for a "Pair your Praani buds" screen.

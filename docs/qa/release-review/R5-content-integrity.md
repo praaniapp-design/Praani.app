@@ -7,7 +7,7 @@
 
 | # | Item | Action |
 |---|------|--------|
-| R5.1 | `data/soundTherapy.ts` — 12 tracks, empty CDN, never imported | Delete catalog OR wire to Sound tab (decision: remove dead catalog; tab uses Medito ambient) |
+| R5.1 | `data/soundTherapy.ts` — 12 tracks, empty CDN, never imported | Delete catalog OR wire to Sound tab (decision: remove dead catalog; tab uses Listen ambient) |
 | R5.2 | `listen-essentials.json` — 8× Netlify URLs | Point to production CDN / R2 paths |
 | R5.3 | `GuidedYoutubePlayer` — silent API fail | User-visible error + retry |
 | R5.4 | `SoundTherapyScreen` — silent audio fail | Toast or inline error |

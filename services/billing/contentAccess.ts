@@ -19,8 +19,8 @@ function freeEssentialsIds(): string[] {
     .map((s: ListenEssentialSession) => s.id)
 }
 
-function freeMeditoIds(): string[] {
-  const raw = parseIdList(getBillingExtra().freeMeditoTrackIds)
+function freeListenIds(): string[] {
+  const raw = parseIdList(getBillingExtra().freeListenTrackIds)
   if (raw.length) {
     return raw
   }
@@ -58,14 +58,14 @@ export function isAccessUnrestricted(): boolean {
   return !isPaywallEnabled()
 }
 
-export function canAccessMeditoTrack(state: RootState, trackId: string): boolean {
+export function canAccessListenTrack(state: RootState, trackId: string): boolean {
   if (isAccessUnrestricted()) {
     return true
   }
   if (selectIsPro(state)) {
     return true
   }
-  return freeMeditoIds().includes(trackId)
+  return freeListenIds().includes(trackId)
 }
 
 export function canAccessEssentialsTrack(state: RootState, trackId: string): boolean {

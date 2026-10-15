@@ -15,7 +15,7 @@
 | **CC0 1.0** (FMA, many HoliznaCC0 / John Bartmann / Pablo Perez) | **Yes** | Public domain dedication. No attribution required. Safest for bundling. |
 | **Pixabay Content License** | **Yes**, if embedded in the app experience | Free commercial use; **no** selling/redistributing the track as a standalone music pack. Soft Listening (Moment UI + captions + session) = greater work → OK. Keep download receipts. Some tracks have Content ID — fine for in-app; avoid music-only YouTube uploads. |
 | **Mixkit Stock Music Free** | **Risky / avoid for Phase 1** | FAQ targets video/podcast/web ads; **excludes** CDs, DVDs, **video games**, TV & radio. Mobile wellness app not clearly covered. Prefer CC0/Pixabay. |
-| **Medito Foundation content** | **No** (without paid custom license) | App code is AGPL; **meditation audio is proprietary**. External use requires Medito custom licensing. See [meditofoundation.org/license](https://meditofoundation.org/license). |
+| **Listen Foundation content** | **No** (without paid custom license) | App code is AGPL; **meditation audio is proprietary**. External use requires Listen custom licensing. See [listenfoundation.org/license](https://listenfoundation.org/license). |
 | **Archive.org Jamendo mirrors** (many “meditation” albums) | **Often No** | Frequently **CC BY-NC-ND** — non-commercial. Do not use for paid Praani. |
 | **YouTube / Spotify / Apple Music streams** | **No** | No redistributable license for bundling. |
 
@@ -109,14 +109,14 @@ catalog/soft-listening.json
 4. Keep **license ledger** in repo (`docs/` or `assets/audio/soft-listening/LICENSE-SOFT-LISTENING.md`) — never only on R2.  
 5. CORS: `docs/cloudflare-r2-cors.json`.
 
-**Do not** upload Medito-mirrored guided tracks to R2 without a Medito custom license (see below).
+**Do not** upload third-party guided tracks to R2 without a written licence (see below).
 
 ---
 
 ## 4. What NOT to do
 
 1. **Do not rip / download YouTube (or Spotify / Apple Music) audio** for bundling — illegal redistribution; Content ID / DMCA risk.  
-2. **Do not use Medito (or Headspace / Calm / Insight Timer) guided meditations** without an explicit commercial license from the rights holder. Medito **content is proprietary**; AGPL on the app ≠ free audio. Contact Medito for custom licensing if needed.  
+2. **Do not use Listen (or Headspace / Calm / Insight Timer) guided meditations** without an explicit commercial license from the rights holder. Listen **content is proprietary**; AGPL on the app ≠ free audio. Contact Listen for custom licensing if needed.  
 3. **Do not use CC BY-NC / NC-ND Archive.org / Jamendo “meditation” dumps** in a paid app.  
 4. **Do not ship Pixabay (or any) tracks as a downloadable music library / standalone MP3 store** — violates Pixabay “no standalone” rule. Soft Listening must stay embedded in the Moment experience.  
 5. **Do not assume Mixkit is safe for in-app beds** without Envato confirmation — FAQ excludes video games and several distribution channels.  
@@ -134,7 +134,7 @@ catalog/soft-listening.json
 - [ ] Ear-test on earbuds (Welcome Kit story) at low volume under Moment captions.  
 - [ ] Normalize loudness vs existing breathe cues (cues stay quieter than bed).  
 - [ ] Wire `audio.ts` + session `audioSrc`; confirm web autoplay path still works.  
-- [ ] Legal: paid corporate membership + Soft Listening = commercial use — CC0/Pixabay embedded OK; Medito/YouTube not OK.
+- [ ] Legal: paid corporate membership + Soft Listening = commercial use — CC0/Pixabay embedded OK; Listen/YouTube not OK.
 
 ---
 
@@ -144,7 +144,7 @@ catalog/soft-listening.json
 - Ambient require map: `moment/content/audio.ts`  
 - R2 listen catalog: `docs/listen-library-r2.md`  
 - Breathe SFX (separate from Soft Listening beds): `docs/breathe-audio-requirements.md`  
-- Medito license (do not redistribute content): https://meditofoundation.org/license  
+- Listen license (do not redistribute content): https://listenfoundation.org/license  
 - Pixabay license summary: https://pixabay.com/service/license-summary/  
 
 ---

@@ -72,7 +72,7 @@ Chosen wording: **"Your answers stay on this phone. Praani has no employer view.
 ## Not done / next
 
 - Rewriting the legacy modality hubs (Breathe/Walk/Yoga/Video/Habits/Daily flow) on `components/ds`.
-- Medito-era `listen/*` routes still exist in navigation; `listen` already lands on Explore.
+- older `listen/*` routes still exist in navigation; `listen` already lands on Explore.
 - Native iOS/Android not tested.
 
 ## Second pass (15 Oct, 01:16–02:00 IST)

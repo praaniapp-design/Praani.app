@@ -1,10 +1,10 @@
-import type { MeditoShortcut } from '../types/medito'
+import type { ListenShortcut } from '../types/listen'
 
 /**
  * Fallback Quick Picks when the Listen home API is slow or unavailable.
  * Paths match the live Listen CMS shortcuts used in production.
  */
-export const DEFAULT_LISTEN_QUICK_PICKS: MeditoShortcut[] = [
+export const DEFAULT_LISTEN_QUICK_PICKS: ListenShortcut[] = [
   {
     id: 'emergency',
     type: 'pack',
@@ -96,11 +96,11 @@ const UTILITY_CANONICAL_IDS: Record<(typeof UTILITY_ORDER)[number], string> = {
   favorites: 'favorites',
 }
 
-function haystack(shortcut: MeditoShortcut): string {
+function haystack(shortcut: ListenShortcut): string {
   return `${shortcut.title ?? ''} ${shortcut.path ?? ''} ${shortcut.id ?? ''}`.trim().toLowerCase()
 }
 
-function pickRank(shortcut: MeditoShortcut): number {
+function pickRank(shortcut: ListenShortcut): number {
   const hay = haystack(shortcut)
   for (let i = 0; i < LISTEN_QUICK_PICK_ORDER.length; i++) {
     if (hay.includes(LISTEN_QUICK_PICK_ORDER[i])) {
@@ -110,7 +110,7 @@ function pickRank(shortcut: MeditoShortcut): number {
   return LISTEN_QUICK_PICK_ORDER.length + 50
 }
 
-function findByKeys(list: MeditoShortcut[], keys: readonly string[]): MeditoShortcut | undefined {
+function findByKeys(list: ListenShortcut[], keys: readonly string[]): ListenShortcut | undefined {
   return list.find((s) => {
     const hay = haystack(s)
     return keys.some((k) => hay.includes(k))
@@ -118,10 +118,10 @@ function findByKeys(list: MeditoShortcut[], keys: readonly string[]): MeditoShor
 }
 
 function findUtilityShortcut(
-  list: MeditoShortcut[],
+  list: ListenShortcut[],
   key: (typeof UTILITY_ORDER)[number],
   used: Set<string>
-): MeditoShortcut | undefined {
+): ListenShortcut | undefined {
   const canonicalId = UTILITY_CANONICAL_IDS[key]
   const byCanonical = list.find((s) => {
     if (!s.id || used.has(s.id)) {
@@ -159,8 +159,8 @@ function findUtilityShortcut(
 
 /** Sort CMS shortcuts into the preferred hub order; fall back to defaults when empty. */
 export function resolveListenQuickPicks(
-  apiShortcuts: MeditoShortcut[] | null | undefined
-): MeditoShortcut[] {
+  apiShortcuts: ListenShortcut[] | null | undefined
+): ListenShortcut[] {
   const source =
     !apiShortcuts || apiShortcuts.length === 0
       ? [...DEFAULT_LISTEN_QUICK_PICKS]
@@ -170,13 +170,13 @@ export function resolveListenQuickPicks(
 }
 
 export type ListenToolsSplit = {
-  emergency: MeditoShortcut
-  daily: MeditoShortcut
-  utilities: MeditoShortcut[]
+  emergency: ListenShortcut
+  daily: ListenShortcut
+  utilities: ListenShortcut[]
 }
 
 /** Split resolved shortcuts into Need now (2) + Utilities (6) for the production tools UI. */
-export function splitListenTools(shortcuts: MeditoShortcut[]): ListenToolsSplit {
+export function splitListenTools(shortcuts: ListenShortcut[]): ListenToolsSplit {
   const list =
     shortcuts.length > 0 ? shortcuts : resolveListenQuickPicks(DEFAULT_LISTEN_QUICK_PICKS)
 
@@ -194,13 +194,13 @@ export function splitListenTools(shortcuts: MeditoShortcut[]): ListenToolsSplit 
   if (daily.id) {
     used.add(daily.id)
   }
-  const utilities: MeditoShortcut[] = []
+  const utilities: ListenShortcut[] = []
 
   for (const key of UTILITY_ORDER) {
     const match = findUtilityShortcut(list, key, used)
     const fallback = DEFAULT_LISTEN_QUICK_PICKS.find((s) => s.id === key)!
     // Always keep canonical path/type for pack tools so Challenges ≠ Course.
-    const resolved: MeditoShortcut = match
+    const resolved: ListenShortcut = match
       ? {
           ...match,
           path: fallback.path,

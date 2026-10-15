@@ -1,7 +1,7 @@
 /**
  * "Listen" catalog — Praani's own guided resets (plus bundled Sound-tab ambient loops).
  *
- * The old Medito "essentials" sessions are gone. Every place that needs a listen slot
+ * The old third-party essentials sessions are gone. Every place that needs a listen slot
  * (Daily flow, Journey builder, reset stacks, Home quick start, recommendations) now gets
  * one of our bundled voice resets, played in Moment. Legacy essential-* ids that may still
  * sit in saved routines/journeys resolve through LEGACY_ESSENTIAL_TO_RESET.
@@ -22,7 +22,7 @@ import { SOUND_SCHEME, isSoundUrl } from '../sounds/soundLoops'
 /** Pseudo-URL scheme for bundled resets (never fetched; played via Moment). */
 export const RESET_AUDIO_SCHEME = 'praani-reset://'
 
-/** Saved routines/journeys from older builds referenced Medito essentials — map them to our resets. */
+/** Saved routines/journeys from older builds referenced old essentials — map them to our resets. */
 export const LEGACY_ESSENTIAL_TO_RESET: Record<string, string> = {
   'essential-body-scan-3': BREATHER_ID,
   'essential-breathing-6': 'too-much-to-do',
@@ -63,7 +63,7 @@ export function isPlayableEssentialsAudioUrl(url: string | null | undefined): bo
   if (!/^https:\/\//i.test(u)) {
     return false
   }
-  return !/cdn\.heylinda\.com/i.test(u)
+  return true
 }
 
 function categoryFor(t: ResetTrack): ListenEssentialCategory {

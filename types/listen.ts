@@ -1,4 +1,4 @@
-export interface MeditoTrackFile {
+export interface ListenTrackFile {
   id: string
 
   path: string
@@ -6,19 +6,19 @@ export interface MeditoTrackFile {
   duration: number
 }
 
-export interface MeditoTrackAudio {
+export interface ListenTrackAudio {
   guideName: string | null
 
-  files: MeditoTrackFile[]
+  files: ListenTrackFile[]
 }
 
-export interface MeditoTrackArtist {
+export interface ListenTrackArtist {
   name: string
 
   path: string
 }
 
-export interface MeditoTrack {
+export interface ListenTrack {
   id: string
 
   title: string
@@ -35,12 +35,12 @@ export interface MeditoTrack {
 
   hasBackgroundSound: boolean
 
-  artist: MeditoTrackArtist | null
+  artist: ListenTrackArtist | null
 
-  audio: MeditoTrackAudio[]
+  audio: ListenTrackAudio[]
 }
 
-export interface MeditoPackItem {
+export interface ListenPackItem {
   type: string
 
   id: string
@@ -56,7 +56,7 @@ export interface MeditoPackItem {
   isCompleted?: boolean
 }
 
-export interface MeditoPack {
+export interface ListenPack {
   id: string
 
   title: string
@@ -71,10 +71,10 @@ export interface MeditoPack {
 
   isPublished: boolean
 
-  items: MeditoPackItem[]
+  items: ListenPackItem[]
 }
 
-export interface MeditoShortcut {
+export interface ListenShortcut {
   id: string | null
 
   type: string | null
@@ -88,7 +88,7 @@ export interface MeditoShortcut {
   isHighlighted: boolean
 }
 
-export interface MeditoCarouselItem {
+export interface ListenCarouselItem {
   id: string
 
   title: string
@@ -102,7 +102,7 @@ export interface MeditoCarouselItem {
   type: string | null
 }
 
-export interface MeditoQuote {
+export interface ListenQuote {
   id: string
 
   quote: string
@@ -110,17 +110,17 @@ export interface MeditoQuote {
   author: string
 }
 
-export interface MeditoHome {
+export interface ListenHome {
   greeting: string | null
 
-  shortcuts: MeditoShortcut[]
+  shortcuts: ListenShortcut[]
 
-  carousel: MeditoCarouselItem[]
+  carousel: ListenCarouselItem[]
 
-  todayQuote: MeditoQuote | null
+  todayQuote: ListenQuote | null
 }
 
-export interface MeditoBackgroundSound {
+export interface ListenBackgroundSound {
   id: string
 
   title: string
@@ -130,7 +130,7 @@ export interface MeditoBackgroundSound {
   duration: number
 }
 
-export interface MeditoTrackSearchResult {
+export interface ListenTrackSearchResult {
   id: string
 
   title: string
@@ -144,11 +144,11 @@ export interface MeditoTrackSearchResult {
   path: string
 }
 
-export type MeditoFavoriteItemType = 'track' | 'pack' | 'breathe' | 'essentials-track'
+export type ListenFavoriteItemType = 'track' | 'pack' | 'breathe' | 'essentials-track'
 
-export type ListenPlayerSource = 'essentials' | 'medito'
+export type ListenPlayerSource = 'essentials' | 'library'
 
-export interface MeditoFavoriteItem {
+export interface ListenFavoriteItem {
   id: string
 
   title: string
@@ -161,14 +161,14 @@ export interface MeditoFavoriteItem {
 
   localImageKey?: 'breathe'
 
-  type: MeditoFavoriteItemType
+  type: ListenFavoriteItemType
 
   path?: string
 
   timestamp: number
 }
 
-export interface MeditoDownloadedTrack {
+export interface ListenDownloadedTrack {
   trackId: string
 
   fileId: string
@@ -190,7 +190,7 @@ export interface MeditoDownloadedTrack {
   downloadedAt: number
 }
 
-export type MeditoPlayerParams = {
+export type ListenPlayerParams = {
   /** essentials = Praani owned library; extended = extra library (default). */
   source?: ListenPlayerSource
   trackId: string

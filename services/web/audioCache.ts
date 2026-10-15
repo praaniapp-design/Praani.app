@@ -1,8 +1,8 @@
-const MEDITO_CACHE = 'praani-listen-audio-v1'
+const LISTEN_CACHE = 'praani-listen-audio-v1'
 const LEGACY_CACHE = 'praani-legacy-meditations-v1'
 
-export async function openMeditoAudioCache(): Promise<Cache> {
-  return caches.open(MEDITO_CACHE)
+export async function openListenAudioCache(): Promise<Cache> {
+  return caches.open(LISTEN_CACHE)
 }
 
 export async function openLegacyMeditationCache(): Promise<Cache> {
@@ -10,7 +10,7 @@ export async function openLegacyMeditationCache(): Promise<Cache> {
 }
 
 export async function cacheAudioUrl(url: string): Promise<Response> {
-  const cache = await openMeditoAudioCache()
+  const cache = await openListenAudioCache()
   const existing = await cache.match(url)
   if (existing) {
     return existing
@@ -25,13 +25,13 @@ export async function cacheAudioUrl(url: string): Promise<Response> {
 }
 
 export async function isAudioCached(url: string): Promise<boolean> {
-  const cache = await openMeditoAudioCache()
+  const cache = await openListenAudioCache()
   const match = await cache.match(url)
   return Boolean(match)
 }
 
 export async function getCachedAudioBlobUrl(url: string): Promise<string | null> {
-  const cache = await openMeditoAudioCache()
+  const cache = await openListenAudioCache()
   const match = await cache.match(url)
   if (!match) {
     return null
@@ -41,7 +41,7 @@ export async function getCachedAudioBlobUrl(url: string): Promise<string | null>
 }
 
 export async function removeCachedAudio(url: string): Promise<void> {
-  const cache = await openMeditoAudioCache()
+  const cache = await openListenAudioCache()
   await cache.delete(url)
 }
 

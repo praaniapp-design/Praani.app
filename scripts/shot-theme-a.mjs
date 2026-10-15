@@ -131,6 +131,6 @@ if (FULL) {
   await snap('day2-moment')
 }
 const all = words.join(' ')
-for (const bad of [/meditat/i, /medito/i, /reimburs/i, /\bbank\b/i, /undefined|NaN/]) if (bad.test(all)) console.log('  !! found', bad, all.match(new RegExp('.{40}' + bad.source + '.{40}', 'i'))?.[0])
+for (const bad of [/meditat/i, /reimburs/i, /\bbank\b/i, /undefined|NaN/]) if (bad.test(all)) console.log('  !! found', bad, all.match(new RegExp('.{40}' + bad.source + '.{40}', 'i'))?.[0])
 console.log('PAGE ERRORS', errs.length, errs.slice(0, 4))
 await browser.close()

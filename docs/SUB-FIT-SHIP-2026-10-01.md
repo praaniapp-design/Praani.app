@@ -17,7 +17,7 @@
 | Center green FAB → Moment sphere → time-based session | **PASS** |
 | Walk stays on Home | **PASS** |
 | Corporate Welcome Kit ₹1,500 — no bank / reimbursement | **PASS** |
-| Medito audio replacement | **OUT OF SCOPE** |
+| Listen audio replacement | **OUT OF SCOPE** |
 
 ---
 
@@ -74,7 +74,7 @@
 1. Soft done adds a **Done** primary so invite can fire cleanly; Wellness beat listed only the affirmation + Another Moment.
 2. Invite after **Another Moment** waits until next **Home** mount (deferred), not mid-sphere.
 3. Progress glance is copy on existing stats bar — not a new Progress backend.
-4. Medito / Soft Listening audio diversity still overnight gaps (out of scope here).
+4. Listen / Soft Listening audio diversity still overnight gaps (out of scope here).
 5. First-open tip still dismisses into AsyncStorage — clear storage to re-see.
 6. Tunnel was already up for `:8082` — URL above; re-run cloudflared if it dies.
 

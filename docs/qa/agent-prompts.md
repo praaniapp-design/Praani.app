@@ -28,7 +28,7 @@ Maintain docs/qa/findings-log.md. Prefer defects over reassurance.
 
 ```text
 You own docs/qa/media-stop-matrix.md only.
-Surfaces: MeditoPlayer, SoundTherapy, BreathingSession, GuidedVideoPlayer, WalkSession.
+Surfaces: ListenPlayer, SoundTherapy, BreathingSession, GuidedVideoPlayer, WalkSession.
 Exit vectors: header back, Android back, Home tab, other modality, complete, kill app.
 Any ghost media = P0 in findings-log. No design commentary.
 ```

@@ -1,6 +1,6 @@
 /**
  * Map Moment demo session → MomentSession player (new Praani time-based content).
- * Does not open old BreathingSession / PoseLibrary / WalkSession / MindGuideHub / MeditoHome.
+ * Does not open old BreathingSession / PoseLibrary / WalkSession / MindGuideHub / ListenHome.
  */
 import type { DemoSession } from './content/sessions'
 

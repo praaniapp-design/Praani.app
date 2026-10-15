@@ -5,7 +5,7 @@
 Setup: 6 full runs. Viewports 390×844 and 360×740, each at Tue 09:30, Wed 15:00 and Thu 21:30.
 Each run goes: cold start → Welcome → privacy → mood → situation → need → first reset (with the music bed) → Better → earbuds moment → See membership → back → reload `/` → Home → What's on your mind → Explore → program Day 1 (intro → reset → action → done) → Home → Progress → Sounds → You → next day (Home, program, Moment).
 Script: `scripts/shot-final-journey.mjs`. Shots: `shots/final-NN-<step>-<day>-<width>.png` (186 files).
-Results: 0 page errors. The scan of every screen's text found no meditation, Medito, reimbursement, bank, undefined or NaN.
+Results: 0 page errors. The scan of every screen's text found no meditation, Listen, reimbursement, bank, undefined or NaN.
 
 Scores are out of 10 for Clarity / Premium / Conviction.
 

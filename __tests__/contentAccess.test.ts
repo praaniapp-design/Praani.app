@@ -69,7 +69,7 @@ describe('contentAccess entitlement truth table', () => {
       const catalog = getBundledEssentialsCatalog()
       expect(catalog.sessions.length).toBeGreaterThanOrEqual(23)
       for (const s of catalog.sessions) {
-        expect(s.audioUrl).not.toMatch(/medito/i)
+        expect(s.audioUrl).not.toMatch(/^https?:/i)
         expect(canAccessEssentialsTrack(guest, s.id)).toBe(true)
       }
     })

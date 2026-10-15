@@ -2,7 +2,7 @@ import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import type { Animated } from 'react-native'
 import { Canvas, Circle, RadialGradient, vec, Blur } from '@shopify/react-native-skia'
-import { BreathOrb } from '../medito/BreathOrb'
+import { BreathOrb } from '../listen/BreathOrb'
 import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
 
 type Props = {

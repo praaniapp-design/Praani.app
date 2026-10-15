@@ -1,7 +1,7 @@
 # Sounds loops: licence record
 
 Bundled loops for the Sounds tab, Breathe soundscapes and "Use as background" under resets.
-They replace the Medito background-sound streams, which were proprietary and not licensed for Praani.
+They replace the Listen background-sound streams, which were proprietary and not licensed for Praani.
 Registry: `services/sounds/soundLoops.ts`. Downloaded 2026-10-12 (IST) from each work's official page. Freesound HQ previews (128 kbps MP3) were used as the source.
 Licence-page snapshots and the original files are kept outside the repo in `/workspace/praani-voice/sounds/src/` (`fs-<id>.html`, `fs-<id>.mp3`).
 

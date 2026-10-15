@@ -176,42 +176,42 @@ export default function MainNavigator() {
       />
       {/* Legacy listen routes → Explore (old deep links / callers keep working). */}
       <Stack.Screen
-        name="MeditoHome"
+        name="ListenHome"
         component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoExplore"
+        name="ListenExplore"
         component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoPackDetail"
+        name="ListenPackDetail"
         component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoTrackDetail"
+        name="ListenTrackDetail"
         component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoBackgroundSounds"
+        name="ListenBackgroundSounds"
         component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoPlayer"
+        name="ListenPlayer"
         component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoDownloads"
+        name="ListenDownloads"
         component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoFavorites"
+        name="ListenFavorites"
         component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />

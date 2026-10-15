@@ -7,7 +7,7 @@
 
 | Path | Route | Missing-params behavior required |
 |------|-------|----------------------------------|
-| `listen/player` | `MeditoPlayer` | Redirect or “Session not found” — no destructuring crash |
+| `listen/player` | `ListenPlayer` | Redirect or “Session not found” — no destructuring crash |
 | `daily-flow/studio` | `DailyFlowContentStudio` | Require `modality` query or safe fallback |
 | `yoga/session` | `GuidedSession` | Already “Session not found” — verify |
 | `breathe/:techniqueId` | `BreathingSession` | Safe empty state |
@@ -29,7 +29,7 @@ For each path: **Valid** | **Missing params** | **Garbage id**
 Re-verify after R1 typing fix:
 
 - `BreathingSessionScreen` → `Main`
-- `MeditoPlayerScreen` → `Main`
+- `ListenPlayerScreen` → `Main`
 - `GuidedVideoPlayerScreen` → `Main`
 - `DailyFlowComposerScreen` Save → `Main`
 

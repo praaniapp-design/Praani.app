@@ -33,8 +33,8 @@
 - **Soft Listening** kit copy mentions Welcome Kit earbuds; still 3 min (audio session).
 
 ### 3. Meditate essentials → 14 + extended library fallback
-- `data/listen-essentials.json` / `catalog/essentials.json` → **14** desk-framed sessions (Slack spike, before 1:1, post-lunch, commute, open-office, …) over the 3 licensed Medito CDN tracks already in product.
-- Medito API/auth unreachable → **local extended fallback** (`services/listen/localExtendedLibrary.ts`) so hub no longer shows “temporarily unavailable”.
+- `data/listen-essentials.json` / `catalog/essentials.json` → **14** desk-framed sessions (Slack spike, before 1:1, post-lunch, commute, open-office, …) over the 3 licensed Listen CDN tracks already in product.
+- Listen API/auth unreachable → **local extended fallback** (`services/listen/localExtendedLibrary.ts`) so hub no longer shows “temporarily unavailable”.
 - Explore falls back to local desk packs when remote packs empty.
 
 ### 4. Soft Listening audio (kitTied)
@@ -103,9 +103,9 @@ shots/overnight-2026-10-01-membership.png
 
 ## Remaining gaps
 
-1. **Essentials audio diversity** — 14 titles still map onto **3** Medito CDN files. Real new guided tracks need R2 upload (`docs/listen-library-r2.md`) when Bala is awake.
+1. **Essentials audio diversity** — 14 titles still map onto **3** Listen CDN files. Real new guided tracks need R2 upload (`docs/listen-library-r2.md`) when Bala is awake.
 2. **Soft Listening web autoplay** — first paint may show captions until user taps Try again / interacts (browser policy). Native should play more readily.
-3. **Medito remote library** — auth/API host unreachable from this environment; local fallback is intentional, not a full Medito browse.
+3. **Listen remote library** — auth/API host unreachable from this environment; local fallback is intentional, not a full Listen browse.
 4. **Corporate chair flagship courses** (`corporate-desk-8`, `chair-*`) are **not** in `YOGA_COURSES` (studio-library only) — Daily Flow uses safe studio ids; wiring flagship into catalog is a follow-up if wanted.
 5. **First-open tip** persists dismiss in AsyncStorage — clear storage to re-see coach hint.
 6. Keep Expo `:8082` + cloudflared alive; if tunnel dies, re-run cloudflared to `127.0.0.1:8082` and update URL here.

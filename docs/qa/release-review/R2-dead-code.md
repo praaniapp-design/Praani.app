@@ -21,7 +21,7 @@ Exclude from `tsconfig.json` (not shipped): all under `screens/Home/concepts/` e
 
 ## Dead components (zero imports)
 
-Remove files listed in route audit §6 (19 components under `components/home/*`, `components/medito/ExtendedLibrarySection.tsx`, etc.).
+Remove files listed in route audit §6 (19 components under `components/home/*`, `components/listen/ExtendedLibrarySection.tsx`, etc.).
 
 ## Checklist
 
