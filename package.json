@@ -36,7 +36,9 @@
     "theme:guard": "node scripts/check-theme-colors.js",
     "postinstall": "patch-package",
     "build:resets": "node scripts/build-resets.js",
-    "check:resets": "node scripts/build-resets.js --check"
+    "check:resets": "node scripts/build-resets.js --check",
+    "build:yoga-voice": "node scripts/build-yoga-voice.js",
+    "check:yoga-voice": "node scripts/build-yoga-voice.js --check"
   },
   "jest": {
     "preset": "jest-expo",

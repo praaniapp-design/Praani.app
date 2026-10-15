@@ -1,0 +1,3073 @@
+{
+ "version": 1,
+ "voice": "Callirrhoe",
+ "model": "gemini-2.5-flash-preview-tts",
+ "safeLine": "Move gently. Skip anything that doesn't feel right today.",
+ "sessions": [
+  {
+   "id": "desk-neck",
+   "name": "Neck Release",
+   "family": "desk",
+   "place": "At your chair",
+   "summary": "Neck and shoulders, nothing else.",
+   "free": true,
+   "musicDefault": false,
+   "when": [
+    "any"
+   ],
+   "totalSec": 120,
+   "intro": "i-desk-neck",
+   "outro": "o-desk-neck",
+   "steps": [
+    {
+     "key": "settle",
+     "name": "Settle",
+     "sec": 10,
+     "art": null,
+     "side": "none",
+     "enter": "m-settle"
+    },
+    {
+     "key": "chin-tuck",
+     "name": "Chin tuck",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-chin-tuck"
+    },
+    {
+     "key": "neck-ear-r",
+     "name": "Ear to right shoulder",
+     "sec": 20,
+     "art": null,
+     "side": "right",
+     "enter": "m-neck-ear-r"
+    },
+    {
+     "key": "neck-ear-l",
+     "name": "Ear to left shoulder",
+     "sec": 20,
+     "art": null,
+     "side": "left",
+     "enter": "m-neck-ear-l"
+    },
+    {
+     "key": "neck-turn-r",
+     "name": "Look over right shoulder",
+     "sec": 15,
+     "art": null,
+     "side": "right",
+     "enter": "m-neck-turn-r"
+    },
+    {
+     "key": "neck-turn-l",
+     "name": "Look over left shoulder",
+     "sec": 15,
+     "art": null,
+     "side": "left",
+     "enter": "m-neck-turn-l"
+    },
+    {
+     "key": "neck-soften",
+     "name": "Soften",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-neck-soften"
+    }
+   ]
+  },
+  {
+   "id": "desk-shoulders",
+   "name": "Shoulders and Upper Back",
+   "family": "desk",
+   "place": "At your chair",
+   "summary": "Open the chest and release the shoulders.",
+   "free": false,
+   "musicDefault": false,
+   "when": [
+    "any"
+   ],
+   "totalSec": 150,
+   "intro": "i-desk-shoulders",
+   "outro": "o-desk-shoulders",
+   "steps": [
+    {
+     "key": "settle",
+     "name": "Settle",
+     "sec": 10,
+     "art": null,
+     "side": "none",
+     "enter": "m-settle"
+    },
+    {
+     "key": "shrug",
+     "name": "Shoulder lift and drop",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-shrug"
+    },
+    {
+     "key": "shoulder-roll",
+     "name": "Shoulder rolls",
+     "sec": 25,
+     "art": null,
+     "side": "none",
+     "enter": "m-shoulder-roll"
+    },
+    {
+     "key": "cactus",
+     "name": "Open the chest",
+     "sec": 25,
+     "art": null,
+     "side": "none",
+     "enter": "m-cactus"
+    },
+    {
+     "key": "eagle-r",
+     "name": "Eagle arms, right",
+     "sec": 20,
+     "art": null,
+     "side": "right",
+     "enter": "m-eagle-r"
+    },
+    {
+     "key": "eagle-l",
+     "name": "Eagle arms, left",
+     "sec": 20,
+     "art": null,
+     "side": "left",
+     "enter": "m-eagle-l"
+    },
+    {
+     "key": "clasp-behind",
+     "name": "Hands behind",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-clasp-behind"
+    },
+    {
+     "key": "release",
+     "name": "Release",
+     "sec": 10,
+     "art": null,
+     "side": "none",
+     "enter": "m-release"
+    }
+   ]
+  },
+  {
+   "id": "desk-wrists",
+   "name": "Wrists and Typing Hands",
+   "family": "desk",
+   "place": "At your chair",
+   "summary": "Hands, wrists and forearms.",
+   "free": false,
+   "musicDefault": false,
+   "when": [
+    "any"
+   ],
+   "totalSec": 120,
+   "intro": "i-desk-wrists",
+   "outro": "o-desk-wrists",
+   "steps": [
+    {
+     "key": "fist-open",
+     "name": "Fists and fingers",
+     "sec": 15,
+     "art": null,
+     "side": "none",
+     "enter": "m-fist-open"
+    },
+    {
+     "key": "wrist-circle",
+     "name": "Wrist circles",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-wrist-circle"
+    },
+    {
+     "key": "forearm-down-r",
+     "name": "Right forearm, palm down",
+     "sec": 15,
+     "art": null,
+     "side": "right",
+     "enter": "m-forearm-down-r"
+    },
+    {
+     "key": "forearm-down-l",
+     "name": "Left forearm, palm down",
+     "sec": 15,
+     "art": null,
+     "side": "left",
+     "enter": "m-forearm-down-l"
+    },
+    {
+     "key": "forearm-up-r",
+     "name": "Right forearm, palm up",
+     "sec": 15,
+     "art": null,
+     "side": "right",
+     "enter": "m-forearm-up-r"
+    },
+    {
+     "key": "forearm-up-l",
+     "name": "Left forearm, palm up",
+     "sec": 15,
+     "art": null,
+     "side": "left",
+     "enter": "m-forearm-up-l"
+    },
+    {
+     "key": "prayer-press",
+     "name": "Palms together",
+     "sec": 15,
+     "art": null,
+     "side": "none",
+     "enter": "m-prayer-press"
+    },
+    {
+     "key": "hand-shake",
+     "name": "Shake out",
+     "sec": 10,
+     "art": null,
+     "side": "none",
+     "enter": "m-hand-shake"
+    }
+   ]
+  },
+  {
+   "id": "desk-spine",
+   "name": "Seated Spine",
+   "family": "desk",
+   "place": "At your chair",
+   "summary": "Cat-cow, side bends and twists in your chair.",
+   "free": false,
+   "musicDefault": false,
+   "when": [
+    "any"
+   ],
+   "totalSec": 180,
+   "intro": "i-desk-spine",
+   "outro": "o-desk-spine",
+   "steps": [
+    {
+     "key": "settle-long",
+     "name": "Settle and lengthen",
+     "sec": 15,
+     "art": null,
+     "side": "none",
+     "enter": "m-settle-long"
+    },
+    {
+     "key": "cat-cow",
+     "name": "Seated cat and cow",
+     "sec": 40,
+     "art": null,
+     "side": "none",
+     "enter": "m-cat-cow",
+     "hold": "h-cat-cow"
+    },
+    {
+     "key": "side-bend-r",
+     "name": "Side bend, right",
+     "sec": 20,
+     "art": null,
+     "side": "right",
+     "enter": "m-side-bend-r"
+    },
+    {
+     "key": "side-bend-l",
+     "name": "Side bend, left",
+     "sec": 20,
+     "art": null,
+     "side": "left",
+     "enter": "m-side-bend-l"
+    },
+    {
+     "key": "twist-r",
+     "name": "Twist, right",
+     "sec": 25,
+     "art": null,
+     "side": "right",
+     "enter": "m-twist-r"
+    },
+    {
+     "key": "twist-l",
+     "name": "Twist, left",
+     "sec": 25,
+     "art": null,
+     "side": "left",
+     "enter": "m-twist-l"
+    },
+    {
+     "key": "fold",
+     "name": "Fold forward",
+     "sec": 25,
+     "art": null,
+     "side": "none",
+     "enter": "m-fold"
+    },
+    {
+     "key": "roll-up",
+     "name": "Roll up",
+     "sec": 10,
+     "art": null,
+     "side": "none",
+     "enter": "m-roll-up"
+    }
+   ]
+  },
+  {
+   "id": "desk-hips",
+   "name": "Seated Hips",
+   "family": "desk",
+   "place": "At your chair",
+   "summary": "Counter a long stretch of sitting.",
+   "free": false,
+   "musicDefault": false,
+   "when": [
+    "any"
+   ],
+   "totalSec": 180,
+   "intro": "i-desk-hips",
+   "outro": "o-desk-hips",
+   "steps": [
+    {
+     "key": "settle",
+     "name": "Settle",
+     "sec": 10,
+     "art": null,
+     "side": "none",
+     "enter": "m-settle"
+    },
+    {
+     "key": "figure4-r",
+     "name": "Figure four, right",
+     "sec": 40,
+     "art": null,
+     "side": "right",
+     "enter": "m-figure4-r",
+     "hold": "h-figure4-r"
+    },
+    {
+     "key": "figure4-l",
+     "name": "Figure four, left",
+     "sec": 40,
+     "art": null,
+     "side": "left",
+     "enter": "m-figure4-l",
+     "hold": "h-figure4-l"
+    },
+    {
+     "key": "march",
+     "name": "Seated march",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-march"
+    },
+    {
+     "key": "fold",
+     "name": "Fold forward",
+     "sec": 30,
+     "art": null,
+     "side": "none",
+     "enter": "m-fold"
+    },
+    {
+     "key": "sit-tall",
+     "name": "Sit tall",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-sit-tall"
+    },
+    {
+     "key": "ankle-circle",
+     "name": "Ankle circles",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-ankle-circle"
+    }
+   ]
+  },
+  {
+   "id": "desk-eyes",
+   "name": "Eye Reset",
+   "family": "desk",
+   "place": "At your chair",
+   "summary": "A short rest for tired eyes.",
+   "free": false,
+   "musicDefault": false,
+   "when": [
+    "any"
+   ],
+   "totalSec": 100,
+   "intro": "i-desk-eyes",
+   "outro": "o-desk-eyes",
+   "steps": [
+    {
+     "key": "eye-soft",
+     "name": "Look far",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-eye-soft"
+    },
+    {
+     "key": "eye-palm",
+     "name": "Palming",
+     "sec": 30,
+     "art": null,
+     "side": "none",
+     "enter": "m-eye-palm"
+    },
+    {
+     "key": "eye-focus",
+     "name": "Near and far",
+     "sec": 25,
+     "art": null,
+     "side": "none",
+     "enter": "m-eye-focus"
+    },
+    {
+     "key": "eye-circle",
+     "name": "Eye circles",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-eye-circle"
+    },
+    {
+     "key": "eye-open",
+     "name": "Open and blink",
+     "sec": 5,
+     "art": null,
+     "side": "none",
+     "enter": "m-eye-open"
+    }
+   ]
+  },
+  {
+   "id": "desk-stand",
+   "name": "Stand and Open",
+   "family": "desk",
+   "place": "Standing at your desk",
+   "summary": "Reach, open and twist, on your feet.",
+   "free": false,
+   "musicDefault": false,
+   "when": [
+    "any"
+   ],
+   "totalSec": 180,
+   "intro": "i-desk-stand",
+   "outro": "o-desk-stand",
+   "steps": [
+    {
+     "key": "stand-tall",
+     "name": "Stand tall",
+     "sec": 15,
+     "art": "mountain",
+     "side": "none",
+     "enter": "m-stand-tall"
+    },
+    {
+     "key": "reach-lean-r",
+     "name": "Reach and lean right",
+     "sec": 25,
+     "art": "mountain-arms-up",
+     "side": "right",
+     "enter": "m-reach-lean-r"
+    },
+    {
+     "key": "reach-lean-l",
+     "name": "Reach and lean left",
+     "sec": 25,
+     "art": "mountain-arms-up",
+     "side": "left",
+     "enter": "m-reach-lean-l"
+    },
+    {
+     "key": "stand-clasp",
+     "name": "Open the chest",
+     "sec": 25,
+     "art": null,
+     "side": "none",
+     "enter": "m-stand-clasp"
+    },
+    {
+     "key": "desk-fold",
+     "name": "Hands on the desk",
+     "sec": 35,
+     "art": null,
+     "side": "none",
+     "enter": "m-desk-fold",
+     "hold": "h-desk-fold"
+    },
+    {
+     "key": "stand-twist-r",
+     "name": "Standing twist, right",
+     "sec": 20,
+     "art": "mountain-side-twist",
+     "side": "right",
+     "enter": "m-stand-twist-r"
+    },
+    {
+     "key": "stand-twist-l",
+     "name": "Standing twist, left",
+     "sec": 20,
+     "art": "mountain-side-twist",
+     "side": "left",
+     "enter": "m-stand-twist-l"
+    },
+    {
+     "key": "shake",
+     "name": "Shake it out",
+     "sec": 15,
+     "art": "mountain",
+     "side": "none",
+     "enter": "m-shake"
+    }
+   ]
+  },
+  {
+   "id": "desk-between",
+   "name": "Between Meetings",
+   "family": "desk",
+   "place": "Standing at your desk",
+   "summary": "Ninety seconds to reset between calls.",
+   "free": true,
+   "musicDefault": false,
+   "when": [
+    "between-meetings"
+   ],
+   "totalSec": 90,
+   "intro": "i-desk-between",
+   "outro": "o-desk-between",
+   "steps": [
+    {
+     "key": "stand-settle",
+     "name": "Stand and drop",
+     "sec": 15,
+     "art": "mountain",
+     "side": "none",
+     "enter": "m-stand-settle"
+    },
+    {
+     "key": "reach-up",
+     "name": "Reach up",
+     "sec": 20,
+     "art": "mountain-arms-up",
+     "side": "none",
+     "enter": "m-reach-up"
+    },
+    {
+     "key": "fold-soft",
+     "name": "Soft-knee fold",
+     "sec": 25,
+     "art": "forward-bend",
+     "side": "none",
+     "enter": "m-fold-soft"
+    },
+    {
+     "key": "stand-roll",
+     "name": "Roll up",
+     "sec": 10,
+     "art": "mountain",
+     "side": "none",
+     "enter": "m-stand-roll"
+    },
+    {
+     "key": "three-breaths",
+     "name": "Three breaths",
+     "sec": 20,
+     "art": "mountain",
+     "side": "none",
+     "enter": "m-three-breaths"
+    }
+   ]
+  },
+  {
+   "id": "desk-afterlunch",
+   "name": "After-Lunch Wake-Up",
+   "family": "desk",
+   "place": "Standing at your desk",
+   "summary": "Wake the legs and the back after lunch.",
+   "free": false,
+   "musicDefault": false,
+   "when": [
+    "after-lunch"
+   ],
+   "totalSec": 180,
+   "intro": "i-desk-afterlunch",
+   "outro": "o-desk-afterlunch",
+   "steps": [
+    {
+     "key": "calf-raise",
+     "name": "Calf raises",
+     "sec": 25,
+     "art": null,
+     "side": "none",
+     "enter": "m-calf-raise"
+    },
+    {
+     "key": "stand-march",
+     "name": "March on the spot",
+     "sec": 25,
+     "art": null,
+     "side": "none",
+     "enter": "m-stand-march"
+    },
+    {
+     "key": "chair-sit",
+     "name": "Sit back to the chair",
+     "sec": 30,
+     "art": null,
+     "side": "none",
+     "enter": "m-chair-sit"
+    },
+    {
+     "key": "stand-twist-r",
+     "name": "Standing twist, right",
+     "sec": 20,
+     "art": "mountain-side-twist",
+     "side": "right",
+     "enter": "m-stand-twist-r"
+    },
+    {
+     "key": "stand-twist-l",
+     "name": "Standing twist, left",
+     "sec": 20,
+     "art": "mountain-side-twist",
+     "side": "left",
+     "enter": "m-stand-twist-l"
+    },
+    {
+     "key": "reach-lean-r",
+     "name": "Reach and lean right",
+     "sec": 20,
+     "art": "mountain-arms-up",
+     "side": "right",
+     "enter": "m-reach-lean-r"
+    },
+    {
+     "key": "reach-lean-l",
+     "name": "Reach and lean left",
+     "sec": 20,
+     "art": "mountain-arms-up",
+     "side": "left",
+     "enter": "m-reach-lean-l"
+    },
+    {
+     "key": "fold-soft",
+     "name": "Soft-knee fold",
+     "sec": 20,
+     "art": "forward-bend",
+     "side": "none",
+     "enter": "m-fold-soft"
+    }
+   ]
+  },
+  {
+   "id": "desk-endofday",
+   "name": "End-of-Day Release",
+   "family": "desk",
+   "place": "At your chair, then standing",
+   "summary": "Let the shoulders and neck down before you finish.",
+   "free": false,
+   "musicDefault": false,
+   "when": [
+    "end-of-day"
+   ],
+   "totalSec": 180,
+   "intro": "i-desk-endofday",
+   "outro": "o-desk-endofday",
+   "steps": [
+    {
+     "key": "exhale-day",
+     "name": "Sit back and sigh",
+     "sec": 15,
+     "art": null,
+     "side": "none",
+     "enter": "m-exhale-day"
+    },
+    {
+     "key": "neck-ear-r",
+     "name": "Ear to right shoulder",
+     "sec": 20,
+     "art": null,
+     "side": "right",
+     "enter": "m-neck-ear-r"
+    },
+    {
+     "key": "neck-ear-l",
+     "name": "Ear to left shoulder",
+     "sec": 20,
+     "art": null,
+     "side": "left",
+     "enter": "m-neck-ear-l"
+    },
+    {
+     "key": "shoulder-roll",
+     "name": "Shoulder rolls",
+     "sec": 20,
+     "art": null,
+     "side": "none",
+     "enter": "m-shoulder-roll"
+    },
+    {
+     "key": "cactus",
+     "name": "Open the chest",
+     "sec": 25,
+     "art": null,
+     "side": "none",
+     "enter": "m-cactus"
+    },
+    {
+     "key": "desk-fold",
+     "name": "Hands on the desk",
+     "sec": 35,
+     "art": null,
+     "side": "none",
+     "enter": "m-desk-fold",
+     "hold": "h-desk-fold"
+    },
+    {
+     "key": "twist-both",
+     "name": "Seated twist, each side",
+     "sec": 30,
+     "art": null,
+     "side": "both",
+     "enter": "m-twist-both"
+    },
+    {
+     "key": "close-laptop",
+     "name": "Close the laptop",
+     "sec": 15,
+     "art": null,
+     "side": "none",
+     "enter": "m-close-laptop"
+    }
+   ]
+  },
+  {
+   "id": "morning-wakeup",
+   "name": "Morning Wake-Up",
+   "family": "morning",
+   "place": "On a mat",
+   "summary": "Stand, stretch and breathe before the day starts.",
+   "free": true,
+   "musicDefault": false,
+   "when": [
+    "morning"
+   ],
+   "totalSec": 330,
+   "intro": "i-morning-wakeup",
+   "outro": "o-morning-wakeup",
+   "steps": [
+    {
+     "key": "stand-three",
+     "name": "Stand and breathe",
+     "sec": 30,
+     "art": "mountain",
+     "side": "none",
+     "enter": "m-stand-three"
+    },
+    {
+     "key": "reach-in",
+     "name": "Reach",
+     "sec": 25,
+     "art": "mountain-arms-up",
+     "side": "none",
+     "enter": "m-reach-in"
+    },
+    {
+     "key": "fold-out",
+     "name": "Forward fold",
+     "sec": 30,
+     "art": "forward-bend",
+     "side": "none",
+     "enter": "m-fold-out"
+    },
+    {
+     "key": "half-lift",
+     "name": "Halfway lift",
+     "sec": 20,
+     "art": "forward-bend-half-way",
+     "side": "none",
+     "enter": "m-half-lift"
+    },
+    {
+     "key": "cat",
+     "name": "Cat",
+     "sec": 30,
+     "art": "cat",
+     "side": "none",
+     "enter": "m-cat"
+    },
+    {
+     "key": "cow",
+     "name": "Cow",
+     "sec": 30,
+     "art": "dog",
+     "side": "none",
+     "enter": "m-cow"
+    },
+    {
+     "key": "lunge-r",
+     "name": "Low lunge, right",
+     "sec": 35,
+     "art": "lunge-kneeling-arm-up",
+     "side": "right",
+     "enter": "m-lunge-r",
+     "hold": "h-lunge-r"
+    },
+    {
+     "key": "lunge-l",
+     "name": "Low lunge, left",
+     "sec": 35,
+     "art": "lunge-kneeling-arm-up",
+     "side": "left",
+     "enter": "m-lunge-l",
+     "hold": "h-lunge-l"
+    },
+    {
+     "key": "dog",
+     "name": "Downward dog",
+     "sec": 35,
+     "art": "downward-dog",
+     "side": "none",
+     "enter": "m-dog",
+     "hold": "h-dog"
+    },
+    {
+     "key": "fold-out",
+     "name": "Forward fold",
+     "sec": 30,
+     "art": "forward-bend",
+     "side": "none",
+     "enter": "m-fold-out"
+    },
+    {
+     "key": "mountain-close",
+     "name": "Mountain",
+     "sec": 30,
+     "art": "mountain",
+     "side": "none",
+     "enter": "m-mountain-close"
+    }
+   ]
+  },
+  {
+   "id": "morning-flow",
+   "name": "Morning Flow",
+   "family": "morning",
+   "place": "On a mat",
+   "summary": "A fuller morning flow with standing poses.",
+   "free": false,
+   "musicDefault": false,
+   "when": [
+    "morning",
+    "weekend"
+   ],
+   "totalSec": 550,
+   "intro": "i-morning-flow",
+   "outro": "o-morning-flow",
+   "steps": [
+    {
+     "key": "stand-three",
+     "name": "Stand and breathe",
+     "sec": 30,
+     "art": "mountain",
+     "side": "none",
+     "enter": "m-stand-three"
+    },
+    {
+     "key": "reach-in",
+     "name": "Reach",
+     "sec": 25,
+     "art": "mountain-arms-up",
+     "side": "none",
+     "enter": "m-reach-in"
+    },
+    {
+     "key": "fold-out",
+     "name": "Forward fold",
+     "sec": 30,
+     "art": "forward-bend",
+     "side": "none",
+     "enter": "m-fold-out"
+    },
+    {
+     "key": "cat",
+     "name": "Cat",
+     "sec": 30,
+     "art": "cat",
+     "side": "none",
+     "enter": "m-cat"
+    },
+    {
+     "key": "cow",
+     "name": "Cow",
+     "sec": 30,
+     "art": "dog",
+     "side": "none",
+     "enter": "m-cow"
+    },
+    {
+     "key": "dog",
+     "name": "Downward dog",
+     "sec": 40,
+     "art": "downward-dog",
+     "side": "none",
+     "enter": "m-dog",
+     "hold": "h-dog"
+    },
+    {
+     "key": "lunge-r",
+     "name": "Low lunge, right",
+     "sec": 40,
+     "art": "lunge-kneeling-arm-up",
+     "side": "right",
+     "enter": "m-lunge-r",
+     "hold": "h-lunge-r"
+    },
+    {
+     "key": "lunge-l",
+     "name": "Low lunge, left",
+     "sec": 40,
+     "art": "lunge-kneeling-arm-up",
+     "side": "left",
+     "enter": "m-lunge-l",
+     "hold": "h-lunge-l"
+    },
+    {
+     "key": "warrior2-r",
+     "name": "Warrior two, right",
+     "sec": 40,
+     "art": "warrior-ii",
+     "side": "right",
+     "enter": "m-warrior2-r",
+     "hold": "h-warrior2-r"
+    },
+    {
+     "key": "warrior2-l",
+     "name": "Warrior two, left",
+     "sec": 40,
+     "art": "warrior-ii",
+     "side": "left",
+     "enter": "m-warrior2-l",
+     "hold": "h-warrior2-l"
+    },
+    {
+     "key": "triangle-r",
+     "name": "Triangle, right",
+     "sec": 30,
+     "art": "triangle",
+     "side": "right",
+     "enter": "m-triangle-r"
+    },
+    {
+     "key": "triangle-l",
+     "name": "Triangle, left",
+     "sec": 30,
+     "art": "triangle",
+     "side": "left",
+     "enter": "m-triangle-l"
+    },
+    {
+     "key": "fold-out",
+     "name": "Forward fold",
+     "sec": 30,
+     "art": "forward-bend",
+     "side": "none",
+     "enter": "m-fold-out"
+    },
+    {
+     "key": "child",
+     "name": "Resting pose",
+     "sec": 40,
+     "art": "child",
+     "side": "none",
+     "enter": "m-child",
+     "hold": "h-child"
+    },
+    {
+     "key": "mountain-intent",
+     "name": "Mountain",
+     "sec": 45,
+     "art": "mountain",
+     "side": "none",
+     "enter": "m-mountain-intent",
+     "hold": "h-mountain-intent"
+    },
+    {
+     "key": "rest-short",
+     "name": "Rest",
+     "sec": 30,
+     "art": "corpse",
+     "side": "none",
+     "enter": "m-rest-short"
+    }
+   ]
+  },
+  {
+   "id": "evening-winddown",
+   "name": "Evening Wind-Down",
+   "family": "evening",
+   "place": "On a mat",
+   "summary": "Slow stretches to finish the working day.",
+   "free": false,
+   "musicDefault": true,
+   "when": [
+    "evening"
+   ],
+   "totalSec": 555,
+   "intro": "i-evening-winddown",
+   "outro": "o-evening-winddown",
+   "steps": [
+    {
+     "key": "sit-settle",
+     "name": "Sit and settle",
+     "sec": 45,
+     "art": "easy",
+     "side": "none",
+     "enter": "m-sit-settle",
+     "hold": "h-sit-settle"
+    },
+    {
+     "key": "seat-twist-r",
+     "name": "Seated twist, right",
+     "sec": 30,
+     "art": "easy-twist",
+     "side": "right",
+     "enter": "m-seat-twist-r"
+    },
+    {
+     "key": "seat-twist-l",
+     "name": "Seated twist, left",
+     "sec": 30,
+     "art": "easy-twist",
+     "side": "left",
+     "enter": "m-seat-twist-l"
+    },
+    {
+     "key": "seated-fold",
+     "name": "Seated forward fold",
+     "sec": 50,
+     "art": "seated-forward-bend",
+     "side": "none",
+     "enter": "m-seated-fold",
+     "hold": "h-seated-fold"
+    },
+    {
+     "key": "bound-angle",
+     "name": "Bound angle",
+     "sec": 55,
+     "art": "bound-angle",
+     "side": "none",
+     "enter": "m-bound-angle",
+     "hold": "h-bound-angle"
+    },
+    {
+     "key": "child-wide",
+     "name": "Wide-knee rest",
+     "sec": 50,
+     "art": "child-wide",
+     "side": "none",
+     "enter": "m-child-wide",
+     "hold": "h-child-wide"
+    },
+    {
+     "key": "cat-flow",
+     "name": "Cat and cow",
+     "sec": 50,
+     "art": "cat",
+     "side": "none",
+     "enter": "m-cat-flow",
+     "hold": "h-cat-flow"
+    },
+    {
+     "key": "sup-twist-r",
+     "name": "Lying twist, right",
+     "sec": 45,
+     "art": "supine-spinal-twist",
+     "side": "right",
+     "enter": "m-sup-twist-r",
+     "hold": "h-sup-twist-r"
+    },
+    {
+     "key": "sup-twist-l",
+     "name": "Lying twist, left",
+     "sec": 45,
+     "art": "supine-spinal-twist",
+     "side": "left",
+     "enter": "m-sup-twist-l",
+     "hold": "h-sup-twist-l"
+    },
+    {
+     "key": "reclining-bound",
+     "name": "Reclining bound angle",
+     "sec": 60,
+     "art": "supine-bound-angle",
+     "side": "none",
+     "enter": "m-reclining-bound",
+     "hold": "h-reclining-bound"
+    },
+    {
+     "key": "final-rest",
+     "name": "Final rest",
+     "sec": 95,
+     "art": "corpse",
+     "side": "none",
+     "enter": "m-final-rest",
+     "hold": "h-final-rest"
+    }
+   ]
+  },
+  {
+   "id": "night-restorative",
+   "name": "Night Restorative",
+   "family": "night",
+   "place": "On a mat or on your bed",
+   "summary": "Slow, floor-based stretches before sleep.",
+   "free": false,
+   "musicDefault": true,
+   "when": [
+    "night"
+   ],
+   "totalSec": 540,
+   "intro": "i-night-restorative",
+   "outro": "o-night-restorative",
+   "steps": [
+    {
+     "key": "lie-settle",
+     "name": "Lie down and settle",
+     "sec": 45,
+     "art": "corpse",
+     "side": "none",
+     "enter": "m-lie-settle",
+     "hold": "h-lie-settle"
+    },
+    {
+     "key": "knee-hug-r",
+     "name": "Right knee hug",
+     "sec": 40,
+     "art": "wind-removing-half",
+     "side": "right",
+     "enter": "m-knee-hug-r",
+     "hold": "h-knee-hug-r"
+    },
+    {
+     "key": "knee-hug-l",
+     "name": "Left knee hug",
+     "sec": 40,
+     "art": "wind-removing-half",
+     "side": "left",
+     "enter": "m-knee-hug-l",
+     "hold": "h-knee-hug-l"
+    },
+    {
+     "key": "sup-twist-r",
+     "name": "Lying twist, right",
+     "sec": 50,
+     "art": "supine-spinal-twist",
+     "side": "right",
+     "enter": "m-sup-twist-r",
+     "hold": "h-sup-twist-r"
+    },
+    {
+     "key": "sup-twist-l",
+     "name": "Lying twist, left",
+     "sec": 50,
+     "art": "supine-spinal-twist",
+     "side": "left",
+     "enter": "m-sup-twist-l",
+     "hold": "h-sup-twist-l"
+    },
+    {
+     "key": "reclining-bound",
+     "name": "Reclining bound angle",
+     "sec": 90,
+     "art": "supine-bound-angle",
+     "side": "none",
+     "enter": "m-reclining-bound",
+     "hold": "h-reclining-bound"
+    },
+    {
+     "key": "child",
+     "name": "Resting pose",
+     "sec": 50,
+     "art": "child",
+     "side": "none",
+     "enter": "m-child",
+     "hold": "h-child"
+    },
+    {
+     "key": "bridge",
+     "name": "Gentle bridge",
+     "sec": 40,
+     "art": "bridge-preparation",
+     "side": "none",
+     "enter": "m-bridge",
+     "hold": "h-bridge"
+    },
+    {
+     "key": "night-rest",
+     "name": "Final rest",
+     "sec": 135,
+     "art": "corpse",
+     "side": "none",
+     "enter": "m-night-rest",
+     "hold": "h-night-rest"
+    }
+   ]
+  }
+ ],
+ "clips": {
+  "m-settle": {
+   "text": "Sit tall. Shoulders down. Three slow breaths.",
+   "kind": "enter",
+   "maxSec": 6.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-neck",
+    "desk-shoulders",
+    "desk-hips"
+   ]
+  },
+  "m-chin-tuck": {
+   "text": "Draw your chin straight back, like a small nod. Breathe in, and release. Repeat slowly.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-neck"
+   ]
+  },
+  "m-neck-ear-r": {
+   "text": "Ear toward your right shoulder. Keep the left shoulder heavy. Breathe out slowly.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-neck",
+    "desk-endofday"
+   ]
+  },
+  "m-neck-ear-l": {
+   "text": "Now the left side. Ear toward your left shoulder. Right shoulder heavy.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-neck",
+    "desk-endofday"
+   ]
+  },
+  "m-neck-turn-r": {
+   "text": "Back to centre. Turn slowly, and look over your right shoulder.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-neck"
+   ]
+  },
+  "m-neck-turn-l": {
+   "text": "Back to centre. Now look over your left shoulder.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-neck"
+   ]
+  },
+  "m-neck-soften": {
+   "text": "Face the screen. Let your jaw loosen and your shoulders drop. Easy breathing.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-neck"
+   ]
+  },
+  "i-desk-neck": {
+   "text": "Two minutes for your neck. Move gently. Skip anything that doesn't feel right today. Sit tall, feet flat on the floor.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-neck"
+   ]
+  },
+  "o-desk-neck": {
+   "text": "That's it. Take that softness back to your work.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-neck"
+   ]
+  },
+  "m-shrug": {
+   "text": "Breathe in, and lift your shoulders to your ears. Breathe out, and drop them. Repeat.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-shoulders"
+   ]
+  },
+  "m-shoulder-roll": {
+   "text": "Roll your shoulders back, in slow, big circles. Keep your breath easy.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-shoulders",
+    "desk-endofday"
+   ]
+  },
+  "m-cactus": {
+   "text": "Bend your elbows, arms out like a cactus. Squeeze your shoulder blades gently. Breathe in as you open.",
+   "kind": "enter",
+   "maxSec": 16.25,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-shoulders",
+    "desk-endofday"
+   ]
+  },
+  "m-eagle-r": {
+   "text": "Wrap your right arm under your left. Hug yourself, and lift the elbows a little. Breathe into your upper back.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-shoulders"
+   ]
+  },
+  "m-eagle-l": {
+   "text": "Switch. Left arm under your right. Lift the elbows, and breathe into your upper back.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-shoulders"
+   ]
+  },
+  "m-clasp-behind": {
+   "text": "Clasp your hands behind your back, or hold the chair. Lift your chest, and breathe in.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-shoulders"
+   ]
+  },
+  "m-release": {
+   "text": "Release. Shake your arms out, and breathe.",
+   "kind": "enter",
+   "maxSec": 6.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-shoulders"
+   ]
+  },
+  "i-desk-shoulders": {
+   "text": "Two and a half minutes for your shoulders. Move gently. Skip anything that doesn't feel right today. Sit tall, feet flat.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-shoulders"
+   ]
+  },
+  "o-desk-shoulders": {
+   "text": "Good. Shoulders down, and back to it.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-shoulders"
+   ]
+  },
+  "m-fist-open": {
+   "text": "Make fists, then spread your fingers wide. Close, and open. Keep going.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "m-wrist-circle": {
+   "text": "Circle your wrists slowly, one way, then the other.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "m-forearm-down-r": {
+   "text": "Right arm forward, palm down, fingers pointing to the floor. Gently draw them toward you.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "m-forearm-down-l": {
+   "text": "Now the left arm. Palm down, fingers to the floor. Gently draw them toward you.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "m-forearm-up-r": {
+   "text": "Right arm forward, palm up. Gently draw the fingers back toward the floor.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "m-forearm-up-l": {
+   "text": "Now the left arm. Palm up, and gently draw the fingers back.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "m-prayer-press": {
+   "text": "Press your palms together at your chest. Breathe in, and press gently. Breathe out, and soften.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "m-hand-shake": {
+   "text": "Shake your hands out gently. Easy breath.",
+   "kind": "enter",
+   "maxSec": 6.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "i-desk-wrists": {
+   "text": "Two minutes for your hands. Move gently. Skip anything that doesn't feel right today. Sit comfortably.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "o-desk-wrists": {
+   "text": "Done. Your hands can get back to work.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-wrists"
+   ]
+  },
+  "m-settle-long": {
+   "text": "Sit tall, and lengthen your spine. Breathe in, and out.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "m-cat-cow": {
+   "text": "Hands on your knees. Breathe in, and lift your chest. Breathe out, and round your back. Move with your breath.",
+   "kind": "enter",
+   "maxSec": 26.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "h-cat-cow": {
+   "text": "Keep it slow. Let your breath lead the movement.",
+   "kind": "hold",
+   "maxSec": 16.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "m-side-bend-r": {
+   "text": "Reach your left arm up and over to the right. Keep both hips on the seat. Breathe.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "m-side-bend-l": {
+   "text": "Now the other way. Right arm up and over to the left.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "m-twist-r": {
+   "text": "Turn to your right. Left hand on your right knee, right hand on the chair back. Lengthen, then twist as you breathe out.",
+   "kind": "enter",
+   "maxSec": 16.25,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "m-twist-l": {
+   "text": "Now to the left. Right hand on your left knee. Lengthen, then twist as you breathe out.",
+   "kind": "enter",
+   "maxSec": 16.25,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "m-fold": {
+   "text": "Fold forward over your thighs, hands on your legs or the floor. Let your head hang heavy. Breathe.",
+   "kind": "enter",
+   "maxSec": 16.25,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine",
+    "desk-hips"
+   ]
+  },
+  "m-roll-up": {
+   "text": "Roll up slowly, one bone at a time. Breathe.",
+   "kind": "enter",
+   "maxSec": 6.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "i-desk-spine": {
+   "text": "Three minutes for your spine. Move gently. Skip anything that doesn't feel right today. Lock the chair wheels, and sit tall.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "o-desk-spine": {
+   "text": "Nicely done. Sit tall, and carry on.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-spine"
+   ]
+  },
+  "m-figure4-r": {
+   "text": "Cross your right ankle over your left knee. Keep the foot flexed. Sit tall, and hinge forward if you want more.",
+   "kind": "enter",
+   "maxSec": 26.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-hips"
+   ]
+  },
+  "h-figure4-r": {
+   "text": "Stay here. Breathe into your right hip.",
+   "kind": "hold",
+   "maxSec": 16.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-hips"
+   ]
+  },
+  "m-figure4-l": {
+   "text": "Switch sides. Left ankle over your right knee. Sit tall.",
+   "kind": "enter",
+   "maxSec": 26.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-hips"
+   ]
+  },
+  "h-figure4-l": {
+   "text": "Stay here. Breathe into your left hip.",
+   "kind": "hold",
+   "maxSec": 16.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-hips"
+   ]
+  },
+  "m-march": {
+   "text": "Lift your knees one at a time, like a slow march. Keep your back tall.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-hips"
+   ]
+  },
+  "m-sit-tall": {
+   "text": "Sit tall. Hands on your thighs. Slow breath in, and out.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-hips"
+   ]
+  },
+  "m-ankle-circle": {
+   "text": "Lift your feet, and circle your ankles. One way, then the other.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-hips"
+   ]
+  },
+  "i-desk-hips": {
+   "text": "Three minutes for your hips. Move gently. Skip anything that doesn't feel right today. Sit near the front of the chair.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-hips"
+   ]
+  },
+  "o-desk-hips": {
+   "text": "Good. Your hips will thank you.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-hips"
+   ]
+  },
+  "m-eye-soft": {
+   "text": "Look away from the screen. Find something far away, and blink softly.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-eyes"
+   ]
+  },
+  "m-eye-palm": {
+   "text": "Rub your palms together until warm. Cup them gently over your closed eyes. No pressure. Rest.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-eyes"
+   ]
+  },
+  "m-eye-focus": {
+   "text": "Hold a finger at arm's length. Focus on it, then look far away. Near, then far. Slowly.",
+   "kind": "enter",
+   "maxSec": 16.25,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-eyes"
+   ]
+  },
+  "m-eye-circle": {
+   "text": "Eyes open. Draw a slow circle with your eyes, then the other way. Keep your head still.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-eyes"
+   ]
+  },
+  "m-eye-open": {
+   "text": "Open, and blink.",
+   "kind": "enter",
+   "maxSec": 2,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-eyes"
+   ]
+  },
+  "i-desk-eyes": {
+   "text": "Under two minutes for your eyes. Move gently. Skip anything that doesn't feel right today. Sit comfortably.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-eyes"
+   ]
+  },
+  "o-desk-eyes": {
+   "text": "Done. Blink easily, and carry on.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-eyes"
+   ]
+  },
+  "m-stand-tall": {
+   "text": "Stand tall, feet hip-width apart. Let your arms hang. Breathe.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-stand"
+   ]
+  },
+  "m-reach-lean-r": {
+   "text": "Reach both arms up. Breathe in, and lean to the right. Hips stay steady.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-stand",
+    "desk-afterlunch"
+   ]
+  },
+  "m-reach-lean-l": {
+   "text": "Back to centre, and lean to the left.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-stand",
+    "desk-afterlunch"
+   ]
+  },
+  "m-stand-clasp": {
+   "text": "Clasp your hands behind you. Lift your chest, and soften your shoulders. Breathe in.",
+   "kind": "enter",
+   "maxSec": 16.25,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-stand"
+   ]
+  },
+  "m-desk-fold": {
+   "text": "Hands on the desk. Step back, and send your hips back. Flat back, head between your arms. Breathe.",
+   "kind": "enter",
+   "maxSec": 22.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-stand",
+    "desk-endofday"
+   ]
+  },
+  "h-desk-fold": {
+   "text": "Keep your knees soft. Breathe into your back.",
+   "kind": "hold",
+   "maxSec": 14.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-stand",
+    "desk-endofday"
+   ]
+  },
+  "m-stand-twist-r": {
+   "text": "Feet planted. Turn to the right, hands on your hips. Breathe out as you turn.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-stand",
+    "desk-afterlunch"
+   ]
+  },
+  "m-stand-twist-l": {
+   "text": "Now to the left. Breathe out as you turn.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-stand",
+    "desk-afterlunch"
+   ]
+  },
+  "m-shake": {
+   "text": "Shake your arms and legs out. One breath in, one long breath out.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-stand"
+   ]
+  },
+  "i-desk-stand": {
+   "text": "Three minutes standing at your desk. Move gently. Skip anything that doesn't feel right today. Make sure the desk is steady.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-stand"
+   ]
+  },
+  "o-desk-stand": {
+   "text": "Good. Stay tall, and back to it.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-stand"
+   ]
+  },
+  "m-stand-settle": {
+   "text": "Stand tall. Let your shoulders drop.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-between"
+   ]
+  },
+  "m-reach-up": {
+   "text": "Reach both arms overhead. One long breath in.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-between"
+   ]
+  },
+  "m-fold-soft": {
+   "text": "Bend your knees, and fold forward. Let your head hang. Breathe out.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-between",
+    "desk-afterlunch"
+   ]
+  },
+  "m-stand-roll": {
+   "text": "Roll up slowly.",
+   "kind": "enter",
+   "maxSec": 6.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-between"
+   ]
+  },
+  "m-three-breaths": {
+   "text": "Stand tall. Three slow breaths.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-between"
+   ]
+  },
+  "i-desk-between": {
+   "text": "Ninety seconds between calls. Move gently. Skip anything that doesn't feel right today. Stand up.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-between"
+   ]
+  },
+  "o-desk-between": {
+   "text": "Done. Walk in fresh.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-between"
+   ]
+  },
+  "m-calf-raise": {
+   "text": "Rise onto your toes, and lower slowly. Hold the desk if you like.",
+   "kind": "enter",
+   "maxSec": 16.25,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-afterlunch"
+   ]
+  },
+  "m-stand-march": {
+   "text": "March on the spot. Swing your arms gently.",
+   "kind": "enter",
+   "maxSec": 16.25,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-afterlunch"
+   ]
+  },
+  "m-chair-sit": {
+   "text": "Feet hip-width. Sit your hips back toward the chair, touch lightly, and stand. Breathe in as you rise.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-afterlunch"
+   ]
+  },
+  "i-desk-afterlunch": {
+   "text": "Three minutes to wake up after lunch. Move gently. Skip anything that doesn't feel right today. Stand near your chair.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-afterlunch"
+   ]
+  },
+  "o-desk-afterlunch": {
+   "text": "Good. That should help the afternoon along.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "desk-afterlunch"
+   ]
+  },
+  "m-exhale-day": {
+   "text": "Sit back. Breathe in slowly, and sigh it out.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-endofday"
+   ]
+  },
+  "m-twist-both": {
+   "text": "Gently twist to the right, then to the left. Breathe out as you turn.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-endofday"
+   ]
+  },
+  "m-close-laptop": {
+   "text": "Last breath. Close the laptop when you're ready.",
+   "kind": "enter",
+   "maxSec": 9.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-endofday"
+   ]
+  },
+  "i-desk-endofday": {
+   "text": "Three minutes to close the day. Move gently. Skip anything that doesn't feel right today. Sit back in your chair.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-endofday"
+   ]
+  },
+  "o-desk-endofday": {
+   "text": "That's the day done. Log off when you're ready.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "desk-endofday"
+   ]
+  },
+  "m-stand-three": {
+   "text": "Stand tall with your feet hip-width apart. Close your eyes if you like. Three slow breaths.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "m-reach-in": {
+   "text": "Breathe in, and sweep your arms overhead.",
+   "kind": "enter",
+   "maxSec": 16.25,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "m-fold-out": {
+   "text": "Breathe out, and fold forward. Bend your knees as much as you like.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-wakeup",
+    "morning-flow",
+    "morning-flow"
+   ]
+  },
+  "m-half-lift": {
+   "text": "Breathe in, and lift halfway, with a long, flat back.",
+   "kind": "enter",
+   "maxSec": 13.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup"
+   ]
+  },
+  "m-cat": {
+   "text": "Hands and knees. Breathe out, and round your back like a cat.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "m-cow": {
+   "text": "Breathe in, and lift your chest and tailbone.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "m-lunge-r": {
+   "text": "Step your right foot forward, back knee down on the mat. Lift your arms, and breathe.",
+   "kind": "enter",
+   "maxSec": 22.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "h-lunge-r": {
+   "text": "Stay here. Hips low, chest tall.",
+   "kind": "hold",
+   "maxSec": 14.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "m-lunge-l": {
+   "text": "Switch. Left foot forward, right knee down.",
+   "kind": "enter",
+   "maxSec": 22.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "h-lunge-l": {
+   "text": "Stay here. Hips low, chest tall.",
+   "kind": "hold",
+   "maxSec": 14.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "m-dog": {
+   "text": "Tuck your toes, and lift your hips. Press the floor away. Bend your knees if you need to.",
+   "kind": "enter",
+   "maxSec": 22.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "h-dog": {
+   "text": "Pedal your feet if you like. Breathe.",
+   "kind": "hold",
+   "maxSec": 14.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup",
+    "morning-flow"
+   ]
+  },
+  "m-mountain-close": {
+   "text": "Walk your hands back, and roll up slowly. Stand tall. One breath for the day ahead.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup"
+   ]
+  },
+  "i-morning-wakeup": {
+   "text": "Five minutes to wake up. Move gently. Skip anything that doesn't feel right today. You'll need a mat or a non-slip floor.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup"
+   ]
+  },
+  "o-morning-wakeup": {
+   "text": "Good morning, properly. Have a steady day.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-wakeup"
+   ]
+  },
+  "m-warrior2-r": {
+   "text": "Step your feet wide. Right foot out, front knee bent, arms long. Gaze over your right hand.",
+   "kind": "enter",
+   "maxSec": 26.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "h-warrior2-r": {
+   "text": "Strong legs. Soft shoulders.",
+   "kind": "hold",
+   "maxSec": 16.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "m-warrior2-l": {
+   "text": "Turn to the left. Left knee bent, arms long.",
+   "kind": "enter",
+   "maxSec": 26.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "h-warrior2-l": {
+   "text": "Strong legs. Soft shoulders.",
+   "kind": "hold",
+   "maxSec": 16.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "m-triangle-r": {
+   "text": "Straighten the front leg. Reach forward, then bring your right hand to your shin, and left arm up.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "m-triangle-l": {
+   "text": "Turn to the left. Left hand to your shin, right arm up.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "m-child": {
+   "text": "Knees wide, hips back, forehead down. Breathe.",
+   "kind": "enter",
+   "maxSec": 26.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-flow",
+    "night-restorative"
+   ]
+  },
+  "h-child": {
+   "text": "Let your back widen with each breath.",
+   "kind": "hold",
+   "maxSec": 16.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "morning-flow",
+    "night-restorative"
+   ]
+  },
+  "m-mountain-intent": {
+   "text": "Come to standing. Take a breath, and choose how you want to move through the day.",
+   "kind": "enter",
+   "maxSec": 29.25,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "h-mountain-intent": {
+   "text": "Nothing more to do. Just breathe.",
+   "kind": "hold",
+   "maxSec": 18.0,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "m-rest-short": {
+   "text": "Lie down on your back. Rest.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "i-morning-flow": {
+   "text": "Nine minutes to start the day. Move gently. Skip anything that doesn't feel right today. You'll need a mat.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "o-morning-flow": {
+   "text": "Well done. Carry that into your day.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 3,
+   "group": "yoga",
+   "uses": [
+    "morning-flow"
+   ]
+  },
+  "m-sit-settle": {
+   "text": "Sit comfortably. Hands on your knees. Breathe out slowly.",
+   "kind": "enter",
+   "maxSec": 29.25,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "h-sit-settle": {
+   "text": "Let your shoulders drop.",
+   "kind": "hold",
+   "maxSec": 18.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "m-seat-twist-r": {
+   "text": "Right hand behind you, left hand to your right knee. Breathe out, and turn.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "m-seat-twist-l": {
+   "text": "Switch. Left hand behind you, right hand to your left knee. Breathe out, and turn.",
+   "kind": "enter",
+   "maxSec": 19.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "m-seated-fold": {
+   "text": "Stretch your legs out. Breathe in, lengthen, and fold forward from the hips.",
+   "kind": "enter",
+   "maxSec": 32.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "h-seated-fold": {
+   "text": "Soft knees are fine.",
+   "kind": "hold",
+   "maxSec": 20.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "m-bound-angle": {
+   "text": "Bring the soles of your feet together. Let your knees fall open. Sit tall.",
+   "kind": "enter",
+   "maxSec": 35.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "h-bound-angle": {
+   "text": "Let gravity do the work.",
+   "kind": "hold",
+   "maxSec": 22.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "m-child-wide": {
+   "text": "Knees wide, big toes touching, hips back. Rest your forehead down.",
+   "kind": "enter",
+   "maxSec": 32.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "h-child-wide": {
+   "text": "Breathe into your back.",
+   "kind": "hold",
+   "maxSec": 20.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "m-cat-flow": {
+   "text": "Hands and knees. Breathe in, and lift. Breathe out, and round. Slowly.",
+   "kind": "enter",
+   "maxSec": 32.5,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "h-cat-flow": {
+   "text": "Follow your breath.",
+   "kind": "hold",
+   "maxSec": 20.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "m-sup-twist-r": {
+   "text": "Lie on your back, arms wide. Draw your knees in, and let them fall to the right.",
+   "kind": "enter",
+   "maxSec": 29.25,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown",
+    "night-restorative"
+   ]
+  },
+  "h-sup-twist-r": {
+   "text": "Breathe into the side of your ribs.",
+   "kind": "hold",
+   "maxSec": 18.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown",
+    "night-restorative"
+   ]
+  },
+  "m-sup-twist-l": {
+   "text": "Switch. Draw your knees in, and let them fall to the left.",
+   "kind": "enter",
+   "maxSec": 29.25,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown",
+    "night-restorative"
+   ]
+  },
+  "h-sup-twist-l": {
+   "text": "Breathe into the side of your ribs.",
+   "kind": "hold",
+   "maxSec": 18.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown",
+    "night-restorative"
+   ]
+  },
+  "m-reclining-bound": {
+   "text": "Soles of the feet together, knees open. Hands on your belly, or by your sides.",
+   "kind": "enter",
+   "maxSec": 39.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown",
+    "night-restorative"
+   ]
+  },
+  "h-reclining-bound": {
+   "text": "Breathe slowly. Nothing to do.",
+   "kind": "hold",
+   "maxSec": 24.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown",
+    "night-restorative"
+   ]
+  },
+  "m-final-rest": {
+   "text": "Stretch your legs out. Close your eyes. Rest here.",
+   "kind": "enter",
+   "maxSec": 61.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "h-final-rest": {
+   "text": "Breathe naturally. Stay as long as you like.",
+   "kind": "hold",
+   "maxSec": 38.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "i-evening-winddown": {
+   "text": "Nine minutes to wind down. Move gently. Skip anything that doesn't feel right today. You'll need a mat, and a quiet corner.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "o-evening-winddown": {
+   "text": "Well done. The day is finished. Rest well.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "evening-winddown"
+   ]
+  },
+  "m-lie-settle": {
+   "text": "Lie on your back. Let your body get heavy. Breathe out slowly.",
+   "kind": "enter",
+   "maxSec": 29.25,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "h-lie-settle": {
+   "text": "Let the floor take your weight.",
+   "kind": "hold",
+   "maxSec": 18.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "m-knee-hug-r": {
+   "text": "Hug your right knee in toward your chest. Left leg long.",
+   "kind": "enter",
+   "maxSec": 26.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "h-knee-hug-r": {
+   "text": "Breathe slowly.",
+   "kind": "hold",
+   "maxSec": 16.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "m-knee-hug-l": {
+   "text": "Switch. Hug your left knee in. Right leg long.",
+   "kind": "enter",
+   "maxSec": 26.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "h-knee-hug-l": {
+   "text": "Breathe slowly.",
+   "kind": "hold",
+   "maxSec": 16.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "m-bridge": {
+   "text": "Feet flat, knees bent. Press into your feet, and lift your hips a little. Then lower slowly.",
+   "kind": "enter",
+   "maxSec": 26.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "h-bridge": {
+   "text": "Keep it gentle. Neck relaxed.",
+   "kind": "hold",
+   "maxSec": 16.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "m-night-rest": {
+   "text": "Stretch out. Let the floor hold you. Rest here, as long as you like.",
+   "kind": "enter",
+   "maxSec": 87.75,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "h-night-rest": {
+   "text": "Nothing to do. Just breathe.",
+   "kind": "hold",
+   "maxSec": 54.0,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "i-night-restorative": {
+   "text": "Nine minutes to wind down for the night. Move gently. Skip anything that doesn't feel right today. You can do this in bed.",
+   "kind": "intro",
+   "maxSec": 16,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "o-night-restorative": {
+   "text": "That's all. Stay here as long as you like. Goodnight.",
+   "kind": "outro",
+   "maxSec": 10,
+   "prio": 1,
+   "group": "yoga",
+   "uses": [
+    "night-restorative"
+   ]
+  },
+  "b-in": {
+   "text": "Breathe in.",
+   "kind": "phase",
+   "maxSec": 2.85,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:box",
+    "breathe:deep-calm",
+    "breathe:coherent",
+    "breathe:ujjayi",
+    "breathe:diaphragmatic",
+    "breathe:bhramari",
+    "breathe:long-exhale"
+   ]
+  },
+  "b-in-short": {
+   "text": "In.",
+   "kind": "phase",
+   "maxSec": 1.05,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:physiological-sigh"
+   ]
+  },
+  "b-in-more": {
+   "text": "A little more.",
+   "kind": "phase",
+   "maxSec": 1.05,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:physiological-sigh"
+   ]
+  },
+  "b-out": {
+   "text": "Breathe out.",
+   "kind": "phase",
+   "maxSec": 3.85,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:box",
+    "breathe:deep-calm",
+    "breathe:coherent",
+    "breathe:ujjayi",
+    "breathe:diaphragmatic",
+    "breathe:long-exhale"
+   ]
+  },
+  "b-sigh": {
+   "text": "Sigh out.",
+   "kind": "phase",
+   "maxSec": 5.35,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:physiological-sigh"
+   ]
+  },
+  "b-hold": {
+   "text": "Hold.",
+   "kind": "phase",
+   "maxSec": 1.85,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:box",
+    "breathe:box",
+    "breathe:deep-calm",
+    "breathe:ujjayi"
+   ]
+  },
+  "b-hum": {
+   "text": "Now hum, softly.",
+   "kind": "phase",
+   "maxSec": 7.85,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:bhramari"
+   ]
+  },
+  "b-mid-hold": {
+   "text": "Stay easy.",
+   "kind": "mid",
+   "maxSec": 3.3,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:deep-calm"
+   ]
+  },
+  "b-mid-out": {
+   "text": "Slow and even.",
+   "kind": "mid",
+   "maxSec": 3.8,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:deep-calm",
+    "breathe:bhramari"
+   ]
+  },
+  "b-intro": {
+   "text": "Settle in. We'll begin with an inhale.",
+   "kind": "intro",
+   "maxSec": 6,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:coherent",
+    "breathe:diaphragmatic",
+    "breathe:long-exhale"
+   ]
+  },
+  "b-outro": {
+   "text": "Let your breathing return to normal.",
+   "kind": "outro",
+   "maxSec": 6,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:box",
+    "breathe:deep-calm",
+    "breathe:coherent",
+    "breathe:physiological-sigh",
+    "breathe:ujjayi",
+    "breathe:diaphragmatic",
+    "breathe:bhramari",
+    "breathe:long-exhale"
+   ]
+  },
+  "bi-box": {
+   "text": "Settle in. Four counts in, four hold, four out, four hold. We'll begin with an inhale.",
+   "kind": "intro",
+   "maxSec": 10,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:box"
+   ]
+  },
+  "bi-478": {
+   "text": "Settle in. Breathe in for four, hold for seven, out for eight. We'll begin with an inhale.",
+   "kind": "intro",
+   "maxSec": 10,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:deep-calm"
+   ]
+  },
+  "bi-sigh": {
+   "text": "Settle in. Two short breaths in, then one long sigh out. We'll begin with an inhale.",
+   "kind": "intro",
+   "maxSec": 10,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:physiological-sigh"
+   ]
+  },
+  "bi-ujjayi": {
+   "text": "Settle in. Breathe through your nose, with a soft sound at the back of your throat. We'll begin with an inhale.",
+   "kind": "intro",
+   "maxSec": 12,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:ujjayi"
+   ]
+  },
+  "bi-bhramari": {
+   "text": "Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale.",
+   "kind": "intro",
+   "maxSec": 10,
+   "prio": 2,
+   "group": "breathe",
+   "uses": [
+    "breathe:bhramari"
+   ]
+  }
+ },
+ "breathe": {
+  "box": {
+   "steps": [
+    4000,
+    4000,
+    4000,
+    4000
+   ],
+   "intro": "bi-box",
+   "cues": [
+    "b-in",
+    "b-hold",
+    "b-out",
+    "b-hold"
+   ],
+   "mids": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "deep-calm": {
+   "steps": [
+    4000,
+    7000,
+    8000,
+    0
+   ],
+   "intro": "bi-478",
+   "cues": [
+    "b-in",
+    "b-hold",
+    "b-out",
+    null
+   ],
+   "mids": [
+    null,
+    "b-mid-hold",
+    "b-mid-out",
+    null
+   ]
+  },
+  "coherent": {
+   "steps": [
+    5500,
+    0,
+    5500,
+    0
+   ],
+   "intro": "b-intro",
+   "cues": [
+    "b-in",
+    null,
+    "b-out",
+    null
+   ],
+   "mids": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "physiological-sigh": {
+   "steps": [
+    1200,
+    1200,
+    5500,
+    0
+   ],
+   "intro": "bi-sigh",
+   "cues": [
+    "b-in-short",
+    "b-in-more",
+    "b-sigh",
+    null
+   ],
+   "mids": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "ujjayi": {
+   "steps": [
+    4000,
+    2000,
+    6000,
+    0
+   ],
+   "intro": "bi-ujjayi",
+   "cues": [
+    "b-in",
+    "b-hold",
+    "b-out",
+    null
+   ],
+   "mids": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "diaphragmatic": {
+   "steps": [
+    4000,
+    0,
+    6000,
+    0
+   ],
+   "intro": "b-intro",
+   "cues": [
+    "b-in",
+    null,
+    "b-out",
+    null
+   ],
+   "mids": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "bhramari": {
+   "steps": [
+    3000,
+    0,
+    8000,
+    0
+   ],
+   "intro": "bi-bhramari",
+   "cues": [
+    "b-in",
+    null,
+    "b-hum",
+    null
+   ],
+   "mids": [
+    null,
+    null,
+    "b-mid-out",
+    null
+   ]
+  },
+  "long-exhale": {
+   "steps": [
+    3000,
+    0,
+    6000,
+    0
+   ],
+   "intro": "b-intro",
+   "cues": [
+    "b-in",
+    null,
+    "b-out",
+    null
+   ],
+   "mids": [
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ }
+}
