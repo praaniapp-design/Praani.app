@@ -16,6 +16,9 @@ import ResetExploreScreen from '../moment/screens/ResetExploreScreen'
 import MindFlowScreen from '../moment/screens/MindFlowScreen'
 import ProgramScreen from '../moment/screens/ProgramScreen'
 import PrivacyPromiseScreen from '../screens/PrivacyPromiseScreen'
+import GetHelpScreen from '../screens/GetHelpScreen'
+import RemindersScreen from '../screens/RemindersScreen'
+import OfflineScreen from '../screens/OfflineScreen'
 import {
   LegacyListenRedirect,
   RedirectToDeskYoga,
@@ -155,6 +158,9 @@ export default function MainNavigator() {
         component={PrivacyPromiseScreen}
         options={{ headerShown: false }}
       />
+      <Stack.Screen name="GetHelp" component={GetHelpScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Reminders" component={RemindersScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Offline" component={OfflineScreen} options={{ headerShown: false }} />
       <Stack.Screen
         name="ResetExplore"
         component={ResetExploreScreen}

@@ -1,41 +1,113 @@
-/** You → Privacy: the same promise shown in onboarding. */
+/**
+ * You → Privacy. Written from what the code does today (see PrivacyPromise.tsx for sources):
+ * - Moment answers, reset history and programs: device storage only (moment/state/*).
+ * - Signed in: these slices back up to the member's own account: yoga, mood, daily routine, home prefs,
+ *   meditation, habits, journeys, wellness coach (services/sync/userStateSync.ts), plus daily practice totals.
+ * - Membership: name, mobile, organisation, work email, delivery address, payment references (Supabase tables).
+ * - Errors: app_error_logs (install id, app version, message).
+ * - Web build: no analytics SDK. No employer view or export exists anywhere.
+ */
 import { useNavigation } from '@react-navigation/native'
 import React from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { PrivacyPromise } from '../components/privacy/PrivacyPromise'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { Animated, StyleSheet, View } from 'react-native'
+import { BackLink } from '../components/common/BackLink'
+import { Button, Card, Screen, Text, useEntrance } from '../components/ds'
 import { goBackOrHome } from '../utils/navigateToMain'
+
+const SECTIONS: readonly { t: string; items: readonly string[] }[] = [
+  {
+    t: 'Stays on this phone',
+    items: [
+      'What you tell "What\'s on your mind?", which resets you play, and your course progress.',
+      'Your reminder times and the resets you saved for offline.',
+      'None of this is uploaded, with or without an account.',
+    ],
+  },
+  {
+    t: 'Backed up when you sign in',
+    items: [
+      'Signed in with your mobile, your mood check-ins, habits, journeys, yoga and meditation history, and daily practice totals save to your own Praani account, so they follow you to a new phone.',
+      'You can clear this from You, Manage data.',
+    ],
+  },
+  {
+    t: 'What we keep for membership',
+    items: [
+      'Your name, mobile number and payment reference.',
+      'On the work-email plan: your organisation, work email and delivery address, so we can verify the plan and send the earbuds.',
+      'Card details go to the payment provider, not to us.',
+    ],
+  },
+  {
+    t: 'Your employer',
+    items: [
+      'Praani has no employer dashboard, report or export. Nothing about what you play or say is shown to your company.',
+      'We use your work email only to check the plan and send the earbuds.',
+    ],
+  },
+  {
+    t: 'Errors',
+    items: [
+      'If the app breaks, a short error report is sent: an install ID, the app version and the error text. It holds no answers or practice history.',
+      'The web app has no advertising or usage tracking.',
+    ],
+  },
+]
+
+function Rise({ i, children }: { i: number; children: React.ReactNode }) {
+  const a = useEntrance(i)
+  return <Animated.View style={a}>{children}</Animated.View>
+}
 
 export default function PrivacyPromiseScreen(): React.ReactElement {
   const navigation = useNavigation()
-  const insets = useSafeAreaInsets()
   return (
-    <View style={s.root} testID="privacy-screen">
-      <ScrollView
-        contentContainerStyle={{
-          paddingTop: insets.top + 8,
-          paddingBottom: insets.bottom + 40,
-          paddingHorizontal: 24,
-        }}
-      >
-        <Pressable
-          onPress={() => goBackOrHome(navigation as never)}
-          style={s.back}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-        >
-          <Text style={s.backT}>‹ You</Text>
-        </Pressable>
-        <View style={{ marginTop: 28 }}>
-          <PrivacyPromise ink={HomeStudioTheme.ink} muted="#9DB0A6" />
-        </View>
-      </ScrollView>
+    <View style={{ flex: 1 }} testID="privacy-screen">
+      <Screen>
+        <BackLink label="You" onPress={() => goBackOrHome(navigation as never)} />
+        <Rise i={0}>
+          <Text variant="title" style={{ marginTop: 16 }}>
+            Your answers{' '}
+            <Text variant="title" italic tone="accent">
+              stay on this phone.
+            </Text>
+          </Text>
+          <Text variant="body" tone="secondary" style={{ marginTop: 12 }}>
+            Here is exactly what Praani keeps, and where.
+          </Text>
+        </Rise>
+        {SECTIONS.map((sec, i) => (
+          <Rise key={sec.t} i={1 + i}>
+            <Card style={s.card}>
+              <Text variant="heading">{sec.t}</Text>
+              {sec.items.map((it) => (
+                <Text key={it} variant="body" tone="secondary" style={s.item}>
+                  {it}
+                </Text>
+              ))}
+            </Card>
+          </Rise>
+        ))}
+        <Rise i={7}>
+          <Text variant="caption" tone="secondary" style={{ marginTop: 24 }}>
+            Questions, or to delete your account: email support@praani.app. Praani is not a clinical
+            service.
+          </Text>
+          <Button
+            label="Get real help"
+            kind="quiet"
+            onPress={() =>
+              (navigation as never as { navigate: (n: string) => void }).navigate('GetHelp')
+            }
+            style={{ marginTop: 8 }}
+          />
+        </Rise>
+      </Screen>
     </View>
   )
 }
+
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: HomeStudioTheme.canvas },
-  back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
-  backT: { color: '#9DB0A6', fontFamily: 'Inter_500Medium', fontSize: 14 },
+  card: { marginTop: 16 },
+  item: { marginTop: 10 },
 })

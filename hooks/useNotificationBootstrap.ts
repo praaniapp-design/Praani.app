@@ -7,6 +7,8 @@ import {
   scheduleMorningReminder,
   scheduleStreakSaveReminder,
 } from '../services/notifications/pwaNotifications'
+import { loadReminders, scheduleReminderTimers } from '../services/notifications/reminders'
+import { WORKDAY_MOMENTS } from '../moment/content/moments'
 import { ensurePushAfterInstall } from '../services/notifications/webPush'
 
 function permissionGranted(): boolean {
@@ -32,6 +34,15 @@ export function useNotificationBootstrap(): void {
     }
     void ensurePushAfterInstall(true)
   }, [isInstalled])
+
+  useEffect(() => {
+    void loadReminders().then((list) =>
+      scheduleReminderTimers(
+        list,
+        (id) => WORKDAY_MOMENTS.find((m) => m.id === id)?.label ?? 'Reminder'
+      )
+    )
+  }, [])
 
   useEffect(() => {
     if (!permissionGranted()) {

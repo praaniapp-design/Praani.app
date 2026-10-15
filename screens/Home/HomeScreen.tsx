@@ -18,6 +18,14 @@ import { useAppSelector } from '../../hooks/useAppSelector'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { useHomeConceptNav } from '../../hooks/useHomeConceptNav'
 import { FIRST_PROGRAM_ID, PROGRAM_BY_ID } from '../../moment/content/programs'
+import {
+  dismissDue,
+  dueOnOpen,
+  formatMinutes,
+  type Reminder,
+} from '../../services/notifications/reminders'
+import { WORKDAY_MOMENTS } from '../../moment/content/moments'
+import { MomentChips } from '../../moment/components/MomentChips'
 import { MOODS as MIND_MOODS } from '../../moment/content/mind'
 import { programStatus } from '../../moment/logic/programs'
 import { proofChips } from '../../moment/logic/proof'
@@ -111,12 +119,14 @@ export default function HomeScreen(): React.ReactElement {
   const [now, setNow] = useState(() => qaNow() ?? new Date())
   const [log, setLog] = useState<ResetEntry[]>([])
   const [programs, setPrograms] = useState<ProgramState | null>(null)
+  const [due, setDue] = useState<Reminder | null>(null)
 
   useFocusEffect(
     useCallback(() => {
       setNow(qaNow() ?? new Date())
       void loadResetLog().then(setLog)
       void loadPrograms().then((p) => setPrograms({ ...p }))
+      void dueOnOpen(qaNow() ?? new Date()).then(setDue)
     }, [])
   )
   useEffect(() => {
@@ -147,6 +157,7 @@ export default function HomeScreen(): React.ReactElement {
   const hello = `${greetingFor(now)}${name ? `, ${name}` : ''}`
   const begin = () => navigateMain('MomentHome', { trackId: pick.hero.id })
   const mind = () => navigateMain('MindFlow', { entry: 'home' })
+  const openMoment = (trackId: string) => navigateMain('MomentHome', { trackId })
   const openCourse = () => navigateMain('Program', { programId: program.id })
   const dur = fmtDuration(pick.hero.duration_sec)
   const courseLine =
@@ -202,6 +213,8 @@ export default function HomeScreen(): React.ReactElement {
       ))}
     </View>
   )
+
+  const dueMoment = due ? WORKDAY_MOMENTS.find((m) => m.id === due.momentId) : undefined
 
   let body: React.ReactNode
   if (variant === 'a') {
@@ -276,7 +289,10 @@ export default function HomeScreen(): React.ReactElement {
           />
           <Row title={pick.hero.title} sub={`For right now · ${dur}`} onPress={begin} />
         </Rise>
-        <Rise i={5}>{movement}</Rise>
+        <Rise i={5} style={{ marginTop: 32 }}>
+          <MomentChips onOpen={openMoment} />
+        </Rise>
+        <Rise i={6}>{movement}</Rise>
       </>
     )
   } else if (variant === 'b') {
@@ -330,7 +346,10 @@ export default function HomeScreen(): React.ReactElement {
             />
           ) : null}
         </Rise>
-        <Rise i={5}>{movement}</Rise>
+        <Rise i={5} style={{ marginTop: 32 }}>
+          <MomentChips onOpen={openMoment} />
+        </Rise>
+        <Rise i={6}>{movement}</Rise>
       </>
     )
   } else if (variant === 'c') {
@@ -398,6 +417,29 @@ export default function HomeScreen(): React.ReactElement {
     <View style={{ flex: 1 }} testID="home-v3">
       <Screen>
         <Rise i={0}>{header}</Rise>
+        {dueMoment ? (
+          <Rise i={1} style={{ marginTop: 24 }}>
+            <Card
+              onPress={() => {
+                void dismissDue(due!.id)
+                setDue(null)
+                openMoment(dueMoment.trackId)
+              }}
+              accessibilityLabel={`Your ${formatMinutes(due!.minutes)} reminder: ${
+                dueMoment.label
+              }. Open a one-minute reset.`}
+              testID="home-reminder"
+              style={{ padding: 16 }}
+            >
+              <Text variant="eyebrow" tone="warm">
+                Your {formatMinutes(due!.minutes)} reminder
+              </Text>
+              <Text variant="heading" style={{ marginTop: 6 }}>
+                {dueMoment.label}? A one-minute reset is ready.
+              </Text>
+            </Card>
+          </Rise>
+        ) : null}
         <View style={{ marginTop: 32 }}>{body}</View>
         <BillingSyncErrorStrip />
         {showMobileNudge && !previewSoftGates && !phoneTrust.isTrustedOnThisInstall ? (

@@ -321,10 +321,28 @@ export default function ProfileScreen({ navigation }: Props) {
 
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
+              icon="notifications-outline"
+              title="Reminders"
+              subtitle="Pick up to two moments in your day."
+              onPress={() => openMain().navigate('Reminders')}
+            />
+            <ProfileRow
+              icon="download-outline"
+              title="Offline for the commute"
+              subtitle="Save resets for no-signal rides."
+              onPress={() => openMain().navigate('Offline')}
+            />
+            <ProfileRow
               icon="shield-checkmark-outline"
               title="Privacy"
-              subtitle="Answers stay on this phone. No employer view."
+              subtitle="What stays on this phone, and what doesn't."
               onPress={() => openMain().navigate('PrivacyPromise')}
+            />
+            <ProfileRow
+              icon="call-outline"
+              title="Get real help"
+              subtitle="Free helplines in India."
+              onPress={() => openMain().navigate('GetHelp')}
               isLast
             />
           </HabitGlassCard>

@@ -58,6 +58,9 @@ export type MainStackParamList = {
   MindFlow: { entry?: 'moment' | 'home' | 'onboarding' } | undefined
   Program: { programId?: string } | undefined
   PrivacyPromise: undefined
+  GetHelp: undefined
+  Reminders: undefined
+  Offline: undefined
   /** New Praani Moment session player (time-based DEMO content). */
   MomentSession: { sessionId: string; t?: string }
   YogaHome: NO_PARAMS
