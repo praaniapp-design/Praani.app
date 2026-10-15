@@ -658,7 +658,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
               end={{ x: 1, y: 1 }}
               style={styles.playBtnInner}
             >
-              <Icon name="refresh" size={26} color="#FFFFFF" />
+              <Icon name="refresh" size={26} color="#0B1411" />
             </LinearGradient>
           </Pressable>
           {onSessionComplete ? (
@@ -700,7 +700,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
               <Icon
                 name={showPlayIcon ? 'play' : 'pause'}
                 size={28}
-                color="#FFFFFF"
+                color="#0B1411"
                 style={showPlayIcon ? styles.playNudge : undefined}
               />
             </LinearGradient>
@@ -730,7 +730,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       <View style={styles.stage}>{renderStage()}</View>
 
       <LinearGradient
-        colors={['transparent', 'rgba(6, 12, 10, 0.25)', 'rgba(6, 12, 10, 0.7)']}
+        colors={['transparent', 'rgba(5, 10, 8, 0.3)', 'rgba(5, 10, 8, 0.78)']}
         locations={[0, 0.55, 1]}
         style={styles.controlsFade}
         pointerEvents="none"
@@ -790,9 +790,9 @@ const styles = StyleSheet.create({
     bottom: Platform.OS === 'ios' ? 88 : 80,
   },
   playBtnOuter: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     borderWidth: 1,
     borderColor: 'rgba(196, 220, 208, 0.28)',
     overflow: 'hidden',
@@ -826,23 +826,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   phaseCaption: {
-    marginTop: 18,
+    marginTop: 28,
     fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
+    fontSize: 14,
     letterSpacing: 2.4,
     color: BreatheSessionTheme.accentTeal,
     textAlign: 'center',
   },
   phaseCountdown: {
-    fontFamily: NumericFonts.extraBold,
+    fontFamily: 'Inter_500Medium',
     fontSize: 64,
-    color: '#FFFFFF',
-    fontVariant: ['tabular-nums'],
-    letterSpacing: -2,
-    lineHeight: 68,
+    color: '#0B1411',
+    letterSpacing: -1,
+    lineHeight: 78,
     ...Platform.select({
       web: {
-        textShadow: '0 2px 18px rgba(0,0,0,0.45)',
+        textShadow: 'none',
       },
       default: {
         textShadowColor: 'rgba(0,0,0,0.45)',
@@ -853,8 +852,8 @@ const styles = StyleSheet.create({
   },
   playNudge: { marginLeft: 3 },
   completeTitle: {
-    fontFamily: HomeFonts.regular,
-    fontSize: 22,
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 28,
     color: BreatheSessionTheme.text,
     letterSpacing: -0.3,
   },

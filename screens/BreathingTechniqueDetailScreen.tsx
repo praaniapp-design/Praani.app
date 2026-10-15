@@ -1,17 +1,12 @@
 import React, { useState } from 'react'
-import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
-import { webMaxWidth } from '../constants/responsive'
-import { Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { BreatheDurationPicker } from '../components/breathing/BreatheDurationPicker'
-import { BreathePhasePreview } from '../components/breathing/BreathePhasePreview'
-import BreatheTheme from '../constants/BreatheTheme'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
+import { BreatheSessionDurationPicker } from '../components/breathing/BreatheSessionDurationPicker'
+import { Button, PressScale, Screen, Sphere, Text, useEntrance } from '../components/ds'
+import { Icon } from '../components/ui/Icon'
+import Theme from '../constants/theme'
 import {
-  formatBreatheDuration,
   getTechniqueById,
   LEVEL_LABELS,
   techniqueToFavoritePayload,
@@ -19,256 +14,145 @@ import {
 import { useBreatheFavorites } from '../hooks/useBreatheFavorites'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
-import { HomeLeafButton } from '../components/home/studio/HomeLeafButton'
-import { Icon } from '../components/ui/Icon'
 import { goBackOrHome } from '../utils/navigateToMain'
+import { Animated } from 'react-native'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingTechniqueDetail'>
   route: RouteProp<MainStackParamList, 'BreathingTechniqueDetail'>
 }
 
+const DEFAULT_LABELS = ['Inhale', 'Hold', 'Exhale', 'Hold']
+
+/** Technique detail: one sphere, the name, the rhythm in four numbers, one Begin. */
 export default function BreathingTechniqueDetailScreen({ navigation, route }: Props) {
   const technique = getTechniqueById(route.params?.techniqueId ?? '')
   const { tryBreathingTechnique, canStartBreathing } = useContentAccess()
   const { isFavorite, toggle } = useBreatheFavorites()
   const [durationSec, setDurationSec] = useState(technique?.defaultDurationSec ?? 120)
+  const a1 = useEntrance(1)
+  const a2 = useEntrance(2)
+  const a3 = useEntrance(3)
+
+  const back = (
+    <PressScale onPress={() => goBackOrHome(navigation)} accessibilityLabel="Back" style={s.icon}>
+      <Icon name="chevron-back" size={24} color={Theme.color.textPrimary} />
+    </PressScale>
+  )
 
   if (!technique) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <TouchableOpacity onPress={() => goBackOrHome(navigation)} style={styles.backBtn}>
-          <Text style={styles.backText}>← Back</Text>
-        </TouchableOpacity>
-        <Text style={styles.error}>Technique not found</Text>
-      </SafeAreaView>
+      <Screen>
+        {back}
+        <Text variant="title" style={s.gap}>
+          Technique not found
+        </Text>
+      </Screen>
     )
   }
 
   const locked = !canStartBreathing(technique.id)
-
-  const handleStart = () => {
-    if (!tryBreathingTechnique(technique.id)) {
-      return
-    }
-    navigation.navigate('BreathingSession', {
-      techniqueId: technique.id,
-      durationSec,
-    })
-  }
+  const fav = isFavorite(technique.id)
+  const steps = technique.steps.map((ms, i) => ({
+    label: technique.stepLabels?.[i] || DEFAULT_LABELS[i],
+    sec: Math.round(ms / 100) / 10,
+  }))
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
-      <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => goBackOrHome(navigation)} style={styles.backBtn}>
-          <Icon name="chevron-back" size={24} color={BreatheTheme.text} />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => toggle(techniqueToFavoritePayload(technique))}
-          style={styles.heartBtn}
-          hitSlop={10}
-        >
-          <Icon
-            name={isFavorite(technique.id) ? 'heart' : 'heart-outline'}
-            size={24}
-            color={isFavorite(technique.id) ? '#BE123C' : BreatheTheme.text}
-          />
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView
-        style={SCREEN_SCROLL_STYLE}
-        contentContainerStyle={[styles.scroll, webMaxWidth()]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.heroFrame}>
-          <Image source={technique.image} style={styles.heroImage} resizeMode="cover" />
-          {locked ? (
-            <View style={styles.lockBadge}>
-              <Icon name="lock-closed" size={14} color="#fff" />
-              <Text style={styles.lockText}>Member</Text>
-            </View>
-          ) : null}
+    <View style={s.root}>
+      <Screen bottomInset={140}>
+        <View style={s.top}>
+          {back}
+          <PressScale
+            onPress={() => toggle(techniqueToFavoritePayload(technique))}
+            accessibilityLabel={fav ? 'Remove from favourites' : 'Save to favourites'}
+            style={s.icon}
+          >
+            <Icon
+              name={fav ? 'heart' : 'heart-outline'}
+              size={24}
+              color={fav ? Theme.color.accent : Theme.color.textPrimary}
+            />
+          </PressScale>
         </View>
-
-        <View style={styles.metaRow}>
-          <View style={styles.levelPill}>
-            <Text style={styles.levelText}>{LEVEL_LABELS[technique.level]}</Text>
-          </View>
-          <Text style={styles.timing}>{technique.timingLabel}</Text>
+        <View style={s.sphere}>
+          <Sphere size={120} />
         </View>
-
-        <BreathePhasePreview steps={technique.steps} stepLabels={technique.stepLabels} />
-
-        <Text style={styles.title}>{technique.name}</Text>
-        <Text style={styles.benefit}>{technique.benefit}</Text>
-        <Text style={styles.useWhen}>{technique.useWhen}</Text>
-        <Text style={styles.description}>{technique.description}</Text>
-
-        {technique.safetyNote ? (
-          <View style={styles.noteCard}>
-            <Icon name="information-circle-outline" size={18} color={BreatheTheme.accent} />
-            <Text style={styles.noteText}>{technique.safetyNote}</Text>
+        <Animated.View style={a1}>
+          <Text variant="eyebrow" tone="secondary" style={s.center}>
+            {`${LEVEL_LABELS[technique.level]} · ${technique.timingLabel}`.toUpperCase()}
+          </Text>
+          <Text variant="display" style={[s.center, s.title]}>
+            {technique.name}
+          </Text>
+          <Text variant="body" tone="secondary" style={[s.center, s.line]}>
+            {technique.benefit}
+          </Text>
+        </Animated.View>
+        <Animated.View style={[s.rhythm, a2]}>
+          {steps
+            .filter((x) => x.sec > 0)
+            .map((x, i) => (
+              <View key={i} style={s.step}>
+                <Text variant="heading" style={[s.center, s.num]}>
+                  {x.sec}
+                </Text>
+                <Text variant="caption" tone="secondary" style={s.center}>
+                  {x.label}
+                </Text>
+              </View>
+            ))}
+        </Animated.View>
+        <Animated.View style={[s.length, a3]}>
+          <Text variant="eyebrow" tone="secondary" style={s.center}>
+            PRACTICE LENGTH
+          </Text>
+          <View style={s.picker}>
+            <BreatheSessionDurationPicker
+              valueSec={durationSec}
+              onChange={setDurationSec}
+              defaultDurationSec={technique.defaultDurationSec}
+            />
           </View>
-        ) : null}
-
-        {technique.proTip ? (
-          <View style={[styles.noteCard, styles.proTipCard]}>
-            <Icon name="bulb-outline" size={18} color={HomeStudioTheme.leaf} />
-            <Text style={[styles.noteText, styles.proTipText]}>{technique.proTip}</Text>
-          </View>
-        ) : null}
-
-        <Text style={styles.durationLabel}>Practice length</Text>
-        <BreatheDurationPicker
-          valueSec={durationSec}
-          onChange={setDurationSec}
-          lightTheme
-          usualDurationSec={technique.defaultDurationSec}
-        />
-        <Text style={styles.durationHint}>
-          Recommended: {formatBreatheDuration(technique.defaultDurationSec)} for this technique
-        </Text>
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <HomeLeafButton
-          label={locked ? 'See membership' : 'Start session'}
-          onPress={handleStart}
-          showPlay={!locked}
-          fullWidth
+        </Animated.View>
+      </Screen>
+      <View style={s.footer}>
+        <Button
+          label={locked ? 'See membership' : 'Begin'}
+          play={!locked}
+          onPress={() => {
+            if (!tryBreathingTechnique(technique.id)) {
+              return
+            }
+            navigation.navigate('BreathingSession', { techniqueId: technique.id, durationSec })
+          }}
         />
       </View>
-    </SafeAreaView>
+    </View>
   )
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: BreatheTheme.appBackground },
-  topBar: {
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: Theme.color.bg },
+  top: { flexDirection: 'row', justifyContent: 'space-between' },
+  icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  sphere: { alignItems: 'center', marginTop: 8, height: 190, justifyContent: 'center' },
+  center: { textAlign: 'center' },
+  title: { marginTop: 10 },
+  line: { marginTop: 12, alignSelf: 'center', maxWidth: 320 },
+  gap: { marginTop: 24 },
+  rhythm: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: BreatheTheme.spacing.md,
-    paddingVertical: 4,
+    marginTop: 32,
+    paddingVertical: 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: Theme.color.border,
   },
-  backBtn: { padding: 8 },
-  backText: { fontFamily: HomeFonts.semiBold, fontSize: 16, color: BreatheTheme.text },
-  heartBtn: { padding: 8 },
-  scroll: { paddingHorizontal: BreatheTheme.spacing.lg, paddingBottom: 24 },
-  heroFrame: {
-    aspectRatio: 16 / 10,
-    maxHeight: 260,
-    borderRadius: BreatheTheme.radius.lg,
-    overflow: 'hidden',
-    backgroundColor: BreatheTheme.surface,
-    marginBottom: 16,
-    ...BreatheTheme.shadows.card,
-  },
-  heroImage: { width: '100%', height: '100%' },
-  lockBadge: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(5,10,8,0.74)',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: BreatheTheme.radius.pill,
-  },
-  lockText: { color: '#fff', fontFamily: HomeFonts.bold, fontSize: 12 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  levelPill: {
-    backgroundColor: BreatheTheme.accentSoft,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: BreatheTheme.radius.pill,
-  },
-  levelText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: HomeStudioTheme.leaf,
-  },
-  timing: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: BreatheTheme.textSecondary,
-  },
-  title: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 28,
-    color: BreatheTheme.textPrimary,
-    letterSpacing: -0.6,
-    marginBottom: 6,
-  },
-  benefit: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
-    color: HomeStudioTheme.leaf,
-    marginBottom: 4,
-  },
-  useWhen: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: BreatheTheme.textSecondary,
-    marginBottom: 12,
-  },
-  description: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 15,
-    color: BreatheTheme.text,
-    lineHeight: 22,
-    marginBottom: 16,
-  },
-  noteCard: {
-    flexDirection: 'row',
-    gap: 10,
-    backgroundColor: BreatheTheme.surface,
-    padding: 12,
-    borderRadius: BreatheTheme.radius.sm,
-    marginBottom: 10,
-    alignItems: 'flex-start',
-    borderWidth: 1,
-    borderColor: BreatheTheme.borderLight,
-  },
-  proTipCard: { backgroundColor: HomeStudioTheme.accentWash },
-  noteText: {
-    flex: 1,
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: BreatheTheme.textSecondary,
-    lineHeight: 19,
-  },
-  proTipText: { color: BreatheTheme.text },
-  durationLabel: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    color: BreatheTheme.textMuted,
-    marginTop: 8,
-    marginBottom: 12,
-  },
-  durationHint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: BreatheTheme.textMuted,
-    textAlign: 'center',
-    marginTop: 12,
-  },
-  footer: {
-    paddingHorizontal: BreatheTheme.spacing.lg,
-    paddingBottom: Platform.OS === 'ios' ? 8 : 16,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: BreatheTheme.borderLight,
-    backgroundColor: BreatheTheme.appBackground,
-  },
-  error: {
-    padding: BreatheTheme.spacing.lg,
-    fontFamily: HomeFonts.medium,
-    color: BreatheTheme.text,
-  },
+  step: { flex: 1, gap: 2 },
+  num: { fontFamily: Theme.fonts.textMedium, fontSize: 24 },
+  length: { marginTop: 32 },
+  picker: { marginTop: 12 },
+  footer: { position: 'absolute', left: 24, right: 24, bottom: 32 },
 })

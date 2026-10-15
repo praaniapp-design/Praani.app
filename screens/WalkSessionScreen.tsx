@@ -1,22 +1,14 @@
 import * as Haptics from 'expo-haptics'
-import { LinearGradient } from 'expo-linear-gradient'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { AppState, Platform, StyleSheet, View } from 'react-native'
 import type { AppStateStatus } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
-import { HabitGlassCard } from '../components/habits/HabitGlassCard'
-import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
-import { ResetFlowNextButton } from '../components/reset/ResetFlowNextButton'
 import { WalkDurationPicker } from '../components/walk/WalkDurationPicker'
-import { WalkFullscreenTimer } from '../components/walk/WalkFullscreenTimer'
-import { WalkSessionControls } from '../components/walk/WalkSessionControls'
-import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
-import { HabitTheme } from '../constants/HabitTheme'
-import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
-import { PraaniTheme, HomeStudioTheme } from '../constants/HomeStudioTheme'
+import { Atmosphere, Button, Glass, PressScale, Sphere, Text as DsText } from '../components/ds'
+import Theme from '../constants/theme'
 import { cadenceFromDetector, createStepDetector } from '../engine/walk/stepDetector'
 import type { StepDetectorState } from '../engine/walk/stepDetector'
 import { createFusionState, fuseMotionSample, fusePedometerSteps } from '../engine/walk/stepFusion'
@@ -57,12 +49,7 @@ type Props = {
 
 type ConfirmKind = 'leave' | 'discard-short' | null
 
-const WALK_ACCENT = PraaniTheme.primary
 const DEFAULT_TARGET_MIN = 10
-const WALK_WARNING_BG = 'rgba(244, 178, 62, 0.14)'
-const WALK_WARNING_BORDER = 'rgba(180, 120, 20, 0.28)'
-const WALK_WARNING_TEXT = '#92400E'
-const WALK_ATMOSPHERE = require('../assets/session/walk-atmosphere.png')
 
 export function WalkSessionScreen({ navigation, route }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
@@ -90,9 +77,9 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
     routeTarget && routeTarget > 0 ? routeTarget : DEFAULT_TARGET_MIN
   )
   const [signalQuality, setSignalQuality] = useState<SignalQuality | null>(null)
-  const [carryMode, setCarryMode] = useState<CarryMode>('unknown')
+  const [, setCarryMode] = useState<CarryMode>('unknown')
   const [confidence, setConfidence] = useState(0.5)
-  const [sensorLabel, setSensorLabel] = useState('Device motion')
+  const [, setSensorLabel] = useState('Device motion')
   const [summary, setSummary] = useState<{
     steps: number
     elapsedMs: number
@@ -421,607 +408,288 @@ export function WalkSessionScreen({ navigation, route }: Props): React.ReactElem
   const qualityMessage =
     !calibrating && signalQuality?.message && phase === 'active' ? signalQuality.message : null
 
+  const phaseWord = calibrating ? 'Learning your pace' : phase === 'paused' ? 'Paused' : 'Walking'
+  const goalMs = targetMinutes * 60000
+  const progress = goalMs > 0 ? Math.min(1, elapsedMs / goalMs) : 0
+  const idleOk = phase === 'idle' && permission !== 'unsupported' && permission !== 'denied'
+
   return (
     <View style={styles.root}>
-      <PlayerAtmosphereBackground source={WALK_ATMOSPHERE} />
+      <Atmosphere />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
-        {!running ? (
-          <View style={styles.header}>
-            <HeaderBackButton onPress={onBackPress} color={PraaniTheme.ink} />
-            <Text style={styles.headerTitle}>Walk session</Text>
-            <View style={styles.headerSpacer} />
-          </View>
-        ) : (
-          <View style={styles.liveHeader} pointerEvents="box-none">
-            <View style={styles.liveHeaderRow}>
-              <View style={styles.metaPill}>
-                <Text style={styles.metaPillText}>
-                  {calibrating
-                    ? 'Calibrating'
-                    : phase === 'paused'
-                    ? 'Paused'
-                    : `${steps.toLocaleString()} steps`}
-                </Text>
-              </View>
-              <Pressable
-                onPress={onBackPress}
-                style={({ pressed }) => [styles.closeBtn, pressed && styles.closePressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Leave walk"
-              >
-                <Icon name="close" size={26} color={PraaniTheme.ink} />
-              </Pressable>
+        <View style={styles.header}>
+          <PressScale
+            onPress={onBackPress}
+            accessibilityLabel={running ? 'Leave walk' : 'Back'}
+            style={styles.iconBtn}
+          >
+            <Icon
+              name={running ? 'close' : 'chevron-back'}
+              size={24}
+              color={Theme.color.textPrimary}
+            />
+          </PressScale>
+          {running ? (
+            <DsText variant="caption" tone="secondary">
+              {steps.toLocaleString()} steps
+            </DsText>
+          ) : null}
+        </View>
+
+        {permission === 'unsupported' || permission === 'denied' ? (
+          <View style={styles.center}>
+            <DsText variant="title" style={styles.c}>
+              {permission === 'denied' ? 'Motion access is off' : 'Motion not available'}
+            </DsText>
+            <DsText variant="body" tone="secondary" style={[styles.c, styles.sub]}>
+              {permission === 'denied'
+                ? 'Turn on motion and orientation for this site in your browser settings, then try again.'
+                : 'Walk tracking needs a phone with motion sensors. Open Praani on your phone to start.'}
+            </DsText>
+            <View style={styles.actions}>
+              {permission === 'denied' ? <Button label="Try again" onPress={onStart} /> : null}
+              <Button label="Back" kind="quiet" onPress={onBackPress} />
             </View>
           </View>
-        )}
-
-        {permission === 'unsupported' ? (
-          <View style={styles.centerBlock}>
-            <HabitGlassCard style={styles.statusCard} accentEdge>
-              <Text style={styles.statusTitle}>Motion not available</Text>
-              <Text style={styles.statusBody}>
-                Active Walk needs a phone browser/PWA with motion sensors, or a native build with
-                the OS pedometer. Open this app on your phone to start a session.
-              </Text>
-              <Pressable
-                onPress={onBackPress}
-                style={styles.secondaryBtn}
-                accessibilityRole="button"
-              >
-                <Text style={styles.secondaryBtnText}>Back</Text>
-              </Pressable>
-            </HabitGlassCard>
-          </View>
         ) : null}
 
-        {permission === 'denied' ? (
-          <View style={styles.centerBlock}>
-            <HabitGlassCard style={styles.statusCard} accentEdge>
-              <Text style={styles.statusTitle}>Motion access denied</Text>
-              <Text style={styles.statusBody}>
-                Enable motion & orientation for this site in browser settings, then try again.
-              </Text>
-              <Pressable onPress={onStart} style={styles.primaryBtn} accessibilityRole="button">
-                <Text style={styles.primaryBtnText}>Try again</Text>
-              </Pressable>
-              <Pressable
-                onPress={onBackPress}
-                style={[styles.secondaryBtn, styles.spacedBtn]}
-                accessibilityRole="button"
-              >
-                <Text style={styles.secondaryBtnText}>Back</Text>
-              </Pressable>
-            </HabitGlassCard>
-          </View>
-        ) : null}
-
-        {phase === 'idle' && permission !== 'unsupported' && permission !== 'denied' ? (
-          <View style={styles.centerBlock}>
-            <Text style={styles.idleKicker}>READY</Text>
-            <Text style={styles.idleTitle}>Begin when you mean to walk</Text>
-            <Text style={styles.idleBody}>
-              Choose a soft goal, then start. We learn your pace and adapt to pocket or hand. Best
-              accuracy in a pocket; hand works when you walk naturally. Keep this screen open.
-            </Text>
-            <Text style={styles.durationLabel}>Walk length</Text>
-            <WalkDurationPicker
-              valueMin={targetMinutes}
-              onChange={setTargetMinutes}
-              recommendedMin={routeTarget && routeTarget > 0 ? routeTarget : DEFAULT_TARGET_MIN}
-            />
-            <Pressable
-              onPress={onStart}
-              style={({ pressed }) => [styles.startPlayOuter, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Start walking session"
-            >
-              <View style={styles.startPlayInner}>
-                <Icon name="play" size={32} color="#FFFFFF" style={styles.startPlayNudge} />
-              </View>
-            </Pressable>
-            <Text style={styles.startHint}>Tap to start · {targetMinutes} min goal</Text>
-            {resetCtx ? (
-              <ResetFlowNextButton
-                onPress={handleResetNext}
-                label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
-                style={styles.nextSessionInline}
+        {idleOk ? (
+          <View style={styles.center}>
+            <Sphere size={120} />
+            <DsText variant="eyebrow" tone="secondary" style={styles.c}>
+              WALK
+            </DsText>
+            <DsText variant="display" style={[styles.c, styles.h]}>
+              How long?
+            </DsText>
+            <DsText variant="body" tone="secondary" style={[styles.c, styles.sub]}>
+              Phone in your pocket. Keep this screen open.
+            </DsText>
+            <View style={styles.picker}>
+              <WalkDurationPicker
+                valueMin={targetMinutes}
+                onChange={setTargetMinutes}
+                recommendedMin={routeTarget && routeTarget > 0 ? routeTarget : DEFAULT_TARGET_MIN}
               />
-            ) : null}
+            </View>
+            <View style={styles.actions}>
+              <Button label="Start walk" meta={`${targetMinutes} min`} play onPress={onStart} />
+              {resetCtx ? (
+                <Button
+                  kind="quiet"
+                  label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
+                  onPress={handleResetNext}
+                />
+              ) : null}
+            </View>
           </View>
         ) : null}
 
         {running ? (
           <View style={styles.live}>
-            <WalkFullscreenTimer
-              elapsedMs={elapsedMs}
-              label={calibrating ? 'Learning pace' : phase === 'paused' ? 'Paused' : 'Walking'}
-              paused={phase === 'paused'}
-              targetMinutes={targetMinutes}
-            />
-
-            <LinearGradient
-              colors={['transparent', 'rgba(11,20,17,0.55)', 'rgba(11,20,17,0.88)']}
-              locations={[0, 0.4, 1]}
-              style={styles.controlsFade}
-              pointerEvents="none"
-            />
-
-            <View style={styles.dock} pointerEvents="box-none">
-              {bgPaused ? (
-                <View style={styles.banner}>
-                  <Text style={styles.bannerText}>Paused — app was in the background</Text>
-                </View>
-              ) : null}
-
-              {qualityMessage ? (
-                <View style={styles.qualityBanner}>
-                  <Text style={styles.qualityText}>{qualityMessage}</Text>
-                </View>
-              ) : null}
-
-              <View style={styles.metricsGlass}>
-                <View style={styles.dockMetric}>
-                  <Text style={styles.dockValue}>{steps.toLocaleString()}</Text>
-                  <Text style={styles.dockLabel}>Steps</Text>
-                </View>
-                <View style={styles.metricDivider} />
-                <View style={styles.dockMetric}>
-                  <Text style={styles.dockValue}>{cadence || '—'}</Text>
-                  <Text style={styles.dockLabel}>Cadence</Text>
-                </View>
-                <View style={styles.metricDivider} />
-                <View style={styles.dockMetric}>
-                  <Text style={styles.dockValue}>{distanceKm.toFixed(2)}</Text>
-                  <Text style={styles.dockLabel}>Km</Text>
-                </View>
+            <View style={styles.center}>
+              <DsText variant="eyebrow" tone="secondary" style={styles.c}>
+                {phaseWord.toUpperCase()}
+              </DsText>
+              <DsText variant="price" style={[styles.c, styles.clock]}>
+                {formatElapsed(elapsedMs)}
+              </DsText>
+              <View style={styles.track}>
+                <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
               </View>
-
-              <WalkSessionControls
-                paused={phase === 'paused'}
-                onTogglePlay={onTogglePlay}
-                onEnd={onEndPress}
-              />
-              <Text style={styles.keepOpen}>
-                {calibrating
-                  ? `Learning pace · ${carryMode === 'unknown' ? 'detecting hold' : carryMode}`
-                  : `${sensorLabel}${
-                      carryMode !== 'unknown' ? ` · ${carryMode}` : ''
-                    } · keep screen open`}
-              </Text>
+              <DsText variant="caption" tone="secondary" style={styles.c}>
+                {`${targetMinutes} min goal`}
+              </DsText>
+              {bgPaused ? (
+                <DsText variant="caption" tone="warm" style={[styles.c, styles.note]}>
+                  Paused while the app was in the background
+                </DsText>
+              ) : qualityMessage ? (
+                <DsText variant="caption" tone="warm" style={[styles.c, styles.note]}>
+                  {qualityMessage}
+                </DsText>
+              ) : null}
+            </View>
+            <Glass radius={24} style={styles.metrics}>
+              <Metric value={steps.toLocaleString()} label="Steps" />
+              <Metric value={cadence ? String(cadence) : '—'} label="Per min" />
+              <Metric value={distanceKm.toFixed(2)} label="Km" />
+            </Glass>
+            <View style={styles.transport}>
+              <PressScale onPress={onEndPress} accessibilityLabel="End walk" style={styles.sideBtn}>
+                <Icon name="stop" size={20} color={Theme.color.textPrimary} />
+              </PressScale>
+              <PressScale
+                onPress={onTogglePlay}
+                accessibilityLabel={phase === 'paused' ? 'Resume walk' : 'Pause walk'}
+                style={styles.mainBtn}
+              >
+                <Icon
+                  name={phase === 'paused' ? 'play' : 'pause'}
+                  size={32}
+                  color={Theme.color.onAccent}
+                />
+              </PressScale>
+              <View style={styles.sideBtn} />
             </View>
             {resetCtx ? (
-              <ResetFlowNextButton
-                floating
-                onPress={handleResetNext}
+              <Button
+                kind="quiet"
                 label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
-                style={styles.nextSessionLive}
+                onPress={handleResetNext}
               />
             ) : null}
           </View>
         ) : null}
 
         {phase === 'ended' && summary ? (
-          <View style={styles.centerBlock}>
-            <Text style={styles.idleKicker}>SESSION SAVED</Text>
-            <Text style={styles.idleTitle}>Walk complete</Text>
-            <HabitGlassCard style={styles.summaryCard} accentEdge>
-              <SummaryRow label="Duration" value={formatElapsed(summary.elapsedMs)} />
-              <SummaryRow label="Estimated steps" value={summary.steps.toLocaleString()} />
-              <SummaryRow
-                label="Estimated distance"
-                value={`${summary.distanceKm.toFixed(2)} km`}
+          <View style={styles.center}>
+            <Sphere size={110} />
+            <DsText variant="eyebrow" tone="secondary" style={styles.c}>
+              WALK SAVED
+            </DsText>
+            <DsText variant="display" style={[styles.c, styles.h, styles.num]}>
+              {formatElapsed(summary.elapsedMs)}
+            </DsText>
+            <Glass radius={24} style={styles.metrics}>
+              <Metric value={summary.steps.toLocaleString()} label="Steps" />
+              <Metric value={summary.cadence ? String(summary.cadence) : '—'} label="Per min" />
+              <Metric value={summary.distanceKm.toFixed(2)} label="Km" />
+            </Glass>
+            <DsText variant="caption" tone="secondary" style={[styles.c, styles.note]}>
+              {`Estimated from your phone's motion sensors. Confidence: ${confidenceLabel(
+                summary.confidence
+              ).toLowerCase()}.`}
+            </DsText>
+            <View style={styles.actions}>
+              <Button
+                label={resetCtx?.canGoNext ? 'Next step' : resetCtx ? 'Finish' : 'Done'}
+                onPress={continueAfterWalk}
               />
-              <SummaryRow
-                label="Avg cadence"
-                value={summary.cadence ? `${summary.cadence} / min` : '—'}
-              />
-              <SummaryRow
-                label="Confidence"
-                value={`${confidenceLabel(summary.confidence)} · ${summary.source}`}
-              />
-            </HabitGlassCard>
-            <Pressable
-              onPress={continueAfterWalk}
-              style={({ pressed }) => [styles.doneBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-            >
-              <Text style={styles.doneBtnText}>
-                {resetCtx?.canGoNext ? 'Next step' : resetCtx ? 'Finish' : 'Done'}
-              </Text>
-            </Pressable>
+            </View>
           </View>
         ) : null}
       </SafeAreaView>
 
       {confirm ? (
-        <View style={styles.confirmOverlay}>
-          <Pressable style={styles.confirmBackdrop} onPress={() => setConfirm(null)} />
-          <HabitGlassCard style={styles.confirmCard} accentEdge>
-            <Text style={styles.confirmTitle}>
+        <View style={styles.overlay}>
+          <PressScale
+            onPress={() => setConfirm(null)}
+            accessibilityLabel="Dismiss"
+            style={StyleSheet.absoluteFill}
+          >
+            <View style={StyleSheet.absoluteFill} />
+          </PressScale>
+          <Glass radius={28} style={styles.sheet}>
+            <DsText variant="heading" style={styles.c}>
               {confirm === 'leave' ? 'Leave this walk?' : 'End this walk?'}
-            </Text>
-            <Text style={styles.confirmBody}>
+            </DsText>
+            <DsText variant="body" tone="secondary" style={[styles.c, styles.sub]}>
               {confirm === 'leave'
-                ? 'Your current session will be discarded.'
-                : 'Sessions under one minute are discarded so Progress stays intentional.'}
-            </Text>
-            <Pressable
-              onPress={() => setConfirm(null)}
-              style={styles.primaryBtn}
-              accessibilityRole="button"
-            >
-              <Text style={styles.primaryBtnText}>
-                {confirm === 'leave' ? 'Stay' : 'Keep walking'}
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={discardAndLeave}
-              style={[styles.secondaryBtn, styles.spacedBtn, styles.dangerBtn]}
-              accessibilityRole="button"
-            >
-              <Text style={styles.dangerBtnText}>{confirm === 'leave' ? 'Leave' : 'Discard'}</Text>
-            </Pressable>
-          </HabitGlassCard>
+                ? 'This session will be discarded.'
+                : 'Walks under one minute are not saved.'}
+            </DsText>
+            <View style={styles.actions}>
+              <Button
+                label={confirm === 'leave' ? 'Stay' : 'Keep walking'}
+                onPress={() => setConfirm(null)}
+              />
+              <Button
+                kind="quiet"
+                label={confirm === 'leave' ? 'Leave' : 'Discard'}
+                onPress={discardAndLeave}
+              />
+            </View>
+          </Glass>
         </View>
       ) : null}
     </View>
   )
 }
 
-function SummaryRow({ label, value }: { label: string; value: string }) {
+function Metric({ value, label }: { value: string; label: string }) {
   return (
-    <View style={styles.summaryRow}>
-      <Text style={styles.summaryLabel}>{label}</Text>
-      <Text style={styles.summaryValue}>{value}</Text>
+    <View style={styles.metric}>
+      <DsText variant="heading" style={[styles.c, styles.num]}>
+        {value}
+      </DsText>
+      <DsText variant="caption" tone="secondary" style={styles.c}>
+        {label}
+      </DsText>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#14231D' },
-  safe: { flex: 1 },
+  root: { flex: 1, backgroundColor: Theme.color.bg },
+  safe: { flex: 1, paddingHorizontal: 24 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingTop: 4,
-    zIndex: 2,
-  },
-  liveHeader: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 10,
-    paddingHorizontal: 16,
-    paddingTop: 8,
-  },
-  liveHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  metaPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 16,
-    backgroundColor: 'rgba(238,243,238,0.06)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(220,235,225,0.22)',
-    ...PraaniTheme.shadowCard,
-  },
-  metaPillText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: PraaniTheme.ink,
-    letterSpacing: 0.2,
-  },
-  closeBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#14231D',
-    borderWidth: 1.5,
-    borderColor: 'rgba(220,235,225,0.28)',
-    ...PraaniTheme.shadowCard,
-  },
-  closePressed: { opacity: 0.75 },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
-    color: PraaniTheme.ink,
-  },
-  headerSpacer: { width: 44 },
-  centerBlock: {
-    flex: 1,
-    paddingHorizontal: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingBottom: 40,
-  },
-  idleKicker: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.6,
-    color: HabitTheme.accent,
-    marginBottom: 8,
-    alignSelf: 'flex-start',
-  },
-  idleTitle: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 30,
-    color: HabitTheme.text,
-    letterSpacing: -0.6,
-    marginBottom: 12,
-    alignSelf: 'stretch',
-  },
-  idleBody: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 15,
-    color: HabitTheme.textMuted,
-    lineHeight: 22,
-    marginBottom: 20,
-    alignSelf: 'stretch',
-  },
-  durationLabel: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    letterSpacing: 0.8,
-    color: PraaniTheme.sub,
-    textTransform: 'uppercase',
-    marginBottom: 10,
-  },
-  startPlayOuter: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    marginTop: 36,
-    backgroundColor: WALK_ACCENT,
-    borderWidth: 1,
-    borderColor: HomeStudioTheme.accentLine,
-    overflow: 'hidden',
-    ...Platform.select({
-      ios: {
-        shadowColor: PraaniTheme.primary,
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.22,
-        shadowRadius: 18,
-      },
-      android: { elevation: 6 },
-      web: { boxShadow: '0 10px 28px rgba(143,209,168,0.22)' },
-      default: {},
-    }),
-  },
-  startPlayInner: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  startPlayNudge: { marginLeft: 4 },
-  startHint: {
-    marginTop: 16,
-    marginBottom: 8,
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: PraaniTheme.sub,
-    letterSpacing: 0.3,
-  },
-  pressed: { opacity: 0.9 },
-  statusCard: { padding: 22, alignSelf: 'stretch' },
-  statusTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 20,
-    color: HabitTheme.text,
-    marginBottom: 10,
-  },
-  statusBody: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textMuted,
-    lineHeight: 21,
-    marginBottom: 18,
-  },
-  primaryBtn: {
-    backgroundColor: WALK_ACCENT,
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: 'center',
+    minHeight: 44,
     marginTop: 8,
   },
-  primaryBtnText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 15,
-    color: '#FFFFFF',
-  },
-  doneBtn: {
-    alignSelf: 'stretch',
-    borderRadius: 16,
-    overflow: 'hidden',
-    marginTop: 4,
-    backgroundColor: WALK_ACCENT,
-    paddingVertical: 16,
+  iconBtn: {
+    width: 44,
+    height: 44,
     alignItems: 'center',
-  },
-  doneBtnInner: {
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  doneBtnText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 16,
-    color: '#FFFFFF',
-  },
-  secondaryBtn: {
-    borderWidth: 1,
-    borderColor: HabitTheme.cardBorderStrong,
-    borderRadius: 14,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  secondaryBtnText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 15,
-    color: HabitTheme.text,
-  },
-  spacedBtn: { marginTop: 10 },
-  dangerBtn: {
-    borderColor: 'rgba(244,178,62,0.45)',
-    backgroundColor: 'rgba(244,178,62,0.1)',
-  },
-  dangerBtnText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 15,
-    color: WALK_WARNING_TEXT,
-  },
-  live: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 1,
-  },
-  controlsFade: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 260,
-    zIndex: 3,
-  },
-  banner: {
-    backgroundColor: WALK_WARNING_BG,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: WALK_WARNING_BORDER,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 12,
-  },
-  bannerText: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: WALK_WARNING_TEXT,
-    textAlign: 'center',
-  },
-  qualityBanner: {
-    backgroundColor: HomeStudioTheme.accentWash,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: HomeStudioTheme.accentLine,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 12,
-  },
-  qualityText: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: PraaniTheme.primary,
-    textAlign: 'center',
-  },
-  dock: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 5,
-    paddingBottom: Platform.OS === 'ios' ? 28 : 18,
-    paddingTop: 8,
-    paddingHorizontal: 20,
-  },
-  metricsGlass: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 18,
-    paddingVertical: 16,
-    paddingHorizontal: 8,
-    borderRadius: 18,
-    backgroundColor: '#14231D',
-    borderWidth: 1.5,
-    borderColor: 'rgba(220,235,225,0.18)',
-    ...PraaniTheme.shadowCard,
-  },
-  dockMetric: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  metricDivider: {
-    width: StyleSheet.hairlineWidth,
-    height: 28,
-    backgroundColor: PraaniTheme.border,
-  },
-  dockValue: {
-    fontFamily: NumericFonts.bold,
-    fontSize: 24,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.5,
-  },
-  dockLabel: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 11,
-    color: PraaniTheme.ink,
-    marginTop: 4,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-  },
-  keepOpen: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: PraaniTheme.sub,
-    textAlign: 'center',
-    marginTop: 14,
-  },
-  nextSessionInline: {
-    alignSelf: 'flex-end',
-    marginTop: 16,
-    marginRight: 4,
-  },
-  nextSessionLive: {
-    bottom: Platform.OS === 'ios' ? 108 : 96,
-  },
-  summaryCard: { padding: 18, marginBottom: 20, alignSelf: 'stretch' },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: HabitTheme.hairline,
-  },
-  summaryLabel: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textMuted,
-  },
-  summaryValue: {
-    fontFamily: NumericFonts.bold,
-    fontSize: 14,
-    color: HabitTheme.text,
-  },
-  confirmOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 100,
     justifyContent: 'center',
+    marginLeft: -10,
+  },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  live: { flex: 1, paddingBottom: 16 },
+  c: { textAlign: 'center' },
+  h: { marginTop: 8 },
+  sub: { marginTop: 12, maxWidth: 320 },
+  picker: { marginTop: 24, width: '100%' },
+  actions: { alignSelf: 'stretch', gap: 8, marginTop: 32 },
+  clock: { fontFamily: Theme.fonts.textMedium, fontSize: 64, lineHeight: 72, marginTop: 8 },
+  track: {
+    width: '100%',
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(238,243,238,0.14)',
+    marginTop: 28,
+    marginBottom: 10,
+    overflow: 'hidden',
+  },
+  fill: { height: 4, backgroundColor: Theme.color.accent },
+  note: { marginTop: 16, maxWidth: 300 },
+  metrics: { flexDirection: 'row', alignSelf: 'stretch', paddingVertical: 18, marginTop: 24 },
+  metric: { flex: 1, gap: 2 },
+  num: { fontFamily: Theme.fonts.textMedium, fontSize: 24 },
+  transport: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 24,
-  },
-  confirmBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-  },
-  confirmCard: {
-    padding: 22,
-    zIndex: 2,
-  },
-  confirmTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 20,
-    color: HabitTheme.text,
+    marginTop: 28,
     marginBottom: 8,
   },
-  confirmBody: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textMuted,
-    lineHeight: 20,
-    marginBottom: 12,
+  sideBtn: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(20,35,29,0.62)',
+    borderWidth: 1,
+    borderColor: Theme.color.border,
   },
+  mainBtn: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Theme.color.accent,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: Theme.color.scrim,
+    justifyContent: 'flex-end',
+    padding: 24,
+  },
+  sheet: { padding: 24 },
 })

@@ -69,6 +69,8 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   segment: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 7,
     paddingHorizontal: 16,
     borderRadius: 999,
@@ -77,8 +79,10 @@ const styles = StyleSheet.create({
     backgroundColor: BreatheSessionTheme.chipBg,
   },
   segmentCompact: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: BreatheSessionTheme.dockBorder,
     backgroundColor: BreatheSessionTheme.dockBg,
@@ -92,12 +96,12 @@ const styles = StyleSheet.create({
   },
   segmentText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: BreatheSessionTheme.chipText,
   },
   segmentTextCompact: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 11,
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
   },
   segmentTextSelected: {
     fontFamily: HomeFonts.bold,
@@ -105,7 +109,7 @@ const styles = StyleSheet.create({
   },
   hint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 11,
+    fontSize: 14,
     color: PraaniTheme.sub,
     width: '100%',
     textAlign: 'center',

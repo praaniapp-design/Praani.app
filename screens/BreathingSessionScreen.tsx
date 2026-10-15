@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -23,7 +22,8 @@ import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
 import { openMembershipScreen } from '../services/billing/membershipNav'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
-import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
+import { Atmosphere, PressScale, Text as DsText } from '../components/ds'
+import Theme from '../constants/theme'
 import { SessionCountIn } from '../components/session/SessionCountIn'
 import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { store } from '../redux/store'
@@ -410,98 +410,55 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
   return (
     <View style={styles.sessionRoot}>
-      <PlayerAtmosphereBackground />
-      {/* Darkened foliage vignette over bright player atmosphere */}
-      <LinearGradient
-        colors={[...BreatheSessionTheme.atmosphereWash]}
-        locations={[0, 0.45, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
+      <Atmosphere />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 4 : 12 }]}>
+        <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 12 : 20 }]}>
           <View style={styles.topBarHeader}>
             <View style={styles.topBarText}>
-              {resetEyebrow ? <Text style={styles.eyebrow}>{resetEyebrow}</Text> : null}
-              {!resetEyebrow && programEyebrow ? (
-                <Text style={styles.eyebrow}>{programEyebrow}</Text>
-              ) : null}
-              <Text style={styles.title}>{technique.name}</Text>
-              <Text style={styles.pattern}>{technique.timingLabel}</Text>
+              <DsText variant="eyebrow" tone="secondary">
+                {(resetEyebrow ?? programEyebrow ?? technique.timingLabel).toUpperCase()}
+              </DsText>
+              <DsText variant="title" style={styles.title}>
+                {technique.name}
+              </DsText>
             </View>
-            <TouchableOpacity
+            <PressScale
               onPress={onClosePress}
               style={styles.closeBtn}
               accessibilityLabel="Close session"
-              hitSlop={12}
             >
-              <Icon name="close" size={22} color={BreatheSessionTheme.text} />
-            </TouchableOpacity>
+              <Icon name="close" size={22} color={Theme.color.textPrimary} />
+            </PressScale>
           </View>
 
           <View style={styles.topBarActions}>
-            {soundOn ? (
-              <TouchableOpacity
-                style={styles.soundSelectBtn}
-                onPress={() => setScapeMenuOpen((p) => !p)}
-                activeOpacity={0.85}
-                accessibilityLabel="Choose soundscape"
-              >
-                <Text style={styles.soundSelectText} numberOfLines={1}>
-                  {selectedScape.title}
-                </Text>
-                <Icon
-                  name={scapeMenuOpen ? 'chevron-up' : 'chevron-down'}
-                  size={16}
-                  color={BreatheSessionTheme.textMuted}
-                />
-              </TouchableOpacity>
-            ) : null}
-
-            {/* Animated sound toggle — label outside, ON/OFF inside track */}
-            <TouchableOpacity
-              onPress={toggleSound}
-              style={styles.toggleWrapper}
-              accessibilityLabel={soundOn ? 'Sound on — tap to mute' : 'Sound off — tap to enable'}
-              hitSlop={10}
-              activeOpacity={0.85}
+            <PressScale
+              onPress={() => (soundOn ? setScapeMenuOpen((p) => !p) : toggleSound())}
+              accessibilityLabel={
+                soundOn ? `Sound: ${selectedScape.title}. Change` : 'Sound off. Turn on'
+              }
+              style={styles.soundPill}
             >
-              <Text style={styles.toggleLabel}>Sound</Text>
-              <Animated.View
-                style={[
-                  styles.toggleTrack,
-                  {
-                    backgroundColor: toggleAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ['rgba(255,255,255,0.1)', 'rgba(122, 168, 148, 0.32)'],
-                    }),
-                    borderColor: toggleAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ['rgba(196, 220, 208, 0.22)', 'rgba(168, 197, 184, 0.45)'],
-                    }),
-                  },
-                ]}
+              <Icon
+                name={soundOn ? 'musical-notes' : 'volume-mute'}
+                size={16}
+                color={Theme.color.accent}
+              />
+              <DsText variant="caption" style={styles.soundSelectText}>
+                {soundOn ? selectedScape.title : 'Sound off'}
+              </DsText>
+            </PressScale>
+            {soundOn ? (
+              <PressScale
+                onPress={toggleSound}
+                accessibilityLabel="Mute sound"
+                style={styles.soundPill}
               >
-                <Text style={[styles.toggleStateText, soundOn && styles.toggleStateTextOn]}>
-                  {soundOn ? 'ON' : 'OFF'}
-                </Text>
-                <Animated.View
-                  style={[
-                    styles.toggleThumb,
-                    {
-                      transform: [
-                        {
-                          translateX: toggleAnim.interpolate({
-                            inputRange: [0, 1],
-                            outputRange: [2, 26],
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                />
-              </Animated.View>
-            </TouchableOpacity>
+                <DsText variant="caption" tone="secondary">
+                  Mute
+                </DsText>
+              </PressScale>
+            ) : null}
           </View>
         </View>
 
@@ -570,7 +527,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   topBar: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     paddingBottom: 12,
     zIndex: 10,
     gap: 10,
@@ -651,21 +608,32 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     backgroundColor: 'rgba(255,255,255,0.1)',
-    shadowColor: '#000',
+    shadowColor: '#050A08',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.22,
     shadowRadius: 2,
     elevation: 3,
   },
   closeBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(20,35,29,0.62)',
     borderWidth: 1,
-    borderColor: 'rgba(196, 220, 208, 0.22)',
+    borderColor: 'rgba(220,235,225,0.14)',
+  },
+  soundPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    backgroundColor: 'rgba(20,35,29,0.62)',
+    borderWidth: 1,
+    borderColor: 'rgba(220,235,225,0.14)',
   },
   soundSelectBtn: {
     flexDirection: 'row',
@@ -680,11 +648,11 @@ const styles = StyleSheet.create({
   },
   soundSelectText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: BreatheSessionTheme.text,
   },
   scapeMenu: {
-    marginHorizontal: 20,
+    marginHorizontal: 24,
     marginBottom: 4,
     borderWidth: 1,
     borderColor: 'rgba(196, 220, 208, 0.22)',
@@ -695,7 +663,7 @@ const styles = StyleSheet.create({
   },
   scapeMenuItem: {
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 12,
     borderRadius: 10,
     marginHorizontal: 6,
   },
@@ -704,7 +672,7 @@ const styles = StyleSheet.create({
   },
   scapeMenuItemText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: BreatheSessionTheme.textMuted,
   },
   scapeMenuItemTextOn: {
