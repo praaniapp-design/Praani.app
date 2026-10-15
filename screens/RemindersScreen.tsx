@@ -1,15 +1,19 @@
 /** You → Reminders. Two user-set workday nudges. Local only, no calendar access. */
 import { useNavigation } from '@react-navigation/native'
 import React from 'react'
-import { Animated, StyleSheet, View } from 'react-native'
+import { Animated, Platform, StyleSheet, View } from 'react-native'
 import { BackLink } from '../components/common/BackLink'
 import { Button, Card, PressScale, Screen, Text, useEntrance } from '../components/ds'
 import Theme from '../constants/theme'
-import { WORKDAY_MOMENTS } from '../moment/content/moments'
 import {
   enableReminderNotifications,
   formatMinutes,
+  loadReminderPrefs,
   loadReminders,
+  MAX_REMINDERS,
+  REMINDER_MOMENTS,
+  reminderMomentLabel,
+  saveReminderPrefs,
   notificationsBlocked,
   notificationsSupported,
   saveReminders,
@@ -25,17 +29,24 @@ function Rise({ i, children }: { i: number; children: React.ReactNode }) {
   return <Animated.View style={a}>{children}</Animated.View>
 }
 
-export const labelForMoment = (id: string) =>
-  WORKDAY_MOMENTS.find((m) => m.id === id)?.label ?? 'Reminder'
+export const labelForMoment = reminderMomentLabel
+const WORDS = ['one', 'two', 'three']
 
 export default function RemindersScreen(): React.ReactElement {
   const navigation = useNavigation()
   const [list, setList] = React.useState<Reminder[] | null>(null)
   const [note, setNote] = React.useState<string | null>(null)
+  const [weekdaysOnly, setWeekdaysOnly] = React.useState(true)
 
   React.useEffect(() => {
     void loadReminders().then(setList)
+    void loadReminderPrefs().then((p) => setWeekdaysOnly(p.weekdaysOnly))
   }, [])
+
+  const setDays = (v: boolean) => {
+    setWeekdaysOnly(v)
+    void saveReminderPrefs({ weekdaysOnly: v })
+  }
 
   const update = (id: string, patch: Partial<Reminder>) => {
     setList((cur) => {
@@ -53,11 +64,19 @@ export default function RemindersScreen(): React.ReactElement {
         )
       } else {
         const ok = await enableReminderNotifications()
-        setNote(
-          ok
-            ? 'Notifications work while Praani is open or installed on your phone. If it is closed, the reminder waits for you on Home.'
-            : 'Notifications are off for Praani. Your reminder will appear on Home when you open it.'
-        )
+        if (Platform.OS === 'web') {
+          setNote(
+            ok
+              ? 'Notifications work while Praani is open or installed on your phone. If it is closed, the reminder waits for you on Home.'
+              : 'Notifications are off for Praani. Your reminder will appear on Home when you open it.'
+          )
+        } else {
+          setNote(
+            ok
+              ? 'Done. Praani will remind you at this time, even when the app is closed.'
+              : 'Notifications are off for Praani in your phone settings. Turn them on there, or your reminder will wait for you on Home.'
+          )
+        }
       }
     }
     update(r.id, { on: !r.on })
@@ -72,12 +91,37 @@ export default function RemindersScreen(): React.ReactElement {
             Reminders
           </Text>
           <Text variant="body" tone="secondary" style={{ marginTop: 12 }}>
-            Pick up to two moments in your day. Times stay on this phone. Praani does not read your
+            Pick up to {WORDS[MAX_REMINDERS - 1]} moments in your day. We have suggested a time for
+            each, and you can change it. Times stay on this phone. Praani does not read your
             calendar.
           </Text>
         </Rise>
+        <Rise i={1}>
+          <View style={s.chips} testID="reminder-days">
+            <PressScale
+              onPress={() => setDays(true)}
+              accessibilityLabel="Weekdays only"
+              accessibilityState={{ selected: weekdaysOnly }}
+              style={[s.chip, weekdaysOnly && s.chipOn]}
+            >
+              <Text variant="caption" tone={weekdaysOnly ? 'accent' : 'secondary'}>
+                Weekdays
+              </Text>
+            </PressScale>
+            <PressScale
+              onPress={() => setDays(false)}
+              accessibilityLabel="Every day"
+              accessibilityState={{ selected: !weekdaysOnly }}
+              style={[s.chip, !weekdaysOnly && s.chipOn]}
+            >
+              <Text variant="caption" tone={!weekdaysOnly ? 'accent' : 'secondary'}>
+                Every day
+              </Text>
+            </PressScale>
+          </View>
+        </Rise>
         {(list ?? []).map((r, i) => (
-          <Rise key={r.id} i={1 + i}>
+          <Rise key={r.id} i={2 + i}>
             <Card style={s.card} testID={`reminder-${r.id}`}>
               <View style={s.top}>
                 <Text variant="eyebrow" tone="secondary">
@@ -115,7 +159,7 @@ export default function RemindersScreen(): React.ReactElement {
                 </PressScale>
               </View>
               <View style={s.chips}>
-                {WORKDAY_MOMENTS.map((m) => (
+                {REMINDER_MOMENTS.map((m) => (
                   <PressScale
                     key={m.id}
                     onPress={() => update(r.id, { momentId: m.id })}

@@ -22,6 +22,7 @@ import {
   dismissDue,
   dueOnOpen,
   formatMinutes,
+  REMINDER_MOMENTS,
   type Reminder,
 } from '../../services/notifications/reminders'
 import { WORKDAY_MOMENTS } from '../../moment/content/moments'
@@ -215,7 +216,7 @@ export default function HomeScreen(): React.ReactElement {
     </View>
   )
 
-  const dueMoment = due ? WORKDAY_MOMENTS.find((m) => m.id === due.momentId) : undefined
+  const dueMoment = due ? REMINDER_MOMENTS.find((m) => m.id === due.momentId) : undefined
 
   let body: React.ReactNode
   if (variant === 'a') {

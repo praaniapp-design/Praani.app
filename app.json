@@ -59,6 +59,12 @@
           "userTrackingPermission": "Praani does not use this identifier for advertising. Tracking is not used to show you ads."
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0B1411"
+        }
+      ],
       "expo-asset",
       "expo-font",
       "expo-web-browser"

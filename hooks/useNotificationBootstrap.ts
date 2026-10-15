@@ -7,8 +7,9 @@ import {
   scheduleMorningReminder,
   scheduleStreakSaveReminder,
 } from '../services/notifications/pwaNotifications'
-import { loadReminders, scheduleReminderTimers } from '../services/notifications/reminders'
-import { WORKDAY_MOMENTS } from '../moment/content/moments'
+import { loadReminders, syncAllReminders } from '../services/notifications/reminders'
+import { onReminderTap } from '../services/notifications/nativeReminders'
+import { rootNavigationRef } from '../navigation/rootNavigationRef'
 import { ensurePushAfterInstall } from '../services/notifications/webPush'
 
 function permissionGranted(): boolean {
@@ -36,12 +37,25 @@ export function useNotificationBootstrap(): void {
   }, [isInstalled])
 
   useEffect(() => {
-    void loadReminders().then((list) =>
-      scheduleReminderTimers(
-        list,
-        (id) => WORKDAY_MOMENTS.find((m) => m.id === id)?.label ?? 'Reminder'
-      )
-    )
+    // Web: timers while open. Native: local notifications, re-planned on each launch.
+    void loadReminders().then((list) => syncAllReminders(list))
+  }, [])
+
+  useEffect(() => {
+    // Native: tapping a reminder opens its reset.
+    return onReminderTap((trackId) => {
+      const go = () => {
+        if (rootNavigationRef.isReady()) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          ;(rootNavigationRef as any).navigate('MomentHome', { trackId })
+          return true
+        }
+        return false
+      }
+      if (!go()) {
+        setTimeout(go, 1500)
+      }
+    })
   }, [])
 
   useEffect(() => {
