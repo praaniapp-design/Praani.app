@@ -27,6 +27,8 @@ import {
   injectPremiumCss,
 } from './premium'
 import { Orb } from '../Orb'
+import { ShareResetSheet } from '../../../components/ShareResetSheet'
+import { isShareableReset } from '../../../services/share/resetLink'
 import { BeginButton } from './BeginButton'
 import { useEntitlement } from '../../../hooks/useEntitlement'
 import { openMembershipScreen } from '../../../services/billing/membershipNav'
@@ -141,6 +143,7 @@ export function ResetFlow({
   const reduced = useReducedMotion()
   const [log, setLog] = useState<ResetEntry[]>([])
   const [phase, setPhase] = useState<Phase>('pick')
+  const [shareOpen, setShareOpen] = useState(false)
   const [track, setTrack] = useState<ResetTrack | null>(null)
   const [chip, setChip] = useState<IntentChip | null>(null)
   const [offer, setOffer] = useState<ResetTrack | null>(null)
@@ -571,10 +574,28 @@ export function ResetFlow({
                 <Text style={s.inviteCta}>₹1,999 · see what's included →</Text>
               </Pressable>
             ) : null}
+            {track && isShareableReset(track.id) ? (
+              <Pressable
+                onPress={() => setShareOpen(true)}
+                style={s.quiet}
+                accessibilityRole="button"
+                accessibilityLabel="Share this reset with a colleague"
+                testID="post-reset-share"
+              >
+                <Text style={s.quietT}>Share this reset</Text>
+              </Pressable>
+            ) : null}
             <Pressable onPress={backToPick} style={s.quiet}>
               <Text style={s.quietT}>Done</Text>
             </Pressable>
           </>
+        ) : null}
+        {track ? (
+          <ShareResetSheet
+            trackId={track.id}
+            visible={shareOpen}
+            onClose={() => setShareOpen(false)}
+          />
         ) : null}
       </Animated.View>
     </View>

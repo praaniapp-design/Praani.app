@@ -60,6 +60,7 @@ export type MainStackParamList = {
   PrivacyPromise: undefined
   GetHelp: undefined
   Support: undefined
+  SharedReset: { trackId: string }
   Reminders: undefined
   Offline: undefined
   /** New Praani Moment session player (time-based DEMO content). */

@@ -73,6 +73,7 @@ const linkingScreens = {
       PrivacyPromise: 'privacy-promise',
       GetHelp: 'help',
       Support: 'support',
+      SharedReset: 'r/:trackId',
       Reminders: 'reminders',
       Offline: 'offline',
       MomentSession: 'moment/session/:sessionId',
