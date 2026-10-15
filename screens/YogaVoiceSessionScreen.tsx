@@ -16,7 +16,7 @@ import { Icon } from '../components/ui/Icon'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { VoiceMixRow } from '../components/voice/VoiceMixRow'
 import { VoiceStepArt } from '../components/yoga/VoiceStepArt'
-import { PoseStage } from '../components/yoga/PoseStage'
+import { PoseStage, sessionHasRig } from '../components/yoga/PoseStage'
 import { voiceAccessId, formatSessionLength, getVoiceSession, VOICE_SAFETY_LINE, type VoiceSession } from '../data/yoga/voice/voiceSessions'
 import { useVoiceMix } from '../hooks/useVoiceMix'
 import { useVoiceSessionRun } from '../hooks/useVoiceSessionRun'
@@ -210,9 +210,13 @@ function Player({ session, onDone, onClose }: { session: VoiceSession; onDone: (
         <SegmentBar steps={session.steps} index={snap.index} stepProgress={snap.stepProgress} />
 
         <View style={s.stage}>
-          <BreathRing running={running} progress={intro ? 0 : snap.stepProgress}>
-            <PoseStage session={session} snap={snap} size={RING - 22} />
-          </BreathRing>
+          {sessionHasRig(session) ? (
+            <PoseStage session={session} snap={snap} width={338} />
+          ) : (
+            <BreathRing running={running} progress={intro ? 0 : snap.stepProgress}>
+              <PoseStage session={session} snap={snap} width={RING - 70} studio={false} />
+            </BreathRing>
+          )}
           <Text variant="price" style={s.timer} testID="voice-timer" accessibilityLabel={`${remaining} seconds left`}>
             {mmss(remaining)}
           </Text>

@@ -53,6 +53,8 @@ export type Joints = {
 }
 
 export const VIEW = { w: 240, h: 330, ground: 315 }
+/** Drawing window: wider than the body so the chair, arms and parallax have room. */
+export const FRAME = { x: -5, y: 30, w: 250, h: 300 }
 export const LEN = { torso: 78, shoulderDrop: 10, neck: 12, headR: 17, shoulderW: 30, hipW: 17, upperArm: 46, foreArm: 42, thigh: 70, shin: 68 }
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -124,11 +126,11 @@ export const POSES = {
   seatedNeutral: SEATED,
   standingNeutral: STANDING,
   /** Seated neck release: ear toward the RIGHT shoulder. */
-  neckReleaseR: { ...SEATED, neck: 34, headYaw: 6, shoulderTilt: -4, uaL: -4, feL: 4, uaR: 11, feR: -16 } as Pose,
+  neckReleaseR: { ...SEATED, neck: 46, headYaw: 10, shoulderTilt: -6, uaL: -15, feL: 6, uaR: 12, feR: -22 } as Pose,
   /** Seated twist toward the RIGHT: left hand to right knee, right hand to the chair back. */
-  seatedTwistR: { ...SEATED, yaw: 52, headYaw: 38, neck: 0, spine: 0, uaL: 25, feL: 14, uaR: 40, feR: 12 } as Pose,
+  seatedTwistR: { ...SEATED, yaw: 64, headYaw: 56, neck: 0, spine: 0, uaL: 28, feL: 16, uaR: 30, feR: 14 } as Pose,
   /** Standing side stretch toward the RIGHT: both arms overhead, ribs long, hips shift left. */
-  standSideR: { ...STANDING, spine: 15, hipX: 112, neck: -4, shoulderTilt: 4, uaL: 178, feL: -22, uaR: 170, feR: -16, thL: -3, thR: 5, snL: -3, snR: 5 } as Pose,
+  standSideR: { ...STANDING, spine: 22, hipX: 104, neck: -6, shoulderTilt: 6, uaL: 172, feL: -45, uaR: 192, feR: -35, thL: -4, thR: 7, snL: -4, snR: 7 } as Pose,
 } as const
 
 const SWAP: [PoseKey, PoseKey][] = [['uaL', 'uaR'], ['feL', 'feR'], ['thL', 'thR'], ['snL', 'snR']]
