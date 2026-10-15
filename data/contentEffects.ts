@@ -198,7 +198,7 @@ export const CONTENT_EFFECT_PROFILES: ContentEffectProfile[] = [
     mental: { calm: 2, rest: 1, stress_relief: 1 },
     physical: { grounding: 2, release: 1 },
     intensity: 'gentle',
-    why: 'A one-minute voice reset steadies attention without rumination.',
+    why: 'A one-minute reset steadies attention without rumination.',
   }),
   p({
     id: 'too-much-to-do',

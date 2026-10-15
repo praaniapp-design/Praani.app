@@ -7,7 +7,10 @@ import { Platform, StyleSheet, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { EarbudsArt } from '../earbuds/EarbudsArt'
-import { MEMBERSHIP_CORPORATE_RUPEES } from '../../constants/MembershipPricing'
+import {
+  MEMBERSHIP_CORPORATE_RUPEES,
+  MEMBERSHIP_FULL_RUPEES,
+} from '../../constants/MembershipPricing'
 import { RESETS } from '../../moment/content/resets'
 import { freeDaysFor, freeResetIds } from '../../moment/logic/access'
 import { getBreathePaywallFreeIds, getVisibleTechniques } from '../../data/breathingTechniques'
@@ -46,43 +49,36 @@ export function valueFacts() {
 }
 
 export function valueItems(): { t: string; s: string }[] {
-  const f = valueFacts()
   return [
     {
-      t: `${f.resets} voice resets, 1 to 1½ minutes each`,
-      s: `${f.freeResets} are always free. Membership opens the other ${f.paidResets}.`,
+      t: 'Guided resets for every moment of your workday',
+      s: 'A few are always free. Membership opens the rest.',
     },
     {
-      t: `${f.courses} short courses, ${f.totalDays} days`,
-      s: `About 2 minutes a day. Days 1–${freeDaysFor(
-        'work-stress-reset-7d'
-      )} of the Work Stress Reset are free.`,
+      t: 'Courses for stress, confidence and switching off',
+      s: `Days 1–${freeDaysFor('work-stress-reset-7d')} of the Work Stress Reset are free.`,
+    },
+    {
+      t: 'A full library for whatever the day throws at you',
+      s: `Breathing, desk yoga and illustrated sessions. A taste of each is free.`,
     },
     {
       t: "Every option in What's on your mind?",
       s: 'Your first pick is always free. Membership adds the alternatives.',
-    },
-    {
-      t: `All ${f.breathe} breathing techniques`,
-      s: `${f.breatheFree} are free to start with.`,
-    },
-    {
-      t: `${f.videos} desk yoga videos and ${f.sessions} illustrated sessions`,
-      s: 'The first video of each playlist and the first session are free.',
     },
   ]
 }
 
 /** One plain line listing what never needs membership. */
 export function alwaysFreeLine(): string {
-  const f = valueFacts()
-  return `Always free: ${f.freeResets} daily resets, your first pick in What's on your mind?, Sounds, Walk and ${f.breatheFree} breathing techniques.`
+  return "Always free: a daily reset, your first pick in What's on your mind?, Sounds and Walk."
 }
 
 /** Plain terms, shown before paying. Billing is a one-time Razorpay order (services/billing/kitCheckout.ts). */
 export const MEMBERSHIP_TERMS = [
   'One payment. Does not renew automatically, so there is nothing to cancel.',
   'Earbuds ship to your address after payment.',
+  'Corporate employee plan is valid for the financial year. The standard plan is 12 months from payment.',
 ]
 
 function Check() {
@@ -114,13 +110,20 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
         </View>
         <EarbudsArt size={compact ? 96 : 112} />
       </View>
-      <Text style={s.price} accessibilityRole="header">
-        {inr(MEMBERSHIP_CORPORATE_RUPEES)}
-        <Text style={s.per}> with a work email</Text>
-      </Text>
-      <Text style={[s.day, { marginBottom: 16 }]}>
-        Access until 31 March. Without a work email, ₹3,999 for 12 months.
-      </Text>
+      <View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={`Was ${inr(MEMBERSHIP_FULL_RUPEES)}, now ${inr(
+          MEMBERSHIP_CORPORATE_RUPEES
+        )}. Corporate employee plan, 50% off.`}
+        testID="membership-price"
+      >
+        <View style={s.priceLine}>
+          <Text style={s.was}>{inr(MEMBERSHIP_FULL_RUPEES)}</Text>
+          <Text style={s.price}>{inr(MEMBERSHIP_CORPORATE_RUPEES)}</Text>
+        </View>
+        <Text style={[s.day, { marginBottom: 16 }]}>Corporate employee plan · 50% off</Text>
+      </View>
       <View style={s.items}>
         {valueItems().map((v) => (
           <View key={v.t} style={s.item}>
@@ -252,6 +255,13 @@ const s = StyleSheet.create({
     fontFamily: 'Inter_500Medium',
     fontSize: 14,
     marginTop: 3,
+  },
+  priceLine: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
+  was: {
+    color: 'rgba(225,236,226,.55)',
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 22,
+    textDecorationLine: 'line-through',
   },
   priceRow: { flexDirection: 'row', marginTop: 18 },
   price: { color: '#EEF3EE', fontFamily: 'Fraunces_400Regular', fontSize: 30, letterSpacing: -0.8 },

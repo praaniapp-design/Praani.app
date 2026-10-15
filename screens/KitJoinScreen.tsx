@@ -12,7 +12,6 @@ import {
   type PostPayFulfillmentErrors,
   type PostPayFulfillmentValues,
 } from '../components/membership/PostPayFulfillmentForm'
-import { PlanSelector } from '../components/membership/PlanSelector'
 import { StudioActionRow, StudioCard } from '../components/membership/StudioCard'
 import { StudioFormShell } from '../components/membership/StudioFormShell'
 import { CheckoutPreparingOverlay } from '../components/membership/CheckoutPreparingOverlay'
@@ -1230,6 +1229,14 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return
     }
     setFieldErrors({})
+    setMemberType((m) => (m === 'other' ? m : 'corporate'))
+    setFlow('details')
+  }
+
+  const chooseStandard = () => {
+    setError(null)
+    setFieldErrors({})
+    setMemberType('other')
     setFlow('details')
   }
 
@@ -1344,7 +1351,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         >
           <StudioCard>
             <Text style={styles.deferredLead}>
-              Work email ₹1,999 until 31 March, or ₹3,999 for 12 months.
+              Corporate employee plan ₹1,999, or ₹3,999 for 12 months.
             </Text>
             {memberType === 'corporate' ? (
               <Text style={styles.deferredKit}>Free earbuds worth ₹1,500 come with this plan.</Text>
@@ -1418,6 +1425,16 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 loading={busy && !checkoutStatus}
                 disabled={payDisabled || planDisabled || Boolean(checkoutStatus)}
               />
+              {flow === 'plan' ? (
+                <Pressable
+                  onPress={chooseStandard}
+                  style={styles.linkBtn}
+                  accessibilityRole="button"
+                  testID="plan-not-corporate"
+                >
+                  <Text style={styles.linkText}>{C.notCorporateLink}</Text>
+                </Pressable>
+              ) : null}
               {flow === 'billing' && !previewPostPay ? (
                 <Pressable
                   onPress={() => {
@@ -1666,7 +1683,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           <>
             <StepRail active="plan" />
             <MembershipValueStack />
-            <PlanSelector value={memberType} onChange={setMemberType} />
             <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
             {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
             {!paid && !phoneOtpVerifiedPhone ? (

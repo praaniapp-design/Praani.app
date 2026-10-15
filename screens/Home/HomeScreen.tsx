@@ -178,7 +178,7 @@ export default function HomeScreen(): React.ReactElement {
       {!isPro ? (
         <PressScale
           onPress={() => navigateMain('KitJoin')}
-          accessibilityLabel="Free earbuds with the work-email plan"
+          accessibilityLabel="Free wireless earbuds with the corporate employee plan"
           style={s.buds}
           testID="home-buds"
         >

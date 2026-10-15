@@ -22,7 +22,7 @@ export const HOME_HERO_SLIDES: HomeFeature[] = [
   {
     id: 'meditate-hero',
     title: 'Resets',
-    subtitle: 'One-minute guided voice resets',
+    subtitle: 'One-minute guided resets',
     image: require('../assets/images/home/home-meditation-hero.webp'),
     route: 'ResetExplore',
     accentColor: '#3D5A4C',

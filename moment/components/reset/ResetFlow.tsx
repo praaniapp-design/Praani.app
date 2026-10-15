@@ -2,7 +2,6 @@
  * Guided-reset flow on the Moment screen: pick → (chip reply) → play → outcome.
  * All routing goes through moment/logic/routeReset (single picker).
  */
-import { coursesShort } from '../../content/programs'
 import {
   earbudsMomentShown,
   onEarbudsMoment,
@@ -561,15 +560,15 @@ export function ResetFlow({
                 onPress={() => nav?.navigate('KitJoin' as never)}
                 accessibilityRole="button"
                 testID="post-reset-invite"
-                accessibilityLabel="Membership includes free Praani earbuds, worth ₹1,500. See membership"
+                accessibilityLabel="The corporate employee plan includes free wireless earbuds, worth ₹1,500. See membership"
                 style={s.invite}
               >
                 <Text style={s.inviteEye}>Praani membership</Text>
                 <Text style={s.inviteT}>
-                  Every reset, {coursesShort()}, and{' '}
-                  <Text style={s.titleAccent}>free Praani earbuds</Text> worth ₹1,500.
+                  Guided resets, courses, and{' '}
+                  <Text style={s.titleAccent}>free wireless earbuds</Text> with the corporate employee plan.
                 </Text>
-                <Text style={s.inviteCta}>₹1,999 with a work email · see what's included →</Text>
+                <Text style={s.inviteCta}>₹1,999 · see what's included →</Text>
               </Pressable>
             ) : null}
             <Pressable onPress={backToPick} style={s.quiet}>

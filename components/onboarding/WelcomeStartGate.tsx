@@ -133,7 +133,7 @@ export function WelcomeStartGate({
         One-minute resets{'\n'}for your <Text style={styles.titleItalic}>workday.</Text>
       </Text>
       <Text style={[styles.sub, phase === 'gate' && styles.subCompact]}>
-        Voice-guided help for stress, focus and switching off — made for people at work.
+        Guided help for stress, focus and switching off — made for people at work.
       </Text>
     </Animated.View>
   )

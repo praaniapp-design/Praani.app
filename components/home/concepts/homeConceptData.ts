@@ -60,7 +60,7 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'meditate',
     title: 'Resets',
-    subtitle: 'Guided voice resets',
+    subtitle: 'Guided resets',
     duration: '~1 min',
     image: require('../../../assets/images/home/meditate-practice-bright.webp'),
     accentColor: '#3F6F58',

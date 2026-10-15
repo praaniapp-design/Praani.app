@@ -119,7 +119,7 @@ export const MOOD_FLOWS: MoodFlow[] = [
     id: 'mood-calm',
     pillId: 'calm',
     title: 'Stay steady',
-    subtitle: 'Breath → calm yoga → voice reset',
+    subtitle: 'Breath → calm yoga → reset',
     intent: 'Deepen what is working while you are steady.',
     totalMinutesLabel: '~18 min',
     bucket: '20',

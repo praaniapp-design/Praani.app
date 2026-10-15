@@ -72,7 +72,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
             'en-IN'
           )}. Corporate membership is ₹${MEMBERSHIP_CORPORATE_RUPEES.toLocaleString(
             'en-IN'
-          )} when you register with a work email. Prices are in Indian rupees and include all applicable taxes. You receive a payment receipt, not a GST tax invoice.`,
+          )} when you register with a work email (the corporate employee plan). Prices are in Indian rupees and include all applicable taxes. You receive a payment receipt, not a GST tax invoice.`,
           'Price at checkout is taken from your account. Choosing a plan on a lock screen does not change what you are charged.',
           'Browse and a free tier stay available without paying. Paid sessions unlock after we confirm payment.',
         ],

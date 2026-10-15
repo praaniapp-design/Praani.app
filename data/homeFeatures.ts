@@ -19,7 +19,7 @@ export interface HomeFeature {
 export const HOME_FEATURE_HERO: HomeFeature = {
   id: 'meditation',
   title: 'Resets',
-  subtitle: 'One-minute voice resets for the working day',
+  subtitle: 'One-minute resets for the working day',
   image: require('../assets/images/home/home-meditation-hero.webp'),
   route: 'ResetExplore',
   accentColor: '#2E5E4E',

@@ -7,7 +7,7 @@ import { Button, Card, PressScale, Screen, Text, useEntrance } from '../componen
 import Theme from '../constants/theme'
 import { useEntitlement } from '../hooks/useEntitlement'
 import { LockGlyph } from '../moment/components/LockGlyph'
-import { RESETS, RESET_BY_ID } from '../moment/content/resets'
+import { RESET_BY_ID } from '../moment/content/resets'
 import { canPlayReset } from '../moment/logic/access'
 import {
   offlineSupported,
@@ -173,7 +173,7 @@ export default function OfflineScreen(): React.ReactElement {
         ) : null}
         <Text variant="caption" tone="secondary" style={{ marginTop: 20 }}>
           Saved audio lives in this browser on this phone. Clearing site data removes it.{' '}
-          {RESETS.length} resets in all; the rest still need a connection.
+          Resets you have not saved still need a connection.
         </Text>
       </Screen>
     </View>

@@ -189,7 +189,7 @@ export function essentialsRec(
   if (!session) {
     return {
       title: titleOverride ?? 'Resets',
-      subtitle: subtitleOverride ?? 'One-minute voice resets',
+      subtitle: subtitleOverride ?? 'One-minute resets',
       route: 'ResetExplore',
       params: undefined,
     }

@@ -36,14 +36,14 @@ export const MEMBERSHIP = {
 
   kitTitle: 'Welcome Kit included',
   kitBody:
-    'Corporate ₹1,999 / financial year includes a Welcome Kit worth ₹1,500 (earbuds) — supports Soft Listening.',
+    'The corporate employee plan includes free wireless earbuds worth ₹1,500.',
   kitWorth: 'Worth ₹1,500 · earbuds',
 
   unlocksTitle: 'With membership',
   unlocks: [
     'Desk-day Moments that stay continuous',
-    'Work email ₹1,999 until 31 March · Others ₹3,999 for 12 months',
-    'Welcome Kit ₹1,500 (earbuds) supports Soft Listening',
+    'Corporate employee plan ₹1,999 · Others ₹3,999 for 12 months',
+    'Free wireless earbuds with the corporate employee plan',
   ],
 
   cta: 'See membership',
@@ -54,7 +54,7 @@ export const MEMBERSHIP = {
   signInTitle: 'Sign in',
   signInBody: 'Members sign in with mobile. Checkout opens when payment is live.',
   emailHint: 'Optional email — stays on this device for now',
-  note: 'Work email ₹1,999 until 31 March · Others ₹3,999 for 12 months',
+  note: 'Corporate employee plan ₹1,999 · Others ₹3,999 for 12 months',
 
   /** Soft invite — complete rest (quiet secondary) */
   softInvite: 'Keep your desk-day resets.',

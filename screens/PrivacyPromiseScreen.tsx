@@ -34,7 +34,7 @@ const SECTIONS: readonly { t: string; items: readonly string[] }[] = [
     t: 'What we keep for membership',
     items: [
       'Your name, mobile number and payment reference.',
-      'On the work-email plan: your organisation, work email and delivery address, so we can verify the plan and send the earbuds.',
+      'On the corporate employee plan: your organisation, work email and delivery address, so we can verify the plan and send the earbuds.',
       'Card details go to the payment provider, not to us.',
     ],
   },

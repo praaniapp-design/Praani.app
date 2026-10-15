@@ -26,7 +26,7 @@ export function BackgroundMusicCard() {
       <View style={st.row}>
         <View style={{ flex: 1 }}>
           <Text style={st.title}>Background music</Text>
-          <Text style={st.sub}>A soft bed under every voice reset</Text>
+          <Text style={st.sub}>A soft bed under every reset</Text>
         </View>
         <Switch
           value={s.enabled}

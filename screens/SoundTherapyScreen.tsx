@@ -264,8 +264,8 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                 testID="sounds-member-hint"
               >
                 <Text style={styles.bedHintT} numberOfLines={2}>
-                  Free earbuds worth ₹{MEMBERSHIP_HEADPHONES_RUPEES.toLocaleString('en-IN')} with
-                  the work-email plan. <Text style={styles.bedHintLink}>See membership</Text>
+                  Free wireless earbuds worth ₹{MEMBERSHIP_HEADPHONES_RUPEES.toLocaleString('en-IN')}{' '}
+                  with the corporate employee plan. <Text style={styles.bedHintLink}>See membership</Text>
                 </Text>
               </Pressable>
             ) : null}

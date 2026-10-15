@@ -99,7 +99,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
   {
     id: 'morning-class-22',
     title: 'Morning class',
-    subtitle: 'Breathe → yoga → voice reset',
+    subtitle: 'Breathe → yoga → reset',
     totalMinutesLabel: '~19 min',
     bucket: '20',
     phases: ['morning'],
@@ -151,7 +151,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
   {
     id: 'evening-wind-18',
     title: 'Evening wind-down',
-    subtitle: 'Long exhale → yoga → voice reset',
+    subtitle: 'Long exhale → yoga → reset',
     totalMinutesLabel: '~25 min',
     bucket: '20',
     phases: ['evening', 'night'],
@@ -168,7 +168,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
   {
     id: 'ritual-afternoon-15',
     title: 'Afternoon ritual',
-    subtitle: 'Breathe → yoga → voice reset',
+    subtitle: 'Breathe → yoga → reset',
     totalMinutesLabel: '~15 min',
     bucket: '10',
     phases: ['afternoon'],
@@ -190,7 +190,7 @@ export const RESET_PROTOCOLS: ResetProtocol[] = [
   {
     id: 'ritual-night-20',
     title: 'Night wind-down',
-    subtitle: 'Long exhale → gentle yoga → voice reset',
+    subtitle: 'Long exhale → gentle yoga → reset',
     totalMinutesLabel: '~20 min',
     bucket: '20',
     phases: ['night'],
