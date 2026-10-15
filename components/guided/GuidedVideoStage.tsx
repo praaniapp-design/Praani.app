@@ -1,7 +1,6 @@
 import React from 'react'
 import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 import { GuidedYoutubePlayer } from './GuidedYoutubePlayer'
 
@@ -63,7 +62,7 @@ export function GuidedVideoStage({
               hitSlop={6}
               style={({ pressed }) => [styles.fullscreenBtn, pressed && styles.fullscreenPressed]}
             >
-              <Icon name="expand-outline" size={18} color={PraaniTheme.ink} />
+              <Icon name="expand-outline" size={18} color="#EEF3EE" />
             </Pressable>
           ) : null}
         </View>
@@ -105,8 +104,8 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#14231D',
-    borderWidth: 1.5,
+    backgroundColor: 'rgba(20,35,29,0.72)',
+    borderWidth: 1,
     borderColor: 'rgba(220,235,225,0.22)',
     ...Platform.select({
       ios: {
@@ -125,7 +124,9 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: GuidedSessionTheme.stageRadius,
     overflow: 'hidden',
-    backgroundColor: 'rgba(11, 20, 18, 0.92)',
+    backgroundColor: '#0F1C17',
+    borderWidth: 1,
+    borderColor: 'rgba(220,235,225,0.10)',
     maxWidth: '100%',
     ...Platform.select({
       ios: {

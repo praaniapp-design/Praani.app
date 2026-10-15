@@ -30,7 +30,21 @@ await click(/^(Begin|Continue)$/); await page.waitForTimeout(4000); await shot('
 // Explore -> program -> reset
 await go('explore'); await shot('10-explore')
 await go('program/work-stress-reset-7d'); await click(/^Start Day 1$/); await page.waitForTimeout(3000); await shot('11-program-intro')
-await click(/^(Begin|Start|Play)/); await page.waitForTimeout(4000); await shot('12-program-reset')
+await click(/Skip to reset/); await page.waitForTimeout(4000); await shot('12-program-reset')
 await go('resets'); await click(/Get the Afternoon Back/); await page.waitForTimeout(4000); await shot('13-explore-reset-playing')
+// Screenshot-only stage mock: headless Chrome cannot load YouTube
+const mockStage = async () => { await page.addStyleTag({ content: 'iframe{display:none!important} [data-testid=guided-stage],div:has(>iframe){background:linear-gradient(160deg,#173229,#0F1C17 60%,#0B1411)!important}' }).catch(() => {}) }
+await go('video'); await click(/^Open$/); await page.waitForTimeout(1500); await click(/^(Begin|Continue)$/); await mockStage(); await page.waitForTimeout(2500); await shot('14-desk-player-mock')
+// Breathe count-in + complete
+await go('breathe/box?durationSec=120', 2500); await page.getByRole('button', { name: 'Start' }).first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(700); await shot('15-breathe-countin')
+// Walk saved/confirm
+await go('walk'); await click(/^Start walk$/); await page.waitForTimeout(5000)
+await page.getByLabel(/End|Stop/i).first().click({ timeout: 3000 }).catch(() => console.log('  ! no end')); await page.waitForTimeout(1200); await shot('16-walk-confirm')
+await click(/^(End walk|End|Yes|Save)/); await page.waitForTimeout(2000); await shot('17-walk-saved')
+// Yoga screens by deep link
+await go('yoga/course/morning-flow'); await shot('18-yoga-course')
+await go('yoga/journey/starter-5'); await shot('19-yoga-journey')
+await go('yoga/pose/archer'); await shot('20-yoga-pose')
+await click(/^(Begin|Start)/); await page.waitForTimeout(3000); await shot('21-yoga-session')
 console.log('errors', errs)
 await browser.close()

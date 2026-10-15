@@ -150,8 +150,8 @@ export function GuidedVideoTransport({
             <View style={styles.playCore}>
               <Icon
                 name={isPlaying ? 'pause' : 'play'}
-                size={22}
-                color="#EEF3EE"
+                size={24}
+                color="#0B1411"
                 style={!isPlaying ? styles.playIconOffset : undefined}
               />
             </View>
@@ -244,10 +244,10 @@ const styles = StyleSheet.create({
   },
   time: {
     fontFamily: NumericFonts.medium,
-    fontSize: 12,
-    color: 'rgba(238,243,238,0.72)',
+    fontSize: 14,
+    color: 'rgba(238,243,238,0.78)',
     fontVariant: ['tabular-nums'],
-    minWidth: 38,
+    minWidth: 44,
   },
   seekHit: {
     flex: 1,
@@ -256,23 +256,23 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   barTrack: {
-    height: 2,
+    height: 4,
     borderRadius: 999,
     backgroundColor: 'rgba(238,243,238,0.22)',
     overflow: 'hidden',
   },
   barFill: {
-    height: 2,
+    height: 4,
     borderRadius: 999,
     backgroundColor: MINT,
   },
   barThumb: {
     position: 'absolute',
-    width: 10,
-    height: 10,
-    marginLeft: -5,
-    borderRadius: 5,
-    backgroundColor: 'transparent',
+    width: 14,
+    height: 14,
+    marginLeft: -7,
+    borderRadius: 7,
+    backgroundColor: MINT,
     borderWidth: 2,
     borderColor: MINT,
   },
@@ -289,8 +289,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   iconHit: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: 'rgba(5,10,8,0.9)',
+    backgroundColor: MINT,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: MINT,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: '#0B1411',
     ...Platform.select({
       ios: {
         shadowColor: MINT,
