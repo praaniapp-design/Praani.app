@@ -538,3 +538,76 @@ If art slips, release F1/F3/F4 and D8 first (four sessions, zero new art), then 
 3. **Free set.** Are Neck Release, Between Meetings and Morning Wake-Up the right three free sessions?
 4. **Voice.** Confirm one voice (Callirrhoe) for all yoga, as for resets, and approve the trainer tone in §3 after you hear one rendered session (I suggest D1 first, ~12 clips).
 5. **The existing 17 mat classes and the YouTube videos.** Keep them as secondary shelves (my recommendation), or retire the YouTube videos from the main Yoga entry until written permission exists?
+
+---
+
+## Implementation status (2026-10-15)
+
+Built on `preview/content-v2`, theme A (`components/ds`). Authoring source: `tools/yoga-voice/author_sessions.py` → `data/yoga/voice/yoga-voice-source.json` (14 sessions, 161 clips: 145 yoga, 16 Breathe).
+
+**Engine.** `engine/voiceSessionClock.ts` is a deterministic clock with an injectable time source. Pose-change chime, voice cue, hold cue, side-switch cue and haptics are all driven from its events, so pause, resume and skip cannot drift or double-fire. Each clip has a time budget checked at render time and in jest (a spoken line never runs past its pose).
+
+**Side switch (fixed).** The legacy `engine/sessionClock.ts` keeps bilateral splitting disabled. The new engine handles sides explicitly: one-side poses are authored as Right then Left steps with a "Now the left side" cue, and two-sided holds get a switch chime plus a soft double haptic at the halfway mark.
+
+**Voice.** Gemini TTS, Callirrhoe, locked prompt P2 per `docs/content-v2/VOICE-SPEC.md`, per-clip rendering, sentence pauses, −16 LUFS / ≤ −1 dBTP, Whisper transcript QA on every final MP3 (`docs/YOGA-VOICE-TRANSCRIPTS.md`). Clips are reused across sessions. `npm run build:yoga-voice` is resumable (skips finished clips, retries failed ones, stops cleanly on a daily 429 and writes `docs/YOGA-VOICE-QUEUE.md`). `npm run check:yoga-voice` validates outputs without API calls. A session appears in the app only when every one of its clips is rendered and passed QA.
+
+**Breathe voice.** All 8 visible techniques speak "Breathe in / Hold / Breathe out / Hold" (bottom hold only where the technique has one), with a short intro before round 1 ("Settle in. We'll begin with an inhale.", with the pattern for Box, 4-7-8, Physiological sigh, Ujjayi and Bhramari), an outro ("Let your breathing return to normal."), and a halfway cue only on phases of 7 s or longer (4-7-8 hold and exhale, Bhramari exhale). Cues start in `runStep`, at the same moment the sphere animation starts. Pause stops the clip and the halfway timer. Resume restarts the current phase from its start (existing behaviour), so the cue repeats at that boundary. The intro plays once and is not replayed on resume. If the app's phase timings ever differ from what the clips were written for, the plan stays silent rather than speak out of step (`utils/breatheVoicePlan.ts`, tested). Breathe defaults: Voice ON, Chime OFF, Music as before.
+
+**Placement.** Home: a time-matched Move card (desk sessions inside working hours Mon–Fri 09:30–18:30, Morning, Evening or Night sessions outside them). Yoga hub (formerly "Desk yoga"): Move now, At your desk, Full sessions, a Desk time row (adjustable), then More classes (the 17 mat classes) and Watch and follow (the YouTube playlists). Free: Neck Release, Between Meetings, Morning Wake-Up (through the existing entitlement mechanism; guided-session entitlement ids are prefixed `voice:` so they cannot collide with legacy class ids such as `morning-flow`). Billing stays disabled in preview.
+
+**Audio library.** The app still uses expo-av. Migrating to expo-audio needs a new native dependency and a native build, so it was not done here. `docs/NATIVE-AUDIO.md` has the migration plan; `services/voice/voicePlayer.ts` is the single place to change.
+
+**Art gaps.** No new art was commissioned. Pose illustrations come from the existing set. Steps with no suitable illustration use a clean theme-A typographic pose card instead of a wrong image (`art: null` in the source; the list is generated below).
+
+### Art gaps (48 movements use the typographic card)
+
+| Movement | Used in |
+|---|---|
+| Ankle circles | desk-hips |
+| Open the chest | desk-endofday, desk-shoulders |
+| Calf raises | desk-afterlunch |
+| Seated cat and cow | desk-spine |
+| Sit back to the chair | desk-afterlunch |
+| Chin tuck | desk-neck |
+| Hands behind | desk-shoulders |
+| Close the laptop | desk-endofday |
+| Hands on the desk | desk-endofday, desk-stand |
+| Eagle arms, left | desk-shoulders |
+| Eagle arms, right | desk-shoulders |
+| Sit back and sigh | desk-endofday |
+| Eye circles | desk-eyes |
+| Near and far | desk-eyes |
+| Open and blink | desk-eyes |
+| Palming | desk-eyes |
+| Look far | desk-eyes |
+| Figure four, left | desk-hips |
+| Figure four, right | desk-hips |
+| Fists and fingers | desk-wrists |
+| Fold forward | desk-hips, desk-spine |
+| Left forearm, palm down | desk-wrists |
+| Right forearm, palm down | desk-wrists |
+| Left forearm, palm up | desk-wrists |
+| Right forearm, palm up | desk-wrists |
+| Shake out | desk-wrists |
+| Seated march | desk-hips |
+| Ear to left shoulder | desk-endofday, desk-neck |
+| Ear to right shoulder | desk-endofday, desk-neck |
+| Soften | desk-neck |
+| Look over left shoulder | desk-neck |
+| Look over right shoulder | desk-neck |
+| Palms together | desk-wrists |
+| Release | desk-shoulders |
+| Roll up | desk-spine |
+| Settle | desk-hips, desk-neck, desk-shoulders |
+| Settle and lengthen | desk-spine |
+| Shoulder rolls | desk-endofday, desk-shoulders |
+| Shoulder lift and drop | desk-shoulders |
+| Side bend, left | desk-spine |
+| Side bend, right | desk-spine |
+| Sit tall | desk-hips |
+| Open the chest | desk-stand |
+| March on the spot | desk-afterlunch |
+| Seated twist, each side | desk-endofday |
+| Twist, left | desk-spine |
+| Twist, right | desk-spine |
+| Wrist circles | desk-wrists |
