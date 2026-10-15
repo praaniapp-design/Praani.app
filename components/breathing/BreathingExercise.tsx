@@ -43,8 +43,8 @@ import { VoicePlayer, hasClip } from '../../services/voice/voicePlayer'
 import {
   BREATHE_OUTRO_CLIP,
   breatheClipIds,
-  breatheIntroClip,
-  hasBreatheVoice,
+  breatheIntroFor,
+  breatheVoiceReady,
   phaseVoicePlan,
 } from '../../utils/breatheVoicePlan'
 
@@ -156,7 +156,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   const vpRef = useRef<VoicePlayer | null>(null)
   const voiceMixRef = useRef(voiceMix)
   const midTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const voiceOn = !!voiceMix && hasBreatheVoice(technique.id) && hasClip('b-in')
+  const voiceOn = !!voiceMix && breatheVoiceReady(technique.id, hasClip)
   const [introDone, setIntroDone] = useState(!voiceOn || !voiceMix?.voice)
   const introStartedRef = useRef(false)
   useEffect(() => {
@@ -369,7 +369,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     if (introDone || !audioReady || !isSessionActive || isComplete) {
       return
     }
-    const clip = breatheIntroClip(technique.id)
+    const clip = breatheIntroFor(technique.id, hasClip)
     const vp = vpRef.current
     if (isPaused || !voiceMixRef.current?.voice || !vp || !clip || !hasClip(clip)) {
       setIntroDone(true)

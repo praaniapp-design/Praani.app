@@ -79,7 +79,13 @@ export function isVoiceSessionReady(s: VoiceSession, have: Record<string, unknow
 }
 
 /** Released sessions only (all clips rendered and QA-passed). */
-export const VOICE_SESSIONS: VoiceSession[] = ALL_VOICE_SESSIONS.filter((s) => isVoiceSessionReady(s))
+// `?voiceqa=1` (web only) lists every session so layouts can be reviewed before all clips are rendered. Sessions
+// without clips are simply silent there. Real users only ever see the released set.
+const SHOW_ALL_FOR_QA =
+  typeof window !== 'undefined' && /[?&]voiceqa=1\b/.test(String(window.location?.search ?? ''))
+export const VOICE_SESSIONS: VoiceSession[] = ALL_VOICE_SESSIONS.filter(
+  (s) => SHOW_ALL_FOR_QA || isVoiceSessionReady(s)
+)
 
 export const DESK_VOICE_SESSIONS = VOICE_SESSIONS.filter((s) => s.family === 'desk')
 export const FULL_VOICE_SESSIONS = VOICE_SESSIONS.filter((s) => s.family !== 'desk')

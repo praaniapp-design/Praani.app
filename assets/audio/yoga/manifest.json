@@ -244,5 +244,77 @@
   "hash": "834dd2b6c8",
   "lufs": -16.6,
   "tp": -2.7
+ },
+ "m-cat": {
+  "dur": 7.915102,
+  "hash": "a94a44e567",
+  "lufs": -16.6,
+  "tp": -4.2
+ },
+ "m-cat-flow": {
+  "dur": 10.083265,
+  "hash": "891d02e962",
+  "lufs": -16.3,
+  "tp": -4.2
+ },
+ "m-child": {
+  "dur": 5.616327,
+  "hash": "feccdafcd2",
+  "lufs": -16.7,
+  "tp": -2.7
+ },
+ "m-child-wide": {
+  "dur": 10.187755,
+  "hash": "1ef1632899",
+  "lufs": -16.3,
+  "tp": -2.4
+ },
+ "m-chin-tuck": {
+  "dur": 9.717551,
+  "hash": "9c1c62a9dd",
+  "lufs": -16.4,
+  "tp": -2.7
+ },
+ "m-clasp-behind": {
+  "dur": 8.620408,
+  "hash": "e6bae3cad7",
+  "lufs": -16.5,
+  "tp": -2.8
+ },
+ "m-cow": {
+  "dur": 5.093878,
+  "hash": "cdffb8d63e",
+  "lufs": -16.5,
+  "tp": -2.9
+ },
+ "m-dog": {
+  "dur": 10.501224,
+  "hash": "e216a708a5",
+  "lufs": -16.8,
+  "tp": -3.5
+ },
+ "m-eagle-r": {
+  "dur": 11.363265,
+  "hash": "433c5de7fd",
+  "lufs": -16.4,
+  "tp": -3.0
+ },
+ "m-fold": {
+  "dur": 10.631837,
+  "hash": "47d329ccea",
+  "lufs": -16.8,
+  "tp": -2.5
+ },
+ "m-fold-out": {
+  "dur": 7.314286,
+  "hash": "72a8402558",
+  "lufs": -16.5,
+  "tp": -2.5
+ },
+ "m-fold-soft": {
+  "dur": 7.57551,
+  "hash": "5f5ac698f1",
+  "lufs": -16.8,
+  "tp": -2.6
  }
 }

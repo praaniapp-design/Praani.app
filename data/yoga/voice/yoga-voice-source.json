@@ -1321,7 +1321,7 @@
   "i-desk-neck": {
    "text": "Two minutes for your neck. Move gently. Skip anything that doesn't feel right today. Sit tall, feet flat on the floor.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 1,
    "group": "yoga",
    "uses": [
@@ -1413,7 +1413,7 @@
   "i-desk-shoulders": {
    "text": "Two and a half minutes for your shoulders. Move gently. Skip anything that doesn't feel right today. Sit tall, feet flat.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 1,
    "group": "yoga",
    "uses": [
@@ -1513,7 +1513,7 @@
   "i-desk-wrists": {
    "text": "Two minutes for your hands. Move gently. Skip anything that doesn't feel right today. Sit comfortably.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 1,
    "group": "yoga",
    "uses": [
@@ -1624,7 +1624,7 @@
   "i-desk-spine": {
    "text": "Three minutes for your spine. Move gently. Skip anything that doesn't feel right today. Lock the chair wheels, and sit tall.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 1,
    "group": "yoga",
    "uses": [
@@ -1714,7 +1714,7 @@
   "i-desk-hips": {
    "text": "Three minutes for your hips. Move gently. Skip anything that doesn't feel right today. Sit near the front of the chair.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 3,
    "group": "yoga",
    "uses": [
@@ -1784,7 +1784,7 @@
   "i-desk-eyes": {
    "text": "Under two minutes for your eyes. Move gently. Skip anything that doesn't feel right today. Sit comfortably.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 3,
    "group": "yoga",
    "uses": [
@@ -1900,7 +1900,7 @@
   "i-desk-stand": {
    "text": "Three minutes standing at your desk. Move gently. Skip anything that doesn't feel right today. Make sure the desk is steady.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 3,
    "group": "yoga",
    "uses": [
@@ -1971,7 +1971,7 @@
   "i-desk-between": {
    "text": "Ninety seconds between calls. Move gently. Skip anything that doesn't feel right today. Stand up.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 1,
    "group": "yoga",
    "uses": [
@@ -2021,7 +2021,7 @@
   "i-desk-afterlunch": {
    "text": "Three minutes to wake up after lunch. Move gently. Skip anything that doesn't feel right today. Stand near your chair.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 3,
    "group": "yoga",
    "uses": [
@@ -2071,7 +2071,7 @@
   "i-desk-endofday": {
    "text": "Three minutes to close the day. Move gently. Skip anything that doesn't feel right today. Sit back in your chair.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 1,
    "group": "yoga",
    "uses": [
@@ -2234,7 +2234,7 @@
   "i-morning-wakeup": {
    "text": "Five minutes to wake up. Move gently. Skip anything that doesn't feel right today. You'll need a mat or a non-slip floor.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 1,
    "group": "yoga",
    "uses": [
@@ -2366,7 +2366,7 @@
   "i-morning-flow": {
    "text": "Nine minutes to start the day. Move gently. Skip anything that doesn't feel right today. You'll need a mat.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 3,
    "group": "yoga",
    "uses": [
@@ -2592,7 +2592,7 @@
   "i-evening-winddown": {
    "text": "Nine minutes to wind down. Move gently. Skip anything that doesn't feel right today. You'll need a mat, and a quiet corner.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 1,
    "group": "yoga",
    "uses": [
@@ -2712,7 +2712,7 @@
   "i-night-restorative": {
    "text": "Nine minutes to wind down for the night. Move gently. Skip anything that doesn't feel right today. You can do this in bed.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 24,
    "prio": 1,
    "group": "yoga",
    "uses": [
@@ -2756,7 +2756,7 @@
    ]
   },
   "b-in-more": {
-   "text": "A little more.",
+   "text": "More.",
    "kind": "phase",
    "maxSec": 1.05,
    "prio": 2,
@@ -2866,7 +2866,7 @@
   "bi-box": {
    "text": "Settle in. Four counts in, four hold, four out, four hold. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 14,
+   "maxSec": 18,
    "prio": 2,
    "group": "breathe",
    "uses": [
@@ -2876,7 +2876,7 @@
   "bi-478": {
    "text": "Settle in. Breathe in for four, hold for seven, out for eight. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 14,
+   "maxSec": 18,
    "prio": 2,
    "group": "breathe",
    "uses": [
@@ -2886,7 +2886,7 @@
   "bi-sigh": {
    "text": "Settle in. Two short breaths in, then one long sigh out. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 14,
+   "maxSec": 18,
    "prio": 2,
    "group": "breathe",
    "uses": [
@@ -2896,7 +2896,7 @@
   "bi-ujjayi": {
    "text": "Settle in. Breathe through your nose, with a soft sound at the back of your throat. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 16,
+   "maxSec": 18,
    "prio": 2,
    "group": "breathe",
    "uses": [
@@ -2906,7 +2906,7 @@
   "bi-bhramari": {
    "text": "Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 14,
+   "maxSec": 18,
    "prio": 2,
    "group": "breathe",
    "uses": [

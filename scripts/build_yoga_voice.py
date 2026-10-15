@@ -40,7 +40,23 @@ def done(cid, c):
 def order():
     # Breathe first (16 short clips), then the first-release yoga slice, then the rest.
     items = [(cid, c) for cid, c in src['clips'].items()]
-    items.sort(key=lambda kv: (0 if kv[1]['group'] == 'breathe' else kv[1]['prio'], kv[0]))
+    # Finish whole sessions first, in release order: the three free sessions, then the rest of the desk slice,
+    # then full sessions. A clip shared by several sessions is rendered with the first one that needs it.
+    rel = ['desk-neck', 'desk-between', 'morning-wakeup', 'desk-shoulders', 'desk-spine', 'desk-endofday',
+           'desk-wrists', 'desk-eyes', 'desk-hips', 'desk-stand', 'desk-afterlunch', 'morning-flow',
+           'evening-winddown', 'night-restorative']
+    first = {}
+    for si, sid in enumerate(rel):
+        s = next(x for x in src['sessions'] if x['id'] == sid)
+        for st in s['steps']:
+            for k in (st['enter'], st.get('hold')):
+                if k: first.setdefault(k, si)
+        first.setdefault('i-' + sid, si); first.setdefault('o-' + sid, si)
+    def key(kv):
+        cid, c = kv
+        if c['group'] == 'breathe': return (-1, 0, cid)
+        return (first.get(cid, 99), 0 if cid.startswith('i-') else 1, cid)
+    items.sort(key=key)
     return items
 
 def write_outputs():
@@ -161,7 +177,8 @@ def render(cid, c, attempts=3):
     problems = []
     if c.get('maxSec') and dur > c['maxSec']: problems.append(f"too long {dur:.2f}s > {c['maxSec']:.2f}s")
     if covf < 0.97 or mf > 0 or ef > 1: problems.append(f'transcript mismatch cov={covf:.2f}')
-    if abs(lufs + 16) > 1.5: problems.append(f'lufs {lufs:.1f}')
+    # Integrated loudness is unreliable on very short clips, so allow a wider band under 2.5 s (peak still checked).
+    if abs(lufs + 16) > (1.5 if dur >= 2.5 else 3.5): problems.append(f'lufs {lufs:.1f}')
     if tp > -1.0: problems.append(f'true peak {tp:.1f}')
     m = dict(hash=chash(c), ok=not problems, problems=problems, dur=dur, lufs=lufs, tp=tp, heard=heard, cov=covf, text=c['text'])
     json.dump(m, open(meta_path(cid), 'w'), indent=1)

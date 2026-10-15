@@ -40,3 +40,20 @@ export function phaseVoicePlan(techId: string, slot: number, phaseMs: number, st
   const mid = t.mids[slot] ?? null
   return { cue: t.cues[slot] ?? null, mid, midAtMs: mid ? Math.round(phaseMs / 2) : 0 }
 }
+
+/**
+ * A technique speaks only when every phase cue it needs is rendered (a half-voiced breath would sound broken).
+ * The per-technique intro falls back to the generic intro when its own clip is not rendered yet.
+ */
+export function breatheVoiceReady(techId: string, has: (clip: string) => boolean): boolean {
+  const t = BREATHE[techId]
+  if (!t) return false
+  const need = [...t.cues, ...t.mids].filter(Boolean) as string[]
+  return need.every(has) && has(BREATHE_OUTRO_CLIP)
+}
+
+export function breatheIntroFor(techId: string, has: (clip: string) => boolean): string | null {
+  const own = breatheIntroClip(techId)
+  if (own && has(own)) return own
+  return has('b-intro') ? 'b-intro' : null
+}

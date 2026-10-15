@@ -199,7 +199,7 @@ for s in S:
             ch = clip('h-'+key, m['hold'], 'hold', min(0.4*sec, sec-3), prio); ch['uses'].append(s['id'])
             st['hold'] = 'h-'+key
         steps.append(st)
-    clip('i-'+s['id'], s['intro'], 'intro', 16, prio).get('uses').append(s['id'])
+    clip('i-'+s['id'], s['intro'], 'intro', 24, prio).get('uses').append(s['id'])
     clip('o-'+s['id'], s['outro'], 'outro', 10, prio).get('uses').append(s['id'])
     total = sum(x['sec'] for x in steps)
     out_sessions.append(dict(id=s['id'], name=s['name'], family=s['family'], place=s['place'], summary=s['summary'],
@@ -210,17 +210,17 @@ for s in S:
 def bclip(id, text, kind, maxsec, prio=2):
     return clip(id, text, kind, maxsec, prio, 'breathe')
 bclip('b-in','Breathe in.','phase',None); bclip('b-in-short','In.','phase',None)
-bclip('b-in-more','A little more.','phase',None); bclip('b-out','Breathe out.','phase',None)
+bclip('b-in-more','More.','phase',None); bclip('b-out','Breathe out.','phase',None)
 bclip('b-sigh','Sigh out.','phase',None); bclip('b-hold','Hold.','phase',None)
 bclip('b-hum','Now hum, softly.','phase',None)
 bclip('b-mid-hold','Stay easy.','mid',None); bclip('b-mid-out','Slow and even.','mid',None)
 bclip('b-intro',"Settle in. We'll begin with an inhale.",'intro',6)
 bclip('b-outro','Let your breathing return to normal.','outro',6)
-bclip('bi-box',"Settle in. Four counts in, four hold, four out, four hold. We'll begin with an inhale.",'intro',14)
-bclip('bi-478',"Settle in. Breathe in for four, hold for seven, out for eight. We'll begin with an inhale.",'intro',14)
-bclip('bi-sigh',"Settle in. Two short breaths in, then one long sigh out. We'll begin with an inhale.",'intro',14)
-bclip('bi-ujjayi',"Settle in. Breathe through your nose, with a soft sound at the back of your throat. We'll begin with an inhale.",'intro',16)
-bclip('bi-bhramari',"Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale.",'intro',14)
+bclip('bi-box',"Settle in. Four counts in, four hold, four out, four hold. We'll begin with an inhale.",'intro',18)
+bclip('bi-478',"Settle in. Breathe in for four, hold for seven, out for eight. We'll begin with an inhale.",'intro',18)
+bclip('bi-sigh',"Settle in. Two short breaths in, then one long sigh out. We'll begin with an inhale.",'intro',18)
+bclip('bi-ujjayi',"Settle in. Breathe through your nose, with a soft sound at the back of your throat. We'll begin with an inhale.",'intro',18)
+bclip('bi-bhramari',"Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale.",'intro',18)
 
 # technique -> cues per slot [in, hold1, out, hold2] with seconds (ms) from data/breathingTechniques.ts
 BREATHE = {

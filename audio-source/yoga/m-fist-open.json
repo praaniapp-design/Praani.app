@@ -1,0 +1,13 @@
+{
+ "hash": "76b1897bae",
+ "ok": false,
+ "problems": [
+  "too long 9.77s > 9.75s"
+ ],
+ "dur": 9.769796,
+ "lufs": -16.6,
+ "tp": -2.6,
+ "heard": "Make fists, then spread your fingers wide, close and open, keep going.",
+ "cov": 1.0,
+ "text": "Make fists, then spread your fingers wide. Close, and open. Keep going."
+}

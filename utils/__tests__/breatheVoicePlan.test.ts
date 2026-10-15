@@ -1,5 +1,5 @@
 import { getVisibleTechniques } from '../../data/breathingTechniques'
-import { breatheClipIds, breatheVoiceTechniqueIds, phaseVoicePlan } from '../breatheVoicePlan'
+import { breatheClipIds, breatheIntroFor, breatheVoiceReady, breatheVoiceTechniqueIds, phaseVoicePlan } from '../breatheVoicePlan'
 import source from '../../data/yoga/voice/yoga-voice-source.json'
 
 describe('breatheVoicePlan', () => {
@@ -38,5 +38,12 @@ describe('breatheVoicePlan', () => {
   it('box has the bottom hold, 4-7-8 has none', () => {
     expect(phaseVoicePlan('box', 3, 4000).cue).toBe('b-hold')
     expect(phaseVoicePlan('deep-calm', 3, 0).cue).toBeNull()
+  })
+  it('speaks only when every phase cue is rendered; intro falls back to the generic one', () => {
+    const all = new Set(['b-in', 'b-out', 'b-hold', 'b-outro', 'b-intro'])
+    expect(breatheVoiceReady('box', (c) => all.has(c))).toBe(true)
+    expect(breatheVoiceReady('bhramari', (c) => all.has(c))).toBe(false)
+    expect(breatheIntroFor('box', (c) => all.has(c))).toBe('b-intro')
+    expect(breatheIntroFor('box', () => true)).toBe('bi-box')
   })
 })
