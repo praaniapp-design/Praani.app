@@ -2,6 +2,7 @@
 /* eslint-disable */
 export const YOGA_VOICE_AUDIO: Record<string, number> = {
   'b-hold': require('../../../assets/audio/yoga/b-hold.mp3'),
+  'b-hum': require('../../../assets/audio/yoga/b-hum.mp3'),
   'b-in': require('../../../assets/audio/yoga/b-in.mp3'),
   'b-intro': require('../../../assets/audio/yoga/b-intro.mp3'),
   'b-mid-hold': require('../../../assets/audio/yoga/b-mid-hold.mp3'),

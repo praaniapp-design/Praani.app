@@ -156,6 +156,8 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   const vpRef = useRef<VoicePlayer | null>(null)
   const voiceMixRef = useRef(voiceMix)
   const midTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** Per-step clock so pause/resume continues the SAME phase instead of re-announcing it. */
+  const stepClockRef = useRef({ idx: -1, elapsed: 0, segStart: 0, midFired: false })
   const voiceOn = !!voiceMix && breatheVoiceReady(technique.id, hasClip)
   const [introDone, setIntroDone] = useState(!voiceOn || !voiceMix?.voice)
   const introStartedRef = useRef(false)
@@ -513,8 +515,9 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 
     // effectiveModeRef is kept in sync by a dedicated effect — read it per-step
     // so toggling sound mid-session takes effect on the very next breath phase
-    const playStepSound = (step: StepMetadata, isFirstStep: boolean) => {
-      if (settings.vibrationEnabled) {
+    const playStepSound = (step: StepMetadata, isFirstStep: boolean, resumedAtMs = 0) => {
+      const resumed = resumedAtMs > 0
+      if (settings.vibrationEnabled && !resumed) {
         Vibration.vibrate(100)
       }
       const vp = vpRef.current
@@ -526,19 +529,20 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
           clearTimeout(midTimerRef.current)
           midTimerRef.current = null
         }
-        if (vm.chime) {
+        if (vm.chime && !resumed) {
           void vp.playChime()
         }
         if (vm.voice && plan.cue && hasClip(plan.cue)) {
-          vp.cue(plan.cue)
+          if (!resumed) vp.cue(plan.cue)
           const mid = plan.mid
-          if (mid && hasClip(mid)) {
+          if (mid && hasClip(mid) && !stepClockRef.current.midFired) {
             midTimerRef.current = setTimeout(() => {
               midTimerRef.current = null
               if (!isStopped && !isPausedRef.current) {
+                stepClockRef.current.midFired = true
                 vp.cue(mid)
               }
-            }, plan.midAtMs)
+            }, Math.max(0, plan.midAtMs - resumedAtMs))
           }
         }
         return
@@ -565,7 +569,9 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       })
 
     const createStepAnimations = () =>
-      activeSteps.map((x) => {
+      activeSteps.map((x) => makeStepAnimation(x))
+
+    const makeStepAnimation = (x: (typeof activeSteps)[number], durationOverride?: number) => {
         const toValue =
           x.id === 'inhale'
             ? 1
@@ -577,8 +583,8 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
             : 0
         const easing =
           x.id === 'inhale' ? EASE_INHALE : x.id === 'exhale' ? EASE_EXHALE : Easing.linear
-        return animateStep(toValue, x.duration, easing)
-      })
+        return animateStep(toValue, durationOverride ?? x.duration, easing)
+      }
 
     let animations = createStepAnimations()
     // Resume mid-breath: never restart at step 0 just because we paused.
@@ -599,11 +605,24 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       const step = activeSteps[stepIndex]
       setCurrentStepIndex(stepIndex)
       currentStepIndexRef.current = stepIndex
-      playStepSound(step, stepIndex === 0)
+      const clock = stepClockRef.current
+      if (clock.idx !== stepIndex) {
+        clock.idx = stepIndex
+        clock.elapsed = 0
+        clock.midFired = false
+      }
+      const resumedAt = clock.elapsed
+      clock.segStart = Date.now()
+      playStepSound(step, stepIndex === 0, resumedAt)
+      const anim =
+        resumedAt > 0
+          ? makeStepAnimation(step, Math.max(1, step.duration - resumedAt))
+          : animations[stepIndex]
 
-      animations[stepIndex].start(({ finished }) => {
+      anim.start(({ finished }) => {
         void stopPhaseAudio(soundsRef.current)
         clearMid()
+        if (finished) stepClockRef.current.idx = -1
         if (!finished || isStopped || isPausedRef.current) {
           return
         }
@@ -623,6 +642,11 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     stopLoopRef.current = () => {
       isStopped = true
       clearMid()
+      const sc = stepClockRef.current
+      if (sc.idx >= 0 && sc.segStart > 0) {
+        sc.elapsed = Math.min(activeSteps[sc.idx]?.duration ?? 0, sc.elapsed + (Date.now() - sc.segStart))
+        sc.segStart = 0
+      }
       animations.forEach((a) => a.stop())
       void stopPhaseAudio(soundsRef.current)
     }
@@ -646,6 +670,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 
   const handlePlayPause = () => {
     if (isComplete) {
+      stepClockRef.current = { idx: -1, elapsed: 0, segStart: 0, midFired: false }
       timerCompleteFiredRef.current = false
       endingBellPlayedRef.current = false
       setElapsedTime(0)
