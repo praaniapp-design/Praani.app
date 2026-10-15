@@ -40,7 +40,6 @@ export const ProductCopy = {
     planCorporatePeriod: 'with a work email',
     planIncludes: 'Full studio',
     planCorporateHeadline: 'Corporate employee plan',
-    planCorporatePriceNote: 'Valid for the financial year',
     planCorporateSave: 'You save ₹{n}',
     planCorporateGiftTitle: 'Free wireless earbuds',
     planCorporateGiftValue: 'Free with this plan',

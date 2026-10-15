@@ -56,7 +56,16 @@ describe('offer copy', () => {
     expect(all).toMatch(/₹3,999/)
     expect(all).not.toMatch(/work[- ]email plan|until 31 March/i)
     expect(all).not.toMatch(/\bvoice\b|\bTTS\b|\bAI\b/i)
-    expect(all).toMatch(/financial year/)
+    // Validity wording lives only in the terms (data/legal and MEMBERSHIP_TERMS), never in product copy.
+    expect(all).not.toMatch(/financial year/i)
     expect(all).toMatch(/12 months from payment/)
+  })
+})
+
+describe('financial-year validity wording', () => {
+  it('appears in the legal terms only', () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const legal = JSON.stringify(require('../data/legal/documents'))
+    expect(legal).toMatch(/financial year/i)
   })
 })
