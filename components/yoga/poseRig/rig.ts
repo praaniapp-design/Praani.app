@@ -124,11 +124,11 @@ export const POSES = {
   seatedNeutral: SEATED,
   standingNeutral: STANDING,
   /** Seated neck release: ear toward the RIGHT shoulder. */
-  neckReleaseR: { ...SEATED, neck: 27, headYaw: 6, shoulderTilt: -3, uaL: -4, feL: 4, uaR: 11, feR: -16 } as Pose,
+  neckReleaseR: { ...SEATED, neck: 34, headYaw: 6, shoulderTilt: -4, uaL: -4, feL: 4, uaR: 11, feR: -16 } as Pose,
   /** Seated twist toward the RIGHT: left hand to right knee, right hand to the chair back. */
   seatedTwistR: { ...SEATED, yaw: 52, headYaw: 38, neck: 0, spine: 0, uaL: 25, feL: 14, uaR: 40, feR: 12 } as Pose,
   /** Standing side stretch toward the RIGHT: both arms overhead, ribs long, hips shift left. */
-  standSideR: { ...STANDING, spine: 15, hipX: 112, neck: -4, shoulderTilt: 4, uaL: 183, feL: -32, uaR: 166, feR: -22, thL: -3, thR: 5, snL: -3, snR: 5 } as Pose,
+  standSideR: { ...STANDING, spine: 15, hipX: 112, neck: -4, shoulderTilt: 4, uaL: 178, feL: -22, uaR: 170, feR: -16, thL: -3, thR: 5, snL: -3, snR: 5 } as Pose,
 } as const
 
 const SWAP: [PoseKey, PoseKey][] = [['uaL', 'uaR'], ['feL', 'feR'], ['thL', 'thR'], ['snL', 'snR']]
@@ -208,4 +208,25 @@ export function poseAt(from: Pose, frames: Keyframe[], stepMs: number, elapsedMs
 export function withBreath(p: Pose, elapsedMs: number, amount = 1): Pose {
   const s = Math.sin((elapsedMs / 10000) * Math.PI * 2)
   return { ...p, hipY: p.hipY, shoulderTilt: p.shoulderTilt, neck: p.neck + s * 0.8 * amount, uaL: p.uaL - s * 0.6 * amount, uaR: p.uaR + s * 0.6 * amount }
+}
+
+// ---- what to point at --------------------------------------------------------------------------------------------
+
+export type FocusKind = 'head' | 'torso' | 'flank'
+export type Focus = { kind: FocusKind; ring: 'head' | 'chest' | 'wrists'; arrow: 'head' | 'wristL' | 'wristR' | 'wrists'; label: string }
+const FOCUS: Record<string, Focus> = {
+  'neck-ear-r': { kind: 'head', ring: 'head', arrow: 'head', label: 'Neck' },
+  'neck-ear-l': { kind: 'head', ring: 'head', arrow: 'head', label: 'Neck' },
+  'twist-r': { kind: 'torso', ring: 'chest', arrow: 'wristL', label: 'Spine' },
+  'twist-l': { kind: 'torso', ring: 'chest', arrow: 'wristR', label: 'Spine' },
+  'twist-both': { kind: 'torso', ring: 'chest', arrow: 'wristL', label: 'Spine' },
+  'reach-lean-r': { kind: 'flank', ring: 'chest', arrow: 'wrists', label: 'Side body' },
+  'reach-lean-l': { kind: 'flank', ring: 'chest', arrow: 'wrists', label: 'Side body' },
+}
+export const focusFor = (stepKey: string): Focus | null => FOCUS[stepKey] ?? null
+
+/** Which half of the breath cycle (10 s: 4 s in, 6 s out) a time falls in. Text only; never claims to be a spoken cue. */
+export function breathPhase(elapsedMs: number): { phase: 'in' | 'out'; t: number } {
+  const m = ((elapsedMs % 10000) + 10000) % 10000
+  return m < 4000 ? { phase: 'in', t: m / 4000 } : { phase: 'out', t: (m - 4000) / 6000 }
 }

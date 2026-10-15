@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, Platform, View } from 'react-native'
-import { prefersReducedMotion } from '../ds'
+import { Text, prefersReducedMotion } from '../ds'
 import { VoiceStepArt } from './VoiceStepArt'
 import { PoseFigure } from './poseRig/PoseFigure'
-import { endPose, hasRig, poseAt, rigKeyframes, withBreath } from './poseRig/rig'
+import { breathPhase, clamp01, endPose, focusFor, hasRig, moveMs, poseAt, rigKeyframes, withBreath } from './poseRig/rig'
+import Theme from '../../constants/theme'
 import type { ClockSnapshot } from '../../engine/voiceSessionClock'
 import type { VoiceSession, VoiceStep } from '../../data/yoga/voice/voiceSessions'
 
@@ -96,5 +97,23 @@ function MovingFigure({ session, index, snap, size, live }: { session: VoiceSess
   const elapsed = Math.min(stepMs, (live ? base.current.elapsed : stepMs) + extra)
   const reduce = prefersReducedMotion()
   const pose = reduce ? poseAt(from, frames, stepMs, stepMs) : poseAt(from, frames, stepMs, elapsed)
-  return <PoseFigure pose={reduce ? pose : withBreath(pose, snap.totalElapsedMs + extra)} size={size} />
+  const focus = focusFor(step.key)
+  const moveT = clamp01(elapsed / moveMs(stepMs))
+  const pulse = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(elapsed / 650)
+  const breath = breathPhase(elapsed)
+  const showBreath = live && running && moveT >= 1
+  return (
+    <View style={{ alignItems: 'center' }}>
+      <PoseFigure
+        pose={reduce ? pose : withBreath(pose, snap.totalElapsedMs + extra)}
+        size={size}
+        guide={focus ? { focus, ghost: from, moveT: reduce ? 1 : moveT, pulse } : undefined}
+      />
+      <View style={{ position: 'absolute', bottom: -26, paddingHorizontal: 12, paddingVertical: 4, borderRadius: Theme.radius.pill, backgroundColor: Theme.color.bg, borderWidth: 1, borderColor: Theme.color.accentSoft, width: 'max-content' as unknown as number, opacity: live ? 1 : 0 }} testID="pose-focus-tag">
+        <Text variant="eyebrow" tone="accent">
+          {focus ? (showBreath ? `${focus.label.toUpperCase()} · BREATHE ${breath.phase.toUpperCase()}` : focus.label.toUpperCase()) : ''}
+        </Text>
+      </View>
+    </View>
+  )
 }

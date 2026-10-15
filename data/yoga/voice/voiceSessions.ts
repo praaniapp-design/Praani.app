@@ -111,4 +111,4 @@ export function formatSessionLength(totalSec: number): string {
 /** Entitlement id for a guided session. Prefixed so it can never collide with a legacy class id (e.g. 'morning-flow'). */
 export const voiceAccessId = (sessionId: string) => `voice:${sessionId}`
 
-export const FREE_VOICE_SESSION_IDS = ALL_VOICE_SESSIONS.filter((s) => s.free).map((s) => s.id)
+export const FREE_VOICE_SESSION_IDS = [...ALL_VOICE_SESSIONS.filter((s) => s.free).map((s) => s.id), ...(SHOW_POSE_DEMO ? [POSE_MOTION_DEMO.id] : [])]

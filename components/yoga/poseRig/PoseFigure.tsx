@@ -1,7 +1,7 @@
 import React from 'react'
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
 import Theme from '../../../constants/theme'
-import { VIEW, computeJoints, type Pose, type Pt } from './rig'
+import { VIEW, computeJoints, type Focus, type Pose, type Pt } from './rig'
 
 const C = Theme.color
 const f = (n: number) => n.toFixed(1)
@@ -11,8 +11,47 @@ const P = (p: Pt) => `${f(p.x)} ${f(p.y)}`
  * Evergreen Night figure: mint line on dark green with a soft glow (an under-stroke, no filters, so it renders
  * the same on web and native). The figure is drawn from joint positions only.
  */
-export function PoseFigure({ pose, size }: { pose: Pose; size: number }) {
+export type FigureGuide = { focus: Focus; ghost: Pose; /** 0..1 progress of the move into the pose. */ moveT: number; /** 0..1 slow pulse. */ pulse: number }
+
+function Ghost({ pose, opacity }: { pose: Pose; opacity: number }) {
+  const g = computeJoints(pose)
+  const d = [`M ${P(g.shoulderL)} L ${P(g.elbowL)} L ${P(g.wristL)}`, `M ${P(g.shoulderR)} L ${P(g.elbowR)} L ${P(g.wristR)}`, `M ${P(g.hipL)} L ${P(g.kneeL)} L ${P(g.ankleL)}`, `M ${P(g.hipR)} L ${P(g.kneeR)} L ${P(g.ankleR)}`, `M ${P(g.c7)} L ${P(g.hipC)}`]
+  return (
+    <G opacity={opacity} stroke={C.accent} strokeWidth={2} strokeDasharray="1 5" strokeLinecap="round" fill="none">
+      {d.map((x, i) => (
+        <Path key={i} d={x} />
+      ))}
+      <Circle cx={g.head.x} cy={g.head.y} r={g.headR} />
+    </G>
+  )
+}
+
+function arrowPoints(g0: Pt, g1: Pt): { path: string; head: string } | null {
+  const dx = g1.x - g0.x
+  const dy = g1.y - g0.y
+  const len = Math.hypot(dx, dy)
+  if (len < 8) return null
+  const mx = (g0.x + g1.x) / 2 - (dy / len) * len * 0.22
+  const my = (g0.y + g1.y) / 2 + (dx / len) * len * 0.22
+  const ang = Math.atan2(g1.y - my, g1.x - mx)
+  const a = (o: number): string => `${f(g1.x - Math.cos(ang + o) * 9)} ${f(g1.y - Math.sin(ang + o) * 9)}`
+  return { path: `M ${P(g0)} Q ${f(mx)} ${f(my)} ${P(g1)}`, head: `M ${a(0.5)} L ${P(g1)} L ${a(-0.5)}` }
+}
+
+export function PoseFigure({ pose, size, guide }: { pose: Pose; size: number; guide?: FigureGuide }) {
   const j = computeJoints(pose)
+  const gj = guide ? computeJoints(guide.ghost) : null
+  const pick = (k: Focus['arrow'], jj: ReturnType<typeof computeJoints>): Pt =>
+    k === 'head' ? jj.head : k === 'wristL' ? jj.wristL : k === 'wristR' ? jj.wristR : { x: (jj.wristL.x + jj.wristR.x) / 2, y: (jj.wristL.y + jj.wristR.y) / 2 }
+  const arrow = guide && gj ? arrowPoints(pick(guide.focus.arrow, gj), pick(guide.focus.arrow, j)) : null
+  const ring: { x: number; y: number; r: number } | null = guide
+    ? guide.focus.ring === 'head'
+      ? { x: j.head.x, y: j.head.y, r: j.headR + 11 }
+      : guide.focus.ring === 'chest'
+        ? { x: (j.shoulderL.x + j.shoulderR.x + j.hipL.x + j.hipR.x) / 4, y: (j.shoulderL.y + j.hipL.y) / 2, r: 36 }
+        : null
+    : null
+  const moving = guide ? 1 - guide.moveT : 0
   const sw = size / VIEW.h
   const seat = pose.chair
   const seatY = pose.hipY + 9
@@ -49,6 +88,7 @@ export function PoseFigure({ pose, size }: { pose: Pose; size: number }) {
           <Path d={`M 78 ${seatY} L 78 ${seatY - 74} Q 120 ${seatY - 80} 162 ${seatY - 74} L 162 ${seatY}`} fill="none" stroke={C.border} strokeWidth={2} strokeLinecap="round" />
         </G>
       ) : null}
+      {guide && gj ? <Ghost pose={guide.ghost} opacity={0.2 + 0.35 * moving} /> : null}
       {/* glow underlay */}
       <G stroke={C.sphereGlow} strokeLinecap="round" strokeLinejoin="round" fill="none">
         {[...legs, ...arms].map((d, i) => (
@@ -77,6 +117,18 @@ export function PoseFigure({ pose, size }: { pose: Pose; size: number }) {
         strokeWidth={2}
         strokeLinecap="round"
       />
+      {ring && guide ? (
+        <G>
+          <Circle cx={ring.x} cy={ring.y} r={ring.r + 6 * guide.pulse} fill="none" stroke={C.accent} strokeOpacity={0.15 + 0.3 * (1 - guide.pulse)} strokeWidth={6} />
+          <Circle cx={ring.x} cy={ring.y} r={ring.r} fill="none" stroke={C.accent} strokeOpacity={0.9} strokeWidth={1.6} strokeDasharray="3 4" />
+        </G>
+      ) : null}
+      {arrow && guide ? (
+        <G opacity={0.35 + 0.6 * moving} stroke={C.warm} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <Path d={arrow.path} />
+          <Path d={arrow.head} />
+        </G>
+      ) : null}
       {[j.shoulderL, j.shoulderR, j.elbowL, j.elbowR, j.wristL, j.wristR, j.hipL, j.hipR, j.kneeL, j.kneeR, j.ankleL, j.ankleR].map((p, i) => (
         <Circle key={i} cx={p.x} cy={p.y} r={i < 2 ? 3.4 : 2.8} fill={C.bg} stroke={C.textPrimary} strokeOpacity={0.85} strokeWidth={1.4} />
       ))}

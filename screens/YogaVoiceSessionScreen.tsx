@@ -211,7 +211,7 @@ function Player({ session, onDone, onClose }: { session: VoiceSession; onDone: (
 
         <View style={s.stage}>
           <BreathRing running={running} progress={intro ? 0 : snap.stepProgress}>
-            <PoseStage session={session} snap={snap} size={RING - 40} />
+            <PoseStage session={session} snap={snap} size={RING - 22} />
           </BreathRing>
           <Text variant="price" style={s.timer} testID="voice-timer" accessibilityLabel={`${remaining} seconds left`}>
             {mmss(remaining)}
