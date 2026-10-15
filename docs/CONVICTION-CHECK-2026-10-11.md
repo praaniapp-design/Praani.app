@@ -54,7 +54,7 @@ Scores are out of 10 for Clarity / Premium / Conviction.
 ### Remaining gaps (honest)
 - **Earbuds visual:** it is an SVG illustration, not a photographic product render.
 - **Kit status:** "Delivered" depends on the backend claim status.
-- **Programs held as "Soon":** Calm Before Meetings, Switch Off After Work and Confidence at Work have live cores, but stay hidden (`released: false`) until their intros are rendered and reviewed.
+- **Programs (updated 2026-10-15):** all four original programs are released (Work Stress Reset 7 days, Calm Before Meetings 5, Switch Off After Work 5, Confidence at Work 7), each with voiced intros and completion clips. A fifth, Focus and Start (5 days), is built from existing resets and has text intros only (no intro audio yet).
 - **QA clock vs Progress:** Progress counts sessions by the real device date, while the QA runs pin Moment and Home to Tue/Wed/Thu. So in the screenshots the Progress streak and day dots can disagree with the pinned day. Real users are unaffected.
 - **Sounds sells little:** it has no reset or earbuds framing (conviction 6). A "Play under a reset" link would help.
 - **Duplicate earbuds message:** after the first reset, the soft invite card sits under the earbuds modal, so the message shows twice in a row (once as the modal, then the card behind it). Acceptable, but could be quieter.
@@ -101,5 +101,13 @@ Scores run 1–5 on three axes: **Clarity** (do I know what this is and what to 
 ## Still open (honest)
 - The earbuds visual is an SVG illustration, not a photographic product render. Swap in a real render when one exists.
 - Kit status "Delivered" depends on the backend claim status. It is shown as a placeholder until fulfilment updates it.
-- Calm Before Meetings, Switch Off After Work and Confidence at Work have live cores now, but they are held as "Soon" (`released: false`) until their intros are rendered and the copy is reviewed.
+- Programs: all released as of 2026-10-15. Open item: Focus and Start has no voiced intros yet (the text intro carries each day).
 - Web QA: after visiting `/membership`, a hard reload to `/` reopens KitJoin. This was seen in Playwright only, it is not caused by this work, and it is worth checking.
+
+## Update 2026-10-15 (after the content audit)
+- Free vs paid is now enforced in code for Moment (`moment/logic/access.ts`): 12 free resets (the five time-slot heroes A and B, Monday Dread, Just Need a Reset), the reset "What's on your mind?" picks first, and Days 1–2 of the Work Stress Reset. The other 32 resets, the picker alternatives and all other program days are membership.
+- If the plan is unknown (paywall off, or entitlements not fetched this session) nothing is locked.
+- Membership screen counts are derived from the same rules.
+- "60-Second Reset" is now "A Short Reset" (audio unchanged, 1:31).
+- Desk yoga is curated (20 minutes or less, no off-brand items, one placement per video); "HR Approved" and "Praani Stretch" labels are gone.
+- Price copy: ₹3,999 for 12 months from payment; ₹1,999 with a work email until 31 March. No per-day figure is shown.
