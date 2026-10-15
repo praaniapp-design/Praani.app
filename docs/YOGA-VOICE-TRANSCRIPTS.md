@@ -51,6 +51,7 @@ Script text vs what Whisper heard in the *final mastered MP3*. One row per clip.
 | `b-out` | 1.36 | -16.4 | Breathe out. | Breathe out. | 1.00 |
 | `b-sigh` | 1.65 | -16.4 | Sigh out. | Sigh out. | 1.00 |
 | `b-hold` | 0.81 | -16.4 | Hold. | Hold. | 1.00 |
+| `b-hum` | 2.38 | -16.4 | Now hum, softly. | Now hum softly. | 1.00 |
 | `b-mid-hold` | 1.46 | -16.3 | Stay easy. | Stay easy. | 1.00 |
 | `b-mid-out` | 2.09 | -16.4 | Slow and even. | Slow and even. | 1.00 |
 | `b-intro` | 5.96 | -16.6 | Settle in. We'll begin with an inhale. | Settle in. We'll begin with an inhale. | 1.00 |
