@@ -461,8 +461,9 @@ export default function HomeScreen(): React.ReactElement {
             </Card>
           </Rise>
         ) : null}
+        <View style={{ marginTop: 32 }}>{body}</View>
         {showWeek ? (
-          <Rise i={2} style={{ marginTop: 24 }}>
+          <Rise i={2} style={{ marginTop: 32 }}>
             <WeekCard
               week={week}
               canPlay={(id) => canPlayReset(id, entitlement)}
@@ -471,7 +472,7 @@ export default function HomeScreen(): React.ReactElement {
             />
           </Rise>
         ) : null}
-        <View style={{ marginTop: 32 }}>{body}</View>
+
         <BillingSyncErrorStrip />
         {showMobileNudge && !previewSoftGates && !phoneTrust.isTrustedOnThisInstall ? (
           <MobileVerifyNudgeStrip />
