@@ -268,7 +268,7 @@ export function ProfileIdentityCard({
           </View>
         ) : null}
       </View>
-      {lastSyncError ? <Text style={styles.warn}>{P.syncError}</Text> : null}
+      {lastSyncError && (username || isPro) ? <Text style={styles.warn}>{P.syncError}</Text> : null}
     </View>
   )
 }

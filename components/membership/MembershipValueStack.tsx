@@ -5,11 +5,9 @@
 import React from 'react'
 import { Platform, StyleSheet, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
+import { ProductCopy } from '../../constants/ProductCopy'
 import { EarbudsArt } from '../earbuds/EarbudsArt'
-import {
-  MEMBERSHIP_CORPORATE_RUPEES,
-  MEMBERSHIP_HEADPHONES_RUPEES,
-} from '../../constants/MembershipPricing'
+import { MEMBERSHIP_CORPORATE_RUPEES } from '../../constants/MembershipPricing'
 import { RESETS } from '../../moment/content/resets'
 import { freeDaysFor, freeResetIds } from '../../moment/logic/access'
 import { getBreathePaywallFreeIds, getVisibleTechniques } from '../../data/breathingTechniques'
@@ -106,6 +104,16 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
   return (
     <View style={s.card} testID="membership-value-stack">
       <View style={s.glow} pointerEvents="none" />
+      <View style={s.kit}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.kitT} accessibilityRole="header">
+            Free wireless earbuds
+          </Text>
+          <Text style={s.kitS}>{ProductCopy.membership.kitValueLine}</Text>
+          <Text style={s.kitS}>{ProductCopy.membership.kitShipLine}</Text>
+        </View>
+        <EarbudsArt size={compact ? 96 : 112} />
+      </View>
       <Text style={s.price} accessibilityRole="header">
         {inr(MEMBERSHIP_CORPORATE_RUPEES)}
         <Text style={s.per}> with a work email</Text>
@@ -129,15 +137,6 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
       <Text style={s.free} testID="membership-always-free">
         {alwaysFreeLine()}
       </Text>
-      <View style={s.kit}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.kitT}>Free Praani earbuds</Text>
-          <Text style={s.kitS}>
-            With the work-email plan, worth {inr(MEMBERSHIP_HEADPHONES_RUPEES)}
-          </Text>
-        </View>
-        <EarbudsArt size={compact ? 96 : 112} />
-      </View>
       <View style={s.terms}>
         {MEMBERSHIP_TERMS.map((t) => (
           <Text key={t} style={s.termT}>
@@ -225,7 +224,7 @@ const s = StyleSheet.create({
   kit: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 18,
+    marginBottom: 18,
     paddingLeft: 16,
     paddingRight: 6,
     paddingVertical: 8,

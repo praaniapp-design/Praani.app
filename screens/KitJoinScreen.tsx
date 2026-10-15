@@ -18,6 +18,7 @@ import { StudioFormShell } from '../components/membership/StudioFormShell'
 import { CheckoutPreparingOverlay } from '../components/membership/CheckoutPreparingOverlay'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
+import { EarbudsArt } from '../components/earbuds/EarbudsArt'
 import { ProductCopy } from '../constants/ProductCopy'
 import { planFromMemberType, rupeesForPlan } from '../constants/MembershipPricing'
 import type { MemberType } from '../constants/MembershipPricing'
@@ -1241,7 +1242,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     } else if (flow === 'details') {
       void onPay()
     } else if (flow === 'paidConfirm') {
-      leaveToMainOrBack(navigation)
+      if (isCorporatePlan) {
+        navigation.navigate('HeadphoneClaim')
+      } else {
+        leaveToMainOrBack(navigation)
+      }
     } else if (flow === 'billing') {
       void onSaveBilling()
     }
@@ -1267,7 +1272,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return `${C.pay} · ₹${price.toLocaleString('en-IN')}`
     }
     if (flow === 'paidConfirm') {
-      return C.enterStudio
+      return isCorporatePlan ? C.paidKitCta : C.enterStudio
     }
     if (flow === 'billing') {
       return isCorporatePlan ? C.billingSaveCorporate : C.billingSave
@@ -1430,53 +1435,54 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         }
       >
         {flow === 'paidConfirm' ? (
-          <StudioCard>
-            <View style={styles.confirmBlock}>
-              <Text style={styles.confirmAmount}>{amountLabel}</Text>
-              <Text style={styles.confirmMeta}>
-                {C.paidConfirmInvoice}:{' '}
-                {paidSummary?.invoiceNumber?.trim() || C.paidConfirmInvoicePending}
-              </Text>
-              {paidSummary?.razorpayPaymentId ? (
-                <Text style={styles.confirmMeta}>
-                  {C.paidConfirmPaymentId}: {paidSummary.razorpayPaymentId}
+          <View style={styles.paidWrap}>
+            {isCorporatePlan ? (
+              <>
+                <View style={styles.paidArt}>
+                  <EarbudsArt size={220} />
+                </View>
+                <Text style={styles.paidTitle} accessibilityRole="header">
+                  {C.paidKitTitle}
                 </Text>
-              ) : null}
-              <Button
-                label={
-                  fulfillment.address.trim() && fulfillment.pincode.trim()
-                    ? receiptBusy
-                      ? C.opening
-                      : C.receipt
-                    : C.postPayReceiptSection
-                }
-                onPress={() => {
-                  if (receiptBusy) {
-                    return
-                  }
-                  const hasAddress = Boolean(
-                    fulfillment.address.trim() && fulfillment.pincode.trim()
-                  )
-                  if (!hasAddress) {
-                    onContinueFromPaidConfirm()
-                    return
-                  }
-                  void onDownloadReceipt()
-                }}
-                disabled={receiptBusy}
-                fullWidth
-              />
-              {fulfillment.address.trim() && fulfillment.pincode.trim() ? (
+                <Text style={styles.paidBody}>{C.paidKitBody}</Text>
+                <Text style={styles.paidShip}>{C.kitShipLine}</Text>
                 <Pressable
-                  onPress={onContinueFromPaidConfirm}
-                  style={styles.linkBtn}
+                  onPress={() => leaveToMainOrBack(navigation)}
+                  style={styles.paidLater}
                   accessibilityRole="button"
                 >
-                  <Text style={styles.linkText}>{C.postPayReceiptSection}</Text>
+                  <Text style={styles.linkText}>{C.paidKitLater}</Text>
                 </Pressable>
-              ) : null}
-            </View>
-          </StudioCard>
+              </>
+            ) : (
+              <>
+                <Text style={styles.paidTitle} accessibilityRole="header">
+                  Membership is active.
+                </Text>
+                <Text style={styles.paidBody}>Every reset and course is open.</Text>
+              </>
+            )}
+            <Text style={styles.paidReceipt}>
+              {amountLabel} · {C.paidConfirmInvoice}{' '}
+              {paidSummary?.invoiceNumber?.trim() || C.paidConfirmInvoicePending}
+            </Text>
+            <Pressable
+              onPress={() => {
+                if (receiptBusy) {
+                  return
+                }
+                if (fulfillment.address.trim() && fulfillment.pincode.trim()) {
+                  void onDownloadReceipt()
+                } else {
+                  onContinueFromPaidConfirm()
+                }
+              }}
+              style={styles.paidLater}
+              accessibilityRole="button"
+            >
+              <Text style={styles.linkText}>{receiptBusy ? C.opening : 'Get your receipt'}</Text>
+            </Pressable>
+          </View>
         ) : null}
 
         {flow === 'billing' ? (
@@ -1916,6 +1922,38 @@ const styles = StyleSheet.create({
     fontSize: 22,
     color: PraaniTheme.primary,
     letterSpacing: -0.3,
+  },
+  paidWrap: { alignItems: 'center', paddingTop: 12, paddingHorizontal: 4 },
+  paidArt: { marginBottom: 12 },
+  paidTitle: {
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 32,
+    lineHeight: 38,
+    color: PraaniTheme.ink,
+    textAlign: 'center',
+  },
+  paidBody: {
+    marginTop: 10,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 16,
+    lineHeight: 24,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
+  },
+  paidShip: {
+    marginTop: 8,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 14,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
+  },
+  paidLater: { minHeight: 48, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
+  paidReceipt: {
+    marginTop: 24,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 14,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
   },
   confirmBlock: {
     gap: 8,

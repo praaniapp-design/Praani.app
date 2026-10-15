@@ -9,7 +9,9 @@ import { ProductCopy } from '../../constants/ProductCopy'
 export function BillingSyncErrorStrip(): React.ReactElement | null {
   const error = useAppSelector((s) => s.billing.lastSyncError)
   const bootstrapComplete = useAppSelector((s) => s.billing.bootstrapComplete)
-  if (!bootstrapComplete || !error) {
+  // A guest has no plan to refresh, so a failed sync is only worth showing to a signed-in member.
+  const signedIn = useAppSelector((s) => !!s.billing.username || !!s.billing.isPro)
+  if (!bootstrapComplete || !error || !signedIn) {
     return null
   }
   return (
