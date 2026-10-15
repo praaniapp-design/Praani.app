@@ -226,7 +226,7 @@ Until then these tracks are tagged `setback|criticised` and `conversation_ahead|
 Script acceptance rules (every new script):
 - Arc in order: Recognise → Normalise → Shift → Practical → Forward. Each section is 1–4 sentences.
 - 100–150 words, ≤75 s estimated with pauses, hard max 90 s mastered.
-- Banned: "close your eyes", "take a deep breath"/any breath-count instruction, peaceful-place imagery, mystical/spiritual words, "journey", "manifest", therapy or clinical claims, motivational-poster lines, "reimbursement"/"bank".
+- Banned: "close your eyes", "take a deep breath"/any breath-count instruction, peaceful-place imagery, mystical/spiritual words, "journey", "manifest", therapy or clinical claims, motivational-poster lines, "[banned wording]"/"[banned wording]".
 - "You don't need to / you don't have to" at most once per script (the audit found it in 15/23).
 - At most one grounding cue as primary, from the rotation list. Never feet/floor in v2.
 - Last line = a concrete action or a settled statement. Never end on a question.

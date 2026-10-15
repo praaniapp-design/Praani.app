@@ -322,7 +322,7 @@ export const GUIDE_CARDS: GuideCard[] = [
   {
     id: 'later-one-lesson',
     slot: 'later',
-    title: 'Bank one lesson',
+    title: 'Keep one lesson',
     action: 'Write the single change for next time, then stop replaying it.',
     timeMin: 5,
     match: { target: 'task' },

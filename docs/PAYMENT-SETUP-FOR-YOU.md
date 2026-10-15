@@ -65,7 +65,8 @@ npx supabase functions deploy create-razorpay-order
 npx supabase functions deploy verify-razorpay-payment
 npx supabase functions deploy member-auth
 npx supabase functions deploy get-payment-receipt
-npx supabase functions deploy submit-headphone-claim
+npx supabase functions deploy submit-welcome-kit-claim
+npx supabase functions deploy update-welcome-kit-claim
 ```
 
 `supabase login` opens your browser — sign in, then come back to the terminal.

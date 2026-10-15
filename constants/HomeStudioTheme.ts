@@ -85,7 +85,7 @@ export const HomeStudioTheme = {
     modalitySection: 'Also on Home',
     modalitySub: 'Walk and modalities — Moment is the green button',
     videoLibraryTitle: 'Video library',
-    videoLibrarySub: 'Yoga, stretch, workout, and meditation',
+    videoLibrarySub: 'Yoga, stretch and workout',
     mindToolsTitle: 'Clear your head',
     mindToolsSub: 'When something will not let go.',
     vitalEyebrow: 'TODAY',

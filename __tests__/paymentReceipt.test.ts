@@ -64,8 +64,8 @@ describe('receipt field formatting', () => {
 
   it('preserves acronyms and keeps particles lowercase mid-name', () => {
     expect(titleCase('BOB')).toBe('BOB')
-    expect(titleCase('HDFC bank')).toBe('HDFC Bank')
-    expect(titleCase('bank of baroda corporate wellness')).toBe('Bank of Baroda Corporate Wellness')
+    expect(titleCase('HDFC finance')).toBe('HDFC Finance')
+    expect(titleCase('house of acme corporate wellness')).toBe('House of Acme Corporate Wellness')
     expect(titleCase('')).toBe('')
   })
 
@@ -193,7 +193,7 @@ describe('receipt pdf document', () => {
         billingCity: 'chennai',
         billingState: 'Tamil Nadu',
         billingPincode: '600001',
-        organizationEmail: 'bala@bob.bank.in',
+        organizationEmail: 'bala@bob.example.in',
         employeeId: 'EC-1024',
       })
     )
@@ -201,7 +201,7 @@ describe('receipt pdf document', () => {
     expect(full).toContain('12 Anna Salai')
     expect(full).toContain('Chennai, Tamil Nadu, 600001')
     expect(full).toContain('Organization email')
-    expect(full).toContain('bala@bob.bank.in')
+    expect(full).toContain('bala@bob.example.in')
     expect(full).toContain('Employee ID number')
     expect(full).toContain('EC-1024')
   })

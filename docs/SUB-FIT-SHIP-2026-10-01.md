@@ -16,7 +16,7 @@
 | Home = Wednesday Open / Daily Flow studio (no sphere on Home) | **PASS** |
 | Center green FAB → Moment sphere → time-based session | **PASS** |
 | Walk stays on Home | **PASS** |
-| Corporate free Praani earbuds — no bank / reimbursement | **PASS** |
+| Corporate free Praani earbuds — no [banned wording] / [banned wording] | **PASS** |
 | Listen audio replacement | **OUT OF SCOPE** |
 
 ---

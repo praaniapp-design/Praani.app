@@ -10,7 +10,8 @@ $functions = @(
   "create-razorpay-order",
   "verify-razorpay-payment",
   "get-payment-receipt",
-  "submit-headphone-claim"
+  "submit-welcome-kit-claim",
+  "update-welcome-kit-claim"
 )
 
 foreach ($fn in $functions) {

@@ -10,9 +10,9 @@ Praani is a paid corporate wellness product (₹2,000–4,000/year). All user-fa
 ## Rules
 
 1. **Short labels only** — field names, section titles, button verbs. No helper paragraphs under inputs.
-2. **Standard form language** — use terms users see on bank, HR, and commerce apps:
+2. **Standard form language** — use terms users see on [banned wording], HR, and commerce apps:
    - `Address`, `Address line 2`, `City`, `State`, `PIN code`, `Full name`, `Mobile`, `Organization email`, `Employee number`
-   - Never: `Apt, suite, etc.`, `reimbursement`, `EC`, `ID`, `Got it`, `Try again`
+   - Never: `Apt, suite, etc.`, `[banned wording]`, `EC`, `ID`, `Got it`, `Try again`
 3. **No casual or explanatory tone** — do not explain what a field is for unless required (e.g. DOB for PIN reset).
 4. **PIN** — required at join; asked again only when unlocking on another device, not every app open.
 4. **Buttons** — `Continue`, `Submit`, `Install`, `Done`, `Dismiss`. Not `Not now`, `Got it`, `Choose a plan above`.

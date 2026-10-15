@@ -4,7 +4,7 @@
 **Remote only:** `bb109098/Praani-from-wellness` — never `wellness` / live praani.app  
 **Base:** `preview/profile-you-premium` (incl. welcome-premium + Walk contrast `e3fd298` + pm-to-100)  
 **Merged in:** `preview/meditation-video-premium` · `preview/yoga-session-premium`  
-**Hard locks held:** Home = old Wednesday Open / Daily Flow studio (NO Moment sphere on Home) · green center FAB → Moment · Walk on Home chips/cards · Corporate free Praani earbuds (earbuds) — never reimbursement/bank · OUT: Listen→R2 swap · Razorpay live keys (price UI OK; no dead checkout)
+**Hard locks held:** Home = old Wednesday Open / Daily Flow studio (NO Moment sphere on Home) · green center FAB → Moment · Walk on Home chips/cards · Corporate free Praani earbuds (earbuds) — never [banned wording]/[banned wording] · OUT: Listen→R2 swap · Razorpay live keys (price UI OK; no dead checkout)
 
 **Local Expo:** `http://127.0.0.1:8082`  
 **Shareable tunnel:** `https://oecd-breath-abu-determining.trycloudflare.com`  
@@ -186,7 +186,7 @@ Severity on issues: **BLOCK** / **HIGH** / **MED**
 
 ## 9. You / Profile + membership pitch
 
-**Feel:** Identity quiet; membership pitch premium — Corporate ₹1,999 + free Praani earbuds (earbuds) vs Public ₹3,999. No bank / reimbursement language.
+**Feel:** Identity quiet; membership pitch premium — Corporate ₹1,999 + free Praani earbuds (earbuds) vs Public ₹3,999. No [banned wording] / [banned wording] language.
 
 **Current:** `preview/profile-you-premium` (`a1d0f81`) — `MembershipPitchCard`, `ProfileIdentityCard`, `screens/Profile/index.tsx`.
 

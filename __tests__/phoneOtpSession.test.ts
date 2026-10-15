@@ -40,6 +40,6 @@ describe('phoneOtpSession', () => {
   it('classifies MSG91 OTP errors narrowly', () => {
     expect(isMsg91OtpAuthError('Verify your mobile with OTP')).toBe(true)
     expect(isMsg91OtpAuthError('Payment verification failed')).toBe(false)
-    expect(isMsg91OtpAuthError('AuthenticationFailure from bank')).toBe(false)
+    expect(isMsg91OtpAuthError('AuthenticationFailure from provider')).toBe(false)
   })
 })

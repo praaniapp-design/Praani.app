@@ -84,20 +84,17 @@ const C = ProductCopy.membership
 
 /** Localhost / Expo web only — walk post-Razorpay UI without charging. */
 function isLocalPostPayPreview(routeMode?: string): boolean {
-  if (routeMode === 'previewPostPay') {
-    return true
-  }
+  // Never active on a real host: the preview skips payment and shows made-up member data.
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
     return false
   }
   try {
     const host = window.location.hostname
-    const local = host === 'localhost' || host === '127.0.0.1'
-    if (!local) {
+    if (host !== 'localhost' && host !== '127.0.0.1') {
       return false
     }
     const params = new URLSearchParams(window.location.search)
-    return params.get('preview') === 'postpay'
+    return routeMode === 'previewPostPay' || params.get('preview') === 'postpay'
   } catch {
     return false
   }
@@ -948,7 +945,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         setError(toUserFacingError(e, C.errors.otpRequired))
         setFlow('otp')
         clearPhoneOtpSession()
-      } else if (lower.includes('confirming') || lower.includes('bank')) {
+      } else if (lower.includes('confirming') || lower.includes('processing')) {
         const msg = toUserFacingError(e, C.errors.paymentConfirming)
         setError(msg)
         showUserMessage('Payment', msg)
@@ -1328,7 +1325,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       ? C.planTest
       : C.planStandard
 
-  const payDisabled = flow === 'details' && !acceptedTerms
+  // Pay stays tappable: tapping it with something missing shows exactly what to fix.
+  const payDisabled = false
   const planDisabled = flow === 'plan' && !memberType
 
   const amountLabel = paidSummary
@@ -1440,6 +1438,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                     </Text>
                   </Text>
                 </View>
+              ) : null}
+              {flow === 'details' && Object.keys(fieldErrors).filter((k) => k !== 'plan').length > 0 ? (
+                <Text style={styles.error} accessibilityRole="alert">
+                  {C.errors.fixHighlighted}
+                </Text>
               ) : null}
               {fieldErrors.terms ? <Text style={styles.error}>{fieldErrors.terms}</Text> : null}
               {flow === 'details' ? <Text style={styles.payNote}>{C.payReassurance}</Text> : null}

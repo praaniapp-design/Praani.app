@@ -98,7 +98,7 @@ Home has about 15 cards (Today's plan, Your First Week, check-in, Yoga, Breathe,
 - **M2.** The mood hints on the Moment card ("Overwhelmed · Worried · Drained") look tappable but only open step 1. Pre-select the mood so the "3 taps" promise holds.
 - **M3.** "Okay, just need a reset" still asks "What's behind it?". It should go straight to the time hero or the 60-second reset.
 - **M4.** "60-Second Reset" lasts **1:30**. Rename it or trim it. It hurts trust in all the other durations.
-- **M5.** The forbidden word **"bank"** appears in user-facing copy: "Payment received — confirming with the bank…" (`constants/ProductCopy.ts:205`, `services/billing/kitCheckout.ts:204`). `copy:lint` passes, so it doesn't cover these files.
+- **M5.** The forbidden word **"[banned wording]"** appears in user-facing copy: "Payment received — confirming with the [banned wording]…" (`constants/ProductCopy.ts:205`, `services/billing/kitCheckout.ts:204`). `copy:lint` passes, so it doesn't cover these files.
 - **M6.** Copy bugs: You/Profile "Keep desk-day resets energy." (broken sentence). "free Praani earbuds (earbuds) — supports Soft Listening" is jargon. The Home tip "Today's plan supports your day — not a second catalogue… Walk stays on Home." reads like internal notes.
 - **M7.** Welcome says "Move. Breathe. Find calm. — yoga, breath, resets, and sound". It never mentions work, one minute, or voice, and Home leads with yoga/workout photos ("Sunday Ease", "Workout video 25 min").
 - **M8.** Routing concentration: "After a Setback" is the top pick for 11/94 paths. "After a Difficult Interaction" and "When You Feel Drained" win only 1 each. Re-balance the tags.

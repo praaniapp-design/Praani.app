@@ -43,9 +43,8 @@ export function parseEmailDomain(email: string): string | null {
 }
 
 /**
- * Honor-system corporate / banking work email.
- * Accepts bankofbaroda.co.in, bankofbaroda.com, bankofbaroda.bank.in, and any
- * other non-consumer domain. Does not MX/OTP-verify.
+ * Honor-system corporate work email.
+ * Accepts any non-consumer domain (for example name@company.co.in). Does not MX/OTP-verify.
  */
 export function isCorporateWorkEmail(email: string): boolean {
   const domain = parseEmailDomain(email)

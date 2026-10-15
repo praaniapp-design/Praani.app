@@ -60,7 +60,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'What Praani is — and is not',
         paragraphs: [
-          'Praani offers yoga, breathing, walking, sound, meditation, and written self-help. Sessions are general wellness. They are not medical advice, diagnosis, treatment, or emergency care.',
+          'Praani offers yoga, breathing, walking, sound, guided audio, and written self-help. Sessions are general wellness. They are not medical advice, diagnosis, treatment, or emergency care.',
           'Do not use Praani as a substitute for a doctor, therapist, or emergency services. If you are in crisis in India, call Tele-MANAS 14416 or emergency 112. Read the Health disclaimer for the full notice.',
         ],
       },
@@ -244,7 +244,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'How to ask',
         paragraphs: [
-          `Email ${SUPPORT} with your registered mobile number and, if you have it, the receipt number. Refunds that we approve return through Razorpay to the original method. Bank timing is outside our control, usually a few working days.`,
+          `Email ${SUPPORT} with your registered mobile number and, if you have it, the receipt number. Refunds that we approve return through Razorpay to the original method. Timing after approval depends on your payment provider, usually a few working days.`,
         ],
       },
     ],
@@ -296,7 +296,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Not medical advice',
         paragraphs: [
-          'Yoga, breathwork, walking, sound, meditation, Mind Guide, and any written prompts in Praani are for general wellness and education. They are not a medical device, not psychotherapy, and not a diagnosis or treatment of any condition.',
+          'Yoga, breathwork, walking, sound, guided audio, Mind Guide, and any written prompts in Praani are for general wellness and education. They are not a medical device, not psychotherapy, and not a diagnosis or treatment of any condition.',
           'Consult a qualified clinician before starting exercise or breathwork if you are pregnant, have heart or lung disease, injury, dizziness, panic, or any condition that makes exertion or breath-holding unwise.',
         ],
       },

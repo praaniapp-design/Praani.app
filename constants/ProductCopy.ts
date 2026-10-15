@@ -55,7 +55,7 @@ export const ProductCopy = {
     planStandardIncludes: 'Full studio library · 12 months from purchase',
     planStandardBullets: ['Full studio access', '12 months from the day you pay'] as const,
     oneTimeNote: 'One-time payment · does not renew automatically',
-    payReassurance: 'One-time · secure payment · invoice on this phone.',
+    payReassurance: 'One-time · secure payment · receipt in Profile.',
     sectionDetails: 'Your details',
     sectionPay: 'Pay',
     sectionIdentity: 'You',
@@ -210,6 +210,7 @@ export const ProductCopy = {
       alreadyRegisteredNoPin:
         'This mobile is already registered. Sign in if you have a PIN, or contact support.',
       unavailable: 'Membership service is unavailable. Refresh and try again.',
+      fixHighlighted: 'Please fix the highlighted fields.',
       paymentFailed: 'Payment could not be completed.',
       paymentConfirming:
         'Payment received — we’re confirming it now. Give it a moment, then try again.',

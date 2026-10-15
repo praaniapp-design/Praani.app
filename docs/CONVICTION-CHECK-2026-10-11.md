@@ -5,7 +5,7 @@
 Setup: 6 full runs. Viewports 390×844 and 360×740, each at Tue 09:30, Wed 15:00 and Thu 21:30.
 Each run goes: cold start → Welcome → privacy → mood → situation → need → first reset (with the music bed) → Better → earbuds moment → See membership → back → reload `/` → Home → What's on your mind → Explore → program Day 1 (intro → reset → action → done) → Home → Progress → Sounds → You → next day (Home, program, Moment).
 Script: `scripts/shot-final-journey.mjs`. Shots: `shots/final-NN-<step>-<day>-<width>.png` (186 files).
-Results: 0 page errors. The scan of every screen's text found no meditation, Listen, reimbursement, bank, undefined or NaN.
+Results: 0 page errors. The scan of every screen's text found no meditation, Listen, [banned wording], [banned wording], undefined or NaN.
 
 Scores are out of 10 for Clarity / Premium / Conviction.
 
@@ -67,7 +67,7 @@ Scores are out of 10 for Clarity / Premium / Conviction.
 
 **Question:** after the first minute, does a corporate employee feel that ₹1,999 a year is an easy yes?
 **What decides it:** (1) the app helps right away, (2) free Praani earbuds (Welcome Kit, free Praani earbuds).
-**Rules kept:** no fake reviews, testimonials or invented stats. Proof chips only use the user's own on-device history. The words reimbursement and bank appear nowhere a user can see them. When billing is off, the path stays honest ("Checkout opens when payment is live"), so there is no checkout button that goes nowhere.
+**Rules kept:** no fake reviews, testimonials or invented stats. Proof chips only use the user's own on-device history. The words [banned wording] and [banned wording] appear nowhere a user can see them. When billing is off, the path stays honest ("Checkout opens when payment is live"), so there is no checkout button that goes nowhere.
 
 Scores run 1–5 on three axes: **Clarity** (do I know what this is and what to do?), **Premium** (does it feel crafted?), **Conviction** (does it move me toward yes?). Viewports: 390×844 and 360×740. Every screenshot is in `shots/`; the 360 versions end in `-360`.
 

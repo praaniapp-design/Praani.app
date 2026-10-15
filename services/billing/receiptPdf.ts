@@ -98,7 +98,7 @@ export function receiptFinancialYear(paidAt: string) {
   return indianFinancialYearFromDate(d)
 }
 
-/** Words kept lowercase mid-name, so orgs read "Bank of Baroda". */
+/** Words kept lowercase mid-name, so orgs read "House of Acme". */
 const PARTICLES = new Set(['of', 'and', 'the', 'for', 'at', 'in', 'on', 'to', 'de', 'da'])
 
 /** Names arrive as typed ("bala", "bob"); a receipt should not shout or mumble. */

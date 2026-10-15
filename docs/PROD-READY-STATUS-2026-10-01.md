@@ -17,7 +17,7 @@
 | Center green FAB → Moment → time-based sessions · label **Moment** | **PASS** |
 | Dock: Home · Sounds · Moment · Progress · **You** | **PASS** |
 | Walk on Home (not center FAB) | **PASS** |
-| Corporate free Praani earbuds · no bank / reimbursement | **PASS** |
+| Corporate free Praani earbuds · no [banned wording] / [banned wording] | **PASS** |
 | Soft invite after ≥1 complete · not auto-open · not cold Home commerce | **PASS** |
 | Razorpay / Listen | **OUT OF SCOPE** — honest deferral UI only |
 

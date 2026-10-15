@@ -26,7 +26,7 @@ const SECTIONS: readonly { t: string; items: readonly string[] }[] = [
   {
     t: 'Backed up when you sign in',
     items: [
-      'Signed in with your mobile, your mood check-ins, habits, journeys, yoga and meditation history, and daily practice totals save to your own Praani account, so they follow you to a new phone.',
+      'Signed in with your mobile, your mood check-ins, habits, journeys, yoga and guided-session history, and daily practice totals save to your own Praani account, so they follow you to a new phone.',
       'You can clear this from You, Manage data.',
     ],
   },

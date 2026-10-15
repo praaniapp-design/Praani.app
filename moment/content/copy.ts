@@ -17,7 +17,7 @@ export const ONBOARDING = {
 
 /**
  * LOCK: COPY-MEMBERSHIP-P1.md (Praani_Trainer) — wire exactly.
- * NEVER: reimbursement · bank · bank employee.
+ * Locked: no reimbursement-style or financial-sector framing.
  */
 export const MEMBERSHIP = {
   title: 'Corporate membership',

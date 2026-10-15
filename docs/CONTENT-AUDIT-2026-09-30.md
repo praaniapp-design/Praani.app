@@ -3,15 +3,15 @@
 **Branch:** `preview/ceo-launch-p0` (OLD studio Home + premium breathe orb)  
 **Served:** `http://127.0.0.1:8082`  
 **Scope:** Inventory + light spot-test. **No Home UX changes.** Live wellness untouched.  
-**Audience lens:** India corporate desk user (~₹ membership + free Praani earbuds). Never bank/reimbursement in product.
+**Audience lens:** India corporate desk user (~₹ membership + free Praani earbuds). Never [banned wording]/[banned wording] in product.
 
 ---
 
 ## Executive summary
 
-Studio shelves are **deep** (yoga courses, video playlists, sounds, mind situations). The **first-session conviction path is thin** on this Home: Moment/Soft Listening (desk-native, kit-tied) lives in-repo but is **not on Home**. Meditate essentials are only **3** sessions and the extended library shows **unavailable**. Membership framing is correct (Corporate ₹1,999 + Welcome Kit; no reimbursement pitch), but the plan card under-sells the the free earbuds kit value vs the Home strip.
+Studio shelves are **deep** (yoga courses, video playlists, sounds, mind situations). The **first-session conviction path is thin** on this Home: Moment/Soft Listening (desk-native, kit-tied) lives in-repo but is **not on Home**. Meditate essentials are only **3** sessions and the extended library shows **unavailable**. Membership framing is correct (Corporate ₹1,999 + Welcome Kit; no [banned wording] pitch), but the plan card under-sells the the free earbuds kit value vs the Home strip.
 
-Spot-tests: **8/8 pass** (Home, daily flow → premium breathe, yoga, meditate, sounds, walk, membership kit framing, no bank/reimburse).
+Spot-tests: **8/8 pass** (Home, daily flow → premium breathe, yoga, meditate, sounds, walk, membership kit framing, no [banned wording]/[banned wording]).
 
 ---
 
@@ -120,7 +120,7 @@ Home yoga hub shows time-of-day pick, beginner trio, 5-day path, filterable clas
 | Soft Listening | 1 (`listen-kit-soft`) | **kitTied**, 3 min, `soft-listening-bed.mp3` present |
 | Stubs flagged | 0 | |
 
-Moment copy locks: **NEVER reimbursement · bank · bank employee.** Welcome Kit = free Praani earbuds with Corporate.
+Moment copy locks: **NEVER [banned wording] · [banned wording] · [banned wording].** Welcome Kit = free Praani earbuds with Corporate.
 
 ### Soft Listening / Welcome Kit copy (product)
 
@@ -128,7 +128,7 @@ Moment copy locks: **NEVER reimbursement · bank · bank employee.** Welcome Kit
 - **ProductCopy:** Welcome Kit included; free Praani earbuds on benefits / home strip / gift lines
 - **Live membership plan card (spot):** “Welcome Kit included” — **no earbud amount is shown anywhere (by design)**
 - **Legacy:** `constants/KitPricing.ts` still names `Wellness kit + Bluetooth headphones` (not user-facing path for current membership copy)
-- **docs/employee-kit.md** still mentions bank email domains (docs only — not product UI)
+- **docs/employee-kit.md** still mentions [banned wording] email domains (docs only — not product UI)
 
 ---
 
@@ -143,7 +143,7 @@ Moment copy locks: **NEVER reimbursement · bank · bank employee.** Welcome Kit
 | 5 | Meditate hub | **PASS** | Essentials + tools; extended library unavailable |
 | 6 | Sounds tab | **PASS** | 13 loops, Tap to play |
 | 7 | Walk screen | **PASS** | Intentional walk CTA |
-| 8 | Membership Corporate + kit; no bank/reimburse | **PASS** | ₹1,999 + Welcome Kit included; no reimbursement copy |
+| 8 | Membership Corporate + kit; no [banned wording]/[banned wording] | **PASS** | ₹1,999 + Welcome Kit included; no [banned wording] copy |
 
 Broken / empty / stub notes:
 
@@ -187,7 +187,7 @@ shots/audit-2026-09-30-membership.png
 8. Plan card says “Welcome Kit included” but **doesn’t show the amount on-card** (Home strip does) — weaken value anchoring at pay decision.
 9. No in-product “what’s in the kit” visual/spec beyond copy (earbuds worth framing exists in Moment copy, not studio membership chrome).
 10. Extended meditate library unavailable undermines “full studio” bullet at paywall.
-11. **PASS:** no bank / reimbursement / employer-claim language in product UI (payment “confirming with the bank” is payment-processor status only — OK).
+11. **PASS:** no [banned wording] / [banned wording] / employer-claim language in product UI (payment “confirming with the [banned wording]” is payment-processor status only — OK).
 
 ---
 
@@ -197,7 +197,7 @@ shots/audit-2026-09-30-membership.png
 | --- | --- | --- | --- |
 | **P0** | **Desk-first first session pack** (content only; wire later without redesigning Home chrome) — 5–7 scripts: Settle In, Between Calls, Eyes/Gaze, Jaw, Soft Listening. Reuse Moment heroes. | Converts “open app once” → felt calm in under 2 min | Low (content already drafted in `moment/content/sessions.ts`) |
 | **P0** | **Meditate essentials → 12–15** short India-desk sessions (2–6 min): after Slack spike, before 1:1, post-lunch slump, commute wind-down. Fix or replace extended library fetch. | Paywall “full studio” must feel true | Med |
-| **P0** | **Membership kit value on plan card** — show “Free Praani earbuds” + one line what’s in kit (earbuds). Still never bank/reimbursement. | Closes pay-decision gap | Low (copy/constants only) |
+| **P0** | **Membership kit value on plan card** — show “Free Praani earbuds” + one line what’s in kit (earbuds). Still never [banned wording]/[banned wording]. | Closes pay-decision gap | Low (copy/constants only) |
 | **P1** | **Daily Flow yoga rotation** — map weekdays to chair/corporate/desk courses (`corporate-desk-8`, `chair-*`, `stress-relief-15`, …) instead of always `morning-flow`. | Return variety without Home UX change | Low |
 | **P1** | **Workplace video “moments” shelf copy** — curate 8–10 PsychHub/HAW clips with desk labels (“After hard feedback”, “Before boardroom”) as a guided playlist. | Corporate relevance without new video shoot | Low–Med |
 | **P1** | **Soft Listening audio quality pass** — confirm bed loudness + alternate bed for noisy open offices; optional second kit-tied listen. | Makes kit story experiential | Med |
@@ -229,5 +229,5 @@ shots/audit-2026-09-30-membership.png
 ## 6. Guardrails reconfirmed
 
 - No Home UX changes in this audit.
-- Product copy: **no** reimbursement / bank-employee framing.
+- Product copy: **no** [banned wording] / [banned wording] framing.
 - Preview branch only for doc + audit shots.

@@ -77,6 +77,23 @@ type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'HeadphoneClaim'>
 }
 
+/** localhost only: ?preview=claim-pending|packed|shipped|delivered|form lets us walk these screens without a backend. */
+function localClaimPreview(): string | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return null
+  }
+  try {
+    const host = window.location.hostname
+    if (host !== 'localhost' && host !== '127.0.0.1') {
+      return null
+    }
+    const v = new URLSearchParams(window.location.search).get('preview')
+    return v && v.startsWith('claim-') ? v.slice(6) : null
+  } catch {
+    return null
+  }
+}
+
 function addDays(from: Date, days: number): Date {
   const d = new Date(from)
   d.setDate(d.getDate() + days)
@@ -99,7 +116,9 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     }
     goToMainHome(navigation)
   }
-  const { username, displayName, isPro } = useEntitlements()
+  const { username, displayName, isPro: isProReal } = useEntitlements()
+  const preview = localClaimPreview()
+  const isPro = isProReal || Boolean(preview)
   const [fullName, setFullName] = useState(displayName ?? '')
   const [accountMobile, setAccountMobile] = useState(username ?? '')
   const [organizationName, setOrganizationName] = useState('')
@@ -143,6 +162,41 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   }, [cooldown])
 
   const refresh = useCallback(async () => {
+    if (preview) {
+      const t = new Date('2026-10-15T10:00:00+05:30').toISOString()
+      if (preview === 'form') {
+        setEmailVerified(true)
+        setOrganizationEmail('asha.rao@acme-labs.com')
+        setStatusReady(true)
+        return
+      }
+      setAlreadyClaimed(true)
+      setClaim({
+        id: 'preview',
+        status: preview,
+        createdAt: t,
+        packedAt: preview === 'pending' ? null : t,
+        shippedAt: preview === 'shipped' || preview === 'delivered' ? t : null,
+        deliveredAt: preview === 'delivered' ? t : null,
+        courier: preview === 'shipped' || preview === 'delivered' ? 'Courier' : null,
+        trackingRef: preview === 'shipped' || preview === 'delivered' ? 'TRK-0000' : null,
+        name: 'Asha Rao',
+        street: '12 MG Road, Indiranagar',
+        line2: '',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        pin: '560038',
+        mobile: '9845012345',
+      })
+      setShipName('Asha Rao')
+      setShipStreet('12 MG Road, Indiranagar')
+      setShipCity('Bengaluru')
+      setShipState('Karnataka')
+      setShipPin('560038')
+      setShipMobile('9845012345')
+      setStatusReady(true)
+      return
+    }
     try {
       await ensureKitAuthSession()
       const supabase = getSupabase()
@@ -222,7 +276,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     } finally {
       setStatusReady(true)
     }
-  }, [displayName, username])
+  }, [displayName, username, preview])
 
   useFocusEffect(
     useCallback(() => {

@@ -16,7 +16,7 @@
 | Home = OLD Wednesday Open studio (no sphere on Home) | **PASS** — `HomeConceptStudio` + Daily Flow; Moment sphere only via green FAB → `/moment` |
 | Center FAB = Moment (green) → MomentHome → time-based sessions | **PASS** |
 | Walk on Home card/chip, not center FAB | **PASS** |
-| No bank / reimbursement language; Corporate free Praani earbuds OK | **PASS** — plan card shows `Free Praani earbuds` |
+| No [banned wording] / [banned wording] language; Corporate free Praani earbuds OK | **PASS** — plan card shows `Free Praani earbuds` |
 
 ---
 
@@ -72,7 +72,7 @@ Only `studio-library` ids (resolve via `getYogaCourseById`).
 3. Tap **green Moment** FAB → sphere → **Yes** → ~90s–2 min desk session; Close returns clean.
 4. Deep link Soft Listening: `/moment/session/listen-kit-soft` — captions always; tap **Try again** if web blocks autoplay.
 5. **Meditate** (`/listen`): Start here shows many desk sessions; Library/Featured should not say unavailable.
-6. **Membership** (`/membership`): Corporate ₹1,999 + **Free Praani earbuds**; no reimbursement copy.
+6. **Membership** (`/membership`): Corporate ₹1,999 + **Free Praani earbuds**; no [banned wording] copy.
 
 ### Shots
 ```
@@ -96,7 +96,7 @@ shots/overnight-2026-10-01-membership.png
 | Soft Listening captions + Try again clears fail | PASS |
 | Meditate essentials expanded; extended not “unavailable” | PASS |
 | free Praani earbuds on plan card | PASS |
-| No bank/reimbursement | PASS |
+| No [banned wording]/[banned wording] | PASS |
 | Yoga rotation chip on Home (e.g. Focus balance Thu) | PASS |
 
 ---
@@ -126,4 +126,4 @@ Expect overnight P0 clarity/desk/meditate/kit commit(s) plus Soft Listening audi
 
 - Preview branch only; remote `bb109098/Praani-from-wellness`.
 - No push to wellness / live praani.app.
-- No bank / reimbursement product copy.
+- No [banned wording] / [banned wording] product copy.

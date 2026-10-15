@@ -54,5 +54,5 @@ Render prompt (as used by `_gen/tts_render_batch.py`):
 
 ## QA notes
 - Grounding cue: **Close the laptop lid (or put it out of reach)**.
-- Banned list checked: no 'close your eyes', 'deep breath', breath-count, imagery, mystical words, therapy claims, 'journey', 'reimbursement', 'bank'.
+- Banned list checked: no 'close your eyes', 'deep breath', breath-count, imagery, mystical words, therapy claims, 'journey', '[banned wording]', '[banned wording]'.
 - Soft style tags are stripped by the render script; only [short/medium/long pause] reach the voice.
