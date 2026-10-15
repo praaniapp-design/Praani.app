@@ -39,6 +39,16 @@ import { FONT, RESET_PALETTE as P } from '../theme/resetPalette'
 import { fmtDuration } from '../utils/duration'
 import { qaNow } from '../utils/qaNow'
 import { webStyle } from '../utils/webStyle'
+import { LockGlyph } from '../components/LockGlyph'
+import { useEntitlement } from '../../hooks/useEntitlement'
+import { openMembershipScreen } from '../../services/billing/membershipNav'
+import {
+  RESET_LOCK_LINE,
+  canPlayReset,
+  entitlementOpen,
+  freeDaysFor,
+  programLockLine,
+} from '../logic/access'
 
 type Nav = StackNavigationProp<MainStackParamList, 'ResetExplore'>
 const WEB = Platform.OS === 'web'
@@ -115,8 +125,10 @@ function Row({
   last,
   closed,
   hideLine,
+  locked,
 }: {
   hideLine?: boolean
+  locked?: boolean
   t: ResetTrack
   onPress: () => void
   now: Date
@@ -132,7 +144,7 @@ function Row({
       accessibilityRole="button"
       accessibilityLabel={`${t.title}, ${fmtDuration(t.duration_sec)}${fresh ? ', new' : ''}${
         done ? ', played today' : ''
-      }`}
+      }${locked ? `, ${RESET_LOCK_LINE}` : ''}`}
       disabled={closed}
       style={({ pressed }) => [
         s.row,
@@ -178,7 +190,11 @@ function Row({
               <Text style={s.newT}>New</Text>
             </View>
           ) : null}
-          {hideLine ? null : (
+          {locked ? (
+            <Text style={s.rowS} numberOfLines={1}>
+              {RESET_LOCK_LINE}
+            </Text>
+          ) : hideLine ? null : (
             <Text style={s.rowS} numberOfLines={1}>
               {lead === 'quick'
                 ? 'Nothing wrong, just a reset'
@@ -202,6 +218,8 @@ function Row({
               strokeLinejoin="round"
             />
           </Svg>
+        ) : locked ? (
+          <LockGlyph color={P.muted} />
         ) : hideLine ? null : (
           <View style={{ height: 14 }} />
         )}
@@ -215,11 +233,14 @@ function ProgramCard({
   ready,
   st,
   onPress,
+  lockLine,
 }: {
   p: Program
   ready: boolean
   st: ProgramStatus
   onPress: () => void
+  /** Set when part or all of the program is paid and the listener has no membership. */
+  lockLine?: string
 }) {
   const label = !ready
     ? 'Soon'
@@ -256,7 +277,8 @@ function ProgramCard({
           ]}
         />
       ) : null}
-      <View style={[s.pPill, !ready && s.pPillSoon]}>
+      <View style={[s.pPill, !ready && s.pPillSoon, s.pPillRow]}>
+        {lockLine && freeDaysFor(p.id) === 0 ? <LockGlyph size={12} color={P.muted} /> : null}
         <Text style={s.pPillT}>{label}</Text>
       </View>
       <Text style={s.pT}>{p.title}</Text>
@@ -273,7 +295,7 @@ function ProgramCard({
           ))}
         </View>
       ) : (
-        <Text style={s.pFoot}>{ready ? p.sub : 'Coming soon'}</Text>
+        <Text style={s.pFoot}>{ready ? lockLine ?? p.sub : 'Coming soon'}</Text>
       )}
     </Pressable>
   )
@@ -324,6 +346,8 @@ export default function ResetExploreScreen(): React.ReactElement {
   const navigation = useNavigation<Nav>()
   const insets = useSafeAreaInsets()
   const tabPad = useStudioHubTabBarPadding()
+  const ent = useEntitlement()
+  const gatesOpen = entitlementOpen(ent)
   const [now] = useState(() => qaNow() ?? new Date())
   const [log, setLog] = useState<ResetEntry[]>([])
   const [open, setOpen] = useState<Record<string, boolean>>({})
@@ -336,7 +360,10 @@ export default function ResetExploreScreen(): React.ReactElement {
   const done = useMemo(() => doneTodaySet(log, now), [log, now])
   const pick = useMemo(() => pickReset(now, done), [now, done])
   const rightNow = [pick.hero, ...pick.alts].slice(0, 3)
-  const go = (t: ResetTrack) => navigation.navigate('MomentHome', { trackId: t.id })
+  const isLocked = (t: ResetTrack) => !canPlayReset(t.id, ent)
+  // Locked rows open membership straight away (no player that bounces back).
+  const go = (t: ResetTrack) =>
+    isLocked(t) ? openMembershipScreen() : navigation.navigate('MomentHome', { trackId: t.id })
   // Windowed tracks (Monday Dread) stay listed outside their window, dimmed with when they open.
   const shelves = EXPLORE_GROUPS.map((g) => ({
     ...g,
@@ -389,6 +416,7 @@ export default function ResetExploreScreen(): React.ReactElement {
                       p={p}
                       ready={ready}
                       st={pst}
+                      lockLine={gatesOpen || pst.enrolled ? undefined : programLockLine(p.id)}
                       onPress={() => ready && navigation.navigate('Program', { programId: p.id })}
                     />
                   )
@@ -407,6 +435,7 @@ export default function ResetExploreScreen(): React.ReactElement {
                 done={done.has(t.id)}
                 lead={k === 0 ? 'hero' : undefined}
                 hideLine={!!sharedLine(rightNow)}
+                locked={isLocked(t)}
                 last={k === rightNow.length - 1}
                 onPress={() => go(t)}
               />
@@ -430,6 +459,7 @@ export default function ResetExploreScreen(): React.ReactElement {
                       now={now}
                       done={done.has(t.id)}
                       closed={closed}
+                      locked={isLocked(t)}
                       last={k === rows.length - 1 && more <= 0}
                       onPress={() => (closed ? undefined : go(t))}
                     />
@@ -603,6 +633,7 @@ const s = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(233,201,139,.45)',
   },
+  pPillRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pPillSoon: { backgroundColor: 'transparent', borderColor: 'rgba(225,236,226,.25)' },
   pPillT: {
     color: '#E9C98B',

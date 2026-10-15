@@ -10,6 +10,10 @@ import { Orb } from '../Orb'
 import { BeginButton } from './BeginButton'
 import { Pill } from './Pill'
 import { ResetFlow } from './ResetFlow'
+import { LockGlyph } from '../LockGlyph'
+import { useEntitlement } from '../../../hooks/useEntitlement'
+import { openMembershipScreen } from '../../../services/billing/membershipNav'
+import { RESET_LOCK_LINE, canPlayReset } from '../../logic/access'
 import { injectMomentCss } from '../../css/injectMomentCss'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { MOODS, type MoodId, type NeedId, type SituationId } from '../../content/mind'
@@ -75,6 +79,7 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
     () => (mood && situation ? needsFor(mood, situation, undefined, now) : []),
     [mood, situation, now]
   )
+  const ent = useEntitlement()
   const result: MindResult | null = useMemo(
     () =>
       mood
@@ -213,6 +218,11 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
   }, [nav])
 
   const play = (tr: Tagged) => {
+    // The reset picked for you is always free; the alternatives are part of membership.
+    if (!canPlayReset(tr.id, ent, { picked: tr.id === result?.track.id })) {
+      openMembershipScreen()
+      return
+    }
     if (mood) {
       void saveMindAnswers({ mood, situation: situation ?? undefined, need: need ?? undefined })
     }
@@ -225,6 +235,7 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
       <ResetFlow
         key={playId}
         initialTrackId={playId}
+        unlocked
         onClose={() => setStep('result')}
         onElse={() => {
           setSituation(null)
@@ -371,10 +382,20 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
                     onPress={() => play(a)}
                     style={s.altRow}
                     accessibilityRole="button"
-                    accessibilityLabel={a.title}
+                    accessibilityLabel={
+                      canPlayReset(a.id, ent) ? a.title : `${a.title}, ${RESET_LOCK_LINE}`
+                    }
                   >
-                    <Text style={s.altT}>{a.title}</Text>
-                    <Text style={s.altD}>{fmtDuration(a.duration_sec)}</Text>
+                    <View style={{ flex: 1, paddingRight: 12 }}>
+                      <Text style={s.altT}>{a.title}</Text>
+                      {canPlayReset(a.id, ent) ? null : (
+                        <Text style={s.altLock}>{RESET_LOCK_LINE}</Text>
+                      )}
+                    </View>
+                    <View style={s.altRight}>
+                      {canPlayReset(a.id, ent) ? null : <LockGlyph color={P.muted} />}
+                      <Text style={s.altD}>{fmtDuration(a.duration_sec)}</Text>
+                    </View>
                   </Pressable>
                 ))}
               </View>
@@ -467,11 +488,14 @@ const s = StyleSheet.create({
   altRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'baseline',
-    paddingVertical: 13,
+    alignItems: 'center',
+    minHeight: 56,
+    paddingVertical: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: P.line,
   },
-  altT: { color: P.ink, fontFamily: FONT.display, fontSize: 16.5, flex: 1, paddingRight: 12 },
+  altT: { color: P.ink, fontFamily: FONT.display, fontSize: 16.5 },
+  altLock: { color: P.muted, fontFamily: FONT.ui, fontSize: 14, marginTop: 2 },
+  altRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   altD: { color: P.muted, fontFamily: FONT.ui, fontSize: 14 },
 })

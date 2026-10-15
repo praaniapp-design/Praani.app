@@ -285,6 +285,59 @@ export const PROGRAMS: Program[] = [
       },
     ],
   },
+  {
+    id: 'focus-and-start-5d',
+    released: true,
+    code: 'fcs',
+    title: 'Focus and Start',
+    sub: '5 days · about 2 min a day',
+    goal: 'Get started when you are stuck, and stay on one thing when your head is everywhere.',
+    order: 5,
+    completion:
+      "Five days done. You can start small, empty the open tabs, hold one task, pick the one thing, and sort what is truly urgent. They're all in Explore for the next time your focus slips.",
+    days: [
+      {
+        n: 1,
+        title: 'Start Small',
+        core: 'when-you-cant-start',
+        action: 'Choose one small step you can finish in two minutes, and do it now.',
+        intro:
+          "Day one. Starting is the hardest part of most tasks, and you don't need to feel ready for it. Today, after this reset, choose one small step you can finish in two minutes. Then do it.",
+      },
+      {
+        n: 2,
+        title: 'Empty the Tabs',
+        core: 'too-many-tabs-open',
+        action: 'Write three open items, close every tab that is not your task.',
+        intro:
+          "Day two. When your head has too many tabs open, it isn't that you can't focus. Unfinished things are tapping you on the shoulder. Today, write down three of them. Then close every tab that isn't your task.",
+      },
+      {
+        n: 3,
+        title: 'One Task, One Screen',
+        core: 'when-you-cant-focus',
+        action: 'Work on one task, on one screen, for the next 25 minutes.',
+        intro:
+          "Day three. Your attention will wander, and that's normal. The skill is coming back each time you notice. Today, pick one task, keep one screen, and stay with it for 25 minutes.",
+      },
+      {
+        n: 4,
+        title: 'Pick the One Thing',
+        core: 'pick-the-one-thing',
+        action: 'Name the one thing that matters most today, and do it first.',
+        intro:
+          'Day four. When everything is asking for you, the list is not the problem. The order is. Today, after this reset, name the one thing that matters most. Do that one first.',
+      },
+      {
+        n: 5,
+        title: 'Urgent or Just Loud',
+        core: 'when-everything-feels-urgent',
+        action: 'Ask once: what happens if this waits an hour? Then decide.',
+        intro:
+          'Day five. Not everything that feels urgent is important, and not everything important is needed right now. Today, when something lands loud, ask one question. What happens if this waits an hour?',
+      },
+    ],
+  },
 ]
 
 export const PROGRAM_BY_ID: Record<string, Program> = Object.fromEntries(

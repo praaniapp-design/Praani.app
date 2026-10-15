@@ -29,6 +29,9 @@ import {
 } from './premium'
 import { Orb } from '../Orb'
 import { BeginButton } from './BeginButton'
+import { useEntitlement } from '../../../hooks/useEntitlement'
+import { openMembershipScreen } from '../../../services/billing/membershipNav'
+import { canPlayReset, entitlementOpen } from '../../logic/access'
 import { fmtDuration } from '../../utils/duration'
 import { PlaybackControls } from './PlaybackControls'
 import { Pill } from './Pill'
@@ -36,7 +39,7 @@ import { ProgressRing } from './ProgressRing'
 import { useResetPlayer } from './useResetPlayer'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { injectMomentCss } from '../../css/injectMomentCss'
-import { RESET_BY_ID, type IntentChip, type ResetTrack } from '../../content/resets'
+import { RESETS, RESET_BY_ID, type IntentChip, type ResetTrack } from '../../content/resets'
 import { nextRelated, pickReset } from '../../logic/routeReset'
 import { pickReason } from '../../logic/reason'
 import { proofChips } from '../../logic/proof'
@@ -99,6 +102,11 @@ type Props = {
   onFinished?: (trackId: string) => void
   /** Kicker while playing (programs: "Day 3 of 7"). */
   playKicker?: string
+  /**
+   * The caller already checked access for `initialTrackId` (a free program day, or the reset the picker chose).
+   * Without it, ResetFlow gates paid library resets itself.
+   */
+  unlocked?: boolean
 }
 
 export function ResetFlow({
@@ -113,7 +121,10 @@ export function ResetFlow({
   onFinished,
   playKicker,
   onReachedDone,
+  unlocked,
 }: Props) {
+  const ent = useEntitlement()
+  const open = entitlementOpen(ent)
   const dispatch = useAppDispatch()
   const isMember = useAppSelector((st) => st.billing.isPro)
   const momentPending = useAppSelector((st) => st.membershipPrompt.pendingFirstCompletion)
@@ -136,7 +147,15 @@ export function ResetFlow({
   const [offer, setOffer] = useState<ResetTrack | null>(null)
   const now = nowProp ?? new Date()
   const done = useMemo(() => doneTodaySet(log, now), [log, now.getDate()]) // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = useMemo(() => pickReset(now, done), [done, now.getHours(), now.getDate()]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Locked listeners are only ever offered free resets, so the hero is always one they can play.
+  const library = useMemo(
+    () => (open ? RESETS : RESETS.filter((t) => canPlayReset(t.id, ent))),
+    [open, ent]
+  )
+  const pick = useMemo(
+    () => pickReset(now, done, library),
+    [done, library, now.getHours(), now.getDate()]
+  ) // eslint-disable-line react-hooks/exhaustive-deps
   const reason = useMemo(() => pickReason(pick, now), [pick, now.getHours()]) // eslint-disable-line react-hooks/exhaustive-deps
   const proofs = useMemo(() => proofChips(log, now), [log]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -193,6 +212,11 @@ export function ResetFlow({
   const [budsHint, setBudsHint] = useState(false)
   const play = useCallback(
     (t: ResetTrack) => {
+      if (!(unlocked && t.id === initialTrackId) && !canPlayReset(t.id, ent)) {
+        // Paid reset: open membership. The screen stays where it is, so there is no dead end.
+        openMembershipScreen()
+        return
+      }
       setTrack(t)
       playingId.current = t.id
       setPhase('play')
@@ -200,7 +224,7 @@ export function ResetFlow({
       void takeBudsHint().then(setBudsHint)
       void player.load(t.id, t.duration_sec)
     },
-    [player]
+    [player, unlocked, initialTrackId, ent]
   )
 
   useEffect(() => {
@@ -224,7 +248,15 @@ export function ResetFlow({
         )
       }
     } else if (o === 'same') {
-      setOffer(nextRelated(track!.id, new Set([...done, track!.id]), undefined, now))
+      // Offer a related reset the listener can actually play; otherwise the free quick reset.
+      const skip = new Set([...done, track!.id])
+      if (!open) {
+        RESETS.forEach((t) => {
+          if (!canPlayReset(t.id, ent)) skip.add(t.id)
+        })
+      }
+      const rel = nextRelated(track!.id, skip, undefined, now)
+      setOffer(open || canPlayReset(rel.id, ent) ? rel : pick.quick)
     } else if (onElse) {
       void player.unload()
       onElse()

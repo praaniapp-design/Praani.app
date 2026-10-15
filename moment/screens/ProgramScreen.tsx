@@ -40,6 +40,10 @@ import {
 import { FONT, RESET_PALETTE as P } from '../theme/resetPalette'
 import { fmtDuration } from '../utils/duration'
 import { qaNow } from '../utils/qaNow'
+import { LockGlyph } from '../components/LockGlyph'
+import { useEntitlement } from '../../hooks/useEntitlement'
+import { openMembershipScreen } from '../../services/billing/membershipNav'
+import { canPlayProgramDay, entitlementOpen, freeDaysFor, type Entitlement } from '../logic/access'
 
 type Nav = StackNavigationProp<MainStackParamList, 'Program'>
 type Phase = 'overview' | 'intro' | 'reset' | 'action' | 'dayDone' | 'complete'
@@ -69,7 +73,17 @@ function Tick({ on }: { on: boolean }) {
   ) : null
 }
 
-function DayList({ p, states, current }: { p: Program; states: string[]; current: number | null }) {
+function DayList({
+  p,
+  states,
+  current,
+  ent,
+}: {
+  p: Program
+  states: string[]
+  current: number | null
+  ent: Entitlement
+}) {
   return (
     <View style={s.days}>
       {p.days.map((d, i) => {
@@ -102,9 +116,15 @@ function DayList({ p, states, current }: { p: Program; states: string[]; current
                 </Text>
               )}
             </View>
-            <Text style={s.dayDur}>
-              {RESET_BY_ID[d.core] ? fmtDuration(RESET_BY_ID[d.core].duration_sec + 15) : ''}
-            </Text>
+            {canPlayProgramDay(p.id, d.n, ent) || st === 'done' ? (
+              <Text style={s.dayDur}>
+                {RESET_BY_ID[d.core] ? fmtDuration(RESET_BY_ID[d.core].duration_sec + 15) : ''}
+              </Text>
+            ) : (
+              <View accessibilityLabel="Included with membership">
+                <LockGlyph color={P.muted} />
+              </View>
+            )}
           </View>
         )
       })}
@@ -116,6 +136,7 @@ export default function ProgramScreen(): React.ReactElement {
   const navigation = useNavigation<Nav>()
   const route = useRoute<RouteProp<MainStackParamList, 'Program'>>()
   const insets = useSafeAreaInsets()
+  const ent = useEntitlement()
   const reduced = useReducedMotion()
   const [now] = useState(() => qaNow() ?? new Date())
   const p = resolveProgram(route.params?.programId) ?? PROGRAM_BY_ID[FIRST_PROGRAM_ID]
@@ -169,13 +190,18 @@ export default function ProgramScreen(): React.ReactElement {
   )
 
   const begin = useCallback(async () => {
+    const first = st.complete ? 1 : st.current ?? 1
+    if (!canPlayProgramDay(p.id, first, ent)) {
+      openMembershipScreen()
+      return
+    }
     if (!st.enrolled || st.complete) {
       setState(await startProgram(p.id, now))
     }
     setDayN(st.complete ? 1 : st.current ?? 1)
     setOutcome(null)
     setPhase('intro')
-  }, [st, p.id, now])
+  }, [st, p.id, now, ent])
 
   const onCoreFinished = useCallback(async () => {
     setState(await finishProgramDay(p.id, dayN, undefined, now))
@@ -199,6 +225,7 @@ export default function ProgramScreen(): React.ReactElement {
         <ResetFlow
           key={`${p.id}-${dayN}`}
           initialTrackId={core.id}
+          unlocked
           now={now}
           onFinished={() => void onCoreFinished()}
           onClose={() => setPhase('intro')}
@@ -209,6 +236,7 @@ export default function ProgramScreen(): React.ReactElement {
   }
 
   const next = p.days.find((d) => d.n === dayN + 1)
+  const dayLocked = !canPlayProgramDay(p.id, st.complete ? 1 : st.current ?? 1, ent)
   const introSec = introAudio ? clip.dur / 1000 : 0
   return (
     <View style={s.root} testID={`program-${phase}`}>
@@ -274,7 +302,9 @@ export default function ProgramScreen(): React.ReactElement {
               {st.openNow || st.complete ? (
                 <BeginButton
                   label={
-                    st.complete
+                    dayLocked
+                      ? 'Unlock with membership'
+                      : st.complete
                       ? 'Start again'
                       : st.enrolled
                       ? `Begin Day ${st.current}`
@@ -298,8 +328,17 @@ export default function ProgramScreen(): React.ReactElement {
                 </View>
               )}
             </Stagger>
+            {dayLocked && (st.openNow || st.complete) ? (
+              <Text style={s.lockNote} testID="program-lock-note">
+                {freeDaysFor(p.id) > 0
+                  ? `Days 1–${freeDaysFor(
+                      p.id
+                    )} are free. The rest of this course is part of membership.`
+                  : 'This course is part of membership.'}
+              </Text>
+            ) : null}
             <Stagger i={4} reduced={reduced} style={{ width: '100%' }}>
-              <DayList p={p} states={st.states} current={st.current} />
+              <DayList p={p} states={st.states} current={st.current} ent={ent} />
             </Stagger>
           </View>
         ) : null}
@@ -401,7 +440,7 @@ export default function ProgramScreen(): React.ReactElement {
               </Text>
             </Stagger>
             <Stagger i={2} reduced={reduced} style={{ width: '100%' }}>
-              <DayList p={p} states={st.states} current={st.current} />
+              <DayList p={p} states={st.states} current={st.current} ent={ent} />
             </Stagger>
             <Stagger i={3} reduced={reduced} style={{ marginTop: 18, alignItems: 'center' }}>
               <Pill label="Done" strong onPress={exit} testID="program-done" />
@@ -503,6 +542,13 @@ const s = StyleSheet.create({
     fontSize: 14,
     textAlign: 'center',
     marginTop: 10,
+  },
+  lockNote: {
+    color: P.muted,
+    fontFamily: FONT.ui,
+    fontSize: 14,
+    textAlign: 'center',
+    marginTop: 14,
   },
   lockPill: {
     paddingHorizontal: 22,
