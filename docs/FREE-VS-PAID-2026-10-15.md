@@ -7,13 +7,13 @@ Rules live in `moment/logic/access.ts`. The membership value stack (`components/
 - The reset "What's on your mind?" picks first. Its alternatives are membership.
 - Work Stress Reset Days 1–2.
 - Breathe: Box, Coherent, Physiological sigh (3 of 8).
-- Desk yoga: first video of each playlist, first illustrated session.
+- Yoga: the first illustrated class (Morning wake-up) and the three guided sessions Neck Release, Between Meetings and Morning Wake-Up (guided sessions appear once all their voice clips are rendered and checked).
 - Sounds, Walk.
 
 ## Membership
 - The other 32 resets, picker alternatives.
 - Work Stress Reset Days 3–7, and all of Calm Before Meetings, Switch Off After Work, Confidence at Work, Focus and Start (27 of 29 program days).
-- Breathe: the other 5 techniques. Desk yoga: the other videos and sessions.
+- Breathe: the other 5 techniques. Yoga: the other illustrated classes and guided sessions. There is no third-party video anywhere in the app.
 
 ## Safe fallback
 Nothing locks when the paywall is off, the member is Pro, or the plan has not been fetched this session (`billing.entitlementsChecked`, never persisted). A failed sync never locks a member out.
