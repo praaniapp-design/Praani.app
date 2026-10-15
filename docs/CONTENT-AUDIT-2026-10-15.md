@@ -225,12 +225,11 @@ The paywall is only active when billing is configured (`isPaywallEnabled`). I ca
 - **"What's on your mind?"**: 3 taps, then the right reset out of those 44. It covers 15 situations and 8 moods.
 - **8 breathing techniques** with a visual pacer, **8 sound loops** and a **Walk** tracker.
 - **Desk yoga videos**: a long list of third-party videos. Treat these as a bonus, not the reason, until they are curated.
-- **Free Praani earbuds worth ₹1,500** with the work-email plan (₹1,999). The ₹3,999 plan does not include them.
+- **Free Praani earbuds** with the work-email plan (₹1,999). The ₹3,999 plan does not include them.
 - **One payment. It does not renew.**
 
 **The honest price maths.**
 - ₹1,999 with a work email runs **until 31 March**. Today (15 Oct) that is 167 days, about **₹12 a day**. In April it is about ₹5.5 a day.
-- Net of the earbuds' stated ₹1,500 retail value, the audio and courses cost about **₹499**. That is a legitimate, clear point: **"The earbuds are most of the price, and you get the app with them."** It is the strongest line in the whole offer, and it is already how the product frames it. Keep it factual: say "worth ₹1,500", not "free" without the condition.
 
 **What it will and won't do.**
 - It will give a corporate employee 1 minute that actually helps in a bad moment, in a voice that sounds like a capable colleague, plus a daily action.

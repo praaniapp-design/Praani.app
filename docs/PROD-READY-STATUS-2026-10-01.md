@@ -17,7 +17,7 @@
 | Center green FAB → Moment → time-based sessions · label **Moment** | **PASS** |
 | Dock: Home · Sounds · Moment · Progress · **You** | **PASS** |
 | Walk on Home (not center FAB) | **PASS** |
-| Corporate Welcome Kit ₹1,500 · no bank / reimbursement | **PASS** |
+| Corporate free Praani earbuds · no bank / reimbursement | **PASS** |
 | Soft invite after ≥1 complete · not auto-open · not cold Home commerce | **PASS** |
 | Razorpay / Listen | **OUT OF SCOPE** — honest deferral UI only |
 
@@ -42,7 +42,7 @@
 | 3 | Complete auto-opens membership | **PASS** — soft done first; invite only after Done / deferred Home |
 | 4 | Not now → membership / dead end | **PASS** — clears invite; Moment Not now → lighter/later |
 | 5 | Membership back / return | **PASS** — KitJoin `goBack` / `canGoBack` / Home fallback |
-| 6 | Kit ₹1,500 + interest CTA | **PASS** — above-fold plan note; Continue → deferred honest state |
+| 6 | free Praani earbuds + interest CTA | **PASS** — above-fold plan note; Continue → deferred honest state |
 | 7 | Error/offline/audio-fail upsell | **PASS** — captions / Try again / Exit only |
 | 8–10 | Daily Flow band / ids / dock | **PASS** — desk yoga rotation; dock rules held |
 | 11–13 | Soft Listening force / kit early | **PASS** — never quiet primary; zero-history → Settle In |
@@ -56,7 +56,7 @@
 
 - First-90s Moment spine + soft done + one soft invite  
 - Home free of cold membership interrupt  
-- Continuity-led membership copy + visible INR prices + Kit ₹1,500  
+- Continuity-led membership copy + visible INR prices + free Praani earbuds  
 - Honest payment deferral when `EXPO_PUBLIC_BILLING_DISABLED=true`  
 - Dock IA (Moment FAB labeled; You; Sounds ≠ Progress glyph)  
 - Settle In / Eye Ease / Between Calls cue quality  

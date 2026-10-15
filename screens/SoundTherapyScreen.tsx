@@ -25,7 +25,6 @@ import type { MainStackParamList } from '../types'
 import { saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { Icon } from '../components/ui/Icon'
 import { useAppSelector } from '../hooks/useAppSelector'
-import { MEMBERSHIP_HEADPHONES_RUPEES } from '../constants/MembershipPricing'
 import {
   DEFAULT_BED_TITLE,
   bedTitle,
@@ -264,7 +263,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                 testID="sounds-member-hint"
               >
                 <Text style={styles.bedHintT} numberOfLines={2}>
-                  Free wireless earbuds worth ₹{MEMBERSHIP_HEADPHONES_RUPEES.toLocaleString('en-IN')}{' '}
+                  Free Praani earbuds
                   with the corporate employee plan. <Text style={styles.bedHintLink}>See membership</Text>
                 </Text>
               </Pressable>

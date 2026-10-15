@@ -3,13 +3,13 @@
 **Branch:** `preview/ceo-launch-p0` (OLD studio Home + premium breathe orb)  
 **Served:** `http://127.0.0.1:8082`  
 **Scope:** Inventory + light spot-test. **No Home UX changes.** Live wellness untouched.  
-**Audience lens:** India corporate desk user (~₹ membership + Welcome Kit ₹1,500). Never bank/reimbursement in product.
+**Audience lens:** India corporate desk user (~₹ membership + free Praani earbuds). Never bank/reimbursement in product.
 
 ---
 
 ## Executive summary
 
-Studio shelves are **deep** (yoga courses, video playlists, sounds, mind situations). The **first-session conviction path is thin** on this Home: Moment/Soft Listening (desk-native, kit-tied) lives in-repo but is **not on Home**. Meditate essentials are only **3** sessions and the extended library shows **unavailable**. Membership framing is correct (Corporate ₹1,999 + Welcome Kit; no reimbursement pitch), but the plan card under-sells the ₹1,500 kit value vs the Home strip.
+Studio shelves are **deep** (yoga courses, video playlists, sounds, mind situations). The **first-session conviction path is thin** on this Home: Moment/Soft Listening (desk-native, kit-tied) lives in-repo but is **not on Home**. Meditate essentials are only **3** sessions and the extended library shows **unavailable**. Membership framing is correct (Corporate ₹1,999 + Welcome Kit; no reimbursement pitch), but the plan card under-sells the the free earbuds kit value vs the Home strip.
 
 Spot-tests: **8/8 pass** (Home, daily flow → premium breathe, yoga, meditate, sounds, walk, membership kit framing, no bank/reimburse).
 
@@ -27,7 +27,7 @@ Spot-tests: **8/8 pass** (Home, daily flow → premium breathe, yoga, meditate, 
 | Practice row (primary) | Yoga · Breathe · Meditate · Habits |
 | Mind tools | “Clear your head” → MindGuideHub |
 | Video library link | Yoga / stretch / workout / meditation |
-| Membership strip | `Corporate · Welcome Kit worth ₹1,500` |
+| Membership strip | `Corporate · free Praani earbuds` |
 | Tabs | Home · Sounds · Walk · Progress · Profile |
 | **Moment / Soft Listening** | **Not on this Home** (Moment code + `listen-kit-soft` remain in `moment/`) |
 
@@ -120,13 +120,13 @@ Home yoga hub shows time-of-day pick, beginner trio, 5-day path, filterable clas
 | Soft Listening | 1 (`listen-kit-soft`) | **kitTied**, 3 min, `soft-listening-bed.mp3` present |
 | Stubs flagged | 0 | |
 
-Moment copy locks: **NEVER reimbursement · bank · bank employee.** Welcome Kit = earbuds worth ₹1,500 with Corporate.
+Moment copy locks: **NEVER reimbursement · bank · bank employee.** Welcome Kit = free Praani earbuds with Corporate.
 
 ### Soft Listening / Welcome Kit copy (product)
 
-- **Membership pricing:** Corporate **₹1,999** / financial year; Public **₹3,999** / 12 months; kit retail **₹1,500**
-- **ProductCopy:** Welcome Kit included; worth ₹1,500 on benefits / home strip / gift lines
-- **Live membership plan card (spot):** “Welcome Kit included” — **₹1,500 not on the plan card itself** (strip on Home does show worth)
+- **Membership pricing:** Corporate **₹1,999** / financial year; Public **₹3,999** / 12 months; kit shown as a free gift (no amount)
+- **ProductCopy:** Welcome Kit included; free Praani earbuds on benefits / home strip / gift lines
+- **Live membership plan card (spot):** “Welcome Kit included” — **no earbud amount is shown anywhere (by design)**
 - **Legacy:** `constants/KitPricing.ts` still names `Wellness kit + Bluetooth headphones` (not user-facing path for current membership copy)
 - **docs/employee-kit.md** still mentions bank email domains (docs only — not product UI)
 
@@ -172,7 +172,7 @@ shots/audit-2026-09-30-membership.png
 ### First session (0→1 wow)
 
 1. **Home does not lead with a 60–90s desk Moment** — user lands on a full Daily Flow (Breathe+Yoga+30m workout+Walk) that feels like a gym plan, not a between-meetings reset.
-2. **Soft Listening + kit story is invisible** on this Home — strongest “earbuds worth ₹1,500” emotional bridge sits unused in `moment/`.
+2. **Soft Listening + kit story is invisible** on this Home — strongest “free Praani earbuds” emotional bridge sits unused in `moment/`.
 3. **Meditate shelf too thin** for “I tried Calm/Headspace” comparison (3 essentials + library down).
 4. **Daily Flow step 3 (30 min workout)** may scare desk users who only had 2 minutes — risk of abandon after breathe.
 
@@ -184,7 +184,7 @@ shots/audit-2026-09-30-membership.png
 
 ### Membership (₹1,999 + kit)
 
-8. Plan card says “Welcome Kit included” but **doesn’t show ₹1,500 on-card** (Home strip does) — weaken value anchoring at pay decision.
+8. Plan card says “Welcome Kit included” but **doesn’t show the amount on-card** (Home strip does) — weaken value anchoring at pay decision.
 9. No in-product “what’s in the kit” visual/spec beyond copy (earbuds worth framing exists in Moment copy, not studio membership chrome).
 10. Extended meditate library unavailable undermines “full studio” bullet at paywall.
 11. **PASS:** no bank / reimbursement / employer-claim language in product UI (payment “confirming with the bank” is payment-processor status only — OK).
@@ -197,7 +197,7 @@ shots/audit-2026-09-30-membership.png
 | --- | --- | --- | --- |
 | **P0** | **Desk-first first session pack** (content only; wire later without redesigning Home chrome) — 5–7 scripts: Settle In, Between Calls, Eyes/Gaze, Jaw, Soft Listening. Reuse Moment heroes. | Converts “open app once” → felt calm in under 2 min | Low (content already drafted in `moment/content/sessions.ts`) |
 | **P0** | **Meditate essentials → 12–15** short India-desk sessions (2–6 min): after Slack spike, before 1:1, post-lunch slump, commute wind-down. Fix or replace extended library fetch. | Paywall “full studio” must feel true | Med |
-| **P0** | **Membership kit value on plan card** — show “Worth ₹1,500” + one line what’s in kit (earbuds). Still never bank/reimbursement. | Closes pay-decision gap | Low (copy/constants only) |
+| **P0** | **Membership kit value on plan card** — show “Free Praani earbuds” + one line what’s in kit (earbuds). Still never bank/reimbursement. | Closes pay-decision gap | Low (copy/constants only) |
 | **P1** | **Daily Flow yoga rotation** — map weekdays to chair/corporate/desk courses (`corporate-desk-8`, `chair-*`, `stress-relief-15`, …) instead of always `morning-flow`. | Return variety without Home UX change | Low |
 | **P1** | **Workplace video “moments” shelf copy** — curate 8–10 PsychHub/HAW clips with desk labels (“After hard feedback”, “Before boardroom”) as a guided playlist. | Corporate relevance without new video shoot | Low–Med |
 | **P1** | **Soft Listening audio quality pass** — confirm bed loudness + alternate bed for noisy open offices; optional second kit-tied listen. | Makes kit story experiential | Med |
@@ -222,7 +222,7 @@ shots/audit-2026-09-30-membership.png
 | Moment heroes+micros (repo) | ~28–29 |
 | Soft Listening | 1 kit-tied |
 | Video shelf items (sum of yoga/stretch/workout/psych/bk files) | ~280+ |
-| Membership | ₹1,999 Corporate · ₹3,999 Public · Kit ₹1,500 |
+| Membership | ₹1,999 Corporate · ₹3,999 Public · free Praani earbuds |
 
 ---
 

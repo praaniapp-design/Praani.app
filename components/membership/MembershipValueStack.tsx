@@ -6,7 +6,7 @@ import React from 'react'
 import { Platform, StyleSheet, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { ProductCopy } from '../../constants/ProductCopy'
-import { EarbudsArt } from '../earbuds/EarbudsArt'
+import { EarbudsGiftCard } from '../earbuds/EarbudsGiftCard'
 import {
   MEMBERSHIP_CORPORATE_RUPEES,
   MEMBERSHIP_FULL_RUPEES,
@@ -92,15 +92,8 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
   return (
     <View style={s.card} testID="membership-value-stack">
       <View style={s.glow} pointerEvents="none" />
-      <View style={s.kit}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.kitT} accessibilityRole="header">
-            Free wireless earbuds
-          </Text>
-          <Text style={s.kitS}>{ProductCopy.membership.kitValueLine}</Text>
-          <Text style={s.kitS}>{ProductCopy.membership.kitShipLine}</Text>
-        </View>
-        <EarbudsArt size={compact ? 96 : 112} />
+      <View style={{ marginBottom: 18 }}>
+        <EarbudsGiftCard compact={compact} line={`${ProductCopy.membership.kitValueLine}`} />
       </View>
       <View
         accessible

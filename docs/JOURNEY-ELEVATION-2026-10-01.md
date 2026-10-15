@@ -4,7 +4,7 @@
 **Remote only:** `bb109098/Praani-from-wellness` — never `wellness` / live praani.app  
 **Base:** `preview/profile-you-premium` (incl. welcome-premium + Walk contrast `e3fd298` + pm-to-100)  
 **Merged in:** `preview/meditation-video-premium` · `preview/yoga-session-premium`  
-**Hard locks held:** Home = old Wednesday Open / Daily Flow studio (NO Moment sphere on Home) · green center FAB → Moment · Walk on Home chips/cards · Corporate Welcome Kit ₹1,500 (earbuds) — never reimbursement/bank · OUT: Listen→R2 swap · Razorpay live keys (price UI OK; no dead checkout)
+**Hard locks held:** Home = old Wednesday Open / Daily Flow studio (NO Moment sphere on Home) · green center FAB → Moment · Walk on Home chips/cards · Corporate free Praani earbuds (earbuds) — never reimbursement/bank · OUT: Listen→R2 swap · Razorpay live keys (price UI OK; no dead checkout)
 
 **Local Expo:** `http://127.0.0.1:8082`  
 **Shareable tunnel:** `https://oecd-breath-abu-determining.trycloudflare.com`  
@@ -48,7 +48,7 @@ Severity on issues: **BLOCK** / **HIGH** / **MED**
 
 **Elevation:**
 - Keep welcome-premium craft; ensure cold open never flashes white Paper spinner (elevate LoadingScreen → canvas + forest soft pulse).
-- Promise line stays: *One Moment for right now.* / desk-day Moments · Kit ₹1,500 voice only.
+- Promise line stays: *One Moment for right now.* / desk-day Moments · free Praani earbuds voice only.
 
 **Priority:** P0 (first paint) · Loading soft state P1
 
@@ -148,7 +148,7 @@ Severity on issues: **BLOCK** / **HIGH** / **MED**
 
 ## 7. Soft Done → membership invite (soft, not auto-hard)
 
-**Feel:** Quiet completion. Check + Fraunces title. Primary returns Home; secondary Another Moment. Membership invite lands **after** Done — soft sheet, dismissible, Kit ₹1,500 voice.
+**Feel:** Quiet completion. Check + Fraunces title. Primary returns Home; secondary Another Moment. Membership invite lands **after** Done — soft sheet, dismissible, free Praani earbuds voice.
 
 **Current:** Soft done overlay in `MomentSessionScreen`; `queueFirstCompletion` / `markFirstCompletionDeferred` → `BillingPaywallProvider` first-complete Modal + `ProductCopy.paywall.firstComplete*`.
 
@@ -186,7 +186,7 @@ Severity on issues: **BLOCK** / **HIGH** / **MED**
 
 ## 9. You / Profile + membership pitch
 
-**Feel:** Identity quiet; membership pitch premium — Corporate ₹1,999 + Welcome Kit worth ₹1,500 (earbuds) vs Public ₹3,999. No bank / reimbursement language.
+**Feel:** Identity quiet; membership pitch premium — Corporate ₹1,999 + free Praani earbuds (earbuds) vs Public ₹3,999. No bank / reimbursement language.
 
 **Current:** `preview/profile-you-premium` (`a1d0f81`) — `MembershipPitchCard`, `ProfileIdentityCard`, `screens/Profile/index.tsx`.
 
@@ -195,7 +195,7 @@ Severity on issues: **BLOCK** / **HIGH** / **MED**
 - P2 — Claim Welcome Kit flows need Bala fulfillment ops.
 
 **Elevation:**
-- Hold profile-you-premium; no regression. Pitch copy already Kit ₹1,500.
+- Hold profile-you-premium; no regression. Pitch copy already free Praani earbuds.
 
 **Priority:** P0 hold · P1 honesty on dead checkout
 

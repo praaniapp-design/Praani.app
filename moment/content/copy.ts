@@ -36,8 +36,8 @@ export const MEMBERSHIP = {
 
   kitTitle: 'Welcome Kit included',
   kitBody:
-    'The corporate employee plan includes free wireless earbuds worth ₹1,500.',
-  kitWorth: 'Worth ₹1,500 · earbuds',
+    'The corporate employee plan includes free Praani earbuds, delivered to your desk.',
+  kitWorth: 'Free Praani earbuds',
 
   unlocksTitle: 'With membership',
   unlocks: [
@@ -63,11 +63,11 @@ export const MEMBERSHIP = {
 
   /** Home chip after ≥1 completion */
   homeChipTitle: 'Welcome Kit',
-  homeChipSub: 'Corporate ₹1,999 · Kit ₹1,500 · Soft Listening',
+  homeChipSub: 'Corporate ₹1,999 · Free earbuds · Soft Listening',
   homeChipCta: 'See membership',
 
   /** Progress secondary (never hard sell) */
-  progressNudge: 'Membership keeps Moments continuous · Kit ₹1,500 →',
+  progressNudge: 'Membership keeps Moments continuous · Free earbuds →',
 }
 
 /**

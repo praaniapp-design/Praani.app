@@ -66,7 +66,7 @@ Scores are out of 10 for Clarity / Premium / Conviction.
 
 
 **Question:** after the first minute, does a corporate employee feel that ₹1,999 a year is an easy yes?
-**What decides it:** (1) the app helps right away, (2) free Praani earbuds (Welcome Kit, worth ₹1,500).
+**What decides it:** (1) the app helps right away, (2) free Praani earbuds (Welcome Kit, free Praani earbuds).
 **Rules kept:** no fake reviews, testimonials or invented stats. Proof chips only use the user's own on-device history. The words reimbursement and bank appear nowhere a user can see them. When billing is off, the path stays honest ("Checkout opens when payment is live"), so there is no checkout button that goes nowhere.
 
 Scores run 1–5 on three axes: **Clarity** (do I know what this is and what to do?), **Premium** (does it feel crafted?), **Conviction** (does it move me toward yes?). Viewports: 390×844 and 360×740. Every screenshot is in `shots/`; the 360 versions end in `-360`.
@@ -80,13 +80,13 @@ Scores run 1–5 on three axes: **Clarity** (do I know what this is and what to 
 | 3 | Onboarding → "Your Praani buds" (corporate members only) | via `?buds=1` | 4 | 4 | 4 | Pairing steps with the earbuds illustration. Non-members skip it. |
 | 4 | First Home | `home-first-run.png` (before: `mind-home.png`) | 5 | 4 | 4 | Before any scrolling: greeting, a time-aware line, **one** reset with the reason it was picked ("Praani picked this for your 10 am"), and What's on your mind. The catalogue never comes first. |
 | 5 | Playing | `reset-playing-bed.png` | 5 | 5 | 4 | "Best with earbuds in" shows for the first 3 plays only (members see "Put your Praani buds in"). The music bed starts 1 s before the voice. |
-| 6 | Outcome → "Good. Back to what matters." + soft invite | `post-reset-invite.png` | 5 | 5 | 5 | A proof chip built from real data ("1 reset done · 1 min"). Non-members see one quiet card: every reset, the 7-day course and *free Praani earbuds* worth ₹1,500, then ₹1,999 a year. |
-| 7 | Earbuds moment (once, ~1.6 s after "Better") | `earbuds-moment.png` | 5 | 5 | 5 | Shown right after the first good outcome: "Corporate membership includes free Praani earbuds." Worth ₹1,500, yours to keep, about ₹5.5 a day. "Not now" is the same size as the CTA, so it isn't hidden. |
-| 8 | Membership / paywall | `paywall.png`, `paywall-full.png` | 5 | 4 | 5 | Value stack: **44** one-minute workplace resets (live count from the manifest) and growing, the 7-Day Work Stress Reset, What's on your mind, progress and mood insights, private by design, and a FREE earbuds panel worth ₹1,500. Price shows as ₹1,999/yr ≈ ₹5.5 a day, compared with Public at ₹3,999. |
+| 6 | Outcome → "Good. Back to what matters." + soft invite | `post-reset-invite.png` | 5 | 5 | 5 | A proof chip built from real data ("1 reset done · 1 min"). Non-members see one quiet card: every reset, the 7-day course and *free Praani earbuds* free Praani earbuds, then ₹1,999 a year. |
+| 7 | Earbuds moment (once, ~1.6 s after "Better") | `earbuds-moment.png` | 5 | 5 | 5 | Shown right after the first good outcome: "Corporate membership includes free Praani earbuds." Free Praani earbuds, yours to keep, about ₹5.5 a day. "Not now" is the same size as the CTA, so it isn't hidden. |
+| 8 | Membership / paywall | `paywall.png`, `paywall-full.png` | 5 | 4 | 5 | Value stack: **44** one-minute workplace resets (live count from the manifest) and growing, the 7-Day Work Stress Reset, What's on your mind, progress and mood insights, private by design, and a FREE earbuds panel free Praani earbuds. Price shows as ₹1,999/yr ≈ ₹5.5 a day, compared with Public at ₹3,999. |
 | 9 | Home after a few days | `home-v2.png` | 5 | 4 | 5 | Proof chips: "You felt better after 4 of 5 resets", "4 days in a row". The "Day 2 of 7 · Work Stress Reset" card has segment progress. Non-members see a "Free earbuds" badge in the header. |
 | 10 | Explore | `explore-programs.png` | 5 | 5 | 4 | Programs cards lead, then "Right now (Picked for your 10 am)". Library depth sits behind "See all". Rows show a one-line situation, not raw titles. |
 | 11 | Program day | `program-day.png` | 5 | 5 | 4 | The intro **audio now auto-plays** (batch 2), then the core reset, an action card and day done. The next day unlocks on the next calendar day. |
-| 12 | You | `you-v2.png` | 4 | 4 | 4 | Membership card (members see kit status: Claim · worth ₹1,500 / On its way / Delivered). The Background music toggle has 50/75/100 %. Privacy row and the credit line are here too. |
+| 12 | You | `you-v2.png` | 4 | 4 | 4 | Membership card (members see kit status: Claim your free earbuds / On its way / Delivered). The Background music toggle has 50/75/100 %. Privacy row and the credit line are here too. |
 
 **Overall:** a first-time user reaches a finished reset and a "that was for me" moment within about 60–90 s of cold start. The earbuds offer arrives as a reward right after it, not as a gate.
 

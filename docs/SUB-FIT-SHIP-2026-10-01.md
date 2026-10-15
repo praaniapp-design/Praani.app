@@ -16,7 +16,7 @@
 | Home = Wednesday Open / Daily Flow studio (no sphere on Home) | **PASS** |
 | Center green FAB → Moment sphere → time-based session | **PASS** |
 | Walk stays on Home | **PASS** |
-| Corporate Welcome Kit ₹1,500 — no bank / reimbursement | **PASS** |
+| Corporate free Praani earbuds — no bank / reimbursement | **PASS** |
 | Listen audio replacement | **OUT OF SCOPE** |
 
 ---
@@ -34,7 +34,7 @@
 ### Membership (6–8) — only after ≥1 complete
 
 6. **Invite title:** `Keep your desk-day resets.`
-7. **Kit:** `Corporate membership includes a free Welcome Kit worth ₹1,500 (earbuds).`
+7. **Kit:** `Corporate membership includes a free free Praani earbuds (earbuds).`
 8. **Dismiss:** `Not now` — `clearFirstCompletion` once; no retry sheet that session
 
 ---
@@ -50,7 +50,7 @@
 
 ### B) Membership + kit
 - First-complete modal uses Wellness invite + kit + Not now
-- Plan card note deepens kit (₹1,500 earbuds · free with membership)
+- Plan card note deepens kit (free earbuds · free with membership)
 - Progress glance: “I used this this week” when `daysThisWeek > 0`
 - Preview: mobile-verify nudge hidden when `EXPO_PUBLIC_BILLING_DISABLED` (does not block first-90s)
 
@@ -64,7 +64,7 @@
 4. Session ready shows **At your desk is fine.** Complete (~90s or Skip).
 5. Soft done: **You reset. Nice work.** → **Done** (invite) or **Another Moment** (no invite yet).
 6. After Done: invite **Keep your desk-day resets.** + kit line → **See membership** or **Not now**.
-7. **Membership** plan: Corporate card shows Welcome Kit · Worth ₹1,500 (earbuds).
+7. **Membership** plan: Corporate card shows Free Praani earbuds (earbuds).
 8. After practice: Home stats glance **I used this this week** when applicable.
 
 ---

@@ -17,7 +17,7 @@ import { StudioFormShell } from '../components/membership/StudioFormShell'
 import { CheckoutPreparingOverlay } from '../components/membership/CheckoutPreparingOverlay'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
-import { EarbudsArt } from '../components/earbuds/EarbudsArt'
+import { EarbudsGiftCard } from '../components/earbuds/EarbudsGiftCard'
 import { ProductCopy } from '../constants/ProductCopy'
 import { planFromMemberType, rupeesForPlan } from '../constants/MembershipPricing'
 import type { MemberType } from '../constants/MembershipPricing'
@@ -1314,7 +1314,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     const planName = memberType === 'corporate' ? C.planCorporate : C.planStandard
     const kitLine =
       memberType === 'corporate'
-        ? 'Includes free earbuds worth ₹1,500.'
+        ? 'Includes free Praani earbuds.'
         : 'Public Access — full studio for 12 months.'
     return (
       <Animated.View style={{ flex: 1, opacity: flowFade }}>
@@ -1354,7 +1354,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               Corporate employee plan ₹1,999, or ₹3,999 for 12 months.
             </Text>
             {memberType === 'corporate' ? (
-              <Text style={styles.deferredKit}>Free earbuds worth ₹1,500 come with this plan.</Text>
+              <Text style={styles.deferredKit}>Free Praani earbuds come with this plan.</Text>
             ) : null}
           </StudioCard>
         </StudioFormShell>
@@ -1456,7 +1456,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             {isCorporatePlan ? (
               <>
                 <View style={styles.paidArt}>
-                  <EarbudsArt size={220} />
+                  <EarbudsGiftCard line="Delivered to your desk. Free with the corporate employee plan." />
                 </View>
                 <Text style={styles.paidTitle} accessibilityRole="header">
                   {C.paidKitTitle}

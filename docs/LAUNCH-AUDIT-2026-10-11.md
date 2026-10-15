@@ -99,7 +99,7 @@ Home has about 15 cards (Today's plan, Your First Week, check-in, Yoga, Breathe,
 - **M3.** "Okay, just need a reset" still asks "What's behind it?". It should go straight to the time hero or the 60-second reset.
 - **M4.** "60-Second Reset" lasts **1:30**. Rename it or trim it. It hurts trust in all the other durations.
 - **M5.** The forbidden word **"bank"** appears in user-facing copy: "Payment received — confirming with the bank…" (`constants/ProductCopy.ts:205`, `services/billing/kitCheckout.ts:204`). `copy:lint` passes, so it doesn't cover these files.
-- **M6.** Copy bugs: You/Profile "Keep desk-day resets energy." (broken sentence). "Welcome Kit worth ₹1,500 (earbuds) — supports Soft Listening" is jargon. The Home tip "Today's plan supports your day — not a second catalogue… Walk stays on Home." reads like internal notes.
+- **M6.** Copy bugs: You/Profile "Keep desk-day resets energy." (broken sentence). "free Praani earbuds (earbuds) — supports Soft Listening" is jargon. The Home tip "Today's plan supports your day — not a second catalogue… Walk stays on Home." reads like internal notes.
 - **M7.** Welcome says "Move. Breathe. Find calm. — yoga, breath, resets, and sound". It never mentions work, one minute, or voice, and Home leads with yoga/workout photos ("Sunday Ease", "Workout video 25 min").
 - **M8.** Routing concentration: "After a Setback" is the top pick for 11/94 paths. "After a Difficult Interaction" and "When You Feel Drained" win only 1 each. Re-balance the tags.
 - **M9.** Web JS is 5.1 MB (budget gate at 5.2 MB). It takes 3.3 s on 4G and 9.8 s on slow 3G to become usable. Code-split Yoga/Video/Habits.
@@ -141,7 +141,7 @@ Observed path: Welcome (yoga/breath/resets/sound) → optional name + mobile →
 - **Score today: 6/10 clarity.** It gets to 8/10 with: a Welcome rewrite, one mood door, Home trimmed to 4 blocks (Mind card · Today's reset · Program continue · Progress strip).
 
 ### 5.2 How the employee sees the price
-- At ₹1,999 with ~₹1,500 earbuds, many employees will think *"I'm buying earbuds and getting an app"*. The app has to feel indispensable in **week 1**, or renewal in year 2 (with no new earbuds) fails.
+- At ₹1,999 with free earbuds, many employees will think *"I'm buying earbuds and getting an app"*. The app has to feel indispensable in **week 1**, or renewal in year 2 (with no new earbuds) fails.
 - Content today: 23 tracks × ~1 min ≈ **25 minutes of original audio**. That's thin for a year. Yoga, video and Sounds pad it out but aren't the differentiator.
 - What convinces: *"There's a track for exactly my situation"* (the killer feature, scaled to 100+), *"it nudges me at the right moment"*, *"I can see it helping"* (before/after mood), *"it's private"*.
 

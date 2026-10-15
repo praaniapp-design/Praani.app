@@ -16,7 +16,7 @@
 | Home = OLD Wednesday Open studio (no sphere on Home) | **PASS** — `HomeConceptStudio` + Daily Flow; Moment sphere only via green FAB → `/moment` |
 | Center FAB = Moment (green) → MomentHome → time-based sessions | **PASS** |
 | Walk on Home card/chip, not center FAB | **PASS** |
-| No bank / reimbursement language; Corporate Welcome Kit ₹1,500 OK | **PASS** — plan card shows `Welcome Kit · Worth ₹1,500` |
+| No bank / reimbursement language; Corporate free Praani earbuds OK | **PASS** — plan card shows `Free Praani earbuds` |
 
 ---
 
@@ -55,8 +55,8 @@
 
 Only `studio-library` ids (resolve via `getYogaCourseById`).
 
-### 6. Membership kit ₹1,500 on plan card
-- Corporate card note: **Welcome Kit · Worth ₹1,500** (`PlanSelector` + `ProductCopy`).
+### 6. Membership free Praani earbuds on plan card
+- Corporate card note: **Free Praani earbuds** (`PlanSelector` + `ProductCopy`).
 
 ### 7. Reliability
 - Back/close from Moment stops ambient.
@@ -72,7 +72,7 @@ Only `studio-library` ids (resolve via `getYogaCourseById`).
 3. Tap **green Moment** FAB → sphere → **Yes** → ~90s–2 min desk session; Close returns clean.
 4. Deep link Soft Listening: `/moment/session/listen-kit-soft` — captions always; tap **Try again** if web blocks autoplay.
 5. **Meditate** (`/listen`): Start here shows many desk sessions; Library/Featured should not say unavailable.
-6. **Membership** (`/membership`): Corporate ₹1,999 + **Welcome Kit · Worth ₹1,500**; no reimbursement copy.
+6. **Membership** (`/membership`): Corporate ₹1,999 + **Free Praani earbuds**; no reimbursement copy.
 
 ### Shots
 ```
@@ -95,7 +95,7 @@ shots/overnight-2026-10-01-membership.png
 | Moment FAB → sphere | PASS |
 | Soft Listening captions + Try again clears fail | PASS |
 | Meditate essentials expanded; extended not “unavailable” | PASS |
-| Kit ₹1,500 on plan card | PASS |
+| free Praani earbuds on plan card | PASS |
 | No bank/reimbursement | PASS |
 | Yoga rotation chip on Home (e.g. Focus balance Thu) | PASS |
 

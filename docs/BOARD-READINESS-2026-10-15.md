@@ -48,13 +48,12 @@ A: Progress shows a plain streak and week view with no penalties or guilt copy (
 
 ### 3.4 ₹1,999 value
 **Q: Is ₹1,999 worth it?**
-A: What the employee gets, all visible before paying: free wireless earbuds (stated as worth ₹1,500), guided resets for each workday moment, five short courses, all breathing techniques, all yoga classes, offline saving, reminders. A taste of each is free first (see `docs/FREE-VS-PAID-2026-10-15.md`). One payment, no auto-renew, nothing to cancel. The plan is valid for the financial year; the full date sits in the terms only.
+A: What the employee gets, all visible before paying: free wireless earbuds (shown as a free gift, with no amount stated), guided resets for each workday moment, five short courses, all breathing techniques, all yoga classes, offline saving, reminders. A taste of each is free first (see `docs/FREE-VS-PAID-2026-10-15.md`). One payment, no auto-renew, nothing to cancel. The plan is valid for the financial year; the full date sits in the terms only.
 **Q: Where is the price shown and is it consistent?**
 A: Membership screen: ₹1,999 with ₹3,999 struck through, "Corporate employee plan · 50% off", and "Not a corporate employee? ₹3,999 for 12 months from payment." (`06-membership.png`).
 **Gaps / decisions:**
-1. **"Worth ₹1,500" for the earbuds is unconfirmed.** Confirm with the supplier invoice or remove the figure.
-2. Real purchase flow (Razorpay, mobile and work-email OTP) has not been tested end to end here, because no keys are on the preview box.
-3. Billing is switched off in the preview. Flip `EXPO_PUBLIC_BILLING_DISABLED` to false at launch and re-test locked states with `?plan=free`.
+1. Real purchase flow (Razorpay, mobile and work-email OTP) has not been tested end to end here, because no keys are on the preview box.
+2. Billing is switched off in the preview. Flip `EXPO_PUBLIC_BILLING_DISABLED` to false at launch and re-test locked states with `?plan=free`.
 
 ### 3.5 Privacy
 **Q: What does Praani keep and where?**
@@ -82,18 +81,16 @@ A: Videos from outside creators are off and the written-permission note is kept 
 1. Guided yoga sessions are not released: 107 of 161 clips pending (daily limit; routine resumes from about 12:30 PM IST on 16 Oct; a second Google project would double speed). One Breathe technique (Physiological sigh) is still silent.
 2. Yoga teacher, clinical psychologist and legal/privacy reviews not done.
 3. Pose art licence/commission.
-4. "Worth ₹1,500" earbuds claim unconfirmed.
-5. Payment and OTP not tested end to end; billing off in preview.
-6. Background reminders on web need the push backend.
-7. No outcome evidence, by design, until a pilot exists.
-8. Native app testing, and the move from expo-av to expo-audio.
-9. The old git history of the branch may still contain removed names and video IDs; the current tree is clean (history is not rewritten without the founder's approval).
+4. Payment and OTP not tested end to end; billing off in preview.
+5. Background reminders on web need the push backend.
+6. No outcome evidence, by design, until a pilot exists.
+7. Native app testing, and the move from expo-av to expo-audio.
+8. The old git history of the branch may still contain removed names and video IDs; the current tree is clean (history is not rewritten without the founder's approval).
 
 ## 6. Decisions needed from Bala
-1. Confirm or drop "Worth ₹1,500".
-2. Pose art: license, commission or stay typographic.
-3. Privacy wording and employer statements: who signs off.
-4. Provide a second-project key to double voice throughput (optional).
-5. Approve the three newest resets after listening.
-6. Organisation field from work-email domain (yes/no).
-7. Go-live: when billing is flipped on and the Cloudflare, Razorpay and Supabase setup is connected.
+1. Pose art: license, commission or stay typographic.
+2. Privacy wording and employer statements: who signs off.
+3. Provide a second-project key to double voice throughput (optional).
+4. Approve the three newest resets after listening.
+5. Organisation field from work-email domain (yes/no).
+6. Go-live: when billing is flipped on and the Cloudflare, Razorpay and Supabase setup is connected.

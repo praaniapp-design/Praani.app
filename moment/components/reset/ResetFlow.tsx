@@ -560,7 +560,7 @@ export function ResetFlow({
                 onPress={() => nav?.navigate('KitJoin' as never)}
                 accessibilityRole="button"
                 testID="post-reset-invite"
-                accessibilityLabel="The corporate employee plan includes free wireless earbuds, worth ₹1,500. See membership"
+                accessibilityLabel="The corporate employee plan includes free Praani earbuds. See membership"
                 style={s.invite}
               >
                 <Text style={s.inviteEye}>Praani membership</Text>
