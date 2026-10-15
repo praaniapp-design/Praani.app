@@ -14,7 +14,7 @@ import { BackLink } from '../components/common/BackLink'
 import { Button, Card, Screen, Text, useEntrance } from '../components/ds'
 import { goBackOrHome } from '../utils/navigateToMain'
 
-const SECTIONS: readonly { t: string; items: readonly string[] }[] = [
+export const SECTIONS: readonly { t: string; items: readonly string[] }[] = [
   {
     t: 'Stays on this phone',
     items: [
@@ -27,7 +27,14 @@ const SECTIONS: readonly { t: string; items: readonly string[] }[] = [
     t: 'Backed up when you sign in',
     items: [
       'Signed in with your mobile, your mood check-ins, habits, journeys, yoga and guided-session history, and daily practice totals save to your own Praani account, so they follow you to a new phone.',
-      'You can clear this from You, Manage data.',
+      'You can clear what is saved on this phone from You, Help and support, or Manage data.',
+    ],
+  },
+  {
+    t: 'Who can see it',
+    items: [
+      'Someone at Praani with access to our database can technically see a signed-in member’s backed-up mood and practice totals. We use that only to run, secure and support the service.',
+      'We never share individual practice with employers, and we do not sell your data or show third-party ads.',
     ],
   },
   {
@@ -90,9 +97,29 @@ export default function PrivacyPromiseScreen(): React.ReactElement {
         ))}
         <Rise i={7}>
           <Text variant="caption" tone="secondary" style={{ marginTop: 24 }}>
-            Questions, or to delete your account: email support@praani.app. Praani is not a clinical
+            Questions, or to delete your account: open Help and support. Praani is not a clinical
             service.
           </Text>
+          <Button
+            label="Read the full privacy policy"
+            kind="secondary"
+            onPress={() =>
+              (navigation as never as { navigate: (n: string, p?: object) => void }).navigate(
+                'LegalDocument',
+                { doc: 'privacy' }
+              )
+            }
+            style={{ marginTop: 16 }}
+            testID="privacy-full-policy"
+          />
+          <Button
+            label="Help and support"
+            kind="quiet"
+            onPress={() =>
+              (navigation as never as { navigate: (n: string) => void }).navigate('Support')
+            }
+            style={{ marginTop: 8 }}
+          />
           <Button
             label="Get real help"
             kind="quiet"

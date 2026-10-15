@@ -17,6 +17,7 @@ import MindFlowScreen from '../moment/screens/MindFlowScreen'
 import ProgramScreen from '../moment/screens/ProgramScreen'
 import PrivacyPromiseScreen from '../screens/PrivacyPromiseScreen'
 import GetHelpScreen from '../screens/GetHelpScreen'
+import SupportScreen from '../screens/SupportScreen'
 import RemindersScreen from '../screens/RemindersScreen'
 import OfflineScreen from '../screens/OfflineScreen'
 import {
@@ -167,6 +168,7 @@ export default function MainNavigator() {
         options={{ headerShown: false }}
       />
       <Stack.Screen name="GetHelp" component={GetHelpScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Support" component={SupportScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Reminders" component={RemindersScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Offline" component={OfflineScreen} options={{ headerShown: false }} />
       <Stack.Screen

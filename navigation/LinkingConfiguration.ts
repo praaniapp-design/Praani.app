@@ -72,6 +72,7 @@ const linkingScreens = {
       Program: 'program/:programId?',
       PrivacyPromise: 'privacy-promise',
       GetHelp: 'help',
+      Support: 'support',
       Reminders: 'reminders',
       Offline: 'offline',
       MomentSession: 'moment/session/:sessionId',

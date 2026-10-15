@@ -11,7 +11,6 @@ import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
 import type { IconName } from '../../components/ui/Icon'
-import { AppConfig } from '../../constants/AppConfig'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { EyebrowType, HomeFonts, ScreenTitle } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
@@ -37,7 +36,6 @@ import {
 import { logoutToWelcome } from '../../services/billing/sessionLogout'
 import { getSupabase } from '../../services/billing/supabase'
 import { ProfileParamList, MainStackParamList } from '../../types'
-import { openURL } from '../../utils'
 import { showUserMessage } from '../../utils/showUserMessage'
 
 const P = ProductCopy.profile
@@ -370,8 +368,8 @@ export default function ProfileScreen({ navigation }: Props) {
             <ProfileRow
               icon="help-circle-outline"
               title={P.support}
-              subtitle={AppConfig.supportEmail}
-              onPress={() => void openURL(`mailto:${AppConfig.supportEmail}`)}
+              subtitle="Questions, your data, contact us."
+              onPress={() => openMain().navigate('Support')}
             />
             <ProfileRow
               icon="information-circle-outline"

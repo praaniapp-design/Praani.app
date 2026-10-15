@@ -148,7 +148,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         heading: 'What we store when you sign in',
         paragraphs: [
           'Account: mobile number, name, and optional company name. If you use the corporate employee plan or claim a Welcome Kit, we also keep your work email. If you set a PIN, we store a one-way hash of it (never the PIN itself) and your date of birth so you can reset it.',
-          'Progress: when you are signed in, your mood check-ins and practice totals back up to your own Praani account so you can continue on another device.',
+          'Progress: when you are signed in, your mood check-ins, habits, journeys, yoga and guided-session history, and practice totals back up to your own Praani account so you can continue on another device.',
           'Payments: Razorpay processes the card or UPI payment. We store order and payment identifiers, plan, amount, and membership end date. We do not store your card number.',
           'Shipping: if you claim a Welcome Kit, we collect the delivery address and related details you submit.',
           'App operation: basic device and browser information needed to run the web app and, if you opt in, push notifications. Praani does not use advertising trackers and does not sell your data.',

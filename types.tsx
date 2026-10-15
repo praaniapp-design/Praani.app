@@ -59,6 +59,7 @@ export type MainStackParamList = {
   Program: { programId?: string } | undefined
   PrivacyPromise: undefined
   GetHelp: undefined
+  Support: undefined
   Reminders: undefined
   Offline: undefined
   /** New Praani Moment session player (time-based DEMO content). */
