@@ -27,6 +27,7 @@ export class VoicePlayer {
   private bed: Audio.Sound | null = null
   private disposed = false
   private endTimer: ReturnType<typeof setTimeout> | null = null
+  private endResolve: (() => void) | null = null
 
   async init(ids: string[]) {
     try {
@@ -68,6 +69,10 @@ export class VoicePlayer {
       clearTimeout(this.endTimer)
       this.endTimer = null
     }
+    // A cut clip counts as finished, so anything awaiting play() carries on instead of hanging.
+    const r = this.endResolve
+    this.endResolve = null
+    r?.()
     const s = this.current
     this.current = null
     this.currentId = null
@@ -100,7 +105,11 @@ export class VoicePlayer {
       return
     }
     await new Promise<void>((resolve) => {
-      this.endTimer = setTimeout(resolve, clipDurationSec(id) * 1000 + 150)
+      this.endResolve = resolve
+      this.endTimer = setTimeout(() => {
+        this.endResolve = null
+        resolve()
+      }, clipDurationSec(id) * 1000 + 150)
     })
   }
 

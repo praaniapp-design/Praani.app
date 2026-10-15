@@ -50,7 +50,10 @@ export function MoveCard({ now, onOpen }: { now: Date; onOpen: (sessionId: strin
             </Text>
           </View>
           <View style={s.go}>
-            {locked ? <LockGlyph color={C.onAccent} /> : <Text variant="caption" tone="onAccent" style={s.goText}>Begin</Text>}
+            {locked ? <LockGlyph color={C.onAccent} /> : null}
+            <Text variant="caption" tone="onAccent" style={s.goText}>
+              Begin
+            </Text>
           </View>
         </View>
       </Card>
@@ -73,7 +76,7 @@ const s = StyleSheet.create({
   card: { padding: 20 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   mid: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 10 },
-  go: { minWidth: 76, height: 44, borderRadius: Theme.radius.pill, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
+  go: { flexDirection: 'row', gap: 8, minWidth: 76, height: 44, borderRadius: Theme.radius.pill, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
   goText: { fontFamily: Theme.fonts.textSemiBold },
   alts: { flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' },
   alt: { paddingHorizontal: 14, borderRadius: Theme.radius.pill, backgroundColor: C.chip, justifyContent: 'center', maxWidth: '100%' },

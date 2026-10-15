@@ -185,7 +185,7 @@ function Player({ session, onDone, onClose }: { session: VoiceSession; onDone: (
   }, [started, loaded, run])
 
   const intro = snap.status === 'idle'
-  const onToggle = () => (running ? run.pause() : paused ? run.resume() : undefined)
+  const onToggle = () => (running ? run.pause() : paused ? run.resume() : run.introActive ? run.skipIntro() : undefined)
   const leave = () => {
     run.stop()
     onClose()
@@ -220,7 +220,7 @@ function Player({ session, onDone, onClose }: { session: VoiceSession; onDone: (
           </Text>
           <Animated.View style={[{ minHeight: 52 }, cue]}>
             <Text variant="body" tone="secondary" style={s.cue} numberOfLines={3} testID="voice-cue">
-              {intro ? 'Getting ready. Listen for the first cue.' : step.cue}
+              {intro ? (run.introActive ? 'Settle in and listen. Tap play to start now.' : 'Getting ready.') : step.cue}
             </Text>
           </Animated.View>
         </View>
@@ -249,10 +249,10 @@ function Player({ session, onDone, onClose }: { session: VoiceSession; onDone: (
           <PressScale onPress={run.previous} accessibilityLabel="Back" style={s.ctl} testID="voice-prev">
             <Icon name="skip-previous" size={26} color={C.textPrimary} />
           </PressScale>
-          <PressScale onPress={onToggle} accessibilityLabel={running ? 'Pause' : 'Resume'} style={s.play} testID="voice-toggle">
+          <PressScale onPress={onToggle} accessibilityLabel={running ? 'Pause' : intro ? 'Start now' : 'Resume'} style={s.play} testID="voice-toggle">
             <Icon name={running ? 'pause' : 'play'} size={30} color={C.onAccent} />
           </PressScale>
-          <PressScale onPress={run.next} accessibilityLabel="Skip" style={s.ctl} testID="voice-next">
+          <PressScale onPress={run.introActive ? run.skipIntro : run.next} accessibilityLabel="Skip" style={s.ctl} testID="voice-next">
             <Icon name="skip-next" size={26} color={C.textPrimary} />
           </PressScale>
         </View>

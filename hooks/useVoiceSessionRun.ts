@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Platform, Vibration } from 'react-native'
 import { VoiceSessionClock } from '../engine/voiceSessionClock'
 import type { VoiceSession } from '../data/yoga/voice/voiceSessions'
@@ -126,15 +126,22 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
   const snap = useSyncExternalStore(clock.subscribe, clock.getSnapshot, clock.getSnapshot)
 
   /** Begin: plays the intro (the clock is not running yet), then starts step 1. */
+  const [introActive, setIntroActive] = useState(false)
   const begin = useCallback(async () => {
     if (mixRef.current.music) void player.startBed()
     if (mixRef.current.voice) {
+      setIntroActive(true)
       player.duck(true)
       await player.play(session.intro)
       player.duck(false)
+      setIntroActive(false)
     }
     clock.start()
   }, [clock, player, session])
+  /** Tap during the intro: cut it and start the first pose now. */
+  const skipIntro = useCallback(() => {
+    void player.stopVoice()
+  }, [player])
 
   const pause = useCallback(() => {
     clock.pause()
@@ -158,5 +165,5 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
     void player.dispose()
   }, [clock, player])
 
-  return { snap, begin, pause, resume, next, previous, stop, introSec: clipDurationSec(session.intro) }
+  return { snap, introActive, skipIntro, begin, pause, resume, next, previous, stop, introSec: clipDurationSec(session.intro) }
 }

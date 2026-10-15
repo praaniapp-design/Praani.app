@@ -2,7 +2,7 @@
 import { chromium } from 'playwright'
 const B = 'http://localhost:8082'
 const day = '2026-10-14' // a Wednesday
-const q = (at) => `?plan=free&at=${at}&day=${day}`
+const q = (at) => `?plan=free&at=${at}&day=${day}&voiceqa=1`
 const b = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] })
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
 const p = await ctx.newPage()
@@ -27,14 +27,15 @@ await p.keyboard.press('Escape')
 
 await go('yoga/move/desk-neck', '11:00', 5000); await shot('08-session-overview'); console.log('ov', await txt())
 await click(/Who should skip/); await p.waitForTimeout(600); await shot('09-session-overview-skip')
-await click(/^Begin$/); await p.waitForTimeout(4000); await shot('10-player-start'); console.log('pl', await txt())
+await click(/^Begin$/); await p.waitForTimeout(2500); await shot('10-player-intro'); console.log('pl', await txt())
+await clickL(/^Start now$/); await p.waitForTimeout(3500); await shot('10b-player-start')
 for (let i = 0; i < 2; i++) { await clickL(/^Skip$/); await p.waitForTimeout(900) }
 await shot('11-player-step3'); await clickL(/^Pause$/); await p.waitForTimeout(600); await shot('12-player-paused'); await clickL(/^Resume$/)
 await clickL(/Voice, chime and music/); await p.waitForTimeout(800); await shot('13-player-sound-sheet'); await p.keyboard.press('Escape'); await p.waitForTimeout(500)
 for (let i = 0; i < 12; i++) { await clickL(/^Skip$/); await p.waitForTimeout(500) }
 await p.waitForTimeout(2500); await shot('14-complete'); console.log('done', await txt())
 
-await go('yoga/move/morning-wakeup', '07:45', 5000); await click(/^Begin$/); await p.waitForTimeout(3500)
+await go('yoga/move/morning-wakeup', '07:45', 5000); await click(/^Begin$/); await p.waitForTimeout(1500); await clickL(/^Start now$/); await p.waitForTimeout(2500)
 for (let i = 0; i < 3; i++) { await clickL(/^Skip$/); await p.waitForTimeout(700) } ; await shot('15-player-morning')
 
 await go('breathe/box', '11:00', 6000); await shot('16-breathe-box-start'); console.log('br', await txt())
