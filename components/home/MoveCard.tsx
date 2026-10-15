@@ -5,7 +5,7 @@ import { Card, PressScale, Text } from '../ds'
 import { LockGlyph } from '../../moment/components/LockGlyph'
 import { useContentAccess } from '../../hooks/useContentAccess'
 import { useTodayVoiceMove } from '../../hooks/useTodayVoiceMove'
-import { formatSessionLength, type VoiceSession } from '../../data/yoga/voice/voiceSessions'
+import { voiceAccessId, formatSessionLength, type VoiceSession } from '../../data/yoga/voice/voiceSessions'
 import { openMembershipScreen } from '../../services/billing/membershipNav'
 
 const C = Theme.color
@@ -20,13 +20,13 @@ export function MoveCard({ now, onOpen }: { now: Date; onOpen: (sessionId: strin
   if (!pick) return null
   const { hero, alternates, eyebrow } = pick
   const go = (s: VoiceSession) => {
-    if (!canStartYogaCourse(s.id)) {
+    if (!canStartYogaCourse(voiceAccessId(s.id))) {
       openMembershipScreen()
       return
     }
     onOpen(s.id, s.id === hero.id)
   }
-  const locked = !canStartYogaCourse(hero.id)
+  const locked = !canStartYogaCourse(voiceAccessId(hero.id))
   return (
     <View testID="home-move">
       <Card onPress={() => go(hero)} accessibilityLabel={`${hero.name}, ${formatSessionLength(hero.totalSec)}. ${eyebrow.toLowerCase()}`} testID="home-move-card" style={s.card}>

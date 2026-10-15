@@ -13,6 +13,7 @@ import {
   DESK_VOICE_SESSIONS,
   FULL_VOICE_SESSIONS,
   VOICE_SESSIONS,
+  voiceAccessId,
   formatSessionLength,
   type VoiceSession,
 } from '../../data/yoga/voice/voiceSessions'
@@ -66,14 +67,14 @@ export function DeskMoveHub({
   const wh = useWorkHours()
   const { pick } = useTodayVoiceMove(new Date())
   const openVoice = (v: VoiceSession, auto = false) => {
-    if (!canStartYogaCourse(v.id)) {
+    if (!canStartYogaCourse(voiceAccessId(v.id))) {
       openMembershipScreen()
       return
     }
     onOpenVoice?.(v.id, auto)
   }
   const voiceRow = (v: VoiceSession) => {
-    const open = canStartYogaCourse(v.id)
+    const open = canStartYogaCourse(voiceAccessId(v.id))
     return (
       <PressScale
         key={v.id}

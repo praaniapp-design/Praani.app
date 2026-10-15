@@ -1,3 +1,4 @@
+import { voiceAccessId } from '../data/yoga/voice/voiceSessions'
 import { YOGA_COURSES } from '../data/yoga-courses'
 import { getBreathePaywallFreeIds } from '../data/breathingTechniques'
 import { billingInitialState } from '../redux/billingSlice'
@@ -47,6 +48,15 @@ describe('contentAccess entitlement truth table', () => {
       expect(selectIsPro(guest)).toBe(false)
       expect(canAccessYogaCourse(guest, freeYogaId)).toBe(true)
       expect(canAccessBreathingTechnique(guest, freeBreatheId)).toBe(true)
+    })
+
+    it('guided yoga sessions: Neck Release, Between Meetings, Morning Wake-Up are free; the rest are members only', () => {
+      for (const id of ['desk-neck', 'desk-between', 'morning-wakeup']) {
+        expect(canAccessYogaCourse(guest, voiceAccessId(id))).toBe(true)
+      }
+      for (const id of ['desk-hips', 'morning-flow', 'evening-winddown', 'night-restorative']) {
+        expect([id, canAccessYogaCourse(guest, voiceAccessId(id))]).toEqual([id, false])
+      }
     })
 
     it('denies locked yoga/breathe and custom yoga', () => {

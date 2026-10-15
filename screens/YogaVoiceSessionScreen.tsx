@@ -16,7 +16,7 @@ import { Icon } from '../components/ui/Icon'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { VoiceMixRow } from '../components/voice/VoiceMixRow'
 import { VoiceStepArt } from '../components/yoga/VoiceStepArt'
-import { formatSessionLength, getVoiceSession, VOICE_SAFETY_LINE, type VoiceSession } from '../data/yoga/voice/voiceSessions'
+import { voiceAccessId, formatSessionLength, getVoiceSession, VOICE_SAFETY_LINE, type VoiceSession } from '../data/yoga/voice/voiceSessions'
 import { useVoiceMix } from '../hooks/useVoiceMix'
 import { useVoiceSessionRun } from '../hooks/useVoiceSessionRun'
 import { useContentAccess } from '../hooks/useContentAccess'
@@ -278,7 +278,7 @@ export default function YogaVoiceSessionScreen() {
   const [phase, setPhase] = useState<'overview' | 'run' | 'done'>(route.params?.autostart ? 'run' : 'overview')
   const [runKey, setRunKey] = useState(0)
   const recorded = useRef(false)
-  const allowed = session ? canStartYogaCourse(session.id) : false
+  const allowed = session ? canStartYogaCourse(voiceAccessId(session.id)) : false
   const close = useCallback(() => leaveToMainOrBack(navigation as never), [navigation])
 
   useEffect(() => {
