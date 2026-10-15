@@ -152,10 +152,10 @@ export function ResetFlow({
     () => (open ? RESETS : RESETS.filter((t) => canPlayReset(t.id, ent))),
     [open, ent]
   )
-  const pick = useMemo(
-    () => pickReset(now, done, library),
-    [done, library, now.getHours(), now.getDate()]
-  ) // eslint-disable-line react-hooks/exhaustive-deps
+  const nowHour = now.getHours()
+  const nowDate = now.getDate()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pick = useMemo(() => pickReset(now, done, library), [done, library, nowHour, nowDate])
   const reason = useMemo(() => pickReason(pick, now), [pick, now.getHours()]) // eslint-disable-line react-hooks/exhaustive-deps
   const proofs = useMemo(() => proofChips(log, now), [log]) // eslint-disable-line react-hooks/exhaustive-deps
 
