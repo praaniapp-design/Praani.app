@@ -2647,5 +2647,123 @@
     "lufs": -16.3,
     "true_peak": -2.7,
     "kbps": 64
+  },
+  {
+    "id": "joining-in-a-minute",
+    "type": "reset",
+    "file": "joining-in-a-minute.mp3",
+    "title": "Joining in a Minute",
+    "duration_sec": 51.1,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-15",
+    "intents": [],
+    "mood": [
+      "scattered",
+      "overwhelmed"
+    ],
+    "situation": [
+      "conversation_ahead"
+    ],
+    "need": [
+      "clear",
+      "get_going"
+    ],
+    "explore_group": "work",
+    "explore_rank": 26,
+    "related": [
+      "between-back-to-back-meetings",
+      "before-an-important-meeting"
+    ],
+    "transcript_first_line": "The meeting starts in a minute.",
+    "source": "audio-source/resets/joining-in-a-minute.flac",
+    "source_sha": "5c176e0d",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.6,
+    "kbps": 64
+  },
+  {
+    "id": "after-the-meeting-ends",
+    "type": "reset",
+    "file": "after-the-meeting-ends.mp3",
+    "title": "After the Meeting Ends",
+    "duration_sec": 52.5,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-15",
+    "intents": [],
+    "mood": [
+      "scattered",
+      "drained"
+    ],
+    "situation": [
+      "conversation_ahead",
+      "too_much"
+    ],
+    "need": [
+      "clear",
+      "let_go"
+    ],
+    "explore_group": "work",
+    "explore_rank": 27,
+    "related": [
+      "between-back-to-back-meetings",
+      "after-a-difficult-interaction"
+    ],
+    "transcript_first_line": "The call just ended.",
+    "source": "audio-source/resets/after-the-meeting-ends.flac",
+    "source_sha": "a5ca718e",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.1,
+    "kbps": 64
+  },
+  {
+    "id": "close-the-laptop",
+    "type": "reset",
+    "file": "close-the-laptop.mp3",
+    "title": "Close the Laptop",
+    "duration_sec": 52,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-15",
+    "intents": [],
+    "mood": [
+      "drained",
+      "worried"
+    ],
+    "situation": [
+      "switch_off"
+    ],
+    "need": [
+      "let_go",
+      "calm"
+    ],
+    "explore_group": "life",
+    "explore_rank": 7,
+    "related": [
+      "end-of-the-day-leave-work-where-it-is",
+      "before-sleep-park-tomorrow"
+    ],
+    "transcript_first_line": "It's the end of your workday.",
+    "source": "audio-source/resets/close-the-laptop.flac",
+    "source_sha": "8b8eccd4",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.4,
+    "kbps": 64
   }
 ]

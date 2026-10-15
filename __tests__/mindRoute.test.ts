@@ -155,7 +155,7 @@ describe('time-locked tracks never leave their time window (every path × 5 time
         }
       }
     }
-    expect(checked).toBe(167 * 5)
+    expect(checked).toBe(170 * 5) // 167 + 3 batch-3 tag combinations
   })
 })
 

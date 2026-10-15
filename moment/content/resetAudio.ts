@@ -73,4 +73,7 @@ export const RESET_AUDIO: Record<string, number> = {
   'program-caw-day6-intro': require('../../assets/audio/resets/program-caw-day6-intro.mp3'),
   'program-caw-day7-intro': require('../../assets/audio/resets/program-caw-day7-intro.mp3'),
   'program-caw-complete': require('../../assets/audio/resets/program-caw-complete.mp3'),
+  'joining-in-a-minute': require('../../assets/audio/resets/joining-in-a-minute.mp3'),
+  'after-the-meeting-ends': require('../../assets/audio/resets/after-the-meeting-ends.mp3'),
+  'close-the-laptop': require('../../assets/audio/resets/close-the-laptop.mp3'),
 }

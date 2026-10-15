@@ -10,8 +10,9 @@ export interface WorkdayMoment {
 }
 
 export const WORKDAY_MOMENTS: readonly WorkdayMoment[] = [
-  { id: 'before-meeting', label: 'Before a meeting', trackId: 'before-an-important-meeting' },
+  { id: 'before-meeting', label: 'Before a meeting', trackId: 'joining-in-a-minute' },
   { id: 'between-meetings', label: 'Between meetings', trackId: 'between-back-to-back-meetings' },
+  { id: 'after-meeting', label: 'After a meeting', trackId: 'after-the-meeting-ends' },
   { id: 'after-hard-call', label: 'After a hard call', trackId: 'after-a-difficult-interaction' },
   { id: 'end-of-day', label: 'End of day', trackId: 'end-of-the-day-leave-work-where-it-is' },
   { id: 'commute', label: 'On the way home', trackId: 'on-the-way-home' },
