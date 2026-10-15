@@ -52,7 +52,7 @@ export type Joints = {
   headR: number
 }
 
-export const VIEW = { w: 240, h: 300, ground: 285 }
+export const VIEW = { w: 240, h: 330, ground: 315 }
 export const LEN = { torso: 78, shoulderDrop: 10, neck: 12, headR: 17, shoulderW: 30, hipW: 17, upperArm: 46, foreArm: 42, thigh: 70, shin: 68 }
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -111,12 +111,12 @@ export function computeJoints(p: Pose): Joints {
 // ---- poses -----------------------------------------------------------------------------------------------------
 
 const SEATED: Pose = {
-  hipX: 120, hipY: 207, spine: 0, yaw: 0, shoulderTilt: 0, neck: 0, headYaw: 0,
+  hipX: 120, hipY: 237, spine: 0, yaw: 0, shoulderTilt: 0, neck: 0, headYaw: 0,
   uaL: -9, feL: 12, uaR: 9, feR: -12,
   thL: -55, thR: 55, thighScale: 0.25, snL: -3, snR: 3, chair: 1,
 }
 const STANDING: Pose = {
-  hipX: 120, hipY: 147, spine: 0, yaw: 0, shoulderTilt: 0, neck: 0, headYaw: 0,
+  hipX: 120, hipY: 177, spine: 0, yaw: 0, shoulderTilt: 0, neck: 0, headYaw: 0,
   uaL: -7, feL: 5, uaR: 7, feR: -5,
   thL: -3, thR: 3, thighScale: 1, snL: -3, snR: 3, chair: 0,
 }

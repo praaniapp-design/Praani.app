@@ -6,6 +6,7 @@
  */
 import source from './yoga-voice-source.json'
 import { YOGA_VOICE_AUDIO } from './yogaVoiceAudio'
+import { POSE_MOTION_DEMO } from './poseMotionDemo'
 
 export type VoiceFamily = 'desk' | 'morning' | 'evening' | 'night'
 export type VoiceSide = 'none' | 'left' | 'right' | 'both'
@@ -83,9 +84,12 @@ export function isVoiceSessionReady(s: VoiceSession, have: Record<string, unknow
 // without clips are simply silent there. Real users only ever see the released set.
 const SHOW_ALL_FOR_QA =
   typeof window !== 'undefined' && /[?&]voiceqa=1\b/.test(String(window.location?.search ?? ''))
-export const VOICE_SESSIONS: VoiceSession[] = ALL_VOICE_SESSIONS.filter(
-  (s) => SHOW_ALL_FOR_QA || isVoiceSessionReady(s)
-)
+// `?voiceqa=1&posemotion=1` also lists the pose-motion prototype session (see poseMotionDemo.ts). QA only.
+const SHOW_POSE_DEMO = SHOW_ALL_FOR_QA && /[?&]posemotion=1\b/.test(String(window.location?.search ?? ''))
+export const VOICE_SESSIONS: VoiceSession[] = [
+  ...ALL_VOICE_SESSIONS.filter((s) => SHOW_ALL_FOR_QA || isVoiceSessionReady(s)),
+  ...(SHOW_POSE_DEMO ? [POSE_MOTION_DEMO] : []),
+]
 
 export const DESK_VOICE_SESSIONS = VOICE_SESSIONS.filter((s) => s.family === 'desk')
 export const FULL_VOICE_SESSIONS = VOICE_SESSIONS.filter((s) => s.family !== 'desk')

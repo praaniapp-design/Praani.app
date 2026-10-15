@@ -13,7 +13,7 @@ const P = (p: Pt) => `${f(p.x)} ${f(p.y)}`
  */
 export function PoseFigure({ pose, size }: { pose: Pose; size: number }) {
   const j = computeJoints(pose)
-  const sw = size / VIEW.w
+  const sw = size / VIEW.h
   const seat = pose.chair
   const seatY = pose.hipY + 9
   const limb = (a: Pt, b: Pt, c: Pt, w: number) => `M ${P(a)} L ${P(b)} L ${P(c)}`
