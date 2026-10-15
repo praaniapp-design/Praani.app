@@ -342,6 +342,8 @@ function Section({
   )
 }
 
+import { livePacks, packTracks } from '../content/packs'
+
 export default function ResetExploreScreen(): React.ReactElement {
   const navigation = useNavigation<Nav>()
   const insets = useSafeAreaInsets()
@@ -369,6 +371,7 @@ export default function ResetExploreScreen(): React.ReactElement {
     ...g,
     tracks: g.ids.map((id) => RESET_BY_ID[id]).filter((t): t is ResetTrack => !!t),
   }))
+  const packList = useMemo(() => livePacks(), [])
   let i = 0
   return (
     <View style={s.root} testID="reset-explore-screen">
@@ -442,6 +445,27 @@ export default function ResetExploreScreen(): React.ReactElement {
             ))}
           </Section>
         </Rise>
+
+        {packList.map((p) => {
+          const rows = packTracks(p)
+          return (
+            <Rise key={p.id} i={i++}>
+              <Section title={p.title} sub={p.sub}>
+                {rows.map((t, k) => (
+                  <Row
+                    key={t.id}
+                    t={t}
+                    now={now}
+                    done={done.has(t.id)}
+                    locked={isLocked(t)}
+                    last={k === rows.length - 1}
+                    onPress={() => go(t)}
+                  />
+                ))}
+              </Section>
+            </Rise>
+          )
+        })}
 
         {shelves.map((g) => {
           const all = !!open[g.key]
