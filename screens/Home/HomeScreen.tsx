@@ -25,7 +25,10 @@ import {
   REMINDER_MOMENTS,
   type Reminder,
 } from '../../services/notifications/reminders'
-import { WORKDAY_MOMENTS } from '../../moment/content/moments'
+import { WeekCard } from '../../components/WeekCard'
+import { useEntitlement } from '../../hooks/useEntitlement'
+import { canPlayReset } from '../../moment/logic/access'
+import { isWeekEnd, summariseWeek } from '../../moment/logic/weekCard'
 import { MomentChips } from '../../moment/components/MomentChips'
 import { MOODS as MIND_MOODS } from '../../moment/content/mind'
 import { programStatus } from '../../moment/logic/programs'
@@ -159,6 +162,10 @@ export default function HomeScreen(): React.ReactElement {
   const hello = `${greetingFor(now)}${name ? `, ${name}` : ''}`
   const begin = () => navigateMain('MomentHome', { trackId: pick.hero.id })
   const mind = () => navigateMain('MindFlow', { entry: 'home' })
+  const entitlement = useEntitlement()
+  const week = useMemo(() => summariseWeek(log, now), [log, now])
+  // Fri–Sun, and only once the person has done at least one reset (never in the first-open view).
+  const showWeek = isWeekEnd(now) && log.length > 0 && week.resets > 0
   const openMoment = (trackId: string) => navigateMain('MomentHome', { trackId })
   const openCourse = () => navigateMain('Program', { programId: program.id })
   const dur = fmtDuration(pick.hero.duration_sec)
@@ -452,6 +459,16 @@ export default function HomeScreen(): React.ReactElement {
                 {dueMoment.label}? A one-minute reset is ready.
               </Text>
             </Card>
+          </Rise>
+        ) : null}
+        {showWeek ? (
+          <Rise i={2} style={{ marginTop: 24 }}>
+            <WeekCard
+              week={week}
+              canPlay={(id) => canPlayReset(id, entitlement)}
+              onOpenReset={openMoment}
+              testID="home-week-card"
+            />
           </Rise>
         ) : null}
         <View style={{ marginTop: 32 }}>{body}</View>

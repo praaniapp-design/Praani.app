@@ -17,6 +17,10 @@ import { useAppSelector } from '../../hooks'
 import { useProgressStats, formatMinutes, rangeStart } from '../../hooks/useProgressStats'
 import { loadResetLog, summariseResets, type ResetEntry } from '../../moment/state/resetStore'
 import { MOODS } from '../../moment/content/mind'
+import { WeekCard } from '../../components/WeekCard'
+import { useEntitlement } from '../../hooks/useEntitlement'
+import { canPlayReset } from '../../moment/logic/access'
+import { summariseWeek } from '../../moment/logic/weekCard'
 import type { ModalityKey, StatsRange } from '../../hooks/useProgressStats'
 import { computeHabitStreak, habitTodayKey, isHabitDoneOn } from '../../engine/habitEngine'
 import { BADGE_LABELS } from '../../engine/streakEngine'
@@ -85,6 +89,8 @@ export default function StatsScreen() {
     () => summariseResets(resetLog, rangeStart(range)),
     [resetLog, range]
   )
+  const entitlement = useEntitlement()
+  const weekSummary = React.useMemo(() => summariseWeek(resetLog, new Date()), [resetLog])
   const topMoodLabel = resetSummary.topMood
     ? MOODS.find((m) => m.id === resetSummary.topMood)?.label ?? null
     : null
@@ -161,6 +167,22 @@ export default function StatsScreen() {
                 <Text style={styles.emptyHeroCtaText}>Open Moment</Text>
               </View>
             </Pressable>
+          ) : null}
+
+          {!nothingYet ? (
+            <View style={{ marginTop: 16 }}>
+              <WeekCard
+                week={weekSummary}
+                canPlay={(id) => canPlayReset(id, entitlement)}
+                onOpenReset={(trackId) => {
+                  const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
+                  const nav =
+                    parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
+                  nav.navigate('MomentHome', { trackId })
+                }}
+                testID="progress-week-card"
+              />
+            </View>
           ) : null}
 
           {/* Streak and the week live in one card — they are the same idea. */}
