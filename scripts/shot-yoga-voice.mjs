@@ -5,6 +5,7 @@ const day = '2026-10-14' // a Wednesday
 const q = (at) => `?plan=free&at=${at}&day=${day}&voiceqa=1`
 const b = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] })
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+await ctx.addInitScript(() => localStorage.setItem('@praani/headphonesGate', JSON.stringify({ optOut: true, lastShownDay: null })))
 const p = await ctx.newPage()
 p.on('console', (m) => m.type() === 'error' && console.log('CONSOLE_ERR', m.text().slice(0, 160)))
 const shot = (n) => p.screenshot({ path: `shots/yoga-voice/${n}.png` })

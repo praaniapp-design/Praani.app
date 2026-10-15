@@ -42,14 +42,15 @@ import { MainStackParamList } from '../types'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 import { withSessionErrorBoundary } from './withSessionErrorBoundary'
+import { withHeadphonesGate } from '../components/ds/HeadphonesGate'
 
 const Stack = createStackNavigator<MainStackParamList>()
 
 const sessionCardStyle = { flex: 1, backgroundColor: PraaniTheme.canvas }
 
-const SafeBreathingSession = withSessionErrorBoundary(BreathingSessionScreen)
-const SafeYogaVoiceSession = withSessionErrorBoundary(YogaVoiceSessionScreen)
-const SafeMomentSession = withSessionErrorBoundary(MomentSessionScreen)
+const SafeBreathingSession = withSessionErrorBoundary(withHeadphonesGate(BreathingSessionScreen))
+const SafeYogaVoiceSession = withSessionErrorBoundary(withHeadphonesGate(YogaVoiceSessionScreen))
+const SafeMomentSession = withSessionErrorBoundary(withHeadphonesGate(MomentSessionScreen))
 const SafeGuidedSession = withSessionErrorBoundary(GuidedSessionScreen)
 const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
 const SafeGuidedVideoPlayer = withSessionErrorBoundary(GuidedVideoPlayerScreen)
