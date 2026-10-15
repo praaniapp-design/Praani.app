@@ -147,3 +147,49 @@ Scores after the visual pass: Home 9.2, Moment 9.2, Membership 9.1, Program (×4
 **Visual.** Eyeballed 13 inner shots (shots/inner/c-*.png). No stray blue, purple, red, pure white or black seen. Only forest, mint, gold and neutrals.
 - Not yet done: the runtime per-route contrast scan. It is still a TODO.
 - Not eyeballed: the YouTube video stage, which is empty in headless Chrome.
+
+### Colour audit: runtime scan and final pass (commits cd3d641, 915564b)
+
+`node scripts/scan-colours.mjs` loads 31 routes at 390px. It checks computed text contrast against the nearest opaque background (AA) and flags any computed colour, fill or stroke outside forest/mint/gold/neutral.
+- **Off-palette hits:** 0 remain. These were fixed:
+  - white tab-orb ring
+  - white earbuds art
+  - white video-thumb border
+  - cream rgba
+  - the yoga session's cream atmosphere and white ring fill
+  - colour pose illustrations, now tinted mint-mono on web
+- **Contrast hits:** 0 real. The one flag is the Breathe countdown numeral (`#0B1411` on the mint sphere). The scanner can't see through the sphere's gradient. I checked it by eye.
+- **Text size:** body/caption text is at least 14px. Only 11px uppercase eyebrows remain smaller.
+- **Transport/stage:** mint play button, 4px seek track, 48px targets, Inter 14px times.
+- **End overlay:** rebuilt on ds (Sphere, display title, Button).
+- **Reset players:** the Moment Orb is now the shared ds Sphere.
+
+Shots are in `shots/inner/h-*.png` and `g-27/28/29` (walk states), plus `shots/theme-a-route-*.png`.
+
+Scores (reviewed by eye):
+
+| Screen | Score |
+|---|---|
+| Breathe detail | 9 |
+| Breathe active | 9 |
+| Breathe count-in | 9 |
+| Walk idle | 9 |
+| Walk running | 9 |
+| Walk confirm | 9 |
+| Walk saved | 9 |
+| Walk denied | 9 |
+| Sound player | 9 |
+| Desk course | 9 |
+| Desk player (stage mocked) | 8.5 |
+| Video end overlay | 9 |
+| Explore | 9 |
+| Program intro | 9 |
+| Program reset | 9 |
+| Explore reset | 9 |
+| Yoga course | 9 |
+| Yoga journey | 9 |
+| Yoga pose | 9 |
+| Yoga ready | 9 |
+| Yoga count-in | 9 |
+| Yoga session | 9 |
+| Yoga pose sheet | 9 |
