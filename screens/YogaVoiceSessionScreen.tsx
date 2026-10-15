@@ -17,6 +17,7 @@ import { SessionCompleteStudio } from '../components/premium/SessionCompleteStud
 import { VoiceMixRow } from '../components/voice/VoiceMixRow'
 import { VoiceStepArt } from '../components/yoga/VoiceStepArt'
 import { PoseStage, sessionHasRig } from '../components/yoga/PoseStage'
+import { POSE_RIG_ENABLED } from '../components/yoga/poseRig/flag'
 import { voiceAccessId, formatSessionLength, getVoiceSession, VOICE_SAFETY_LINE, type VoiceSession } from '../data/yoga/voice/voiceSessions'
 import { useVoiceMix } from '../hooks/useVoiceMix'
 import { useVoiceSessionRun } from '../hooks/useVoiceSessionRun'
@@ -175,6 +176,7 @@ function Player({ session, onDone, onClose }: { session: VoiceSession; onDone: (
   const nextStep = session.steps[snap.index + 1]
   const running = snap.status === 'running'
   const paused = snap.status === 'paused'
+  const art = useRise(`${snap.index}-${snap.status === 'idle'}`)
   const cue = useRise(`cue${snap.index}`)
 
   useEffect(() => {
@@ -210,11 +212,13 @@ function Player({ session, onDone, onClose }: { session: VoiceSession; onDone: (
         <SegmentBar steps={session.steps} index={snap.index} stepProgress={snap.stepProgress} />
 
         <View style={s.stage}>
-          {sessionHasRig(session) ? (
+          {POSE_RIG_ENABLED && sessionHasRig(session) ? (
             <PoseStage session={session} snap={snap} width={338} />
           ) : (
             <BreathRing running={running} progress={intro ? 0 : snap.stepProgress}>
-              <PoseStage session={session} snap={snap} width={RING - 70} studio={false} />
+              <Animated.View style={art}>
+                <VoiceStepArt step={step} size={RING - 70} place={session.place} />
+              </Animated.View>
             </BreathRing>
           )}
           <Text variant="price" style={s.timer} testID="voice-timer" accessibilityLabel={`${remaining} seconds left`}>

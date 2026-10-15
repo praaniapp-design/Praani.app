@@ -19,3 +19,6 @@ Status: prototype, NOT yoga-teacher-approved. Pose angles are artistic approxima
 
 Honest v2 score (my judgement, not a teacher or designer review): premium 7/10, natural motion 6.5/10, clarity of demonstration 7.5/10, voice-to-pose correlation 8/10. Overall 7/10.
 Not 8+ with SVG because: no true 3D (twist is a 2D squeeze), limbs are rigid capsules with no joint deformation, no hair/clothing/face detail, foreshortened thighs read as blobs, and poses are not teacher-validated. 8+ would need a skinned 3D or illustrated rig (Rive, Spine or a three.js skinned mesh) with real art, motion data reviewed by a yoga teacher, and a designer pass.
+
+## Status: OFF (2026-10-15)
+The rigged figure was rejected by the founder as a "flat skeleton". It is behind `components/yoga/poseRig/flag.ts` (`EXPO_PUBLIC_POSE_RIG=1`, default OFF). With the flag off the player is exactly the earlier ring with pose stills / typographic cards and the rise-in fade, and the `posemotion` QA session is unreachable. Rig, figure, stage and breath-cue code stay in the repo, unused. The breath tag and focus ring live only in the rigged stage, so they are off too.
