@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   stepBadgeText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   stepIcon: {
     width: 40,
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   linkBtn: {
     marginTop: 12,

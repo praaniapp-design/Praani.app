@@ -91,11 +91,7 @@ export const PoseCountdownRing: React.FC<Props> = ({
       </Svg>
       <View style={styles.center} pointerEvents="none">
         <Text
-          style={[
-            styles.timeText,
-            isSession && styles.timeTextSession,
-            { color: centerColor },
-          ]}
+          style={[styles.timeText, isSession && styles.timeTextSession, { color: centerColor }]}
         >
           {displayTime}
         </Text>
@@ -121,7 +117,7 @@ const styles = StyleSheet.create({
   labelText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#9DB0A6',
     marginTop: 2,
     letterSpacing: 1.4,
     textTransform: 'uppercase',

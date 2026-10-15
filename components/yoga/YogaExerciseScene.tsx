@@ -13,7 +13,7 @@ const ATMOSPHERE_SRC = 1254
  * Bias toward contain so the arch and leaf shadows stay visible and sharper.
  */
 const COVER_BIAS = 0.22
-const ATMOSPHERE_FILL = '#EDE6DA'
+const ATMOSPHERE_FILL = '#14231D'
 
 function atmosphereUri(): string | undefined {
   const source = SESSION_ATMOSPHERE as unknown

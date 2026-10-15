@@ -985,5 +985,5 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: YogaTheme.radius.pill,
   },
-  readyBtnText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
+  readyBtnText: { color: '#0B1411', fontSize: 17, fontWeight: '700' },
 })

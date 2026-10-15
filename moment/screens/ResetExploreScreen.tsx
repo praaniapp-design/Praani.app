@@ -155,13 +155,13 @@ function Row({
         ) : null}
         {lead === 'quick' ? (
           <Svg width={14} height={14} viewBox="0 0 14 14">
-            <Path d="M7.8 1.2 3 8h3.6l-.8 4.8L11 6H7.3z" fill="#CFE6D5" />
+            <Path d="M7.8 1.2 3 8h3.6l-.8 4.8L11 6H7.3z" fill="#8FD1A8" />
           </Svg>
         ) : (
           <Svg width={10} height={11} viewBox="0 0 11 12" style={{ marginLeft: 2 }}>
             <Path
               d="M1.5 1.2v9.6c0 .5.5.8.9.5l7.4-4.8c.4-.3.4-.8 0-1.1L2.4.7c-.4-.3-.9 0-.9.5z"
-              fill={lead === 'hero' ? P.deep : '#CFE6D5'}
+              fill={lead === 'hero' ? P.deep : '#8FD1A8'}
             />
           </Svg>
         )}
@@ -195,7 +195,7 @@ function Row({
           <Svg width={14} height={14} viewBox="0 0 14 14">
             <Path
               d="M2.5 7.4 5.6 10.4 11.5 3.8"
-              stroke="#9FD0B0"
+              stroke="#8FD1A8"
               strokeWidth={1.6}
               fill="none"
               strokeLinecap="round"
@@ -268,7 +268,7 @@ function ProgramCard({
           {p.days.map((d, k) => (
             <View
               key={d.n}
-              style={[s.pSeg, st.states[k] === 'done' && { backgroundColor: '#9FD0B0' }]}
+              style={[s.pSeg, st.states[k] === 'done' && { backgroundColor: '#8FD1A8' }]}
             />
           ))}
         </View>
@@ -452,7 +452,7 @@ export default function ResetExploreScreen(): React.ReactElement {
                     >
                       <Path
                         d="M2.5 4.5 6 8l3.5-3.5"
-                        stroke="#CFE6D5"
+                        stroke="#8FD1A8"
                         strokeWidth={1.4}
                         fill="none"
                         strokeLinecap="round"
@@ -489,7 +489,7 @@ const s = StyleSheet.create({
   back: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
   backT: { color: P.muted, fontFamily: FONT.ui, fontSize: 13.5 },
   kicker: {
-    color: 'rgba(214,196,170,.72)',
+    color: 'rgba(233,201,139,.72)',
     fontFamily: FONT.uiBold,
     fontSize: 10,
     letterSpacing: 2.4,
@@ -504,7 +504,7 @@ const s = StyleSheet.create({
     letterSpacing: -0.8,
     marginTop: 8,
   },
-  h1i: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#BFDCC7' },
+  h1i: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#8FD1A8' },
   group: { marginTop: 28 },
   gHead: { marginBottom: 10, paddingHorizontal: 0 },
   gT: { color: P.ink, fontFamily: FONT.display, fontSize: 21, letterSpacing: -0.4 },
@@ -546,7 +546,7 @@ const s = StyleSheet.create({
   leadHero: {
     backgroundColor: P.c2,
     borderColor: 'rgba(225,250,235,.35)',
-    shadowColor: '#6FA285',
+    shadowColor: '#8FD1A8',
     shadowOpacity: 0.5,
     shadowRadius: 9,
     shadowOffset: { width: 0, height: 0 },
@@ -566,12 +566,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 1.5,
     borderRadius: 999,
-    backgroundColor: 'rgba(214,196,170,.16)',
+    backgroundColor: 'rgba(233,201,139,.16)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(214,196,170,.45)',
+    borderColor: 'rgba(233,201,139,.45)',
   },
   newT: {
-    color: '#E8D7BC',
+    color: '#E9C98B',
     fontFamily: FONT.uiBold,
     fontSize: 9,
     letterSpacing: 1.2,
@@ -599,13 +599,13 @@ const s = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: 'rgba(214,196,170,.16)',
+    backgroundColor: 'rgba(233,201,139,.16)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(214,196,170,.45)',
+    borderColor: 'rgba(233,201,139,.45)',
   },
   pPillSoon: { backgroundColor: 'transparent', borderColor: 'rgba(225,236,226,.25)' },
   pPillT: {
-    color: '#E8D7BC',
+    color: '#E9C98B',
     fontFamily: FONT.uiBold,
     fontSize: 10,
     letterSpacing: 1.1,
@@ -645,5 +645,5 @@ const s = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: 'rgba(225,236,226,.09)',
   },
-  seeAllT: { color: '#CFE6D5', fontFamily: FONT.uiBold, fontSize: 12.5, letterSpacing: 0.3 },
+  seeAllT: { color: '#8FD1A8', fontFamily: FONT.uiBold, fontSize: 12.5, letterSpacing: 0.3 },
 })

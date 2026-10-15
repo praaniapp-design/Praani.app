@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.ink,
   },
-  durTextOn: { color: '#FFFFFF' },
+  durTextOn: { color: '#0B1411' },
   cta: {
     marginTop: 24,
     height: 52,
@@ -186,6 +186,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
 })

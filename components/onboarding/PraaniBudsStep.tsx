@@ -20,8 +20,7 @@ export function PraaniBudsStep({ onDone }: { onDone: () => void }) {
         Your <Text style={s.hi}>Praani buds</Text>
       </Text>
       <Text style={s.sub}>
-        Pair your earbuds for the best experience. Resets sound closer at your
-        desk.
+        Pair your earbuds for the best experience. Resets sound closer at your desk.
       </Text>
       <View style={s.steps}>
         {STEPS.map((t, i) => (
@@ -55,19 +54,19 @@ const s = StyleSheet.create({
     borderRadius: 30,
     padding: 22,
     overflow: 'hidden',
-    backgroundColor: '#0E2A21',
+    backgroundColor: '#0F1C17',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(225,236,226,.18)',
     ...(Platform.OS === 'web'
       ? ({
           backgroundImage:
-            'radial-gradient(110% 70% at 50% 18%, #2E5E4E 0%, #0E2A21 58%, #08120E 100%)',
+            'radial-gradient(110% 70% at 50% 18%, #3F6F58 0%, #0F1C17 58%, #0B1411 100%)',
           boxShadow: '0 30px 70px rgba(14,42,33,.35), inset 0 1px 0 rgba(255,255,255,.08)',
         } as object)
       : {}),
   },
   eyebrow: {
-    color: 'rgba(214,196,170,.85)',
+    color: 'rgba(233,201,139,.85)',
     fontFamily: 'Inter_700Bold',
     fontSize: 10,
     letterSpacing: 2.2,
@@ -75,13 +74,13 @@ const s = StyleSheet.create({
   },
   art: { marginTop: 6 },
   h: {
-    color: '#F1F5EE',
+    color: '#EEF3EE',
     fontFamily: 'Fraunces_400Regular',
     fontSize: 30,
     letterSpacing: -0.7,
     textAlign: 'center',
   },
-  hi: { fontFamily: 'Fraunces_400Regular_Italic', fontStyle: 'italic', color: '#BFDCC7' },
+  hi: { fontFamily: 'Fraunces_400Regular_Italic', fontStyle: 'italic', color: '#8FD1A8' },
   sub: {
     color: 'rgba(225,236,226,.74)',
     fontFamily: 'Inter_500Medium',
@@ -99,10 +98,10 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(214,196,170,.6)',
+    borderColor: 'rgba(233,201,139,.6)',
   },
-  nT: { color: '#E8D7BC', fontFamily: 'Inter_600SemiBold', fontSize: 12 },
-  stepT: { color: '#F1F5EE', fontFamily: 'Inter_500Medium', fontSize: 14, flex: 1 },
+  nT: { color: '#E9C98B', fontFamily: 'Inter_600SemiBold', fontSize: 12 },
+  stepT: { color: '#EEF3EE', fontFamily: 'Inter_500Medium', fontSize: 14, flex: 1 },
   note: {
     color: 'rgba(225,236,226,.55)',
     fontFamily: 'Inter_500Medium',
@@ -117,13 +116,13 @@ const s = StyleSheet.create({
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4E9474',
+    backgroundColor: '#8FD1A8',
     ...(Platform.OS === 'web'
       ? ({
-          backgroundImage: 'linear-gradient(180deg,#5FA483,#2E5E4E)',
+          backgroundImage: 'none',
           boxShadow: '0 10px 30px rgba(111,162,133,.35), inset 0 1px 0 rgba(255,255,255,.25)',
         } as object)
       : {}),
   },
-  ctaT: { color: '#F7FBF5', fontFamily: 'Fraunces_400Regular', fontSize: 18 },
+  ctaT: { color: '#0B1411', fontFamily: 'Fraunces_400Regular', fontSize: 18 },
 })

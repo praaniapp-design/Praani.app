@@ -53,7 +53,7 @@ export function ResetFlowNextButton({
         style={styles.gradient}
       >
         <Text style={styles.text}>{label}</Text>
-        <Icon name="chevron-forward" size={15} color="#FFFFFF" />
+        <Icon name="chevron-forward" size={15} color="#0B1411" />
       </LinearGradient>
     </TouchableOpacity>
   )
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#2E5E4E',
+        shadowColor: '#3F6F58',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.45,
         shadowRadius: 12,
@@ -91,6 +91,6 @@ const styles = StyleSheet.create({
   text: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#FFFFFF',
+    color: '#EEF3EE',
   },
 })

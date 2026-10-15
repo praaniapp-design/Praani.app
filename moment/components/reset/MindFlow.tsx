@@ -406,7 +406,7 @@ const s = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 8 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(225,236,226,.18)' },
   dotDone: { backgroundColor: 'rgba(225,236,226,.5)' },
-  dotOn: { width: 22, backgroundColor: '#CFE6D5' },
+  dotOn: { width: 22, backgroundColor: '#8FD1A8' },
   orb: { alignItems: 'center', justifyContent: 'center', height: 190, marginTop: 4 },
   body: { alignItems: 'center', maxWidth: 430, width: '100%', alignSelf: 'center' },
   kicker: {

@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   numText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   line: {
     width: 2,

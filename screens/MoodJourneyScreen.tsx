@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   pathNumText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   pathLine: {
     width: 2,

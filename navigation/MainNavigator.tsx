@@ -143,12 +143,12 @@ export default function MainNavigator() {
       <Stack.Screen
         name="MindFlow"
         component={MindFlowScreen}
-        options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1612' } }}
+        options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1411' } }}
       />
       <Stack.Screen
         name="Program"
         component={ProgramScreen}
-        options={{ headerShown: false, cardStyle: { backgroundColor: '#08120E' } }}
+        options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1411' } }}
       />
       <Stack.Screen
         name="PrivacyPromise"

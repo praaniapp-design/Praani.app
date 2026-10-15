@@ -33,7 +33,7 @@ export const BreatheQuickStartRow: React.FC<Props> = ({ presets, onPressPreset }
             {preset.subtitle}
           </Text>
           <View style={styles.cta}>
-            <Icon name="play" size={12} color="#FFFFFF" style={styles.playIcon} />
+            <Icon name="play" size={12} color="#EEF3EE" style={styles.playIcon} />
             <Text style={styles.ctaText}>Start</Text>
           </View>
         </View>
@@ -104,5 +104,5 @@ const styles = StyleSheet.create({
     backgroundColor: BreatheTheme.accent,
   },
   playIcon: { marginLeft: 1 },
-  ctaText: { fontFamily: HomeFonts.bold, fontSize: 16, color: '#FFFFFF' },
+  ctaText: { fontFamily: HomeFonts.bold, fontSize: 16, color: '#0B1411' },
 })

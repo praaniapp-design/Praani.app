@@ -176,7 +176,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
                     <Icon
                       name={canStartYogaCourse(hero.course.id) ? 'play' : 'lock-closed'}
                       size={12}
-                      color="#FFFFFF"
+                      color="#EEF3EE"
                       style={styles.heroPlayIcon}
                     />
                     <Text style={styles.heroStartText}>
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   heroStartText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   sectionLabel: {
     ...EyebrowType,

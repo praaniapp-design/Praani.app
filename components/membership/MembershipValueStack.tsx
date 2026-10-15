@@ -42,7 +42,7 @@ function Check() {
     <Svg width={14} height={14} viewBox="0 0 14 14">
       <Path
         d="M2.5 7.4 5.6 10.4 11.5 3.8"
-        stroke="#9FD0B0"
+        stroke="#8FD1A8"
         strokeWidth={1.7}
         fill="none"
         strokeLinecap="round"
@@ -117,13 +117,13 @@ const s = StyleSheet.create({
     padding: 20,
     borderRadius: 26,
     overflow: 'hidden',
-    backgroundColor: '#0E2A21',
+    backgroundColor: '#0F1C17',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(225,236,226,.16)',
     ...(Platform.OS === 'web'
       ? ({
           backgroundImage:
-            'radial-gradient(120% 80% at 85% 0%, #2E5E4E 0%, #0E2A21 55%, #08120E 100%)',
+            'radial-gradient(120% 80% at 85% 0%, #3F6F58 0%, #0F1C17 55%, #0B1411 100%)',
           boxShadow: '0 24px 60px rgba(14,42,33,.35), inset 0 1px 0 rgba(255,255,255,.08)',
         } as object)
       : {}),
@@ -138,7 +138,7 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(159,208,176,.10)',
   },
   eyebrow: {
-    color: 'rgba(214,196,170,.85)',
+    color: 'rgba(233,201,139,.85)',
     fontFamily: 'Inter_700Bold',
     fontSize: 10,
     letterSpacing: 2.2,
@@ -155,7 +155,7 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(159,208,176,.12)',
     marginTop: 1,
   },
-  t: { color: '#F1F5EE', fontFamily: 'Fraunces_400Regular', fontSize: 16.5, letterSpacing: -0.2 },
+  t: { color: '#EEF3EE', fontFamily: 'Fraunces_400Regular', fontSize: 16.5, letterSpacing: -0.2 },
   sub: {
     color: 'rgba(225,236,226,.62)',
     fontFamily: 'Inter_500Medium',
@@ -172,17 +172,17 @@ const s = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,.05)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(214,196,170,.35)',
+    borderColor: 'rgba(233,201,139,.35)',
   },
   kitEyebrow: {
-    color: 'rgba(214,196,170,.85)',
+    color: 'rgba(233,201,139,.85)',
     fontFamily: 'Inter_700Bold',
     fontSize: 9.5,
     letterSpacing: 1.8,
     textTransform: 'uppercase',
   },
   kitT: {
-    color: '#F1F5EE',
+    color: '#EEF3EE',
     fontFamily: 'Fraunces_400Regular_Italic',
     fontStyle: 'italic',
     fontSize: 21,
@@ -195,7 +195,7 @@ const s = StyleSheet.create({
     marginTop: 3,
   },
   priceRow: { flexDirection: 'row', marginTop: 18 },
-  price: { color: '#F1F5EE', fontFamily: 'Fraunces_400Regular', fontSize: 30, letterSpacing: -0.8 },
+  price: { color: '#EEF3EE', fontFamily: 'Fraunces_400Regular', fontSize: 30, letterSpacing: -0.8 },
   per: { fontSize: 15, color: 'rgba(225,236,226,.7)' },
   day: {
     color: 'rgba(225,236,226,.72)',
@@ -219,7 +219,7 @@ const s = StyleSheet.create({
     letterSpacing: 1.4,
     textTransform: 'uppercase',
   },
-  cmpPrice: { color: '#F1F5EE', fontFamily: 'Fraunces_400Regular', fontSize: 20, marginTop: 4 },
+  cmpPrice: { color: '#EEF3EE', fontFamily: 'Fraunces_400Regular', fontSize: 20, marginTop: 4 },
   cmpNote: {
     color: 'rgba(225,236,226,.6)',
     fontFamily: 'Inter_500Medium',

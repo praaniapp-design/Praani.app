@@ -138,7 +138,7 @@ export function GuidedVideoTransport({
             accessibilityRole="button"
             accessibilityLabel="Back 10 seconds"
           >
-            <Icon name="replay-10" size={26} color="#FFFFFF" />
+            <Icon name="replay-10" size={26} color="#EEF3EE" />
           </Pressable>
 
           <Pressable
@@ -151,7 +151,7 @@ export function GuidedVideoTransport({
               <Icon
                 name={isPlaying ? 'pause' : 'play'}
                 size={22}
-                color="#FFFFFF"
+                color="#EEF3EE"
                 style={!isPlaying ? styles.playIconOffset : undefined}
               />
             </View>
@@ -164,7 +164,7 @@ export function GuidedVideoTransport({
             accessibilityRole="button"
             accessibilityLabel="Forward 10 seconds"
           >
-            <Icon name="forward-10" size={26} color="#FFFFFF" />
+            <Icon name="forward-10" size={26} color="#EEF3EE" />
           </Pressable>
         </View>
 
@@ -217,7 +217,7 @@ export function GuidedVideoTransport({
             <Icon
               name={muted || volume <= 0 ? 'volume-mute' : 'volume-high'}
               size={22}
-              color="#FFFFFF"
+              color="#EEF3EE"
             />
           </Pressable>
         </View>

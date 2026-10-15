@@ -186,7 +186,7 @@ export default function StatsScreen() {
                       d.isToday && !d.done && styles.weekDotToday,
                     ]}
                   >
-                    {d.done ? <Icon name="checkmark" size={11} color="#FFFFFF" /> : null}
+                    {d.done ? <Icon name="checkmark" size={11} color="#EEF3EE" /> : null}
                   </View>
                   <Text style={[styles.weekLetter, d.isToday && styles.weekLetterToday]}>
                     {d.letter}
@@ -312,7 +312,7 @@ export default function StatsScreen() {
                           </Text>
                         </View>
                         <View style={[styles.habitCheck, done && styles.habitCheckOn]}>
-                          {done ? <Icon name="checkmark" size={13} color="#FFFFFF" /> : null}
+                          {done ? <Icon name="checkmark" size={13} color="#EEF3EE" /> : null}
                         </View>
                       </Pressable>
                     )
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 32,
     letterSpacing: -0.4,
-    color: '#FFF8EF',
+    color: '#EEF3EE',
   },
   emptyHeroBody: {
     fontFamily: HomeFonts.medium,

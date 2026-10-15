@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   },
   heroBadges: {},
   heroBadgeText: {
-    color: '#FFFFFF',
+    color: '#EEF3EE',
     fontSize: 13,
     fontFamily: HomeFonts.semiBold,
   },
@@ -250,5 +250,5 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.pill,
     alignItems: 'center',
   },
-  startText: { color: '#FFFFFF', fontSize: 17, fontFamily: HomeFonts.bold },
+  startText: { color: '#0B1411', fontSize: 17, fontFamily: HomeFonts.bold },
 })

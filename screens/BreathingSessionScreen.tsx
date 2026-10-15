@@ -608,7 +608,7 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     backgroundColor: 'rgba(255,255,255,0.1)',
-    shadowColor: '#050A08',
+    shadowColor: '#0B1411',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.22,
     shadowRadius: 2,

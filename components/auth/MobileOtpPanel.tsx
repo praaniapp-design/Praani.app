@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
   },
   phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   prefixPill: {
-    backgroundColor: '#E7F3EC',
+    backgroundColor: '#1B2E26',
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 15,
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#14231D',
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#D7E6DE',
+    borderColor: '#1B2E26',
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     height: 4,
     width: 72,
     borderRadius: 4,
-    backgroundColor: '#E6E1D8',
+    backgroundColor: '#1B2E26',
     overflow: 'hidden',
   },
   progressFill: {

@@ -62,7 +62,7 @@ export function StudioTabOrb({
           justifyContent: 'center',
         }}
       >
-        <Icon name={icon} size={iconSize} color="#FFFFFF" />
+        <Icon name={icon} size={iconSize} color="#0B1411" />
       </LinearGradient>
     </View>
   )

@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 10,
     letterSpacing: 1.2,
-    color: '#F0A0A0',
+    color: '#F2A097',
     marginBottom: 6,
   },
   body: {
@@ -74,12 +74,12 @@ const styles = StyleSheet.create({
   linkText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 13,
-    color: '#F5C4C4',
+    color: '#F2A097',
   },
   linkDetail: {
     fontFamily: HomeFonts.regular,
     fontSize: 11,
-    color: 'rgba(245,196,196,0.75)',
+    color: 'rgba(242,160,151,0.75)',
     marginTop: 2,
   },
   pressed: { opacity: 0.85 },

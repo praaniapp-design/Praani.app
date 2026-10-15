@@ -457,7 +457,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
               accessibilityRole="button"
               accessibilityLabel="Exit fullscreen"
             >
-              <Icon name="contract-outline" size={16} color="#FFFFFF" />
+              <Icon name="contract-outline" size={16} color="#EEF3EE" />
               <Text style={styles.exitLandscapeText}>Exit fullscreen</Text>
             </Pressable>
           ) : null}
@@ -498,7 +498,7 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Theme.color.bg },
-  rootLandscape: { backgroundColor: '#0B1412' },
+  rootLandscape: { backgroundColor: '#0B1411' },
   safe: { flex: 1 },
   chromeBlock: {
     zIndex: 2,
@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
   exitLandscapeText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 12,
-    color: '#FFFFFF',
+    color: '#EEF3EE',
   },
   stageWrap: {
     flex: 1,

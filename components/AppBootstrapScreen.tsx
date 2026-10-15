@@ -9,12 +9,26 @@ import { PraaniLogo } from './brand/PraaniLogo'
 export function AppBootstrapScreen() {
   const op = React.useRef(new Animated.Value(0)).current
   React.useEffect(() => {
-    Animated.timing(op, { toValue: 0.85, duration: 1400, delay: 250, easing: Easing.bezier(0.16, 1, 0.3, 1), useNativeDriver: Platform.OS !== 'web' }).start()
+    Animated.timing(op, {
+      toValue: 0.85,
+      duration: 1400,
+      delay: 250,
+      easing: Easing.bezier(0.16, 1, 0.3, 1),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start()
   }, [op])
   return (
     <View style={styles.root} accessibilityRole="progressbar" accessibilityLabel="Loading Praani">
       {Platform.OS === 'web' ? (
-        <View style={[StyleSheet.absoluteFill, { backgroundImage: 'radial-gradient(80% 50% at 50% 34%, #1D3A2E 0%, #0B1411 62%, #0B1411 100%)' } as object]} />
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundImage:
+                'radial-gradient(80% 50% at 50% 34%, #14231D 0%, #0B1411 62%, #0B1411 100%)',
+            } as object,
+          ]}
+        />
       ) : null}
       <Animated.View style={{ opacity: op }}>
         <PraaniLogo size={64} />

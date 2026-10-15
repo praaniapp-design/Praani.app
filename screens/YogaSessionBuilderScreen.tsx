@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   pillOn: { backgroundColor: YogaTheme.accent, borderColor: YogaTheme.accent },
   pillTxt: { fontWeight: '700', fontSize: 15, color: YogaTheme.textSecondary },
-  pillTxtOn: { color: '#FFFFFF' },
+  pillTxtOn: { color: '#0B1411' },
   pillHint: { fontSize: 11, color: YogaTheme.textMuted, marginTop: 4 },
   pillHintOn: { color: 'rgba(238,243,238,0.72)' },
   preview: {
@@ -402,5 +402,5 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.pill,
     alignItems: 'center',
   },
-  ctaText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
+  ctaText: { color: '#0B1411', fontSize: 17, fontWeight: '700' },
 })

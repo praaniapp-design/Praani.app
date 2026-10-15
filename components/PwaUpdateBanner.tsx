@@ -113,6 +113,6 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
 })

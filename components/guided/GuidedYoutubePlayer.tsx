@@ -837,7 +837,7 @@ const styles = StyleSheet.create({
     zIndex: 8,
   },
   loadErrorText: {
-    color: '#FFFFFF',
+    color: '#EEF3EE',
     fontSize: 15,
     textAlign: 'center',
     lineHeight: 22,

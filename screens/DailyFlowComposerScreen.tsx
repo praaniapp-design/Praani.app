@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   savePillText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   scroll: {
     paddingHorizontal: 20,

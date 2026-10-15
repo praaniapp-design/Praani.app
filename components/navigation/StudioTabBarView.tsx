@@ -61,7 +61,13 @@ export function StudioTabBarView({
   const renderTab = (name: SideTab) => {
     const meta = TAB_META[name]
     const isFocused = focused === name
-    const color = dark ? (isFocused ? '#CFE6D5' : 'rgba(225,236,226,.58)') : isFocused ? STUDIO_TAB_ACCENT : STUDIO_TAB_INACTIVE
+    const color = dark
+      ? isFocused
+        ? '#8FD1A8'
+        : 'rgba(225,236,226,.58)'
+      : isFocused
+      ? STUDIO_TAB_ACCENT
+      : STUDIO_TAB_INACTIVE
     const icon = isFocused ? meta.iconActive : meta.icon
 
     return (
@@ -101,7 +107,13 @@ export function StudioTabBarView({
             {visible ? (
               <>
                 <MomentCenterButton onPress={pressCenter} active={focused === 'Moment'} />
-                <Text style={[styles.centerLabel, focused === 'Moment' && styles.centerLabelOn, dark && { color: focused === 'Moment' ? '#CFE6D5' : 'rgba(225,236,226,.58)' }]}>
+                <Text
+                  style={[
+                    styles.centerLabel,
+                    focused === 'Moment' && styles.centerLabelOn,
+                    dark && { color: focused === 'Moment' ? '#8FD1A8' : 'rgba(225,236,226,.58)' },
+                  ]}
+                >
                   Moment
                 </Text>
               </>
@@ -153,7 +165,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(8,20,16,.78)',
     borderTopColor: 'rgba(207,230,213,.14)',
     ...Platform.select({
-      web: { backdropFilter: 'blur(18px) saturate(140%)', WebkitBackdropFilter: 'blur(18px) saturate(140%)', boxShadow: '0 -10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(207,230,213,.08)' },
+      web: {
+        backdropFilter: 'blur(18px) saturate(140%)',
+        WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+        boxShadow: '0 -10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(207,230,213,.08)',
+      },
       default: {},
     }),
   } as object,

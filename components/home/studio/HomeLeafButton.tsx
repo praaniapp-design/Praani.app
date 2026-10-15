@@ -87,6 +87,6 @@ const styles = StyleSheet.create({
   text: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: '#EEF3EE',
   },
 })

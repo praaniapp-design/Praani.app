@@ -182,14 +182,14 @@ const styles = StyleSheet.create({
     paddingTop: 22,
     paddingBottom: 16,
     overflow: 'hidden',
-    backgroundColor: '#0E2A21',
+    backgroundColor: '#0F1C17',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(225,236,226,.18)',
     alignItems: 'center',
     ...(Platform.OS === 'web'
       ? ({
           backgroundImage:
-            'radial-gradient(110% 70% at 50% 18%, #2E5E4E 0%, #0E2A21 58%, #08120E 100%)',
+            'radial-gradient(110% 70% at 50% 18%, #3F6F58 0%, #0F1C17 58%, #0B1411 100%)',
           boxShadow: '0 40px 90px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08)',
         } as object)
       : {}),
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(159,208,176,.08)',
   },
   budsEyebrow: {
-    color: 'rgba(214,196,170,.85)',
+    color: 'rgba(233,201,139,.85)',
     fontFamily: 'Inter_700Bold',
     fontSize: 10,
     letterSpacing: 2.2,
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   },
   budsArt: { marginTop: 8, marginBottom: 4 },
   budsTitle: {
-    color: '#F1F5EE',
+    color: '#EEF3EE',
     fontFamily: 'Fraunces_400Regular',
     fontSize: 26,
     lineHeight: 32,
@@ -232,11 +232,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(214,196,170,.5)',
-    backgroundColor: 'rgba(214,196,170,.1)',
+    borderColor: 'rgba(233,201,139,.5)',
+    backgroundColor: 'rgba(233,201,139,.1)',
   },
   budsChipText: {
-    color: '#E8D7BC',
+    color: '#E9C98B',
     fontFamily: 'Inter_600SemiBold',
     fontSize: 12,
     letterSpacing: 0.3,
@@ -248,17 +248,17 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#4E9474',
+    backgroundColor: '#8FD1A8',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(225,250,235,.4)',
     ...(Platform.OS === 'web'
       ? ({
-          backgroundImage: 'linear-gradient(180deg,#5FA483,#2E5E4E)',
+          backgroundImage: 'none',
           boxShadow: '0 10px 30px rgba(111,162,133,.35), inset 0 1px 0 rgba(255,255,255,.25)',
         } as object)
       : {}),
   },
-  budsCtaT: { color: '#F7FBF5', fontFamily: 'Fraunces_400Regular', fontSize: 18 },
+  budsCtaT: { color: '#0B1411', fontFamily: 'Fraunces_400Regular', fontSize: 18 },
   budsLater: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
   budsLaterT: { color: 'rgba(225,236,226,.62)', fontFamily: 'Inter_500Medium', fontSize: 13.5 },
   exhaustedBackdrop: {

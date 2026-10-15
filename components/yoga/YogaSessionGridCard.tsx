@@ -41,7 +41,7 @@ export const YogaSessionGridCard: React.FC<Props> = ({ course, onPress, locked }
           </View>
           {locked ? (
             <View style={styles.lockBadge}>
-              <Icon name="lock-closed" size={14} color="#FFFFFF" />
+              <Icon name="lock-closed" size={14} color="#EEF3EE" />
             </View>
           ) : null}
         </View>
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   tagBadgeText: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
-    color: '#FFFFFF',
+    color: '#EEF3EE',
   },
   lockBadge: {
     position: 'absolute',

@@ -32,7 +32,7 @@ export const BreatheTechniquePortraitCard: React.FC<Props> = ({
       <Image source={technique.image} style={styles.image} resizeMode="cover" />
       {locked ? (
         <View style={styles.lock}>
-          <Icon name="lock-closed" size={12} color="#fff" />
+          <Icon name="lock-closed" size={12} color="#EEF3EE" />
         </View>
       ) : null}
       <View style={styles.levelBadge}>

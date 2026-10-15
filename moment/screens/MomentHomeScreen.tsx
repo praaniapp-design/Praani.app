@@ -64,4 +64,4 @@ export default function MomentHomeScreen(): React.ReactElement {
   )
 }
 
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: '#08120E' } })
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: '#0B1411' } })

@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: PraaniTheme.sub,
   },
-  chipTextActive: { color: '#FFFFFF' },
+  chipTextActive: { color: '#0B1411' },
   grid: { gap: 10 },
   tile: {
     flexDirection: 'row',

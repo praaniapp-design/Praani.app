@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.pill,
     alignItems: 'center',
   },
-  enrollText: { color: '#FFFFFF', fontSize: 16, fontFamily: HomeFonts.bold },
+  enrollText: { color: '#0B1411', fontSize: 16, fontFamily: HomeFonts.bold },
   dayRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -243,6 +243,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: YogaTheme.radius.pill,
   },
-  startDayText: { color: '#FFFFFF', fontFamily: HomeFonts.bold, fontSize: 14 },
+  startDayText: { color: '#0B1411', fontFamily: HomeFonts.bold, fontSize: 14 },
   previewLink: { fontSize: 13, fontFamily: HomeFonts.semiBold, color: HomeStudioTheme.leaf },
 })

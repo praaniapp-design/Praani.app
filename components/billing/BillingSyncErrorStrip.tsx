@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 12,
-    backgroundColor: PraaniTheme.dangerSoft ?? 'rgba(180, 35, 24, 0.12)',
+    backgroundColor: PraaniTheme.dangerSoft ?? 'rgba(242, 160, 151, 0.12)',
   },
   text: {
     fontFamily: HomeFonts.regular,

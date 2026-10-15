@@ -61,6 +61,6 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
   },
   chipTextOn: {
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
 })

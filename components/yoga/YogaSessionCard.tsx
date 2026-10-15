@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   metaText: {
-    color: '#FFFFFF',
+    color: '#EEF3EE',
     fontSize: 11,
     fontFamily: HomeFonts.bold,
   },

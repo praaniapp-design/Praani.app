@@ -115,7 +115,7 @@ const s = StyleSheet.create({
           boxShadow: '0 10px 28px rgba(0,0,0,0.08), inset 0 1px 0 rgba(238,243,238,0.06)',
         } as object)
       : {
-          shadowColor: '#1F4C3F',
+          shadowColor: '#0B1411',
           shadowOpacity: 0.08,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 6 },
@@ -149,6 +149,6 @@ const s = StyleSheet.create({
   segs: { flex: 1, flexDirection: 'row', gap: 4 },
   seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(143,209,168,0.12)' },
   segDone: { backgroundColor: T.forest },
-  segOpen: { backgroundColor: '#B08A5A' },
+  segOpen: { backgroundColor: '#E9C98B' },
   cta: { color: T.forest, fontFamily: 'Inter_600SemiBold', fontSize: 13.5 },
 })

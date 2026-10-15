@@ -5,7 +5,7 @@ import dayjs from 'dayjs'
 import { useAppSelector } from '../../../hooks'
 import { selectCalendar } from '../../../redux/selectors'
 import { Calendar as DefaultCalendar } from 'react-native-calendars'
-import { useThemeColor } from '../../../components/Themed'
+import Theme from '../../../constants/theme'
 import { DateData } from 'react-native-calendars/src/types'
 
 interface Props {
@@ -14,9 +14,9 @@ interface Props {
 
 export default function Calendar({ setManualEntryTimestamp }: Props) {
   const calendar = useAppSelector(selectCalendar)
-  const white = useThemeColor({}, 'white')
-  const primary = useThemeColor({}, 'primary')
-  const textColor = useThemeColor({}, 'text')
+  const white = Theme.color.bg
+  const primary = Theme.color.accent
+  const textColor = Theme.color.textPrimary
   const today = dayjs().format('YYYY-MM-DD')
   const markedDates = {
     [today]: {
@@ -42,17 +42,17 @@ export default function Calendar({ setManualEntryTimestamp }: Props) {
       theme={{
         backgroundColor: white,
         calendarBackground: white,
-        textSectionTitleColor: '#b6c1cd',
+        textSectionTitleColor: '#9DB0A6',
         selectedDayBackgroundColor: primary,
-        selectedDayTextColor: white,
+        selectedDayTextColor: Theme.color.onAccent,
         todayTextColor: primary,
         dayTextColor: textColor,
-        textDisabledColor: '#d9e1e8',
+        textDisabledColor: '#7E9389',
         dotColor: primary,
-        selectedDotColor: white,
+        selectedDotColor: Theme.color.onAccent,
         arrowColor: textColor,
         monthTextColor: textColor,
-        indicatorColor: 'blue',
+        indicatorColor: Theme.color.accent,
         textDayFontWeight: '300',
         textMonthFontWeight: 'bold',
         textDayHeaderFontWeight: '300',

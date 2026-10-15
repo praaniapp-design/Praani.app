@@ -31,10 +31,10 @@ export function injectPremiumCss() {
   const el = document.createElement('style')
   el.id = CSS_ID
   el.textContent = `
-.pm-aura{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#08120E}
+.pm-aura{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#0B1411}
 .pm-aura .a{position:absolute;border-radius:50%;filter:blur(40px);will-change:transform}
 .pm-aura .a1{width:120%;height:70%;left:-10%;top:-12%;background:radial-gradient(closest-side,rgba(64,140,110,.55),rgba(20,60,48,.25) 55%,transparent);animation:pm-drift1 26s ease-in-out infinite alternate}
-.pm-aura .a2{width:90%;height:60%;right:-35%;top:28%;background:radial-gradient(closest-side,rgba(40,120,128,.38),transparent 70%);animation:pm-drift2 32s ease-in-out infinite alternate}
+.pm-aura .a2{width:90%;height:60%;right:-35%;top:28%;background:radial-gradient(closest-side,rgba(143,209,168,.38),transparent 70%);animation:pm-drift2 32s ease-in-out infinite alternate}
 .pm-aura .a3{width:80%;height:50%;left:-30%;top:52%;background:radial-gradient(closest-side,rgba(196,132,84,.20),transparent 70%);animation:pm-drift3 38s ease-in-out infinite alternate}
 .pm-aura .a4{width:110%;height:45%;left:-5%;bottom:-18%;background:radial-gradient(closest-side,rgba(46,110,88,.30),transparent 72%);animation:pm-drift2 44s ease-in-out infinite alternate-reverse}
 .pm-aura .vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 35%,transparent 55%,rgba(2,8,6,.72) 100%)}
@@ -51,7 +51,7 @@ export function injectPremiumCss() {
 .pm-orbit{position:absolute;border-radius:50%;border:1px solid rgba(207,230,213,.10)}
 .pm-orbit::after{content:"";position:absolute;inset:-1px;border-radius:50%;padding:1px;background:conic-gradient(from 0deg,transparent 0 78%,rgba(220,245,228,.75) 88%,transparent 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:pm-spin var(--spd,14s) linear infinite}
 .pm-breath{animation:pm-breath 10s cubic-bezier(.45,0,.4,1) infinite}
-.pm-caustic{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:conic-gradient(from 0deg,transparent,rgba(210,255,230,.22),transparent 30%,rgba(160,230,205,.16) 55%,transparent 70%,rgba(255,236,210,.12) 85%,transparent);filter:blur(6px);animation:pm-spin 28s linear infinite}
+.pm-caustic{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:conic-gradient(from 0deg,transparent,rgba(210,255,230,.22),transparent 30%,rgba(160,230,205,.16) 55%,transparent 70%,rgba(238,243,238,.12) 85%,transparent);filter:blur(6px);animation:pm-spin 28s linear infinite}
 .pm-rim{position:absolute;border-radius:50%;pointer-events:none;box-shadow:inset -10px -14px 28px rgba(150,230,190,.18),inset 14px 18px 40px rgba(255,255,255,.10),0 0 60px rgba(90,170,130,.25)}
 @keyframes pm-spin{to{transform:rotate(360deg)}}
 @keyframes pm-breath{0%,100%{transform:scale(.975)}42%{transform:scale(1.025)}}
@@ -82,7 +82,7 @@ const MOTES = Array.from({ length: 18 }, (_, i) => ({
 export function MomentAura({ reduced }: { reduced?: boolean }) {
   if (!WEB) {
     return (
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#08120E' }]}>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#0B1411' }]}>
         <View
           style={{
             position: 'absolute',
@@ -277,10 +277,10 @@ export function MindHeroCard({ onPress, compact }: { onPress: () => void; compac
             WEB
               ? ({
                   backgroundImage:
-                    'radial-gradient(circle at 35% 30%, #E8F7EC 0%, #8CC7A4 38%, #2E6E58 75%, #12352A 100%)',
+                    'radial-gradient(circle at 35% 30%, #EEF3EE 0%, #8FD1A8 38%, #3F6F58 75%, #16302A 100%)',
                   boxShadow: '0 0 18px rgba(120,210,165,.45), inset -3px -4px 8px rgba(0,0,0,.25)',
                 } as object)
-              : { backgroundColor: '#6FA285' },
+              : { backgroundColor: '#8FD1A8' },
           ]}
         />
         <View style={{ flex: 1 }}>
@@ -293,7 +293,7 @@ export function MindHeroCard({ onPress, compact }: { onPress: () => void; compac
           <Svg width={16} height={16} viewBox="0 0 16 16">
             <Path
               d="M3 8h9.5M8.5 3.5 13 8l-4.5 4.5"
-              stroke="#F1F5EE"
+              stroke="#EEF3EE"
               strokeWidth={1.6}
               fill="none"
               strokeLinecap="round"
@@ -375,10 +375,10 @@ export function GlassChip({
       <View style={[s.chipIcon, compact && { width: 24, height: 24 }]}>
         {icon === 'quick' ? (
           <Svg width={13} height={13} viewBox="0 0 14 14">
-            <Circle cx={7} cy={7.5} r={5.2} stroke="#CFE6D5" strokeWidth={1.3} fill="none" />
+            <Circle cx={7} cy={7.5} r={5.2} stroke="#8FD1A8" strokeWidth={1.3} fill="none" />
             <Path
               d="M7 4.6v3l2 1.2M5.6 1.2h2.8"
-              stroke="#CFE6D5"
+              stroke="#8FD1A8"
               strokeWidth={1.3}
               strokeLinecap="round"
               fill="none"
@@ -388,7 +388,7 @@ export function GlassChip({
           <Svg width={10} height={11} viewBox="0 0 11 12">
             <Path
               d="M1.5 1.2v9.6c0 .5.5.8.9.5l7.4-4.8c.4-.3.4-.8 0-1.1L2.4.7c-.4-.3-.9 0-.9.5z"
-              fill="#CFE6D5"
+              fill="#8FD1A8"
             />
           </Svg>
         )}
@@ -421,9 +421,9 @@ const s = StyleSheet.create({
     lineHeight: 27,
     letterSpacing: -0.5,
   },
-  mindTi: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#BFE3CB' },
+  mindTi: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#8FD1A8' },
   mindS: {
-    color: 'rgba(214,200,178,.78)',
+    color: 'rgba(233,201,139,.78)',
     fontFamily: FONT.displayItalic,
     fontStyle: 'italic',
     fontSize: 14,
@@ -479,7 +479,7 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(207,230,213,.10)',
   },
   chipT: { color: P.ink, fontFamily: FONT.ui, fontSize: 12.5, lineHeight: 16 },
-  chipD: { color: 'rgba(214,200,178,.75)', fontFamily: FONT.ui, fontSize: 11, marginTop: 1 },
+  chipD: { color: 'rgba(233,201,139,.75)', fontFamily: FONT.ui, fontSize: 11, marginTop: 1 },
 })
 
 /** Subtle pre-play cue — shown for the first few plays only (see takeBudsHint). */

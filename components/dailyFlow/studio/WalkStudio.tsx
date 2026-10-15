@@ -94,6 +94,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
 })

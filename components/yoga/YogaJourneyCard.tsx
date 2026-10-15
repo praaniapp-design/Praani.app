@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 20,
-    color: '#FFFFFF',
+    color: '#EEF3EE',
     marginBottom: 4,
   },
   sub: {

@@ -1,48 +1,48 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
-import type { Palette } from '../theme/tokens';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-import { webStyle } from '../utils/webStyle';
-import { WebDiv } from './WebDiv';
+import React, { useEffect, useRef } from 'react'
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native'
+import type { Palette } from '../theme/tokens'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { webStyle } from '../utils/webStyle'
+import { WebDiv } from './WebDiv'
 
-const CREAM = '#FFF8EF';
+const CREAM = '#EEF3EE'
 /** Desk hero size — parity with breathe Orb (300); Senior band 288–300 */
-export const DESK_HERO_SIZE = 292;
+export const DESK_HERO_SIZE = 292
 
 /**
  * Locked warm cream→copper for desk CORE only — NEVER band palette.c1/c2/c3.
  * Stops night/midday cool cast on the mass (band may still tint chrome/bloom bg).
  */
 const DESK_WARM = {
-  cream: '#FFF8EF',
-  gold: '#F4C979',
-  amber: '#E8A85C',
-  copper: '#C8783A',
-  deep: '#8A5A26',
+  cream: '#EEF3EE',
+  gold: '#E9C98B',
+  amber: '#E9C98B',
+  copper: '#E9C98B',
+  deep: '#E9C98B',
   /** Warm amber bloom — same family as dawn glow; never band glow */
   bloom: 'rgba(243,186,92,.55)',
-} as const;
+} as const
 
 /**
  * Soft body-zone anchors — morphing volume mass, not a filled breathe sphere.
  * Vocabulary: solid luminous core squashed by zone (open, soft, weighted).
  */
-export type DeskZone = 'hands' | 'neck' | 'shoulders' | 'chest' | 'settle' | 'clear';
+export type DeskZone = 'hands' | 'neck' | 'shoulders' | 'chest' | 'settle' | 'clear'
 
 type Props = {
-  palette: Palette;
+  palette: Palette
   /** Kept for API compat — phase renders BELOW hero in session (not on the mass) */
-  phase: string;
+  phase: string
   /** 0–1 session progress — short luminous tick below hero (not a rim ring) */
-  progress: number;
+  progress: number
   /** Step index for zone morph + pulse sync */
-  stepIdx: number;
-  zone?: DeskZone;
-  active?: boolean;
-  size?: number;
+  stepIdx: number
+  zone?: DeskZone
+  active?: boolean
+  size?: number
   /** full = desk move / clear_head; quiet = walk (same system, softer) */
-  intensity?: 'full' | 'quiet';
-};
+  intensity?: 'full' | 'quiet'
+}
 
 /**
  * Zone as squash of THE core (pct of field) — morph deformation, not a separate blob.
@@ -56,7 +56,7 @@ const ZONE_POS: Record<DeskZone, { x: number; y: number; w: number; h: number }>
   chest: { x: 50, y: 50, w: 64, h: 70 },
   settle: { x: 50, y: 50, w: 68, h: 64 },
   clear: { x: 50, y: 48, w: 70, h: 64 },
-};
+}
 
 /**
  * Desk-family hero — solid morphing light-mass.
@@ -73,10 +73,10 @@ export function DeskMotion({
   size = DESK_HERO_SIZE,
   intensity = 'full',
 }: Props) {
-  const reduced = useReducedMotion();
-  const z = ZONE_POS[zone] ?? ZONE_POS.settle;
-  const pulseKey = `${stepIdx}-${zone}`;
-  const quiet = intensity === 'quiet';
+  const reduced = useReducedMotion()
+  const z = ZONE_POS[zone] ?? ZONE_POS.settle
+  const pulseKey = `${stepIdx}-${zone}`
+  const quiet = intensity === 'quiet'
 
   if (Platform.OS === 'web') {
     return (
@@ -90,7 +90,7 @@ export function DeskMotion({
         size={size}
         quiet={quiet}
       />
-    );
+    )
   }
 
   return (
@@ -104,7 +104,7 @@ export function DeskMotion({
       stepIdx={stepIdx}
       quiet={quiet}
     />
-  );
+  )
 }
 
 function WebDeskMotion({
@@ -117,28 +117,32 @@ function WebDeskMotion({
   size,
   quiet,
 }: {
-  palette: Palette;
-  progress: number;
-  zone: { x: number; y: number; w: number; h: number };
-  pulseKey: string;
-  active: boolean;
-  reduced: boolean;
-  size: number;
-  quiet: boolean;
+  palette: Palette
+  progress: number
+  zone: { x: number; y: number; w: number; h: number }
+  pulseKey: string
+  active: boolean
+  reduced: boolean
+  size: number
+  quiet: boolean
 }) {
-  const bloomOp = quiet ? 0.26 : 0.48;
-  const coreOp = quiet ? 0.84 : 1;
-  const p = Math.min(1, Math.max(0, progress));
+  const bloomOp = quiet ? 0.26 : 0.48
+  const coreOp = quiet ? 0.84 : 1
+  const p = Math.min(1, Math.max(0, progress))
   // Bloom ~1.4× mass (Senior: 1.35–1.5×)
-  const bloomW = Math.min(96, zone.w * 1.4);
-  const bloomH = Math.min(96, zone.h * 1.4);
-  const morphEase = 'cubic-bezier(.65,0,.35,1)';
+  const bloomW = Math.min(96, zone.w * 1.4)
+  const bloomH = Math.min(96, zone.h * 1.4)
+  const morphEase = 'cubic-bezier(.65,0,.35,1)'
   const morphTransition = reduced
     ? 'none'
-    : `left .75s ${morphEase}, top .75s ${morphEase}, width .75s ${morphEase}, height .75s ${morphEase}`;
+    : `left .75s ${morphEase}, top .75s ${morphEase}, width .75s ${morphEase}, height .75s ${morphEase}`
 
   return (
-    <View style={styles.column} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      style={styles.column}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <View style={[styles.wrap, { width: size, height: size }]}>
         {/* 1 — Warm amber bloom only; tighter, no muddy puddle */}
         <WebDiv
@@ -202,11 +206,11 @@ function WebDeskMotion({
             filter: quiet ? 'blur(5px)' : 'none',
             // (c) form shadow inset bottom-right deep + outer drop — no outer blur faking depth
             boxShadow: quiet
-              ? `0 14px 36px -14px ${DESK_WARM.deep}aa, inset -6px -14px 26px rgba(74,40,12,.4)`
+              ? `0 14px 36px -14px ${DESK_WARM.deep}aa, inset -6px -14px 26px rgba(11,20,17,.4)`
               : `
-                0 22px 48px -16px rgba(74,40,12,.58),
+                0 22px 48px -16px rgba(11,20,17,.58),
                 0 0 28px -12px ${DESK_WARM.bloom},
-                inset -12px -22px 36px rgba(74,40,12,.55),
+                inset -12px -22px 36px rgba(11,20,17,.55),
                 inset 6px 10px 20px rgba(255,248,239,.22)
               `,
             transition: morphTransition,
@@ -301,7 +305,7 @@ function WebDeskMotion({
         </View>
       </View>
     </View>
-  );
+  )
 }
 
 function NativeDeskMotion({
@@ -314,22 +318,22 @@ function NativeDeskMotion({
   stepIdx,
   quiet,
 }: {
-  palette: Palette;
-  progress: number;
-  zone: { x: number; y: number; w: number; h: number };
-  active: boolean;
-  reduced: boolean;
-  size: number;
-  stepIdx: number;
-  quiet: boolean;
+  palette: Palette
+  progress: number
+  zone: { x: number; y: number; w: number; h: number }
+  active: boolean
+  reduced: boolean
+  size: number
+  stepIdx: number
+  quiet: boolean
 }) {
-  const pulse = useRef(new Animated.Value(0)).current;
-  const zoneOp = useRef(new Animated.Value(0.7)).current;
+  const pulse = useRef(new Animated.Value(0)).current
+  const zoneOp = useRef(new Animated.Value(0.7)).current
 
   useEffect(() => {
     if (reduced || !active) {
-      pulse.setValue(0.5);
-      return;
+      pulse.setValue(0.5)
+      return
     }
     const loop = Animated.loop(
       Animated.sequence([
@@ -346,29 +350,29 @@ function NativeDeskMotion({
           useNativeDriver: true,
         }),
       ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulse, active, reduced]);
+    )
+    loop.start()
+    return () => loop.stop()
+  }, [pulse, active, reduced])
 
   useEffect(() => {
-    zoneOp.setValue(0.35);
+    zoneOp.setValue(0.35)
     Animated.timing(zoneOp, {
       toValue: quiet ? 0.7 : 0.94,
       duration: reduced ? 120 : 560,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
-    }).start();
-  }, [stepIdx, zoneOp, reduced, quiet]);
+    }).start()
+  }, [stepIdx, zoneOp, reduced, quiet])
 
-  const fieldScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1.03] });
-  const fieldOp = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.58, 0.82] });
-  const coreScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1.03] });
+  const fieldScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1.03] })
+  const fieldOp = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.58, 0.82] })
+  const coreScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1.03] })
 
-  const zoneW = (size * zone.w) / 100;
-  const zoneH = (size * zone.h) / 100;
-  const p = Math.min(1, Math.max(0, progress));
-  const r = Math.max(zoneW, zoneH) / 2;
+  const zoneW = (size * zone.w) / 100
+  const zoneH = (size * zone.h) / 100
+  const p = Math.min(1, Math.max(0, progress))
+  const r = Math.max(zoneW, zoneH) / 2
 
   return (
     <View style={styles.column} accessibilityElementsHidden>
@@ -402,10 +406,7 @@ function NativeDeskMotion({
           }}
         >
           <View
-            style={[
-              StyleSheet.absoluteFill,
-              { backgroundColor: DESK_WARM.deep, borderRadius: r },
-            ]}
+            style={[StyleSheet.absoluteFill, { backgroundColor: DESK_WARM.deep, borderRadius: r }]}
           />
           <View
             style={{
@@ -485,7 +486,7 @@ function NativeDeskMotion({
         </View>
       </View>
     </View>
-  );
+  )
 }
 
 /** Map session + step → short phase word + body zone for desk-family Moments. */
@@ -494,8 +495,8 @@ export function deskGuideMeta(
   stepIdx: number,
   stepCount: number
 ): { phase: string; zone: DeskZone } {
-  const n = Math.max(1, stepCount);
-  const i = Math.min(Math.max(0, stepIdx), n - 1);
+  const n = Math.max(1, stepCount)
+  const i = Math.min(Math.max(0, stepIdx), n - 1)
 
   if (sessionId === 'dy-wrist-hand') {
     const map: { phase: string; zone: DeskZone }[] = [
@@ -505,8 +506,8 @@ export function deskGuideMeta(
       { phase: 'Left', zone: 'neck' },
       { phase: 'Right', zone: 'neck' },
       { phase: 'Rest', zone: 'settle' },
-    ];
-    return map[Math.min(i, map.length - 1)];
+    ]
+    return map[Math.min(i, map.length - 1)]
   }
   if (sessionId === 'br-between-calls') {
     const map: { phase: string; zone: DeskZone }[] = [
@@ -514,8 +515,8 @@ export function deskGuideMeta(
       { phase: 'Leave it', zone: 'chest' },
       { phase: 'Arrive', zone: 'settle' },
       { phase: 'Ready', zone: 'settle' },
-    ];
-    return map[Math.min(i, map.length - 1)];
+    ]
+    return map[Math.min(i, map.length - 1)]
   }
   if (sessionId === 'ch-after-hard-call') {
     const map: { phase: string; zone: DeskZone }[] = [
@@ -524,23 +525,29 @@ export function deskGuideMeta(
       { phase: 'Breathe', zone: 'chest' },
       { phase: 'Look', zone: 'clear' },
       { phase: 'Here', zone: 'settle' },
-    ];
-    return map[Math.min(i, map.length - 1)];
+    ]
+    return map[Math.min(i, map.length - 1)]
   }
   if (sessionId === 'ch-goodnight-desk') {
     const map: { phase: string; zone: DeskZone }[] = [
       { phase: 'Soften', zone: 'shoulders' },
       { phase: 'Leave it', zone: 'chest' },
       { phase: 'Kind exit', zone: 'settle' },
-    ];
-    return map[Math.min(i, map.length - 1)];
+    ]
+    return map[Math.min(i, map.length - 1)]
   }
 
-  const t = i / Math.max(1, n - 1);
-  if (t < 0.2) return { phase: 'Soften', zone: 'settle' };
-  if (t < 0.55) return { phase: 'Ease', zone: 'shoulders' };
-  if (t < 0.85) return { phase: 'Open', zone: 'chest' };
-  return { phase: 'Rest', zone: 'settle' };
+  const t = i / Math.max(1, n - 1)
+  if (t < 0.2) {
+    return { phase: 'Soften', zone: 'settle' }
+  }
+  if (t < 0.55) {
+    return { phase: 'Ease', zone: 'shoulders' }
+  }
+  if (t < 0.85) {
+    return { phase: 'Open', zone: 'chest' }
+  }
+  return { phase: 'Rest', zone: 'settle' }
 }
 
 const styles = StyleSheet.create({
@@ -580,4 +587,4 @@ const styles = StyleSheet.create({
     height: '120%',
     borderRadius: 9999,
   },
-});
+})

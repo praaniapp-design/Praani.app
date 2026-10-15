@@ -405,7 +405,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, [role="lin
   box-shadow:
     inset 0 0 0 1px rgba(255,248,239,.24),
     inset 0 10px 28px rgba(255,248,239,.16),
-    inset 0 -16px 26px rgba(74,40,12,.22);
+    inset 0 -16px 26px rgba(11,20,17,.22);
 }
 .praani-desk-drift {
   position: absolute;
@@ -447,4 +447,4 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, [role="lin
   }
 }
 
-`;
+`

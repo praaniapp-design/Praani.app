@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   verifyPillButtonText: {
     fontFamily: HomeFonts.bold,
     fontSize: 12,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   unverifiedHint: {
     fontFamily: HomeFonts.regular,

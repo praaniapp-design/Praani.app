@@ -98,7 +98,7 @@ export function HomeInstallCard() {
         accessibilityRole="button"
         accessibilityLabel={`${copied ? I.linkCopied : actionLabel} ${AppConfig.appName}`}
       >
-        <Icon name={needsSafari ? 'share-outline' : 'download-outline'} size={18} color="#FFFFFF" />
+        <Icon name={needsSafari ? 'share-outline' : 'download-outline'} size={18} color="#EEF3EE" />
         <Text style={styles.actionText}>{copied ? I.linkCopied : actionLabel}</Text>
       </Pressable>
     </View>

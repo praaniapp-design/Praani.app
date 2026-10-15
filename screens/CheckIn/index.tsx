@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
   },
   chipTextOn: {
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   option: {
     padding: 16,

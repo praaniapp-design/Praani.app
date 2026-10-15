@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 17,
-    color: '#FFFFFF',
+    color: '#0B1411',
     letterSpacing: -0.2,
   },
   guideCard: { padding: 18, marginBottom: 16 },

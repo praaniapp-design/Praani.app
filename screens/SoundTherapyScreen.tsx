@@ -1,6 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { RESETS } from '../moment/content/resets'
-import { coursesShort } from '../moment/content/programs'
 import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
 import { GRID_MAX_WIDTH, webMaxWidth } from '../constants/responsive'
 import {
@@ -224,7 +222,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
 
           <View style={styles.bedCard} testID="sounds-bed-row">
             <LinearGradient
-              colors={['#24392F', '#12201A']}
+              colors={['#1B2E26', '#14231D']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={StyleSheet.absoluteFill}
@@ -232,7 +230,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
             <View style={styles.bedGlow} pointerEvents="none" />
             <View style={styles.bedTop}>
               <View style={styles.bedIcon}>
-                <Icon name="musical-notes" size={16} color="#E9F2EA" />
+                <Icon name="musical-notes" size={16} color="#EEF3EE" />
               </View>
               <View style={styles.bedMeta}>
                 <Text style={styles.bedTitle} numberOfLines={1}>
@@ -299,7 +297,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel="Pause sound"
                 >
-                  <Icon name="pause" size={22} color="#FFFFFF" />
+                  <Icon name="pause" size={22} color="#EEF3EE" />
                 </Pressable>
               </View>
 
@@ -357,12 +355,12 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                   <View style={[styles.tileGlow2, { borderColor: glow }]} pointerEvents="none" />
                   <View style={[styles.tilePlay, isPlaying && styles.tilePlayOn]}>
                     {isLoading ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
+                      <ActivityIndicator size="small" color="#EEF3EE" />
                     ) : (
                       <Icon
                         name={isPlaying ? 'pause' : 'play'}
                         size={15}
-                        color="#FFFFFF"
+                        color="#EEF3EE"
                         style={!isPlaying ? styles.playNudge : undefined}
                       />
                     )}
@@ -420,18 +418,18 @@ const PLAY_FILL = PraaniTheme.primary
 
 /** Abstract art per loop (no stock people): [top, bottom, glow]. Forest-led, one warm accent. */
 const SCAPE_ART: [string, string, string][] = [
-  ['#38515A', '#16262B', 'rgba(150,196,214,.40)'], // rain
-  ['#2E5961', '#10282C', 'rgba(140,214,210,.38)'], // waves
-  ['#2F5E4E', '#0F2A22', 'rgba(159,208,176,.40)'], // river
-  ['#6A4630', '#24150E', 'rgba(232,170,110,.42)'], // fireplace
-  ['#4A5A48', '#1A2419', 'rgba(214,224,170,.34)'], // chimes
-  ['#4B4A63', '#1B1A2A', 'rgba(190,180,230,.34)'],
-  ['#3F5B50', '#14241E', 'rgba(200,230,210,.34)'],
-  ['#5A4E3E', '#211B14', 'rgba(230,200,150,.34)'],
-  ['#3E5A3A', '#142212', 'rgba(190,230,160,.34)'],
-  ['#2B3C55', '#0E1626', 'rgba(150,170,230,.36)'],
-  ['#4A4A4A', '#1A1A1A', 'rgba(220,220,220,.26)'],
-  ['#36505E', '#122028', 'rgba(170,210,230,.34)'],
+  ['#2A4A3B', '#0F1C17', 'rgba(143,209,168,.38)'], // rain
+  ['#1F3B30', '#0B1411', 'rgba(143,209,168,.28)'], // waves
+  ['#2A4A3B', '#0F1C17', 'rgba(143,209,168,.38)'], // river
+  ['#4A3F25', '#16130C', 'rgba(233,201,139,.34)'], // fireplace
+  ['#34523F', '#101A14', 'rgba(168,216,143,.30)'], // chimes
+  ['#1F3B30', '#0B1411', 'rgba(143,209,168,.28)'],
+  ['#2A4A3B', '#0F1C17', 'rgba(143,209,168,.38)'],
+  ['#4A3F25', '#16130C', 'rgba(233,201,139,.34)'],
+  ['#34523F', '#101A14', 'rgba(168,216,143,.30)'],
+  ['#1F3B30', '#0B1411', 'rgba(143,209,168,.28)'],
+  ['#34523F', '#101A14', 'rgba(168,216,143,.30)'],
+  ['#2A4A3B', '#0F1C17', 'rgba(143,209,168,.38)'],
 ]
 
 const styles = StyleSheet.create({
@@ -463,10 +461,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(180, 50, 50, 0.1)',
+    backgroundColor: 'rgba(242, 160, 151, 0.1)',
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#8B2E2E',
+    color: '#F2A097',
     textAlign: 'center',
   },
   playerCard: {
@@ -599,7 +597,7 @@ const styles = StyleSheet.create({
           boxShadow: '0 14px 30px rgba(18,32,26,.20), inset 0 1px 0 rgba(255,255,255,.10)',
         } as object)
       : {
-          shadowColor: '#12201A',
+          shadowColor: '#14231D',
           shadowOpacity: 0.2,
           shadowRadius: 14,
           shadowOffset: { width: 0, height: 6 },
@@ -670,7 +668,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     color: 'rgba(255,251,246,.62)',
   },
-  bedHintLink: { fontFamily: HomeFonts.semiBold, color: '#CDE6D4' },
+  bedHintLink: { fontFamily: HomeFonts.semiBold, color: '#8FD1A8' },
   bedPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -687,7 +685,7 @@ const styles = StyleSheet.create({
   },
   bedPillOn: { backgroundColor: '#14231D', borderColor: 'rgba(220,235,225,0.12)' },
   bedPillT: { fontFamily: HomeFonts.semiBold, fontSize: 11, color: '#EEF3EE', letterSpacing: 0.1 },
-  bedPillTOn: { color: '#12201A' },
+  bedPillTOn: { color: '#14231D' },
   tileGlow: {
     position: 'absolute',
     width: 120,

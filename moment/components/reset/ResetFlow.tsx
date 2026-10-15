@@ -557,7 +557,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 22,
     paddingBottom: 28,
     overflow: 'hidden',
-    backgroundColor: '#08120E',
+    backgroundColor: '#0B1411',
     ...(Platform.OS === 'web'
       ? ({ paddingTop: 'max(14px, env(safe-area-inset-top))' } as object)
       : { paddingTop: 10 }),
@@ -636,7 +636,7 @@ const s = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: '#D8A878',
+    backgroundColor: '#E9C98B',
     ...(Platform.OS === 'web' ? ({ boxShadow: '0 0 8px rgba(216,168,120,.8)' } as object) : {}),
   },
   because: {
@@ -654,11 +654,11 @@ const s = StyleSheet.create({
     borderRadius: 20,
     maxWidth: 360,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(214,196,170,.32)',
-    backgroundColor: 'rgba(214,196,170,.06)',
+    borderColor: 'rgba(233,201,139,.32)',
+    backgroundColor: 'rgba(233,201,139,.06)',
   },
   inviteEye: {
-    color: 'rgba(214,196,170,.8)',
+    color: 'rgba(233,201,139,.8)',
     fontFamily: FONT.uiBold,
     fontSize: 9.5,
     letterSpacing: 2,
@@ -695,16 +695,16 @@ const s = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(159,208,176,.35)',
   },
-  proofT: { color: '#CFE6D5', fontFamily: FONT.ui, fontSize: 12.5 },
+  proofT: { color: '#8FD1A8', fontFamily: FONT.ui, fontSize: 12.5 },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   eyebrow: {
-    color: 'rgba(214,196,170,.72)',
+    color: 'rgba(233,201,139,.72)',
     fontFamily: FONT.uiBold,
     fontSize: 9.5,
     letterSpacing: 2.4,
     textTransform: 'uppercase',
   },
-  eyeDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: 'rgba(214,196,170,.6)' },
+  eyeDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: 'rgba(233,201,139,.6)' },
   titleHero: {
     fontSize: 30,
     lineHeight: 34,
@@ -714,7 +714,7 @@ const s = StyleSheet.create({
     textShadowRadius: 18,
     textShadowOffset: { width: 0, height: 0 },
   },
-  titleAccent: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#CFEBD8' },
+  titleAccent: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#8FD1A8' },
   chipRow: { flexDirection: 'row', gap: 10, marginTop: 14, width: '100%' },
   signature: {
     marginTop: 26,

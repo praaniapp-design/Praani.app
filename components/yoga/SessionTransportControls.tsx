@@ -86,7 +86,7 @@ export const SessionTransportControls: React.FC<SessionTransportControlsProps> =
           <Icon
             name={isPlaying ? 'pause' : 'play-arrow'}
             size={34}
-            color="#FFFFFF"
+            color="#0B1411"
             style={!isPlaying ? styles.playIconOffset : undefined}
           />
         </Animated.View>

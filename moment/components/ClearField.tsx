@@ -1,24 +1,24 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import type { Palette } from '../theme/tokens';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-import { webStyle } from '../utils/webStyle';
-import { WebDiv } from './WebDiv';
+import React from 'react'
+import { StyleSheet, Text, View } from 'react-native'
+import type { Palette } from '../theme/tokens'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { webStyle } from '../utils/webStyle'
+import { WebDiv } from './WebDiv'
 
-const CREAM = '#FFF8EF';
+const CREAM = '#EEF3EE'
 
 type Props = {
-  palette: Palette;
+  palette: Palette
   /** Soft phase label under the field */
-  phase: string;
-};
+  phase: string
+}
 
 /**
  * Fresh Moment clear-head field — luminous soft mist + quiet rings.
  * Not a port of old parking / checklist UI.
  */
 export function ClearField({ palette, phase }: Props) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion()
   return (
     <View style={styles.wrap} accessibilityElementsHidden>
       <WebDiv
@@ -61,7 +61,7 @@ export function ClearField({ palette, phase }: Props) {
       ))}
       <Text style={styles.phase}>{phase}</Text>
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -84,4 +84,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 24,
   },
-});
+})

@@ -122,7 +122,7 @@ export function GuidedVideoHero({
             accessibilityRole="button"
             accessibilityLabel={ctaLabel}
           >
-            <Icon name="play" size={12} color="#FFFFFF" style={styles.ctaPlay} />
+            <Icon name="play" size={12} color="#0B1411" style={styles.ctaPlay} />
             <Text style={styles.ctaText}>{ctaLabel}</Text>
           </TouchableOpacity>
         ) : null}
@@ -248,6 +248,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
 })

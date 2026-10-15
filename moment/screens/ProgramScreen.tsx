@@ -59,7 +59,7 @@ function Tick({ on }: { on: boolean }) {
     <Svg width={14} height={14} viewBox="0 0 14 14">
       <Path
         d="M2.5 7.4 5.6 10.4 11.5 3.8"
-        stroke="#0E2A21"
+        stroke="#0F1C17"
         strokeWidth={1.8}
         fill="none"
         strokeLinecap="round"
@@ -435,7 +435,7 @@ export default function ProgramScreen(): React.ReactElement {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#08120E', overflow: 'hidden' },
+  root: { flex: 1, backgroundColor: '#0B1411', overflow: 'hidden' },
   top: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -444,7 +444,7 @@ const s = StyleSheet.create({
     zIndex: 2,
   },
   kickRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  kickDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D6C4AA' },
+  kickDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#E9C98B' },
   kicker: {
     color: P.muted,
     fontFamily: FONT.uiBold,
@@ -457,7 +457,7 @@ const s = StyleSheet.create({
   body: { alignItems: 'center', width: '100%', maxWidth: 440, alignSelf: 'center', marginTop: 10 },
   stage: { height: 250, alignItems: 'center', justifyContent: 'center' },
   eyebrow: {
-    color: 'rgba(214,196,170,.78)',
+    color: 'rgba(233,201,139,.78)',
     fontFamily: FONT.uiBold,
     fontSize: 10,
     letterSpacing: 2.4,
@@ -482,7 +482,7 @@ const s = StyleSheet.create({
     letterSpacing: -0.8,
     textAlign: 'center',
   },
-  h1i: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#BFDCC7' },
+  h1i: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#8FD1A8' },
   goal: {
     color: 'rgba(225,236,226,.74)',
     fontFamily: FONT.displayItalic,
@@ -495,8 +495,8 @@ const s = StyleSheet.create({
   },
   progressLine: { flexDirection: 'row', gap: 5, marginTop: 26, width: '100%' },
   seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(225,236,226,.12)' },
-  segDone: { backgroundColor: '#9FD0B0' },
-  segOpen: { backgroundColor: 'rgba(214,196,170,.7)' },
+  segDone: { backgroundColor: '#8FD1A8' },
+  segOpen: { backgroundColor: 'rgba(233,201,139,.7)' },
   progressT: {
     color: P.muted,
     fontFamily: FONT.ui,
@@ -512,7 +512,7 @@ const s = StyleSheet.create({
     borderColor: 'rgba(225,236,226,.22)',
     backgroundColor: 'rgba(255,255,255,.04)',
   },
-  lockT: { color: '#CFE6D5', fontFamily: FONT.uiBold, fontSize: 13.5, letterSpacing: 0.2 },
+  lockT: { color: '#8FD1A8', fontFamily: FONT.uiBold, fontSize: 13.5, letterSpacing: 0.2 },
   days: {
     marginTop: 26,
     width: '100%',
@@ -540,8 +540,8 @@ const s = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(225,236,226,.22)',
   },
-  dayDotDone: { backgroundColor: '#9FD0B0', borderColor: '#9FD0B0' },
-  dayDotCur: { borderColor: 'rgba(214,196,170,.85)', borderWidth: 1.2 },
+  dayDotDone: { backgroundColor: '#8FD1A8', borderColor: '#8FD1A8' },
+  dayDotCur: { borderColor: 'rgba(233,201,139,.85)', borderWidth: 1.2 },
   dayN: { color: P.muted, fontFamily: FONT.uiBold, fontSize: 12 },
   dayT: { color: P.ink, fontFamily: FONT.display, fontSize: 16.5, letterSpacing: -0.2 },
   dayS: { color: P.muted, fontFamily: FONT.ui, fontSize: 12, marginTop: 2 },
@@ -593,8 +593,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 22,
     borderRadius: 24,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(214,196,170,.38)',
-    backgroundColor: 'rgba(214,196,170,.07)',
+    borderColor: 'rgba(233,201,139,.38)',
+    backgroundColor: 'rgba(233,201,139,.07)',
     ...(Platform.OS === 'web'
       ? ({ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.06), 0 24px 50px rgba(0,0,0,.3)' } as object)
       : {}),

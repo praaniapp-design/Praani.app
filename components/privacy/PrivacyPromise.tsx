@@ -22,11 +22,14 @@ export const PRIVACY_POINTS = [
     t: 'No company view',
     s: 'There is no dashboard or report for your employer.',
   },
-  { t: 'Backup is yours', s: 'Signed in, your progress backs up to your own account. Clear it in You.' },
+  {
+    t: 'Backup is yours',
+    s: 'Signed in, your progress backs up to your own account. Clear it in You.',
+  },
 ]
 
 export function PrivacyMark({ dark }: { dark?: boolean }) {
-  const ink = dark ? '#CFE6D5' : '#2E5E4E'
+  const ink = dark ? '#8FD1A8' : '#3F6F58'
   return (
     <View style={[st.mark, dark ? st.markDark : st.markLight]}>
       <Svg width={30} height={30} viewBox="0 0 30 30">
@@ -80,7 +83,7 @@ export function PrivacyPromise({
               dark ? st.rowDark : st.rowLight,
             ]}
           >
-            <View style={[st.dot, { backgroundColor: dark ? '#9FD0B0' : '#4E9474' }]} />
+            <View style={[st.dot, { backgroundColor: dark ? '#8FD1A8' : '#8FD1A8' }]} />
             <View style={{ flex: 1 }}>
               <Text style={[st.rt, { color: ink }]}>{p.t}</Text>
               <Text style={[st.rs, { color: muted }]}>{p.s}</Text>

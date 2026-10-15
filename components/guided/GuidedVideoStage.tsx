@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     height: '100%',
     maxHeight: '100%',
-    backgroundColor: '#0B1412',
+    backgroundColor: '#0B1411',
     ...Platform.select({
       ios: { shadowOpacity: 0 },
       android: { elevation: 0 },

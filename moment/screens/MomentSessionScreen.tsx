@@ -1,4 +1,4 @@
-import { Audio, type AVPlaybackSource } from 'expo-av'
+import { Audio } from 'expo-av'
 import type { StackScreenProps } from '@react-navigation/stack'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
@@ -31,9 +31,9 @@ import {
 
 type Props = StackScreenProps<MainStackParamList, 'MomentSession'>
 
-type Phase = 'ready' | 'running' | 'paused' | 'finishing';
+type Phase = 'ready' | 'running' | 'paused' | 'finishing'
 
-const CREAM = '#FFF8EF';
+const CREAM = '#EEF3EE'
 
 export default function MomentSessionScreen({ navigation, route }: Props) {
   const dispatch = useAppDispatch()
@@ -51,7 +51,9 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
   // Preview band via params.t — band may tint chrome; desk hero stays locked warm in DeskMotion
   useEffect(() => {
     const t = parseTimeParam(tParam)
-    if (t && isTimeBand(t)) setTimeOverride(t)
+    if (t && isTimeBand(t)) {
+      setTimeOverride(t)
+    }
   }, [tParam, setTimeOverride])
   const band = timeOverride ?? bandFromDate()
   const palette = useMemo(() => resolvePalette(band, soft), [band, soft])
@@ -66,64 +68,72 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
   const favorites = useMomentSessionStore((s) => s.favorites)
   const online = useMomentSessionStore((s) => s.isOnline)
 
-  const [phase, setPhase] = useState<Phase>('ready');
-  const [left, setLeft] = useState(session?.durationSec ?? 0);
-  const [stepIdx, setStepIdx] = useState(0);
-  const [inhale, setInhale] = useState(true);
-  const [breathCount, setBreathCount] = useState(4);
-  const [uiShow, setUiShow] = useState(false);
-  const [bloomFull, setBloomFull] = useState(false);
-  const [guideOut, setGuideOut] = useState(false);
+  const [phase, setPhase] = useState<Phase>('ready')
+  const [left, setLeft] = useState(session?.durationSec ?? 0)
+  const [stepIdx, setStepIdx] = useState(0)
+  const [inhale, setInhale] = useState(true)
+  const [breathCount, setBreathCount] = useState(4)
+  const [uiShow, setUiShow] = useState(false)
+  const [bloomFull, setBloomFull] = useState(false)
+  const [guideOut, setGuideOut] = useState(false)
   /** Ambient load fail → stay on captions (Wave 4 / CONTENT-FULL audioFail). */
-  const [ambientFailed, setAmbientFailed] = useState(false);
-  const [ambientRetry, setAmbientRetry] = useState(0);
-  const started = useRef(false);
-  const startAt = useRef(0);
-  const pausedAt = useRef(0);
-  const pausedAccum = useRef(0);
-  const iv = useRef<ReturnType<typeof setInterval> | null>(null);
-  const breathIv = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastStep = useRef(0);
-  const ambientRef = useRef<Audio.Sound | null>(null);
-  const ambientWanted = useRef(false);
+  const [ambientFailed, setAmbientFailed] = useState(false)
+  const [ambientRetry, setAmbientRetry] = useState(0)
+  const started = useRef(false)
+  const startAt = useRef(0)
+  const pausedAt = useRef(0)
+  const pausedAccum = useRef(0)
+  const iv = useRef<ReturnType<typeof setInterval> | null>(null)
+  const breathIv = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastStep = useRef(0)
+  const ambientRef = useRef<Audio.Sound | null>(null)
+  const ambientWanted = useRef(false)
 
   const clearTimers = useCallback(() => {
-    if (iv.current) clearInterval(iv.current);
-    iv.current = null;
-    if (breathIv.current) clearTimeout(breathIv.current);
-    breathIv.current = null;
-  }, []);
+    if (iv.current) {
+      clearInterval(iv.current)
+    }
+    iv.current = null
+    if (breathIv.current) {
+      clearTimeout(breathIv.current)
+    }
+    breathIv.current = null
+  }, [])
 
   const stopAmbient = useCallback(async () => {
-    ambientWanted.current = false;
-    const s = ambientRef.current;
-    ambientRef.current = null;
-    if (!s) return;
+    ambientWanted.current = false
+    const s = ambientRef.current
+    ambientRef.current = null
+    if (!s) {
+      return
+    }
     try {
-      await s.stopAsync();
+      await s.stopAsync()
     } catch {
       /* ignore */
     }
     try {
-      await s.unloadAsync();
+      await s.unloadAsync()
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [])
 
-  const finishing = useRef(false);
+  const finishing = useRef(false)
   /** Soft-done micro-motion — session complete only (never Home). */
-  const softDoneOpacity = useRef(new Animated.Value(0)).current;
-  const softDoneScale = useRef(new Animated.Value(0.96)).current;
+  const softDoneOpacity = useRef(new Animated.Value(0)).current
+  const softDoneScale = useRef(new Animated.Value(0.96)).current
   const finish = useCallback(() => {
     // Double-finish / Skip+timer race — single path only (Wave 4).
-    if (finishing.current || !session) return;
-    finishing.current = true;
-    clearTimers();
-    void stopAmbient();
-    setPhase('finishing');
-    softDoneOpacity.setValue(0);
-    softDoneScale.setValue(0.96);
+    if (finishing.current || !session) {
+      return
+    }
+    finishing.current = true
+    clearTimers()
+    void stopAmbient()
+    setPhase('finishing')
+    softDoneOpacity.setValue(0)
+    softDoneScale.setValue(0.96)
     if (!reduced) {
       Animated.parallel([
         Animated.timing(softDoneOpacity, {
@@ -138,32 +148,32 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
           tension: 80,
           useNativeDriver: true,
         }),
-      ]).start();
+      ]).start()
     } else {
-      softDoneOpacity.setValue(1);
-      softDoneScale.setValue(1);
+      softDoneOpacity.setValue(1)
+      softDoneScale.setValue(1)
     }
-    const dot = BAND_DOT[band];
-    markDot(dot);
-    record();
-    setLast(session.id);
+    const dot = BAND_DOT[band]
+    markDot(dot)
+    record()
+    setLast(session.id)
     appendSessionLog({
       id: session.id,
       kind: session.kind,
       completedAtISO: new Date().toISOString(),
       durationSec: session.durationSec,
       source: 'home',
-    });
+    })
     // Studio progress + soft membership invite after first useful Moment.
-    const durationMinutes = Math.max(1, Math.round(session.durationSec / 60));
+    const durationMinutes = Math.max(1, Math.round(session.durationSec / 60))
     const modality =
       session.kind === 'walk'
         ? 'walk'
         : session.kind === 'breathe' || session.kind === 'focus'
-          ? 'breathe'
-          : session.kind === 'clear_head'
-            ? 'meditate'
-            : 'yoga';
+        ? 'breathe'
+        : session.kind === 'clear_head'
+        ? 'meditate'
+        : 'yoga'
     dispatch(
       completeSession({
         courseId: session.id,
@@ -172,102 +182,140 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
         uniquePoseSlugs: 0,
         modality,
       })
-    );
+    )
     // Soft done stays here — never auto-open membership (subscription-fit Phase 1).
-    setSoft(false);
-    setHomeMode('done');
-  }, [appendSessionLog, band, clearTimers, dispatch, markDot, record, reduced, session, setHomeMode, setLast, setSoft, softDoneOpacity, softDoneScale, stopAmbient])
+    setSoft(false)
+    setHomeMode('done')
+  }, [
+    appendSessionLog,
+    band,
+    clearTimers,
+    dispatch,
+    markDot,
+    record,
+    reduced,
+    session,
+    setHomeMode,
+    setLast,
+    setSoft,
+    softDoneOpacity,
+    softDoneScale,
+    stopAmbient,
+  ])
 
   const tick = useCallback(() => {
-    if (!session) return;
-    const elapsed = (Date.now() - startAt.current - pausedAccum.current) / 1000;
-    const rem = Math.max(0, session.durationSec - elapsed);
-    setLeft(rem);
-    const per = session.durationSec / Math.max(1, session.steps.length);
-    const idx = Math.min(session.steps.length - 1, Math.floor(elapsed / per));
-    if (idx !== lastStep.current) {
-      lastStep.current = idx;
-      setGuideOut(true);
-      setTimeout(() => {
-        setStepIdx(idx);
-        setGuideOut(false);
-      }, reduced ? 80 : 280);
+    if (!session) {
+      return
     }
-    if (rem <= 0) finish();
-  }, [finish, reduced, session]);
+    const elapsed = (Date.now() - startAt.current - pausedAccum.current) / 1000
+    const rem = Math.max(0, session.durationSec - elapsed)
+    setLeft(rem)
+    const per = session.durationSec / Math.max(1, session.steps.length)
+    const idx = Math.min(session.steps.length - 1, Math.floor(elapsed / per))
+    if (idx !== lastStep.current) {
+      lastStep.current = idx
+      setGuideOut(true)
+      setTimeout(
+        () => {
+          setStepIdx(idx)
+          setGuideOut(false)
+        },
+        reduced ? 80 : 280
+      )
+    }
+    if (rem <= 0) {
+      finish()
+    }
+  }, [finish, reduced, session])
 
   const startBreathCycle = useCallback(
     (nextInhale: boolean) => {
       if (reduced) {
-        setInhale(nextInhale);
-        setBreathCount(nextInhale ? 4 : 6);
-        breathIv.current = setTimeout(() => startBreathCycle(!nextInhale), nextInhale ? 4000 : 6000);
-        return;
+        setInhale(nextInhale)
+        setBreathCount(nextInhale ? 4 : 6)
+        breathIv.current = setTimeout(() => startBreathCycle(!nextInhale), nextInhale ? 4000 : 6000)
+        return
       }
-      setInhale(nextInhale);
-      const dur = nextInhale ? 4 : 6;
-      setBreathCount(dur);
-      let n = dur;
+      setInhale(nextInhale)
+      const dur = nextInhale ? 4 : 6
+      setBreathCount(dur)
+      let n = dur
       const step = () => {
-        n -= 1;
-        setBreathCount(Math.max(1, n));
-        if (n > 0) breathIv.current = setTimeout(step, 1000);
-        else breathIv.current = setTimeout(() => startBreathCycle(!nextInhale), 50);
-      };
-      breathIv.current = setTimeout(step, 1000);
+        n -= 1
+        setBreathCount(Math.max(1, n))
+        if (n > 0) {
+          breathIv.current = setTimeout(step, 1000)
+        } else {
+          breathIv.current = setTimeout(() => startBreathCycle(!nextInhale), 50)
+        }
+      }
+      breathIv.current = setTimeout(step, 1000)
     },
     [reduced]
-  );
+  )
 
   const begin = useCallback(() => {
-    if (!session || started.current) return;
-    started.current = true;
-    startAt.current = Date.now();
-    pausedAccum.current = 0;
-    setPhase('running');
-    setLeft(session.durationSec);
-    iv.current = setInterval(tick, 200);
-    const listen = session.id === 'listen-kit-soft' || Boolean(session.kitTied);
-    if (playerFamily(session.kind) === 'breathe' && !listen) startBreathCycle(true);
+    if (!session || started.current) {
+      return
+    }
+    started.current = true
+    startAt.current = Date.now()
+    pausedAccum.current = 0
+    setPhase('running')
+    setLeft(session.durationSec)
+    iv.current = setInterval(tick, 200)
+    const listen = session.id === 'listen-kit-soft' || Boolean(session.kitTied)
+    if (playerFamily(session.kind) === 'breathe' && !listen) {
+      startBreathCycle(true)
+    }
     // Soft Listening (kitTied): kick ambient after user-visible start (web autoplay).
     if (listen) {
-      const amb = ambientRef.current;
+      const amb = ambientRef.current
       if (amb) {
         void amb.playAsync().catch(() => {
-          setAmbientFailed(true);
-        });
+          setAmbientFailed(true)
+        })
       }
     }
-  }, [session, startBreathCycle, tick]);
+  }, [session, startBreathCycle, tick])
 
   useEffect(() => {
-    const t1 = setTimeout(() => setBloomFull(true), 40);
-    const t2 = setTimeout(() => setUiShow(true), reduced ? 200 : 700);
-    const t3 = setTimeout(begin, reduced ? 500 : 1500);
+    const t1 = setTimeout(() => setBloomFull(true), 40)
+    const t2 = setTimeout(() => setUiShow(true), reduced ? 200 : 700)
+    const t3 = setTimeout(begin, reduced ? 500 : 1500)
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-      clearTimers();
-    };
-  }, [begin, clearTimers, reduced]);
+      clearTimeout(t1)
+      clearTimeout(t2)
+      clearTimeout(t3)
+      clearTimers()
+    }
+  }, [begin, clearTimers, reduced])
 
   // Soft Listening ambient — captions remain if load fails (Wave 4).
   useEffect(() => {
-    if (!session) return;
-    const wantsAudio = Boolean(session.audioSrc) || session.id === 'listen-kit-soft' || Boolean(session.kitTied);
-    const hasBundled = Boolean(ambientSourceFor(session.id, session.audioSrc) || (wantsAudio && ambientSourceFor('listen-kit-soft')));
-    if (!wantsAudio && !hasBundled) return;
+    if (!session) {
+      return
+    }
+    const wantsAudio =
+      Boolean(session.audioSrc) || session.id === 'listen-kit-soft' || Boolean(session.kitTied)
+    const hasBundled = Boolean(
+      ambientSourceFor(session.id, session.audioSrc) ||
+        (wantsAudio && ambientSourceFor('listen-kit-soft'))
+    )
+    if (!wantsAudio && !hasBundled) {
+      return
+    }
     if (!hasBundled) {
-      if (wantsAudio) setAmbientFailed(true);
-      return;
+      if (wantsAudio) {
+        setAmbientFailed(true)
+      }
+      return
     }
 
-    let cancelled = false;
-    ambientWanted.current = true;
-    setAmbientFailed(false);
-
-    (async () => {
+    let cancelled = false
+    ambientWanted.current = true
+    setAmbientFailed(false)
+    ;(async () => {
       try {
         await Audio.setAudioModeAsync({
           playsInSilentModeIOS: true,
@@ -275,76 +323,94 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
           staysActiveInBackground: false,
           shouldDuckAndroid: true,
           playThroughEarpieceAndroid: false,
-        });
+        })
         const resolved =
           (await resolveAmbientPlaybackSource(session.id, session.audioSrc)) ??
-          (wantsAudio ? await resolveAmbientPlaybackSource('listen-kit-soft') : null);
+          (wantsAudio ? await resolveAmbientPlaybackSource('listen-kit-soft') : null)
         if (!resolved) {
-          if (!cancelled && wantsAudio) setAmbientFailed(true);
-          return;
+          if (!cancelled && wantsAudio) {
+            setAmbientFailed(true)
+          }
+          return
         }
         const { sound } = await Audio.Sound.createAsync(resolved, {
           shouldPlay: !finishing.current,
           isLooping: true,
           volume: 0.42,
-        });
+        })
         if (cancelled || !ambientWanted.current || finishing.current) {
           try {
-            await sound.unloadAsync();
+            await sound.unloadAsync()
           } catch {
             /* ignore */
           }
-          return;
+          return
         }
-        ambientRef.current = sound;
-        setAmbientFailed(false);
+        ambientRef.current = sound
+        setAmbientFailed(false)
       } catch {
         // Captions-only fallback — never crash / never upsell
-        ambientRef.current = null;
-        if (!cancelled) setAmbientFailed(true);
+        ambientRef.current = null
+        if (!cancelled) {
+          setAmbientFailed(true)
+        }
       }
-    })();
+    })()
 
     return () => {
-      cancelled = true;
-      void stopAmbient();
-    };
-  }, [session, stopAmbient, ambientRetry]);
+      cancelled = true
+      void stopAmbient()
+    }
+  }, [session, stopAmbient, ambientRetry])
 
   // Web: Close / hard navigate / tab hide must not leave ghost ambient
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return
+    }
     const halt = () => {
-      void stopAmbient();
-    };
-    window.addEventListener('pagehide', halt);
-    window.addEventListener('beforeunload', halt);
+      void stopAmbient()
+    }
+    window.addEventListener('pagehide', halt)
+    window.addEventListener('beforeunload', halt)
     return () => {
-      window.removeEventListener('pagehide', halt);
-      window.removeEventListener('beforeunload', halt);
-    };
-  }, [stopAmbient]);
+      window.removeEventListener('pagehide', halt)
+      window.removeEventListener('beforeunload', halt)
+    }
+  }, [stopAmbient])
 
   const pause = () => {
-    if (phase !== 'running' || finishing.current) return;
-    pausedAt.current = Date.now();
-    clearTimers();
-    setPhase('paused');
-    const amb = ambientRef.current;
-    if (amb) void amb.pauseAsync().catch(() => undefined);
-  };
+    if (phase !== 'running' || finishing.current) {
+      return
+    }
+    pausedAt.current = Date.now()
+    clearTimers()
+    setPhase('paused')
+    const amb = ambientRef.current
+    if (amb) {
+      void amb.pauseAsync().catch(() => undefined)
+    }
+  }
 
   const resume = () => {
-    if (phase !== 'paused' || !session || finishing.current) return;
-    pausedAccum.current += Date.now() - pausedAt.current;
-    setPhase('running');
-    iv.current = setInterval(tick, 200);
-    if (playerFamily(session.kind) === 'breathe' && session.id !== 'listen-kit-soft' && !session.kitTied) {
-      startBreathCycle(inhale);
+    if (phase !== 'paused' || !session || finishing.current) {
+      return
     }
-    const amb = ambientRef.current;
-    if (amb) void amb.playAsync().catch(() => undefined);
-  };
+    pausedAccum.current += Date.now() - pausedAt.current
+    setPhase('running')
+    iv.current = setInterval(tick, 200)
+    if (
+      playerFamily(session.kind) === 'breathe' &&
+      session.id !== 'listen-kit-soft' &&
+      !session.kitTied
+    ) {
+      startBreathCycle(inhale)
+    }
+    const amb = ambientRef.current
+    if (amb) {
+      void amb.playAsync().catch(() => undefined)
+    }
+  }
 
   /** Close always stops ambient — no ghost bed after leave (Wave 4 / QA S4.0a). */
   const hubHome = () => {
@@ -356,34 +422,40 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
   }
 
   const exit = () => {
-    finishing.current = true; // block late finish/timer after Close
-    clearTimers();
-    void stopAmbient();
-    started.current = false;
-    hubHome();
-  };
+    finishing.current = true // block late finish/timer after Close
+    clearTimers()
+    void stopAmbient()
+    started.current = false
+    hubHome()
+  }
 
   /** Soft done → Home, then membership invite (after ≥1 complete). */
   const softDoneContinue = useCallback(() => {
-    if (!session) return;
-    dispatch(queueFirstCompletion({ label: session.title }));
-    hubHome();
-  }, [dispatch, session]);
+    if (!session) {
+      return
+    }
+    dispatch(queueFirstCompletion({ label: session.title }))
+    hubHome()
+  }, [dispatch, session])
 
   /** Soft done secondary — another Moment, defer invite until Home return. */
   const softDoneAnother = useCallback(() => {
-    if (!session) return;
-    dispatch(markFirstCompletionDeferred({ label: session.title }));
-    navigation.navigate('MomentHome');
-  }, [dispatch, navigation, session]);
+    if (!session) {
+      return
+    }
+    dispatch(markFirstCompletionDeferred({ label: session.title }))
+    navigation.navigate('MomentHome')
+  }, [dispatch, navigation, session])
 
   const retryAmbient = () => {
-    if (finishing.current) return;
+    if (finishing.current) {
+      return
+    }
     void stopAmbient().then(() => {
-      setAmbientFailed(false);
-      setAmbientRetry((n) => n + 1);
-    });
-  };
+      setAmbientFailed(false)
+      setAmbientRetry((n) => n + 1)
+    })
+  }
 
   const cssVars = useMemo(
     () =>
@@ -396,7 +468,7 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
         '--glow': palette.glow,
       }),
     [palette]
-  );
+  )
 
   if (!session) {
     return (
@@ -404,7 +476,9 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
         <View style={styles.center}>
           <Text style={[styles.missing, { color: palette.ink }]}>{ERRORS.quiet}</Text>
           <Text style={[styles.missingSub, { color: palette.muted }]}>{ERRORS.missingSession}</Text>
-          <Text style={[styles.missingSub, { color: palette.muted, marginTop: 6 }]}>{ERRORS.quietSub}</Text>
+          <Text style={[styles.missingSub, { color: palette.muted, marginTop: 6 }]}>
+            {ERRORS.quietSub}
+          </Text>
           <Pressable
             onPress={hubHome}
             style={styles.exitBtn}
@@ -415,74 +489,79 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
           </Pressable>
         </View>
       </View>
-    );
+    )
   }
 
-  const family = playerFamily(session.kind);
+  const family = playerFamily(session.kind)
   // Kit-tied Soft Listening — listen chrome, not breathe inhale labels.
-  const isListen = session.id === 'listen-kit-soft' || Boolean(session.kitTied);
-  const displayLabel = isListen ? 'Listen' : KIND_LABEL[session.kind];
-  const isBreathe = family === 'breathe'; // includes Soft Listening (orb pulse)
-  const isMove = family === 'move';
-  const poseSrc = isMove ? poseForSession(session.id) : null;
+  const isListen = session.id === 'listen-kit-soft' || Boolean(session.kitTied)
+  const displayLabel = isListen ? 'Listen' : KIND_LABEL[session.kind]
+  const isBreathe = family === 'breathe' // includes Soft Listening (orb pulse)
+  const isMove = family === 'move'
+  const poseSrc = isMove ? poseForSession(session.id) : null
   const coachLine = coachOn
-    ? pickCoachLine({ kind: session.kind, band, sessionId: session.id, salt: session.id.length * 17 })
-    : '';
+    ? pickCoachLine({
+        kind: session.kind,
+        band,
+        sessionId: session.id,
+        salt: session.id.length * 17,
+      })
+    : ''
   // Never blank the player: step → cue → focus → phase fallback (S0 missing-cue).
-  const guideRaw = session.steps[stepIdx] ?? session.steps[0] ?? session.cue ?? session.focus ?? '';
-  const guide = String(guideRaw).trim();
-  const progress = session.durationSec > 0 ? 1 - left / session.durationSec : 0;
-  const stepMeta = `${stepIdx + 1} of ${Math.max(1, session.steps.length)}`;
+  const guideRaw = session.steps[stepIdx] ?? session.steps[0] ?? session.cue ?? session.focus ?? ''
+  const guide = String(guideRaw).trim()
+  const progress = session.durationSec > 0 ? 1 - left / session.durationSec : 0
+  const stepMeta = `${stepIdx + 1} of ${Math.max(1, session.steps.length)}`
   /** Desk-family (move + clear_head): premium motion, not breathe orb. Pose pics gated P1. */
-  const isDeskFamily = family === 'move' || family === 'clear_head';
+  const isDeskFamily = family === 'move' || family === 'clear_head'
   const deskMeta = isDeskFamily
     ? deskGuideMeta(session.id, stepIdx, session.steps.length)
-    : { phase: 'Soften', zone: 'settle' as const };
+    : { phase: 'Soften', zone: 'settle' as const }
   const deskPhaseLabel =
     phase === 'finishing'
       ? 'Well done'
       : phase === 'ready'
-        ? 'Get comfortable'
-        : phase === 'paused'
-          ? 'Paused'
-          : deskMeta.phase;
+      ? 'Get comfortable'
+      : phase === 'paused'
+      ? 'Paused'
+      : deskMeta.phase
 
   // Breathe: inhale/exhale. Listen: soft listen cue — never “Breathe in”.
   const phaseLabel =
     phase === 'finishing'
       ? 'Well done'
       : phase === 'ready'
-        ? 'Get comfortable'
-        : phase === 'paused'
-          ? 'Paused'
-          : isListen
-            ? 'Soft listen'
-            : inhale
-              ? 'Breathe in'
-              : 'Breathe out';
+      ? 'Get comfortable'
+      : phase === 'paused'
+      ? 'Paused'
+      : isListen
+      ? 'Soft listen'
+      : inhale
+      ? 'Breathe in'
+      : 'Breathe out'
 
   // Moment gold: inhale 1 / exhale 0.58; ready/paused ~0.75; listen = soft static mid
-  const breathRunning = isBreathe && !isListen && phase === 'running' && !reduced;
+  const breathRunning = isBreathe && !isListen && phase === 'running' && !reduced
   const orbScale = !isBreathe
     ? 1
     : isListen || reduced || phase === 'finishing'
-      ? 0.78
-      : breathRunning
-        ? inhale
-          ? 1.0
-          : 0.58
-        : 0.75; // ready | paused
+    ? 0.78
+    : breathRunning
+    ? inhale
+      ? 1.0
+      : 0.58
+    : 0.75 // ready | paused
   const orbOpacity = !isBreathe
     ? 1
     : isListen || reduced || phase === 'finishing'
-      ? 0.82
-      : breathRunning
-        ? inhale
-          ? 1
-          : 0.7
-        : 0.75;
-  const breathMs = inhale ? 4000 : 6000;
-  const breathEase = inhale ? 'cubic-bezier(.42,0,.38,1)' : 'cubic-bezier(.45,0,.4,1)';
+    ? 0.82
+    : breathRunning
+    ? inhale
+      ? 1
+      : 0.7
+    : 0.75
+  const breathMs = inhale ? 4000 : 6000
+  const breathEase = inhale ? 'cubic-bezier(.42,0,.38,1)' : 'cubic-bezier(.45,0,.4,1)'
 
   return (
     <View style={[styles.root, { backgroundColor: palette.deep2 }, cssVars]}>
@@ -494,7 +573,8 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: Platform.OS !== 'web' ? (bloomFull ? palette.deep2 : palette.c3) : undefined,
+          backgroundColor:
+            Platform.OS !== 'web' ? (bloomFull ? palette.deep2 : palette.c3) : undefined,
           opacity: bloomFull ? 1 : 0.85,
           transition: reduced ? 'opacity .4s linear' : 'opacity 1s cubic-bezier(.65,0,.35,1)',
           backgroundImage:
@@ -535,7 +615,9 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
             onPress={phase === 'finishing' ? softDoneContinue : exit}
             style={styles.xBtn}
             accessibilityRole="button"
-            accessibilityLabel={phase === 'finishing' ? HomeStudioTheme.copy.softDoneContinue : 'Close session'}
+            accessibilityLabel={
+              phase === 'finishing' ? HomeStudioTheme.copy.softDoneContinue : 'Close session'
+            }
           >
             <Text style={styles.xTxt}>✕</Text>
           </Pressable>
@@ -593,7 +675,8 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
                     webTextStyle({
                       opacity: guideOut ? 0 : isListen ? 1 : 0.9,
                       transform: guideOut ? 'translateY(6px)' : 'none',
-                      transition: 'opacity .55s cubic-bezier(.65,0,.35,1), transform .55s cubic-bezier(.65,0,.35,1)',
+                      transition:
+                        'opacity .55s cubic-bezier(.65,0,.35,1), transform .55s cubic-bezier(.65,0,.35,1)',
                     }),
                   ]}
                 >
@@ -635,13 +718,17 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
                   webTextStyle({
                     opacity: guideOut ? 0 : 0.94,
                     transform: guideOut ? 'translateY(6px)' : 'none',
-                    transition: 'opacity .55s cubic-bezier(.65,0,.35,1), transform .55s cubic-bezier(.65,0,.35,1)',
+                    transition:
+                      'opacity .55s cubic-bezier(.65,0,.35,1), transform .55s cubic-bezier(.65,0,.35,1)',
                   }),
                 ]}
               >
                 {guide}
               </Text>
-              <Text style={styles.calmMeta} accessibilityLabel={`Step ${stepIdx + 1} of ${Math.max(1, session.steps.length)}`}>
+              <Text
+                style={styles.calmMeta}
+                accessibilityLabel={`Step ${stepIdx + 1} of ${Math.max(1, session.steps.length)}`}
+              >
                 {stepMeta}
               </Text>
             </>
@@ -668,16 +755,16 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
                         phase === 'finishing'
                           ? 'Well done'
                           : phase === 'ready'
-                            ? 'Stand easy'
-                            : phase === 'paused'
-                              ? 'Paused'
-                              : progress < 0.1
-                                ? 'Stand'
-                                : progress < 0.45
-                                  ? 'Easy pace'
-                                  : progress < 0.7
-                                    ? 'Halfway'
-                                    : 'Arrive'
+                          ? 'Stand easy'
+                          : phase === 'paused'
+                          ? 'Paused'
+                          : progress < 0.1
+                          ? 'Stand'
+                          : progress < 0.45
+                          ? 'Easy pace'
+                          : progress < 0.7
+                          ? 'Halfway'
+                          : 'Arrive'
                       }
                       progress={progress}
                       stepIdx={stepIdx}
@@ -708,16 +795,16 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
                   ? phase === 'finishing'
                     ? 'Well done'
                     : phase === 'ready'
-                      ? 'Stand easy'
-                      : phase === 'paused'
-                        ? 'Paused'
-                        : progress < 0.1
-                          ? 'Stand'
-                          : progress < 0.45
-                            ? 'Easy pace'
-                            : progress < 0.7
-                              ? 'Halfway'
-                              : 'Arrive'
+                    ? 'Stand easy'
+                    : phase === 'paused'
+                    ? 'Paused'
+                    : progress < 0.1
+                    ? 'Stand'
+                    : progress < 0.45
+                    ? 'Easy pace'
+                    : progress < 0.7
+                    ? 'Halfway'
+                    : 'Arrive'
                   : deskPhaseLabel}
               </Text>
 
@@ -733,14 +820,18 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
                   webTextStyle({
                     opacity: guideOut ? 0 : family === 'walk' ? 0.9 : 0.94,
                     transform: guideOut ? 'translateY(6px)' : 'none',
-                    transition: 'opacity .55s cubic-bezier(.65,0,.35,1), transform .55s cubic-bezier(.65,0,.35,1)',
+                    transition:
+                      'opacity .55s cubic-bezier(.65,0,.35,1), transform .55s cubic-bezier(.65,0,.35,1)',
                   }),
                 ]}
               >
                 {guide}
               </Text>
               {family !== 'walk' ? (
-                <Text style={styles.calmMeta} accessibilityLabel={`Step ${stepIdx + 1} of ${Math.max(1, session.steps.length)}`}>
+                <Text
+                  style={styles.calmMeta}
+                  accessibilityLabel={`Step ${stepIdx + 1} of ${Math.max(1, session.steps.length)}`}
+                >
                   {stepMeta}
                 </Text>
               ) : null}
@@ -786,7 +877,10 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
             <Pressable
               onPress={finish}
               disabled={phase === 'finishing' || finishing.current}
-              style={[styles.actionBtn, (phase === 'finishing' || finishing.current) && styles.actionDisabled]}
+              style={[
+                styles.actionBtn,
+                (phase === 'finishing' || finishing.current) && styles.actionDisabled,
+              ]}
               accessibilityRole="button"
               accessibilityLabel="Skip to end"
               accessibilityState={{ disabled: phase === 'finishing' }}
@@ -796,7 +890,11 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
             <Pressable
               onPress={() => toggleFavorite(session.id)}
               disabled={phase === 'finishing'}
-              style={[styles.actionBtn, styles.actionBtnQuiet, phase === 'finishing' && styles.actionDisabled]}
+              style={[
+                styles.actionBtn,
+                styles.actionBtnQuiet,
+                phase === 'finishing' && styles.actionDisabled,
+              ]}
               accessibilityRole="button"
               accessibilityLabel={favorites.includes(session.id) ? 'Remove saved' : 'Save'}
             >
@@ -849,9 +947,8 @@ export default function MomentSessionScreen({ navigation, route }: Props) {
         </Animated.View>
       ) : null}
     </View>
-  );
+  )
 }
-
 
 /** Guided breathe pulse — web CSS transition; native Animated. Matches Moment breathe(). */
 function BreathOrbWrap({
@@ -863,28 +960,28 @@ function BreathOrbWrap({
   reduced,
   children,
 }: {
-  scale: number;
-  opacity: number;
-  durationMs: number;
-  ease: string;
-  animate: boolean;
-  reduced: boolean;
-  children: React.ReactNode;
+  scale: number
+  opacity: number
+  durationMs: number
+  ease: string
+  animate: boolean
+  reduced: boolean
+  children: React.ReactNode
 }) {
-  const anim = useRef(new Animated.Value(scale)).current;
-  const opac = useRef(new Animated.Value(opacity)).current;
+  const anim = useRef(new Animated.Value(scale)).current
+  const opac = useRef(new Animated.Value(opacity)).current
 
   useEffect(() => {
-    if (Platform.OS === 'web') return;
+    if (Platform.OS === 'web') {
+      return
+    }
     if (reduced || !animate) {
-      anim.setValue(scale);
-      opac.setValue(opacity);
-      return;
+      anim.setValue(scale)
+      opac.setValue(opacity)
+      return
     }
     const easing =
-      durationMs === 4000
-        ? Easing.bezier(0.42, 0, 0.38, 1)
-        : Easing.bezier(0.45, 0, 0.4, 1);
+      durationMs === 4000 ? Easing.bezier(0.42, 0, 0.38, 1) : Easing.bezier(0.45, 0, 0.4, 1)
     Animated.parallel([
       Animated.timing(anim, {
         toValue: scale,
@@ -898,8 +995,8 @@ function BreathOrbWrap({
         easing,
         useNativeDriver: true,
       }),
-    ]).start();
-  }, [anim, opac, scale, opacity, durationMs, animate, reduced]);
+    ]).start()
+  }, [anim, opac, scale, opacity, durationMs, animate, reduced])
 
   if (Platform.OS === 'web') {
     return (
@@ -914,20 +1011,24 @@ function BreathOrbWrap({
       >
         {children}
       </View>
-    );
+    )
   }
 
   return (
-    <Animated.View style={{ transform: [{ scale: anim }], opacity: opac }}>{children}</Animated.View>
-  );
+    <Animated.View style={{ transform: [{ scale: anim }], opacity: opac }}>
+      {children}
+    </Animated.View>
+  )
 }
 
-function RingSvg({ progress }: { progress: number }) {
-  const r = 118;
-  const c = 2 * Math.PI * r;
-  const offset = c * (1 - Math.min(1, Math.max(0, progress)));
-  if (Platform.OS !== 'web') return null;
-  const React = require('react') as typeof import('react');
+export function RingSvg({ progress }: { progress: number }) {
+  const r = 118
+  const c = 2 * Math.PI * r
+  const offset = c * (1 - Math.min(1, Math.max(0, progress)))
+  if (Platform.OS !== 'web') {
+    return null
+  }
+  const React = require('react') as typeof import('react')
   return React.createElement(
     'svg',
     {
@@ -959,14 +1060,26 @@ function RingSvg({ progress }: { progress: number }) {
         filter: 'drop-shadow(0 0 10px rgba(255,248,239,.35))',
       },
     })
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, width: '100%' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  missing: { fontFamily: 'Fraunces_400Regular', fontSize: 26, textAlign: 'center', letterSpacing: -0.4, marginBottom: 10 },
-  missingSub: { fontFamily: 'Inter_400Regular', fontSize: 15, lineHeight: 22, textAlign: 'center', paddingHorizontal: 12 },
+  missing: {
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 26,
+    textAlign: 'center',
+    letterSpacing: -0.4,
+    marginBottom: 10,
+  },
+  missingSub: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
+    paddingHorizontal: 12,
+  },
   exitBtn: { minHeight: 44, padding: 12, marginTop: 18 },
   exitText: { fontFamily: 'Inter_600SemiBold', fontSize: 16 },
   ui: { flex: 1, paddingHorizontal: 16 },
@@ -1319,14 +1432,14 @@ const styles = StyleSheet.create({
   softDoneMarkText: {
     fontFamily: 'Inter_600SemiBold',
     fontSize: 20,
-    color: '#FFF8EF',
+    color: '#EEF3EE',
   },
   softDoneTitle: {
     fontFamily: 'Fraunces_400Regular',
     fontSize: 28,
     lineHeight: 34,
     letterSpacing: -0.4,
-    color: '#FFF8EF',
+    color: '#EEF3EE',
     textAlign: 'center',
     marginBottom: 2,
   },
@@ -1376,4 +1489,4 @@ const styles = StyleSheet.create({
     color: 'rgba(255,248,239,0.88)',
     textDecorationLine: 'underline',
   },
-});
+})

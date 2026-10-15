@@ -61,7 +61,7 @@ export function WalkSessionControls({ paused, onTogglePlay, onEnd }: Props): Rea
             <Icon
               name={paused ? 'play' : 'pause'}
               size={28}
-              color="#FFFFFF"
+              color="#EEF3EE"
               style={paused ? styles.playNudge : undefined}
             />
           </View>

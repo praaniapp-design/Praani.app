@@ -1,13 +1,13 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React from 'react'
+import { StyleSheet, Text, View } from 'react-native'
 
-const CREAM = '#FFF8EF';
+const CREAM = '#EEF3EE'
 
 type Props = {
-  active: boolean;
+  active: boolean
   /** 0–1 session progress for phase label */
-  progress: number;
-};
+  progress: number
+}
 
 /** Timer-led walk phases — web-honest; no GPS / step claims. */
 const PHASES = [
@@ -15,10 +15,10 @@ const PHASES = [
   { until: 0.45, label: 'Easy pace' },
   { until: 0.7, label: 'Halfway' },
   { until: 1.01, label: 'Arrive' },
-];
+]
 
 export function WalkCadence({ active, progress }: Props) {
-  const phase = PHASES.find((p) => progress < p.until)?.label ?? 'Arrive';
+  const phase = PHASES.find((p) => progress < p.until)?.label ?? 'Arrive'
 
   return (
     <View
@@ -27,7 +27,7 @@ export function WalkCadence({ active, progress }: Props) {
     >
       <View style={styles.phaseRow}>
         {PHASES.map((p) => {
-          const onPhase = p.label === phase;
+          const onPhase = p.label === phase
           return (
             <Text
               key={p.label}
@@ -41,12 +41,12 @@ export function WalkCadence({ active, progress }: Props) {
             >
               {p.label}
             </Text>
-          );
+          )
         })}
       </View>
       <Text style={styles.hint}>Easy pace · follow the voice · timer holds the shape</Text>
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -85,4 +85,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 24,
   },
-});
+})

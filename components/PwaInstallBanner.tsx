@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   actionText: {
     fontFamily: HomeFonts.bold,
     fontSize: 13,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   close: {
     width: 44,

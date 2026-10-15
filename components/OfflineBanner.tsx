@@ -1,7 +1,6 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { useNetworkStatus } from '../hooks/useNetworkStatus'
 
@@ -31,7 +30,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontFamily: HomeFonts.medium,
-    color: '#FFF8EF',
+    color: '#EEF3EE',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 18,

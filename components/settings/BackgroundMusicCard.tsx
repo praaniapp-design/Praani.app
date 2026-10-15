@@ -33,7 +33,9 @@ export function BackgroundMusicCard() {
           onValueChange={(v) => set({ enabled: v })}
           accessibilityLabel="Background music"
           trackColor={{ true: PraaniTheme.primary, false: 'rgba(220,235,225,.18)' }}
-          thumbColor="#FFFFFF"
+          thumbColor="#EEF3EE"
+          // @ts-expect-error react-native-web prop
+          activeThumbColor="#0B1411"
         />
       </View>
       {s.enabled ? (
@@ -96,7 +98,7 @@ const st = StyleSheet.create({
   },
   chipOn: { backgroundColor: PraaniTheme.primary, borderColor: PraaniTheme.primary },
   chipT: { color: PraaniTheme.ink, fontFamily: HomeFonts.medium, fontSize: 13 },
-  chipTOn: { color: '#FFFFFF' },
+  chipTOn: { color: '#0B1411' },
   credit: {
     color: PraaniTheme.muted,
     fontFamily: HomeFonts.regular,

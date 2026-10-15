@@ -1876,7 +1876,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: PraaniTheme.muted,
   },
-  stepDotTextOn: { color: '#fff' },
+  stepDotTextOn: { color: '#0B1411' },
   stepLabel: {
     fontFamily: HomeFonts.medium,
     fontSize: 12,
@@ -2131,7 +2131,7 @@ const styles = StyleSheet.create({
     backgroundColor: PraaniTheme.primary,
     borderColor: PraaniTheme.primary,
   },
-  checkMark: { color: '#fff', fontSize: 14, fontFamily: HomeFonts.bold, lineHeight: 16 },
+  checkMark: { color: '#0B1411', fontSize: 14, fontFamily: HomeFonts.bold, lineHeight: 16 },
   termsText: {
     flex: 1,
     fontFamily: HomeFonts.medium,
