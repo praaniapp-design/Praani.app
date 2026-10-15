@@ -187,28 +187,32 @@ export const PROGRAMS: Program[] = [
         title: 'The Way Home',
         core: 'on-the-way-home',
         action: 'No work apps on the way home today.',
-        intro: 'Evening two. The space between work and home is where switching off starts.',
+        intro:
+          'Evening two. The space between work and home is where switching off starts. So today, on the way home, keep the work apps closed. Mail and chat can wait until morning.',
       },
       {
         n: 3,
         title: "When You're Still Working",
         core: 'working-late-again',
         action: "Set a stop time and write where you'll restart.",
-        intro: 'Evening three. Some days run late.',
+        intro:
+          "Evening three. Some days run late, and that's okay once in a while. Tonight, set a stop time and keep to it. Before you close, write one line on where you'll restart tomorrow.",
       },
       {
         n: 4,
         title: 'Park Tomorrow',
         core: 'before-sleep-park-tomorrow',
         action: "Write tomorrow's list before bed.",
-        intro: 'Evening four. Tomorrow keeps you up only when it has nowhere to go.',
+        intro:
+          "Evening four. Tomorrow keeps you up only when it has nowhere to go. So give it somewhere. Before bed tonight, write tomorrow's list. A few words each is enough.",
       },
       {
         n: 5,
         title: 'The Day Is Over',
         core: 'the-day-is-over',
         action: "Charge your phone outside arm's reach tonight.",
-        intro: 'Evening five. The last one.',
+        intro:
+          "Evening five. The last one. Tonight, after this reset, put your phone on charge somewhere outside arm's reach. If work comes to mind, it can wait. The day is over.",
       },
     ],
   },
@@ -228,49 +232,56 @@ export const PROGRAMS: Program[] = [
         title: 'What You Actually Know',
         core: 'when-you-doubt-yourself',
         action: 'Write three things you did well this month.',
-        intro: "Day one. Confidence isn't feeling sure. It's acting on what you know.",
+        intro:
+          "Day one. Confidence isn't feeling sure. It's acting on what you know. Today, after this reset, write down three things you did well this month. Small ones count.",
       },
       {
         n: 2,
         title: 'Feedback Without the Sting',
         core: 'when-you-feel-criticised',
         action: 'From one piece of feedback, write the one useful line.',
-        intro: 'Day two. Feedback stings, and some of it is still useful.',
+        intro:
+          "Day two. Feedback stings, and some of it is still useful. Take one piece of feedback you've had recently. Write down the one line in it worth keeping. Let the rest go.",
       },
       {
         n: 3,
         title: 'After the Appraisal',
         core: 'after-a-tough-appraisal',
         action: 'Write two questions to ask your manager.',
-        intro: 'Day three. A rating is information about this cycle, not about you.',
+        intro:
+          'Day three. A rating is information about this cycle, not a verdict on you. Today, write two questions to ask your manager about it. Questions first. Decisions can come later.',
       },
       {
         n: 4,
         title: 'Being Seen',
         core: 'feeling-left-out-or-overlooked',
         action: 'Share one piece of your work with one person who should see it.',
-        intro: "Day four. Good work that nobody sees doesn't count for much at review time.",
+        intro:
+          "Day four. Good work that nobody sees doesn't count for much at review time. Today, share one piece of your work with one person who should see it. A short message is enough.",
       },
       {
         n: 5,
         title: 'Saying No Upward',
         core: 'when-your-manager-asks-for-more',
         action: "Ask 'which of these should move?' once this week.",
-        intro: 'Day five. Saying no to your manager is a skill, not a risk.',
+        intro:
+          'Day five. Saying no to your manager is a skill, not a risk. This week, when something new lands, ask one question. Which of these should move? Then let them decide.',
       },
       {
         n: 6,
         title: 'Your Own Measure',
         core: 'when-you-compare-yourself',
         action: "Write one line: what you can do now that you couldn't a year ago.",
-        intro: "Day six. Someone else's progress isn't your scoreboard.",
+        intro:
+          "Day six. Someone else's progress isn't your scoreboard. Today, write one line. Something you can do now that you couldn't do a year ago. That's the only comparison that counts.",
       },
       {
         n: 7,
         title: 'After a Setback',
         core: 'after-a-setback',
         action: 'Name the lesson in one sentence, then let the rest go.',
-        intro: 'Day seven. Confident people still have setbacks. They just recover faster.',
+        intro:
+          'Day seven. Confident people still have setbacks. They just recover faster. Think of a recent one. Name the lesson in one sentence. Then let the rest of it go.',
       },
     ],
   },

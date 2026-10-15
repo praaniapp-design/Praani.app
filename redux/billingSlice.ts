@@ -7,6 +7,11 @@ export interface BillingState {
   planExpiresAt: number | null
   lastSyncedAt: number | null
   bootstrapComplete: boolean
+  /**
+   * True once entitlements were fetched in THIS session (never persisted). While false the
+   * plan is unknown, so content gates stay open instead of locking a member out.
+   */
+  entitlementsChecked: boolean
   /** Device-local: welcome wizard finished on this install. */
   deviceWelcomeComplete: boolean
   linkedEmail: string | null
@@ -41,6 +46,7 @@ const initialState: BillingState = {
   planExpiresAt: null,
   lastSyncedAt: null,
   bootstrapComplete: false,
+  entitlementsChecked: false,
   deviceWelcomeComplete: false,
   linkedEmail: null,
   username: null,
@@ -70,6 +76,7 @@ const billingSlice = createSlice({
       }
       state.lastSyncedAt = Date.now()
       state.lastSyncError = null
+      state.entitlementsChecked = true
     },
     setBootstrapComplete(state, action: PayloadAction<boolean>) {
       state.bootstrapComplete = action.payload
@@ -154,6 +161,7 @@ const billingSlice = createSlice({
       return {
         ...initialState,
         bootstrapComplete: true,
+        entitlementsChecked: true,
         installId: state.installId,
       }
     },
