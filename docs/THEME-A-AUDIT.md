@@ -135,3 +135,15 @@ Fixes (each one re-shot and checked again):
 - Spacing: Sounds, Progress and Profile headers get 32–40px top padding. Explore and Sounds use 24px margins.
 
 Scores after the visual pass: Home 9.2, Moment 9.2, Membership 9.1, Program (×4) 9.0, Day done 9.0, Outcome 9.0, Explore 9.0, Breathe 9.0, Desk yoga hub 9.0, Desk course 9.0, Sounds 9.0, Privacy 9.0, Progress 9.0, Profile 9.0, Welcome 9.0, Kit gate 8.8 (legacy type), Video player 8.8 headless (stage is empty without YouTube; empty space below), About/legal 8.8 (long-form text), 404 8.8.
+
+## Colour audit
+
+**Static.** Histogram of every hard-coded hex/rgb/rgba across screens/, components/, moment/, navigation/ and constants/ (excluding ds, earbuds and premiumCss), then scripted remaps to theme tokens (commit 4fcdf7e).
+- `#FFF`/`#fff` on icon/colour props: 39 became `#0B1411` (on mint/primary), 35 became `#EEF3EE` (on dark). Includes ActivityIndicators, Switch thumbs, StudioTabOrb, GuidedVideoTransport.
+- Mints, creams and teals became accent, accentDeep or text primary. Deep backgrounds became bg, bgAlt, surface or elevated. Warm tones became `#E9C98B`. Reds became `#F2A097`. Cool greys and blues became text tokens or surfaces.
+- Special cases: Sound tile art recoloured to forest/mint/gold (no blue, purple or grey tiles). Calendar's 'blue' indicator is now accent. Settings Switch thumb is set explicitly (the web default was teal). CTA text on mint is dark. Purple and `#4ADE80` in BreatheTheme and AppTheme are replaced. Legacy light block in AppTheme is remapped dark. `#000` shadows became `#050A08`. Off-hue rgba values were remapped.
+- Not verified: legacy consumers of the AppTheme light block, and some white-to-dark/light choices were made by context heuristics.
+
+**Visual.** Eyeballed 13 inner shots (shots/inner/c-*.png). No stray blue, purple, red, pure white or black seen. Only forest, mint, gold and neutrals.
+- Not yet done: the runtime per-route contrast scan. It is still a TODO.
+- Not eyeballed: the YouTube video stage, which is empty in headless Chrome.
