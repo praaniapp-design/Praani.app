@@ -1432,7 +1432,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   accessibilityRole="button"
                   testID="plan-not-corporate"
                 >
-                  <Text style={styles.linkText}>{C.notCorporateLink}</Text>
+                  <Text style={styles.standardLinkText}>{C.notCorporateLink}</Text>
                 </Pressable>
               ) : null}
               {flow === 'billing' && !previewPostPay ? (
@@ -2085,6 +2085,14 @@ const styles = StyleSheet.create({
     color: PraaniTheme.primary,
   },
   linkBtn: { paddingVertical: 10 },
+  standardLinkText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    color: PraaniTheme.sub,
+    textDecorationLine: 'underline',
+  },
   linkText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
