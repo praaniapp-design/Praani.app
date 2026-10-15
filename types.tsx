@@ -68,6 +68,7 @@ export type MainStackParamList = {
   YogaJourneyDetail: { programId: YogaProgramId }
   YogaCourseDetail: { courseId: string }
   GuidedSession: GuidedSessionParams
+  YogaVoiceSession: { sessionId: string; autostart?: boolean }
   YogaSessionBuilder: NO_PARAMS
   PoseLibrary: { category?: string; officeChair?: boolean; seniorShortlist?: boolean }
   PoseDetail: { poseSlug: string }

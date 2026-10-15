@@ -83,6 +83,7 @@ const linkingScreens = {
       YogaJourneyDetail: 'yoga/journey/:programId',
       YogaCourseDetail: 'yoga/course/:courseId',
       GuidedSession: 'yoga/session',
+      YogaVoiceSession: 'yoga/move/:sessionId',
       YogaSessionBuilder: 'yoga/builder',
       PoseLibrary: 'yoga/poses',
       PoseDetail: 'yoga/pose/:poseSlug',

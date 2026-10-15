@@ -19,6 +19,8 @@ export type VoiceStep = {
   art: string | null
   side: VoiceSide
   enter: string
+  /** The spoken enter cue, shown as the on-screen caption. */
+  cue: string
   hold?: string
   /** Seconds into the step at which the hold cue fires (half-way). */
   holdAtSec?: number
@@ -32,6 +34,8 @@ export type VoiceSession = {
   family: VoiceFamily
   place: string
   summary: string
+  /** Who should skip / adapt (general guidance, not medical advice). */
+  skip: string
   free: boolean
   musicDefault: boolean
   when: VoiceMoment[]
@@ -41,7 +45,7 @@ export type VoiceSession = {
   steps: VoiceStep[]
 }
 
-type SourceStep = Omit<VoiceStep, 'holdAtSec' | 'sideSwitchAtSec'>
+type SourceStep = Omit<VoiceStep, 'holdAtSec' | 'sideSwitchAtSec' | 'cue'>
 type SourceSession = Omit<VoiceSession, 'steps' | 'when'> & { steps: SourceStep[]; when: string[] }
 
 export const VOICE_SAFETY_LINE = source.safeLine
@@ -52,6 +56,7 @@ function build(s: SourceSession): VoiceSession {
     when: s.when as VoiceMoment[],
     steps: s.steps.map((st) => ({
       ...st,
+      cue: (source.clips as Record<string, { text: string }>)[st.enter].text,
       holdAtSec: st.hold ? Math.round(st.sec / 2) : undefined,
       sideSwitchAtSec: st.side === 'both' ? Math.round(st.sec / 2) : undefined,
     })),

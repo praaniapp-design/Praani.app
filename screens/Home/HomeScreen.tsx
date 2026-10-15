@@ -46,6 +46,7 @@ import {
 } from '../../redux/membershipPromptSlice'
 import { isBillingExplicitlyDisabled } from '../../services/billing/billingConfig'
 import { selectPhoneTrust } from '../../services/billing/phoneTrust'
+import { MoveCard } from '../../components/home/MoveCard'
 import { homeProgramCopy } from '../../components/home/v2/HomeProgramCard'
 
 export type HomeVariant = 'a' | 'b' | 'c' | 'd'
@@ -196,7 +197,7 @@ export default function HomeScreen(): React.ReactElement {
         [
           ['walk', 'Walk'],
           ['breathe', 'Breathe'],
-          ['yoga_videos', 'Desk yoga'],
+          ['yoga_videos', 'Yoga'],
         ] as const
       ).map(([id, label]) => (
         <PressScale
@@ -290,9 +291,15 @@ export default function HomeScreen(): React.ReactElement {
           <Row title={pick.hero.title} sub={`For right now · ${dur}`} onPress={begin} />
         </Rise>
         <Rise i={5} style={{ marginTop: 32 }}>
+          <MoveCard
+            now={now}
+            onOpen={(sessionId, autostart) => navigateMain('YogaVoiceSession', { sessionId, autostart })}
+          />
+        </Rise>
+        <Rise i={6} style={{ marginTop: 32 }}>
           <MomentChips onOpen={openMoment} />
         </Rise>
-        <Rise i={6}>{movement}</Rise>
+        <Rise i={7}>{movement}</Rise>
       </>
     )
   } else if (variant === 'b') {
@@ -347,9 +354,15 @@ export default function HomeScreen(): React.ReactElement {
           ) : null}
         </Rise>
         <Rise i={5} style={{ marginTop: 32 }}>
+          <MoveCard
+            now={now}
+            onOpen={(sessionId, autostart) => navigateMain('YogaVoiceSession', { sessionId, autostart })}
+          />
+        </Rise>
+        <Rise i={6} style={{ marginTop: 32 }}>
           <MomentChips onOpen={openMoment} />
         </Rise>
-        <Rise i={6}>{movement}</Rise>
+        <Rise i={7}>{movement}</Rise>
       </>
     )
   } else if (variant === 'c') {

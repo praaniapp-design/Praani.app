@@ -580,6 +580,9 @@ export function GuidedVideoHomeScreen({ navigation, route }: Props): React.React
             onOpen={(id) => navigation.navigate('GuidedVideoHome', { playlistId: id })}
             onBack={() => goBackOrHome(navigation)}
             onOpenSession={(courseId) => navigation.navigate('YogaCourseDetail', { courseId })}
+            onOpenVoice={(sessionId, autostart) =>
+              navigation.navigate('YogaVoiceSession', { sessionId, autostart })
+            }
           />
         ) : (
           <HubView navigation={navigation} tabPad={tabPad} library={library} />

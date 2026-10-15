@@ -10,6 +10,7 @@
    "family": "desk",
    "place": "At your chair",
    "summary": "Neck and shoulders, nothing else.",
+   "skip": "Skip the head turns if turning makes you dizzy or tingly. Never roll the head in full circles. Stop if anything feels sharp.",
    "free": true,
    "musicDefault": false,
    "when": [
@@ -83,6 +84,7 @@
    "family": "desk",
    "place": "At your chair",
    "summary": "Open the chest and release the shoulders.",
+   "skip": "Skip eagle arms and the clasp with a recent shoulder injury; hold a towel or the chair instead. Keep your neck long.",
    "free": false,
    "musicDefault": false,
    "when": [
@@ -164,6 +166,7 @@
    "family": "desk",
    "place": "At your chair",
    "summary": "Hands, wrists and forearms.",
+   "skip": "Keep every stretch gentle, never to pain. Skip a step that brings tingling or numbness. With ongoing hand or wrist symptoms, ask a doctor.",
    "free": false,
    "musicDefault": false,
    "when": [
@@ -245,6 +248,7 @@
    "family": "desk",
    "place": "At your chair",
    "summary": "Cat-cow, side bends and twists in your chair.",
+   "skip": "Twist from the middle of your back, not your neck. Skip the fold if you feel light-headed. Keep the chair still.",
    "free": false,
    "musicDefault": false,
    "when": [
@@ -327,6 +331,7 @@
    "family": "desk",
    "place": "At your chair",
    "summary": "Counter a long stretch of sitting.",
+   "skip": "Skip figure four with a knee or hip concern. Never force the knee down.",
    "free": false,
    "musicDefault": false,
    "when": [
@@ -402,6 +407,7 @@
    "family": "desk",
    "place": "At your chair",
    "summary": "A short rest for tired eyes.",
+   "skip": "Not an eye test or a treatment. Palming is light contact only, never press on the eyes. Skip it if lenses feel dry.",
    "free": false,
    "musicDefault": false,
    "when": [
@@ -459,6 +465,7 @@
    "family": "desk",
    "place": "Standing at your desk",
    "summary": "Reach, open and twist, on your feet.",
+   "skip": "Needs a steady desk. Keep your knees soft in folds. Skip the twist with a recent back injury.",
    "free": false,
    "musicDefault": false,
    "when": [
@@ -541,6 +548,7 @@
    "family": "desk",
    "place": "Standing at your desk",
    "summary": "Ninety seconds to reset between calls.",
+   "skip": "Keep your knees soft in the fold, and roll up slowly. Skip the fold if you feel dizzy.",
    "free": true,
    "musicDefault": false,
    "when": [
@@ -598,6 +606,7 @@
    "family": "desk",
    "place": "Standing at your desk",
    "summary": "Wake the legs and the back after lunch.",
+   "skip": "Calf raises and the sit-back are optional: skip them if your knees or ankles are sore. Keep the chair still.",
    "free": false,
    "musicDefault": false,
    "when": [
@@ -679,6 +688,7 @@
    "family": "desk",
    "place": "At your chair, then standing",
    "summary": "Let the shoulders and neck down before you finish.",
+   "skip": "Skip the desk fold if you feel dizzy when you come up. Keep every movement gentle.",
    "free": false,
    "musicDefault": false,
    "when": [
@@ -761,6 +771,7 @@
    "family": "morning",
    "place": "On a mat",
    "summary": "Stand, stretch and breathe before the day starts.",
+   "skip": "Needs a mat or a non-slip floor. Skip downward dog with wrist pain and stay in the fold. Keep the back knee down in the lunges.",
    "free": true,
    "musicDefault": false,
    "when": [
@@ -869,6 +880,7 @@
    "family": "morning",
    "place": "On a mat",
    "summary": "A fuller morning flow with standing poses.",
+   "skip": "Needs a mat. Stand near a wall or chair if balance feels unsteady. In triangle, rest a hand on your shin, not the floor.",
    "free": false,
    "musicDefault": false,
    "when": [
@@ -1022,6 +1034,7 @@
    "family": "evening",
    "place": "On a mat",
    "summary": "Slow stretches to finish the working day.",
+   "skip": "Sit on a folded blanket if your hips are tight. Skip the twists in pregnancy or after recent abdominal surgery, and ask a doctor if unsure.",
    "free": false,
    "musicDefault": true,
    "when": [
@@ -1136,6 +1149,7 @@
    "family": "night",
    "place": "On a mat or on your bed",
    "summary": "Slow, floor-based stretches before sleep.",
+   "skip": "Use a cushion under your head or knees if it helps. Skip the bridge with a neck injury. You can do this in bed.",
    "free": false,
    "musicDefault": true,
    "when": [
@@ -2852,7 +2866,7 @@
   "bi-box": {
    "text": "Settle in. Four counts in, four hold, four out, four hold. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 10,
+   "maxSec": 14,
    "prio": 2,
    "group": "breathe",
    "uses": [
@@ -2862,7 +2876,7 @@
   "bi-478": {
    "text": "Settle in. Breathe in for four, hold for seven, out for eight. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 10,
+   "maxSec": 14,
    "prio": 2,
    "group": "breathe",
    "uses": [
@@ -2872,7 +2886,7 @@
   "bi-sigh": {
    "text": "Settle in. Two short breaths in, then one long sigh out. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 10,
+   "maxSec": 14,
    "prio": 2,
    "group": "breathe",
    "uses": [
@@ -2882,7 +2896,7 @@
   "bi-ujjayi": {
    "text": "Settle in. Breathe through your nose, with a soft sound at the back of your throat. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 12,
+   "maxSec": 16,
    "prio": 2,
    "group": "breathe",
    "uses": [
@@ -2892,7 +2906,7 @@
   "bi-bhramari": {
    "text": "Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale.",
    "kind": "intro",
-   "maxSec": 10,
+   "maxSec": 14,
    "prio": 2,
    "group": "breathe",
    "uses": [

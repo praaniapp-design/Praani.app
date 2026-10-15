@@ -1,10 +1,22 @@
-/** Desk yoga hub — rebuilt on components/ds. Only workplace-relevant video courses; one focal pick. */
+/** Yoga hub on components/ds: Move now (time-matched), At your desk, Full sessions, desk time, then classes and videos. */
 import React, { useState } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
 import { Button, PressScale, Screen, Text, useEntrance } from '../ds'
 import Theme from '../../constants/theme'
 import { LockGlyph } from '../../moment/components/LockGlyph'
 import { useContentAccess } from '../../hooks/useContentAccess'
+import { WorkHoursSheet } from '../voice/WorkHoursSheet'
+import { useWorkHours } from '../../hooks/useWorkHours'
+import { useTodayVoiceMove } from '../../hooks/useTodayVoiceMove'
+import { describeWorkHours } from '../../services/voice/workHours'
+import {
+  DESK_VOICE_SESSIONS,
+  FULL_VOICE_SESSIONS,
+  VOICE_SESSIONS,
+  formatSessionLength,
+  type VoiceSession,
+} from '../../data/yoga/voice/voiceSessions'
+import { openMembershipScreen } from '../../services/billing/membershipNav'
 import { YOGA_COURSES } from '../../data/yoga-courses'
 import {
   getGuidedPlaylist,
@@ -41,12 +53,52 @@ export function DeskMoveHub({
   onOpen,
   onBack,
   onOpenSession,
+  onOpenVoice,
 }: {
   onOpen: (id: GuidedPlaylistId) => void
   onBack: () => void
   /** Opens an illustrated yoga session (course detail). */
   onOpenSession?: (courseId: string) => void
+  /** Opens a guided yoga session. */
+  onOpenVoice?: (sessionId: string, autostart: boolean) => void
 }) {
+  const [hoursOpen, setHoursOpen] = useState(false)
+  const wh = useWorkHours()
+  const { pick } = useTodayVoiceMove(new Date())
+  const openVoice = (v: VoiceSession, auto = false) => {
+    if (!canStartYogaCourse(v.id)) {
+      openMembershipScreen()
+      return
+    }
+    onOpenVoice?.(v.id, auto)
+  }
+  const voiceRow = (v: VoiceSession) => {
+    const open = canStartYogaCourse(v.id)
+    return (
+      <PressScale
+        key={v.id}
+        onPress={() => openVoice(v)}
+        accessibilityLabel={`${v.name}, ${formatSessionLength(v.totalSec)}${open ? '' : ', included with membership'}`}
+        style={s.row}
+        testID={`move-${v.id}`}
+      >
+        <View style={{ flex: 1 }}>
+          <Text variant="heading" numberOfLines={1}>
+            {v.name}
+          </Text>
+          <Text variant="caption" tone="secondary" numberOfLines={1} style={{ marginTop: 2 }}>
+            {open ? v.summary : 'Included with membership'}
+          </Text>
+        </View>
+        {open ? null : <LockGlyph color={Theme.color.textSecondary} />}
+        <Text variant="caption" tone="secondary">
+          {formatSessionLength(v.totalSec)}
+        </Text>
+      </PressScale>
+    )
+  }
+  const hasVoice = !!onOpenVoice && VOICE_SESSIONS.length > 0
+  const heroV = pick?.hero
   const { canStartYogaCourse } = useContentAccess()
   const [allSessions, setAllSessions] = useState(false)
   const sessions = YOGA_COURSES
@@ -67,18 +119,59 @@ export function DeskMoveHub({
       </PressScale>
       <Rise i={0}>
         <Text variant="display" style={{ marginTop: 24 }}>
-          Desk yoga
+          Yoga
         </Text>
         <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
-          Short videos you can do at work. Free videos from Yoga With Adriene and other creators on
-          YouTube, picked for the workday.
+          {hasVoice
+            ? 'Guided sessions for your desk, your morning and your evening. Pick one and follow along.'
+            : 'Short videos you can do at work. Free videos from Yoga With Adriene and other creators on YouTube, picked for the workday.'}
         </Text>
       </Rise>
+      {hasVoice && heroV ? (
+        <Rise i={1}>
+          <View style={{ marginTop: 40 }} testID="yoga-move-now">
+            <Text variant="eyebrow" tone="secondary">
+              {pick!.eyebrow}
+            </Text>
+            <Text variant="title" style={{ marginTop: 8 }}>
+              {heroV.name}
+            </Text>
+            <Text variant="body" tone="secondary" style={{ marginTop: 4 }}>
+              {formatSessionLength(heroV.totalSec)} · {heroV.place}. {heroV.summary}
+            </Text>
+            <Button label="Begin" onPress={() => openVoice(heroV, true)} style={{ marginTop: 24 }} testID="move-now-begin" />
+          </View>
+          <Text variant="eyebrow" tone="secondary" style={{ marginTop: 48 }}>
+            At your desk
+          </Text>
+          <View style={[s.list, { marginTop: 12 }]}>{DESK_VOICE_SESSIONS.map(voiceRow)}</View>
+          {FULL_VOICE_SESSIONS.length ? (
+            <>
+              <Text variant="eyebrow" tone="secondary" style={{ marginTop: 40 }}>
+                Full sessions
+              </Text>
+              <View style={[s.list, { marginTop: 12 }]}>{FULL_VOICE_SESSIONS.map(voiceRow)}</View>
+            </>
+          ) : null}
+          <PressScale onPress={() => setHoursOpen(true)} accessibilityLabel="Change desk time" style={[s.row, { marginTop: 24, borderTopWidth: 1, borderTopColor: Theme.color.hairline }]} testID="desk-time-row">
+            <View style={{ flex: 1 }}>
+              <Text variant="heading">Desk time</Text>
+              <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+                {describeWorkHours(wh.wh)}
+              </Text>
+            </View>
+            <Text variant="caption" tone="accent">
+              Change
+            </Text>
+          </PressScale>
+          <WorkHoursSheet visible={hoursOpen} onClose={() => setHoursOpen(false)} wh={wh.wh} onChange={wh.update} />
+        </Rise>
+      ) : null}
       {hero ? (
         <Rise i={1}>
           <View style={{ marginTop: 40 }}>
             <Text variant="eyebrow" tone="secondary">
-              Start here · {meta(hero.id)}
+              {hasVoice ? 'Watch and follow' : 'Start here'} · {meta(hero.id)}
             </Text>
             <Text variant="title" style={{ marginTop: 8 }}>
               {hero.t}
@@ -120,10 +213,10 @@ export function DeskMoveHub({
       {onOpenSession && sessions.length ? (
         <Rise i={3}>
           <Text variant="eyebrow" tone="secondary" style={{ marginTop: 48 }}>
-            Illustrated sessions · {sessions.length}
+            More classes · {sessions.length}
           </Text>
           <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
-            Pose-by-pose guides with timing, made for desk days.
+            Pose-by-pose class guides with timing, made for desk days.
           </Text>
           <View style={[s.list, { marginTop: 16 }]}>
             {shown.map((c) => {

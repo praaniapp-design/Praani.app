@@ -155,6 +155,24 @@ ses('night-restorative','Night Restorative','night','On a mat or on your bed','S
  f"Nine minutes to wind down for the night. {SAFE_LINE} You can do this in bed.","That's all. Stay here as long as you like. Goodnight.",
  [('lie-settle',45),('knee-hug-r',40),('knee-hug-l',40),('sup-twist-r',50),('sup-twist-l',50),('reclining-bound',90),('child',50),('bridge',40),('night-rest',135)])
 
+
+SKIP = {
+ 'desk-neck': "Skip the head turns if turning makes you dizzy or tingly. Never roll the head in full circles. Stop if anything feels sharp.",
+ 'desk-shoulders': "Skip eagle arms and the clasp with a recent shoulder injury; hold a towel or the chair instead. Keep your neck long.",
+ 'desk-wrists': "Keep every stretch gentle, never to pain. Skip a step that brings tingling or numbness. With ongoing hand or wrist symptoms, ask a doctor.",
+ 'desk-spine': "Twist from the middle of your back, not your neck. Skip the fold if you feel light-headed. Keep the chair still.",
+ 'desk-hips': "Skip figure four with a knee or hip concern. Never force the knee down.",
+ 'desk-eyes': "Not an eye test or a treatment. Palming is light contact only, never press on the eyes. Skip it if lenses feel dry.",
+ 'desk-stand': "Needs a steady desk. Keep your knees soft in folds. Skip the twist with a recent back injury.",
+ 'desk-between': "Keep your knees soft in the fold, and roll up slowly. Skip the fold if you feel dizzy.",
+ 'desk-afterlunch': "Calf raises and the sit-back are optional: skip them if your knees or ankles are sore. Keep the chair still.",
+ 'desk-endofday': "Skip the desk fold if you feel dizzy when you come up. Keep every movement gentle.",
+ 'morning-wakeup': "Needs a mat or a non-slip floor. Skip downward dog with wrist pain and stay in the fold. Keep the back knee down in the lunges.",
+ 'morning-flow': "Needs a mat. Stand near a wall or chair if balance feels unsteady. In triangle, rest a hand on your shin, not the floor.",
+ 'evening-winddown': "Sit on a folded blanket if your hips are tight. Skip the twists in pregnancy or after recent abdominal surgery, and ask a doctor if unsure.",
+ 'night-restorative': "Use a cushion under your head or knees if it helps. Skip the bridge with a neck injury. You can do this in bed.",
+}
+
 # ---- clips
 clips = {}
 def clip(id, text, kind, maxsec=None, prio=5, group='yoga'):
@@ -185,7 +203,7 @@ for s in S:
     clip('o-'+s['id'], s['outro'], 'outro', 10, prio).get('uses').append(s['id'])
     total = sum(x['sec'] for x in steps)
     out_sessions.append(dict(id=s['id'], name=s['name'], family=s['family'], place=s['place'], summary=s['summary'],
-        free=s['free'], musicDefault=s['musicDefault'], when=s['when'], totalSec=total,
+        skip=SKIP[s['id']], free=s['free'], musicDefault=s['musicDefault'], when=s['when'], totalSec=total,
         intro='i-'+s['id'], outro='o-'+s['id'], steps=steps))
 
 # ---- Breathe (generic phase clips; maxSec checked against the shortest phase each is used in)
@@ -198,11 +216,11 @@ bclip('b-hum','Now hum, softly.','phase',None)
 bclip('b-mid-hold','Stay easy.','mid',None); bclip('b-mid-out','Slow and even.','mid',None)
 bclip('b-intro',"Settle in. We'll begin with an inhale.",'intro',6)
 bclip('b-outro','Let your breathing return to normal.','outro',6)
-bclip('bi-box',"Settle in. Four counts in, four hold, four out, four hold. We'll begin with an inhale.",'intro',10)
-bclip('bi-478',"Settle in. Breathe in for four, hold for seven, out for eight. We'll begin with an inhale.",'intro',10)
-bclip('bi-sigh',"Settle in. Two short breaths in, then one long sigh out. We'll begin with an inhale.",'intro',10)
-bclip('bi-ujjayi',"Settle in. Breathe through your nose, with a soft sound at the back of your throat. We'll begin with an inhale.",'intro',12)
-bclip('bi-bhramari',"Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale.",'intro',10)
+bclip('bi-box',"Settle in. Four counts in, four hold, four out, four hold. We'll begin with an inhale.",'intro',14)
+bclip('bi-478',"Settle in. Breathe in for four, hold for seven, out for eight. We'll begin with an inhale.",'intro',14)
+bclip('bi-sigh',"Settle in. Two short breaths in, then one long sigh out. We'll begin with an inhale.",'intro',14)
+bclip('bi-ujjayi',"Settle in. Breathe through your nose, with a soft sound at the back of your throat. We'll begin with an inhale.",'intro',16)
+bclip('bi-bhramari',"Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale.",'intro',14)
 
 # technique -> cues per slot [in, hold1, out, hold2] with seconds (ms) from data/breathingTechniques.ts
 BREATHE = {

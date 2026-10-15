@@ -105,7 +105,7 @@ def tts(text, out):
         try:
             req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
                 data=json.dumps(body).encode(), headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
-            r = json.load(urllib.request.urlopen(req, timeout=240)); c = r["candidates"][0]
+            r = json.load(urllib.request.urlopen(req, timeout=120)); c = r["candidates"][0]
             if "content" not in c: usage_add(empty=1); time.sleep(2 + a); continue
             pcm = base64.b64decode(c["content"]["parts"][0]["inlineData"]["data"])
             y = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768; sf.write(out, y, tr.SR); usage_add(ok=1); return True

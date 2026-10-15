@@ -25,6 +25,7 @@ import {
   RedirectToHome,
   RedirectToMind,
 } from './LegacyListenRedirect'
+import YogaVoiceSessionScreen from '../screens/YogaVoiceSessionScreen'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import CheckInScreen from '../screens/CheckIn/RedirectToMind'
 import { WalkHomeScreen } from '../screens/WalkHomeScreen'
@@ -47,6 +48,7 @@ const Stack = createStackNavigator<MainStackParamList>()
 const sessionCardStyle = { flex: 1, backgroundColor: PraaniTheme.canvas }
 
 const SafeBreathingSession = withSessionErrorBoundary(BreathingSessionScreen)
+const SafeYogaVoiceSession = withSessionErrorBoundary(YogaVoiceSessionScreen)
 const SafeMomentSession = withSessionErrorBoundary(MomentSessionScreen)
 const SafeGuidedSession = withSessionErrorBoundary(GuidedSessionScreen)
 const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
@@ -127,6 +129,11 @@ export default function MainNavigator() {
         name="YogaSessionBuilder"
         component={YogaSessionBuilderScreen}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
+      />
+      <Stack.Screen
+        name="YogaVoiceSession"
+        component={SafeYogaVoiceSession}
+        options={{ headerShown: false, gestureEnabled: false, cardStyle: sessionCardStyle }}
       />
       <Stack.Screen
         name="GuidedSession"
