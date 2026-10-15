@@ -11,7 +11,7 @@ import {
 import { resolveReceiptMemberName } from '../services/billing/paymentReceipt'
 
 const FIELDS = {
-  invoiceNumber: 'PRAANI-2026-000001',
+  invoiceNumber: 'PR/26-27/000001',
   memberName: 'bala',
   mobile: '9994276939',
   organization: 'bob',
@@ -151,7 +151,7 @@ describe('receipt pdf document', () => {
     expect(doc).toContain(FIELDS.paymentId)
     expect(doc).toContain(FIELDS.orderId)
     expect(doc).toContain('INR 1,999.00')
-    expect(doc).toContain('PRAANI-2026-000001')
+    expect(doc).toContain('PR/26-27/000001')
     expect(doc).toContain('Payment receipt')
     expect(doc).toContain('Total paid')
   })
@@ -244,7 +244,7 @@ describe('receipt pdf document', () => {
     const later = ascii(
       buildReceiptPdfBytes({
         ...FIELDS,
-        invoiceNumber: 'PRAANI-2027-000002',
+        invoiceNumber: 'PR/27-28/000002',
         paidAt: '2027-04-01T00:00:00+05:30',
       })
     )

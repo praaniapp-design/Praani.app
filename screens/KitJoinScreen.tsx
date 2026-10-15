@@ -69,6 +69,7 @@ import {
 } from '../services/billing/kitCheckout'
 import {
   openPaymentReceipt,
+  emailPaymentReceipt,
   fetchLatestCapturedPayment,
   ensureLatestInvoiceNumber,
   type CapturedPaymentSummary,
@@ -185,6 +186,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [paymentDeferred, setPaymentDeferred] = useState(false)
   const billingOff = isBillingExplicitlyDisabled()
   const [receiptBusy, setReceiptBusy] = useState(false)
+  const [emailBusy, setEmailBusy] = useState(false)
   const [flow, setFlow] = useState<Flow>(
     previewPostPay ? 'billing' : signInMode || verifyMobileMode ? 'signIn' : 'plan'
   )
@@ -319,7 +321,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       plan: 'annual_corporate',
       periodEnd: null,
       paidAt: new Date().toISOString(),
-      invoiceNumber: 'PRAANI-2026-000001',
+      invoiceNumber: 'PR/26-27/000001',
       billingOrganization: null,
       billingAddress: null,
       billingMobile: null,
@@ -486,6 +488,29 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       showUserMessage(C.receipt, toUserFacingError(e, C.errors.receiptFailed))
     } finally {
       setReceiptBusy(false)
+    }
+  }
+
+  const onEmailReceipt = async () => {
+    if (previewPostPay) {
+      showUserMessage(C.receipt, 'Preview mode: email needs a captured payment.')
+      return
+    }
+    setEmailBusy(true)
+    try {
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error(C.errors.unavailable)
+      }
+      const sentTo = await emailPaymentReceipt(supabase, {
+        memberName: (name.trim() || displayName?.trim() || '').trim(),
+        organizationName: organization.trim(),
+      })
+      showUserMessage(C.receipt, C.receiptEmailed.replace('{email}', sentTo))
+    } catch (e) {
+      showUserMessage(C.receipt, toUserFacingError(e, C.errors.receiptEmailFailed))
+    } finally {
+      setEmailBusy(false)
     }
   }
 
@@ -1544,6 +1569,17 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   }
                 }}
                 disabled={receiptBusy}
+                fullWidth
+              />
+              <Button
+                label={emailBusy ? C.opening : C.receiptEmail}
+                variant="secondary"
+                onPress={() => {
+                  if (!emailBusy) {
+                    void onEmailReceipt()
+                  }
+                }}
+                disabled={emailBusy}
                 fullWidth
               />
             </StudioCard>

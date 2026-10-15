@@ -21,6 +21,11 @@ type ReceiptResponse = {
   orderId?: string
   amountPaise?: number
   paidAt?: string
+  docTitle?: string
+  supplierLines?: string[]
+  taxLine?: string | null
+  docNote?: string
+  sentTo?: string
   error?: string
 }
 
@@ -146,7 +151,7 @@ type SaveFilePickerWindow = Window & {
  * Prefer a real download / save dialog; fall back to iOS Share → Save to Files.
  */
 async function deliverPdfBytes(bytes: Uint8Array, invoiceNumber: string): Promise<void> {
-  const filename = `Praani-${invoiceNumber}.pdf`
+  const filename = `Praani-${invoiceNumber.replace(/[^A-Za-z0-9-]+/g, '-')}.pdf`
   const copy = new Uint8Array(bytes.byteLength)
   copy.set(bytes)
   const blob = new Blob([copy.buffer], { type: 'application/pdf' })
@@ -333,6 +338,29 @@ export async function openPaymentReceipt(
     paymentId: data.paymentId,
     orderId: data.orderId,
     paidAt: data.paidAt || new Date().toISOString(),
+    docTitle: data.docTitle,
+    supplierLines: data.supplierLines,
+    taxLine: data.taxLine,
+    docNote: data.docNote,
   })
   await deliverPdfBytes(bytes, data.invoiceNumber)
+}
+
+/** Email the receipt to the address already on the member's account. Returns a masked address. */
+export async function emailPaymentReceipt(
+  supabase: SupabaseClient,
+  fields?: { memberName?: string; organizationName?: string }
+): Promise<string> {
+  const memberName = resolveReceiptMemberName(fields?.memberName)
+  const { data, error } = await supabase.functions.invoke<ReceiptResponse>('get-payment-receipt', {
+    body: {
+      format: 'email',
+      memberName: memberName ?? undefined,
+      organizationName: fields?.organizationName,
+    },
+  })
+  if (error || !data?.ok) {
+    throw new Error(await receiptInvokeErrorMessage(error, data))
+  }
+  return data.sentTo ?? 'your email'
 }

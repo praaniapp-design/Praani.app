@@ -17,10 +17,10 @@ const BASE = {
 }
 
 const SCENARIOS = [
-  { name: 'fy-2026-apr', invoiceNumber: 'PRAANI-2026-000001', paidAt: '2026-04-01T00:00:00+05:30' },
-  { name: 'fy-2026-sep', invoiceNumber: 'PRAANI-2026-000001', paidAt: '2026-09-02T10:30:00.000Z' },
-  { name: 'fy-2026-mar', invoiceNumber: 'PRAANI-2026-000001', paidAt: '2027-03-15T06:30:00.000Z' },
-  { name: 'fy-2027-apr', invoiceNumber: 'PRAANI-2027-000002', paidAt: '2027-04-01T00:00:00+05:30' },
+  { name: 'fy-2026-apr', invoiceNumber: 'PR/26-27/000001', paidAt: '2026-04-01T00:00:00+05:30' },
+  { name: 'fy-2026-sep', invoiceNumber: 'PR/26-27/000001', paidAt: '2026-09-02T10:30:00.000Z' },
+  { name: 'fy-2026-mar', invoiceNumber: 'PR/26-27/000001', paidAt: '2027-03-15T06:30:00.000Z' },
+  { name: 'fy-2027-apr', invoiceNumber: 'PR/27-28/000002', paidAt: '2027-04-01T00:00:00+05:30' },
 ]
 
 const requested = process.argv[2]
@@ -28,7 +28,7 @@ const requested = process.argv[2]
 if (requested?.endsWith('.pdf')) {
   const bytes = buildReceiptPdfBytes({
     ...BASE,
-    invoiceNumber: 'PRAANI-2026-000001',
+    invoiceNumber: 'PR/26-27/000001',
     paidAt: '2026-09-02T10:30:00.000Z',
   })
   writeFileSync(requested, bytes)
