@@ -11,6 +11,7 @@ const shot = (n) => p.screenshot({ path: `shots/yoga-voice/${n}.png` })
 const txt = async () => (await p.locator('body').innerText()).replace(/\n+/g, ' | ').slice(0, 300)
 const click = (t) => p.getByText(t).locator('visible=true').first().click({ timeout: 4000 }).then(() => true).catch(() => { console.log('  ! no', String(t)); return false })
 const clickL = (l) => p.getByLabel(l).locator('visible=true').first().click({ timeout: 4000 }).then(() => true).catch(() => { console.log('  ! no label', String(l)); return false })
+const tid = (id) => p.locator(`[data-testid="${id}"]`).first().click({ timeout: 4000 }).catch(() => console.log('  ! no testid', id))
 const go = async (r, at = '11:00', w = 4500) => { await p.goto(`${B}/${r}${q(at)}`, { waitUntil: 'domcontentloaded', timeout: 180000 }); await p.waitForTimeout(w) }
 const onboard = async () => { for (const t of [/^Start my first reset$/, /^Continue$/, /^Skip for now$/]) { await click(t); await p.waitForTimeout(700) } }
 
@@ -28,15 +29,15 @@ await p.keyboard.press('Escape')
 await go('yoga/move/desk-neck', '11:00', 5000); await shot('08-session-overview'); console.log('ov', await txt())
 await click(/Who should skip/); await p.waitForTimeout(600); await shot('09-session-overview-skip')
 await click(/^Begin$/); await p.waitForTimeout(2500); await shot('10-player-intro'); console.log('pl', await txt())
-await clickL(/^Start now$/); await p.waitForTimeout(3500); await shot('10b-player-start')
-for (let i = 0; i < 2; i++) { await clickL(/^Skip$/); await p.waitForTimeout(900) }
-await shot('11-player-step3'); await clickL(/^Pause$/); await p.waitForTimeout(600); await shot('12-player-paused'); await clickL(/^Resume$/)
+await tid('voice-toggle'); await p.waitForTimeout(3500); await shot('10b-player-start')
+for (let i = 0; i < 2; i++) { await tid('voice-next'); await p.waitForTimeout(900) }
+await shot('11-player-step3'); await tid('voice-toggle'); await p.waitForTimeout(600); await shot('12-player-paused'); await tid('voice-toggle')
 await clickL(/Voice, chime and music/); await p.waitForTimeout(800); await shot('13-player-sound-sheet'); await p.keyboard.press('Escape'); await p.waitForTimeout(500)
-for (let i = 0; i < 12; i++) { await clickL(/^Skip$/); await p.waitForTimeout(500) }
+for (let i = 0; i < 12; i++) { await tid('voice-next'); await p.waitForTimeout(500) }
 await p.waitForTimeout(2500); await shot('14-complete'); console.log('done', await txt())
 
-await go('yoga/move/morning-wakeup', '07:45', 5000); await click(/^Begin$/); await p.waitForTimeout(1500); await clickL(/^Start now$/); await p.waitForTimeout(2500)
-for (let i = 0; i < 3; i++) { await clickL(/^Skip$/); await p.waitForTimeout(700) } ; await shot('15-player-morning')
+await go('yoga/move/morning-wakeup', '07:45', 5000); await click(/^Begin$/); await p.waitForTimeout(1500); await tid('voice-toggle'); await p.waitForTimeout(2500)
+for (let i = 0; i < 3; i++) { await tid('voice-next'); await p.waitForTimeout(700) } ; await shot('15-player-morning')
 
 await go('breathe/box', '11:00', 6000); await shot('16-breathe-box-start'); console.log('br', await txt())
 await p.waitForTimeout(6000); await shot('17-breathe-box-running')
