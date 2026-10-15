@@ -1,3 +1,5 @@
+> **Status 15 Oct 2026: all third-party video is OFF.** `data/externalVideo.ts` has `EXTERNAL_VIDEO_ENABLED = false`; every video list the app reads is empty and no screen, home door, daily-flow step or recommendation offers a video. The catalogue stays in `data/` dormant only. Do not switch on without written permission from each creator.
+
 # TODO for Bala: written permission for third-party videos
 
 **Status: open. Do this before charging for any video access.**

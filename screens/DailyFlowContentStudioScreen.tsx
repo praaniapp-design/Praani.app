@@ -53,8 +53,7 @@ export function DailyFlowContentStudioScreen({ navigation, route }: Props): Reac
           <View style={styles.missingWrap}>
             <Text style={styles.title}>Choose a modality</Text>
             <Text style={styles.lead}>
-              Open this studio from Daily Flow composer and pick breathe, yoga, listen, walk, or
-              video.
+              Open this studio from Daily Flow composer and pick breathe, yoga, listen, or walk.
             </Text>
           </View>
         </SafeAreaView>

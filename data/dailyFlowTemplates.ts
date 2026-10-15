@@ -1,5 +1,5 @@
 import type { DailyRoutineStep } from './resetProtocols'
-import { dailyWorkoutVideoIdForWeekday, DEFAULT_CUSTOM_DAILY_FLOW } from './dailyFlowWeek'
+import { yogaCourseForWeekday, DEFAULT_CUSTOM_DAILY_FLOW } from './dailyFlowWeek'
 import { getMoodFlowForPill } from './moodFlows'
 import { mondayBasedWeekdayIndex } from './weeklyFeaturedPractice'
 
@@ -34,16 +34,11 @@ export const DAILY_FLOW_TEMPLATES: DailyFlowTemplate[] = [
   {
     id: 'praani-morning',
     name: 'Praani morning',
-    subtitle: 'Breathe → weekday workout → walk',
+    subtitle: 'Breathe → yoga → walk',
     tone: 'energize',
     buildSteps: (weekdayIndex) => [
       weekdayBreathe(weekdayIndex),
-      {
-        modality: 'guided_video',
-        videoId: dailyWorkoutVideoIdForWeekday(weekdayIndex),
-        durationMin: 30,
-        label: 'Workout video',
-      },
+      { modality: 'yoga', ...yogaCourseForWeekday(weekdayIndex) },
       { modality: 'walk', targetMinutes: 10, label: 'Walk · 10 min' },
     ],
   },

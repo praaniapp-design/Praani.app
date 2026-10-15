@@ -40,12 +40,6 @@ const DOORS: Door[] = [
     intent: 'Set your outdoor minutes',
     icon: 'walk-outline',
   },
-  {
-    modality: 'guided_video',
-    title: 'Guided video',
-    intent: 'Yoga, stretch, workout, or Raja Yoga video',
-    icon: 'videocam-outline',
-  },
 ]
 
 type Props = {

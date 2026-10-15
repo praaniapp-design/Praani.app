@@ -15,11 +15,6 @@ import { RESETS } from '../../moment/content/resets'
 import { freeDaysFor, freeResetIds } from '../../moment/logic/access'
 import { getBreathePaywallFreeIds, getVisibleTechniques } from '../../data/breathingTechniques'
 import { YOGA_COURSES } from '../../data/yoga-courses'
-import {
-  activeStretchPlaylists,
-  activeYogaPlaylists,
-  videosForPlaylist,
-} from '../../data/guidedVideos'
 import { releasedPrograms } from '../../moment/content/programs'
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
@@ -32,8 +27,6 @@ export function valueFacts() {
   const freeResets = [...freeResetIds()].filter((id) => RESETS.some((t) => t.id === id)).length
   const breathe = getVisibleTechniques().length
   const breatheFree = getBreathePaywallFreeIds().length
-  const hubPlaylists = [...activeYogaPlaylists(), ...activeStretchPlaylists()]
-  const videos = hubPlaylists.reduce((n, p) => n + videosForPlaylist(p.id).length, 0)
   return {
     resets: RESETS.length,
     freeResets,
@@ -43,7 +36,6 @@ export function valueFacts() {
     freeDays,
     breathe,
     breatheFree,
-    videos,
     sessions: YOGA_COURSES.length,
   }
 }

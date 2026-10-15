@@ -561,8 +561,6 @@ function HubView({
 
 export function GuidedVideoHomeScreen({ navigation, route }: Props): React.ReactElement {
   const tabPad = useStudioHubTabBarPadding(40)
-  const playlistId = resolvePlaylistId(route.params?.playlistId)
-  const library = resolveLibrary(route.params?.library)
 
   return (
     <View style={styles.root}>
@@ -573,20 +571,13 @@ export function GuidedVideoHomeScreen({ navigation, route }: Props): React.React
         pointerEvents="none"
       />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-        {playlistId ? (
-          <PlaylistView playlistId={playlistId} navigation={navigation} tabPad={tabPad} />
-        ) : library === 'yoga' || !library ? (
-          <DeskMoveHub
-            onOpen={(id) => navigation.navigate('GuidedVideoHome', { playlistId: id })}
-            onBack={() => goBackOrHome(navigation)}
-            onOpenSession={(courseId) => navigation.navigate('YogaCourseDetail', { courseId })}
-            onOpenVoice={(sessionId, autostart) =>
-              navigation.navigate('YogaVoiceSession', { sessionId, autostart })
-            }
-          />
-        ) : (
-          <HubView navigation={navigation} tabPad={tabPad} library={library} />
-        )}
+        <DeskMoveHub
+          onBack={() => goBackOrHome(navigation)}
+          onOpenSession={(courseId) => navigation.navigate('YogaCourseDetail', { courseId })}
+          onOpenVoice={(sessionId, autostart) =>
+            navigation.navigate('YogaVoiceSession', { sessionId, autostart })
+          }
+        />
         <StudioHubTabBar />
       </SafeAreaView>
     </View>

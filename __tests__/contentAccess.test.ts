@@ -12,7 +12,6 @@ import {
   selectIsPro,
 } from '../services/billing/contentAccess'
 import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
-import { isPlaylistPreviewVideo } from '../data/guidedVideos'
 import { GUIDED_VIDEOS } from '../data/guidedVideos'
 
 jest.mock('../services/billing/billingConfig', () => ({
@@ -74,13 +73,9 @@ describe('contentAccess entitlement truth table', () => {
       }
     })
 
-    it('allows playlist preview videos and denies other library videos', () => {
-      const preview = GUIDED_VIDEOS.find((v) => isPlaylistPreviewVideo(v.id))
-      const locked = GUIDED_VIDEOS.find((v) => !isPlaylistPreviewVideo(v.id))
-      expect(preview).toBeTruthy()
-      expect(locked).toBeTruthy()
-      expect(canAccessGuidedVideo(guest, preview!.id)).toBe(true)
-      expect(canAccessGuidedVideo(guest, locked!.id)).toBe(false)
+    it('has no third-party videos to open', () => {
+      expect(GUIDED_VIDEOS).toHaveLength(0)
+      expect(canAccessGuidedVideo(guest, 'daily_workout_friday')).toBe(false)
     })
   })
 

@@ -109,6 +109,13 @@ export function GuidedVideoPlayerScreen({ navigation, route }: Props): React.Rea
   const inDailyFlow = resetCtx != null
 
   const video = getGuidedVideoById(videoId)
+  // Third-party video is switched off. An old link or saved step lands on the yoga hub instead of a dead player.
+  useEffect(() => {
+    if (!getGuidedVideoById(route.params?.videoId ?? '')) {
+      navigation.replace('GuidedVideoHome', { library: 'yoga' })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const playlist = video ? getGuidedPlaylist(video.playlistId) : undefined
   const isCourse = video ? isGuidedCoursePlaylist(video.playlistId) : false
   const autoplayNext = !inDailyFlow && playlist?.autoplayNext === true

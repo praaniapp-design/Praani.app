@@ -197,7 +197,7 @@ export default function HomeScreen(): React.ReactElement {
         [
           ['walk', 'Walk'],
           ['breathe', 'Breathe'],
-          ['yoga_videos', 'Yoga'],
+          ['yoga_sessions', 'Yoga'],
         ] as const
       ).map(([id, label]) => (
         <PressScale

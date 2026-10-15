@@ -53,12 +53,6 @@ export const MOOD_JOURNEY_FEELINGS: MoodJourneyFeelingMeta[] = [
         hint: 'Calm the mind after the body softens',
         defaultOn: true,
       },
-      {
-        modality: 'guided_video',
-        label: 'Short calm video',
-        hint: 'Desk-friendly follow-along (optional)',
-        defaultOn: false,
-      },
     ],
   },
   {

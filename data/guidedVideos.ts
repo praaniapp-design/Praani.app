@@ -3,6 +3,7 @@
  * Next video always stays inside the same playlist.
  */
 
+import { EXTERNAL_VIDEO_ENABLED } from './externalVideo'
 import { DESK_YOGA_VIDEOS } from './deskYogaVideos'
 import { HUB_YOGA_PLAYLISTS, curateVideos, isCuratedPlaylist } from './deskYogaCuration'
 import { PSYCH_HUB_WORKPLACE_VIDEOS } from './psychHubWorkplaceVideos'
@@ -121,7 +122,7 @@ export type GuidedPlaylist = {
   library?: GuidedLibraryId
 }
 
-export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
+const GUIDED_PLAYLISTS_CATALOGUE: GuidedPlaylist[] = [
   {
     id: 'breathe_calm_playlist',
     title: 'Guided breath',
@@ -412,7 +413,7 @@ export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
   },
 ]
 
-export const GUIDED_VIDEOS: GuidedVideo[] = [
+const GUIDED_VIDEOS_CATALOGUE: GuidedVideo[] = [
   {
     id: 'breath-478-sleep',
     youtubeId: 'vBQ2HsNfFs0',
@@ -699,6 +700,19 @@ export const GUIDED_VIDEOS: GuidedVideo[] = [
   ...DAILY_WORKOUT_VIDEOS,
   ...BK_MEDITATION_VIDEOS,
 ]
+
+/**
+ * Praani ships only its own content. The follow-along video catalogue above came from third-party
+ * creators, so it is switched off: every list the app reads is empty and no screen offers a video.
+ * The raw catalogue stays here, dormant, until written permission exists (see docs/TODO-THIRD-PARTY-VIDEO-PERMISSION.md).
+ */
+export const GUIDED_PLAYLISTS: GuidedPlaylist[] = EXTERNAL_VIDEO_ENABLED
+  ? GUIDED_PLAYLISTS_CATALOGUE
+  : []
+export const GUIDED_VIDEOS: GuidedVideo[] = EXTERNAL_VIDEO_ENABLED ? GUIDED_VIDEOS_CATALOGUE : []
+/** Dormant catalogue for audits and tests only. Never import this into app UI. */
+export const DORMANT_GUIDED_VIDEOS: GuidedVideo[] = GUIDED_VIDEOS_CATALOGUE
+export const DORMANT_GUIDED_PLAYLISTS: GuidedPlaylist[] = GUIDED_PLAYLISTS_CATALOGUE
 
 const BY_ID = new Map(GUIDED_VIDEOS.map((v) => [v.id, v]))
 const PLAYLIST_BY_ID = new Map(GUIDED_PLAYLISTS.map((p) => [p.id, p]))
