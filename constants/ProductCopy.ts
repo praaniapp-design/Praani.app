@@ -10,6 +10,7 @@
  */
 
 import { coursesPhrase } from '../moment/content/programs'
+import { RESETS } from '../moment/content/resets'
 
 const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 export const ProductCopy = {
@@ -37,9 +38,9 @@ export const ProductCopy = {
     planCorporateRecommended: 'Recommended',
     planStandardTag: 'For everyone',
     planTestTag: 'Internal',
-    planPeriod: '/ year',
+    planPeriod: '/ 12 months',
     planCorporatePeriod: 'until 31 March',
-    planIncludes: 'Full studio · 12 months',
+    planIncludes: 'Full studio · until 31 March',
     planCorporateHeadline: 'Work-email membership',
     planCorporatePriceNote: 'Runs until 31 March',
     planCorporateSave: 'You save ₹{n}',
@@ -48,7 +49,7 @@ export const ProductCopy = {
     planCorporateGiftLine: 'Free Welcome Kit worth ₹1,500 (earbuds)',
     planCorporateSub: 'Continuity for desk-day Moments · Welcome Kit ₹1,500',
     planStandardSub: 'Full access to the wellness studio',
-    planPricePeriod: '/ year',
+    planPricePeriod: '/ 12 months',
     planContinue: 'Continue',
     planGiftDetail: 'Welcome Kit · Worth ₹1,500 (earbuds)',
     planCorporateBullets: ['Full studio access', 'Welcome Kit · Worth ₹1,500 (earbuds)'] as const,
@@ -312,12 +313,12 @@ export const ProductCopy = {
     mobileInvalid: 'Enter a valid 10-digit Indian mobile.',
     mobileUnverifiedHint: 'Not verified yet — you can change this number.',
     pitchTitle: 'Every reset and course',
-    pitchPromise: '₹1,999 with a work email, earbuds included.',
+    pitchPromise: '₹1,999 with a work email until 31 March, earbuds included.',
     pitchBody: 'Work email ₹1,999 until 31 March · Others ₹3,999 for 12 months.',
     pitchCorporateName: 'Corporate',
     pitchCorporatePrice: '₹1,999',
-    pitchCorporatePeriod: '/ year',
-    pitchCorporateKit: 'Free Praani earbuds worth ₹1,500 · about ₹5.5 a day',
+    pitchCorporatePeriod: 'until 31 March',
+    pitchCorporateKit: 'Free Praani earbuds worth ₹1,500, with the work-email plan',
     pitchPublicName: 'Public',
     pitchPublicPrice: '₹3,999',
     pitchPublicPeriod: '/ 12 months',
@@ -478,14 +479,14 @@ export const ProductCopy = {
   },
   paywall: {
     eyebrow: 'MEMBERSHIP',
-    title: 'Keep your one-minute resets.',
+    title: 'Keep every reset and course.',
     subtitle:
       '₹1,999 with a work email, until 31 March. Free Praani earbuds worth ₹1,500 included.',
     planNote: 'Work email ₹1,999 until 31 March · Others ₹3,999 for 12 months.',
     cta: 'See membership',
     dismiss: 'Not now',
     valueProps: [
-      'One-minute workplace resets, and growing',
+      `${RESETS.length} voice resets for workplace moments, 1 to 1½ minutes each`,
       capFirst(coursesPhrase()),
       'Free Praani earbuds worth ₹1,500 (corporate)',
     ] as const,

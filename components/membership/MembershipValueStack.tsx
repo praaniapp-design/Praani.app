@@ -11,24 +11,74 @@ import {
   MEMBERSHIP_HEADPHONES_RUPEES,
 } from '../../constants/MembershipPricing'
 import { RESETS } from '../../moment/content/resets'
+import { freeDaysFor, freeResetIds } from '../../moment/logic/access'
+import { getBreathePaywallFreeIds, getVisibleTechniques } from '../../data/breathingTechniques'
+import { YOGA_COURSES } from '../../data/yoga-courses'
+import {
+  activeStretchPlaylists,
+  activeYogaPlaylists,
+  videosForPlaylist,
+} from '../../data/guidedVideos'
 import { releasedPrograms } from '../../moment/content/programs'
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`
-/** ₹1,999 / 365 → "₹5.5". */
-export function perDay(rupees: number): string {
-  return `₹${(Math.round((rupees / 365) * 10) / 10).toFixed(1)}`
+
+/** What is included, counted from the live catalogue and the same rules that lock content (moment/logic/access). */
+export function valueFacts() {
+  const progs = releasedPrograms()
+  const totalDays = progs.reduce((n, p) => n + p.days.length, 0)
+  const freeDays = progs.reduce((n, p) => n + Math.min(freeDaysFor(p.id), p.days.length), 0)
+  const freeResets = [...freeResetIds()].filter((id) => RESETS.some((t) => t.id === id)).length
+  const breathe = getVisibleTechniques().length
+  const breatheFree = getBreathePaywallFreeIds().length
+  const hubPlaylists = [...activeYogaPlaylists(), ...activeStretchPlaylists()]
+  const videos = hubPlaylists.reduce((n, p) => n + videosForPlaylist(p.id).length, 0)
+  return {
+    resets: RESETS.length,
+    freeResets,
+    paidResets: RESETS.length - freeResets,
+    courses: progs.length,
+    totalDays,
+    freeDays,
+    breathe,
+    breatheFree,
+    videos,
+    sessions: YOGA_COURSES.length,
+  }
 }
 
 export function valueItems(): { t: string; s: string }[] {
-  const progs = releasedPrograms()
+  const f = valueFacts()
   return [
-    { t: `${RESETS.length} one-minute resets`, s: 'For meetings, pressure and switching off' },
     {
-      t: progs.length > 1 ? `${progs.length} short courses` : 'A short course',
-      s: 'About 2 minutes a day',
+      t: `${f.resets} voice resets, 1 to 1½ minutes each`,
+      s: `${f.freeResets} are always free. Membership opens the other ${f.paidResets}.`,
     },
-    { t: "What's on your mind?", s: 'Three taps to the right reset' },
+    {
+      t: `${f.courses} short courses, ${f.totalDays} days`,
+      s: `About 2 minutes a day. Days 1–${freeDaysFor(
+        'work-stress-reset-7d'
+      )} of the Work Stress Reset are free.`,
+    },
+    {
+      t: "Every option in What's on your mind?",
+      s: 'Your first pick is always free. Membership adds the alternatives.',
+    },
+    {
+      t: `All ${f.breathe} breathing techniques`,
+      s: `${f.breatheFree} are free to start with.`,
+    },
+    {
+      t: `${f.videos} desk yoga videos and ${f.sessions} illustrated sessions`,
+      s: 'The first video of each playlist and the first session are free.',
+    },
   ]
+}
+
+/** One plain line listing what never needs membership. */
+export function alwaysFreeLine(): string {
+  const f = valueFacts()
+  return `Always free: ${f.freeResets} daily resets, your first pick in What's on your mind?, Sounds, Walk and ${f.breatheFree} breathing techniques.`
 }
 
 /** Plain terms, shown before paying. Billing is a one-time Razorpay order (services/billing/kitCheckout.ts). */
@@ -76,6 +126,9 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
           </View>
         ))}
       </View>
+      <Text style={s.free} testID="membership-always-free">
+        {alwaysFreeLine()}
+      </Text>
       <View style={s.kit}>
         <View style={{ flex: 1 }}>
           <Text style={s.kitT}>Free Praani earbuds</Text>
@@ -161,6 +214,13 @@ const s = StyleSheet.create({
     fontFamily: 'Inter_500Medium',
     fontSize: 14,
     marginTop: 2,
+  },
+  free: {
+    marginTop: 16,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#9DB0A6',
   },
   kit: {
     flexDirection: 'row',
