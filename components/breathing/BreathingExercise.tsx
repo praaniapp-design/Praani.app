@@ -39,6 +39,14 @@ import {
 import { resolveAudioForPhase } from '../../utils/breatheAudioResolver'
 import { useBreatheSettings } from '../../hooks/useBreatheSettings'
 import { Icon } from '../ui/Icon'
+import { VoicePlayer, hasClip } from '../../services/voice/voicePlayer'
+import {
+  BREATHE_OUTRO_CLIP,
+  breatheClipIds,
+  breatheIntroClip,
+  hasBreatheVoice,
+  phaseVoicePlan,
+} from '../../utils/breatheVoicePlan'
 
 export type { StepMetadata } from '../../data/breathingStepMetadata'
 export { buildStepsMetadata } from '../../data/breathingStepMetadata'
@@ -104,6 +112,11 @@ type Props = {
    */
   backgroundMusicUrl?: string | null
   muteVoice?: boolean
+  /**
+   * Spoken phase cues (Callirrhoe clips). When set, the clips replace the old hold cue, with an intro before
+   * round 1 and an outro at the end. Undefined keeps the legacy audio behaviour.
+   */
+  voiceMix?: { voice: boolean; chime: boolean }
   /** Daily Flow / reset stack — skip to next modality mid-session. */
   onNextSession?: () => void
   nextSessionLabel?: string
@@ -124,6 +137,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     onTimerComplete,
     backgroundMusicUrl,
     muteVoice = false,
+    voiceMix,
     onNextSession,
     nextSessionLabel = 'Next session',
     skipCountIn = false,
@@ -138,6 +152,16 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [phaseSecondsLeft, setPhaseSecondsLeft] = useState(0)
   const [completedBreaths, setCompletedBreaths] = useState(0)
+  // Spoken guidance: one player per exercise, intro before round 1, mid-phase timer cleared on every boundary.
+  const vpRef = useRef<VoicePlayer | null>(null)
+  const voiceMixRef = useRef(voiceMix)
+  const midTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const voiceOn = !!voiceMix && hasBreatheVoice(technique.id) && hasClip('b-in')
+  const [introDone, setIntroDone] = useState(!voiceOn || !voiceMix?.voice)
+  const introStartedRef = useRef(false)
+  useEffect(() => {
+    voiceMixRef.current = voiceMix
+  }, [voiceMix])
   const [audioReady, setAudioReady] = useState(false)
   const [isSessionActive, setIsSessionActive] = useState(!!skipCountIn)
   const { settings, isLoading: settingsLoading } = useBreatheSettings()
@@ -198,7 +222,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   }, [mountAnimationValue])
 
   useEffect(() => {
-    if (isPaused || isComplete || !isSessionActive) {
+    if (isPaused || isComplete || !isSessionActive || !introDone) {
       if (elapsedIntervalRef.current) {
         clearInterval(elapsedIntervalRef.current)
         elapsedIntervalRef.current = null
@@ -222,7 +246,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
         elapsedIntervalRef.current = null
       }
     }
-  }, [isPaused, isComplete, isSessionActive, durationSec])
+  }, [isPaused, isComplete, isSessionActive, durationSec, introDone])
 
   useEffect(() => {
     if (!currentStep || isPaused || isComplete || !isSessionActive) {
@@ -323,10 +347,60 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   }, [settingsLoading])
 
   useEffect(() => {
+    if (!voiceOn) {
+      return
+    }
+    const vp = new VoicePlayer()
+    vpRef.current = vp
+    void vp.init(breatheClipIds(technique.id))
+    return () => {
+      if (midTimerRef.current) {
+        clearTimeout(midTimerRef.current)
+        midTimerRef.current = null
+      }
+      vpRef.current = null
+      void vp.dispose()
+    }
+  }, [voiceOn, technique.id])
+
+  // Intro: "Settle in. We'll begin with an inhale." plays once, before round 1. The breath loop and the elapsed
+  // timer wait for it. Pausing during the intro skips it. Resume never replays it.
+  useEffect(() => {
+    if (introDone || !audioReady || !isSessionActive || isComplete) {
+      return
+    }
+    const clip = breatheIntroClip(technique.id)
+    const vp = vpRef.current
+    if (isPaused || !voiceMixRef.current?.voice || !vp || !clip || !hasClip(clip)) {
+      setIntroDone(true)
+      return
+    }
+    if (introStartedRef.current) {
+      return
+    }
+    introStartedRef.current = true
+    let alive = true
+    void vp.play(clip).then(() => {
+      if (alive) {
+        setIntroDone(true)
+      }
+    })
+    return () => {
+      alive = false
+      introStartedRef.current = false
+      void vp.stopVoice()
+    }
+  }, [introDone, audioReady, isSessionActive, isPaused, isComplete, technique.id])
+
+  useEffect(() => {
     if (isComplete && !endingBellPlayedRef.current) {
       endingBellPlayedRef.current = true
       void stopBackgroundMusic(soundsRef.current)
       void playEndingBell(soundsRef.current)
+      if (vpRef.current && voiceMixRef.current?.voice && hasClip(BREATHE_OUTRO_CLIP)) {
+        const vp = vpRef.current
+        setTimeout(() => void vp.play(BREATHE_OUTRO_CLIP), 1600)
+      }
     }
     if (!isComplete) {
       endingBellPlayedRef.current = false
@@ -372,6 +446,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       return
     }
     if (isPaused) {
+      void vpRef.current?.stopVoice()
       void stopPhaseAudio(soundsRef.current)
       void pauseBackgroundMusic(soundsRef.current)
     } else {
@@ -426,7 +501,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   }, [backgroundMusicUrl, isSessionActive, isComplete])
 
   useEffect(() => {
-    if (!audioReady || !isSessionActive || isPaused || isComplete) {
+    if (!audioReady || !isSessionActive || isPaused || isComplete || !introDone) {
       stopLoopRef.current?.()
       stopLoopRef.current = null
       void stopPhaseAudio(soundsRef.current)
@@ -441,6 +516,32 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     const playStepSound = (step: StepMetadata, isFirstStep: boolean) => {
       if (settings.vibrationEnabled) {
         Vibration.vibrate(100)
+      }
+      const vp = vpRef.current
+      const vm = voiceMixRef.current
+      if (vp && vm) {
+        // New spoken guidance: fires on the phase boundary, in step with the sphere.
+        const plan = phaseVoicePlan(technique.id, allSteps.indexOf(step), step.duration, technique.steps)
+        if (midTimerRef.current) {
+          clearTimeout(midTimerRef.current)
+          midTimerRef.current = null
+        }
+        if (vm.chime) {
+          void vp.playChime()
+        }
+        if (vm.voice && plan.cue && hasClip(plan.cue)) {
+          vp.cue(plan.cue)
+          const mid = plan.mid
+          if (mid && hasClip(mid)) {
+            midTimerRef.current = setTimeout(() => {
+              midTimerRef.current = null
+              if (!isStopped && !isPausedRef.current) {
+                vp.cue(mid)
+              }
+            }, plan.midAtMs)
+          }
+        }
+        return
       }
       const resolved = resolveAudioForPhase(
         step.duration,
@@ -483,6 +584,12 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     // Resume mid-breath: never restart at step 0 just because we paused.
     let stepIndex = resumeStepIndex(currentStepIndexRef.current, animations.length)
     let isStopped = false
+    const clearMid = () => {
+      if (midTimerRef.current) {
+        clearTimeout(midTimerRef.current)
+        midTimerRef.current = null
+      }
+    }
 
     const runStep = () => {
       if (isStopped || isPausedRef.current || !animations[stepIndex]) {
@@ -496,6 +603,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 
       animations[stepIndex].start(({ finished }) => {
         void stopPhaseAudio(soundsRef.current)
+        clearMid()
         if (!finished || isStopped || isPausedRef.current) {
           return
         }
@@ -514,6 +622,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 
     stopLoopRef.current = () => {
       isStopped = true
+      clearMid()
       animations.forEach((a) => a.stop())
       void stopPhaseAudio(soundsRef.current)
     }
@@ -532,6 +641,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     activeSteps,
     exerciseAnimVal,
     settings.vibrationEnabled,
+    introDone,
   ])
 
   const handlePlayPause = () => {
@@ -541,6 +651,8 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       setElapsedTime(0)
       setIsComplete(false)
       setCompletedBreaths(0)
+      introStartedRef.current = false
+      setIntroDone(!voiceOn || !voiceMixRef.current?.voice)
       setIsSessionActive(true)
       setIsPaused(false)
       return

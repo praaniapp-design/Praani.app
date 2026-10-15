@@ -1,0 +1,13 @@
+{
+ "hash": "081fed30e7",
+ "ok": false,
+ "problems": [
+  "too long 21.52s > 16.00s"
+ ],
+ "dur": 21.524898,
+ "lufs": -16.5,
+ "tp": -1.6,
+ "heard": "Two minutes for your hands. Move gently. Skip anything that doesn't feel right today. Sit comfortably.",
+ "cov": 1.0,
+ "text": "Two minutes for your hands. Move gently. Skip anything that doesn't feel right today. Sit comfortably."
+}

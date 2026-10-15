@@ -1,0 +1,13 @@
+{
+ "hash": "5a56cd29d5",
+ "ok": false,
+ "problems": [
+  "lufs -19.2"
+ ],
+ "dur": 2.403265,
+ "lufs": -19.2,
+ "tp": -2.6,
+ "heard": "Now hum, softly.",
+ "cov": 1.0,
+ "text": "Now hum, softly."
+}

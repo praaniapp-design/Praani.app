@@ -1,0 +1,13 @@
+{
+ "hash": "ded6adab0e",
+ "ok": false,
+ "problems": [
+  "too long 1.46s > 1.05s"
+ ],
+ "dur": 1.462857,
+ "lufs": -16.5,
+ "tp": -3.9,
+ "heard": "A little more?",
+ "cov": 1.0,
+ "text": "A little more."
+}

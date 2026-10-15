@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useVoiceMix } from '../hooks/useVoiceMix'
+import { VoiceMixRow } from '../components/voice/VoiceMixRow'
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -108,6 +110,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
       live = false
     }
   }, [sessionKey, params.techniqueId])
+
+  // Spoken phase cues: Voice ON and Chime OFF on first run, remembered after that.
+  const { mix: voiceMix, set: setVoiceMix } = useVoiceMix('breathe')
 
   // ── Sound control ────────────────────────────────────────────────────────
   const [soundOn, setSoundOn] = useState(true)
@@ -432,6 +437,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
           </View>
 
           <View style={styles.topBarActions}>
+            <VoiceMixRow mix={voiceMix} onChange={setVoiceMix} show={['voice', 'chime']} compact />
             <PressScale
               onPress={() => (soundOn ? setScapeMenuOpen((p) => !p) : toggleSound())}
               accessibilityLabel={
@@ -490,6 +496,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
             initialDurationSec={durationSec}
             backgroundMusicUrl={backgroundMusicUrl}
             muteVoice={muteVoice}
+            voiceMix={voiceMix}
             onTimerComplete={handleTimerComplete}
             onStartSuggested={handleStartSuggested}
             skipCountIn
