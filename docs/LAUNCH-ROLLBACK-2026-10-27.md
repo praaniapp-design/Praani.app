@@ -32,3 +32,11 @@ When the migrations and functions are deployed: set `EXPO_PUBLIC_BACKEND_V2=true
 
 ## Still pending (ships later, already hidden or gated)
 Yoga voice clips (107 pending), batch-4 resets (13 scripts), invoice business details (`INVOICE_*`, so documents stay "Payment receipt"), the Physiological sigh Breathe cue, native apps.
+
+## Addendum: what was deployed (2026-10-27, ~4:10 PM IST)
+- Cloudflare Pages project `wellness`: production branch `main` of `bb109098/wellness`; domains `praani.app` and `rent-32c.pages.dev`.
+- Previous production deployment (rollback target): `f27ebfd6-9ca9-4405-97d0-80fc6d00658a`, commit `639db88`.
+- New production deployment: `06e2f94d-462d-44ff-bd94-c0f86cf53f8b`, commit `3af399d` (PR #4, merge commit, in `bb109098/wellness`). It contains `preview/content-v2` at `afb6c0f`.
+- Verified preview before merge: `fe1222fc.rent-32c.pages.dev`.
+- Rollback via API (needs a Pages-edit token): `POST /accounts/7f168557163d1336deefd10fd97bf5d8/pages/projects/wellness/deployments/f27ebfd6-9ca9-4405-97d0-80fc6d00658a/rollback`.
+- Note: `praani.app` serves `sw.js` and other static files with `Cache-Control: max-age=14400` (a Cloudflare zone setting, not from `_headers`). Browsers still re-check the service worker script on each load, so updates arrive; just do not rely on `_headers` for these files.
