@@ -40,3 +40,26 @@ Yoga voice clips (107 pending), batch-4 resets (13 scripts), invoice business de
 - Verified preview before merge: `fe1222fc.rent-32c.pages.dev`.
 - Rollback via API (needs a Pages-edit token): `POST /accounts/7f168557163d1336deefd10fd97bf5d8/pages/projects/wellness/deployments/f27ebfd6-9ca9-4405-97d0-80fc6d00658a/rollback`.
 - Note: `praani.app` serves `sw.js` and other static files with `Cache-Control: max-age=14400` (a Cloudflare zone setting, not from `_headers`). Browsers still re-check the service worker script on each load, so updates arrive; just do not rely on `_headers` for these files.
+
+## Addendum 2: Supabase v2 backend live (2026-10-27, ~5:00 PM IST)
+
+### Backups (box only, not in git, contain member data): `/workspace/backups/supabase-2026-10-27/`
+Schema (columns, constraints, functions, policies, triggers, RLS), data of `welcome_kit_claims`, `kit_payments`, `invoice_counters`, function list, and the deployed bundles of `submit-welcome-kit-claim`, `get-payment-receipt` and `submit-headphone-claim` (`fn_before/`).
+
+### Applied to project `dmjipukyyobvtyuwxowx`
+- Migrations `20261015120000_claim_fulfilment_states` and `20261015130000_invoice_fy_series_and_records` (run in one transaction each, recorded in `supabase_migrations.schema_migrations`). Verified: new claim columns, status check now `pending/packed/shipped/delivered/cancelled`, stamp trigger, `invoice_counters_fy` table, new `kit_payments.invoice_*` columns. Existing data was not changed (1 pending claim, 13 payments).
+- Edge functions deployed: `update-welcome-kit-claim` (new, v1), `submit-welcome-kit-claim` (v4 to v5), `get-payment-receipt` (v28 to v29, kept `verify_jwt=false` as before; it checks the user itself; `config.toml` now says so too).
+- Razorpay functions and secrets were NOT touched (create-razorpay-order v26, verify-razorpay-payment v23, razorpay-webhook v23 unchanged). Neither was OTP login (`member-auth` v51).
+- Smoke test: no 5xx. Without auth, or with only the public key, all three return 401; CORS preflight returns 200.
+
+### Cloudflare Pages `wellness`
+- Production variable `EXPO_PUBLIC_BACKEND_V2=true` added.
+- Redeploy 1 `7ecb47a4-eb45-4386-9587-ef0b7ed5b02c` (retry of `3af399d`): the flag did NOT take effect, because `backendCompat.ts` read `process.env` as a whole object and Expo web only inlines `process.env.EXPO_PUBLIC_X` written literally. Harmless (behaves as flag off).
+- Fix committed in this repo (`backendCompat.ts`); a local build with the flag shows the value inlined.
+- Rollback: set the variable to `false` or delete it and retry a deployment, or roll back to a prior deployment: `f27ebfd6-9ca9-4405-97d0-80fc6d00658a` (639db88) or `06e2f94d-462d-44ff-bd94-c0f86cf53f8b` (3af399d, flag off).
+- Database rollback: the migrations only add columns/objects, except the status constraint (old `dispatched` rows, if any, became `shipped`; there were none). To undo: drop the new columns and `invoice_counters_fy`, restore the old check from `schema_constraints.json`.
+
+### Removed (owner approved cleanup; everything for OTP login and Razorpay kept)
+- Edge function `submit-headphone-claim` (legacy, replaced by `submit-welcome-kit-claim`; the app no longer calls it, guarded by `__tests__/claimBackendConsistency.test.ts`). Bundle backup: `fn_before/submit-headphone-claim.body`. Re-deploy needs the old source from git history (`supabase/functions/submit-headphone-claim`, no longer in the tree).
+- `deploy/PRODUCTION_DEPLOY.md` now deploys the two welcome-kit claim functions instead.
+- Not removed on purpose: all tables (each is used by code or is OTP/payment related; no storage buckets exist), Stripe functions and tables (payments).
