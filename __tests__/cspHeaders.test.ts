@@ -9,7 +9,6 @@ const HTML = `<html><head><script>window.a=1</script><script src="/x.js"></scrip
 describe('content security policy', () => {
   const env = {
     EXPO_PUBLIC_SUPABASE_URL: 'https://abc.supabase.co',
-    EXPO_PUBLIC_LISTEN_CDN_URL: 'https://media.example.org/',
   }
   const policy: string = buildPolicy(HTML, env)
   const directive = (name: string) => policy.split('; ').find((d) => d.startsWith(`${name} `)) ?? ''
@@ -31,8 +30,10 @@ describe('content security policy', () => {
     expect(directive('connect-src')).toContain('https://abc.supabase.co')
     expect(directive('connect-src')).toContain('wss://abc.supabase.co')
   })
-  it('allows the listen CDN for audio and nothing else outside the family', () => {
-    expect(directive('media-src')).toContain('https://media.example.org')
+  it('allows Cloudflare Web Analytics and no stale audio hosts', () => {
+    expect(directive('script-src')).toContain('https://static.cloudflareinsights.com')
+    expect(directive('connect-src')).toContain('https://cloudflareinsights.com')
+    expect(policy).not.toMatch(/cdn\.he/)
     expect(directive('media-src')).not.toMatch(/youtube/)
     expect(policy).not.toMatch(/youtube|ytimg/)
   })

@@ -1,6 +1,6 @@
 # Cloudflare Pages deploy (web PWA)
 
-Replaces Netlify for the Praani web app. Listen **audio** lives on **Cloudflare R2** (`EXPO_PUBLIC_LISTEN_CDN_URL`), not in the Pages build.
+Replaces Netlify for the Praani web app. Praani's guided audio (resets, bed music, Sounds loops) is bundled same-origin; the app no longer reads an external listen CDN (`EXPO_PUBLIC_LISTEN_CDN_URL` is ignored and should be removed from the Pages project settings).
 
 ## Pages project
 
@@ -23,7 +23,6 @@ These are **required at build time** (Expo bakes `EXPO_PUBLIC_*` into the JS bun
 | `EXPO_PUBLIC_SITE_URL` | Recommended | Canonical site URL (`https://praani.app`) |
 | `EXPO_PUBLIC_MSG91_WIDGET_ID` | **Yes** (for SMS OTP) | MSG91 widget id (`SecureOTPWidgetN7WJ`) |
 | `EXPO_PUBLIC_MSG91_WIDGET_TOKEN` | **Yes** (for SMS OTP) | MSG91 widget **tokenAuth** (not AuthKey) |
-| `EXPO_PUBLIC_LISTEN_CDN_URL` | For Listen audio | R2 public CDN URL |
 | `LISTEN_APP_KEY` | Extended library | Tier 2 Listen |
 | `LISTEN_CONTENT_BASE_URL` | Extended library | Listen API |
 | `LISTEN_AUTH_URL` | Extended library | Listen auth |
@@ -82,4 +81,4 @@ Expo web export serves `index.html` for client routes. Cloudflare Pages **Single
 
 ## Workbox
 
-[`workbox-config.js`](../workbox-config.js) caches Listen CDN media from `EXPO_PUBLIC_LISTEN_CDN_URL` and keeps extended-library patterns for Tier 2 only.
+[`workbox-config.js`](../workbox-config.js) keeps extended-library patterns for Tier 2 only.

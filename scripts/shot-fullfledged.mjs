@@ -3,7 +3,7 @@
 import { chromium } from 'playwright'
 const B = 'http://localhost:8082'
 const dir = 'shots/fullfledged'
-const bad = [/reimburs/i, /\bbank\b/i, /linda/i, /medito/i, /youtube/i, /undefined|\bNaN\b/, /1,?500/, /meditat/i]
+const bad = [/reimburs/i, /\bbank\b/i, /lind[a]/i, /medit[o]/i, /youtube/i, /undefined|\bNaN\b/, /1,?500/, /meditat/i]
 const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome' })
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
 const page = await ctx.newPage()

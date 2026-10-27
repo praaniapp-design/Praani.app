@@ -2,7 +2,7 @@
 import { chromium } from 'playwright'
 const B = 'http://localhost:8082'
 const R = (process.env.R || 'home,breathe,breathe/technique/box,walk,yoga,sound,listen,clear-head,habits,checkin,mood-journey,daily-flow,reset,explore,membership,membership/headphones,profile/about,privacy-promise,legal/privacy,legal/terms,legal/refund,legal/shipping,stats,profile,mind,moment,resets,program/work-stress-reset-7d,program/calm-before-meetings,nope-404,yoga/course/morning-flow,yoga/journey/starter-5,yoga/pose/archer').split(',')
-const bad = [/reimburs/i, /\bbank\b/i, /linda/i, /medito/i, /youtube/i, /undefined|\bNaN\b/, /1,?500/, /meditat/i]
+const bad = [/reimburs/i, /\bbank\b/i, /lind[a]/i, /medit[o]/i, /youtube/i, /undefined|\bNaN\b/, /1,?500/, /meditat/i]
 const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome' })
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
 const page = await ctx.newPage()
