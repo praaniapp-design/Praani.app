@@ -69,3 +69,16 @@ Schema (columns, constraints, functions, policies, triggers, RLS), data of `welc
 - Previous deployments for rollback: `7ecb47a4-eb45-4386-9587-ef0b7ed5b02c` (3af399d, flag effectively off), `f27ebfd6-9ca9-4405-97d0-80fc6d00658a` (639db88).
 - Verified: praani.app `/`, `/home`, `/library`, `/membership`, `/membership/headphones`, `/welcome`, `/claim`, `/sw.js`, `/manifest.json` return 200; membership (sign-in / OTP entry) renders in headless Chrome. The claim submit path with a real paid member and OTP code was not exercised (needs a real phone and a paid account).
 - Note: a stray preview deployment `ba01e360` (branch `preview/content-v2-v2flag`) was also queued; it is harmless.
+
+### Home v3 live (2026-10-27, ~6:30 PM IST)
+- Owner approved go-live. Rollback tag on the previous main (`765a737`): `live-backup-2026-10-27-home` (pushed to `bb109098/wellness`).
+- PR #6 (`release/home-v3`, 2 commits: rollback doc and Home v3, tree identical to `preview/content-v2` 3ee9b93) merged into `bb109098/wellness` main as `ed2835a`. Only Home files, tests and docs changed; payments, OTP and the BACKEND_V2 code were not touched.
+- Production deployment `f841bdf4-7dce-406c-afa6-11be14df9355` stuck in the queue; retried as **`71d3caff-ec73-4916-858a-52517ecc8fb4`** (commit `ed2835a`), deploy success. Entry bundle `AppEntry-64202a599085ef75d8939a881648cb8f.js` contains Home v3 text and `EXPO_PUBLIC_BACKEND_V2:"true"`.
+- Checked 200: `/`, `/home`, `/membership`, `/claim`, `/sw.js`, `/manifest.json`. No live screenshot taken (owner said not needed).
+- Rollback: Cloudflare Pages > Deployments > `a1587121-1d7c-48a5-85ca-113ab20c99c2` > Rollback, or API `POST /accounts/7f168557163d1336deefd10fd97bf5d8/pages/projects/wellness/deployments/a1587121-1d7c-48a5-85ca-113ab20c99c2/rollback`. Git: revert merge `ed2835a` on `bb109098/wellness` main.
+
+### Gaps release: delete-account, CSP report-only, Skia web trim (2026-10-27)
+- Owner approved go-live. Rollback tag on the previous main (`ed2835a`): `live-backup-2026-10-27-gaps` (pushed to `bb109098/wellness`). Previous production deployment: `71d3caff-ec73-4916-858a-52517ecc8fb4`.
+- Cloudflare Pages `wellness` production variables added: `EXPO_PUBLIC_DELETE_ACCOUNT_FN=true`, `CSP_MODE=report-only` (log only, nothing blocked, for the first day; then remove `CSP_MODE` to enforce). Payments, OTP and `EXPO_PUBLIC_BACKEND_V2` unchanged.
+- Edge function `delete-account` (v1) was already deployed to Supabase `dmjipukyyobvtyuwxowx`.
+- Rollback: Cloudflare Pages > Deployments > `71d3caff-ec73-4916-858a-52517ecc8fb4` > Rollback, or API `POST /accounts/7f168557163d1336deefd10fd97bf5d8/pages/projects/wellness/deployments/71d3caff-ec73-4916-858a-52517ecc8fb4/rollback`. Quick off switches: delete variable `EXPO_PUBLIC_DELETE_ACCOUNT_FN` (or set `false`) and retry the deployment; CSP can be removed by reverting the `write-csp-headers.js` step in `build:web`.

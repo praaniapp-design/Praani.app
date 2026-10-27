@@ -1,7 +1,7 @@
 /**
  * Support contact + account-deletion request. The contact address comes from AppConfig (single source).
- * There is no server-side delete-account function yet, so the cloud deletion path is an email request
- * that support fulfils by hand. When the function exists, replace `buildDeleteRequestMailto` with a call.
+ * The delete-account edge function exists; the app calls it only when EXPO_PUBLIC_DELETE_ACCOUNT_FN is on (see SupportScreen). Otherwise the cloud deletion path is an email request
+ * that support fulfils by hand.
  */
 import { AppConfig } from '../../constants/AppConfig'
 
