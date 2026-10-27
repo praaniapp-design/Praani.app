@@ -63,3 +63,9 @@ Schema (columns, constraints, functions, policies, triggers, RLS), data of `welc
 - Edge function `submit-headphone-claim` (legacy, replaced by `submit-welcome-kit-claim`; the app no longer calls it, guarded by `__tests__/claimBackendConsistency.test.ts`). Bundle backup: `fn_before/submit-headphone-claim.body`. Re-deploy needs the old source from git history (`supabase/functions/submit-headphone-claim`, no longer in the tree).
 - `deploy/PRODUCTION_DEPLOY.md` now deploys the two welcome-kit claim functions instead.
 - Not removed on purpose: all tables (each is used by code or is OTP/payment related; no storage buckets exist), Stripe functions and tables (payments).
+
+### Final live state (2026-10-27, ~5:25 PM IST)
+- `bb109098/wellness` main = `765a737` (PR #5 merge of the flag fix). Live production deployment: `a1587121-1d7c-48a5-85ca-113ab20c99c2` (retry of `0a4faf82-8f6e-4e1c-9268-a15935d096e5`, which sat in Cloudflare's queue for 50+ minutes). Entry bundle `AppEntry-70479f2699c6ff7f81da8cc0f8f5b76c.js` has `EXPO_PUBLIC_BACKEND_V2:"true"` inlined.
+- Previous deployments for rollback: `7ecb47a4-eb45-4386-9587-ef0b7ed5b02c` (3af399d, flag effectively off), `f27ebfd6-9ca9-4405-97d0-80fc6d00658a` (639db88).
+- Verified: praani.app `/`, `/home`, `/library`, `/membership`, `/membership/headphones`, `/welcome`, `/claim`, `/sw.js`, `/manifest.json` return 200; membership (sign-in / OTP entry) renders in headless Chrome. The claim submit path with a real paid member and OTP code was not exercised (needs a real phone and a paid account).
+- Note: a stray preview deployment `ba01e360` (branch `preview/content-v2-v2flag`) was also queued; it is harmless.
