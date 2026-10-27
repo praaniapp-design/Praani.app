@@ -362,5 +362,9 @@ export async function emailPaymentReceipt(
   if (error || !data?.ok) {
     throw new Error(await receiptInvokeErrorMessage(error, data))
   }
-  return data.sentTo ?? 'your email'
+  if (!data.sentTo) {
+    // An older backend answers with the receipt itself and sends nothing.
+    throw new Error('Email delivery is not available yet. Download the receipt instead.')
+  }
+  return data.sentTo
 }

@@ -46,6 +46,7 @@ import {
   updateHeadphoneClaim,
   type OwnClaim,
 } from '../services/billing/kitCheckout'
+import { BACKEND_V2 } from '../services/billing/backendCompat'
 import { ClaimTimeline } from '../components/membership/ClaimTimeline'
 import {
   canEditClaim,
@@ -455,7 +456,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   if (statusReady && alreadyClaimed && claim) {
     const st = normalizeClaimStatus(claim.status)
     const cancelled = st === 'cancelled'
-    const editable = canEditClaim(st)
+    const editable = BACKEND_V2 && canEditClaim(st)
     const title = cancelled
       ? C.status.cancelledTitle
       : justClaimed
@@ -533,7 +534,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
               }}
               fullWidth
             />
-          ) : cancelled ? null : (
+          ) : cancelled || !BACKEND_V2 ? null : (
             <Text style={styles.lockNote}>{C.status.lockedNote}</Text>
           )}
           <Pressable onPress={onSupport} accessibilityRole="link" style={styles.resendBtn}>

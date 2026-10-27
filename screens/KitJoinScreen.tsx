@@ -67,6 +67,7 @@ import {
   recoverOpenPayment,
   startMembershipCheckout,
 } from '../services/billing/kitCheckout'
+import { BACKEND_V2 } from '../services/billing/backendCompat'
 import {
   openPaymentReceipt,
   emailPaymentReceipt,
@@ -1574,17 +1575,19 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 disabled={receiptBusy}
                 fullWidth
               />
-              <Button
-                label={emailBusy ? C.opening : C.receiptEmail}
-                variant="secondary"
-                onPress={() => {
-                  if (!emailBusy) {
-                    void onEmailReceipt()
-                  }
-                }}
-                disabled={emailBusy}
-                fullWidth
-              />
+              {BACKEND_V2 ? (
+                <Button
+                  label={emailBusy ? C.opening : C.receiptEmail}
+                  variant="secondary"
+                  onPress={() => {
+                    if (!emailBusy) {
+                      void onEmailReceipt()
+                    }
+                  }}
+                  disabled={emailBusy}
+                  fullWidth
+                />
+              ) : null}
             </StudioCard>
 
             {isCorporatePlan ? (

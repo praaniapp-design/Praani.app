@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { BACKEND_V2 } from './backendCompat'
 import { Platform } from 'react-native'
 import { MEMBERSHIP_PRODUCT_NAME, planFromMemberType } from '../../constants/MembershipPricing'
 import type { MemberType, MembershipPlan } from '../../constants/MembershipPricing'
@@ -358,8 +359,10 @@ export async function fetchOwnHeadphoneClaim(supabase: SupabaseClient): Promise<
   }
   const { data } = await supabase
     .from('welcome_kit_claims')
-    .select(
-      'id, status, created_at, packed_at, shipped_at, delivered_at, courier, tracking_ref, full_name, address_line1, address_line2, city, state, pincode, mobile, branch_address'
+    .select<string, Record<string, string | null>>(
+      BACKEND_V2
+        ? 'id, status, created_at, packed_at, shipped_at, delivered_at, courier, tracking_ref, full_name, address_line1, address_line2, city, state, pincode, mobile, branch_address'
+        : 'id, status, created_at, full_name, mobile, branch_address'
     )
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
@@ -428,6 +431,10 @@ export async function submitHeadphoneClaim(
     fullName: fields.name,
     organizationEmail: fields.organizationEmail,
     ecNo: fields.ecNo,
+    // Older backend reads one combined address; newer one reads the parts below.
+    branchAddress: [fields.street, fields.line2, `${fields.city}, ${fields.state} ${fields.pin}`]
+      .filter(Boolean)
+      .join('\n'),
     street: fields.street,
     line2: fields.line2,
     city: fields.city,
