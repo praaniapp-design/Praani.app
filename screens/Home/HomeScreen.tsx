@@ -1,17 +1,16 @@
 /**
- * Home — Evergreen Night. One focal pick, everything else recedes. No sphere (the sphere lives
- * on Moment; the green centre button opens it). Built on the design system in components/ds.
- *
- * Variants (QA/design review on web: ?home=a|b|c|d). The default is the reviewed winner, see
- * docs/HOME-VARIANTS.md.
+ * Home v3 — Evergreen Night. Reads as the app at a glance: a hero for the one reset to do right now
+ * (with the 3-tap "What's on your mind?" inside it), then "Your practices" (Breathe, Yoga, Walk) as
+ * three rich cards, the workday moments as a snapping row, and the person's own week.
+ * No sphere (it lives on Moment). Built on the design system in components/ds; no new colours.
  */
 import { useFocusEffect } from '@react-navigation/native'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Animated, Platform, StyleSheet, View } from 'react-native'
+import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { BillingSyncErrorStrip } from '../../components/billing/BillingSyncErrorStrip'
 import { MobileVerifyNudgeStrip } from '../../components/billing/MobileVerifyNudgeStrip'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
-import { Button, Card, PressScale, Screen, Text, useEntrance } from '../../components/ds'
+import { Card, PressScale, Screen, Text, useEntrance } from '../../components/ds'
 import Theme from '../../constants/theme'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
@@ -29,10 +28,9 @@ import { WeekCard } from '../../components/WeekCard'
 import { useEntitlement } from '../../hooks/useEntitlement'
 import { canPlayReset } from '../../moment/logic/access'
 import { isWeekEnd, summariseWeek } from '../../moment/logic/weekCard'
-import { MomentChips } from '../../moment/components/MomentChips'
-import { MOODS as MIND_MOODS } from '../../moment/content/mind'
+import { MomentRail } from '../../moment/components/MomentRail'
 import { programStatus } from '../../moment/logic/programs'
-import { proofChips } from '../../moment/logic/proof'
+import { proofChips, resetStreak } from '../../moment/logic/proof'
 import { pickReason } from '../../moment/logic/reason'
 import { pickReset } from '../../moment/logic/routeReset'
 import { loadPrograms, type ProgramState } from '../../moment/state/programStore'
@@ -50,17 +48,12 @@ import {
 } from '../../redux/membershipPromptSlice'
 import { isBillingExplicitlyDisabled } from '../../services/billing/billingConfig'
 import { selectPhoneTrust } from '../../services/billing/phoneTrust'
-import { MoveCard } from '../../components/home/MoveCard'
+import { HomeHero } from '../../components/home/v3/HomeHero'
+import { timeGlyphFor } from '../../components/home/v3/HomeGlyphs'
+import { PracticeCards } from '../../components/home/v3/PracticeCards'
+import { ProgramCard } from '../../components/home/v3/ProgramCard'
+import { WeekStrip } from '../../components/home/v3/WeekStrip'
 import { homeProgramCopy } from '../../components/home/v2/HomeProgramCard'
-
-export type HomeVariant = 'a' | 'b' | 'c' | 'd'
-export const HOME_WINNER: HomeVariant = 'b'
-
-function variantFromUrl(): HomeVariant {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return HOME_WINNER
-  const v = new URLSearchParams(window.location.search).get('home')
-  return v === 'a' || v === 'b' || v === 'c' || v === 'd' ? v : HOME_WINNER
-}
 
 function greetingFor(d: Date) {
   const h = d.getHours()
@@ -74,45 +67,25 @@ function greetingFor(d: Date) {
 }
 
 const C = Theme.color
+const WIDE = 768
 
 function Rise({ i, children, style }: { i: number; children: React.ReactNode; style?: object }) {
   const a = useEntrance(i)
   return <Animated.View style={[a, style]}>{children}</Animated.View>
 }
 
-/** Quiet list row: title + one short line + chevron. */
-function Row({
-  title,
-  sub,
-  onPress,
-  testID,
-  label,
-}: {
-  title: string
-  sub?: string
-  onPress: () => void
-  testID?: string
-  label?: string
-}) {
+function SectionHead({ title, sub }: { title: string; sub?: string }) {
   return (
-    <PressScale onPress={onPress} testID={testID} accessibilityLabel={label ?? title} style={s.row}>
-      <View style={{ flex: 1 }}>
-        <Text variant="heading">{title}</Text>
-        {sub ? (
-          <Text variant="caption" tone="secondary" numberOfLines={1} style={{ marginTop: 2 }}>
-            {sub}
-          </Text>
-        ) : null}
-      </View>
-      <Text
-        variant="heading"
-        tone="secondary"
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-      >
-        ›
+    <View style={s.head}>
+      <Text variant="heading" accessibilityRole="header" style={s.headTitle}>
+        {title}
       </Text>
-    </PressScale>
+      {sub ? (
+        <Text variant="caption" tone="secondary">
+          {sub}
+        </Text>
+      ) : null}
+    </View>
   )
 }
 
@@ -120,7 +93,8 @@ export default function HomeScreen(): React.ReactElement {
   const dispatch = useAppDispatch()
   const { displayName } = useEntitlements()
   const { navigateMain, openModality } = useHomeConceptNav()
-  const [variant] = useState<HomeVariant>(variantFromUrl)
+  const { width } = useWindowDimensions()
+  const wide = width >= WIDE
   const [now, setNow] = useState(() => qaNow() ?? new Date())
   const [log, setLog] = useState<ResetEntry[]>([])
   const [programs, setPrograms] = useState<ProgramState | null>(null)
@@ -164,6 +138,7 @@ export default function HomeScreen(): React.ReactElement {
   const mind = () => navigateMain('MindFlow', { entry: 'home' })
   const entitlement = useEntitlement()
   const week = useMemo(() => summariseWeek(log, now), [log, now])
+  const streak = useMemo(() => resetStreak(log, now), [log, now])
   // Fri–Sun, and only once the person has done at least one reset (never in the first-open view).
   const showWeek = isWeekEnd(now) && log.length > 0 && week.resets > 0
   const openMoment = (trackId: string) => navigateMain('MomentHome', { trackId })
@@ -199,290 +174,166 @@ export default function HomeScreen(): React.ReactElement {
     </View>
   )
 
-  const movement = (
-    <View style={s.move}>
-      {(
-        [
-          ['walk', 'Walk'],
-          ['breathe', 'Breathe'],
-          ['yoga_sessions', 'Yoga'],
-        ] as const
-      ).map(([id, label]) => (
-        <PressScale
-          key={id}
-          onPress={() => openModality(id)}
-          accessibilityLabel={label}
-          containerStyle={{ flex: 1 }}
-          style={s.moveBtn}
-        >
-          <Text variant="caption" tone="secondary">
-            {label}
-          </Text>
-        </PressScale>
-      ))}
-    </View>
-  )
-
   const dueMoment = due ? REMINDER_MOMENTS.find((m) => m.id === due.momentId) : undefined
+  const clockChip = `For your ${reason.picked.replace(/^.*for your /i, '')}`
+  const glyph = timeGlyphFor(now.getHours())
 
-  let body: React.ReactNode
-  if (variant === 'a') {
-    // A — Card pick: greeting headline, one card holds the pick.
-    body = (
-      <>
-        <Rise i={1}>
-          <Text variant="display" style={s.h}>
-            {hello}
-          </Text>
-        </Rise>
-        <Rise i={2}>
-          <Card
-            onPress={begin}
-            accessibilityLabel={`${pick.hero.title}. ${reason.because}. Begin, ${dur}`}
-            testID="home-reset-hero"
-          >
-            <Text variant="eyebrow" tone="secondary">
-              For right now
-            </Text>
-            <Text variant="title" style={{ marginTop: 12 }}>
-              {pick.hero.title}
-            </Text>
-            <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
-              {reason.because}
-            </Text>
-            <Button
-              label="Begin"
-              meta={dur}
-              play
-              onPress={begin}
-              style={{ marginTop: 24, alignSelf: 'flex-start' }}
-            />
-          </Card>
-        </Rise>
-        <Rise i={3} style={s.list}>
-          <Row title="What's on your mind?" sub="Three taps to the right reset" onPress={mind} />
-          {showProgram ? <Row title={courseLine} sub={course.cta} onPress={openCourse} /> : null}
-        </Rise>
-      </>
-    )
-  } else if (variant === 'b' && courseFocal) {
-    // B, evening with an open course day: the day is the one focal pick.
-    body = (
-      <>
-        <Rise i={1}>
-          <Text variant="caption" tone="secondary">
-            {hello}
-          </Text>
-        </Rise>
-        <Rise i={2} style={{ marginTop: 48 }}>
-          <Text
-            variant="eyebrow"
-            tone="secondary"
-          >{`Day ${pst.current} of ${pst.total} · ${program.title}`}</Text>
-          <Text variant="display" style={{ marginTop: 12 }} testID="home-course-hero">
-            {course.title}
-          </Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: 12 }}>
-            About 2 minutes.
-          </Text>
-        </Rise>
-        <Rise i={3} style={{ marginTop: 32 }}>
-          <Button label={course.cta} play onPress={openCourse} testID="home-begin" />
-        </Rise>
-        <Rise i={4} style={[s.list, { marginTop: 48 }]}>
-          <Row
-            title="What's on your mind?"
-            sub="Three taps to the right reset"
-            onPress={mind}
-            testID="home-mind"
-          />
-          <Row title={pick.hero.title} sub={`For right now · ${dur}`} onPress={begin} />
-        </Rise>
-        <Rise i={5} style={{ marginTop: 32 }}>
-          <MoveCard
-            now={now}
-            onOpen={(sessionId, autostart) => navigateMain('YogaVoiceSession', { sessionId, autostart })}
-          />
-        </Rise>
-        <Rise i={6} style={{ marginTop: 32 }}>
-          <MomentChips onOpen={openMoment} />
-        </Rise>
-        <Rise i={7}>{movement}</Rise>
-      </>
-    )
-  } else if (variant === 'b') {
-    // B — Editorial: the pick IS the headline. No card. One mint button.
-    body = (
-      <>
-        <Rise i={1}>
-          <Text variant="caption" tone="secondary">
-            {hello}
-          </Text>
-        </Rise>
-        <Rise i={2} style={{ marginTop: 48 }}>
-          <Text variant="eyebrow" tone="secondary">
-            For your {reason.picked.replace(/^.*for your /i, '')}
-          </Text>
-          <Text variant="display" style={{ marginTop: 12 }} testID="home-reset-hero">
-            {pick.hero.title}
-          </Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: 12 }}>
-            {reason.because}
-          </Text>
-        </Rise>
-        <Rise i={3} style={{ marginTop: 32 }}>
-          <Button
-            label="Begin"
-            meta={dur}
-            play
-            onPress={begin}
-            accessibilityLabel={`Begin ${pick.hero.title}, ${dur}`}
-            testID="home-begin"
-          />
-          {proof ? (
-            <Text variant="caption" tone="secondary" style={s.proof}>
-              {proof}
-            </Text>
-          ) : null}
-        </Rise>
-        <Rise i={4} style={[s.list, { marginTop: 48 }]}>
-          <Row
-            title="What's on your mind?"
-            sub="Three taps to the right reset"
-            onPress={mind}
-            testID="home-mind"
-          />
-          {showProgram ? (
-            <Row
-              title={courseLine}
-              sub={pst.enrolled ? course.cta : `${program.days.length} days · about 2 min a day`}
-              onPress={openCourse}
-              testID="home-course"
-            />
-          ) : null}
-        </Rise>
-        <Rise i={5} style={{ marginTop: 32 }}>
-          <MoveCard
-            now={now}
-            onOpen={(sessionId, autostart) => navigateMain('YogaVoiceSession', { sessionId, autostart })}
-          />
-        </Rise>
-        <Rise i={6} style={{ marginTop: 32 }}>
-          <MomentChips onOpen={openMoment} />
-        </Rise>
-        <Rise i={7}>{movement}</Rise>
-      </>
-    )
-  } else if (variant === 'c') {
-    // C — Mind-first: the question is the focal point; the pick is the quiet fallback.
-    body = (
-      <>
-        <Rise i={1}>
-          <Text variant="caption" tone="secondary">
-            {hello}
-          </Text>
-          <Text variant="display" style={{ marginTop: 24 }}>
-            What's on your mind?
-          </Text>
-        </Rise>
-        <Rise i={2} style={s.chips}>
-          {MIND_MOODS.slice(0, 6).map((m) => (
-            <PressScale key={m.id} onPress={mind} accessibilityLabel={m.label} style={s.chip}>
-              <Text variant="caption">{m.label}</Text>
-            </PressScale>
-          ))}
-        </Rise>
-        <Rise i={3} style={[s.list, { marginTop: 40 }]}>
-          <Row title={pick.hero.title} sub={`For right now · ${dur}`} onPress={begin} />
-          {showProgram ? <Row title={courseLine} sub={course.cta} onPress={openCourse} /> : null}
-        </Rise>
-      </>
-    )
-  } else {
-    // D — Ritual: a day-view; today's pick and course as a two-step plan.
-    body = (
-      <>
-        <Rise i={1}>
-          <Text variant="display">{hello}</Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
-            Today, two minutes.
-          </Text>
-        </Rise>
-        <Rise i={2} style={{ marginTop: 32, gap: 16 }}>
-          <Card onPress={begin} accessibilityLabel={`Now: ${pick.hero.title}`}>
-            <Text variant="eyebrow" tone="secondary">
-              Now · {dur}
-            </Text>
-            <Text variant="heading" style={{ marginTop: 8 }}>
-              {pick.hero.title}
-            </Text>
-          </Card>
-          <Card onPress={openCourse} accessibilityLabel={courseLine}>
-            <Text variant="eyebrow" tone="secondary">
-              Course
-            </Text>
-            <Text variant="heading" style={{ marginTop: 8 }}>
-              {courseLine}
-            </Text>
-          </Card>
-          <Button label="Begin" meta={dur} play onPress={begin} />
-        </Rise>
-        <Rise i={3} style={s.list}>
-          <Row title="What's on your mind?" onPress={mind} />
-        </Rise>
-      </>
-    )
-  }
+  const hero = courseFocal ? (
+    <HomeHero
+      chip={`Day ${pst.current} of ${pst.total} · ${program.title}`}
+      glyph={glyph}
+      title={course.title}
+      because="About 2 minutes."
+      cta={course.cta}
+      beginLabel={`${course.cta}. ${course.title}`}
+      onBegin={openCourse}
+      titleTestID="home-course-hero"
+      onMind={mind}
+    />
+  ) : (
+    <HomeHero
+      chip={clockChip}
+      glyph={glyph}
+      title={pick.hero.title}
+      because={reason.because}
+      cta="Begin"
+      meta={dur}
+      beginLabel={`Begin ${pick.hero.title}, ${dur}`}
+      onBegin={begin}
+      onMind={mind}
+      proof={proof}
+    />
+  )
 
   return (
     <View style={{ flex: 1 }} testID="home-v3">
       <Screen>
-        <Rise i={0}>{header}</Rise>
-        {dueMoment ? (
-          <Rise i={1} style={{ marginTop: 24 }}>
-            <Card
-              onPress={() => {
-                void dismissDue(due!.id)
-                setDue(null)
-                openMoment(dueMoment.trackId)
-              }}
-              accessibilityLabel={`Your ${formatMinutes(due!.minutes)} reminder: ${
-                dueMoment.label
-              }. Open a one-minute reset.`}
-              testID="home-reminder"
-              style={{ padding: 16 }}
-            >
-              <Text variant="eyebrow" tone="warm">
-                Your {formatMinutes(due!.minutes)} reminder
-              </Text>
-              <Text variant="heading" style={{ marginTop: 6 }}>
-                {dueMoment.label}? A one-minute reset is ready.
-              </Text>
-            </Card>
+        <View style={[s.col, wide && s.colWide]}>
+          <Rise i={0}>{header}</Rise>
+          {dueMoment ? (
+            <Rise i={1} style={{ marginTop: 20 }}>
+              <Card
+                onPress={() => {
+                  void dismissDue(due!.id)
+                  setDue(null)
+                  openMoment(dueMoment.trackId)
+                }}
+                accessibilityLabel={`Your ${formatMinutes(due!.minutes)} reminder: ${
+                  dueMoment.label
+                }. Open a one-minute reset.`}
+                testID="home-reminder"
+                style={{ padding: 16 }}
+              >
+                <Text variant="eyebrow" tone="warm">
+                  Your {formatMinutes(due!.minutes)} reminder
+                </Text>
+                <Text variant="heading" style={{ marginTop: 6 }}>
+                  {dueMoment.label}? A one-minute reset is ready.
+                </Text>
+              </Card>
+            </Rise>
+          ) : null}
+
+          <Rise i={1} style={s.intro}>
+            <Text variant="title" style={s.hello} accessibilityRole="header">
+              {hello}
+            </Text>
+            <Text variant="body" tone="secondary" style={s.tagline}>
+              Mental wellness for your workday.
+            </Text>
           </Rise>
-        ) : null}
-        <View style={{ marginTop: 32 }}>{body}</View>
-        {showWeek ? (
-          <Rise i={2} style={{ marginTop: 32 }}>
-            <WeekCard
-              week={week}
-              canPlay={(id) => canPlayReset(id, entitlement)}
-              onOpenReset={openMoment}
-              testID="home-week-card"
+
+          <Rise i={2} style={{ marginTop: 18 }}>
+            {hero}
+          </Rise>
+
+          {courseFocal ? (
+            <Rise i={3} style={{ marginTop: 12 }}>
+              <PressScale
+                onPress={begin}
+                accessibilityLabel={`${pick.hero.title}. For right now, ${dur}`}
+                style={s.nowRow}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text variant="eyebrow" tone="secondary">
+                    Or, for right now · {dur}
+                  </Text>
+                  <Text variant="heading" style={{ marginTop: 4, fontSize: 18, lineHeight: 24 }}>
+                    {pick.hero.title}
+                  </Text>
+                </View>
+              </PressScale>
+            </Rise>
+          ) : null}
+
+          <Rise i={3} style={s.section}>
+            <SectionHead title="Your practices" sub="Breathe, move or step out. Any time of day." />
+            <PracticeCards
+              now={now}
+              wide={wide}
+              onOpen={(id) => openModality(id)}
+              onOpenSession={(sessionId, autostart) =>
+                navigateMain('YogaVoiceSession', { sessionId, autostart })
+              }
             />
           </Rise>
-        ) : null}
 
-        <BillingSyncErrorStrip />
-        {showMobileNudge && !previewSoftGates && !phoneTrust.isTrustedOnThisInstall ? (
-          <MobileVerifyNudgeStrip />
-        ) : null}
+          <Rise i={4} style={s.section}>
+            <MomentRail onOpen={openMoment} wide={wide} />
+          </Rise>
+
+          {log.length > 0 || (showProgram && !courseFocal) ? (
+            <Rise i={5} style={[s.section, { gap: 12 }]}>
+              {log.length > 0 ? (
+                <WeekStrip
+                  log={log}
+                  now={now}
+                  streak={streak}
+                  resets={week.resets}
+                  proof={courseFocal ? proof : undefined}
+                />
+              ) : null}
+              {showProgram && !courseFocal ? (
+                <ProgramCard
+                  eyebrow={pst.enrolled ? `${program.title}` : `${program.days.length}-day course`}
+                  title={courseLine}
+                  sub={
+                    pst.enrolled ? course.cta : `${program.days.length} days · about 2 min a day`
+                  }
+                  total={program.days.length}
+                  done={pst.enrolled ? pst.doneCount : 0}
+                  onPress={openCourse}
+                />
+              ) : null}
+            </Rise>
+          ) : null}
+
+          {showWeek ? (
+            <Rise i={6} style={s.section}>
+              <WeekCard
+                week={week}
+                canPlay={(id) => canPlayReset(id, entitlement)}
+                onOpenReset={openMoment}
+                testID="home-week-card"
+              />
+            </Rise>
+          ) : null}
+
+          <View style={{ marginTop: 24 }}>
+            <BillingSyncErrorStrip />
+            {showMobileNudge && !previewSoftGates && !phoneTrust.isTrustedOnThisInstall ? (
+              <MobileVerifyNudgeStrip />
+            ) : null}
+          </View>
+        </View>
       </Screen>
     </View>
   )
 }
 
 const s = StyleSheet.create({
+  col: { width: '100%' },
+  colWide: { maxWidth: 880, alignSelf: 'center' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -496,32 +347,19 @@ const s = StyleSheet.create({
     borderColor: 'rgba(233,201,139,.28)',
     justifyContent: 'center',
   },
-  h: { marginBottom: 24 },
-  proof: { marginTop: 12, textAlign: 'center' },
-  list: { marginTop: 32, borderTopWidth: 1, borderTopColor: C.hairline },
-  row: {
+  intro: { marginTop: 20 },
+  hello: { fontSize: 26, lineHeight: 32 },
+  tagline: { marginTop: 6 },
+  section: { marginTop: 28 },
+  head: { marginBottom: 12 },
+  headTitle: { fontSize: 22, lineHeight: 28, marginBottom: 2 },
+  nowRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 18,
-    borderBottomWidth: 1,
-    borderBottomColor: C.hairline,
-    minHeight: 64,
-  },
-  move: { flexDirection: 'row', gap: 8, marginTop: 24 },
-  moveBtn: {
-    minHeight: 44,
-    borderRadius: 999,
+    padding: 18,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: C.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 24 },
-  chip: {
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: C.border,
-    justifyContent: 'center',
+    borderColor: C.hairline,
+    backgroundColor: C.surface,
   },
 })
