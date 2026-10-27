@@ -5,7 +5,11 @@ import { Alert, Animated, Linking, Platform, StyleSheet, View } from 'react-nati
 import { BackLink } from '../components/common/BackLink'
 import { Button, Card, PressScale, Screen, Text, useEntrance } from '../components/ds'
 import { AppConfig } from '../constants/AppConfig'
-import { useAppDispatch } from '../hooks'
+import { useAppDispatch, useAppSelector } from '../hooks'
+import { requestAccountDeletion } from '../services/account/deleteAccount'
+import { DELETE_ACCOUNT_FN } from '../services/billing/backendCompat'
+import { logoutToWelcome } from '../services/billing/sessionLogout'
+import { getSupabase } from '../services/billing/supabase'
 import { deleteLocalPracticeData } from '../services/data/deleteLocalData'
 import { buildDeleteRequestMailto, buildSupportMailto } from '../services/support/supportRequests'
 import { goBackOrHome } from '../utils/navigateToMain'
@@ -59,6 +63,8 @@ export default function SupportScreen(): React.ReactElement {
   const dispatch = useAppDispatch()
   const [openQ, setOpenQ] = React.useState<number | null>(null)
   const [done, setDone] = React.useState<string | null>(null)
+  const signedIn = useAppSelector((st) => Boolean(st.billing?.isPhoneVerified))
+  const [deleting, setDeleting] = React.useState(false)
   const nav = (n: string) => (navigation as never as { navigate: (n: string) => void }).navigate(n)
 
   const clearLocal = async () => {
@@ -80,6 +86,40 @@ export default function SupportScreen(): React.ReactElement {
       { text: 'Clear', style: 'destructive', onPress: () => void clearLocal() },
     ])
   }
+
+  const deleteAccount = async () => {
+    if (deleting) return
+    const supabase = getSupabase()
+    if (!supabase) {
+      open(buildDeleteRequestMailto())
+      return
+    }
+    setDeleting(true)
+    const res = await requestAccountDeletion(supabase)
+    setDeleting(false)
+    if (!res.ok) {
+      setDone(res.message)
+      return
+    }
+    await deleteLocalPracticeData(dispatch as never)
+    await logoutToWelcome(dispatch as never)
+  }
+  const askDeleteAccount = () => {
+    const msg =
+      'This permanently deletes your Praani account, your practice history and your saved choices. Payment records are kept where the law requires. This cannot be undone.'
+    if (Platform.OS === 'web') {
+      // eslint-disable-next-line no-alert
+      if (typeof window !== 'undefined' && window.confirm(msg)) {
+        void deleteAccount()
+      }
+      return
+    }
+    Alert.alert('Delete your account?', msg, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => void deleteAccount() },
+    ])
+  }
+  const serverDelete = DELETE_ACCOUNT_FN && signedIn
 
   return (
     <View style={{ flex: 1 }} testID="support-screen">
@@ -160,9 +200,9 @@ export default function SupportScreen(): React.ReactElement {
               testID="support-clear-local"
             />
             <Button
-              label="Ask us to delete my account"
+              label={serverDelete ? (deleting ? 'Deleting…' : 'Delete my account') : 'Ask us to delete my account'}
               kind="quiet"
-              onPress={() => open(buildDeleteRequestMailto())}
+              onPress={serverDelete ? askDeleteAccount : () => open(buildDeleteRequestMailto())}
               style={{ marginTop: 8 }}
               testID="support-delete-account"
             />
