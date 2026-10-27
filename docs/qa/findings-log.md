@@ -185,13 +185,13 @@ Append-only. Newest at top.
 - **Sev:** P1  
 - **Module:** video / nav  
 - **Status:** Fixed  
-- **Resolution:** `leavePlayer()` → `Main` when `!canGoBack()` (same pattern as breathe/Medito).
+- **Resolution:** `leavePlayer()` → `Main` when `!canGoBack()` (same pattern as breathe/Listen).
 
-## F-017 — ListenSoundscapesCard unused on Medito hub
+## F-017 — ListenSoundscapesCard unused on Listen hub
 - **Sev:** P2  
 - **Module:** meditate  
 - **Status:** Fixed  
-- **Resolution:** Wired on `MeditoHome` → `MeditoBackgroundSounds`.
+- **Resolution:** Wired on `ListenHome` → `ListenBackgroundSounds`.
 
 ## F-016 — YogaExplore unreachable from YogaHome
 - **Sev:** P2  
@@ -213,7 +213,7 @@ Append-only. Newest at top.
 - **Status:** **Web Pass** (2026-08-21) — P0 = 0 on exercised web rows  
 - **Custom Daily Flow:** Save path → Home “My daily flow · 4 sessions” → Start → `daily-custom` Step 1/4 Box breathing → Continue → yoga `morning-flow` step 1 → Close breathe exits to Home.  
 - **Mood:** `/mood-journey` Start Stay steady → `mood-calm` → Close → Home.  
-- **Overlap:** Sounds Rain → `/breathe/coherent` (no NOW PLAYING); Medito Power of Love → `/video/player/breath-478-sleep` (no Power title; 1 YT iframe for video).  
+- **Overlap:** Sounds Rain → `/breathe/coherent` (no NOW PLAYING); Listen Power of Love → `/video/player/breath-478-sleep` (no Power title; 1 YT iframe for video).  
 - **Deep links:** clear-head, mood-journey, daily-flow, walk, habits, yoga, video/player — open correct screens.  
 - **Still open for Phase 7:** Android/iOS hardware back + OS background (F-002); CheckIn N12; Composer reorder D3; suggested weekday Start C6 while custom mode on.
 
@@ -224,7 +224,7 @@ Append-only. Newest at top.
 - **Finding:** Banner still intercepted Habit Add back and other stack chrome after F-008/F-009.  
 - **Resolution:** Show banner only on main tab leaf routes (`HomeScreen`, `Sound`, `StatsScreen`, `ProfileScreen`, …); hide elsewhere.
 
-## F-012 — MeditoPlayer deep-link close with empty stack
+## F-012 — ListenPlayer deep-link close with empty stack
 - **Sev:** P1  
 - **Module:** meditate / nav  
 - **Status:** Fixed  
@@ -242,8 +242,8 @@ Append-only. Newest at top.
 - **Sev:** P2  
 - **Module:** billing UI / media  
 - **Status:** Fixed (same change as F-008 expansion)  
-- **Finding:** Banner overlay blocked Medito “Close session” and Guided Video “Go back” clicks until dismissed.  
-- **Resolution:** Also hide banner on `MeditoPlayer`, `GuidedVideoPlayer`, `BreathingSession`.
+- **Finding:** Banner overlay blocked Listen “Close session” and Guided Video “Go back” clicks until dismissed.  
+- **Resolution:** Also hide banner on `ListenPlayer`, `GuidedVideoPlayer`, `BreathingSession`.
 
 ## F-008 — Membership headphone claim banner overlays CBT journey
 - **Sev:** P2  
@@ -257,7 +257,7 @@ Append-only. Newest at top.
 - **Module:** media  
 - **Status:** Superseded by F-014 (full web media + overlap Pass)  
 - **Sounds:** Play Rain → NOW PLAYING → tab Home. UI cleared; `useFocusEffect` stop path exercised. (expo-av web exposes no `<audio>` DOM — cannot assert HTMLAudioElement pause.)  
-- **Medito:** Power of Love playing → Close session → Medito home. Unmount `unloadAll()` path exercised. Ambient+main both unloaded in code.  
+- **Listen:** Power of Love playing → Close session → Listen home. Unmount `unloadAll()` path exercised. Ambient+main both unloaded in code.  
 - **Guided video:** Day 1 BK meditation Play → Pause control active → Go back → **0 YouTube iframes** on library.  
 
 ## F-006 — Unit gate (catalog / mood / daily flow / reset walk)
@@ -283,11 +283,11 @@ Append-only. Newest at top.
 - **Status:** Fixed  
 - **Resolution:** Pushed in `d123f2e` (CBT + Home entry + QA docs).
 
-## F-002 — MeditoPlayer `staysActiveInBackground: true`
+## F-002 — ListenPlayer `staysActiveInBackground: true`
 - **Sev:** P1 candidate (product decision) / P0 if audio survives **in-app** navigation  
 - **Module:** media / meditate  
 - **Status:** Needs manual confirm on device; web Close session smoke OK (F-010)  
-- **Code:** `screens/MeditoPlayerScreen.tsx` — `Audio.setAudioModeAsync({ staysActiveInBackground: true })`  
+- **Code:** `screens/ListenPlayerScreen.tsx` — `Audio.setAudioModeAsync({ staysActiveInBackground: true })`  
 - **Expected product rule:** Leaving the player screen (back / other route) must unload. Backgrounding the **app** may continue audio (meditation UX) — **document** which is intended.  
 - **Test:** Play track → header back → Home must be silent. Play → home button (OS) → optional continue; returning to app then leaving player must still clean up.
 

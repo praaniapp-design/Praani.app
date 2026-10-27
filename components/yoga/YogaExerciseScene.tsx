@@ -1,64 +1,13 @@
 import React, { useMemo } from 'react'
-import { Animated, Image, Platform, StyleSheet, View } from 'react-native'
+import { Animated, Platform, StyleSheet, View } from 'react-native'
 import Svg, { Ellipse } from 'react-native-svg'
 import { PoseIllustration } from './PoseIllustration'
+import { Atmosphere } from '../ds'
 import { contactShadowKindForPose, fitImmersiveCharacterStage } from './yogaExerciseSceneLayout'
-
-const SESSION_ATMOSPHERE = require('../../assets/yoga/session/session-atmosphere.png')
-
-/** Source is square 1254² — cover on tall phones crops hard and looks over-zoomed. */
-const ATMOSPHERE_SRC = 1254
-/**
- * 0 = contain (full scene, letterbox), 1 = cover (fill screen, heavy crop).
- * Bias toward contain so the arch and leaf shadows stay visible and sharper.
- */
-const COVER_BIAS = 0.22
-const ATMOSPHERE_FILL = '#EDE6DA'
-
-function atmosphereUri(): string | undefined {
-  const source = SESSION_ATMOSPHERE as unknown
-  if (typeof source === 'string') {
-    return source
-  }
-  if (typeof source === 'object' && source && 'uri' in source) {
-    const uri = (source as { uri?: string }).uri
-    return typeof uri === 'string' ? uri : undefined
-  }
-  if (typeof source === 'number') {
-    try {
-      const AssetRegistry = require('react-native/Libraries/Image/AssetRegistry') as {
-        getAssetByID?: (id: number) => {
-          httpServerLocation?: string
-          name?: string
-          type?: string
-        }
-      }
-      const asset = AssetRegistry.getAssetByID?.(source)
-      if (asset?.httpServerLocation && asset.name && asset.type) {
-        return `${asset.httpServerLocation}/${asset.name}.${asset.type}`
-      }
-    } catch {
-      return undefined
-    }
-  }
-  return undefined
-}
 
 type AtmosphereProps = {
   width: number
   height: number
-}
-
-function atmosphereLayout(width: number, height: number) {
-  const contain = Math.min(width / ATMOSPHERE_SRC, height / ATMOSPHERE_SRC)
-  const cover = Math.max(width / ATMOSPHERE_SRC, height / ATMOSPHERE_SRC)
-  const scale = contain + (cover - contain) * COVER_BIAS
-  const size = ATMOSPHERE_SRC * scale
-  return {
-    size,
-    left: (width - size) / 2,
-    top: (height - size) / 2,
-  }
 }
 
 /**
@@ -66,39 +15,9 @@ function atmosphereLayout(width: number, height: number) {
  * arch scene stays sharp and fully readable on portrait phones.
  */
 export function SessionAtmosphereBackground({ width, height }: AtmosphereProps) {
-  const { size, left, top } = atmosphereLayout(width, height)
-
-  if (Platform.OS === 'web') {
-    const uri = atmosphereUri()
-    if (uri) {
-      return (
-        <View style={[styles.atmosphereFill, { width, height }]} pointerEvents="none">
-          <img
-            src={uri}
-            alt=""
-            style={{
-              position: 'absolute',
-              left,
-              top,
-              width: size,
-              height: size,
-              objectFit: 'fill',
-              pointerEvents: 'none',
-            }}
-          />
-        </View>
-      )
-    }
-  }
-
   return (
     <View style={[styles.atmosphereFill, { width, height }]} pointerEvents="none">
-      <Image
-        source={SESSION_ATMOSPHERE}
-        style={[styles.atmosphereImage, { width: size, height: size, left, top }]}
-        resizeMode="stretch"
-        accessibilityIgnoresInvertColors
-      />
+      <Atmosphere />
     </View>
   )
 }
@@ -159,14 +78,14 @@ export function YogaExerciseScene({
                 cy="24"
                 rx="18"
                 ry={dims.shadowRy}
-                fill={`rgba(26, 43, 37, ${dims.shadowOpacity})`}
+                fill={`rgba(5, 10, 8, ${dims.shadowOpacity})`}
               />
               <Ellipse
                 cx="74"
                 cy="24"
                 rx="18"
                 ry={dims.shadowRy}
-                fill={`rgba(26, 43, 37, ${dims.shadowOpacity})`}
+                fill={`rgba(5, 10, 8, ${dims.shadowOpacity})`}
               />
             </>
           ) : (
@@ -175,7 +94,7 @@ export function YogaExerciseScene({
               cy="22"
               rx={dims.shadowRx}
               ry={dims.shadowRy}
-              fill={`rgba(26, 43, 37, ${dims.shadowOpacity})`}
+              fill={`rgba(5, 10, 8, ${dims.shadowOpacity})`}
             />
           )}
         </Svg>
@@ -215,10 +134,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     overflow: 'hidden',
-    backgroundColor: ATMOSPHERE_FILL,
-  },
-  atmosphereImage: {
-    position: 'absolute',
+    backgroundColor: '#0B1411',
   },
   stage: {
     alignSelf: 'center',

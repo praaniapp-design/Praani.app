@@ -40,7 +40,7 @@ export function GuidedVideoCollectionCard({ playlist, onPress }: Props): React.R
         <Image source={thumb} style={styles.thumbImg} resizeMode="cover" />
         <View style={styles.playWell} pointerEvents="none">
           <View style={styles.playDot}>
-            <Icon name="play" size={11} color="#FFFFFF" />
+            <Icon name="play" size={11} color="#EEF3EE" />
           </View>
         </View>
       </View>
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     height: 78,
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: '#EDE7DD',
+    backgroundColor: '#14231D',
   },
   thumbImg: {
     width: '100%',
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#4D8273',
+    backgroundColor: '#3F6F58',
     alignItems: 'center',
     justifyContent: 'center',
     paddingLeft: 2,
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   copy: { flex: 1, minWidth: 0 },
   kindLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.4,
     color: GuidedSessionTheme.leaf,
     marginBottom: 3,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: GuidedSessionTheme.textMuted,
     marginBottom: 8,
@@ -146,25 +146,25 @@ const styles = StyleSheet.create({
   },
   badge: {
     borderRadius: 999,
-    backgroundColor: '#F3F0EA',
+    backgroundColor: '#1B2E26',
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
   badgeText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 10,
+    fontSize: 11,
     color: GuidedSessionTheme.textSecondary,
   },
   meta: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: GuidedSessionTheme.leaf,
   },
   chevronWell: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F5F2EC',
+    backgroundColor: '#1B2E26',
     borderWidth: 1,
     borderColor: GuidedSessionTheme.surfaceBorder,
     alignItems: 'center',

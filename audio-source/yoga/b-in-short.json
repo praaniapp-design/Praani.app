@@ -1,0 +1,13 @@
+{
+ "hash": "7df15f98b5",
+ "ok": false,
+ "problems": [
+  "lufs -18.4"
+ ],
+ "dur": 0.966531,
+ "lufs": -18.4,
+ "tp": -2.8,
+ "heard": "n",
+ "cov": 1.0,
+ "text": "In."
+}

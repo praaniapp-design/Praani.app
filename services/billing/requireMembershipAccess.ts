@@ -3,7 +3,7 @@ import {
   canAccessBreathingTechnique,
   canAccessEssentialsTrack,
   canAccessGuidedVideo,
-  canAccessMeditoTrack,
+  canAccessListenTrack,
   canAccessYogaCourse,
 } from './contentAccess'
 import { openMembershipScreen } from './membershipNav'
@@ -33,8 +33,8 @@ export function requireEssentialsTrack(trackId: string): boolean {
   return false
 }
 
-export function requireMeditoTrack(trackId: string): boolean {
-  if (canAccessMeditoTrack(store.getState(), trackId)) {
+export function requireListenTrack(trackId: string): boolean {
+  if (canAccessListenTrack(store.getState(), trackId)) {
     return true
   }
   openMembershipScreen()

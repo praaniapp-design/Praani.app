@@ -15,7 +15,7 @@ wrangler r2 bucket cors put praani-listen --file docs/cloudflare-r2-cors.json
 
 ```bash
 node scripts/upload-listen-to-r2.mjs \
-  --mirror-dir "path/to/medito-mirror-sample" \
+  --mirror-dir "path/to/listen-mirror-sample" \
   --legacy-dir "path/to/legacy-mp3s"
 ```
 

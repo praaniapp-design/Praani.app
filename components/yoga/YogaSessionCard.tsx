@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   metaText: {
-    color: '#FFFFFF',
+    color: '#EEF3EE',
     fontSize: 11,
     fontFamily: HomeFonts.bold,
   },
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   },
   benefit: {
     color: YogaTheme.textSecondary,
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: HomeFonts.medium,
     lineHeight: 17,
   },

@@ -1,20 +1,23 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { clearPendingEntryPath } from '../utils/pendingEntryPath'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
 import { FormField, FormSection } from '../components/membership/FormPrimitives'
+import { MembershipValueStack } from '../components/membership/MembershipValueStack'
 import {
   PostPayFulfillmentForm,
   type PostPayFulfillmentErrors,
   type PostPayFulfillmentValues,
 } from '../components/membership/PostPayFulfillmentForm'
-import { PlanSelector } from '../components/membership/PlanSelector'
 import { StudioActionRow, StudioCard } from '../components/membership/StudioCard'
 import { StudioFormShell } from '../components/membership/StudioFormShell'
 import { CheckoutPreparingOverlay } from '../components/membership/CheckoutPreparingOverlay'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
+import { EarbudsGiftCard } from '../components/earbuds/EarbudsGiftCard'
 import { ProductCopy } from '../constants/ProductCopy'
 import { planFromMemberType, rupeesForPlan } from '../constants/MembershipPricing'
 import type { MemberType } from '../constants/MembershipPricing'
@@ -57,14 +60,17 @@ import {
   refreshBillingEntitlements,
 } from '../services/billing/runBillingSync'
 import { getSupabase } from '../services/billing/supabase'
+import { isBillingExplicitlyDisabled } from '../services/billing/billingConfig'
 import {
   fetchOwnHeadphoneClaim,
   preloadRazorpayCheckout,
   recoverOpenPayment,
   startMembershipCheckout,
 } from '../services/billing/kitCheckout'
+import { BACKEND_V2 } from '../services/billing/backendCompat'
 import {
   openPaymentReceipt,
+  emailPaymentReceipt,
   fetchLatestCapturedPayment,
   ensureLatestInvoiceNumber,
   type CapturedPaymentSummary,
@@ -79,20 +85,17 @@ const C = ProductCopy.membership
 
 /** Localhost / Expo web only — walk post-Razorpay UI without charging. */
 function isLocalPostPayPreview(routeMode?: string): boolean {
-  if (routeMode === 'previewPostPay') {
-    return true
-  }
+  // Never active on a real host: the preview skips payment and shows made-up member data.
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
     return false
   }
   try {
     const host = window.location.hostname
-    const local = host === 'localhost' || host === '127.0.0.1'
-    if (!local) {
+    if (host !== 'localhost' && host !== '127.0.0.1') {
       return false
     }
     const params = new URLSearchParams(window.location.search)
-    return params.get('preview') === 'postpay'
+    return routeMode === 'previewPostPay' || params.get('preview') === 'postpay'
   } catch {
     return false
   }
@@ -127,6 +130,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const signInMode = route.params?.mode === 'signIn'
   const verifyMobileMode = route.params?.mode === 'verifyMobile'
   const previewPostPay = isLocalPostPayPreview(route.params?.mode)
+
+  // Shared /membership link honoured — forget it so reloading '/' later stays on Home.
+  useEffect(() => {
+    clearPendingEntryPath('/membership')
+  }, [])
 
   // ── Redirect sign-in / verify-mobile to central OtpVerifyScreen ──────────
   // Trusted install: silent restore via empty-token login (same as Pay Now).
@@ -173,7 +181,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
   const [busy, setBusy] = useState(false)
   const [checkoutStatus, setCheckoutStatus] = useState<string | null>(null)
+  const [paymentDeferred, setPaymentDeferred] = useState(false)
+  const billingOff = isBillingExplicitlyDisabled()
   const [receiptBusy, setReceiptBusy] = useState(false)
+  const [emailBusy, setEmailBusy] = useState(false)
   const [flow, setFlow] = useState<Flow>(
     previewPostPay ? 'billing' : signInMode || verifyMobileMode ? 'signIn' : 'plan'
   )
@@ -271,12 +282,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
   }, [displayName, username, phoneTrust.verifiedPhone, previewPostPay])
 
-  // Warm Razorpay while the user fills details — Pay feels faster.
+  // Warm Razorpay only when billing is live — never when preview disables checkout.
   useEffect(() => {
+    if (billingOff) {
+      return
+    }
     if (flow === 'details' || flow === 'plan') {
       preloadRazorpayCheckout()
     }
-  }, [flow])
+  }, [flow, billingOff])
 
   useEffect(() => {
     if (!previewPostPay) {
@@ -305,7 +319,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       plan: 'annual_corporate',
       periodEnd: null,
       paidAt: new Date().toISOString(),
-      invoiceNumber: 'PRAANI-2026-000001',
+      invoiceNumber: 'PR/26-27/000001',
       billingOrganization: null,
       billingAddress: null,
       billingMobile: null,
@@ -472,6 +486,29 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       showUserMessage(C.receipt, toUserFacingError(e, C.errors.receiptFailed))
     } finally {
       setReceiptBusy(false)
+    }
+  }
+
+  const onEmailReceipt = async () => {
+    if (previewPostPay) {
+      showUserMessage(C.receipt, 'Preview mode: email needs a captured payment.')
+      return
+    }
+    setEmailBusy(true)
+    try {
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error(C.errors.unavailable)
+      }
+      const sentTo = await emailPaymentReceipt(supabase, {
+        memberName: (name.trim() || displayName?.trim() || '').trim(),
+        organizationName: organization.trim(),
+      })
+      showUserMessage(C.receipt, C.receiptEmailed.replace('{email}', sentTo))
+    } catch (e) {
+      showUserMessage(C.receipt, toUserFacingError(e, C.errors.receiptEmailFailed))
+    } finally {
+      setEmailBusy(false)
     }
   }
 
@@ -661,6 +698,29 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setError(null)
     if (!validateJoin() || !memberType) {
       setCheckoutStatus(null)
+      return
+    }
+    // Razorpay out of scope for this build — honest non-broken deferral (no dead checkout).
+    if (billingOff) {
+      const planKey = memberType === 'corporate' ? 'annual_corporate' : 'annual_full'
+      try {
+        await AsyncStorage.setItem(
+          '@praani/membership_plan_intent_v1',
+          JSON.stringify({
+            memberType,
+            planKey,
+            name: name.trim(),
+            mobile: normalizeIndianMobile(mobile),
+            organization: organization.trim(),
+            savedAt: new Date().toISOString(),
+          })
+        )
+      } catch {
+        /* ignore — still show honest UI */
+      }
+      setCheckoutStatus(null)
+      setBusy(false)
+      setPaymentDeferred(true)
       return
     }
     if (Platform.OS !== 'web') {
@@ -886,7 +946,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         setError(toUserFacingError(e, C.errors.otpRequired))
         setFlow('otp')
         clearPhoneOtpSession()
-      } else if (lower.includes('confirming') || lower.includes('bank')) {
+      } else if (lower.includes('confirming') || lower.includes('processing')) {
         const msg = toUserFacingError(e, C.errors.paymentConfirming)
         setError(msg)
         showUserMessage('Payment', msg)
@@ -1168,9 +1228,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         ? ProductCopy.otp.subtitleRequired
         : C.signInSubtitle
       : flow === 'plan'
-      ? C.subhead
+      ? billingOff
+        ? 'Checkout opens soon.'
+        : C.subhead
       : flow === 'details'
-      ? isCorporatePlan
+      ? billingOff
+        ? 'Confirm details. We save your plan on this device — no charge until checkout is live.'
+        : isCorporatePlan
         ? C.detailsSubheadCorporate
         : C.detailsSubheadPublic
       : flow === 'paidConfirm'
@@ -1188,6 +1252,14 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return
     }
     setFieldErrors({})
+    setMemberType((m) => (m === 'other' ? m : 'corporate'))
+    setFlow('details')
+  }
+
+  const chooseStandard = () => {
+    setError(null)
+    setFieldErrors({})
+    setMemberType('other')
     setFlow('details')
   }
 
@@ -1200,7 +1272,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     } else if (flow === 'details') {
       void onPay()
     } else if (flow === 'paidConfirm') {
-      leaveToMainOrBack(navigation)
+      if (isCorporatePlan) {
+        navigation.navigate('HeadphoneClaim')
+      } else {
+        leaveToMainOrBack(navigation)
+      }
     } else if (flow === 'billing') {
       void onSaveBilling()
     }
@@ -1220,10 +1296,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return C.paymentTryAgain
     }
     if (flow === 'details') {
+      if (billingOff) {
+        return `Continue · ₹${price.toLocaleString('en-IN')}`
+      }
       return `${C.pay} · ₹${price.toLocaleString('en-IN')}`
     }
     if (flow === 'paidConfirm') {
-      return C.enterStudio
+      return isCorporatePlan ? C.paidKitCta : C.enterStudio
     }
     if (flow === 'billing') {
       return isCorporatePlan ? C.billingSaveCorporate : C.billingSave
@@ -1247,12 +1326,65 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       ? C.planTest
       : C.planStandard
 
-  const payDisabled = flow === 'details' && !acceptedTerms
+  // Pay stays tappable: tapping it with something missing shows exactly what to fix.
+  const payDisabled = false
   const planDisabled = flow === 'plan' && !memberType
 
   const amountLabel = paidSummary
     ? `₹${Math.round(paidSummary.amountPaise / 100).toLocaleString('en-IN')}`
     : `₹${price.toLocaleString('en-IN')}`
+
+  if (paymentDeferred) {
+    const planName = memberType === 'corporate' ? C.planCorporate : C.planStandard
+    const kitLine =
+      memberType === 'corporate'
+        ? 'Includes free Praani earbuds.'
+        : 'Public Access — full studio for 12 months.'
+    return (
+      <Animated.View style={{ flex: 1, opacity: flowFade }}>
+        <StudioFormShell
+          title="Keep your desk-day resets."
+          subtitle={`${planName} · ₹${price.toLocaleString('en-IN')}. ${kitLine}`}
+          onBack={() => {
+            setPaymentDeferred(false)
+            setFlow('details')
+          }}
+          contentMaxWidth={480}
+          footer={
+            <View style={styles.footer}>
+              <Text style={styles.deferredNote}>
+                Membership checkout is not live in this build yet. Your plan choice is saved on this
+                device. No charge. No broken payment link.
+              </Text>
+              <Button
+                label="Back to Home"
+                onPress={() => leaveToMainOrBack(navigation)}
+                fullWidth
+              />
+              <Button
+                label="Change plan"
+                onPress={() => {
+                  setPaymentDeferred(false)
+                  setFlow('plan')
+                }}
+                variant="ghost"
+                fullWidth
+              />
+            </View>
+          }
+        >
+          <StudioCard>
+            <Text style={styles.deferredLead}>
+              Corporate employee plan ₹1,999, or ₹3,999 for 12 months.
+            </Text>
+            {memberType === 'corporate' ? (
+              <Text style={styles.deferredKit}>Free Praani earbuds come with this plan.</Text>
+            ) : null}
+          </StudioCard>
+        </StudioFormShell>
+      </Animated.View>
+    )
+  }
 
   return (
     <Animated.View style={{ flex: 1, opacity: flowFade }}>
@@ -1308,6 +1440,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   </Text>
                 </View>
               ) : null}
+              {flow === 'details' && Object.keys(fieldErrors).filter((k) => k !== 'plan').length > 0 ? (
+                <Text style={styles.error} accessibilityRole="alert">
+                  {C.errors.fixHighlighted}
+                </Text>
+              ) : null}
               {fieldErrors.terms ? <Text style={styles.error}>{fieldErrors.terms}</Text> : null}
               {flow === 'details' ? <Text style={styles.payNote}>{C.payReassurance}</Text> : null}
               <Button
@@ -1317,6 +1454,16 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 loading={busy && !checkoutStatus}
                 disabled={payDisabled || planDisabled || Boolean(checkoutStatus)}
               />
+              {flow === 'plan' ? (
+                <Pressable
+                  onPress={chooseStandard}
+                  style={styles.linkBtn}
+                  accessibilityRole="button"
+                  testID="plan-not-corporate"
+                >
+                  <Text style={styles.standardLinkText}>{C.notCorporateLink}</Text>
+                </Pressable>
+              ) : null}
               {flow === 'billing' && !previewPostPay ? (
                 <Pressable
                   onPress={() => {
@@ -1334,53 +1481,54 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         }
       >
         {flow === 'paidConfirm' ? (
-          <StudioCard>
-            <View style={styles.confirmBlock}>
-              <Text style={styles.confirmAmount}>{amountLabel}</Text>
-              <Text style={styles.confirmMeta}>
-                {C.paidConfirmInvoice}:{' '}
-                {paidSummary?.invoiceNumber?.trim() || C.paidConfirmInvoicePending}
-              </Text>
-              {paidSummary?.razorpayPaymentId ? (
-                <Text style={styles.confirmMeta}>
-                  {C.paidConfirmPaymentId}: {paidSummary.razorpayPaymentId}
+          <View style={styles.paidWrap}>
+            {isCorporatePlan ? (
+              <>
+                <View style={styles.paidArt}>
+                  <EarbudsGiftCard line="Delivered to your desk. Free with the corporate employee plan." />
+                </View>
+                <Text style={styles.paidTitle} accessibilityRole="header">
+                  {C.paidKitTitle}
                 </Text>
-              ) : null}
-              <Button
-                label={
-                  fulfillment.address.trim() && fulfillment.pincode.trim()
-                    ? receiptBusy
-                      ? C.opening
-                      : C.receipt
-                    : C.postPayReceiptSection
-                }
-                onPress={() => {
-                  if (receiptBusy) {
-                    return
-                  }
-                  const hasAddress = Boolean(
-                    fulfillment.address.trim() && fulfillment.pincode.trim()
-                  )
-                  if (!hasAddress) {
-                    onContinueFromPaidConfirm()
-                    return
-                  }
-                  void onDownloadReceipt()
-                }}
-                disabled={receiptBusy}
-                fullWidth
-              />
-              {fulfillment.address.trim() && fulfillment.pincode.trim() ? (
+                <Text style={styles.paidBody}>{C.paidKitBody}</Text>
+                <Text style={styles.paidShip}>{C.kitShipLine}</Text>
                 <Pressable
-                  onPress={onContinueFromPaidConfirm}
-                  style={styles.linkBtn}
+                  onPress={() => leaveToMainOrBack(navigation)}
+                  style={styles.paidLater}
                   accessibilityRole="button"
                 >
-                  <Text style={styles.linkText}>{C.postPayReceiptSection}</Text>
+                  <Text style={styles.linkText}>{C.paidKitLater}</Text>
                 </Pressable>
-              ) : null}
-            </View>
-          </StudioCard>
+              </>
+            ) : (
+              <>
+                <Text style={styles.paidTitle} accessibilityRole="header">
+                  Membership is active.
+                </Text>
+                <Text style={styles.paidBody}>Every reset and course is open.</Text>
+              </>
+            )}
+            <Text style={styles.paidReceipt}>
+              {amountLabel} · {C.paidConfirmInvoice}{' '}
+              {paidSummary?.invoiceNumber?.trim() || C.paidConfirmInvoicePending}
+            </Text>
+            <Pressable
+              onPress={() => {
+                if (receiptBusy) {
+                  return
+                }
+                if (fulfillment.address.trim() && fulfillment.pincode.trim()) {
+                  void onDownloadReceipt()
+                } else {
+                  onContinueFromPaidConfirm()
+                }
+              }}
+              style={styles.paidLater}
+              accessibilityRole="button"
+            >
+              <Text style={styles.linkText}>{receiptBusy ? C.opening : 'Get your receipt'}</Text>
+            </Pressable>
+          </View>
         ) : null}
 
         {flow === 'billing' ? (
@@ -1427,6 +1575,19 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 disabled={receiptBusy}
                 fullWidth
               />
+              {BACKEND_V2 ? (
+                <Button
+                  label={emailBusy ? C.opening : C.receiptEmail}
+                  variant="secondary"
+                  onPress={() => {
+                    if (!emailBusy) {
+                      void onEmailReceipt()
+                    }
+                  }}
+                  disabled={emailBusy}
+                  fullWidth
+                />
+              ) : null}
             </StudioCard>
 
             {isCorporatePlan ? (
@@ -1563,7 +1724,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         {flow === 'plan' ? (
           <>
             <StepRail active="plan" />
-            <PlanSelector value={memberType} onChange={setMemberType} />
+            <MembershipValueStack />
             <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
             {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
             {!paid && !phoneOtpVerifiedPhone ? (
@@ -1719,10 +1880,31 @@ function WelcomeHeader({
 }
 
 const styles = StyleSheet.create({
+  deferredNote: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.sub,
+    marginBottom: 8,
+  },
+  deferredLead: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+    color: PraaniTheme.ink,
+    marginBottom: 10,
+  },
+  deferredKit: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.primary,
+  },
+
   footer: { gap: 8 },
   error: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.danger,
     textAlign: 'center',
   },
@@ -1758,10 +1940,10 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: PraaniTheme.muted,
   },
-  stepDotTextOn: { color: '#fff' },
+  stepDotTextOn: { color: '#0B1411' },
   stepLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.muted,
   },
   stepLabelOn: {
@@ -1798,6 +1980,38 @@ const styles = StyleSheet.create({
     fontSize: 22,
     color: PraaniTheme.primary,
     letterSpacing: -0.3,
+  },
+  paidWrap: { alignItems: 'center', paddingTop: 12, paddingHorizontal: 4 },
+  paidArt: { marginBottom: 12 },
+  paidTitle: {
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 32,
+    lineHeight: 38,
+    color: PraaniTheme.ink,
+    textAlign: 'center',
+  },
+  paidBody: {
+    marginTop: 10,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 16,
+    lineHeight: 24,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
+  },
+  paidShip: {
+    marginTop: 8,
+    fontFamily: 'Inter_500Medium',
+    fontSize: 14,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
+  },
+  paidLater: { minHeight: 48, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
+  paidReceipt: {
+    marginTop: 24,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 14,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
   },
   confirmBlock: {
     gap: 8,
@@ -1886,7 +2100,7 @@ const styles = StyleSheet.create({
   },
   heroActionSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     lineHeight: 18,
   },
@@ -1909,10 +2123,18 @@ const styles = StyleSheet.create({
   },
   claimedBadgeText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
   linkBtn: { paddingVertical: 10 },
+  standardLinkText: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    color: PraaniTheme.sub,
+    textDecorationLine: 'underline',
+  },
   linkText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
@@ -1928,7 +2150,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderWidth: 1,
     borderColor: PraaniTheme.border,
   },
@@ -1964,7 +2186,7 @@ const styles = StyleSheet.create({
   },
   silentSignInHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.muted,
     textAlign: 'center',
@@ -1994,7 +2216,7 @@ const styles = StyleSheet.create({
   },
   payNote: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
     textAlign: 'center',
@@ -2013,7 +2235,7 @@ const styles = StyleSheet.create({
     backgroundColor: PraaniTheme.primary,
     borderColor: PraaniTheme.primary,
   },
-  checkMark: { color: '#fff', fontSize: 14, fontFamily: HomeFonts.bold, lineHeight: 16 },
+  checkMark: { color: '#0B1411', fontSize: 14, fontFamily: HomeFonts.bold, lineHeight: 16 },
   termsText: {
     flex: 1,
     fontFamily: HomeFonts.medium,

@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
   hint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: GuidedSessionTheme.textSecondary,
     marginTop: 4,
   },

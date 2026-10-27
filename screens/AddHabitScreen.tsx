@@ -255,7 +255,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
             <LinearGradient
-              colors={['rgba(255, 251, 246, 0)', 'rgba(255, 251, 246, 0.92)', HabitTheme.bg]}
+              colors={['rgba(255, 251, 246, 0)', 'rgba(11,20,17,0.92)', HabitTheme.bg]}
               style={styles.footerFade}
               pointerEvents="none"
             />
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   },
   closeText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.textSecondary,
   },
   scroll: { paddingHorizontal: 20 },
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.4,
     color: HabitTheme.textMuted,
     marginBottom: 12,
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   },
   suggestSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     lineHeight: 18,
     marginTop: 2,
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
   },
   orText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     letterSpacing: 0.2,
   },
@@ -439,13 +439,13 @@ const styles = StyleSheet.create({
   },
   previewSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     marginTop: 3,
   },
   fieldLabel: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.textSecondary,
     marginBottom: 10,
   },

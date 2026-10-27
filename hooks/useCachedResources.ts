@@ -1,5 +1,6 @@
 import {
   Fraunces_400Regular,
+  Fraunces_400Regular_Italic,
   Fraunces_500Medium,
   Fraunces_600SemiBold,
   Fraunces_700Bold,
@@ -32,6 +33,7 @@ export default function useCachedResources() {
           Inter_700Bold,
           Inter_800ExtraBold,
           Fraunces_400Regular,
+          Fraunces_400Regular_Italic,
           Fraunces_500Medium,
           Fraunces_600SemiBold,
           Fraunces_700Bold,

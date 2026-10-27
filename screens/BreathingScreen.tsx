@@ -1,181 +1,141 @@
+/** Breathe — rebuilt on components/ds. One focal quick start, then a quiet list. */
 import React, { useMemo } from 'react'
-import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
-import { webMaxWidth } from '../constants/responsive'
-import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Animated, StyleSheet, View } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { BreatheBrowseRow } from '../components/breathing/BreatheBrowseRow'
-import { BreatheGuidedVideosDoor } from '../components/breathing/BreatheGuidedVideosDoor'
-import { BreatheHowItWorks } from '../components/breathing/BreatheHowItWorks'
-import { BreatheHubHero } from '../components/breathing/BreatheHubHero'
-import { BreatheProgramCard } from '../components/breathing/BreatheProgramCard'
-import { BreatheQuickStartRow } from '../components/breathing/BreatheQuickStartRow'
-import BreatheTheme from '../constants/BreatheTheme'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
-import {
-  getAllBreathPrograms,
-  getAllTechniques,
-  getQuickStartPresets,
-} from '../data/breathingTechniques'
-import type { BreathProgram, QuickStartPreset } from '../data/breathingTechniques'
+import { Button, PressScale, Screen, Text, useEntrance } from '../components/ds'
+import { StudioHubTabBar } from '../components/navigation/StudioHubTabBar'
+import Theme from '../constants/theme'
+import { getAllTechniques, getQuickStartPresets } from '../data/breathingTechniques'
 import { useContentAccess } from '../hooks/useContentAccess'
 import type { MainStackParamList } from '../types'
 import { navigateToMain } from '../utils/navigateToMain'
-import { Icon } from '../components/ui/Icon'
-import {
-  StudioHubTabBar,
-  useStudioHubTabBarPadding,
-} from '../components/navigation/StudioHubTabBar'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'BreathingScreen'>
 }
 
+const C = Theme.color
+/** Drop a leading "N min · " so the duration is shown once. */
+const noDur = (t?: string) => {
+  const x = (t ?? '').replace(/^\s*\d+\s*min\s*·\s*/i, '')
+  return x.charAt(0).toUpperCase() + x.slice(1)
+}
+const mins = (sec: number) => `${Math.max(1, Math.round(sec / 60))} min`
+
+function Rise({ i, children }: { i: number; children: React.ReactNode }) {
+  return <Animated.View style={useEntrance(i)}>{children}</Animated.View>
+}
+
 export default function BreathingScreen({ navigation }: Props) {
-  const { tryBreathingTechnique, canStartBreathing } = useContentAccess()
-  const tabPad = useStudioHubTabBarPadding()
-
-  const quickStarts = useMemo(() => getQuickStartPresets(), [])
-  const programs = useMemo(() => getAllBreathPrograms(), [])
+  const { tryBreathingTechnique } = useContentAccess()
+  const quick = useMemo(() => getQuickStartPresets(), [])
   const all = useMemo(() => getAllTechniques(), [])
+  const hero = quick[0]
 
-  const openSession = (
-    techniqueId: string,
-    durationSec: number,
-    program?: { programId: string; programStepIndex: number }
-  ) => {
-    if (!tryBreathingTechnique(techniqueId)) {
-      return
-    }
-    navigation.navigate('BreathingSession', { techniqueId, durationSec, ...program })
+  const open = (techniqueId: string, durationSec: number) => {
+    if (!tryBreathingTechnique(techniqueId)) return
+    navigation.navigate('BreathingSession', { techniqueId, durationSec })
   }
 
-  const handleQuickStart = (preset: QuickStartPreset) => {
-    openSession(preset.techniqueId, preset.durationSec)
-  }
-
-  const handleProgramStart = (program: BreathProgram) => {
-    const first = program.steps[0]
-    if (!first) {
-      return
-    }
-    openSession(first.techniqueId, first.durationSec, {
-      programId: program.id,
-      programStepIndex: 0,
-    })
-  }
+  const rest = [
+    ...quick.slice(1).map((q) => ({
+      id: q.id,
+      t: q.title,
+      s: noDur(q.subtitle),
+      tech: q.techniqueId,
+      d: q.durationSec,
+    })),
+    ...all
+      .filter((t) => !quick.some((q) => q.techniqueId === t.id))
+      .map((t) => ({ id: t.id, t: t.name, s: t.useWhen || t.timingLabel, tech: t.id, d: 120 })),
+  ]
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <View style={styles.topBar}>
-        <TouchableOpacity
+    <View style={{ flex: 1 }}>
+      <Screen>
+        <PressScale
           onPress={() => navigateToMain(navigation)}
-          style={styles.backBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Back to home"
+          accessibilityLabel="Back to Home"
+          style={s.back}
         >
-          <Icon name="chevron-back" size={24} color={BreatheTheme.text} />
-        </TouchableOpacity>
-        <Text style={styles.topTitle}>Breathe</Text>
-        <View style={styles.backBtn} />
-      </View>
-
-      <ScrollView
-        style={SCREEN_SCROLL_STYLE}
-        contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }, webMaxWidth()]}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={styles.sectionLabel}>Quick start</Text>
-        <Text style={styles.sectionHint}>One minute. Start here.</Text>
-        <BreatheQuickStartRow presets={quickStarts} onPressPreset={handleQuickStart} />
-
-        <BreatheGuidedVideosDoor
-          onPress={() =>
-            navigation.navigate('GuidedVideoHome', { playlistId: 'breathe_calm_playlist' })
-          }
-        />
-
-        <BreatheHubHero />
-
-        <BreatheHowItWorks />
-
-        {/* Curated multi-step programs */}
-        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Breath programs</Text>
-        <Text style={styles.sectionHint}>A few breaths, in a row.</Text>
-        <FlatList
-          horizontal
-          data={programs}
-          keyExtractor={(p) => p.id}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.carouselPad}
-          renderItem={({ item }) => (
-            <BreatheProgramCard program={item} onPress={() => handleProgramStart(item)} />
-          )}
-        />
-
-        {/* Full technique list — tap to open detail & start */}
-        <Text style={[styles.sectionLabel, styles.sectionSpaced]}>Choose a technique</Text>
-        <Text style={styles.sectionHint}>Or pick a technique.</Text>
-        <View style={styles.browseCard}>
-          {all.map((t) => (
-            <BreatheBrowseRow
-              key={t.id}
-              technique={t}
-              locked={!canStartBreathing(t.id)}
-              onPress={() => navigation.navigate('BreathingTechniqueDetail', { techniqueId: t.id })}
-            />
-          ))}
-        </View>
-      </ScrollView>
+          <Text variant="caption" tone="secondary">
+            ‹ Home
+          </Text>
+        </PressScale>
+        <Rise i={0}>
+          <Text variant="display" style={{ marginTop: 24 }}>
+            Breathe
+          </Text>
+          <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
+            A steady minute, eyes open.
+          </Text>
+        </Rise>
+        {hero ? (
+          <Rise i={1}>
+            <View style={{ marginTop: 40 }}>
+              <Text variant="eyebrow" tone="secondary">
+                Start here
+              </Text>
+              <Text variant="title" style={{ marginTop: 8 }}>
+                {hero.title}
+              </Text>
+              <Text variant="body" tone="secondary" style={{ marginTop: 4 }}>
+                {noDur(hero.subtitle)}
+              </Text>
+              <Button
+                label="Begin"
+                play
+                meta={mins(hero.durationSec)}
+                onPress={() => open(hero.techniqueId, hero.durationSec)}
+                style={{ marginTop: 24 }}
+                testID="breathe-begin"
+              />
+            </View>
+          </Rise>
+        ) : null}
+        <Rise i={2}>
+          <View style={s.list}>
+            {rest.map((r) => (
+              <PressScale
+                key={r.id}
+                onPress={() => open(r.tech, r.d)}
+                accessibilityLabel={`${r.t}, ${mins(r.d)}`}
+                style={s.row}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text variant="heading">{r.t}</Text>
+                  <Text
+                    variant="caption"
+                    tone="secondary"
+                    numberOfLines={1}
+                    style={{ marginTop: 2 }}
+                  >
+                    {r.s}
+                  </Text>
+                </View>
+                <Text variant="caption" tone="secondary">
+                  {mins(r.d)}
+                </Text>
+              </PressScale>
+            ))}
+          </View>
+        </Rise>
+      </Screen>
       <StudioHubTabBar />
-    </SafeAreaView>
+    </View>
   )
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: BreatheTheme.appBackground },
-  topBar: {
+const s = StyleSheet.create({
+  back: { alignSelf: 'flex-start', justifyContent: 'center', paddingRight: 12 },
+  list: { marginTop: 48, borderTopWidth: 1, borderTopColor: C.hairline },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: BreatheTheme.spacing.md,
-    paddingVertical: 6,
-  },
-  backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  topTitle: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 26,
-    color: HomeStudioTheme.ink,
-    letterSpacing: -0.4,
-  },
-  scroll: { paddingTop: 4 },
-  sectionLabel: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    color: HomeStudioTheme.leaf,
-    paddingHorizontal: 16,
-    marginBottom: 4,
-  },
-  sectionHint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: HomeStudioTheme.textSecondary,
-    paddingHorizontal: 16,
-    marginBottom: 10,
-  },
-  sectionSpaced: { marginTop: 28 },
-  carouselPad: { paddingHorizontal: 16, paddingBottom: 8 },
-  browseCard: {
-    marginHorizontal: 16,
-    backgroundColor: BreatheTheme.cardBackground,
-    borderRadius: BreatheTheme.radius.lg,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: BreatheTheme.borderLight,
-    marginBottom: 16,
-    ...BreatheTheme.shadows.card,
+    gap: 16,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: C.hairline,
+    minHeight: 64,
   },
 })

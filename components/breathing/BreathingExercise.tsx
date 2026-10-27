@@ -12,6 +12,7 @@ import {
   Vibration,
 } from 'react-native'
 import { Audio } from 'expo-av'
+import { soundSource } from '../../services/sounds/soundLoops'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SkiaBreathOrb } from '../skia/SkiaBreathOrb'
@@ -38,6 +39,14 @@ import {
 import { resolveAudioForPhase } from '../../utils/breatheAudioResolver'
 import { useBreatheSettings } from '../../hooks/useBreatheSettings'
 import { Icon } from '../ui/Icon'
+import { VoicePlayer, hasClip } from '../../services/voice/voicePlayer'
+import {
+  BREATHE_OUTRO_CLIP,
+  breatheClipIds,
+  breatheIntroFor,
+  breatheVoiceReady,
+  phaseVoicePlan,
+} from '../../utils/breatheVoicePlan'
 
 export type { StepMetadata } from '../../data/breathingStepMetadata'
 export { buildStepsMetadata } from '../../data/breathingStepMetadata'
@@ -103,6 +112,11 @@ type Props = {
    */
   backgroundMusicUrl?: string | null
   muteVoice?: boolean
+  /**
+   * Spoken phase cues (Callirrhoe clips). When set, the clips replace the old hold cue, with an intro before
+   * round 1 and an outro at the end. Undefined keeps the legacy audio behaviour.
+   */
+  voiceMix?: { voice: boolean; chime: boolean }
   /** Daily Flow / reset stack — skip to next modality mid-session. */
   onNextSession?: () => void
   nextSessionLabel?: string
@@ -123,6 +137,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     onTimerComplete,
     backgroundMusicUrl,
     muteVoice = false,
+    voiceMix,
     onNextSession,
     nextSessionLabel = 'Next session',
     skipCountIn = false,
@@ -137,6 +152,18 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [phaseSecondsLeft, setPhaseSecondsLeft] = useState(0)
   const [completedBreaths, setCompletedBreaths] = useState(0)
+  // Spoken guidance: one player per exercise, intro before round 1, mid-phase timer cleared on every boundary.
+  const vpRef = useRef<VoicePlayer | null>(null)
+  const voiceMixRef = useRef(voiceMix)
+  const midTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** Per-step clock so pause/resume continues the SAME phase instead of re-announcing it. */
+  const stepClockRef = useRef({ idx: -1, elapsed: 0, segStart: 0, midFired: false })
+  const voiceOn = !!voiceMix && breatheVoiceReady(technique.id, hasClip)
+  const [introDone, setIntroDone] = useState(!voiceOn || !voiceMix?.voice)
+  const introStartedRef = useRef(false)
+  useEffect(() => {
+    voiceMixRef.current = voiceMix
+  }, [voiceMix])
   const [audioReady, setAudioReady] = useState(false)
   const [isSessionActive, setIsSessionActive] = useState(!!skipCountIn)
   const { settings, isLoading: settingsLoading } = useBreatheSettings()
@@ -197,7 +224,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   }, [mountAnimationValue])
 
   useEffect(() => {
-    if (isPaused || isComplete || !isSessionActive) {
+    if (isPaused || isComplete || !isSessionActive || !introDone) {
       if (elapsedIntervalRef.current) {
         clearInterval(elapsedIntervalRef.current)
         elapsedIntervalRef.current = null
@@ -221,7 +248,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
         elapsedIntervalRef.current = null
       }
     }
-  }, [isPaused, isComplete, isSessionActive, durationSec])
+  }, [isPaused, isComplete, isSessionActive, durationSec, introDone])
 
   useEffect(() => {
     if (!currentStep || isPaused || isComplete || !isSessionActive) {
@@ -322,10 +349,60 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   }, [settingsLoading])
 
   useEffect(() => {
+    if (!voiceOn) {
+      return
+    }
+    const vp = new VoicePlayer()
+    vpRef.current = vp
+    void vp.init(breatheClipIds(technique.id))
+    return () => {
+      if (midTimerRef.current) {
+        clearTimeout(midTimerRef.current)
+        midTimerRef.current = null
+      }
+      vpRef.current = null
+      void vp.dispose()
+    }
+  }, [voiceOn, technique.id])
+
+  // Intro: "Settle in. We'll begin with an inhale." plays once, before round 1. The breath loop and the elapsed
+  // timer wait for it. Pausing during the intro skips it. Resume never replays it.
+  useEffect(() => {
+    if (introDone || !audioReady || !isSessionActive || isComplete) {
+      return
+    }
+    const clip = breatheIntroFor(technique.id, hasClip)
+    const vp = vpRef.current
+    if (isPaused || !voiceMixRef.current?.voice || !vp || !clip || !hasClip(clip)) {
+      setIntroDone(true)
+      return
+    }
+    if (introStartedRef.current) {
+      return
+    }
+    introStartedRef.current = true
+    let alive = true
+    void vp.play(clip).then(() => {
+      if (alive) {
+        setIntroDone(true)
+      }
+    })
+    return () => {
+      alive = false
+      introStartedRef.current = false
+      void vp.stopVoice()
+    }
+  }, [introDone, audioReady, isSessionActive, isPaused, isComplete, technique.id])
+
+  useEffect(() => {
     if (isComplete && !endingBellPlayedRef.current) {
       endingBellPlayedRef.current = true
       void stopBackgroundMusic(soundsRef.current)
       void playEndingBell(soundsRef.current)
+      if (vpRef.current && voiceMixRef.current?.voice && hasClip(BREATHE_OUTRO_CLIP)) {
+        const vp = vpRef.current
+        setTimeout(() => void vp.play(BREATHE_OUTRO_CLIP), 1600)
+      }
     }
     if (!isComplete) {
       endingBellPlayedRef.current = false
@@ -371,6 +448,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       return
     }
     if (isPaused) {
+      void vpRef.current?.stopVoice()
       void stopPhaseAudio(soundsRef.current)
       void pauseBackgroundMusic(soundsRef.current)
     } else {
@@ -401,10 +479,11 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
         if (cancelled) {
           return
         }
-        const { sound } = await Audio.Sound.createAsync(
-          { uri: url },
-          { isLooping: true, volume: 0.3, shouldPlay: true }
-        )
+        const { sound } = await Audio.Sound.createAsync(await soundSource(url), {
+          isLooping: true,
+          volume: 0.3,
+          shouldPlay: true,
+        })
         if (cancelled) {
           // Effect was cleaned up while we were loading — discard
           await sound.unloadAsync().catch(() => {})
@@ -424,7 +503,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
   }, [backgroundMusicUrl, isSessionActive, isComplete])
 
   useEffect(() => {
-    if (!audioReady || !isSessionActive || isPaused || isComplete) {
+    if (!audioReady || !isSessionActive || isPaused || isComplete || !introDone) {
       stopLoopRef.current?.()
       stopLoopRef.current = null
       void stopPhaseAudio(soundsRef.current)
@@ -436,9 +515,37 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 
     // effectiveModeRef is kept in sync by a dedicated effect — read it per-step
     // so toggling sound mid-session takes effect on the very next breath phase
-    const playStepSound = (step: StepMetadata, isFirstStep: boolean) => {
-      if (settings.vibrationEnabled) {
+    const playStepSound = (step: StepMetadata, isFirstStep: boolean, resumedAtMs = 0) => {
+      const resumed = resumedAtMs > 0
+      if (settings.vibrationEnabled && !resumed) {
         Vibration.vibrate(100)
+      }
+      const vp = vpRef.current
+      const vm = voiceMixRef.current
+      if (vp && vm) {
+        // New spoken guidance: fires on the phase boundary, in step with the sphere.
+        const plan = phaseVoicePlan(technique.id, allSteps.indexOf(step), step.duration, technique.steps)
+        if (midTimerRef.current) {
+          clearTimeout(midTimerRef.current)
+          midTimerRef.current = null
+        }
+        if (vm.chime && !resumed) {
+          void vp.playChime()
+        }
+        if (vm.voice && plan.cue && hasClip(plan.cue)) {
+          if (!resumed) vp.cue(plan.cue)
+          const mid = plan.mid
+          if (mid && hasClip(mid) && !stepClockRef.current.midFired) {
+            midTimerRef.current = setTimeout(() => {
+              midTimerRef.current = null
+              if (!isStopped && !isPausedRef.current) {
+                stepClockRef.current.midFired = true
+                vp.cue(mid)
+              }
+            }, Math.max(0, plan.midAtMs - resumedAtMs))
+          }
+        }
+        return
       }
       const resolved = resolveAudioForPhase(
         step.duration,
@@ -462,7 +569,9 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       })
 
     const createStepAnimations = () =>
-      activeSteps.map((x) => {
+      activeSteps.map((x) => makeStepAnimation(x))
+
+    const makeStepAnimation = (x: (typeof activeSteps)[number], durationOverride?: number) => {
         const toValue =
           x.id === 'inhale'
             ? 1
@@ -474,13 +583,19 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
             : 0
         const easing =
           x.id === 'inhale' ? EASE_INHALE : x.id === 'exhale' ? EASE_EXHALE : Easing.linear
-        return animateStep(toValue, x.duration, easing)
-      })
+        return animateStep(toValue, durationOverride ?? x.duration, easing)
+      }
 
     let animations = createStepAnimations()
     // Resume mid-breath: never restart at step 0 just because we paused.
     let stepIndex = resumeStepIndex(currentStepIndexRef.current, animations.length)
     let isStopped = false
+    const clearMid = () => {
+      if (midTimerRef.current) {
+        clearTimeout(midTimerRef.current)
+        midTimerRef.current = null
+      }
+    }
 
     const runStep = () => {
       if (isStopped || isPausedRef.current || !animations[stepIndex]) {
@@ -490,10 +605,24 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       const step = activeSteps[stepIndex]
       setCurrentStepIndex(stepIndex)
       currentStepIndexRef.current = stepIndex
-      playStepSound(step, stepIndex === 0)
+      const clock = stepClockRef.current
+      if (clock.idx !== stepIndex) {
+        clock.idx = stepIndex
+        clock.elapsed = 0
+        clock.midFired = false
+      }
+      const resumedAt = clock.elapsed
+      clock.segStart = Date.now()
+      playStepSound(step, stepIndex === 0, resumedAt)
+      const anim =
+        resumedAt > 0
+          ? makeStepAnimation(step, Math.max(1, step.duration - resumedAt))
+          : animations[stepIndex]
 
-      animations[stepIndex].start(({ finished }) => {
+      anim.start(({ finished }) => {
         void stopPhaseAudio(soundsRef.current)
+        clearMid()
+        if (finished) stepClockRef.current.idx = -1
         if (!finished || isStopped || isPausedRef.current) {
           return
         }
@@ -512,6 +641,12 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
 
     stopLoopRef.current = () => {
       isStopped = true
+      clearMid()
+      const sc = stepClockRef.current
+      if (sc.idx >= 0 && sc.segStart > 0) {
+        sc.elapsed = Math.min(activeSteps[sc.idx]?.duration ?? 0, sc.elapsed + (Date.now() - sc.segStart))
+        sc.segStart = 0
+      }
       animations.forEach((a) => a.stop())
       void stopPhaseAudio(soundsRef.current)
     }
@@ -530,15 +665,19 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
     activeSteps,
     exerciseAnimVal,
     settings.vibrationEnabled,
+    introDone,
   ])
 
   const handlePlayPause = () => {
     if (isComplete) {
+      stepClockRef.current = { idx: -1, elapsed: 0, segStart: 0, midFired: false }
       timerCompleteFiredRef.current = false
       endingBellPlayedRef.current = false
       setElapsedTime(0)
       setIsComplete(false)
       setCompletedBreaths(0)
+      introStartedRef.current = false
+      setIntroDone(!voiceOn || !voiceMixRef.current?.voice)
       setIsSessionActive(true)
       setIsPaused(false)
       return
@@ -656,7 +795,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
               end={{ x: 1, y: 1 }}
               style={styles.playBtnInner}
             >
-              <Icon name="refresh" size={26} color="#FFFFFF" />
+              <Icon name="refresh" size={26} color="#0B1411" />
             </LinearGradient>
           </Pressable>
           {onSessionComplete ? (
@@ -698,7 +837,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
               <Icon
                 name={showPlayIcon ? 'play' : 'pause'}
                 size={28}
-                color="#FFFFFF"
+                color="#0B1411"
                 style={showPlayIcon ? styles.playNudge : undefined}
               />
             </LinearGradient>
@@ -728,7 +867,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       <View style={styles.stage}>{renderStage()}</View>
 
       <LinearGradient
-        colors={['transparent', 'rgba(243, 238, 228, 0.08)', 'rgba(243, 238, 228, 0.22)']}
+        colors={['transparent', 'rgba(5, 10, 8, 0.3)', 'rgba(5, 10, 8, 0.78)']}
         locations={[0, 0.55, 1]}
         style={styles.controlsFade}
         pointerEvents="none"
@@ -788,11 +927,11 @@ const styles = StyleSheet.create({
     bottom: Platform.OS === 'ios' ? 88 : 80,
   },
   playBtnOuter: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     borderWidth: 1,
-    borderColor: '#EAECE7',
+    borderColor: 'rgba(196, 220, 208, 0.28)',
     overflow: 'hidden',
     ...Platform.select({
       ios: {
@@ -802,7 +941,7 @@ const styles = StyleSheet.create({
         shadowRadius: 14,
       },
       android: { elevation: 8 },
-      web: { boxShadow: '0 8px 28px rgba(46, 94, 78, 0.2)' },
+      web: { boxShadow: '0 8px 28px rgba(0, 0, 0, 0.45)' },
       default: {},
     }),
   },
@@ -824,26 +963,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   phaseCaption: {
-    marginTop: 18,
+    marginTop: 28,
     fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
+    fontSize: 14,
     letterSpacing: 2.4,
     color: BreatheSessionTheme.accentTeal,
     textAlign: 'center',
   },
   phaseCountdown: {
-    fontFamily: NumericFonts.extraBold,
+    fontFamily: 'Inter_500Medium',
     fontSize: 64,
-    color: '#FFFFFF',
-    fontVariant: ['tabular-nums'],
-    letterSpacing: -2,
-    lineHeight: 68,
+    color: '#0B1411',
+    letterSpacing: -1,
+    lineHeight: 78,
     ...Platform.select({
       web: {
-        textShadow: '0 2px 14px rgba(26,43,37,0.35)',
+        textShadow: 'none',
       },
       default: {
-        textShadowColor: 'rgba(26,43,37,0.35)',
+        textShadowColor: 'rgba(0,0,0,0.45)',
         textShadowOffset: { width: 0, height: 2 },
         textShadowRadius: 10,
       },
@@ -851,8 +989,8 @@ const styles = StyleSheet.create({
   },
   playNudge: { marginLeft: 3 },
   completeTitle: {
-    fontFamily: HomeFonts.regular,
-    fontSize: 22,
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 28,
     color: BreatheSessionTheme.text,
     letterSpacing: -0.3,
   },

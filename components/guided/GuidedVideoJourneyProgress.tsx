@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   },
   pct: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 4,
     marginBottom: 12,

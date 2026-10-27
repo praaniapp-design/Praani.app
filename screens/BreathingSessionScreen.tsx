@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useVoiceMix } from '../hooks/useVoiceMix'
+import { VoiceMixRow } from '../components/voice/VoiceMixRow'
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
@@ -9,7 +11,7 @@ import type { BreathingExerciseHandle } from '../components/breathing/BreathingE
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
-import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { PraaniTheme } from '../constants/HomeStudioTheme'
 import {
   getBreathProgramById,
   getTechniqueById,
@@ -22,44 +24,27 @@ import { canAccessBreathingTechnique } from '../services/billing/contentAccess'
 import { openMembershipScreen } from '../services/billing/membershipNav'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
-import { PlayerAtmosphereBackground } from '../components/session/PlayerAtmosphereBackground'
+import { Atmosphere, PressScale, Text as DsText } from '../components/ds'
+import Theme from '../constants/theme'
 import { SessionCountIn } from '../components/session/SessionCountIn'
 import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { store } from '../redux/store'
 import { useResetFlowNav } from '../hooks/useResetFlowNav'
 import { advanceResetFlow, shouldAdvanceResetFlow } from '../utils/resetFlowNavigation'
 import { leaveToMainOrBack } from '../utils/navigateToMain'
+import { SOUND_LOOP_BY_ID, resolveSoundLoopId, soundUrl } from '../services/sounds/soundLoops'
 import { completeSession } from '../redux/yogaSlice'
 import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
 
 type Scape = { id: string; title: string; url: string | null }
 
+/** Bundled loops only (services/sounds/soundLoops). First entry is the default. */
 const CURATED_SCAPES: Scape[] = [
-  {
-    id: 'chimes-and-tones',
-    title: 'Chimes',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/chimes-and-tones-60024.mp3',
-  },
-  {
-    id: 'peaceful-moment',
-    title: 'Peace',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/peaceful-moment-30024.mp3',
-  },
-  {
-    id: 'rain',
-    title: 'Rain',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/rain-30024.mp3',
-  },
-  {
-    id: 'safe-haven',
-    title: 'Safe',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/safe-haven-30024.mp3',
-  },
-  {
-    id: 'waves',
-    title: 'Waves',
-    url: 'https://cdn.medito.app/mp3/backgroundsounds/waves-30024.mp3',
-  },
+  ...['calm', 'rain', 'waves', 'river', 'night'].map((id) => ({
+    id,
+    title: SOUND_LOOP_BY_ID[id].short,
+    url: soundUrl(id),
+  })),
   { id: 'off', title: 'Off', url: null },
 ]
 
@@ -126,6 +111,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     }
   }, [sessionKey, params.techniqueId])
 
+  // Spoken phase cues: Voice ON and Chime OFF on first run, remembered after that.
+  const { mix: voiceMix, set: setVoiceMix } = useVoiceMix('breathe')
+
   // ── Sound control ────────────────────────────────────────────────────────
   const [soundOn, setSoundOn] = useState(true)
   const [selectedScape, setSelectedScape] = useState<Scape>(DEFAULT_SCAPE)
@@ -143,7 +131,14 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
         setSoundOn(enabled)
         toggleAnim.setValue(enabled ? 1 : 0)
         if (s.selectedSoundscapeId) {
-          const match = CURATED_SCAPES.find((c) => c.id === s.selectedSoundscapeId)
+          const id =
+            s.selectedSoundscapeId === 'off'
+              ? 'off'
+              : resolveSoundLoopId(s.selectedSoundscapeId) ?? DEFAULT_SCAPE.id
+          const loop = SOUND_LOOP_BY_ID[id]
+          const match =
+            CURATED_SCAPES.find((c) => c.id === id) ??
+            (loop ? { id, title: loop.short, url: soundUrl(id) } : undefined)
           if (match) {
             setSelectedScape(match)
           }
@@ -378,7 +373,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={styles.safe}>
         <TouchableOpacity onPress={() => leaveToMainOrBack(navigation)} style={styles.closeBtn}>
-          <Icon name="close" size={22} color={PraaniTheme.ink} />
+          <Icon name="close" size={22} color={BreatheSessionTheme.text} />
         </TouchableOpacity>
         <Text style={styles.error}>Technique not found</Text>
       </SafeAreaView>
@@ -389,7 +384,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={styles.safe}>
         <TouchableOpacity onPress={() => leaveToMainOrBack(navigation)} style={styles.closeBtn}>
-          <Icon name="close" size={22} color={PraaniTheme.ink} />
+          <Icon name="close" size={22} color={BreatheSessionTheme.text} />
         </TouchableOpacity>
       </SafeAreaView>
     )
@@ -420,91 +415,56 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
   return (
     <View style={styles.sessionRoot}>
-      <PlayerAtmosphereBackground />
+      <Atmosphere />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 4 : 12 }]}>
+        <View style={[styles.topBar, { paddingTop: insets.top > 0 ? 12 : 20 }]}>
           <View style={styles.topBarHeader}>
             <View style={styles.topBarText}>
-              {resetEyebrow ? <Text style={styles.eyebrow}>{resetEyebrow}</Text> : null}
-              {!resetEyebrow && programEyebrow ? (
-                <Text style={styles.eyebrow}>{programEyebrow}</Text>
-              ) : null}
-              <Text style={styles.title}>{technique.name}</Text>
-              <Text style={styles.pattern}>{technique.timingLabel}</Text>
+              <DsText variant="eyebrow" tone="secondary">
+                {(resetEyebrow ?? programEyebrow ?? technique.timingLabel).toUpperCase()}
+              </DsText>
+              <DsText variant="title" style={styles.title}>
+                {technique.name}
+              </DsText>
             </View>
-            <TouchableOpacity
+            <PressScale
               onPress={onClosePress}
               style={styles.closeBtn}
               accessibilityLabel="Close session"
-              hitSlop={12}
             >
-              <Icon name="close" size={22} color={PraaniTheme.ink} />
-            </TouchableOpacity>
+              <Icon name="close" size={22} color={Theme.color.textPrimary} />
+            </PressScale>
           </View>
 
           <View style={styles.topBarActions}>
-            {soundOn ? (
-              <TouchableOpacity
-                style={styles.soundSelectBtn}
-                onPress={() => setScapeMenuOpen((p) => !p)}
-                activeOpacity={0.85}
-                accessibilityLabel="Choose soundscape"
-              >
-                <Text style={styles.soundSelectText} numberOfLines={1}>
-                  {selectedScape.title}
-                </Text>
-                <Icon
-                  name={scapeMenuOpen ? 'chevron-up' : 'chevron-down'}
-                  size={16}
-                  color={PraaniTheme.sub}
-                />
-              </TouchableOpacity>
-            ) : null}
-
-            {/* Animated sound toggle — label outside, ON/OFF inside track */}
-            <TouchableOpacity
-              onPress={toggleSound}
-              style={styles.toggleWrapper}
-              accessibilityLabel={soundOn ? 'Sound on — tap to mute' : 'Sound off — tap to enable'}
-              hitSlop={10}
-              activeOpacity={0.85}
+            <VoiceMixRow mix={voiceMix} onChange={setVoiceMix} show={['voice', 'chime']} compact />
+            <PressScale
+              onPress={() => (soundOn ? setScapeMenuOpen((p) => !p) : toggleSound())}
+              accessibilityLabel={
+                soundOn ? `Sound: ${selectedScape.title}. Change` : 'Sound off. Turn on'
+              }
+              style={styles.soundPill}
             >
-              <Text style={styles.toggleLabel}>Sound</Text>
-              <Animated.View
-                style={[
-                  styles.toggleTrack,
-                  {
-                    backgroundColor: toggleAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [PraaniTheme.card, HomeStudioTheme.accentWash],
-                    }),
-                    borderColor: toggleAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [PraaniTheme.border, HomeStudioTheme.accentLine],
-                    }),
-                  },
-                ]}
+              <Icon
+                name={soundOn ? 'musical-notes' : 'volume-mute'}
+                size={16}
+                color={Theme.color.accent}
+              />
+              <DsText variant="caption" style={styles.soundSelectText}>
+                {soundOn ? selectedScape.title : 'Sound off'}
+              </DsText>
+            </PressScale>
+            {soundOn ? (
+              <PressScale
+                onPress={toggleSound}
+                accessibilityLabel="Mute sound"
+                style={styles.soundPill}
               >
-                <Text style={[styles.toggleStateText, soundOn && styles.toggleStateTextOn]}>
-                  {soundOn ? 'ON' : 'OFF'}
-                </Text>
-                <Animated.View
-                  style={[
-                    styles.toggleThumb,
-                    {
-                      transform: [
-                        {
-                          translateX: toggleAnim.interpolate({
-                            inputRange: [0, 1],
-                            outputRange: [2, 26],
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                />
-              </Animated.View>
-            </TouchableOpacity>
+                <DsText variant="caption" tone="secondary">
+                  Mute
+                </DsText>
+              </PressScale>
+            ) : null}
           </View>
         </View>
 
@@ -536,6 +496,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
             initialDurationSec={durationSec}
             backgroundMusicUrl={backgroundMusicUrl}
             muteVoice={muteVoice}
+            voiceMix={voiceMix}
             onTimerComplete={handleTimerComplete}
             onStartSuggested={handleStartSuggested}
             skipCountIn
@@ -556,12 +517,12 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
   sessionRoot: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.canvas,
+    backgroundColor: BreatheSessionTheme.bg,
     overflow: 'hidden',
   },
   countInPage: {
     flex: 1,
-    backgroundColor: HomeStudioTheme.canvas,
+    backgroundColor: BreatheSessionTheme.bg,
   },
   safe: {
     flex: 1,
@@ -573,7 +534,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   topBar: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     paddingBottom: 12,
     zIndex: 10,
     gap: 10,
@@ -591,7 +552,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: BreatheSessionTheme.accentTeal,
     letterSpacing: 0.2,
     marginBottom: 2,
@@ -623,7 +584,7 @@ const styles = StyleSheet.create({
   toggleLabel: {
     fontFamily: HomeFonts.medium,
     fontSize: 11,
-    color: PraaniTheme.sub,
+    color: BreatheSessionTheme.textMuted,
     letterSpacing: 0.2,
   },
   toggleTrack: {
@@ -640,83 +601,94 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 7,
     fontFamily: HomeFonts.bold,
-    fontSize: 9,
-    color: PraaniTheme.muted,
+    fontSize: 11,
+    color: BreatheSessionTheme.textSoft,
     letterSpacing: 0.5,
   },
   toggleStateTextOn: {
     left: 7,
     right: undefined,
-    color: PraaniTheme.primary,
+    color: BreatheSessionTheme.accentTeal,
   },
   toggleThumb: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: PraaniTheme.card,
-    shadowColor: PraaniTheme.ink,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    shadowColor: '#0B1411',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.22,
     shadowRadius: 2,
     elevation: 3,
   },
   closeBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: PraaniTheme.card,
+    backgroundColor: 'rgba(20,35,29,0.62)',
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    borderColor: 'rgba(220,235,225,0.14)',
+  },
+  soundPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    backgroundColor: 'rgba(20,35,29,0.62)',
+    borderWidth: 1,
+    borderColor: 'rgba(220,235,225,0.14)',
   },
   soundSelectBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
+    borderColor: 'rgba(196, 220, 208, 0.22)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 7,
   },
   soundSelectText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: PraaniTheme.ink,
+    fontSize: 14,
+    color: BreatheSessionTheme.text,
   },
   scapeMenu: {
-    marginHorizontal: 20,
+    marginHorizontal: 24,
     marginBottom: 4,
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
+    borderColor: 'rgba(196, 220, 208, 0.22)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: 16,
     paddingVertical: 6,
     ...PraaniTheme.shadowCard,
   },
   scapeMenuItem: {
     paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingVertical: 12,
     borderRadius: 10,
     marginHorizontal: 6,
   },
   scapeMenuItemOn: {
-    backgroundColor: PraaniTheme.primaryLight,
+    backgroundColor: 'rgba(122, 168, 148, 0.22)',
   },
   scapeMenuItemText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: PraaniTheme.sub,
+    fontSize: 14,
+    color: BreatheSessionTheme.textMuted,
   },
   scapeMenuItemTextOn: {
-    color: PraaniTheme.primary,
+    color: BreatheSessionTheme.accentTeal,
     fontFamily: HomeFonts.semiBold,
   },
   error: {
     padding: 24,
-    color: PraaniTheme.ink,
+    color: BreatheSessionTheme.text,
     fontFamily: HomeFonts.medium,
   },
 })

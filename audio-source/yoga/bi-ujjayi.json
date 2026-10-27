@@ -1,0 +1,13 @@
+{
+ "hash": "46714d64e2",
+ "ok": false,
+ "problems": [
+  "too long 14.29s > 12.00s"
+ ],
+ "dur": 14.28898,
+ "lufs": -16.4,
+ "tp": -2.0,
+ "heard": "Settle in, breathe through your nose with a soft sound at the back of your throat. We'll begin with an inhale.",
+ "cov": 1.0,
+ "text": "Settle in. Breathe through your nose, with a soft sound at the back of your throat. We'll begin with an inhale."
+}

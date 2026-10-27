@@ -19,6 +19,8 @@ type Props = {
   freeProgress?: string | null
 }
 
+import { MembershipValueStack } from '../membership/MembershipValueStack'
+
 const P = ProductCopy.paywall
 
 export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Props) {
@@ -33,7 +35,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
     }
   }
 
-  const title = lockedLabel ? `Unlock ${lockedLabel}` : P.title
+  const title = lockedLabel ? `Keep ${lockedLabel} continuous` : P.title
   const ctaLabel = !phoneKnown ? 'Verify mobile to join' : P.cta
 
   return (
@@ -50,12 +52,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
             <Text style={styles.sub}>{P.subtitle}</Text>
             {freeProgress ? <Text style={styles.progress}>{freeProgress}</Text> : null}
 
-            {P.valueProps.map((line) => (
-              <View key={line} style={styles.bulletRow}>
-                <Icon name="checkmark-circle" size={18} color={PraaniTheme.primary} />
-                <Text style={styles.bullet}>{line}</Text>
-              </View>
-            ))}
+            <MembershipValueStack compact />
 
             {!phoneKnown ? (
               <View style={styles.phoneHint}>
@@ -65,10 +62,6 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
                 </Text>
               </View>
             ) : null}
-
-            <View style={styles.plans}>
-              <Text style={styles.planNote}>{P.planNote}</Text>
-            </View>
 
             <Button label={ctaLabel} onPress={onContinue} fullWidth />
             <Button label={P.dismiss} onPress={onClose} variant="ghost" fullWidth />
@@ -82,7 +75,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(26, 43, 37, 0.35)',
+    backgroundColor: 'rgba(5,10,8,0.35)',
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -141,14 +134,14 @@ const styles = StyleSheet.create({
   phoneHintText: {
     flex: 1,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.primary,
   },
   plans: { marginTop: 12, marginBottom: 8 },
   planNote: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
   },

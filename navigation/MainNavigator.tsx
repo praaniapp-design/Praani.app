@@ -3,38 +3,33 @@ import React from 'react'
 import BottomTabNavigator from './BottomTabNavigator'
 import BreathingScreen from '../screens/BreathingScreen'
 import BreathingSessionScreen from '../screens/BreathingSessionScreen'
+import MomentHomeScreen from '../moment/screens/MomentHomeScreen'
+import MomentSessionScreen from '../moment/screens/MomentSessionScreen'
 import BreathingTechniqueDetailScreen from '../screens/BreathingTechniqueDetailScreen'
-import { YogaHomeScreen } from '../screens/YogaHomeScreen'
-import { YogaExploreScreen } from '../screens/YogaExploreScreen'
 import { YogaCourseDetailScreen } from '../screens/YogaCourseDetailScreen'
 import { GuidedSessionScreen } from '../screens/GuidedSessionScreen'
 import { YogaSessionBuilderScreen } from '../screens/YogaSessionBuilderScreen'
 import { YogaJourneyDetailScreen } from '../screens/YogaJourneyDetailScreen'
 import { PoseLibraryScreen } from '../screens/PoseLibraryScreen'
 import { PoseDetailScreen } from '../screens/PoseDetailScreen'
-import { MeditoHomeScreen } from '../screens/MeditoHomeScreen'
-import { MeditoExploreScreen } from '../screens/MeditoExploreScreen'
-import { MeditoPackDetailScreen } from '../screens/MeditoPackDetailScreen'
-import { MeditoTrackDetailScreen } from '../screens/MeditoTrackDetailScreen'
-import { MeditoPlayerScreen } from '../screens/MeditoPlayerScreen'
-import { MeditoBackgroundSoundsScreen } from '../screens/MeditoBackgroundSoundsScreen'
-import { MeditoDownloadsScreen } from '../screens/MeditoDownloadsScreen'
-import { MeditoFavoritesScreen } from '../screens/MeditoFavoritesScreen'
+import ResetExploreScreen from '../moment/screens/ResetExploreScreen'
+import MindFlowScreen from '../moment/screens/MindFlowScreen'
+import ProgramScreen from '../moment/screens/ProgramScreen'
+import PrivacyPromiseScreen from '../screens/PrivacyPromiseScreen'
+import GetHelpScreen from '../screens/GetHelpScreen'
+import SupportScreen from '../screens/SupportScreen'
+import SharedResetScreen from '../screens/SharedResetScreen'
+import RemindersScreen from '../screens/RemindersScreen'
+import OfflineScreen from '../screens/OfflineScreen'
+import {
+  LegacyListenRedirect,
+  RedirectToDeskYoga,
+  RedirectToHome,
+  RedirectToMind,
+} from './LegacyListenRedirect'
+import YogaVoiceSessionScreen from '../screens/YogaVoiceSessionScreen'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
-import CheckInScreen from '../screens/CheckIn'
-import MoodJourneyScreen from '../screens/MoodJourneyScreen'
-import MindGuideHubScreen from '../screens/MindGuideHubScreen'
-import MindGuideSessionScreen from '../screens/MindGuideSessionScreen'
-import { HomeExploreScreen } from '../screens/HomeExploreScreen'
-import DailyResetPickerScreen from '../screens/DailyResetPickerScreen'
-import DailyRoutineEditorScreen from '../screens/DailyRoutineEditorScreen'
-import DailyFlowComposerScreen from '../screens/DailyFlowComposerScreen'
-import DailyFlowAddSessionScreen from '../screens/DailyFlowAddSessionScreen'
-import DailyFlowContentStudioScreen from '../screens/DailyFlowContentStudioScreen'
-import JourneyBuilderScreen from '../screens/JourneyBuilderScreen'
-import { HabitsHomeScreen } from '../screens/HabitsHomeScreen'
-import { HabitsDashboardScreen } from '../screens/HabitsDashboardScreen'
-import { AddHabitScreen } from '../screens/AddHabitScreen'
+import CheckInScreen from '../screens/CheckIn/RedirectToMind'
 import { WalkHomeScreen } from '../screens/WalkHomeScreen'
 import { WalkSessionScreen } from '../screens/WalkSessionScreen'
 import { GuidedVideoHomeScreen } from '../screens/GuidedVideoHomeScreen'
@@ -49,23 +44,20 @@ import { MainStackParamList } from '../types'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 import { withSessionErrorBoundary } from './withSessionErrorBoundary'
+import { withHeadphonesGate } from '../components/ds/HeadphonesGate'
 
 const Stack = createStackNavigator<MainStackParamList>()
 
 const sessionCardStyle = { flex: 1, backgroundColor: PraaniTheme.canvas }
 
-const SafeBreathingSession = withSessionErrorBoundary(BreathingSessionScreen)
+const SafeBreathingSession = withSessionErrorBoundary(withHeadphonesGate(BreathingSessionScreen))
+const SafeYogaVoiceSession = withSessionErrorBoundary(withHeadphonesGate(YogaVoiceSessionScreen))
+const SafeMomentSession = withSessionErrorBoundary(withHeadphonesGate(MomentSessionScreen))
 const SafeGuidedSession = withSessionErrorBoundary(GuidedSessionScreen)
-const SafeMeditoPlayer = withSessionErrorBoundary(MeditoPlayerScreen)
-const SafeMeditoHome = withSessionErrorBoundary(MeditoHomeScreen)
-const SafeMeditoExplore = withSessionErrorBoundary(MeditoExploreScreen)
-const SafeMeditoPackDetail = withSessionErrorBoundary(MeditoPackDetailScreen)
 const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
 const SafeGuidedVideoPlayer = withSessionErrorBoundary(GuidedVideoPlayerScreen)
 const SafeYogaJourneyDetail = withSessionErrorBoundary(YogaJourneyDetailScreen)
 const SafeYogaCourseDetail = withSessionErrorBoundary(YogaCourseDetailScreen)
-const SafeMindGuideSession = withSessionErrorBoundary(MindGuideSessionScreen)
-const SafeMoodJourney = withSessionErrorBoundary(MoodJourneyScreen)
 
 export default function MainNavigator() {
   return (
@@ -100,10 +92,30 @@ export default function MainNavigator() {
           cardStyle: sessionCardStyle,
         }}
       />
-      <Stack.Screen name="YogaHome" component={YogaHomeScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="MomentHome"
+        component={MomentHomeScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MomentSession"
+        component={SafeMomentSession}
+        options={{
+          headerShown: false,
+          presentation: 'modal',
+          gestureEnabled: false,
+          ...webSafeModalOptions,
+          cardStyle: sessionCardStyle,
+        }}
+      />
+      <Stack.Screen
+        name="YogaHome"
+        component={RedirectToDeskYoga}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name="YogaExplore"
-        component={YogaExploreScreen}
+        component={RedirectToDeskYoga}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -122,6 +134,11 @@ export default function MainNavigator() {
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
+        name="YogaVoiceSession"
+        component={SafeYogaVoiceSession}
+        options={{ headerShown: false, gestureEnabled: false, cardStyle: sessionCardStyle }}
+      />
+      <Stack.Screen
         name="GuidedSession"
         component={SafeGuidedSession}
         options={{ headerShown: false, gestureEnabled: false, cardStyle: sessionCardStyle }}
@@ -136,40 +153,74 @@ export default function MainNavigator() {
         component={PoseDetailScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen name="MeditoHome" component={SafeMeditoHome} options={{ headerShown: false }} />
       <Stack.Screen
-        name="MeditoExplore"
-        component={SafeMeditoExplore}
+        name="MindFlow"
+        component={MindFlowScreen}
+        options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1411' } }}
+      />
+      <Stack.Screen
+        name="Program"
+        component={ProgramScreen}
+        options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1411' } }}
+      />
+      <Stack.Screen
+        name="PrivacyPromise"
+        component={PrivacyPromiseScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen name="GetHelp" component={GetHelpScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Support" component={SupportScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="SharedReset"
+        component={SharedResetScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen name="Reminders" component={RemindersScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Offline" component={OfflineScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="ResetExplore"
+        component={ResetExploreScreen}
+        options={{ headerShown: false }}
+      />
+      {/* Legacy listen routes → Explore (old deep links / callers keep working). */}
+      <Stack.Screen
+        name="ListenHome"
+        component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoPackDetail"
-        component={SafeMeditoPackDetail}
+        name="ListenExplore"
+        component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoTrackDetail"
-        component={MeditoTrackDetailScreen}
-        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
-      />
-      <Stack.Screen
-        name="MeditoBackgroundSounds"
-        component={MeditoBackgroundSoundsScreen}
-        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
-      />
-      <Stack.Screen
-        name="MeditoPlayer"
-        component={SafeMeditoPlayer}
-        options={{ headerShown: false, gestureEnabled: false }}
-      />
-      <Stack.Screen
-        name="MeditoDownloads"
-        component={MeditoDownloadsScreen}
+        name="ListenPackDetail"
+        component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name="MeditoFavorites"
-        component={MeditoFavoritesScreen}
+        name="ListenTrackDetail"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="ListenBackgroundSounds"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="ListenPlayer"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="ListenDownloads"
+        component={LegacyListenRedirect}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="ListenFavorites"
+        component={LegacyListenRedirect}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -184,32 +235,28 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="MoodJourney"
-        component={SafeMoodJourney}
+        component={RedirectToMind}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="MindGuideHub"
-        component={MindGuideHubScreen}
+        component={RedirectToMind}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="MindGuideSession"
-        component={SafeMindGuideSession}
+        component={RedirectToMind}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name="HabitsHome"
-        component={HabitsHomeScreen}
-        options={{ headerShown: false }}
-      />
+      <Stack.Screen name="HabitsHome" component={RedirectToHome} options={{ headerShown: false }} />
       <Stack.Screen
         name="HabitsDashboard"
-        component={HabitsDashboardScreen}
+        component={RedirectToHome}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="AddHabit"
-        component={AddHabitScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen name="WalkHome" component={WalkHomeScreen} options={{ headerShown: false }} />
@@ -220,37 +267,37 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="HomeExplore"
-        component={HomeExploreScreen}
+        component={LegacyListenRedirect}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="DailyResetPicker"
-        component={DailyResetPickerScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="DailyRoutineEditor"
-        component={DailyRoutineEditorScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="DailyFlowComposer"
-        component={DailyFlowComposerScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen
         name="DailyFlowAddSession"
-        component={DailyFlowAddSessionScreen}
+        component={RedirectToHome}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="DailyFlowContentStudio"
-        component={DailyFlowContentStudioScreen}
+        component={RedirectToHome}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name="JourneyBuilder"
-        component={JourneyBuilderScreen}
+        component={RedirectToHome}
         options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
       />
       <Stack.Screen

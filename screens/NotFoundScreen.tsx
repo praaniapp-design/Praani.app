@@ -62,6 +62,6 @@ const styles = StyleSheet.create({
   linkText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
 })

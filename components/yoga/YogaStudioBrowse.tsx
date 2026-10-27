@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   sectionHint: {
     paddingHorizontal: YogaTheme.spacing.lg,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginBottom: 12,
     lineHeight: 18,
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   railLabel: {
     paddingHorizontal: YogaTheme.spacing.lg,
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     letterSpacing: 0.4,
     marginBottom: 10,

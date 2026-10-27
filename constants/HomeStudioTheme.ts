@@ -1,5 +1,7 @@
+import Theme from './theme'
+const T = Theme.color
 /**
- * Praani Studio Home — premium light tokens.
+ * Praani Studio Home — Evergreen Night (derived from constants/theme.ts).
  *
  * Design system (locked):
  * - Canvas: #FFFBF6
@@ -13,45 +15,45 @@
  */
 export const HomeStudioTheme = {
   // Surfaces
-  canvas: '#FFFBF6',
-  cream: '#FFFFFF',
-  muted: '#E8EDE9',
+  canvas: T.bg,
+  cream: T.surface,
+  muted: T.elevated,
 
   // Brand color mapping (existing code expects "leaf" to be the accent)
-  forest: '#2E5E4E',
-  forestDeep: '#1F4C3F',
-  leaf: '#2E5E4E',
+  forest: T.accent,
+  forestDeep: T.accentDeep,
+  leaf: T.accent,
 
   // Text
-  ink: '#1A2B25',
-  accent: '#2E5E4E',
-  textPrimary: '#1A2B25',
-  textSecondary: '#556B63',
-  textMuted: 'rgba(26, 43, 37, 0.65)',
+  ink: T.textPrimary,
+  accent: T.accent,
+  textPrimary: T.textPrimary,
+  textSecondary: T.textSecondary,
+  textMuted: T.textMuted,
 
   // Glass / borders for subtle depth
-  glassBorder: 'rgba(26, 43, 37, 0.10)',
-  glassSurface: 'rgba(255, 255, 255, 0.72)',
+  glassBorder: T.hairline,
+  glassSurface: T.chip,
 
   // Accent lines / glows
-  accentGlow: 'rgba(46, 94, 78, 0.28)',
-  accentWash: 'rgba(46, 94, 78, 0.12)',
-  accentLine: 'rgba(46, 94, 78, 0.14)',
-  playGradient: ['#2E5E4E', '#1F4C3F'] as const,
+  accentGlow: T.sphereGlow,
+  accentWash: T.accentSoft,
+  accentLine: T.hairline,
+  playGradient: [T.accent, '#6FB48C'] as const,
 
   heroHeight: 288,
   cardRadius: 24,
   pillRadius: 12,
 
   modality: {
-    yoga: '#2E5E4E',
-    breathe: '#2E5E4E',
-    meditate: '#2E5E4E',
+    yoga: T.accent,
+    breathe: T.accent,
+    meditate: T.accent,
   },
 
   ring: {
-    track: '#E8EDE9',
-    fill: '#2E5E4E',
+    track: T.elevated,
+    fill: T.accent,
     size: 92,
     stroke: 6,
   },
@@ -65,14 +67,25 @@ export const HomeStudioTheme = {
 
   copy: {
     tagline: 'Feel better in minutes',
+    /** First-90s hero promise — desk-day reset app. */
+    appPromise: 'One Moment for right now.',
+    dailyFlowEyebrow: "Today's plan",
     heroTitle: 'Your morning reset',
     heroSub: '12 min · beginner-friendly flow',
     heroEyebrow: 'FEATURED PRACTICE',
-    ctaLabel: 'Start daily flow',
-    modalitySection: 'Quick practices',
-    modalitySub: 'Choose a practice to begin',
+    ctaLabel: "Open today's plan",
+    dailyFlowHelper:
+      "Today's plan supports your day — not a second catalogue. Need ~90 sec now? Green Moment.",
+    momentFabHelper: 'Moment · ~90 sec desk reset',
+    inFlowCue: 'At your desk is fine.',
+    softDoneTitle: 'You reset. Nice work.',
+    softDoneWhisper: 'Keep Moments continuous — membership when you are ready.',
+    softDoneAnother: 'Another Moment',
+    softDoneContinue: 'Back to Home',
+    modalitySection: 'Also on Home',
+    modalitySub: 'Walk and modalities — Moment is the green button',
     videoLibraryTitle: 'Video library',
-    videoLibrarySub: 'Yoga, stretch, workout, and meditation',
+    videoLibrarySub: 'Yoga, stretch and workout',
     mindToolsTitle: 'Clear your head',
     mindToolsSub: 'When something will not let go.',
     vitalEyebrow: 'TODAY',
@@ -80,16 +93,16 @@ export const HomeStudioTheme = {
 } as const
 
 export const PraaniTheme = {
-  canvas: '#FFFBF6',
-  card: '#FFFFFF',
-  primary: '#2E5E4E',
-  primaryLight: '#E8EDE9',
-  ink: '#1A2B25',
+  canvas: T.bg,
+  card: T.surface,
+  primary: T.accent,
+  primaryLight: T.elevated,
+  ink: T.textPrimary,
   // Darkened for WCAG AA (≥4.5:1) on canvas #FFFBF6 and white cards.
-  sub: '#556B63',
-  muted: '#5F7269',
-  border: '#EAECE7',
-  shadow: 'rgba(26, 43, 37, 0.06)',
+  sub: T.textSecondary,
+  muted: T.textMuted,
+  border: T.hairline,
+  shadow: 'rgba(0,0,0,0.35)',
   radius: {
     card: 24,
     pill: 18,
@@ -97,19 +110,29 @@ export const PraaniTheme = {
     nav: 24,
   },
   shadowHero: {
-    shadowColor: '#1A2B25',
+    shadowColor: '#050A08',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.1,
     shadowRadius: 32,
     elevation: 6,
   },
   shadowCard: {
-    shadowColor: '#1A2B25',
+    shadowColor: '#050A08',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.06,
     shadowRadius: 16,
     elevation: 3,
   },
+  softCard: {
+    shadowColor: '#050A08',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.07,
+    shadowRadius: 22,
+    elevation: 2,
+  },
+  /** Hairline Moment-style border — prefer over busy 1px frames */
+  line: T.hairline,
+  chip: T.chip,
   font: {
     heading: 'Fraunces',
     body: 'Inter',
@@ -130,6 +153,6 @@ export const PraaniTheme = {
     label: { fontSize: 12, lineHeight: 16 },
     caption: { fontSize: 11, lineHeight: 14 },
   },
-  danger: '#B42318',
-  dangerSoft: 'rgba(180, 35, 24, 0.12)',
+  danger: T.danger,
+  dangerSoft: 'rgba(242,160,151,0.14)',
 } as const

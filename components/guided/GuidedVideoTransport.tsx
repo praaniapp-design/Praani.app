@@ -98,7 +98,7 @@ export function GuidedVideoTransport({
   return (
     <View style={styles.wrap} pointerEvents="box-none">
       <LinearGradient
-        colors={['rgba(26, 43, 37, 0)', 'rgba(26, 43, 37, 0.44)', 'rgba(26, 43, 37, 0.82)']}
+        colors={['rgba(5,10,8,0)', 'rgba(5,10,8,0.55)', 'rgba(5,10,8,0.88)']}
         locations={[0, 0.42, 1]}
         style={styles.fade}
         pointerEvents="none"
@@ -138,7 +138,7 @@ export function GuidedVideoTransport({
             accessibilityRole="button"
             accessibilityLabel="Back 10 seconds"
           >
-            <Icon name="replay-10" size={26} color="#FFFFFF" />
+            <Icon name="replay-10" size={26} color="#EEF3EE" />
           </Pressable>
 
           <Pressable
@@ -150,8 +150,8 @@ export function GuidedVideoTransport({
             <View style={styles.playCore}>
               <Icon
                 name={isPlaying ? 'pause' : 'play'}
-                size={22}
-                color="#FFFFFF"
+                size={24}
+                color="#0B1411"
                 style={!isPlaying ? styles.playIconOffset : undefined}
               />
             </View>
@@ -164,7 +164,7 @@ export function GuidedVideoTransport({
             accessibilityRole="button"
             accessibilityLabel="Forward 10 seconds"
           >
-            <Icon name="forward-10" size={26} color="#FFFFFF" />
+            <Icon name="forward-10" size={26} color="#EEF3EE" />
           </Pressable>
         </View>
 
@@ -217,7 +217,7 @@ export function GuidedVideoTransport({
             <Icon
               name={muted || volume <= 0 ? 'volume-mute' : 'volume-high'}
               size={22}
-              color="#FFFFFF"
+              color="#EEF3EE"
             />
           </Pressable>
         </View>
@@ -244,10 +244,10 @@ const styles = StyleSheet.create({
   },
   time: {
     fontFamily: NumericFonts.medium,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.92)',
+    fontSize: 14,
+    color: 'rgba(238,243,238,0.78)',
     fontVariant: ['tabular-nums'],
-    minWidth: 38,
+    minWidth: 44,
   },
   seekHit: {
     flex: 1,
@@ -256,23 +256,23 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   barTrack: {
-    height: 2,
+    height: 4,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: 'rgba(238,243,238,0.22)',
     overflow: 'hidden',
   },
   barFill: {
-    height: 2,
+    height: 4,
     borderRadius: 999,
     backgroundColor: MINT,
   },
   barThumb: {
     position: 'absolute',
-    width: 10,
-    height: 10,
-    marginLeft: -5,
-    borderRadius: 5,
-    backgroundColor: 'transparent',
+    width: 14,
+    height: 14,
+    marginLeft: -7,
+    borderRadius: 7,
+    backgroundColor: MINT,
     borderWidth: 2,
     borderColor: MINT,
   },
@@ -289,8 +289,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   iconHit: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
         shadowRadius: 14,
       },
       android: { elevation: 8 },
-      web: { boxShadow: `0 0 0 1px ${MINT}, 0 0 14px 3px rgba(46, 94, 78, 0.36)` },
+      web: { boxShadow: `0 0 0 1px ${MINT}, 0 0 14px 3px rgba(143,209,168,0.36)` },
       default: {},
     }),
   },
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: 'rgba(26, 43, 37, 0.9)',
+    backgroundColor: MINT,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingBottom: 20,
     borderRadius: 18,
-    backgroundColor: 'rgba(26, 43, 37, 0.93)',
+    backgroundColor: 'rgba(5,10,8,0.93)',
     borderWidth: 1,
     borderColor: PraaniTheme.border,
     zIndex: 8,
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     width: 4,
     height: '100%',
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: 'rgba(238,243,238,0.22)',
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: MINT,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: '#0B1411',
     ...Platform.select({
       ios: {
         shadowColor: MINT,
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.7,
         shadowRadius: 6,
       },
-      web: { boxShadow: '0 0 8px rgba(46, 94, 78, 0.45)' },
+      web: { boxShadow: '0 0 8px rgba(143,209,168,0.45)' },
       default: {},
     }),
   },

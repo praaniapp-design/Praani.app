@@ -13,9 +13,9 @@ Committed in [`netlify.toml`](../netlify.toml):
 |----------|-----------------|
 | `EXPO_PUBLIC_SUPABASE_URL` | Leave **empty** (unlocks all content) |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Leave **empty** |
-| `MEDITO_APP_KEY` | Production key for the extended Listen library |
-| `MEDITO_CONTENT_BASE_URL` | `https://v2.api.medito.dev/` (or production URL) |
-| `MEDITO_AUTH_URL` | `https://auth.medito.dev/` |
+| `LISTEN_APP_KEY` | Production key for the extended Listen library |
+| `LISTEN_CONTENT_BASE_URL` | `https://v2.api.listen.dev/` (or production URL) |
+| `LISTEN_AUTH_URL` | `https://auth.listen.dev/` |
 | `EXPO_PUBLIC_SITE_URL` | `https://praani.app` |
 
 Do **not** set Stripe or `FREE_*_IDS` until billing is enabled.

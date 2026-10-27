@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
   },
   noticeText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.primary,
     textAlign: 'center',
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   phoneCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 18,
     paddingHorizontal: 18,
     paddingVertical: 16,
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
   },
   phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   prefixPill: {
-    backgroundColor: '#E7F3EC',
+    backgroundColor: '#1B2E26',
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 15,
@@ -655,17 +655,17 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.regular,
     fontSize: 17,
     color: PraaniTheme.ink,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#D7E6DE',
+    borderColor: '#1B2E26',
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
   phoneInput: { flex: 1, letterSpacing: 0.4 },
   otpHint: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
     marginTop: -2,
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: PraaniTheme.border,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
   },
   reassureText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   hero: { width: '100%', marginBottom: 8, position: 'relative' },
@@ -733,7 +733,7 @@ const styles = StyleSheet.create({
   },
   brandTag: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   heroTitle: {
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     height: 4,
     width: 72,
     borderRadius: 4,
-    backgroundColor: '#E6E1D8',
+    backgroundColor: '#1B2E26',
     overflow: 'hidden',
   },
   progressFill: {
@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
   },
   busyHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
     textAlign: 'center',
@@ -799,7 +799,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.danger,
     marginTop: 4,
@@ -816,7 +816,7 @@ const styles = StyleSheet.create({
   },
   errorBannerText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.danger,
     textAlign: 'center',

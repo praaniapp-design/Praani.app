@@ -6,11 +6,8 @@ export type HomeModalityId =
   | 'breathe'
   | 'meditate'
   | 'habits'
-  | 'guided'
-  | 'yoga_videos'
-  | 'stretch_videos'
-  | 'workout_videos'
-  | 'bk_meditation_videos'
+  | 'walk'
+  | 'yoga_sessions'
 
 export type HomeModalityConfig = {
   id: HomeModalityId
@@ -21,7 +18,7 @@ export type HomeModalityConfig = {
   accentColor: string
   route: keyof Pick<
     MainStackParamList,
-    'YogaHome' | 'BreathingScreen' | 'MeditoHome' | 'HabitsHome' | 'GuidedVideoHome'
+    'YogaHome' | 'BreathingScreen' | 'ResetExplore' | 'HabitsHome' | 'WalkHome' | 'GuidedVideoHome'
   >
   /** Optional params for GuidedVideoHome deep-links (e.g. yoga-only playlist). */
   routeParams?: MainStackParamList['GuidedVideoHome']
@@ -32,6 +29,7 @@ export type HomeModalityConfig = {
     | 'checkmark-done-outline'
     | 'videocam-outline'
     | 'leaf-outline'
+    | 'walk-outline'
 }
 
 export const HOME_MODALITIES: HomeModalityConfig[] = [
@@ -41,7 +39,7 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
     subtitle: 'Beginner to advanced',
     duration: '10 min',
     image: require('../../../assets/images/home/yoga-practice-bright.webp'),
-    accentColor: '#2E5E4E',
+    accentColor: '#3F6F58',
     route: 'YogaHome',
     icon: 'body-outline',
   },
@@ -51,18 +49,18 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
     subtitle: 'Calm in 2 minutes',
     duration: '2 min',
     image: require('../../../assets/images/home/breathe-practice-bright.webp'),
-    accentColor: '#2E5E4E',
+    accentColor: '#3F6F58',
     route: 'BreathingScreen',
     icon: 'ellipse-outline',
   },
   {
     id: 'meditate',
-    title: 'Meditate',
-    subtitle: 'Guided sessions',
-    duration: '10+ min',
+    title: 'Resets',
+    subtitle: 'Guided resets',
+    duration: '~1 min',
     image: require('../../../assets/images/home/meditate-practice-bright.webp'),
-    accentColor: '#3D5A4C',
-    route: 'MeditoHome',
+    accentColor: '#3F6F58',
+    route: 'ResetExplore',
     icon: 'play-circle-outline',
   },
   {
@@ -71,75 +69,41 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
     subtitle: 'Your daily practice',
     duration: 'Daily',
     image: require('../../../assets/images/home/habits-practice-bright.webp'),
-    accentColor: '#2E5E4E',
+    accentColor: '#3F6F58',
     route: 'HabitsHome',
     icon: 'checkmark-done-outline',
   },
   {
-    id: 'guided',
-    title: 'Guided videos',
-    subtitle: 'Breath · Calm · Workplace',
-    duration: 'Watch',
-    image: require('../../../assets/images/home/guided-videos-bright.webp'),
-    accentColor: '#2A5A4A',
-    route: 'GuidedVideoHome',
-    icon: 'leaf-outline',
+    id: 'walk',
+    title: 'Walk',
+    subtitle: 'Step outside · clear your head',
+    duration: '5–15 min',
+    image: require('../../../assets/images/home/home-walk-portrait.png'),
+    accentColor: '#3F6F58',
+    route: 'WalkHome',
+    icon: 'walk-outline',
   },
   {
-    id: 'yoga_videos',
-    title: 'Yoga videos',
-    subtitle: 'Desk yoga · Office break · Neck & shoulders',
-    duration: 'Watch',
+    id: 'yoga_sessions',
+    title: 'Yoga',
+    subtitle: 'Desk, morning and evening sessions',
+    duration: 'Guided',
     image: require('../../../assets/images/home/yoga-videos-bright.webp'),
-    accentColor: '#2E5E4E',
+    accentColor: '#3F6F58',
     route: 'GuidedVideoHome',
     routeParams: { library: 'yoga' },
     icon: 'body-outline',
   },
-  {
-    id: 'stretch_videos',
-    title: 'Stretch & mobility',
-    subtitle: 'Mobility · Recover',
-    duration: 'Watch',
-    image: require('../../../assets/images/home/stretch-videos-bright.png'),
-    accentColor: '#2E5E4E',
-    route: 'GuidedVideoHome',
-    routeParams: { library: 'stretch' },
-    icon: 'body-outline',
-  },
-  {
-    id: 'workout_videos',
-    title: 'Daily workout',
-    subtitle: 'Mon-Sun · Follow along',
-    duration: 'Watch',
-    image: require('../../../assets/images/home/workout-videos-bright.png'),
-    accentColor: '#2E5E4E',
-    route: 'GuidedVideoHome',
-    routeParams: { library: 'workout' },
-    icon: 'body-outline',
-  },
-  {
-    id: 'bk_meditation_videos',
-    title: 'Meditation videos',
-    subtitle: 'Raja Yoga · Sleep · Calm',
-    duration: 'Watch',
-    image: require('../../../assets/images/home/bk-meditation-bright.png'),
-    accentColor: '#3D5A4C',
-    route: 'GuidedVideoHome',
-    routeParams: { library: 'meditation' },
-    icon: 'leaf-outline',
-  },
 ]
 
 export const HOME_PRIMARY_MODALITIES = HOME_MODALITIES.filter(
-  (m) => m.id === 'yoga' || m.id === 'breathe' || m.id === 'meditate' || m.id === 'habits'
+  (m) =>
+    m.id === 'yoga' ||
+    m.id === 'breathe' ||
+    m.id === 'meditate' ||
+    m.id === 'habits' ||
+    m.id === 'walk'
 )
 
-export const HOME_MORE_MODALITIES = HOME_MODALITIES.filter(
-  (m) =>
-    m.id === 'guided' ||
-    m.id === 'yoga_videos' ||
-    m.id === 'stretch_videos' ||
-    m.id === 'workout_videos' ||
-    m.id === 'bk_meditation_videos'
-)
+/** No secondary shelf: everything yoga lives in the one Yoga hub. */
+export const HOME_MORE_MODALITIES: HomeModalityConfig[] = []

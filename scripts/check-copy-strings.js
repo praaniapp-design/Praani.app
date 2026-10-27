@@ -78,6 +78,41 @@ for (const file of files) {
   }
 }
 
+/**
+ * Banned words in user-visible strings (string literals only; comments are ignored).
+ * Praani is positioned for working professionals — never "bank" / "bank employee" / "reimbursement".
+ */
+const BANNED = [/\bbank(s|ing)?\b/i, /\breimburse(ment|d)?\b/i]
+const BANNED_SCAN = [
+  'constants/ProductCopy.ts',
+  'services/billing',
+  'moment/content',
+  'screens/KitJoinScreen.tsx',
+  'screens/HeadphoneClaimScreen.tsx',
+  'components/billing',
+  'components/membership',
+]
+const LITERAL_RE = /(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g
+function stripComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1')
+}
+const bannedFiles = []
+for (const g of BANNED_SCAN) walk(path.join(ROOT, g), bannedFiles)
+for (const file of bannedFiles) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, '/')
+  const src = stripComments(fs.readFileSync(file, 'utf8'))
+  let m
+  LITERAL_RE.lastIndex = 0
+  while ((m = LITERAL_RE.exec(src))) {
+    const value = m[2]
+    // Matching on lowercase input text (e.g. lower.includes('bank')) is logic, not copy.
+    if (/^[a-z]+$/.test(value) && value.length < 12) continue
+    for (const re of BANNED) {
+      if (re.test(value)) violations.push(`${rel}: banned word in "${value.slice(0, 80)}"`)
+    }
+  }
+}
+
 if (violations.length) {
   console.error('Copy lint failed — move strings into ProductCopy.ts:\n')
   for (const v of violations.slice(0, 40)) console.error('  ' + v)
@@ -85,4 +120,4 @@ if (violations.length) {
   process.exit(1)
 }
 
-console.log(`Copy lint OK (${files.length} membership/billing/profile files scanned).`)
+console.log(`Copy lint OK (${files.length} membership/billing/profile files scanned; ${bannedFiles.length} files checked for banned words).`)

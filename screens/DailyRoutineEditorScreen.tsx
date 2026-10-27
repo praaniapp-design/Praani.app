@@ -39,9 +39,7 @@ type PickerKind = 'breathe' | 'yoga' | 'listen' | 'walk' | null
 
 const YOGA_PICKS = YOGA_COURSES.filter((c) => c.duration_minutes <= 20).slice(0, 12)
 
-const LISTEN_PICKS = getBundledEssentialsCatalog()
-  .sessions.filter((t) => (t.durationMs ?? 0) <= 12 * 60 * 1000)
-  .slice(0, 10)
+const LISTEN_PICKS = getBundledEssentialsCatalog().sessions
 
 const BREATHE_PICKS = getBeginnerTechniques().slice(0, 8)
 
@@ -383,7 +381,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.8,
     color: HomeStudioTheme.leaf,
     marginBottom: 8,
@@ -428,7 +426,7 @@ const styles = StyleSheet.create({
   },
   stepBadgeText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.ink,
   },
   stepBody: { flex: 1 },
@@ -448,7 +446,7 @@ const styles = StyleSheet.create({
   stepActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   summary: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 4,
     marginBottom: 16,
@@ -465,7 +463,7 @@ const styles = StyleSheet.create({
   },
   addChipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
   resetBtn: { alignSelf: 'flex-start', marginBottom: 20, paddingVertical: 8 },
@@ -510,7 +508,7 @@ const styles = StyleSheet.create({
   },
   pickerRowSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 2,
   },

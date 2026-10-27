@@ -196,11 +196,11 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(26, 43, 37, 0.12)',
+    borderColor: 'rgba(220,235,225,0.12)',
   },
   count: {
     fontFamily: HomeFonts.bold,

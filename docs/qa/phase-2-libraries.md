@@ -2,7 +2,7 @@
 
 Run after Phase 1 P0 = 0 on the target platform.
 
-**Web build:** post–`3a4bd2f` + Phase 2 fixes (BreatheTheme.phase, Yoga Explore entry, Medito soundscapes card, GuidedVideo safe leave).  
+**Web build:** post–`3a4bd2f` + Phase 2 fixes (BreatheTheme.phase, Yoga Explore entry, Listen soundscapes card, GuidedVideo safe leave).  
 **Android / iOS:** ☐
 
 Columns: `entry | content id | open OK | play OK | back stops | wrong content | notes`
@@ -40,7 +40,7 @@ Columns: `entry | content id | open OK | play OK | back stops | wrong content | 
 | Entry | Content id | Open | Play | Back stops | Notes |
 |-------|------------|------|------|------------|-------|
 | Essentials Power of Love | legacy-power-of-love | Pass | Pass | Pass | Phase 1 |
-| Soundscapes card → backgrounds | MeditoBackgroundSounds | Pass (wired) | — | — | Was unused component (F-017) |
+| Soundscapes card → backgrounds | ListenBackgroundSounds | Pass (wired) | — | — | Was unused component (F-017) |
 | Ambient on player | hasBackgroundSound | ☐ | ☐ | ☐ | |
 | CDN fail | — | ☐ | ☐ | ☐ | Needs network block |
 

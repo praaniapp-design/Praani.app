@@ -77,14 +77,14 @@ const styles = StyleSheet.create({
   },
   pillText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     color: HomeStudioTheme.leaf,
   },
   benefit: {
     flex: 1,
     minWidth: 0,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: BreatheTheme.textSecondary,
   },

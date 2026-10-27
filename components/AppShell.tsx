@@ -7,6 +7,7 @@ import useColorScheme from '../hooks/useColorScheme'
 import { useNotificationBootstrap } from '../hooks/useNotificationBootstrap'
 import useSetNavigationBarColor from '../hooks/useSetNavigationBarColor'
 import Navigation from '../navigation'
+import { installErrorHook } from '../services/monitoring/errorHook'
 import { BillingBootstrapRunner } from './billing/BillingBootstrapRunner'
 import { BillingPaywallProvider } from './billing/BillingPaywallProvider'
 import { SessionRecoveryModal } from './billing/SessionRecoveryModal'
@@ -18,6 +19,7 @@ import { PwaInstallProvider } from '../hooks/usePwaInstall'
 
 function NotificationBootstrap() {
   useNotificationBootstrap()
+  React.useEffect(() => installErrorHook(), [])
   return null
 }
 

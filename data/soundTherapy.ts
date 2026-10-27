@@ -1,4 +1,4 @@
-/** Cover art keys for the Sound tab (Medito ambient loops). */
+/** Cover art keys for the Sound tab (bundled CC0 loops, services/sounds/soundLoops). */
 export const SOUND_COVER_IMAGES: Record<string, number> = {
   meditate1: require('../assets/images/meditate1.jpg'),
   meditate2: require('../assets/images/meditate2.jpg'),

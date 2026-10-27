@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     alignItems: 'center',
     justifyContent: 'center',
     paddingLeft: 2,
@@ -87,6 +87,6 @@ const styles = StyleSheet.create({
   text: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: '#EEF3EE',
   },
 })

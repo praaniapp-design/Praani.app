@@ -41,7 +41,7 @@ const BREATHE_PICKS = getVisibleTechniques().slice(0, 10)
 
 const MOVE_PICKS = YOGA_COURSES.filter((c) => c.duration_minutes <= 30).slice(0, 14)
 
-const LISTEN_PICKS = getBundledEssentialsCatalog().sessions.slice(0, 12)
+const LISTEN_PICKS = getBundledEssentialsCatalog().sessions
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type PickerKind = JourneyBlockType | null
@@ -261,12 +261,12 @@ export default function JourneyBuilderScreen({ navigation }: Props) {
         )}
 
         {picker === 'listen' && (
-          <PickerSection title="Add listen" onClose={() => setPicker(null)}>
+          <PickerSection title="Add a reset" onClose={() => setPicker(null)}>
             {LISTEN_PICKS.map((s) => (
               <PickerRow
                 key={s.id}
                 label={s.title}
-                sub={`${Math.max(1, Math.round((s.durationMs ?? 0) / 60000))} min`}
+                sub={`${s.durationLabel} · guided reset`}
                 onPress={() => addListen(s)}
               />
             ))}
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginBottom: 8,
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
   },
   stepBadgeText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
   },
   stepBody: { flex: 1 },
   stepModality: {
@@ -544,13 +544,13 @@ const styles = StyleSheet.create({
   },
   stepSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     marginTop: 1,
   },
   stepActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   summary: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     marginVertical: 12,
   },
   addRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
   },
   pickerRowSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     marginTop: 2,
   },
   durRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
@@ -613,6 +613,6 @@ const styles = StyleSheet.create({
   },
   durPillText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
   },
 })

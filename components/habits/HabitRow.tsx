@@ -74,7 +74,7 @@ export function HabitRow({
             ) : null}
           </View>
           <View style={[styles.check, doneToday && styles.checkOn]}>
-            {doneToday ? <Icon name="checkmark" size={16} color="#12241F" /> : null}
+            {doneToday ? <Icon name="checkmark" size={16} color="#0B1411" /> : null}
           </View>
         </View>
       </HabitGlassCard>
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   streak: {
     fontFamily: NumericFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     marginTop: 3,
   },

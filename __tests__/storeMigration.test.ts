@@ -13,6 +13,7 @@ describe('store migration persist v17 expectations', () => {
         planExpiresAt: null,
         lastSyncedAt: null,
         bootstrapComplete: false,
+        entitlementsChecked: false,
         deviceWelcomeComplete: false,
         linkedEmail: null,
         username: null,
@@ -31,6 +32,7 @@ describe('store migration persist v17 expectations', () => {
         'bootstrapComplete',
         'deviceWelcomeComplete',
         'displayName',
+        'entitlementsChecked',
         'installId',
         'isPhoneVerified',
         'isPro',
@@ -69,6 +71,7 @@ describe('store migration persist v17 expectations', () => {
     expect(Object.keys(membershipPromptInitialState).sort()).toEqual(
       [
         'appOpenCount',
+        'deferredFirstCompletion',
         'dismissedUntil',
         'firstCompletionShown',
         'homeStripDismissedUntil',

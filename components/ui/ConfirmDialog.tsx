@@ -59,7 +59,7 @@ export function ConfirmDialog({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(26, 43, 37, 0.45)',
+    backgroundColor: 'rgba(5,10,8,0.45)',
     justifyContent: 'center',
     padding: PraaniTheme.spacing.xxl,
   },

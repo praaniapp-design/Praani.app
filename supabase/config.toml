@@ -428,7 +428,10 @@ verify_jwt = true
 [functions.reconcile-membership-payment]
 verify_jwt = true
 
-[functions.submit-headphone-claim]
+[functions.submit-welcome-kit-claim]
+verify_jwt = true
+
+[functions.update-welcome-kit-claim]
 verify_jwt = true
 
 [functions.verify-org-email]

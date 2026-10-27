@@ -17,8 +17,16 @@ function currentEntry(): string | null {
 /** Remember a shared membership or kit link before welcome replaces the URL. */
 export function capturePendingEntryPath(): void {
   try {
+    if (typeof window === 'undefined') {
+      return
+    }
     const entry = currentEntry()
-    if (!entry || typeof window === 'undefined') {
+    if (!entry) {
+      // A fresh visit to another deep link wins over an older shared link from this tab.
+      const path = window.location.pathname.replace(/\/$/, '')
+      if (path && path !== '/') {
+        window.sessionStorage.removeItem(STORAGE_KEY)
+      }
       return
     }
     window.sessionStorage.setItem(STORAGE_KEY, entry)
@@ -66,6 +74,21 @@ export function takePendingEntryPath(): string | null {
     return stored
   } catch {
     return null
+  }
+}
+
+/** The shared link has been honoured (its screen is on screen now): drop it so a later reload of '/' stays on Home. */
+export function clearPendingEntryPath(prefix: '/membership' | '/join'): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+  try {
+    const stored = window.sessionStorage.getItem(STORAGE_KEY)
+    if (stored && (stored === prefix || stored.startsWith(prefix))) {
+      window.sessionStorage.removeItem(STORAGE_KEY)
+    }
+  } catch {
+    /* ignore */
   }
 }
 

@@ -96,7 +96,7 @@ describe('recommendFromMoodPill', () => {
       const routes = new Set(MOOD_PILL_POOLS[pill].map((r) => r.route))
       expect(routes.has('BreathingSession')).toBe(true)
       expect(routes.has('GuidedSession')).toBe(true)
-      expect(routes.has('MeditoPlayer')).toBe(true)
+      expect(routes.has('MomentHome')).toBe(true) // guided voice reset
     }
   })
 
@@ -136,7 +136,7 @@ describe('recommendFromCheckin', () => {
   it('uses acute-stress pool when stress is very high', () => {
     const date = new Date('2026-08-10T12:00:00Z')
     const rec = recommendFromCheckin('energy', 9, 10, date)
-    expect(['BreathingSession', 'GuidedSession', 'MeditoPlayer']).toContain(rec.route)
+    expect(['BreathingSession', 'GuidedSession', 'MomentHome']).toContain(rec.route)
   })
 })
 
@@ -165,10 +165,11 @@ describe('recommendation preset ids', () => {
     }
   })
 
-  it('every MeditoPlayer trackId exists in essentials catalog', () => {
+  it('every reset recommendation opens a real Praani reset (no Listen)', () => {
     const catalogIds = new Set(getBundledEssentialsCatalog().sessions.map((s) => s.id))
     for (const rec of allMoodPillPresets()) {
-      if (rec.route !== 'MeditoPlayer') {
+      expect(rec.route).not.toMatch(/Listen/)
+      if (rec.route !== 'MomentHome') {
         continue
       }
       const params = rec.params as { trackId?: string } | undefined

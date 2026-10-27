@@ -3,7 +3,9 @@
  * Next video always stays inside the same playlist.
  */
 
+import { EXTERNAL_VIDEO_ENABLED } from './externalVideo'
 import { DESK_YOGA_VIDEOS } from './deskYogaVideos'
+import { HUB_YOGA_PLAYLISTS, curateVideos, isCuratedPlaylist } from './deskYogaCuration'
 import { PSYCH_HUB_WORKPLACE_VIDEOS } from './psychHubWorkplaceVideos'
 import { YOGA_7_DAY_BEGINNER_VIDEOS } from './yoga7DayBeginnerVideos'
 import { YOGA_30_DAY_VIDEOS } from './yoga30DayVideos'
@@ -120,7 +122,7 @@ export type GuidedPlaylist = {
   library?: GuidedLibraryId
 }
 
-export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
+const GUIDED_PLAYLISTS_CATALOGUE: GuidedPlaylist[] = [
   {
     id: 'breathe_calm_playlist',
     title: 'Guided breath',
@@ -139,7 +141,7 @@ export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
     subtitle: 'Corporate wellness course — 9 animated lessons for employee wellbeing',
     kind: 'course',
     category: 'corporate_employee_mental_emotional_wellness',
-    badges: ['Corporate Course', 'Faceless Animation', 'HR Approved'],
+    badges: ['Corporate Course', 'Faceless Animation'],
     youtubePlaylistId: 'PLvoiraEd_KmSDoSfIJLLW18d5OnKTQMQp',
     channel: 'The Code Lucky',
     autoplayNext: true,
@@ -151,7 +153,7 @@ export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
     subtitle: 'Psych Hub · 25 faceless animated lessons for employee mental health',
     kind: 'course',
     category: 'corporate_employee_mental_emotional_wellness',
-    badges: ['Faceless Animation', 'Psych Hub', 'HR Approved', 'Desk Friendly'],
+    badges: ['Faceless Animation', 'Psych Hub', 'Desk Friendly'],
     youtubePlaylistId: 'PLIvnz6vjrZYcnNRQVDUD3fkdaCsORy-qb',
     channel: 'Psych Hub',
     autoplayNext: false,
@@ -378,7 +380,7 @@ export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
     kind: 'course',
     category: 'stretch_mobility',
     badges: ['Stretch', 'Mobility', 'Follow along'],
-    channel: 'Praani Stretch',
+    channel: 'Free stretch videos on YouTube · various creators',
     autoplayNext: false,
     showInStudioHub: false,
     library: 'stretch',
@@ -398,12 +400,12 @@ export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
   },
   {
     id: 'bk_meditation_playlist',
-    title: 'Meditation videos',
-    displayTitle: 'Meditation videos',
-    subtitle: 'Raja Yoga and sleep meditations',
+    title: 'Raja Yoga videos',
+    displayTitle: 'Raja Yoga videos',
+    subtitle: 'Raja Yoga and sleep practices',
     kind: 'course',
     category: 'bk_meditation',
-    badges: ['Meditation', 'Raja Yoga', 'Brahma Kumaris'],
+    badges: ['Stillness', 'Raja Yoga', 'Brahma Kumaris'],
     channel: 'Brahma Kumaris',
     autoplayNext: false,
     showInStudioHub: false,
@@ -411,7 +413,7 @@ export const GUIDED_PLAYLISTS: GuidedPlaylist[] = [
   },
 ]
 
-export const GUIDED_VIDEOS: GuidedVideo[] = [
+const GUIDED_VIDEOS_CATALOGUE: GuidedVideo[] = [
   {
     id: 'breath-478-sleep',
     youtubeId: 'vBQ2HsNfFs0',
@@ -699,6 +701,19 @@ export const GUIDED_VIDEOS: GuidedVideo[] = [
   ...BK_MEDITATION_VIDEOS,
 ]
 
+/**
+ * Praani ships only its own content. The follow-along video catalogue above came from third-party
+ * creators, so it is switched off: every list the app reads is empty and no screen offers a video.
+ * The raw catalogue stays here, dormant, until written permission exists (see docs/TODO-THIRD-PARTY-VIDEO-PERMISSION.md).
+ */
+export const GUIDED_PLAYLISTS: GuidedPlaylist[] = EXTERNAL_VIDEO_ENABLED
+  ? GUIDED_PLAYLISTS_CATALOGUE
+  : []
+export const GUIDED_VIDEOS: GuidedVideo[] = EXTERNAL_VIDEO_ENABLED ? GUIDED_VIDEOS_CATALOGUE : []
+/** Dormant catalogue for audits and tests only. Never import this into app UI. */
+export const DORMANT_GUIDED_VIDEOS: GuidedVideo[] = GUIDED_VIDEOS_CATALOGUE
+export const DORMANT_GUIDED_PLAYLISTS: GuidedPlaylist[] = GUIDED_PLAYLISTS_CATALOGUE
+
 const BY_ID = new Map(GUIDED_VIDEOS.map((v) => [v.id, v]))
 const PLAYLIST_BY_ID = new Map(GUIDED_PLAYLISTS.map((p) => [p.id, p]))
 
@@ -711,7 +726,10 @@ export function activeGuidedPlaylists(): GuidedPlaylist[] {
 
 /** Yoga Wellness-library courses that have at least one video. */
 export function activeYogaPlaylists(): GuidedPlaylist[] {
-  return GUIDED_PLAYLISTS.filter((p) => p.library === 'yoga' && videosForPlaylist(p.id).length > 0)
+  // Desk yoga hub: only the desk-relevant playlists, in HUB_YOGA_PLAYLISTS order (see deskYogaCuration).
+  return HUB_YOGA_PLAYLISTS.map((id) => PLAYLIST_BY_ID.get(id)).filter(
+    (p): p is GuidedPlaylist => !!p && p.library === 'yoga' && videosForPlaylist(p.id).length > 0
+  )
 }
 
 /** Stretch & Mobility library courses that have at least one video. */
@@ -751,8 +769,37 @@ export function getGuidedPlaylist(id: GuidedPlaylistId): GuidedPlaylist | undefi
   return PLAYLIST_BY_ID.get(id)
 }
 
+const RAW_SORTED = (id: GuidedPlaylistId) =>
+  GUIDED_VIDEOS.filter((v) => v.playlistId === id).sort((a, b) => a.order - b.order)
+
+/** Every video of the curated playlists in hub order, for de-duplication. */
+const CURATED_ALL: GuidedVideo[] = [
+  ...HUB_YOGA_PLAYLISTS.flatMap((id) => RAW_SORTED(id)),
+  ...RAW_SORTED('stretch_mobility_playlist'),
+]
+const CURATED_CACHE = new Map<GuidedPlaylistId, GuidedVideo[]>()
+
+/** Full imported catalogue for a playlist, before workday curation (tests, audits, restore). */
+export function rawVideosForPlaylist(playlistId: GuidedPlaylistId): GuidedVideo[] {
+  return RAW_SORTED(playlistId)
+}
+
+/** Every yoga-library playlist, including those kept out of the Desk yoga hub. */
+export function allYogaLibraryPlaylists(): GuidedPlaylist[] {
+  return GUIDED_PLAYLISTS.filter((p) => p.library === 'yoga')
+}
+
+/** Playlist videos. Desk yoga + stretch go through the workday curation; other playlists are unchanged. */
 export function videosForPlaylist(playlistId: GuidedPlaylistId): GuidedVideo[] {
-  return GUIDED_VIDEOS.filter((v) => v.playlistId === playlistId).sort((a, b) => a.order - b.order)
+  if (!isCuratedPlaylist(playlistId)) {
+    return RAW_SORTED(playlistId)
+  }
+  let hit = CURATED_CACHE.get(playlistId)
+  if (!hit) {
+    hit = curateVideos(playlistId, RAW_SORTED(playlistId), CURATED_ALL)
+    CURATED_CACHE.set(playlistId, hit)
+  }
+  return hit
 }
 
 /** First lesson in a playlist stays open as a preview. */
@@ -853,4 +900,12 @@ export function resolveGuidedPlaybackWindow(video: GuidedVideo): {
   const endPadSec = Math.max(0, playlist?.playbackTrim?.endPadSec ?? 0)
   const endAtSec = Math.max(0, video.playbackTrim?.endAtSec ?? 0)
   return { startSec, endPadSec, endAtSec }
+}
+
+// Lesson counts in titles follow what the hub actually shows (curated), never a stale number.
+for (const p of GUIDED_PLAYLISTS) {
+  if (p.displayTitle && isCuratedPlaylist(p.id)) {
+    const n = videosForPlaylist(p.id).length
+    p.displayTitle = p.displayTitle.replace(/\(\d+ Lessons\)/, `(${n} Lessons)`)
+  }
 }

@@ -1,0 +1,326 @@
+{
+ "b-hold": {
+  "dur": 0.809796,
+  "hash": "0171d21eb6",
+  "lufs": -16.4,
+  "tp": -2.6
+ },
+ "b-hum": {
+  "dur": 2.377143,
+  "hash": "5a56cd29d5",
+  "lufs": -16.4,
+  "tp": -3.7
+ },
+ "b-in": {
+  "dur": 1.07102,
+  "hash": "2bf363456f",
+  "lufs": -16.4,
+  "tp": -4.4
+ },
+ "b-intro": {
+  "dur": 5.955918,
+  "hash": "4c0af4d056",
+  "lufs": -16.6,
+  "tp": -3.4
+ },
+ "b-mid-hold": {
+  "dur": 1.462857,
+  "hash": "8142c89c44",
+  "lufs": -16.3,
+  "tp": -3.8
+ },
+ "b-mid-out": {
+  "dur": 2.089796,
+  "hash": "f4d98263f7",
+  "lufs": -16.4,
+  "tp": -4.5
+ },
+ "b-out": {
+  "dur": 1.358367,
+  "hash": "b2874e2236",
+  "lufs": -16.4,
+  "tp": -5.2
+ },
+ "b-outro": {
+  "dur": 2.951837,
+  "hash": "110a2f5c11",
+  "lufs": -16.4,
+  "tp": -5.5
+ },
+ "b-sigh": {
+  "dur": 1.645714,
+  "hash": "7a4353ee69",
+  "lufs": -16.4,
+  "tp": -2.9
+ },
+ "bi-478": {
+  "dur": 9.639184,
+  "hash": "d429bc757c",
+  "lufs": -16.5,
+  "tp": -2.6
+ },
+ "bi-sigh": {
+  "dur": 9.665306,
+  "hash": "4c0df1be01",
+  "lufs": -16.5,
+  "tp": -3.0
+ },
+ "h-bound-angle": {
+  "dur": 2.638367,
+  "hash": "d8e9cf758b",
+  "lufs": -16.7,
+  "tp": -2.8
+ },
+ "h-bridge": {
+  "dur": 5.799184,
+  "hash": "23a36ef188",
+  "lufs": -15.8,
+  "tp": -2.7
+ },
+ "h-cat-cow": {
+  "dur": 7.601633,
+  "hash": "7c4d8a3a88",
+  "lufs": -16.2,
+  "tp": -2.6
+ },
+ "h-cat-flow": {
+  "dur": 1.593469,
+  "hash": "f684280d38",
+  "lufs": -16.4,
+  "tp": -3.9
+ },
+ "h-child": {
+  "dur": 3.918367,
+  "hash": "e4f915bbf7",
+  "lufs": -16.2,
+  "tp": -3.9
+ },
+ "h-child-wide": {
+  "dur": 1.959184,
+  "hash": "66d3681907",
+  "lufs": -16.4,
+  "tp": -3.5
+ },
+ "h-desk-fold": {
+  "dur": 8.85551,
+  "hash": "fa372406fd",
+  "lufs": -16.3,
+  "tp": -3.6
+ },
+ "h-dog": {
+  "dur": 5.381224,
+  "hash": "742f675245",
+  "lufs": -16.3,
+  "tp": -2.7
+ },
+ "h-final-rest": {
+  "dur": 5.381224,
+  "hash": "6a813b7e2c",
+  "lufs": -16.6,
+  "tp": -4.3
+ },
+ "h-knee-hug-l": {
+  "dur": 1.880816,
+  "hash": "cce05795b6",
+  "lufs": -16.4,
+  "tp": -4.0
+ },
+ "h-knee-hug-r": {
+  "dur": 1.776327,
+  "hash": "cce05795b6",
+  "lufs": -16.3,
+  "tp": -3.2
+ },
+ "h-lie-settle": {
+  "dur": 2.56,
+  "hash": "2eab05930b",
+  "lufs": -16.4,
+  "tp": -3.1
+ },
+ "h-lunge-l": {
+  "dur": 5.276735,
+  "hash": "2b06029702",
+  "lufs": -16.1,
+  "tp": -2.7
+ },
+ "h-lunge-r": {
+  "dur": 4.780408,
+  "hash": "2b06029702",
+  "lufs": -16.3,
+  "tp": -2.5
+ },
+ "h-night-rest": {
+  "dur": 6.50449,
+  "hash": "e61889fa12",
+  "lufs": -16.2,
+  "tp": -2.8
+ },
+ "h-reclining-bound": {
+  "dur": 4.310204,
+  "hash": "e9489000df",
+  "lufs": -16.0,
+  "tp": -4.9
+ },
+ "h-seated-fold": {
+  "dur": 2.168163,
+  "hash": "0581313cf8",
+  "lufs": -16.4,
+  "tp": -4.9
+ },
+ "h-sit-settle": {
+  "dur": 2.742857,
+  "hash": "b9221cce76",
+  "lufs": -16.9,
+  "tp": -3.0
+ },
+ "h-sup-twist-l": {
+  "dur": 2.690612,
+  "hash": "f62603e970",
+  "lufs": -16.4,
+  "tp": -3.0
+ },
+ "h-sup-twist-r": {
+  "dur": 3.160816,
+  "hash": "f62603e970",
+  "lufs": -16.4,
+  "tp": -2.6
+ },
+ "i-desk-between": {
+  "dur": 14.680816,
+  "hash": "c74a39623d",
+  "lufs": -16.5,
+  "tp": -2.4
+ },
+ "i-desk-endofday": {
+  "dur": 11.075918,
+  "hash": "cac1f92b30",
+  "lufs": -16.5,
+  "tp": -2.8
+ },
+ "i-desk-neck": {
+  "dur": 11.833469,
+  "hash": "cfcfbe4d36",
+  "lufs": -16.5,
+  "tp": -2.7
+ },
+ "i-desk-shoulders": {
+  "dur": 13.479184,
+  "hash": "287c8621f4",
+  "lufs": -16.6,
+  "tp": -2.5
+ },
+ "i-desk-spine": {
+  "dur": 11.833469,
+  "hash": "6c85066ae2",
+  "lufs": -16.5,
+  "tp": -2.5
+ },
+ "i-evening-winddown": {
+  "dur": 11.128163,
+  "hash": "12e3300856",
+  "lufs": -16.5,
+  "tp": -2.6
+ },
+ "i-morning-wakeup": {
+  "dur": 15.15102,
+  "hash": "8511677d94",
+  "lufs": -16.2,
+  "tp": -2.6
+ },
+ "i-night-restorative": {
+  "dur": 15.412245,
+  "hash": "1ef62fc50c",
+  "lufs": -16.7,
+  "tp": -4.6
+ },
+ "m-bound-angle": {
+  "dur": 7.444898,
+  "hash": "ad69a0c311",
+  "lufs": -16.4,
+  "tp": -2.7
+ },
+ "m-bridge": {
+  "dur": 10.475102,
+  "hash": "c2bed516ef",
+  "lufs": -16.4,
+  "tp": -2.9
+ },
+ "m-cactus": {
+  "dur": 10.840816,
+  "hash": "834dd2b6c8",
+  "lufs": -16.6,
+  "tp": -2.7
+ },
+ "m-cat": {
+  "dur": 7.915102,
+  "hash": "a94a44e567",
+  "lufs": -16.6,
+  "tp": -4.2
+ },
+ "m-cat-flow": {
+  "dur": 10.083265,
+  "hash": "891d02e962",
+  "lufs": -16.3,
+  "tp": -4.2
+ },
+ "m-child": {
+  "dur": 5.616327,
+  "hash": "feccdafcd2",
+  "lufs": -16.7,
+  "tp": -2.7
+ },
+ "m-child-wide": {
+  "dur": 10.187755,
+  "hash": "1ef1632899",
+  "lufs": -16.3,
+  "tp": -2.4
+ },
+ "m-chin-tuck": {
+  "dur": 9.717551,
+  "hash": "9c1c62a9dd",
+  "lufs": -16.4,
+  "tp": -2.7
+ },
+ "m-clasp-behind": {
+  "dur": 8.620408,
+  "hash": "e6bae3cad7",
+  "lufs": -16.5,
+  "tp": -2.8
+ },
+ "m-cow": {
+  "dur": 5.093878,
+  "hash": "cdffb8d63e",
+  "lufs": -16.5,
+  "tp": -2.9
+ },
+ "m-dog": {
+  "dur": 10.501224,
+  "hash": "e216a708a5",
+  "lufs": -16.8,
+  "tp": -3.5
+ },
+ "m-eagle-r": {
+  "dur": 11.363265,
+  "hash": "433c5de7fd",
+  "lufs": -16.4,
+  "tp": -3.0
+ },
+ "m-fold": {
+  "dur": 10.631837,
+  "hash": "47d329ccea",
+  "lufs": -16.8,
+  "tp": -2.5
+ },
+ "m-fold-out": {
+  "dur": 7.314286,
+  "hash": "72a8402558",
+  "lufs": -16.5,
+  "tp": -2.5
+ },
+ "m-fold-soft": {
+  "dur": 7.57551,
+  "hash": "5f5ac698f1",
+  "lufs": -16.8,
+  "tp": -2.6
+ }
+}

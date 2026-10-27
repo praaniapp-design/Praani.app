@@ -6,26 +6,27 @@ import {
   StyleSheet,
   Animated,
   useWindowDimensions,
-  Image,
   type LayoutChangeEvent,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import {
+  Atmosphere,
+  Button as DsButton,
+  PressScale,
+  Sphere,
+  Text as DsText,
+} from '../components/ds'
+import Theme from '../constants/theme'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import {
-  getYogaCourseById,
-  getYogaCourseCover,
-  MORNING_ROUTINE,
-  POSE_MAP,
-  YogaPose,
-} from '../data/yoga-data'
+import { getYogaCourseById, MORNING_ROUTINE, POSE_MAP, YogaPose } from '../data/yoga-data'
 import { resolveCourseSchedule } from '../data/yoga-courses'
 import YogaTheme from '../constants/YogaTheme'
 import YogaSessionTheme from '../constants/YogaSessionTheme'
-import { HomeStudioTheme } from '../constants/HomeStudioTheme'
-import { HomeFonts } from '../constants/HomeTypography'
+import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { useSessionTimer } from '../hooks/useSessionTimer'
 import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
@@ -110,7 +111,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   const hasSession = isCustom || !!course
   const insets = useSafeAreaInsets()
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()
-  const ringSize = windowHeight < 700 ? 108 : 126
+  const ringSize = windowHeight < 700 ? 116 : 136
   const topChrome = (insets.top > 0 ? 0 : 8) + 8 + YogaTheme.session.progressGap + 44
   const dockHeight = estimateSessionDockHeight(windowHeight, ringSize)
   const stageWidth = Math.max(180, windowWidth - 32)
@@ -314,52 +315,78 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
 
   if (!sessionStarted && state !== 'complete') {
     return (
-      <SafeAreaView style={styles.readySafe} edges={['top', 'bottom']}>
-        <View style={styles.readyContent}>
-          <HeaderBackButton
-            onPress={() => (resetCtx ? resetBack() : handleExitSession())}
-            color={YogaTheme.textPrimary}
-            style={{ alignSelf: 'flex-start' }}
-          />
-          {!isCustom && course ? (
-            <Image
-              source={getYogaCourseCover(course.id)}
-              style={styles.readyPhoto}
-              resizeMode="cover"
+      <View style={{ flex: 1, backgroundColor: Theme.color.bg }}>
+        <Atmosphere />
+        <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+          <View style={styles.readyContent}>
+            <PressScale
+              onPress={() => (resetCtx ? resetBack() : handleExitSession())}
+              accessibilityLabel="Back"
+              style={{
+                width: 44,
+                height: 44,
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginLeft: -12,
+              }}
+            >
+              <DsText variant="body">‹</DsText>
+            </PressScale>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <Sphere size={120} />
+              <DsText
+                variant="eyebrow"
+                tone="accent"
+                style={{ marginTop: 16, textAlign: 'center' }}
+              >
+                {`${durationMinutes} MIN · ${sequence.length} POSES`}
+              </DsText>
+              <DsText variant="display" style={{ marginTop: 8, textAlign: 'center' }}>
+                {sessionTitle}
+              </DsText>
+              <DsText
+                variant="body"
+                tone="secondary"
+                style={{ marginTop: 12, textAlign: 'center', maxWidth: 300 }}
+              >
+                {sessionBenefitHeadline}
+              </DsText>
+              {firstPose ? (
+                <DsText
+                  variant="caption"
+                  tone="warm"
+                  style={{ marginTop: 12, textAlign: 'center' }}
+                >
+                  Opens with {firstPose.english_name}
+                </DsText>
+              ) : null}
+            </View>
+            <DsText
+              variant="caption"
+              tone="secondary"
+              style={{ textAlign: 'center', marginBottom: 16 }}
+            >
+              Move at your own pace. Tap i for full pose instructions.
+            </DsText>
+            <DsButton
+              label="Start session"
+              play
+              meta={`${durationMinutes} min`}
+              onPress={() => {
+                setSessionStarted(true)
+                setInterludeOpen(true)
+              }}
             />
-          ) : firstPose ? (
-            <PoseIllustration poseSlug={firstPose.slug} style={styles.readyImage} />
+          </View>
+          {resetCtx ? (
+            <ResetFlowNextButton
+              floating
+              onPress={handleResetNext}
+              label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
+            />
           ) : null}
-          <Text style={styles.readyTitleSerif}>{sessionTitle}</Text>
-          <Text style={styles.readySub}>
-            {durationMinutes} min · {sequence.length} poses
-          </Text>
-          <Text style={styles.readyBenefit}>{sessionBenefitHeadline}</Text>
-          {firstPose ? (
-            <Text style={styles.readyPose}>Opens with {firstPose.english_name}</Text>
-          ) : null}
-          <Text style={styles.readySafety}>
-            Move at your own pace — tap i during practice for full pose instructions.
-          </Text>
-          <TouchableOpacity
-            style={styles.readyBtn}
-            onPress={() => {
-              setSessionStarted(true)
-              setInterludeOpen(true)
-            }}
-            activeOpacity={0.88}
-          >
-            <Text style={styles.readyBtnText}>Start session</Text>
-          </TouchableOpacity>
-        </View>
-        {resetCtx ? (
-          <ResetFlowNextButton
-            floating
-            onPress={handleResetNext}
-            label={resetCtx.canGoNext ? 'Next session' : 'Finish flow'}
-          />
-        ) : null}
-      </SafeAreaView>
+        </SafeAreaView>
+      </View>
     )
   }
 
@@ -418,11 +445,14 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
             marginBottom={YogaTheme.session.progressGap}
           />
           <View style={styles.topBarRow} pointerEvents="box-none">
-            <HeaderBackButton
-              onPress={handleExitSession}
-              color={YogaTheme.textPrimary}
-              accessibilityLabel="Leave session"
-            />
+            <View style={styles.chromeDisc}>
+              <HeaderBackButton
+                onPress={handleExitSession}
+                color={YogaSessionTheme.chromeInk}
+                accessibilityLabel="Leave session"
+                style={styles.chromeDiscHit}
+              />
+            </View>
             <View style={styles.progressPill} pointerEvents="none">
               <Text style={styles.progressPillText}>
                 {currentPoseIndex + 1} / {sequence.length}
@@ -433,11 +463,10 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
             </Text>
             <View style={styles.headerActions}>
               <SessionHeaderButton
-                bare
+                variant="chrome"
                 icon="close"
                 onPress={handleExitSession}
                 accessibilityLabel="Exit session"
-                iconColor={YogaTheme.textPrimary}
               />
             </View>
           </View>
@@ -675,8 +704,24 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
-    color: YogaTheme.textPrimary,
+    fontSize: 14,
+    letterSpacing: -0.15,
+    color: YogaSessionTheme.chromeInk,
+  },
+  chromeDisc: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: YogaSessionTheme.chromeBg,
+    borderWidth: 2,
+    borderColor: YogaSessionTheme.chromeBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...PraaniTheme.shadowCard,
+  },
+  chromeDiscHit: {
+    width: 44,
+    height: 44,
   },
   stage: {
     flex: 1,
@@ -693,17 +738,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     paddingHorizontal: 24,
-    paddingTop: 4,
-    paddingBottom: 2,
+    paddingTop: 6,
+    paddingBottom: 4,
   },
   poseNameText: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 22,
-    fontWeight: '700',
+    fontFamily: DisplayFonts.semiBold,
+    fontSize: 26,
+    fontWeight: '600',
     color: YogaSessionTheme.poseName,
-    letterSpacing: -0.4,
+    letterSpacing: -0.45,
     textAlign: 'center',
     maxWidth: '82%',
+    lineHeight: 32,
   },
   coachLine: {
     fontFamily: HomeFonts.semiBold,
@@ -716,7 +762,7 @@ const styles = StyleSheet.create({
   },
   benefitLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: YogaTheme.textSecondary,
     textAlign: 'center',
     lineHeight: 18,
@@ -725,7 +771,8 @@ const styles = StyleSheet.create({
   },
   dock: {
     paddingHorizontal: 16,
-    paddingBottom: 4,
+    paddingBottom: 8,
+    paddingTop: 2,
   },
   dockHidden: {
     opacity: 0,
@@ -733,7 +780,7 @@ const styles = StyleSheet.create({
   },
   instructionLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: YogaTheme.textSecondary,
     lineHeight: 19,
     textAlign: 'center',
@@ -764,11 +811,12 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   readyTitleSerif: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 32,
+    fontFamily: DisplayFonts.bold,
+    fontSize: 34,
     color: YogaTheme.textPrimary,
     textAlign: 'center',
     marginBottom: 8,
+    letterSpacing: -0.6,
   },
   readyBenefit: {
     fontFamily: HomeFonts.medium,
@@ -779,17 +827,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   progressPill: {
-    backgroundColor: 'rgba(255, 251, 246, 0.55)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    backgroundColor: YogaSessionTheme.chromeBg,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(26, 43, 37, 0.08)',
+    borderWidth: 2,
+    borderColor: YogaSessionTheme.chromeBorderSoft,
+    ...PraaniTheme.shadowCard,
   },
   progressPillText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
-    color: YogaTheme.textPrimary,
+    fontFamily: HomeFonts.bold,
+    fontSize: 14,
+    color: YogaSessionTheme.chromeInk,
+    letterSpacing: 0.2,
   },
   hero: {
     position: 'relative',
@@ -814,10 +864,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: YogaTheme.spacing.lg,
   },
   poseCounterText: {
-    fontSize: 13,
+    fontSize: 14,
     color: YogaTheme.textMuted,
     fontWeight: '600',
-    textShadowColor: 'rgba(244, 246, 249, 0.95)',
+    textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 6,
   },
@@ -841,7 +891,7 @@ const styles = StyleSheet.create({
     color: YogaTheme.warning,
     fontWeight: '700',
     textAlign: 'center',
-    fontSize: 13,
+    fontSize: 14,
   },
   coachingBlock: {
     marginHorizontal: YogaTheme.spacing.lg,
@@ -851,7 +901,7 @@ const styles = StyleSheet.create({
   },
   coachingBenefit: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: YogaTheme.accent,
     textAlign: 'center',
     lineHeight: 18,
@@ -878,7 +928,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: YogaTheme.border,
   },
-  modPillText: { fontSize: 12, fontWeight: '600', color: YogaTheme.textSecondary },
+  modPillText: { fontSize: 14, fontWeight: '600', color: YogaTheme.textSecondary },
   modPillTextOn: { color: YogaTheme.textPrimary },
   completeSafe: {
     flex: 1,
@@ -901,7 +951,7 @@ const styles = StyleSheet.create({
   exitCompleteText: { fontSize: 15, color: YogaTheme.textMuted },
   modalImg: { width: '100%', height: 180, marginBottom: 12 },
   modalSection: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: YogaTheme.accent,
     marginTop: 12,
@@ -917,7 +967,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: YogaTheme.radius.pill,
   },
-  chipText: { fontSize: 12, color: YogaTheme.accent, fontWeight: '600' },
+  chipText: { fontSize: 14, color: YogaTheme.accent, fontWeight: '600' },
   readyImage: { width: 200, height: 200, marginBottom: 24 },
   readyPhoto: {
     width: '100%',
@@ -935,9 +985,11 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   readySub: {
+    fontFamily: HomeFonts.medium,
     fontSize: 15,
     color: YogaTheme.textSecondary,
     marginBottom: 8,
+    letterSpacing: -0.1,
   },
   readyPose: {
     fontSize: 14,
@@ -947,7 +999,7 @@ const styles = StyleSheet.create({
   },
   readySafety: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: YogaTheme.textMuted,
     textAlign: 'center',
     lineHeight: 18,
@@ -960,5 +1012,5 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: YogaTheme.radius.pill,
   },
-  readyBtnText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
+  readyBtnText: { color: '#0B1411', fontSize: 17, fontWeight: '700' },
 })

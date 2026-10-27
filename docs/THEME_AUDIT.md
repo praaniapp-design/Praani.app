@@ -13,7 +13,7 @@ Scope: Full read-only theme audit of `wellness-main`
   - Components with hardcoded colors: **127 / 181**
 - Highest-risk theme drift areas:
   - `components/home/*` concept variants
-  - Guided/Medito transport/control components
+  - Guided/Listen transport/control components
   - Walk/Stats screens
   - Billing/paywall visual surfaces
 
@@ -50,14 +50,14 @@ Format: `Screen | Path | Colors Used | Font | Spacing Issues | Premium Issues Fo
 | HomeExploreScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\HomeExploreScreen.tsx | token-driven (hard:0 tokenRefs:13) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
 | JourneyBuilderScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\JourneyBuilderScreen.tsx | token-driven (hard:0 tokenRefs:24) | HomeFonts, HomeTypography, fontFamily literals | dense hardcoded spacing(30); no useResponsive helper | inline style usage |
 | KitJoinScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\KitJoinScreen.tsx | mixed token+hardcoded (hard:6 tokenRefs:23) | HomeFonts, DisplayFonts, HomeTypography, fontFamily literals | dense hardcoded spacing(18); no useResponsive helper | moderate hardcoded colors |
-| MeditoBackgroundSoundsScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoBackgroundSoundsScreen.tsx | mixed token+hardcoded (hard:3 tokenRefs:25) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
-| MeditoDownloadsScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoDownloadsScreen.tsx | mixed token+hardcoded (hard:3 tokenRefs:15) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
-| MeditoExploreScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoExploreScreen.tsx | token-driven (hard:0 tokenRefs:24) | HomeFonts, HomeTypography, fontFamily literals | - | - |
-| MeditoFavoritesScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoFavoritesScreen.tsx | mixed token+hardcoded (hard:1 tokenRefs:10) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
-| MeditoHomeScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoHomeScreen.tsx | mixed token+hardcoded (hard:1 tokenRefs:3) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | inline style usage |
-| MeditoPackDetailScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoPackDetailScreen.tsx | mixed token+hardcoded (hard:3 tokenRefs:11) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
-| MeditoPlayerScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoPlayerScreen.tsx | mixed token+hardcoded (hard:13 tokenRefs:14) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | high hardcoded color density |
-| MeditoTrackDetailScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\MeditoTrackDetailScreen.tsx | mixed token+hardcoded (hard:3 tokenRefs:16) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
+| ListenBackgroundSoundsScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\ListenBackgroundSoundsScreen.tsx | mixed token+hardcoded (hard:3 tokenRefs:25) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
+| ListenDownloadsScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\ListenDownloadsScreen.tsx | mixed token+hardcoded (hard:3 tokenRefs:15) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
+| ListenExploreScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\ListenExploreScreen.tsx | token-driven (hard:0 tokenRefs:24) | HomeFonts, HomeTypography, fontFamily literals | - | - |
+| ListenFavoritesScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\ListenFavoritesScreen.tsx | mixed token+hardcoded (hard:1 tokenRefs:10) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
+| ListenHomeScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\ListenHomeScreen.tsx | mixed token+hardcoded (hard:1 tokenRefs:3) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | inline style usage |
+| ListenPackDetailScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\ListenPackDetailScreen.tsx | mixed token+hardcoded (hard:3 tokenRefs:11) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
+| ListenPlayerScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\ListenPlayerScreen.tsx | mixed token+hardcoded (hard:13 tokenRefs:14) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | high hardcoded color density |
+| ListenTrackDetailScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\ListenTrackDetailScreen.tsx | mixed token+hardcoded (hard:3 tokenRefs:16) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
 | NotFoundScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\NotFoundScreen.tsx | mixed token+hardcoded (hard:1 tokenRefs:7) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
 | Onboarding/index | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\Onboarding\index.tsx | mixed token+hardcoded (hard:11 tokenRefs:9) | HomeFonts, HomeTypography, fontFamily literals | dense hardcoded spacing(18); no useResponsive helper | high hardcoded color density |
 | PoseDetailScreen | D:\bob_wellness\ANTIGRVITY_EDIT\wellness-main\screens\PoseDetailScreen.tsx | mixed token+hardcoded (hard:2 tokenRefs:22) | HomeFonts, HomeTypography, fontFamily literals | no useResponsive helper | - |
@@ -203,7 +203,7 @@ Format: `Component | Path | Theme Source | HardcodedColorCount | InlineStyleFlag
 | chevron-forward | 23 | `components/breathing/BreatheBrowseRow.tsx`, `components/guided/GuidedVideoCollectionCard.tsx`, `components/guided/GuidedVideoMetaPanel.tsx`, `components/home/HomeCheckInCard.tsx`, `components/home/google/GoogleBioJourneyCard.tsx` |
 | body-outline | 15 | `components/billing/PaywallSheet.tsx`, `components/home/concepts/homeConceptData.ts`, `components/home/HomeJourneyCard.tsx`, `components/home/HomeRitualHero.tsx`, `components/home/HomeQuickStartStrip.tsx` |
 | ellipse-outline | 11 | `components/yoga/YogaStreakBar.tsx`, `screens/HabitsHomeScreen.tsx`, `components/home/HomeRitualHero.tsx`, `components/home/HomeJourneyCard.tsx`, `components/home/google/GoogleBioJourneyCard.tsx` |
-| leaf-outline | 10 | `screens/AddHabitScreen.tsx`, `screens/Home/concepts/HomeConceptBasic.tsx`, `screens/Home/concepts/AltTabDashboardHome.tsx`, `components/medito/ListenQuickEntryRow.tsx`, `data/habitPresets.ts` |
+| leaf-outline | 10 | `screens/AddHabitScreen.tsx`, `screens/Home/concepts/HomeConceptBasic.tsx`, `screens/Home/concepts/AltTabDashboardHome.tsx`, `components/listen/ListenQuickEntryRow.tsx`, `data/habitPresets.ts` |
 | pulse-outline | 7 | `redux/habitsSlice.ts`, `data/habitPresets.ts`, `utils/homeMoodPills.ts`, `components/home/HomeCheckInCard.tsx`, `components/home/studio/StudioMarketingHero.tsx` |
 
 ### Unused icon keys (defined but not referenced)

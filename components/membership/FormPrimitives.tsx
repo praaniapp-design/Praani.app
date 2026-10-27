@@ -91,6 +91,8 @@ export function FormField({
         maxLength={maxLength}
         autoCapitalize={autoCapitalize}
         editable={!locked}
+        accessibilityLabel={label}
+        accessibilityHint={error ?? undefined}
         secureTextEntry={secureTextEntry}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -127,7 +129,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 16,
     color: PraaniTheme.muted,
     letterSpacing: 0.8,

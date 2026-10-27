@@ -262,26 +262,26 @@ export function ProfileIdentityCard({
             </View>
           )}
         </View>
-        <View style={[styles.badge, isPro ? styles.badgePro : styles.badgeGuest]}>
-          <Text style={[styles.badgeText, isPro ? styles.badgeTextPro : styles.badgeTextGuest]}>
-            {isPro ? P.memberBadge : P.guestBadge}
-          </Text>
-        </View>
+        {isPro ? (
+          <View style={[styles.badge, styles.badgePro]}>
+            <Text style={[styles.badgeText, styles.badgeTextPro]}>{P.memberBadge}</Text>
+          </View>
+        ) : null}
       </View>
-      {lastSyncError ? <Text style={styles.warn}>{P.syncError}</Text> : null}
+      {lastSyncError && (username || isPro) ? <Text style={styles.warn}>{P.syncError}</Text> : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   identityCard: {
-    backgroundColor: PraaniTheme.card,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    padding: 16,
-    marginBottom: PraaniTheme.spacing.xl,
-    ...PraaniTheme.shadowCard,
+    backgroundColor: 'rgba(238,243,238,0.06)',
+    borderRadius: PraaniTheme.radius.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: PraaniTheme.line,
+    padding: 18,
+    marginBottom: PraaniTheme.spacing.xxl,
+    ...PraaniTheme.softCard,
   },
   wrap: {
     marginBottom: PraaniTheme.spacing.xl,
@@ -321,11 +321,11 @@ const styles = StyleSheet.create({
   },
   editNameBtn: { paddingVertical: 2 },
   name: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: PraaniTheme.type.heading.fontSize,
-    lineHeight: PraaniTheme.type.heading.lineHeight,
+    fontFamily: DisplayFonts.semiBold,
+    fontSize: 22,
+    lineHeight: 28,
     color: PraaniTheme.ink,
-    letterSpacing: -0.2,
+    letterSpacing: -0.35,
   },
   mobileBlock: { gap: 4, marginTop: 4 },
   mobileLabel: {
@@ -368,18 +368,18 @@ const styles = StyleSheet.create({
   },
   verifyPillButtonText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: '#FFFFFF',
+    fontSize: 14,
+    color: '#0B1411',
   },
   unverifiedHint: {
     fontFamily: HomeFonts.regular,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.muted,
     marginTop: 2,
   },
   verifyCta: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
     marginTop: 4,
   },
@@ -408,17 +408,17 @@ const styles = StyleSheet.create({
   editActions: { flexDirection: 'row', gap: 16 },
   editLink: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
   editMuted: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.muted,
   },
   mobileErr: {
     fontFamily: HomeFonts.regular,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.danger,
   },
   status: {
@@ -446,17 +446,12 @@ const styles = StyleSheet.create({
     backgroundColor: PraaniTheme.primaryLight,
     borderColor: PraaniTheme.primary,
   },
-  badgeGuest: {
-    backgroundColor: PraaniTheme.card,
-    borderColor: PraaniTheme.border,
-  },
   badgeText: {
     fontFamily: HomeFonts.bold,
     fontSize: PraaniTheme.type.caption.fontSize,
     letterSpacing: 0.3,
   },
   badgeTextPro: { color: PraaniTheme.primary },
-  badgeTextGuest: { color: PraaniTheme.sub },
   muted: {
     fontFamily: HomeFonts.medium,
     fontSize: PraaniTheme.type.body.fontSize,

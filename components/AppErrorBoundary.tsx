@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   dev: {
     fontFamily: HomeFonts.regular,
-    fontSize: 12,
+    fontSize: 14,
     color: YogaTheme.textMuted,
     marginBottom: 16,
     textAlign: 'center',
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   leaveBtn: {
     marginTop: 16,

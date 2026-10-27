@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   chipTextSelected: { color: BreatheTheme.accent },
   chipTextSelectedDark: { color: BreatheTheme.accent },
   defaultHint: {
-    fontSize: 9,
+    fontSize: 11,
     color: BreatheTheme.textMuted,
     marginTop: 2,
     textTransform: 'uppercase',

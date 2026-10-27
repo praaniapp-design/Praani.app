@@ -23,7 +23,11 @@
     "ios": {
       "supportsTablet": true,
       "buildNumber": "20",
-      "infoPlist": {},
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      },
       "bundleIdentifier": "com.praani.app"
     },
     "android": {
@@ -41,9 +45,9 @@
       "favicon": "./assets/images/favicon.png",
       "name": "Praani",
       "shortName": "Praani",
-      "description": "Praani — yoga, breath, and guided sessions",
+      "description": "Praani — desk-day Moments. Corporate ₹1,999 · Free Praani earbuds",
       "themeColor": "#2E5E4E",
-      "backgroundColor": "#FFFBF6",
+      "backgroundColor": "#0B1411",
       "display": "standalone",
       "startUrl": "/?source=pwa",
       "lang": "en"
@@ -53,6 +57,12 @@
         "expo-tracking-transparency",
         {
           "userTrackingPermission": "Praani does not use this identifier for advertising. Tracking is not used to show you ads."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0B1411"
         }
       ],
       "expo-asset",

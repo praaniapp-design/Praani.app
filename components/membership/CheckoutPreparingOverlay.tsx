@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     zIndex: 100,
     elevation: 100,
-    backgroundColor: 'rgba(26, 43, 37, 0.45)',
+    backgroundColor: 'rgba(5,10,8,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 28,

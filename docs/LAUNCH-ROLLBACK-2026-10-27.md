@@ -1,0 +1,34 @@
+# Launch rollback record, 2026-10-27
+
+## How praani.app is deployed
+- Host: **Cloudflare Pages**, project `wellness` (account 7f168557163d1336deefd10fd97bf5d8), Git-connected to **`bb109098/wellness`** (not `Praani-from-wellness`).
+- Evidence: the Cloudflare Pages check run is attached to commits in `bb109098/wellness` (for example `639db88`, "Deploy successful"), and no check run exists on `Praani-from-wellness`.
+- Build: `npm run build:web`, output `dist`, Node 20. Production env vars are set in the Cloudflare Pages dashboard (not in git).
+- Both repos had the same `main` before this deploy: `639db888ad3b856fa62489fbd428675b36bf79cd`.
+
+## What was live before this deploy (rollback point)
+- Commit: `639db888ad3b856fa62489fbd428675b36bf79cd` ("Serve Inter and Fraunces as app-owned WOFF2 so they survive the Cloudflare upload (#3)", 2026-09-28), branch `main`.
+- Matching evidence on the live site (checked 2026-10-27): the Pre-announcement meta description, `/fonts/Inter_400Regular.woff2` served as `font/woff2`, entry bundle `AppEntry-de011e8faadb76586620507dfafd96ed.js`, billing build flag `false`, live Razorpay key and the live Supabase project baked in.
+- Tag: `live-backup-2026-10-27` (pushed to both `bb109098/wellness` and `bb109098/Praani-from-wellness`).
+
+## Rollback steps (fastest first)
+1. **Cloudflare Pages, one click:** Dashboard > Workers & Pages > `wellness` > Deployments > pick the deployment for commit `639db88` > "Rollback to this deployment" (or "Promote"). Instant, no rebuild.
+2. **Git revert on `bb109098/wellness` main:** `git revert -m 1 <merge commit>` and push; Cloudflare rebuilds.
+3. **Reset to the tag** (only if the owner approves a force push): `git push --force-with-lease origin live-backup-2026-10-27^{commit}:main`.
+4. Returning visitors: the service worker is served `no-cache`, so the old build comes back on their next open or reload after step 1 or 2.
+
+## Backend state at this deploy
+The Supabase project (`dmjipukyyobvtyuwxowx`) was NOT changed. These are not deployed yet:
+- migrations `20261015120000_claim_fulfilment_states.sql`, `20261015130000_invoice_fy_series_and_records.sql`
+- edge function `update-welcome-kit-claim`, and the new versions of `submit-welcome-kit-claim` and `get-payment-receipt`
+
+So this web build ships with `EXPO_PUBLIC_BACKEND_V2` unset (off), see `services/billing/backendCompat.ts`:
+- claim submit also sends the combined address the older function needs, so the Welcome Kit claim keeps working;
+- the claim read uses only older columns;
+- "Edit address" and "Email me the receipt" are hidden;
+- payment (`create-razorpay-order`, `verify-razorpay-payment`, webhook) is unchanged and untouched.
+
+When the migrations and functions are deployed: set `EXPO_PUBLIC_BACKEND_V2=true` in Cloudflare Pages Production variables and redeploy.
+
+## Still pending (ships later, already hidden or gated)
+Yoga voice clips (107 pending), batch-4 resets (13 scripts), invoice business details (`INVOICE_*`, so documents stay "Payment receipt"), the Physiological sigh Breathe cue, native apps.

@@ -8,17 +8,6 @@ export type DailyFlowDay = {
   steps: DailyRoutineStep[]
 }
 
-/** One Daily Workout video per weekday (0=Mon … 6=Sun). */
-export const DAILY_FLOW_WORKOUT_VIDEO_IDS = [
-  'daily_workout_monday',
-  'daily_workout_tuesday',
-  'daily_workout_wednesday',
-  'daily_workout_thursday',
-  'daily_workout_friday',
-  'daily_workout_saturday',
-  'daily_workout_sunday',
-] as const
-
 // 3-breath rotation across the 7-day daily flow.
 const DAILY_FLOW_BREATHE_TECHNIQUES: Array<'box' | 'physiological-sigh' | 'coherent'> = [
   'box',
@@ -31,22 +20,49 @@ function breatheTechniqueForWeekday(weekdayIndex: number): string {
   return DAILY_FLOW_BREATHE_TECHNIQUES[idx]!
 }
 
-const DAILY_FLOW_WALK_MINUTES = 10
+/**
+ * Desk/chair-first yoga rotation (studio-library ids only — must resolve via getYogaCourseById).
+ * Weekdays lean seated/calm/decompress; weekend keeps a fuller / evening practice.
+ */
+const DAILY_FLOW_YOGA_COURSES = [
+  'calm-breath-10', // Mon — seated desk calm
+  'decompress-8', // Tue — post-meeting ease
+  'easy-stretch-10', // Wed — gentle floor (no standing required)
+  'focus-balance-10', // Thu — executive focus
+  'lunch-standing-10', // Fri — lunch reset
+  'morning-flow', // Sat — fuller practice
+  'evening-unwind', // Sun — wind down
+] as const
 
-export function dailyWorkoutVideoIdForWeekday(weekdayIndex: number): string {
+const DAILY_FLOW_YOGA_LABELS = [
+  'Desk calm',
+  'Decompress',
+  'Easy stretch',
+  'Focus balance',
+  'Lunch standing',
+  'Morning flow',
+  'Evening unwind',
+] as const
+
+export function yogaCourseForWeekday(weekdayIndex: number): { courseId: string; label: string } {
   const idx = ((weekdayIndex % 7) + 7) % 7
-  return DAILY_FLOW_WORKOUT_VIDEO_IDS[idx]
+  return {
+    courseId: DAILY_FLOW_YOGA_COURSES[idx]!,
+    label: DAILY_FLOW_YOGA_LABELS[idx]!,
+  }
 }
+
+const DAILY_FLOW_WALK_MINUTES = 10
 
 /**
  * Curated Mon–Sun daily flow (7 days).
- * Sequence (per day): Breathe -> Yoga -> weekday workout video -> Walk.
+ * Sequence (per day): Breathe -> Yoga -> Walk.
  */
 export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
   {
     weekdayIndex: 0,
     title: 'Monday Reset',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, chair yoga, walk',
     steps: [
       {
         modality: 'breathe',
@@ -54,20 +70,14 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
-      {
-        modality: 'guided_video',
-        videoId: dailyWorkoutVideoIdForWeekday(0),
-        durationMin: 30,
-        label: 'Workout video',
-      },
+      { modality: 'yoga', courseId: 'calm-breath-10', label: 'Desk calm' },
       { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 1,
     title: 'Tuesday Lift',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, decompress, walk',
     steps: [
       {
         modality: 'breathe',
@@ -75,20 +85,14 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
-      {
-        modality: 'guided_video',
-        videoId: dailyWorkoutVideoIdForWeekday(1),
-        durationMin: 30,
-        label: 'Workout video',
-      },
+      { modality: 'yoga', courseId: 'decompress-8', label: 'Decompress' },
       { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 2,
     title: 'Wednesday Open',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, easy stretch, walk',
     steps: [
       {
         modality: 'breathe',
@@ -96,20 +100,14 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
-      {
-        modality: 'guided_video',
-        videoId: dailyWorkoutVideoIdForWeekday(2),
-        durationMin: 30,
-        label: 'Workout video',
-      },
+      { modality: 'yoga', courseId: 'easy-stretch-10', label: 'Easy stretch' },
       { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 3,
     title: 'Thursday Focus',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, focus balance, walk',
     steps: [
       {
         modality: 'breathe',
@@ -117,20 +115,14 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
-      {
-        modality: 'guided_video',
-        videoId: dailyWorkoutVideoIdForWeekday(3),
-        durationMin: 30,
-        label: 'Workout video',
-      },
+      { modality: 'yoga', courseId: 'focus-balance-10', label: 'Focus balance' },
       { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 4,
     title: 'Friday Strength',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Desk-day plan · breathe, lunch standing, walk',
     steps: [
       {
         modality: 'breathe',
@@ -138,20 +130,14 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
-      {
-        modality: 'guided_video',
-        videoId: dailyWorkoutVideoIdForWeekday(4),
-        durationMin: 30,
-        label: 'Workout video',
-      },
+      { modality: 'yoga', courseId: 'lunch-standing-10', label: 'Lunch standing' },
       { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 5,
     title: 'Saturday Full',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Weekend plan · breathe, morning flow, walk',
     steps: [
       {
         modality: 'breathe',
@@ -159,20 +145,14 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
-      {
-        modality: 'guided_video',
-        videoId: dailyWorkoutVideoIdForWeekday(5),
-        durationMin: 30,
-        label: 'Workout video',
-      },
+      { modality: 'yoga', courseId: 'morning-flow', label: 'Morning flow' },
       { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
   {
     weekdayIndex: 6,
     title: 'Sunday Ease',
-    subtitle: 'Breathe · Yoga · Workout · Walk',
+    subtitle: 'Weekend plan · breathe, evening unwind, walk',
     steps: [
       {
         modality: 'breathe',
@@ -180,13 +160,7 @@ export const WEEKLY_DAILY_FLOW: DailyFlowDay[] = [
         durationSec: 120,
         label: 'Breathe',
       },
-      { modality: 'yoga', courseId: 'morning-flow', label: 'Yoga flow' },
-      {
-        modality: 'guided_video',
-        videoId: dailyWorkoutVideoIdForWeekday(6),
-        durationMin: 25,
-        label: 'Workout video',
-      },
+      { modality: 'yoga', courseId: 'evening-unwind', label: 'Evening unwind' },
       { modality: 'walk', targetMinutes: DAILY_FLOW_WALK_MINUTES, label: 'Walk' },
     ],
   },
@@ -200,12 +174,12 @@ export const DEFAULT_CUSTOM_DAILY_FLOW: DailyRoutineStep[] = [
     durationSec: 120,
     label: 'Box breathing',
   },
-  { modality: 'yoga', courseId: 'morning-flow', label: 'Morning wake-up' },
+  { modality: 'yoga', courseId: 'calm-breath-10', label: 'Desk calm' },
   { modality: 'walk', targetMinutes: 10, label: 'Walk · 10 min' },
   {
     modality: 'listen',
-    soundTrackId: 'essential-body-scan-3',
-    label: 'Body scan · 3 min',
+    soundTrackId: '60-second-reset',
+    label: 'A Short Reset · 1:31',
   },
 ]
 

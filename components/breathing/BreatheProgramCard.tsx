@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: BreatheTheme.textSecondary,
     lineHeight: 16,
     marginBottom: 4,

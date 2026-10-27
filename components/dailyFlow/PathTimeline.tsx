@@ -173,14 +173,14 @@ const styles = StyleSheet.create({
   },
   numText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
-    color: '#FFFFFF',
+    fontSize: 14,
+    color: '#0B1411',
   },
   line: {
     width: 2,
     flex: 1,
     minHeight: 16,
-    backgroundColor: 'rgba(46, 94, 78, 0.28)',
+    backgroundColor: 'rgba(143,209,168,0.28)',
     marginVertical: 4,
   },
   card: {
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 20,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   kind: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     letterSpacing: 0.3,
   },
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 2,
   },
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   editHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
   },
   thumb: {

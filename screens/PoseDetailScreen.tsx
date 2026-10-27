@@ -1,183 +1,177 @@
 import React from 'react'
-import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
-import { webMaxWidth } from '../constants/responsive'
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { Animated, StyleSheet, View } from 'react-native'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { POSE_MAP, getNeighbors } from '../data/yoga-data'
 import { PoseIllustration } from '../components/yoga/PoseIllustration'
-import YogaTheme from '../constants/YogaTheme'
-import { HomeFonts } from '../constants/HomeTypography'
+import { Button, PressScale, Screen, Text, useEntrance } from '../components/ds'
+import Theme from '../constants/theme'
 import type { MainStackParamList } from '../types'
 import { goBackOrHome } from '../utils/navigateToMain'
+
+const C = Theme.color
 
 type Props = {
   route: RouteProp<MainStackParamList, 'PoseDetail'>
   navigation: StackNavigationProp<MainStackParamList, 'PoseDetail'>
 }
 
-export const PoseDetailScreen: React.FC<Props> = ({ route, navigation }) => {
-  const pose = route.params?.poseSlug ? POSE_MAP[route.params.poseSlug] : undefined
-  if (!pose) {
-    return (
-      <SafeAreaView style={styles.safe}>
-        <Text style={styles.title}>Pose not found</Text>
-        <TouchableOpacity onPress={() => goBackOrHome(navigation)}>
-          <Text style={styles.back}>Go back</Text>
-        </TouchableOpacity>
-      </SafeAreaView>
-    )
-  }
-
-  const neighbors = getNeighbors(pose.slug)
-    .filter((n) => !n.is_transition)
-    .slice(0, 8)
-  const transitions = getNeighbors(pose.slug)
-    .filter((n) => n.is_transition)
-    .slice(0, 4)
-  const diffKey = pose.difficulty_level.toLowerCase() as keyof typeof YogaTheme.difficulty
-  const diffColor = YogaTheme.difficulty[diffKey] ?? YogaTheme.accent
-
-  return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView
-        style={SCREEN_SCROLL_STYLE}
-        contentContainerStyle={[styles.scroll, webMaxWidth()]}
-        showsVerticalScrollIndicator={false}
-      >
-        <TouchableOpacity onPress={() => goBackOrHome(navigation)} style={styles.backBtn}>
-          <Text style={styles.back}>← Back</Text>
-        </TouchableOpacity>
-
-        <View style={styles.hero}>
-          <PoseIllustration poseSlug={pose.slug} style={styles.heroImg} />
-        </View>
-
-        <Text style={styles.title}>{pose.english_name}</Text>
-        <View style={styles.tagRow}>
-          <View style={[styles.tag, { backgroundColor: diffColor + '18' }]}>
-            <Text style={[styles.tagText, { color: diffColor }]}>{pose.difficulty_level}</Text>
-          </View>
-          <View style={styles.tag}>
-            <Text style={styles.tagText}>{pose.category_label}</Text>
-          </View>
-          {pose.is_transition && (
-            <View style={[styles.tag, styles.tagTransition]}>
-              <Text style={[styles.tagText, { color: YogaTheme.transition }]}>Transition</Text>
-            </View>
-          )}
-        </View>
-
-        <Text style={styles.section}>Instructions</Text>
-        <Text style={styles.body}>{pose.pose_description}</Text>
-
-        {pose.pose_benefits ? (
-          <>
-            <Text style={styles.section}>Benefits</Text>
-            <Text style={styles.body}>{pose.pose_benefits}</Text>
-          </>
-        ) : null}
-
-        {pose.instructions.length > 1 && (
-          <>
-            <Text style={styles.section}>Steps</Text>
-            {pose.instructions.map((step, i) => (
-              <Text key={i} style={styles.step}>
-                {i + 1}. {step}
-              </Text>
-            ))}
-          </>
-        )}
-
-        {transitions.length > 0 && (
-          <>
-            <Text style={styles.section}>Transition poses</Text>
-            <View style={styles.chipWrap}>
-              {transitions.map((n) => (
-                <TouchableOpacity
-                  key={n.slug}
-                  style={styles.chip}
-                  onPress={() => navigation.push('PoseDetail', { poseSlug: n.slug })}
-                >
-                  <Text style={styles.chipLabel}>{n.english_name}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </>
-        )}
-
-        {neighbors.length > 0 && (
-          <>
-            <Text style={styles.section}>Related poses</Text>
-            <View style={styles.chipWrap}>
-              {neighbors.map((n) => (
-                <TouchableOpacity
-                  key={n.slug}
-                  style={styles.chip}
-                  onPress={() => navigation.push('PoseDetail', { poseSlug: n.slug })}
-                >
-                  <Text style={styles.chipLabel}>{n.english_name}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+function Chip({ label, onPress }: { label: string; onPress?: () => void }) {
+  const inner = (
+    <Text variant="body" tone={onPress ? 'accent' : 'secondary'} style={s.chipT}>
+      {label}
+    </Text>
+  )
+  return onPress ? (
+    <PressScale onPress={onPress} accessibilityLabel={label} style={s.chip}>
+      {inner}
+    </PressScale>
+  ) : (
+    <View style={s.chip}>{inner}</View>
   )
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: YogaTheme.canvas },
-  scroll: { padding: YogaTheme.spacing.lg, paddingBottom: 40 },
-  backBtn: { marginBottom: 8 },
-  back: { color: YogaTheme.accent, fontWeight: '600', fontSize: 16 },
-  hero: {
+export const PoseDetailScreen: React.FC<Props> = ({ route, navigation }) => {
+  const pose = route.params?.poseSlug ? POSE_MAP[route.params.poseSlug] : undefined
+  const e0 = useEntrance(0)
+  const e1 = useEntrance(1)
+  const e2 = useEntrance(2)
+  const back = (
+    <PressScale onPress={() => goBackOrHome(navigation)} accessibilityLabel="Back" style={s.back}>
+      <Text variant="body">‹</Text>
+    </PressScale>
+  )
+  if (!pose) {
+    return (
+      <Screen>
+        {back}
+        <Text variant="title" style={{ marginTop: 24 }}>
+          Pose not found
+        </Text>
+        <Button
+          kind="secondary"
+          label="Go back"
+          onPress={() => goBackOrHome(navigation)}
+          style={{ marginTop: 24 }}
+        />
+      </Screen>
+    )
+  }
+  const all = getNeighbors(pose.slug)
+  const neighbors = all.filter((n) => !n.is_transition).slice(0, 8)
+  const transitions = all.filter((n) => n.is_transition).slice(0, 4)
+  const go = (slug: string) => navigation.push('PoseDetail', { poseSlug: slug })
+  return (
+    <Screen>
+      {back}
+      <Animated.View style={[s.hero, e0]}>
+        <View style={s.heroImgWrap}>
+          <PoseIllustration poseSlug={pose.slug} style={s.heroImg} />
+        </View>
+      </Animated.View>
+      <Animated.View style={e1}>
+        <Text variant="eyebrow" tone="accent" style={s.eyebrow}>
+          {pose.difficulty_level.toUpperCase()} · {pose.category_label.toUpperCase()}
+        </Text>
+        <Text variant="display" style={s.title}>
+          {pose.english_name}
+        </Text>
+        <Text variant="body" tone="secondary" style={s.body}>
+          {pose.pose_description}
+        </Text>
+      </Animated.View>
+      <Animated.View style={e2}>
+        {pose.pose_benefits ? (
+          <>
+            <Text variant="eyebrow" tone="secondary" style={s.section}>
+              BENEFITS
+            </Text>
+            <Text variant="body" style={s.body}>
+              {pose.pose_benefits}
+            </Text>
+          </>
+        ) : null}
+        {pose.instructions.length > 1 && (
+          <>
+            <Text variant="eyebrow" tone="secondary" style={s.section}>
+              STEPS
+            </Text>
+            {pose.instructions.map((step, i) => (
+              <View key={i} style={s.stepRow}>
+                <Text variant="body" tone="accent" style={s.stepN}>
+                  {i + 1}
+                </Text>
+                <Text variant="body" tone="secondary" style={s.stepT}>
+                  {step}
+                </Text>
+              </View>
+            ))}
+          </>
+        )}
+        {transitions.length > 0 && (
+          <>
+            <Text variant="eyebrow" tone="secondary" style={s.section}>
+              TRANSITIONS
+            </Text>
+            <View style={s.wrap}>
+              {transitions.map((n) => (
+                <Chip key={n.slug} label={n.english_name} onPress={() => go(n.slug)} />
+              ))}
+            </View>
+          </>
+        )}
+        {neighbors.length > 0 && (
+          <>
+            <Text variant="eyebrow" tone="secondary" style={s.section}>
+              RELATED POSES
+            </Text>
+            <View style={s.wrap}>
+              {neighbors.map((n) => (
+                <Chip key={n.slug} label={n.english_name} onPress={() => go(n.slug)} />
+              ))}
+            </View>
+          </>
+        )}
+      </Animated.View>
+    </Screen>
+  )
+}
+
+const s = StyleSheet.create({
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -12 },
+  hero: { alignItems: 'center', marginTop: 8, marginBottom: 24 },
+  heroImgWrap: {
+    width: 232,
+    height: 232,
+    borderRadius: 116,
+    backgroundColor: C.surface,
+    borderWidth: 1,
+    borderColor: C.hairline,
     alignItems: 'center',
-    backgroundColor: YogaTheme.surface,
-    borderRadius: YogaTheme.radius.lg,
-    padding: 24,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: YogaTheme.borderLight,
+    justifyContent: 'center',
+    overflow: 'hidden',
   },
-  heroImg: { width: 200, height: 200 },
-  title: {
-    fontFamily: HomeFonts.extraBold,
-    fontSize: 26,
-    color: '#FFFFFF',
-    letterSpacing: -0.4,
-    marginBottom: 12,
+  heroImg: {
+    width: 176,
+    height: 176,
   },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
-  tag: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: YogaTheme.radius.pill,
-    backgroundColor: YogaTheme.surfaceMuted,
-  },
-  tagTransition: { backgroundColor: 'rgba(30, 107, 87, 0.2)' },
-  tagText: { fontSize: 12, fontWeight: '700', color: YogaTheme.textSecondary },
-  section: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: YogaTheme.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginBottom: 8,
-    marginTop: 8,
-  },
-  body: { fontSize: 16, color: YogaTheme.text, lineHeight: 24 },
-  step: { fontSize: 15, color: YogaTheme.textSecondary, lineHeight: 22, marginBottom: 8 },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  eyebrow: { textAlign: 'center' },
+  title: { textAlign: 'center', marginTop: 8 },
+  body: { marginTop: 12 },
+  section: { marginTop: 32, marginBottom: 8 },
+  stepRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
+  stepN: { width: 20 },
+  stepT: { flex: 1 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: YogaTheme.radius.pill,
-    backgroundColor: YogaTheme.surface,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    backgroundColor: C.surface,
     borderWidth: 1,
-    borderColor: YogaTheme.border,
+    borderColor: C.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  chipLabel: { fontSize: 13, fontWeight: '600', color: YogaTheme.accent },
+  chipT: { fontSize: 14 },
 })

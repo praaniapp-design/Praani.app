@@ -1,7 +1,6 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import YogaTheme from '../constants/YogaTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import { useNetworkStatus } from '../hooks/useNetworkStatus'
 
@@ -14,9 +13,9 @@ export function OfflineBanner() {
   }
 
   return (
-    <View style={[styles.banner, { paddingTop: insets.top + 4 }]} accessibilityRole="alert">
+    <View style={[styles.banner, { paddingTop: insets.top + 6 }]} accessibilityRole="alert">
       <Text style={styles.text}>
-        You&apos;re offline — yoga, breathing, and saved sessions still work on this device.
+        You're offline — yoga, breathing, and saved sessions still work on this device.
       </Text>
     </View>
   )
@@ -24,16 +23,17 @@ export function OfflineBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: YogaTheme.warning,
-    paddingHorizontal: 14,
-    paddingBottom: 8,
+    backgroundColor: '#1B2E26',
+    paddingHorizontal: 16,
+    paddingBottom: 10,
     zIndex: 999,
   },
   text: {
     fontFamily: HomeFonts.medium,
-    color: '#FFFFFF',
-    fontSize: 13,
+    color: '#EEF3EE',
+    fontSize: 14,
     textAlign: 'center',
     lineHeight: 18,
+    letterSpacing: -0.1,
   },
 })

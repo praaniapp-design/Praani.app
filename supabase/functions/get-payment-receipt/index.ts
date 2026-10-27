@@ -5,6 +5,12 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
 import { PRAANI_LOGO_DATA_URI } from '../_shared/praaniLogoDataUri.ts'
 import { indianFinancialYearFromDate } from '../_shared/capture.ts'
+import {
+  buildInvoiceExtras,
+  readInvoiceConfig,
+  planInvoiceLabel,
+  type InvoiceExtras,
+} from '../_shared/invoiceRules.ts'
 
 const MERCHANT_NAME = Deno.env.get('RECEIPT_MERCHANT_NAME') ?? 'PRAANI'
 
@@ -16,28 +22,7 @@ function rupeesFromPaise(paise: number): string {
 }
 
 function planCopy(plan: string | null): { type: string; description: string } {
-  if (plan === 'annual_corporate') {
-    return {
-      type: 'Corporate Employee Wellness Plan',
-      description: 'Praani Annual Wellness Membership',
-    }
-  }
-  if (plan === 'annual_test') {
-    return {
-      type: 'Internal Wellness Plan',
-      description: 'Praani Annual Wellness Membership',
-    }
-  }
-  if (plan === 'annual_full') {
-    return {
-      type: 'Individual Wellness Plan',
-      description: 'Praani Annual Wellness Membership',
-    }
-  }
-  return {
-    type: 'Annual Wellness Plan',
-    description: 'Praani Annual Wellness Membership',
-  }
+  return { type: planInvoiceLabel(plan), description: 'Praani Annual Wellness Membership' }
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -197,6 +182,7 @@ function buildReceiptHtml(fields: {
   paymentId: string
   orderId: string
   paidAt: string
+  extras: InvoiceExtras
 }): string {
   const paidDate = formatPaidDate(fields.paidAt)
   const amount = rupeesFromPaise(fields.amountPaise)
@@ -392,13 +378,20 @@ function buildReceiptHtml(fields: {
       </div>
       <div class="title-panel">
         <div class="label">Membership</div>
-        <div class="title">Payment receipt</div>
+        <div class="title">${escapeHtml(fields.extras.title)}</div>
         <div class="label" style="margin-top:6px">${escapeHtml(fields.invoiceNumber)}</div>
         <div class="status">Paid</div>
       </div>
     </div>
 
     <div class="body">
+      ${
+        fields.extras.supplierLines.length
+          ? `<div class="notes" style="margin-top:0;margin-bottom:14px"><div class="section-label">Supplier</div>${fields.extras.supplierLines
+              .map((l) => `<p>${escapeHtml(l)}</p>`)
+              .join('')}</div>`
+          : ''
+      }
       <div class="settle" style="margin-top:0">
         <div>
           <div class="section-label">Billed to</div>
@@ -494,7 +487,11 @@ function buildReceiptHtml(fields: {
             <span class="v">₹${escapeHtml(amount)}</span>
           </div>
           <div class="amount-row">
-            <span class="k">(Inclusive of all applicable fees)</span>
+            <span class="k">${
+              fields.extras.taxLine
+                ? escapeHtml(fields.extras.taxLine)
+                : '(Inclusive of all applicable fees)'
+            }</span>
             <span class="v"></span>
           </div>
           <div class="amount-row grand">
@@ -511,7 +508,7 @@ function buildReceiptHtml(fields: {
 
       <div class="notes">
         <div class="section-label">Terms &amp; notes</div>
-        <p>This computer-generated receipt confirms payment for the Praani Annual Wellness Membership stated above. No signature is required.</p>
+        <p>${escapeHtml(fields.extras.note)}</p>
       </div>
     </div>
 
@@ -530,6 +527,56 @@ function escapeHtml(raw: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+}
+
+function maskEmail(email: string): string {
+  const [u, d] = email.split('@')
+  return `${u.slice(0, 2)}***@${d ?? ''}`
+}
+
+// deno-lint-ignore no-explicit-any
+async function emailReceipt(args: {
+  admin: any
+  payment: any
+  user: any
+  member: any
+  receiptFields: Parameters<typeof buildReceiptHtml>[0]
+}): Promise<Response> {
+  const { admin, payment, user, member, receiptFields } = args
+  const key = Deno.env.get('RESEND_API_KEY')
+  if (!key) {
+    return json({ error: 'Email delivery is not set up yet. Download the receipt instead.' }, 503)
+  }
+  // Only ever send to an address the member already has on file, never one from the request.
+  const to = String(member?.work_email ?? user.email ?? '').trim()
+  if (!to) {
+    return json({ error: 'Add your email on Profile to receive the receipt by email.' }, 400)
+  }
+  const from = Deno.env.get('RECEIPT_FROM_EMAIL') ?? 'billing@praani.app'
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: `Praani <${from}>`,
+      to: [to],
+      subject: `Your Praani ${receiptFields.extras.title.toLowerCase()} ${receiptFields.invoiceNumber}`,
+      text: `Hi,\n\nThanks for joining Praani. Your ${receiptFields.extras.title.toLowerCase()} ${receiptFields.invoiceNumber} is attached. Open the attachment in a browser and use Print / Save PDF to keep a copy.\n\nYou can also download it any time from Profile in the app.\n\nPraani · support@praani.app`,
+      attachments: [
+        {
+          filename: `Praani-${receiptFields.invoiceNumber.replace(/[^A-Za-z0-9-]+/g, '-')}.html`,
+          content: btoa(unescape(encodeURIComponent(buildReceiptHtml(receiptFields)))),
+        },
+      ],
+    }),
+  }).catch(() => null)
+  if (!res || !res.ok) {
+    return json({ error: 'We could not send the email right now. Download the receipt instead.' }, 502)
+  }
+  await admin
+    .from('kit_payments')
+    .update({ invoice_emailed_at: new Date().toISOString(), invoice_emailed_to: to })
+    .eq('id', payment.id)
+  return json({ ok: true, sentTo: maskEmail(to) })
 }
 
 Deno.serve(async (req) => {
@@ -561,7 +608,7 @@ Deno.serve(async (req) => {
   const { data: payment } = await admin
     .from('kit_payments')
     .select(
-      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id'
+      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id, invoice_generated_count, invoice_issued_at'
     )
     .eq('user_id', user.id)
     .eq('status', 'captured')
@@ -679,6 +726,26 @@ Deno.serve(async (req) => {
     paymentId: payment.razorpay_payment_id,
     orderId: payment.razorpay_order_id,
     paidAt: payment.updated_at ?? payment.created_at,
+    extras: buildInvoiceExtras(
+      readInvoiceConfig((k) => Deno.env.get(k)),
+      payment.amount_paise,
+      String(billingState)
+    ),
+  }
+
+  // Record every generation so ops can see when the invoice was issued and re-generated.
+  await admin
+    .from('kit_payments')
+    .update({
+      invoice_generated_count: (Number(payment.invoice_generated_count) || 0) + 1,
+      invoice_last_generated_at: new Date().toISOString(),
+      invoice_mode: receiptFields.extras.title === 'Tax invoice' ? 'tax_invoice' : 'receipt',
+      invoice_issued_at: payment.invoice_issued_at ?? new Date().toISOString(),
+    })
+    .eq('id', payment.id)
+
+  if (format === 'email') {
+    return await emailReceipt({ admin, payment, user, member, receiptFields })
   }
 
   if (format === 'html') {
@@ -689,6 +756,10 @@ Deno.serve(async (req) => {
 
   return json({
     ok: true,
+    docTitle: receiptFields.extras.title,
+    supplierLines: receiptFields.extras.supplierLines,
+    taxLine: receiptFields.extras.taxLine,
+    docNote: receiptFields.extras.note,
     invoiceNumber,
     memberName: receiptFields.memberName,
     mobile: receiptFields.mobile,

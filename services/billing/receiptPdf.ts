@@ -38,6 +38,11 @@ export type ReceiptFields = {
   paymentId: string
   orderId: string
   paidAt: string
+  /** From the server: 'Tax invoice' once business details are configured, else 'Payment receipt'. */
+  docTitle?: string
+  supplierLines?: string[]
+  taxLine?: string | null
+  docNote?: string
 }
 function rupeesFromPaise(paise: number): string {
   return (paise / 100).toLocaleString('en-IN', {
@@ -75,7 +80,7 @@ function planCopy(plan: string | null | undefined): {
   }
   if (plan === 'annual_full') {
     return {
-      type: 'Individual Wellness Plan',
+      type: 'Standard Wellness Plan',
       description: 'Praani Annual Wellness Membership',
     }
   }
@@ -93,7 +98,7 @@ export function receiptFinancialYear(paidAt: string) {
   return indianFinancialYearFromDate(d)
 }
 
-/** Words kept lowercase mid-name, so orgs read "Bank of Baroda". */
+/** Words kept lowercase mid-name, so orgs read "House of Acme". */
 const PARTICLES = new Set(['of', 'and', 'the', 'for', 'at', 'in', 'on', 'to', 'de', 'da'])
 
 /** Names arrive as typed ("bala", "bob"); a receipt should not shout or mumble. */
@@ -255,6 +260,13 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     : [billingAddress, billingAddressLine2, place].filter(Boolean)
   const billingMobile = formatMobile(fields.billingMobile || fields.mobile || '')
 
+  const noteLines = wrapLines(
+    fields.docNote ||
+      'This computer-generated receipt confirms payment for the Praani Annual Wellness Membership stated above. No signature is required.',
+    'F1',
+    8.5,
+    499
+  ).slice(0, 2)
   const L = 48
   const R = 547
   const C2 = 318
@@ -374,7 +386,7 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     CREAM_MUTED,
     textRight('F2', 8, R, 784, 'MEMBERSHIP'),
     CREAM_TEXT,
-    textRight('F4', 20, R, 762, 'Payment receipt'),
+    textRight('F4', 20, R, 762, fields.docTitle || 'Payment receipt'),
     CREAM_MUTED,
     textRight('F1', 9, R, 744, fields.invoiceNumber),
     HEADER_DEEP,
@@ -421,14 +433,18 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     text('F1', 8.5, 148, 218, fields.orderId),
     SUB,
     text('F2', 8, L, 184, 'TERMS & NOTES'),
-    text(
-      'F1',
-      8.5,
-      L,
-      166,
-      'This computer-generated receipt confirms payment for the Praani Annual Wellness'
-    ),
-    text('F1', 8.5, L, 153, 'Membership stated above. No signature is required.'),
+    ...noteLines.flatMap((l, i) => [text('F1', 8.5, L, 166 - i * 13, l)]),
+    ...(fields.supplierLines && fields.supplierLines.length
+      ? [
+          SUB,
+          text('F2', 8, L, 134, 'SUPPLIER'),
+          INK,
+          ...fields.supplierLines
+            .slice(0, 3)
+            .map((l, i) => text('F1', 7.5, L + 60, 134 - i * 10, l.slice(0, 120))),
+        ]
+      : []),
+    ...(fields.taxLine ? [SUB, text('F1', 7.5, L, 104, fields.taxLine.slice(0, 130))] : []),
     '0.5 w',
     RULE,
     line(L, 96, R, 96),

@@ -2,6 +2,8 @@ import React from 'react'
 import { TouchableOpacity, StyleSheet, Platform, ViewStyle } from 'react-native'
 import type { ComponentProps } from 'react'
 import YogaTheme from '../../constants/YogaTheme'
+import YogaSessionTheme from '../../constants/YogaSessionTheme'
+import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 export interface SessionHeaderButtonProps {
@@ -9,7 +11,9 @@ export interface SessionHeaderButtonProps {
   onPress: () => void
   accessibilityLabel: string
   iconColor?: string
-  /** Icon only on canvas — no circle, border, or shadow */
+  /** bare = icon only; chrome = outdoor-readable disc; default = soft card */
+  variant?: 'default' | 'bare' | 'chrome'
+  /** @deprecated use variant="bare" */
   bare?: boolean
   style?: ViewStyle
 }
@@ -18,20 +22,28 @@ export const SessionHeaderButton: React.FC<SessionHeaderButtonProps> = ({
   icon,
   onPress,
   accessibilityLabel,
-  iconColor = YogaTheme.textSecondary,
+  iconColor,
+  variant,
   bare = false,
   style,
-}) => (
-  <TouchableOpacity
-    onPress={onPress}
-    style={[bare ? styles.btnBare : styles.btn, style]}
-    accessibilityLabel={accessibilityLabel}
-    accessibilityRole="button"
-    activeOpacity={0.75}
-  >
-    <Icon name={icon} size={bare ? 26 : 22} color={iconColor} />
-  </TouchableOpacity>
-)
+}) => {
+  const mode = variant ?? (bare ? 'bare' : 'default')
+  const resolvedColor =
+    iconColor ?? (mode === 'chrome' ? YogaSessionTheme.chromeInk : YogaTheme.textSecondary)
+  const btnStyle =
+    mode === 'bare' ? styles.btnBare : mode === 'chrome' ? styles.btnChrome : styles.btn
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={[btnStyle, style]}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+      activeOpacity={0.75}
+    >
+      <Icon name={icon} size={mode === 'bare' ? 26 : 22} color={resolvedColor} />
+    </TouchableOpacity>
+  )
+}
 
 const shadow = Platform.select({
   ios: {
@@ -55,6 +67,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...shadow,
+  },
+  btnChrome: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: YogaSessionTheme.chromeBg,
+    borderWidth: 2,
+    borderColor: YogaSessionTheme.chromeBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...PraaniTheme.shadowCard,
   },
   btnBare: {
     width: 44,

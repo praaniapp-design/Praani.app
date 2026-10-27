@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   backRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
   backLink: { fontSize: 16, fontWeight: '600', color: YogaTheme.accent },
   eyebrow: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: YogaTheme.accent,
     textTransform: 'uppercase',
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: '700', color: YogaTheme.textPrimary, marginTop: 4 },
   sub: { fontSize: 15, color: YogaTheme.textSecondary, lineHeight: 22, marginBottom: 24 },
   section: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: YogaTheme.textMuted,
     marginBottom: 12,
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   intentLabelOn: { color: YogaTheme.accent },
   intentHint: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 2 },
   intentTagline: {
-    fontSize: 13,
+    fontSize: 14,
     color: YogaTheme.textMuted,
     marginTop: 6,
     lineHeight: 18,
@@ -328,9 +328,9 @@ const styles = StyleSheet.create({
   },
   pillOn: { backgroundColor: YogaTheme.accent, borderColor: YogaTheme.accent },
   pillTxt: { fontWeight: '700', fontSize: 15, color: YogaTheme.textSecondary },
-  pillTxtOn: { color: '#FFFFFF' },
+  pillTxtOn: { color: '#0B1411' },
   pillHint: { fontSize: 11, color: YogaTheme.textMuted, marginTop: 4 },
-  pillHintOn: { color: 'rgba(255,255,255,0.85)' },
+  pillHintOn: { color: 'rgba(238,243,238,0.72)' },
   preview: {
     backgroundColor: YogaTheme.surfaceMuted,
     borderRadius: YogaTheme.radius.lg,
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   previewLabel: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: YogaTheme.textMuted,
     marginBottom: 6,
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.pill,
     backgroundColor: YogaTheme.surfaceMuted,
   },
-  metaChipTxt: { fontSize: 13, fontWeight: '600', color: YogaTheme.textSecondary },
+  metaChipTxt: { fontSize: 14, fontWeight: '600', color: YogaTheme.textSecondary },
   phaseCard: {
     backgroundColor: YogaTheme.cardBackground,
     borderRadius: YogaTheme.radius.lg,
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   phaseDot: { width: 4, borderRadius: 2, marginRight: 12 },
   phaseHeaderText: { flex: 1 },
   phaseLabel: { fontSize: 16, fontWeight: '700', color: YogaTheme.textPrimary },
-  phaseDesc: { fontSize: 13, color: YogaTheme.textSecondary, marginTop: 4, lineHeight: 18 },
+  phaseDesc: { fontSize: 14, color: YogaTheme.textSecondary, marginTop: 4, lineHeight: 18 },
   poseRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -376,12 +376,12 @@ const styles = StyleSheet.create({
   },
   poseIndex: {
     width: 24,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     color: YogaTheme.textMuted,
   },
   poseName: { flex: 1, fontSize: 15, color: YogaTheme.textPrimary },
-  poseHold: { fontSize: 13, color: YogaTheme.textMuted, fontWeight: '500' },
+  poseHold: { fontSize: 14, color: YogaTheme.textMuted, fontWeight: '500' },
   savasanaNote: {
     marginBottom: 24,
     padding: 14,
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
     backgroundColor: YogaTheme.accentLight,
   },
   savasanaLabel: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: YogaTheme.accent,
     textTransform: 'uppercase',
@@ -402,5 +402,5 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.pill,
     alignItems: 'center',
   },
-  ctaText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
+  ctaText: { color: '#0B1411', fontSize: 17, fontWeight: '700' },
 })

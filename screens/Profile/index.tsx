@@ -5,11 +5,12 @@ import { useNavigation } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 
 import { AccountSection } from '../../components/billing/AccountSection'
+import { MembershipPitchCard } from '../../components/billing/MembershipPitchCard'
+import { BackgroundMusicCard } from '../../components/settings/BackgroundMusicCard'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
 import type { IconName } from '../../components/ui/Icon'
-import { AppConfig } from '../../constants/AppConfig'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { EyebrowType, HomeFonts, ScreenTitle } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
@@ -19,6 +20,7 @@ import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { useEntitlements } from '../../hooks/useEntitlements'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
+import { normalizeClaimStatus } from '../../services/billing/claimRules'
 import { fetchOwnHeadphoneClaim } from '../../services/billing/kitCheckout'
 import { fetchMemberProfile } from '../../services/billing/memberAuth'
 import { selectPhoneTrust } from '../../services/billing/phoneTrust'
@@ -34,7 +36,6 @@ import {
 import { logoutToWelcome } from '../../services/billing/sessionLogout'
 import { getSupabase } from '../../services/billing/supabase'
 import { ProfileParamList, MainStackParamList } from '../../types'
-import { openURL } from '../../utils'
 import { showUserMessage } from '../../utils/showUserMessage'
 
 const P = ProductCopy.profile
@@ -73,35 +74,22 @@ function ProfileRow({ icon, title, subtitle, onPress, isLast }: RowProps) {
   )
 }
 
-function headphoneSubtitle(claimStatus: string | null): string {
-  if (!claimStatus) {
+function headphoneSubtitle(rawStatus: string | null): string {
+  if (!rawStatus) {
     return P.memberHeadphonesClaim
   }
-  if (claimStatus === 'pending') {
-    return P.memberHeadphonesPending
+  switch (normalizeClaimStatus(rawStatus)) {
+    case 'pending':
+      return P.memberHeadphonesPending
+    case 'packed':
+      return 'Packed'
+    case 'shipped':
+      return 'On its way'
+    case 'delivered':
+      return M.claimStatusDelivered
+    default:
+      return 'Claim cancelled'
   }
-  if (claimStatus === 'shipped') {
-    return M.claimStatusShipped
-  }
-  if (claimStatus === 'delivered') {
-    return M.claimStatusDelivered
-  }
-  return claimStatus.charAt(0).toUpperCase() + claimStatus.slice(1)
-}
-
-function MembershipPitchCard({ onJoin }: { onJoin: () => void }): React.ReactElement {
-  return (
-    <Pressable
-      style={styles.pitchCard}
-      onPress={onJoin}
-      accessibilityRole="button"
-      accessibilityLabel={P.joinCta}
-    >
-      <Text style={styles.pitchTitle}>{P.pitchTitle}</Text>
-      <Text style={styles.pitchBody}>{P.pitchBody}</Text>
-      <Text style={styles.pitchCta}>{P.joinCta}</Text>
-    </Pressable>
-  )
 }
 
 function MembershipStatusCard({
@@ -299,7 +287,6 @@ export default function ProfileScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.title}>{P.title}</Text>
-          <Text style={styles.subtitle}>{P.subtitle}</Text>
 
           <AccountSection
             onJoinPress={isPro ? undefined : openMembership}
@@ -310,21 +297,56 @@ export default function ProfileScreen({ navigation }: Props) {
             }
           />
 
-          <Text style={styles.sectionLabel}>{P.membership}</Text>
           {isPro ? (
-            <MembershipStatusCard
-              planLabel={planLabel}
-              expiresLabel={expiresLabel}
-              claimStatus={claimStatus}
-              hasReceipt={hasReceipt}
-              receiptBusy={receiptBusy}
-              onHeadphones={openHeadphones}
-              onReceipt={() => void onDownloadReceipt()}
-              showKit={planCode === 'annual_corporate'}
-            />
+            <>
+              <Text style={styles.sectionLabel}>{P.membership}</Text>
+              <MembershipStatusCard
+                planLabel={planLabel}
+                expiresLabel={expiresLabel}
+                claimStatus={claimStatus}
+                hasReceipt={hasReceipt}
+                receiptBusy={receiptBusy}
+                onHeadphones={openHeadphones}
+                onReceipt={() => void onDownloadReceipt()}
+                showKit={planCode === 'annual_corporate'}
+              />
+            </>
           ) : (
             <MembershipPitchCard onJoin={openMembership} />
           )}
+
+          <Text style={styles.sectionLabel}>Listening</Text>
+          <HabitGlassCard style={styles.listCard}>
+            <BackgroundMusicCard />
+          </HabitGlassCard>
+
+          <HabitGlassCard style={styles.listCard}>
+            <ProfileRow
+              icon="notifications-outline"
+              title="Reminders"
+              subtitle="Pick up to two moments in your day."
+              onPress={() => openMain().navigate('Reminders')}
+            />
+            <ProfileRow
+              icon="download-outline"
+              title="Offline for the commute"
+              subtitle="Save resets for no-signal rides."
+              onPress={() => openMain().navigate('Offline')}
+            />
+            <ProfileRow
+              icon="shield-checkmark-outline"
+              title="Privacy"
+              subtitle="What stays on this phone, and what doesn't."
+              onPress={() => openMain().navigate('PrivacyPromise')}
+            />
+            <ProfileRow
+              icon="call-outline"
+              title="Get real help"
+              subtitle="Free helplines in India."
+              onPress={() => openMain().navigate('GetHelp')}
+              isLast
+            />
+          </HabitGlassCard>
 
           <Text style={styles.sectionLabel}>{P.app}</Text>
           <HabitGlassCard style={styles.listCard}>
@@ -346,8 +368,8 @@ export default function ProfileScreen({ navigation }: Props) {
             <ProfileRow
               icon="help-circle-outline"
               title={P.support}
-              subtitle={AppConfig.supportEmail}
-              onPress={() => void openURL(`mailto:${AppConfig.supportEmail}`)}
+              subtitle="Questions, your data, contact us."
+              onPress={() => openMain().navigate('Support')}
             />
             <ProfileRow
               icon="information-circle-outline"
@@ -395,68 +417,44 @@ export default function ProfileScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: PraaniTheme.spacing.xl },
+  scroll: { paddingHorizontal: 24, paddingTop: 32 },
   title: {
     ...ScreenTitle,
     color: PraaniTheme.ink,
     marginTop: PraaniTheme.spacing.md,
+    marginBottom: 16,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: PraaniTheme.type.body.fontSize,
-    lineHeight: PraaniTheme.type.body.lineHeight,
+    fontSize: 15,
+    lineHeight: 22,
     color: PraaniTheme.sub,
-    marginTop: 4,
-    marginBottom: PraaniTheme.spacing.xl,
+    marginTop: 6,
+    marginBottom: PraaniTheme.spacing.xxl,
   },
   sectionLabel: {
     ...EyebrowType,
     color: PraaniTheme.muted,
     textTransform: 'uppercase',
-    marginBottom: PraaniTheme.spacing.md,
-    marginTop: PraaniTheme.spacing.xs,
+    marginBottom: 10,
+    marginTop: 4,
   },
   listCard: {
     paddingHorizontal: 4,
-    paddingVertical: 4,
+    paddingVertical: 6,
     marginBottom: 18,
-  },
-  pitchCard: {
-    borderRadius: PraaniTheme.radius.card,
-    marginBottom: 18,
-    backgroundColor: PraaniTheme.card,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    padding: PraaniTheme.spacing.md,
-    gap: 6,
-    ...PraaniTheme.shadowCard,
-  },
-  pitchTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 18,
-    color: PraaniTheme.ink,
-  },
-  pitchBody: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    lineHeight: 20,
-    color: PraaniTheme.sub,
-  },
-  pitchCta: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 15,
-    color: PraaniTheme.primary,
-    marginTop: 4,
+    borderColor: PraaniTheme.line,
+    backgroundColor: 'rgba(238,243,238,0.06)',
   },
   statusHeroCard: {
     backgroundColor: PraaniTheme.card,
     borderRadius: PraaniTheme.radius.card,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    padding: PraaniTheme.spacing.md,
-    marginBottom: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: PraaniTheme.line,
+    padding: PraaniTheme.spacing.lg,
+    marginBottom: 22,
     gap: PraaniTheme.spacing.md,
-    ...PraaniTheme.shadowCard,
+    ...PraaniTheme.softCard,
   },
   statusHeader: {
     paddingHorizontal: 4,
@@ -469,16 +467,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: PraaniTheme.primaryLight,
+    backgroundColor: 'rgba(238,243,238,0.04)',
     padding: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: PraaniTheme.line,
   },
   heroActionIconCircle: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: PraaniTheme.card,
     alignItems: 'center',
     justifyContent: 'center',
@@ -494,7 +492,7 @@ const styles = StyleSheet.create({
   },
   heroActionBtnSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   planPill: {
@@ -518,18 +516,18 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
+    paddingVertical: 15,
     paddingHorizontal: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: PraaniTheme.border,
+    borderBottomColor: PraaniTheme.line,
     gap: 12,
   },
   rowLast: { borderBottomWidth: 0 },
   rowIcon: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: PraaniTheme.primaryLight,
+    borderRadius: 14,
+    backgroundColor: 'rgba(238,243,238,0.04)',
     alignItems: 'center',
     justifyContent: 'center',
   },

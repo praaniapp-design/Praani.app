@@ -34,7 +34,11 @@
     "lint": "eslint --ext .js,.jsx,.ts,.tsx ./",
     "typecheck": "tsc --noEmit",
     "theme:guard": "node scripts/check-theme-colors.js",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "build:resets": "node scripts/build-resets.js",
+    "check:resets": "node scripts/build-resets.js --check",
+    "build:yoga-voice": "node scripts/build-yoga-voice.js",
+    "check:yoga-voice": "node scripts/build-yoga-voice.js --check"
   },
   "jest": {
     "preset": "jest-expo",
@@ -95,6 +99,7 @@
     "expo-linear-gradient": "~15.0.8",
     "expo-linking": "~8.0.12",
     "expo-navigation-bar": "~5.0.10",
+    "expo-notifications": "~0.32.17",
     "expo-sensors": "~15.0.8",
     "expo-splash-screen": "~31.0.13",
     "expo-status-bar": "~3.0.9",

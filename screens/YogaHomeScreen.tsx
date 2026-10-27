@@ -176,7 +176,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
                     <Icon
                       name={canStartYogaCourse(hero.course.id) ? 'play' : 'lock-closed'}
                       size={12}
-                      color="#FFFFFF"
+                      color="#EEF3EE"
                       style={styles.heroPlayIcon}
                     />
                     <Text style={styles.heroStartText}>
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     ...YogaTheme.shadows.card,
   },
-  heroImage: { width: '100%', height: 190, backgroundColor: '#E7E1D8' },
+  heroImage: { width: '100%', height: 190, backgroundColor: '#14231D' },
   heroContent: {
     paddingHorizontal: 18,
     paddingVertical: 14,
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   },
   metaChipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.ink,
   },
   heroStart: {
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   heroStartText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   sectionLabel: {
     ...EyebrowType,
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   sectionHint: {
     paddingHorizontal: YogaTheme.spacing.lg,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginBottom: 12,
     lineHeight: 18,
@@ -473,20 +473,20 @@ const styles = StyleSheet.create({
   },
   classLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 3,
     lineHeight: 18,
   },
   classMeta: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     marginTop: 6,
   },
   seeMembership: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
   },
   lockChip: {

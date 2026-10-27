@@ -20,6 +20,7 @@ import type { MainStackParamList } from '../types'
 import { moodPillToCheckin } from '../utils/homeMoodPills'
 import type { HomeMoodPillId } from '../utils/homeMoodPills'
 import { startResetFlow } from '../utils/resetFlowNavigation'
+import { resolveResetId } from '../services/listen/listenEssentialsLoader'
 import { goBackOrHome } from '../utils/navigateToMain'
 import type { DailyRoutineStep } from '../data/resetProtocols'
 import {
@@ -53,7 +54,7 @@ function stepKind(step: DailyRoutineStep): { kind: string; icon: IconName } {
     case 'yoga':
       return { kind: 'Yoga', icon: 'body-outline' }
     case 'listen':
-      return { kind: 'Meditate', icon: 'play-circle-outline' }
+      return { kind: 'Reset', icon: 'play-circle-outline' }
     case 'walk':
       return { kind: 'Walk', icon: 'walk-outline' }
     case 'guided_video':
@@ -105,11 +106,17 @@ function navigateFirstStep(
       }
       navigation.navigate('GuidedVideoPlayer', { videoId: step.videoId })
       return
-    case 'listen':
-      navigation.navigate('MeditoHome')
+    case 'listen': {
+      const trackId = resolveResetId(step.soundTrackId)
+      if (trackId) {
+        navigation.navigate('MomentHome', { trackId })
+      } else {
+        navigation.navigate('ResetExplore')
+      }
       return
+    }
     default:
-      navigation.navigate('MeditoHome')
+      navigation.navigate('ResetExplore')
   }
 }
 
@@ -155,7 +162,7 @@ export function MoodJourneyScreen({ navigation, route }: Props): React.ReactElem
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#F6F1EA', PraaniTheme.canvas]}
+        colors={[PraaniTheme.canvas, '#0F1C17', PraaniTheme.canvas]}
         locations={[0, 0.4, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -266,7 +273,7 @@ const styles = StyleSheet.create({
   },
   heroEyebrow: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.4,
     color: HomeStudioTheme.leaf,
     marginBottom: 8,
@@ -287,7 +294,7 @@ const styles = StyleSheet.create({
   },
   heroSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 6,
     lineHeight: 18,
@@ -319,8 +326,8 @@ const styles = StyleSheet.create({
   },
   pathNumText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
-    color: '#FFFFFF',
+    fontSize: 14,
+    color: '#0B1411',
   },
   pathLine: {
     width: 2,
@@ -344,7 +351,7 @@ const styles = StyleSheet.create({
   },
   pathKind: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     letterSpacing: 0.3,
   },

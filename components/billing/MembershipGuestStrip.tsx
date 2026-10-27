@@ -1,5 +1,5 @@
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
@@ -39,17 +39,30 @@ export function MembershipGuestStrip(): React.ReactElement {
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: PraaniTheme.spacing.sm,
-    marginBottom: PraaniTheme.spacing.md,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.card,
+    marginTop: PraaniTheme.spacing.md,
+    marginBottom: PraaniTheme.spacing.sm,
+    borderRadius: 20,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(143,209,168,0.16)',
+    backgroundColor: 'rgba(238,243,238,0.06)',
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: PraaniTheme.spacing.md,
     paddingRight: 4,
-    ...PraaniTheme.shadowCard,
+    ...Platform.select({
+      web: {
+        boxShadow:
+          '0 0 0 1px rgba(220,235,225,0.04), 0 12px 28px -22px rgba(220,235,225,0.28), inset 0 1px 0 rgba(255,255,255,0.5)',
+      },
+      ios: {
+        shadowColor: '#EEF3EE',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.06,
+        shadowRadius: 14,
+      },
+      android: { elevation: 1 },
+      default: {},
+    }),
   },
   row: {
     flex: 1,
@@ -67,7 +80,7 @@ const styles = StyleSheet.create({
     color: PraaniTheme.ink,
   },
   cta: {
-    fontFamily: HomeFonts.bold,
+    fontFamily: HomeFonts.semiBold,
     fontSize: PraaniTheme.type.label.fontSize,
     color: PraaniTheme.primary,
   },

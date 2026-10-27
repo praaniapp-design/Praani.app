@@ -50,10 +50,6 @@ module.exports = {
       },
     },
     {
-      files: ['services/medito/meditoApi.ts'],
-      globals: { RequestInit: 'readonly' },
-    },
-    {
       files: ['services/billing/paymentReceipt.ts'],
       env: { browser: true },
       globals: { Blob: 'readonly' },
@@ -75,11 +71,7 @@ module.exports = {
       },
     },
     {
-      files: [
-        'screens/GuidedSessionScreen.tsx',
-        'screens/MeditoPlayerScreen.tsx',
-        'screens/KitJoinScreen.tsx',
-      ],
+      files: ['screens/GuidedSessionScreen.tsx', 'screens/KitJoinScreen.tsx'],
       rules: {
         'react-hooks/rules-of-hooks': 'off',
       },

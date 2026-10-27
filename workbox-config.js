@@ -18,31 +18,17 @@ const runtimeCaching = [
     handler: 'NetworkOnly',
   },
   {
-    urlPattern: /^https:\/\/v2\.api\.medito\.dev\/.*/i,
-    handler: 'StaleWhileRevalidate',
-    options: {
-      cacheName: 'listen-api',
-      expiration: {
-        maxEntries: 64,
-        maxAgeSeconds: 60 * 60 * 24,
-      },
-      cacheableResponse: {
-        statuses: [200],
-      },
-    },
-  },
-  {
-    urlPattern: /^https:\/\/auth\.medito\.dev\/.*/i,
-    handler: 'NetworkOnly',
-  },
-  {
-    urlPattern: /^https:\/\/.*\.medito\.app\/.*/i,
+    // Guided resets, the music bed (assets/audio/bed) and the Sounds loops (assets/audio/sounds): our own same-origin mp3s, not precached. Cached the first time a reset plays
+    // (the player warms this cache with a full GET); rangeRequests lets <audio> seek inside the cached file.
+    // eslint-disable-next-line no-undef -- runs inside the service worker
+    urlPattern: ({ url }) => url.origin === self.location.origin && /\.mp3$/i.test(url.pathname),
     handler: 'CacheFirst',
     options: {
-      cacheName: 'listen-media',
+      cacheName: 'praani-reset-audio-v1',
+      rangeRequests: true,
       expiration: {
-        maxEntries: 120,
-        maxAgeSeconds: 60 * 60 * 24 * 30,
+        maxEntries: 150,
+        maxAgeSeconds: 60 * 60 * 24 * 60,
       },
       cacheableResponse: {
         statuses: [200],
@@ -69,20 +55,6 @@ if (listenCdn) {
 }
 
 runtimeCaching.push(
-  {
-    urlPattern: /^https:\/\/goofy-ritchie-dd0c3d\.netlify\.app\/meditations\/.*/i,
-    handler: 'CacheFirst',
-    options: {
-      cacheName: 'legacy-meditations',
-      expiration: {
-        maxEntries: 24,
-        maxAgeSeconds: 60 * 60 * 24 * 30,
-      },
-      cacheableResponse: {
-        statuses: [200],
-      },
-    },
-  },
   {
     // PWA / favicon must refresh when logo updates — never CacheFirst for a year.
     urlPattern: ({ url }) =>
@@ -121,9 +93,11 @@ runtimeCaching.push(
 /** @type {import('workbox-build').GenerateSWOptions} */
 module.exports = {
   globDirectory: 'dist',
-  globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,json,mp3}'],
+  // App shell only (code, styles, fonts). Images and audio are cached at runtime when first used,
+  // so installing the PWA no longer downloads ~40 MB of art and every reset up front.
+  globPatterns: ['**/*.{js,css,html,ico,json,ttf,otf,woff,woff2}'],
   // Icons / favicon use NetworkFirst + versioned URLs — do not freeze them in precache.
-  globIgnores: ['**/node_modules/**/*', 'icons/**', 'favicon.png'],
+  globIgnores: ['**/node_modules/**/*', 'icons/**', 'favicon.png', 'serve.json', 'metadata.json'],
   /** AppEntry bundle is ~4 MB; default 2 MB limit skips it and breaks offline + stale-hash 404s. */
   maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
   swDest: 'dist/sw.js',

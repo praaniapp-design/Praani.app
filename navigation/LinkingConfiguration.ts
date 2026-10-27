@@ -16,9 +16,6 @@ function normalizeLegacyPath(path: string): string {
   if (trimmed.startsWith('settings/')) {
     return `profile/${trimmed.slice('settings/'.length)}`
   }
-  if (trimmed === 'medito' || trimmed.startsWith('medito/')) {
-    return `listen${trimmed.slice('medito'.length)}`
-  }
   if (trimmed === 'about') {
     return 'profile/about'
   }
@@ -69,22 +66,34 @@ const linkingScreens = {
       BreathingScreen: 'breathe',
       BreathingTechniqueDetail: 'breathe/technique/:techniqueId',
       BreathingSession: 'breathe/:techniqueId',
+      MomentHome: 'moment',
+      ResetExplore: 'resets',
+      MindFlow: 'mind',
+      Program: 'program/:programId?',
+      PrivacyPromise: 'privacy-promise',
+      GetHelp: 'help',
+      Support: 'support',
+      SharedReset: 'r/:trackId',
+      Reminders: 'reminders',
+      Offline: 'offline',
+      MomentSession: 'moment/session/:sessionId',
       YogaHome: 'yoga',
       YogaExplore: 'yoga/explore',
       YogaJourneyDetail: 'yoga/journey/:programId',
       YogaCourseDetail: 'yoga/course/:courseId',
       GuidedSession: 'yoga/session',
+      YogaVoiceSession: 'yoga/move/:sessionId',
       YogaSessionBuilder: 'yoga/builder',
       PoseLibrary: 'yoga/poses',
       PoseDetail: 'yoga/pose/:poseSlug',
-      MeditoHome: 'listen',
-      MeditoExplore: 'listen/explore',
-      MeditoPackDetail: 'listen/pack/:packId',
-      MeditoTrackDetail: 'listen/track/:trackId',
-      MeditoBackgroundSounds: 'listen/backgrounds',
-      MeditoPlayer: 'listen/player',
-      MeditoDownloads: 'listen/downloads',
-      MeditoFavorites: 'listen/favorites',
+      ListenHome: 'listen',
+      ListenExplore: 'listen/explore',
+      ListenPackDetail: 'listen/pack/:packId',
+      ListenTrackDetail: 'listen/track/:trackId',
+      ListenBackgroundSounds: 'listen/backgrounds',
+      ListenPlayer: 'listen/player',
+      ListenDownloads: 'listen/downloads',
+      ListenFavorites: 'listen/favorites',
       SoundTherapy: 'sound',
       CheckIn: 'checkin',
       MoodJourney: 'mood-journey',

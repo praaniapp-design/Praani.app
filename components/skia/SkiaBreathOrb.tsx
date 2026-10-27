@@ -2,7 +2,7 @@ import React from 'react'
 import { Platform } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import type { Animated } from 'react-native'
-import { BreathHybridOrb } from '../medito/BreathHybridOrb'
+import { BreathOrb } from '../listen/BreathOrb'
 
 type Props = {
   size?: number
@@ -18,11 +18,12 @@ type Props = {
 }
 
 /**
- * Studio breath orb — native Skia when available, BreathHybridOrb fallback (web + dev).
+ * Studio breath orb — premium 3D sphere + thin outer ring (web + native fallback).
+ * Native Skia glow layer still available via SkiaBreathOrb.native when present.
  */
 export const SkiaBreathOrb: React.FC<Props> = (props) => {
   if (Platform.OS === 'web') {
-    return <BreathHybridOrb {...props} />
+    return <BreathOrb {...props} />
   }
 
   try {
@@ -32,6 +33,6 @@ export const SkiaBreathOrb: React.FC<Props> = (props) => {
     }
     return <SkiaBreathOrbNative {...props} />
   } catch {
-    return <BreathHybridOrb {...props} />
+    return <BreathOrb {...props} />
   }
 }

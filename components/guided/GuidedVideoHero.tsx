@@ -122,7 +122,7 @@ export function GuidedVideoHero({
             accessibilityRole="button"
             accessibilityLabel={ctaLabel}
           >
-            <Icon name="play" size={12} color="#FFFFFF" style={styles.ctaPlay} />
+            <Icon name="play" size={12} color="#0B1411" style={styles.ctaPlay} />
             <Text style={styles.ctaText}>{ctaLabel}</Text>
           </TouchableOpacity>
         ) : null}
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.8,
     color: GuidedSessionTheme.leaf,
     marginBottom: 4,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   sub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: HomeStudioTheme.textSecondary,
     marginBottom: 8,
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 10,
+    fontSize: 11,
     color: HomeStudioTheme.textSecondary,
     letterSpacing: 0.2,
   },
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 1.2,
     color: PraaniTheme.ink,
     marginBottom: 8,
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   metaLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textMuted,
     marginBottom: 12,
   },
@@ -248,6 +248,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
 })

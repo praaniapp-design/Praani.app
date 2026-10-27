@@ -6,7 +6,11 @@ import {
 } from '../../../types/listenEssentials'
 import type { ListenEssentialCategory } from '../../../types/listenEssentials'
 import type { DailyRoutineStep } from '../../../data/resetProtocols'
-import { getBundledEssentialsCatalog } from '../../../services/listen/listenEssentialsLoader'
+import {
+  findListenSession,
+  getBundledEssentialsCatalog,
+  resolveResetId,
+} from '../../../services/listen/listenEssentialsLoader'
 import { HomeFonts } from '../../../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../../../constants/HomeStudioTheme'
 import { FilterChipRail } from '../FilterChipRail'
@@ -16,28 +20,22 @@ type Props = {
   onConfirm: (step: DailyRoutineStep) => void
 }
 
-const BANDS = [
-  { id: 'any', label: 'Any length' },
-  { id: '5', label: '≤ 5 min' },
-  { id: '10', label: '≤ 10 min' },
-  { id: '15', label: '≤ 15 min' },
-] as const
-
 export function MeditateStudio({ initialTrackId, onConfirm }: Props): React.ReactElement {
   const catalog = useMemo(() => getBundledEssentialsCatalog(), [])
   const [category, setCategory] = useState<string>('all')
-  const [band, setBand] = useState('any')
-  const [trackId, setTrackId] = useState(initialTrackId ?? '')
+  const [trackId, setTrackId] = useState(resolveResetId(initialTrackId) ?? '')
 
   const chips = useMemo(
     () => [
       { id: 'all', label: 'All' },
-      ...LISTEN_CATEGORY_DISPLAY_ORDER.map((id) => ({
-        id,
-        label: LISTEN_CATEGORY_LABELS[id],
-      })),
+      ...LISTEN_CATEGORY_DISPLAY_ORDER.filter((id) => catalog.categories.includes(id)).map(
+        (id) => ({
+          id,
+          label: LISTEN_CATEGORY_LABELS[id],
+        })
+      ),
     ],
-    []
+    [catalog.categories]
   )
 
   const sessions = useMemo(() => {
@@ -45,26 +43,15 @@ export function MeditateStudio({ initialTrackId, onConfirm }: Props): React.Reac
     if (category !== 'all') {
       list = list.filter((s) => s.category === (category as ListenEssentialCategory))
     }
-    if (band !== 'any') {
-      const maxMs = Number(band) * 60 * 1000
-      list = list.filter((s) => s.durationMs <= maxMs)
-    }
     return list
-  }, [catalog.sessions, category, band])
+  }, [catalog.sessions, category])
 
   return (
     <View style={styles.root}>
       <Text style={styles.section}>Intent</Text>
       <FilterChipRail chips={chips} selectedId={category} onSelect={setCategory} />
 
-      <Text style={[styles.section, styles.sectionSpaced]}>Length</Text>
-      <FilterChipRail
-        chips={BANDS.map((b) => ({ id: b.id, label: b.label }))}
-        selectedId={band}
-        onSelect={setBand}
-      />
-
-      <Text style={[styles.section, styles.sectionSpaced]}>Session</Text>
+      <Text style={[styles.section, styles.sectionSpaced]}>Reset</Text>
       <View style={styles.list}>
         {sessions.map((s) => {
           const on = s.id === trackId
@@ -78,24 +65,17 @@ export function MeditateStudio({ initialTrackId, onConfirm }: Props): React.Reac
               <Text style={styles.rowMeta}>
                 {LISTEN_CATEGORY_LABELS[s.category]} · {s.durationLabel}
               </Text>
-              {s.subtitle ? (
-                <Text style={styles.rowBenefit} numberOfLines={2}>
-                  {s.subtitle}
-                </Text>
-              ) : null}
             </TouchableOpacity>
           )
         })}
-        {sessions.length === 0 ? (
-          <Text style={styles.empty}>No sessions match — widen the filters.</Text>
-        ) : null}
+        {sessions.length === 0 ? <Text style={styles.empty}>No resets here yet.</Text> : null}
       </View>
 
       <TouchableOpacity
         style={[styles.cta, !trackId && styles.ctaDisabled]}
         disabled={!trackId}
         onPress={() => {
-          const session = catalog.sessions.find((s) => s.id === trackId)
+          const session = findListenSession(trackId)
           if (!session) {
             return
           }
@@ -106,7 +86,7 @@ export function MeditateStudio({ initialTrackId, onConfirm }: Props): React.Reac
           })
         }}
       >
-        <Text style={styles.ctaText}>Add meditate session</Text>
+        <Text style={styles.ctaText}>Add reset</Text>
       </TouchableOpacity>
     </View>
   )
@@ -116,14 +96,14 @@ const styles = StyleSheet.create({
   root: { flexGrow: 1 },
   section: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginBottom: 8,
   },
   sectionSpaced: { marginTop: 18 },
   list: { gap: 8, marginTop: 4 },
   row: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
@@ -140,13 +120,13 @@ const styles = StyleSheet.create({
   },
   rowMeta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     marginTop: 2,
   },
   rowBenefit: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 4,
   },
@@ -168,6 +148,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
 })

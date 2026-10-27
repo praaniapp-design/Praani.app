@@ -1,122 +1,172 @@
-import bundledCatalog from '../../data/listen-essentials.json'
+/**
+ * "Listen" catalog — Praani's own guided resets (plus bundled Sound-tab ambient loops).
+ *
+ * The old third-party essentials sessions are gone. Every place that needs a listen slot
+ * (Daily flow, Journey builder, reset stacks, Home quick start, recommendations) now gets
+ * one of our bundled voice resets, played in Moment. Legacy essential-* ids that may still
+ * sit in saved routines/journeys resolve through LEGACY_ESSENTIAL_TO_RESET.
+ */
+import ambientCatalog from '../../data/listen-essentials.json'
+import { BREATHER_ID, RESETS, RESET_BY_ID, type ResetTrack } from '../../moment/content/resets'
+import { TRACKS } from '../../moment/content/tracks.generated'
+import { fmtDuration } from '../../moment/utils/duration'
 import type {
   ListenEssentialAmbient,
+  ListenEssentialCategory,
   ListenEssentialSession,
   ListenEssentialsCatalog,
 } from '../../types/listenEssentials'
-import { getListenCatalogUrl } from './listenConfig'
 import { resolveListenMediaUrl } from './resolveListenMediaUrl'
+import { SOUND_SCHEME, isSoundUrl } from '../sounds/soundLoops'
 
-const bundled = bundledCatalog as ListenEssentialsCatalog
+/** Pseudo-URL scheme for bundled resets (never fetched; played via Moment). */
+export const RESET_AUDIO_SCHEME = 'praani-reset://'
 
-let cachedCatalog: ListenEssentialsCatalog | null = null
-let fetchPromise: Promise<ListenEssentialsCatalog> | null = null
+/** Saved routines/journeys from older builds referenced old essentials — map them to our resets. */
+export const LEGACY_ESSENTIAL_TO_RESET: Record<string, string> = {
+  'essential-body-scan-3': BREATHER_ID,
+  'essential-breathing-6': 'too-much-to-do',
+  'essential-complete-19': 'the-day-is-over',
+  'essential-after-slack': 'before-you-reply',
+  'essential-eyes-soft': 'when-you-cant-focus',
+  'essential-jaw-release': 'after-a-difficult-interaction',
+  'essential-before-1on1': 'before-an-important-meeting',
+  'essential-post-lunch': 'midday-reset-without-losing-momentum',
+  'essential-between-reviews': 'when-you-feel-criticised',
+  'essential-commute-wind': 'end-of-the-day-leave-work-where-it-is',
+  'essential-desk-settle': 'start-your-day-with-clarity',
+  'essential-open-office': 'when-you-cant-focus',
+  'essential-end-of-day': 'end-of-the-day-leave-work-where-it-is',
+  'essential-deep-restore': 'the-day-is-over',
+}
 
-/**
- * Only keep HTTPS media that is not on the dead Heylinda CDN.
- * Relative paths resolve against EXPO_PUBLIC_LISTEN_CDN_URL (often heylinda) and fail at play time.
- */
+/** Resolve any listen id (reset id or legacy essential-*) to a reset id. */
+export function resolveResetId(id: string | null | undefined): string | null {
+  if (!id) {
+    return null
+  }
+  if (RESET_BY_ID[id]) {
+    return id
+  }
+  const legacy = LEGACY_ESSENTIAL_TO_RESET[id]
+  return legacy && RESET_BY_ID[legacy] ? legacy : null
+}
+
 export function isPlayableEssentialsAudioUrl(url: string | null | undefined): boolean {
   const u = (url ?? '').trim()
-  if (!/^https:\/\//i.test(u)) {
-    return false
+  if (u.startsWith(RESET_AUDIO_SCHEME)) {
+    return true
   }
-  if (/cdn\.heylinda\.com/i.test(u)) {
+  if (u.startsWith(SOUND_SCHEME)) {
+    return isSoundUrl(u)
+  }
+  if (!/^https:\/\//i.test(u)) {
     return false
   }
   return true
 }
 
-function normalizeCatalog(raw: ListenEssentialsCatalog): ListenEssentialsCatalog {
-  const sessions = raw.sessions
-    .map((s: ListenEssentialSession) => ({
-      ...s,
-      coverUrl: resolveListenMediaUrl(s.coverUrl),
-      audioUrl: resolveListenMediaUrl(s.audioUrl),
-    }))
-    .filter((s) => isPlayableEssentialsAudioUrl(s.audioUrl))
+function categoryFor(t: ResetTrack): ListenEssentialCategory {
+  if (t.id === BREATHER_ID) {
+    return 'QuickReset'
+  }
+  const g = TRACKS.find((x) => x.id === t.id)?.explore_group
+  if (g === 'life') {
+    return 'Sleep'
+  }
+  if (g === 'mind') {
+    return 'Stress'
+  }
+  return 'Focus'
+}
 
+function toSession(t: ResetTrack): ListenEssentialSession {
+  return {
+    id: t.id,
+    fileId: t.id,
+    title: t.title,
+    subtitle: `Guided reset · ${fmtDuration(t.duration_sec)}`,
+    category: categoryFor(t),
+    durationMs: Math.round(t.duration_sec * 1000),
+    durationLabel: fmtDuration(t.duration_sec),
+    coverUrl: '',
+    audioUrl: `${RESET_AUDIO_SCHEME}${t.id}`,
+    guideName: null,
+    hasBackgroundSound: false,
+    isFree: true,
+  }
+}
+
+function buildCatalog(): ListenEssentialsCatalog {
+  const raw = ambientCatalog as {
+    version: number
+    updatedAt?: string
+    ambient: ListenEssentialAmbient[]
+  }
+  const sessions = RESETS.map(toSession)
   const ambient = raw.ambient
-    .map((a: ListenEssentialAmbient) => ({
+    .map((a) => ({
       ...a,
-      audioUrl: resolveListenMediaUrl(a.audioUrl),
+      audioUrl: a.audioUrl.startsWith(SOUND_SCHEME)
+        ? a.audioUrl
+        : resolveListenMediaUrl(a.audioUrl),
     }))
     .filter((a) => isPlayableEssentialsAudioUrl(a.audioUrl))
-
   const present = new Set(sessions.map((s) => s.category))
-  const categories = (raw.categories ?? []).filter((c) => present.has(c))
-
+  const order: ListenEssentialCategory[] = ['Focus', 'Stress', 'QuickReset', 'Sleep']
   return {
-    ...raw,
-    categories: categories.length > 0 ? categories : Array.from(present),
+    version: raw.version,
+    updatedAt: raw.updatedAt,
+    categories: order.filter((c) => present.has(c)),
     sessions,
     ambient,
   }
 }
 
-async function fetchRemoteCatalog(): Promise<ListenEssentialsCatalog | null> {
-  try {
-    const response = await fetch(getListenCatalogUrl(), {
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) {
-      return null
-    }
-    const json = (await response.json()) as ListenEssentialsCatalog
-    if (!json?.sessions?.length) {
-      return null
-    }
-    return json
-  } catch {
-    return null
-  }
-}
+let catalog: ListenEssentialsCatalog | null = null
 
 export function getBundledEssentialsCatalog(): ListenEssentialsCatalog {
-  return normalizeCatalog(bundled)
+  if (!catalog) {
+    catalog = buildCatalog()
+  }
+  return catalog
 }
 
+/** Kept async for callers; there is no remote catalog any more (no third-party streams). */
 export async function loadListenEssentialsCatalog(): Promise<ListenEssentialsCatalog> {
-  if (cachedCatalog) {
-    return cachedCatalog
-  }
-  if (!fetchPromise) {
-    fetchPromise = (async () => {
-      const remote = await fetchRemoteCatalog()
-      const fromRemote = remote ? normalizeCatalog(remote) : null
-      // Prefer remote only when it still has playable sessions; else bundled Medito URLs.
-      cachedCatalog =
-        fromRemote && fromRemote.sessions.length > 0 ? fromRemote : normalizeCatalog(bundled)
-      return cachedCatalog
-    })()
-  }
-  return fetchPromise
+  return getBundledEssentialsCatalog()
 }
 
 export function getEssentialSessionById(
-  catalog: ListenEssentialsCatalog,
+  cat: ListenEssentialsCatalog,
   sessionId: string
-): ListenEssentialsCatalog['sessions'][number] | undefined {
-  return catalog.sessions.find((s: ListenEssentialSession) => s.id === sessionId)
+): ListenEssentialSession | undefined {
+  const id = resolveResetId(sessionId) ?? sessionId
+  return cat.sessions.find((s) => s.id === id)
+}
+
+/** Shorthand: find a listen session by reset id or legacy essential id. */
+export function findListenSession(
+  sessionId: string | null | undefined
+): ListenEssentialSession | undefined {
+  return sessionId ? getEssentialSessionById(getBundledEssentialsCatalog(), sessionId) : undefined
 }
 
 export type ListenQuickIntent = 'calm' | 'focus' | 'sleep'
 
 const QUICK_ENTRY_SESSION_IDS: Record<ListenQuickIntent, string> = {
-  calm: 'essential-breathing-6',
-  focus: 'essential-breathing-6',
-  sleep: 'essential-complete-19',
+  calm: BREATHER_ID,
+  focus: 'when-you-cant-focus',
+  sleep: 'the-day-is-over',
 }
 
-/** Bundled essentials track for Calm / Focus / Sleep quick-entry cards. */
 export function getQuickEntrySession(
-  catalog: ListenEssentialsCatalog,
+  cat: ListenEssentialsCatalog,
   intent: ListenQuickIntent
 ): ListenEssentialSession | undefined {
-  return getEssentialSessionById(catalog, QUICK_ENTRY_SESSION_IDS[intent])
+  return getEssentialSessionById(cat, QUICK_ENTRY_SESSION_IDS[intent])
 }
 
 export function invalidateEssentialsCache(): void {
-  cachedCatalog = null
-  fetchPromise = null
+  catalog = null
 }

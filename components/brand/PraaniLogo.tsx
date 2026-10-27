@@ -1,7 +1,7 @@
 import React from 'react'
 import { Image, ImageStyle, StyleSheet } from 'react-native'
 
-const LOGO = require('../../assets/images/icon.png')
+const LOGO = require('../../assets/images/praani-leaf-transparent.png')
 
 type Props = {
   size?: number

@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(26, 43, 37, 0.45)',
+    backgroundColor: 'rgba(5,10,8,0.45)',
   },
   sheet: {
     borderTopLeftRadius: 28,
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
     ...Platform.select({
       web: {
-        boxShadow: '0 -12px 40px rgba(26, 43, 37, 0.18)',
+        boxShadow: '0 -12px 40px rgba(220,235,225,0.18)',
       },
       default: {
         elevation: 12,
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   },
   appName: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     letterSpacing: 0.4,
     marginBottom: 4,
@@ -305,8 +305,8 @@ const styles = StyleSheet.create({
   },
   stepBadgeText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
-    color: '#FFFFFF',
+    fontSize: 14,
+    color: '#0B1411',
   },
   stepIcon: {
     width: 40,
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   stepDetail: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 16,
     color: PraaniTheme.sub,
   },
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   linkBtn: {
     marginTop: 12,

@@ -16,14 +16,13 @@ type Props = {
 export function WalkDurationPicker({
   valueMin,
   onChange,
-  recommendedMin,
+  recommendedMin: _recommendedMin,
   disabled = false,
 }: Props): React.ReactElement {
   return (
     <View style={styles.row}>
       {WALK_DURATION_OPTIONS_MIN.map((min) => {
         const selected = valueMin === min
-        const isRecommended = recommendedMin != null && min === recommendedMin
         return (
           <TouchableOpacity
             key={min}
@@ -34,7 +33,6 @@ export function WalkDurationPicker({
             accessibilityState={{ selected }}
           >
             <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{min} min</Text>
-            {isRecommended && !selected ? <Text style={styles.hint}>goal</Text> : null}
           </TouchableOpacity>
         )
       })}
@@ -50,8 +48,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    minWidth: 58,
-    paddingHorizontal: 12,
+    minWidth: 64,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 999,
     borderWidth: 1,
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   hint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 9,
+    fontSize: 11,
     color: PraaniTheme.muted,
     marginTop: 2,
     textTransform: 'uppercase',

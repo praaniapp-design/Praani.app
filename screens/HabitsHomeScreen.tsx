@@ -41,7 +41,7 @@ type PracticeTile = {
   hint: string
   icon: string
   accent: string
-  route: keyof Pick<MainStackParamList, 'YogaHome' | 'BreathingScreen' | 'MeditoHome'>
+  route: keyof Pick<MainStackParamList, 'YogaHome' | 'BreathingScreen' | 'ResetExplore'>
   done: boolean
 }
 
@@ -143,11 +143,11 @@ export function HabitsHomeScreen({ navigation }: Props): React.ReactElement {
       },
       {
         id: 'meditate',
-        title: 'Meditate',
+        title: 'Resets',
         hint: 'Listen',
         icon: 'play-circle-outline',
         accent: HabitTheme.accent,
-        route: 'MeditoHome',
+        route: 'ResetExplore',
         done: done.meditate,
       },
     ]
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   },
   insightsBtnText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.cream,
     letterSpacing: -0.1,
   },
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   titleBlock: { flex: 1 },
   dateLine: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.accent,
     letterSpacing: 0.2,
     marginTop: 2,
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   },
   insightsLinkSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     marginTop: 2,
   },
@@ -491,13 +491,13 @@ const styles = StyleSheet.create({
   },
   ringOf: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.textMuted,
   },
   progressCopy: { flex: 1 },
   progressEyebrow: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.4,
     color: HabitTheme.accent,
     marginBottom: 4,
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
   },
   progressSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     lineHeight: 18,
     marginTop: 4,
@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
   },
   sectionMeta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
   },
   practiceGrid: {
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
   },
   practiceHint: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HabitTheme.textMuted,
     marginTop: 2,
   },
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
   },
   addChipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HabitTheme.accent,
   },
   empty: {

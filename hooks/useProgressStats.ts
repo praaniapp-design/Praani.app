@@ -28,7 +28,7 @@ function dateKey(d: Date): string {
 }
 
 /** Inclusive lower bound for the selected range, or null for all-time. */
-function rangeStart(range: StatsRange): string | null {
+export function rangeStart(range: StatsRange): string | null {
   if (range === 'all') {
     return null
   }

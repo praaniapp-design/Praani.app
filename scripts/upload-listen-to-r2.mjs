@@ -11,7 +11,7 @@
  *   LISTEN_CDN_URL=
  *
  * Usage:
- *   node scripts/upload-listen-to-r2.mjs --mirror-dir "D:/Clone_wellness/medito-mirror-sample"
+ *   node scripts/upload-listen-to-r2.mjs --mirror-dir "D:/Clone_wellness/listen-mirror-sample"
  *
  * Uploads:
  *   catalog/essentials.json

@@ -1,11 +1,7 @@
 import type { PrimaryNeed, OnboardingGoal } from '../redux/moodSlice'
 import type { HomeMoodPillId } from './homeMoodPills'
 import type { MainStackParamList } from '../types'
-import { getBundledEssentialsCatalog } from '../services/listen/listenEssentialsLoader'
-import {
-  resolveListenCoverUrl,
-  resolveListenMediaUrl,
-} from '../services/listen/resolveListenMediaUrl'
+import { findListenSession } from '../services/listen/listenEssentialsLoader'
 
 export type WellnessRecommendation = {
   title: string
@@ -181,7 +177,7 @@ const REC = {
   },
 }
 
-/** Build a MeditoPlayer recommendation from a bundled essentials session id. */
+/** Build a guided-reset recommendation (opens Moment on that reset). Accepts reset ids or legacy essential ids. */
 export function essentialsRec(
   sessionId: string,
   titleOverride?: string,
@@ -189,33 +185,23 @@ export function essentialsRec(
   /** Optional salt so the same track can sit in multiple mood pools without fingerprint clash. */
   fingerprintSalt?: string
 ): WellnessRecommendation {
-  const session = getBundledEssentialsCatalog().sessions.find((s) => s.id === sessionId)
+  const session = findListenSession(sessionId)
   if (!session) {
     return {
-      title: titleOverride ?? 'Meditation',
-      subtitle: subtitleOverride ?? 'Open the listen studio',
-      route: 'MeditoHome',
+      title: titleOverride ?? 'Resets',
+      subtitle: subtitleOverride ?? 'One-minute resets',
+      route: 'ResetExplore',
       params: undefined,
     }
   }
-  const audioUrl = resolveListenMediaUrl(session.audioUrl)
   return {
     title: titleOverride ?? session.title,
-    subtitle:
-      subtitleOverride ?? `${session.durationLabel} · ${session.subtitle || 'guided listen'}`,
-    route: 'MeditoPlayer',
+    subtitle: subtitleOverride ?? `${session.durationLabel} · guided reset`,
+    route: 'MomentHome',
     params: {
-      source: 'essentials',
       trackId: session.id,
-      fileId: session.fileId,
-      audioUrl,
-      remoteAudioUrl: audioUrl,
-      title: session.title,
-      coverUrl: resolveListenCoverUrl(session.coverUrl) ?? '',
-      guideName: session.guideName ?? undefined,
-      hasBackgroundSound: session.hasBackgroundSound,
       ...(fingerprintSalt ? { recommendKey: fingerprintSalt } : {}),
-    },
+    } as MainStackParamList['MomentHome'],
   }
 }
 
@@ -250,13 +236,8 @@ export const MOOD_PILL_POOLS: Record<HomeMoodPillId, WellnessRecommendation[]> =
     REC.diaphragmatic,
     REC.calmBreathYoga,
     REC.decompress,
-    M('essential-body-scan-3', 'Body scan', '3 min · settle into the body', 'pill:calm:body'),
-    M(
-      'essential-breathing-6',
-      'Breathing meditation',
-      '6 min · soft nervous-system reset',
-      'pill:calm:breath'
-    ),
+    M('60-second-reset', undefined, '1:31 · guided reset · settle', 'pill:calm:body'),
+    M('too-much-to-do', undefined, '1:13 · guided reset · sort what matters', 'pill:calm:breath'),
   ],
   // Low energy — gentle lift (not wind-down)
   tired: [
@@ -265,13 +246,8 @@ export const MOOD_PILL_POOLS: Record<HomeMoodPillId, WellnessRecommendation[]> =
     REC.morningFlow,
     REC.energyQuick,
     REC.energySun,
-    M(
-      'essential-breathing-6',
-      'Breathing meditation',
-      '6 min · short focus lift',
-      'pill:tired:breath'
-    ),
-    M('essential-body-scan-3', 'Body scan', '3 min · wake gently into the body', 'pill:tired:body'),
+    M('too-much-to-do', undefined, '1:13 · guided reset · one next step', 'pill:tired:breath'),
+    M('60-second-reset', undefined, '1:31 · guided reset · come back to now', 'pill:tired:body'),
   ],
   // Stressed — downregulate spike
   anxious: [
@@ -279,16 +255,11 @@ export const MOOD_PILL_POOLS: Record<HomeMoodPillId, WellnessRecommendation[]> =
     REC.bhramari,
     REC.stressReliefYoga,
     REC.spineTwist,
+    M('too-much-to-do', undefined, '1:13 · guided reset · ease the pile-up', 'pill:anxious:breath'),
     M(
-      'essential-breathing-6',
-      'Breathing meditation',
-      '6 min · guided calm',
-      'pill:anxious:breath'
-    ),
-    M(
-      'essential-complete-19',
-      'Complete meditation',
-      '19 min · deeper release',
+      'the-day-is-over',
+      undefined,
+      '1:13 · guided reset · let the day go',
       'pill:anxious:complete'
     ),
   ],
@@ -298,11 +269,11 @@ export const MOOD_PILL_POOLS: Record<HomeMoodPillId, WellnessRecommendation[]> =
     REC.boxLong,
     REC.focusBalance,
     REC.energyBoost,
-    M('essential-body-scan-3', 'Body scan', '3 min · clear and centered', 'pill:focused:body'),
+    M('60-second-reset', undefined, '1:31 · guided reset · clear and centred', 'pill:focused:body'),
     M(
-      'essential-breathing-6',
-      'Breathing meditation',
-      '6 min · focus with breath',
+      'too-much-to-do',
+      undefined,
+      '1:13 · guided reset · pick the one thing',
       'pill:focused:breath'
     ),
     REC.soundTherapy,
@@ -314,13 +285,13 @@ export const MOOD_PILL_POOLS: Record<HomeMoodPillId, WellnessRecommendation[]> =
     REC.eveningUnwind,
     REC.bedtimeYoga,
     REC.hipOpener,
+    M('the-day-is-over', undefined, '1:13 · guided reset · let the day go', 'pill:sleepy:complete'),
     M(
-      'essential-complete-19',
-      'Complete meditation',
-      '19 min · full body wind-down',
-      'pill:sleepy:complete'
+      '60-second-reset',
+      undefined,
+      '1:31 · guided reset · settle before sleep',
+      'pill:sleepy:body'
     ),
-    M('essential-body-scan-3', 'Body scan', '3 min · settle before sleep', 'pill:sleepy:body'),
   ],
 }
 
@@ -411,7 +382,7 @@ export function recommendFromCheckin(
 
   if (stress >= 8) {
     return pickRotating(
-      [REC.sigh, REC.bhramari, REC.stressReliefYoga, M('essential-breathing-6'), REC.spineTwist],
+      [REC.sigh, REC.bhramari, REC.stressReliefYoga, M('too-much-to-do'), REC.spineTwist],
       date,
       `acute:${block}`
     )
@@ -420,7 +391,7 @@ export function recommendFromCheckin(
   if (primaryNeed === 'calm') {
     if (stress >= 7) {
       return pickRotating(
-        [REC.sigh, REC.diaphragmatic, REC.bhramari, REC.decompress, M('essential-breathing-6')],
+        [REC.sigh, REC.diaphragmatic, REC.bhramari, REC.decompress, M('too-much-to-do')],
         date,
         `calm:high:${block}`
       )
@@ -431,8 +402,8 @@ export function recommendFromCheckin(
         REC.deepCalm,
         REC.diaphragmatic,
         REC.calmBreathYoga,
-        M('essential-body-scan-3'),
-        M('essential-breathing-6'),
+        M('60-second-reset'),
+        M('too-much-to-do'),
       ],
       date,
       `calm:mod:${block}`
@@ -442,26 +413,20 @@ export function recommendFromCheckin(
   if (primaryNeed === 'energy') {
     if (isMorning(hour)) {
       return pickRotating(
-        [REC.morningFlow, REC.energySun, REC.energyQuick, REC.box, M('essential-body-scan-3')],
+        [REC.morningFlow, REC.energySun, REC.energyQuick, REC.box, M('60-second-reset')],
         date,
         'energy:am'
       )
     }
     if (isAfternoon(hour)) {
       return pickRotating(
-        [
-          REC.energyQuick,
-          REC.lunchStanding,
-          REC.energyBoost,
-          REC.ujjayi,
-          M('essential-breathing-6'),
-        ],
+        [REC.energyQuick, REC.lunchStanding, REC.energyBoost, REC.ujjayi, M('too-much-to-do')],
         date,
         'energy:pm'
       )
     }
     return pickRotating(
-      [REC.eveningUnwind, REC.decompress, REC.hipOpener, REC.coherent, M('essential-body-scan-3')],
+      [REC.eveningUnwind, REC.decompress, REC.hipOpener, REC.coherent, M('60-second-reset')],
       date,
       'energy:eve'
     )
@@ -470,20 +435,20 @@ export function recommendFromCheckin(
   if (primaryNeed === 'focus') {
     if (isMorning(hour)) {
       return pickRotating(
-        [REC.box, REC.ujjayi, REC.deepCalm, REC.focusBalance, M('essential-breathing-6')],
+        [REC.box, REC.ujjayi, REC.deepCalm, REC.focusBalance, M('too-much-to-do')],
         date,
         'focus:am'
       )
     }
     if (isAfternoon(hour)) {
       return pickRotating(
-        [REC.coherent, REC.ujjayi, REC.boxLong, REC.energyBoost, M('essential-body-scan-3')],
+        [REC.coherent, REC.ujjayi, REC.boxLong, REC.energyBoost, M('60-second-reset')],
         date,
         'focus:pm'
       )
     }
     return pickRotating(
-      [REC.soundTherapy, REC.deepCalm, REC.coherent, REC.focusBalance, M('essential-body-scan-3')],
+      [REC.soundTherapy, REC.deepCalm, REC.coherent, REC.focusBalance, M('60-second-reset')],
       date,
       'focus:eve'
     )
@@ -496,8 +461,8 @@ export function recommendFromCheckin(
           REC.bedtimeYoga,
           REC.hipOpener,
           REC.longExhale,
-          M('essential-complete-19'),
-          M('essential-body-scan-3'),
+          M('the-day-is-over'),
+          M('60-second-reset'),
         ],
         date,
         'rest:night'
@@ -505,38 +470,20 @@ export function recommendFromCheckin(
     }
     if (isEvening(hour)) {
       return pickRotating(
-        [
-          REC.eveningUnwind,
-          REC.decompress,
-          REC.longExhale,
-          REC.hipOpener,
-          M('essential-complete-19'),
-        ],
+        [REC.eveningUnwind, REC.decompress, REC.longExhale, REC.hipOpener, M('the-day-is-over')],
         date,
         'rest:eve'
       )
     }
     if (isMorning(hour)) {
       return pickRotating(
-        [
-          REC.longExhale,
-          REC.deepCalm,
-          REC.diaphragmatic,
-          REC.calmBreathYoga,
-          M('essential-breathing-6'),
-        ],
+        [REC.longExhale, REC.deepCalm, REC.diaphragmatic, REC.calmBreathYoga, M('too-much-to-do')],
         date,
         'rest:am'
       )
     }
     return pickRotating(
-      [
-        REC.hipOpener,
-        REC.hipLunch,
-        REC.eveningUnwind,
-        M('essential-body-scan-3'),
-        REC.diaphragmatic,
-      ],
+      [REC.hipOpener, REC.hipLunch, REC.eveningUnwind, M('60-second-reset'), REC.diaphragmatic],
       date,
       'rest:aft'
     )
@@ -545,27 +492,27 @@ export function recommendFromCheckin(
   // clarity
   if (hour >= 21 || hour < 5) {
     return pickRotating(
-      [REC.longExhale, REC.deepCalm, REC.bedtimeYoga, M('essential-complete-19')],
+      [REC.longExhale, REC.deepCalm, REC.bedtimeYoga, M('the-day-is-over')],
       date,
       'clarity:night'
     )
   }
   if (isMorning(hour) && hour < 9) {
     return pickRotating(
-      [REC.morningFlow, REC.box, REC.energySun, M('essential-body-scan-3')],
+      [REC.morningFlow, REC.box, REC.energySun, M('60-second-reset')],
       date,
       'clarity:early'
     )
   }
   if (isAfternoon(hour)) {
     return pickRotating(
-      [REC.box, REC.coherent, REC.energyBoost, M('essential-breathing-6')],
+      [REC.box, REC.coherent, REC.energyBoost, M('too-much-to-do')],
       date,
       'clarity:aft'
     )
   }
   return pickRotating(
-    [REC.coherent, REC.ujjayi, REC.eveningUnwind, M('essential-body-scan-3')],
+    [REC.coherent, REC.ujjayi, REC.eveningUnwind, M('60-second-reset')],
     date,
     'clarity:eve'
   )

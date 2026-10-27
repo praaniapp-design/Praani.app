@@ -98,7 +98,7 @@ export function HomeInstallCard() {
         accessibilityRole="button"
         accessibilityLabel={`${copied ? I.linkCopied : actionLabel} ${AppConfig.appName}`}
       >
-        <Icon name={needsSafari ? 'share-outline' : 'download-outline'} size={18} color="#FFFFFF" />
+        <Icon name={needsSafari ? 'share-outline' : 'download-outline'} size={18} color="#EEF3EE" />
         <Text style={styles.actionText}>{copied ? I.linkCopied : actionLabel}</Text>
       </Pressable>
     </View>
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       web: {
-        boxShadow: '0 14px 36px rgba(46, 94, 78, 0.28)',
+        boxShadow: '0 14px 36px rgba(143,209,168,0.28)',
       },
       default: {
         elevation: 6,
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: 'rgba(255,251,246,0.16)',
+    backgroundColor: 'rgba(238,243,238,0.16)',
   },
   topRow: {
     flexDirection: 'row',
@@ -158,20 +158,20 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.2,
-    color: 'rgba(255,251,246,0.72)',
+    color: 'rgba(238,243,238,0.72)',
   },
   title: {
     fontFamily: DisplayFonts.bold,
     fontSize: 20,
     lineHeight: 24,
-    color: '#FFFBF6',
+    color: '#EEF3EE',
     letterSpacing: -0.3,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
-    color: 'rgba(255,251,246,0.88)',
+    color: 'rgba(11,20,17,0.88)',
   },
   action: {
     alignSelf: 'stretch',
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,251,246,0.12)',
+    backgroundColor: 'rgba(238,243,238,0.12)',
   },
   pressed: {
     opacity: 0.88,

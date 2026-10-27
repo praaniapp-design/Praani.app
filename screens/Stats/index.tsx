@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 
 import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
@@ -14,7 +14,13 @@ import { HabitIconWell } from '../../components/habits/HabitIconWell'
 import { MoodTrendChart } from '../../components/premium/MoodTrendChart'
 import { Icon } from '../../components/ui/Icon'
 import { useAppSelector } from '../../hooks'
-import { useProgressStats, formatMinutes } from '../../hooks/useProgressStats'
+import { useProgressStats, formatMinutes, rangeStart } from '../../hooks/useProgressStats'
+import { loadResetLog, summariseResets, type ResetEntry } from '../../moment/state/resetStore'
+import { MOODS } from '../../moment/content/mind'
+import { WeekCard } from '../../components/WeekCard'
+import { useEntitlement } from '../../hooks/useEntitlement'
+import { canPlayReset } from '../../moment/logic/access'
+import { summariseWeek } from '../../moment/logic/weekCard'
 import type { ModalityKey, StatsRange } from '../../hooks/useProgressStats'
 import { computeHabitStreak, habitTodayKey, isHabitDoneOn } from '../../engine/habitEngine'
 import { BADGE_LABELS } from '../../engine/streakEngine'
@@ -23,6 +29,8 @@ import { getMoodFlowById } from '../../data/moodFlows'
 import { checkinToMoodPill, HOME_MOOD_PILLS } from '../../utils/homeMoodPills'
 import { practiceDayKey } from '../../utils/practiceDayKey'
 
+/** Habits are retired from the user path (routes redirect Home). */
+const SHOW_LEGACY_HABITS = false as boolean
 const RANGES: { id: StatsRange; label: string }[] = [
   { id: 'week', label: 'Week' },
   { id: 'month', label: 'Month' },
@@ -32,7 +40,7 @@ const RANGES: { id: StatsRange; label: string }[] = [
 const MODALITIES: { key: ModalityKey; label: string }[] = [
   { key: 'yoga', label: 'Yoga' },
   { key: 'breathe', label: 'Breathe' },
-  { key: 'meditate', label: 'Meditate' },
+  { key: 'meditate', label: 'Resets' },
   { key: 'walk', label: 'Walk' },
 ]
 
@@ -63,6 +71,29 @@ export default function StatsScreen() {
 
   const [range, setRange] = React.useState<StatsRange>('week')
   const stats = useProgressStats(range)
+
+  // Guided-reset before/after (mood picked in "What's on your mind?" → how they felt after).
+  const [resetLog, setResetLog] = React.useState<ResetEntry[]>([])
+  useFocusEffect(
+    React.useCallback(() => {
+      let live = true
+      loadResetLog()
+        .then((l) => live && setResetLog(l))
+        .catch(() => undefined)
+      return () => {
+        live = false
+      }
+    }, [])
+  )
+  const resetSummary = React.useMemo(
+    () => summariseResets(resetLog, rangeStart(range)),
+    [resetLog, range]
+  )
+  const entitlement = useEntitlement()
+  const weekSummary = React.useMemo(() => summariseWeek(resetLog, new Date()), [resetLog])
+  const topMoodLabel = resetSummary.topMood
+    ? MOODS.find((m) => m.id === resetSummary.topMood)?.label ?? null
+    : null
 
   const badges = useAppSelector((s) => s.yoga?.badgesEarned ?? [])
   const moodCheckins = useAppSelector((s) => s.mood?.dailyCheckins ?? [])
@@ -100,7 +131,7 @@ export default function StatsScreen() {
   )
 
   const openStack = React.useCallback(
-    (route: 'HabitsHome' | 'HabitsDashboard' | 'WalkHome') => {
+    (route: 'HabitsHome' | 'HabitsDashboard' | 'WalkHome' | 'MomentHome') => {
       const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
       const nav = parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
       nav.navigate(route)
@@ -119,9 +150,43 @@ export default function StatsScreen() {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.title}>Progress</Text>
+          <Text style={styles.subtitle}>
+            {nothingYet ? 'Nothing yet.' : 'Your resets, adding up.'}
+          </Text>
+
+          {nothingYet ? (
+            <Pressable
+              onPress={() => openStack('MomentHome')}
+              style={styles.emptyHero}
+              accessibilityRole="button"
+              accessibilityLabel="Open Moment — about 90 seconds"
+            >
+              <Text style={styles.emptyHeroTitle}>One Moment for right now.</Text>
+              <Text style={styles.emptyHeroBody}>About a minute. Your streak starts here.</Text>
+              <View style={styles.emptyHeroCta}>
+                <Text style={styles.emptyHeroCtaText}>Open Moment</Text>
+              </View>
+            </Pressable>
+          ) : null}
+
+          {!nothingYet ? (
+            <View style={{ marginTop: 16 }}>
+              <WeekCard
+                week={weekSummary}
+                canPlay={(id) => canPlayReset(id, entitlement)}
+                onOpenReset={(trackId) => {
+                  const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
+                  const nav =
+                    parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
+                  nav.navigate('MomentHome', { trackId })
+                }}
+                testID="progress-week-card"
+              />
+            </View>
+          ) : null}
 
           {/* Streak and the week live in one card — they are the same idea. */}
-          <View style={styles.heroCard}>
+          <View style={[styles.heroCard, nothingYet && styles.heroCardMuted]}>
             <View style={styles.heroTop}>
               <Text style={styles.heroNumber}>{stats.streak}</Text>
               <View style={styles.heroMeta}>
@@ -143,7 +208,7 @@ export default function StatsScreen() {
                       d.isToday && !d.done && styles.weekDotToday,
                     ]}
                   >
-                    {d.done ? <Icon name="checkmark" size={11} color="#FFFFFF" /> : null}
+                    {d.done ? <Icon name="checkmark" size={11} color="#EEF3EE" /> : null}
                   </View>
                   <Text style={[styles.weekLetter, d.isToday && styles.weekLetterToday]}>
                     {d.letter}
@@ -153,126 +218,131 @@ export default function StatsScreen() {
             </View>
           </View>
 
-          <View style={styles.segment}>
-            {RANGES.map((r) => (
-              <Pressable
-                key={r.id}
-                onPress={() => setRange(r.id)}
-                style={[styles.segmentItem, range === r.id && styles.segmentItemOn]}
-                accessibilityRole="button"
-                accessibilityLabel={r.label}
-                accessibilityState={{ selected: range === r.id }}
-              >
-                <Text style={[styles.segmentText, range === r.id && styles.segmentTextOn]}>
-                  {r.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-
-          <View style={styles.statRow}>
-            <StatTile value={`${stats.sessions}`} label="Sessions" />
-            <StatTile value={formatMinutes(stats.minutes)} label="Practised" />
-            <StatTile value={`${stats.activeDays}`} label="Active days" />
-          </View>
-
-          {modalityTotal > 0 ? (
+          {nothingYet ? null : (
             <>
-              <Text style={styles.sectionLabel}>Where your time goes</Text>
+              <View style={styles.segment}>
+                {RANGES.map((r) => (
+                  <Pressable
+                    key={r.id}
+                    onPress={() => setRange(r.id)}
+                    style={[styles.segmentItem, range === r.id && styles.segmentItemOn]}
+                    accessibilityRole="button"
+                    accessibilityLabel={r.label}
+                    accessibilityState={{ selected: range === r.id }}
+                  >
+                    <Text style={[styles.segmentText, range === r.id && styles.segmentTextOn]}>
+                      {r.label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <View style={styles.statRow}>
+                <StatTile value={`${stats.sessions}`} label="Sessions" />
+                <StatTile value={formatMinutes(stats.minutes)} label="Practised" />
+                <StatTile value={`${stats.activeDays}`} label="Active days" />
+              </View>
+
+              {MODALITIES.filter((m) => stats.byModality[m.key] > 0).length > 1 ? (
+                <>
+                  <Text style={styles.sectionLabel}>Where your time goes</Text>
+                  <View style={styles.card}>
+                    {MODALITIES.filter((m) => stats.byModality[m.key] > 0).map((m, i) => {
+                      const count = stats.byModality[m.key]
+                      const pct = Math.round((count / modalityTotal) * 100)
+                      return (
+                        <View key={m.key} style={[styles.barRow, i > 0 && styles.barRowSpaced]}>
+                          <Text style={styles.barLabel}>{m.label}</Text>
+                          <View style={styles.barTrack}>
+                            <View style={[styles.barFill, { width: `${Math.max(pct, 4)}%` }]} />
+                          </View>
+                          <Text style={styles.barValue}>{count}</Text>
+                        </View>
+                      )
+                    })}
+                  </View>
+                </>
+              ) : null}
+
+              <Text style={styles.sectionLabel}>Mood</Text>
+              {todayMoodLine ? (
+                <Text style={styles.moodTodayLine}>Today · {todayMoodLine}</Text>
+              ) : null}
+              {resetSummary.answered > 0 ? (
+                <Text style={styles.moodTodayLine} testID="progress-reset-outcomes">
+                  After resets · felt better {resetSummary.better} of {resetSummary.answered}
+                  {topMoodLabel ? ` · most often before: ${topMoodLabel}` : ''}
+                </Text>
+              ) : null}
+              {moodCheckins.length > 0 ? (
+                <MoodTrendChart checkins={moodCheckins} width={chartWidth} />
+              ) : resetSummary.answered > 0 ? null : (
+                <EmptyBlock
+                  title="Your before-and-after shows up here"
+                  body="Tell Praani what's on your mind, do a reset, and say how you feel after. It stays on your phone."
+                />
+              )}
+            </>
+          )}
+
+          {/* Habits only once someone has made one: new users never see an empty feature here. */}
+          {SHOW_LEGACY_HABITS && activeHabits.length > 0 ? (
+            <>
+              <View style={styles.sectionHead}>
+                <Text style={[styles.sectionLabel, styles.sectionHeadLabel]}>Habits</Text>
+                <Pressable
+                  onPress={() => openStack('HabitsDashboard')}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Open habit insights"
+                >
+                  <Text style={styles.sectionLink}>Insights</Text>
+                </Pressable>
+              </View>
+
               <View style={styles.card}>
-                {MODALITIES.filter((m) => stats.byModality[m.key] > 0).map((m, i) => {
-                  const count = stats.byModality[m.key]
-                  const pct = Math.round((count / modalityTotal) * 100)
-                  return (
-                    <View key={m.key} style={[styles.barRow, i > 0 && styles.barRowSpaced]}>
-                      <Text style={styles.barLabel}>{m.label}</Text>
-                      <View style={styles.barTrack}>
-                        <View style={[styles.barFill, { width: `${Math.max(pct, 4)}%` }]} />
-                      </View>
-                      <Text style={styles.barValue}>{count}</Text>
-                    </View>
-                  )
-                })}
+                <>
+                  <View style={styles.habitsHead}>
+                    <Text style={styles.habitsHeadValue}>
+                      {habitsDoneToday}/{activeHabits.length}
+                    </Text>
+                    <Text style={styles.habitsHeadLabel}>done today</Text>
+                  </View>
+                  {activeHabits.slice(0, 4).map((habit, i) => {
+                    const days = completions[habit.id] ?? []
+                    const done = isHabitDoneOn(days, today)
+                    return (
+                      <Pressable
+                        key={habit.id}
+                        onPress={() => openStack('HabitsHome')}
+                        style={[styles.habitRow, i > 0 && styles.habitRowBorder]}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Open habits for ${habit.title}`}
+                      >
+                        <HabitIconWell
+                          name={habit.icon}
+                          color={HABIT_COLOR_MAP[habit.colorKey]}
+                          size={36}
+                          muted={done}
+                        />
+                        <View style={styles.habitMeta}>
+                          <Text style={styles.habitTitle} numberOfLines={1}>
+                            {habit.title}
+                          </Text>
+                          <Text style={styles.habitSub}>
+                            {done ? `${computeHabitStreak(days)}-day streak` : 'Not done today'}
+                          </Text>
+                        </View>
+                        <View style={[styles.habitCheck, done && styles.habitCheckOn]}>
+                          {done ? <Icon name="checkmark" size={13} color="#EEF3EE" /> : null}
+                        </View>
+                      </Pressable>
+                    )
+                  })}
+                </>
               </View>
             </>
           ) : null}
-
-          <Text style={styles.sectionLabel}>Mood</Text>
-          {todayMoodLine ? <Text style={styles.moodTodayLine}>Today · {todayMoodLine}</Text> : null}
-          {moodCheckins.length > 0 ? (
-            <MoodTrendChart checkins={moodCheckins} width={chartWidth} />
-          ) : (
-            <EmptyBlock
-              title="No check-ins yet"
-              body="Log how you feel from Home to see a 7-day trend."
-            />
-          )}
-
-          <View style={styles.sectionHead}>
-            <Text style={[styles.sectionLabel, styles.sectionHeadLabel]}>Habits</Text>
-            <Pressable
-              onPress={() => openStack('HabitsDashboard')}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="Open habit insights"
-            >
-              <Text style={styles.sectionLink}>Insights</Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.card}>
-            {activeHabits.length === 0 ? (
-              <Pressable
-                onPress={() => openStack('HabitsHome')}
-                style={styles.emptyInner}
-                accessibilityRole="button"
-              >
-                <Text style={styles.emptyTitle}>No habits yet</Text>
-                <Text style={styles.emptyBody}>Add a short checklist to track consistency.</Text>
-                <Text style={styles.sectionLink}>Open Habits</Text>
-              </Pressable>
-            ) : (
-              <>
-                <View style={styles.habitsHead}>
-                  <Text style={styles.habitsHeadValue}>
-                    {habitsDoneToday}/{activeHabits.length}
-                  </Text>
-                  <Text style={styles.habitsHeadLabel}>done today</Text>
-                </View>
-                {activeHabits.slice(0, 4).map((habit, i) => {
-                  const days = completions[habit.id] ?? []
-                  const done = isHabitDoneOn(days, today)
-                  return (
-                    <Pressable
-                      key={habit.id}
-                      onPress={() => openStack('HabitsHome')}
-                      style={[styles.habitRow, i > 0 && styles.habitRowBorder]}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Open habits for ${habit.title}`}
-                    >
-                      <HabitIconWell
-                        name={habit.icon}
-                        color={HABIT_COLOR_MAP[habit.colorKey]}
-                        size={36}
-                        muted={done}
-                      />
-                      <View style={styles.habitMeta}>
-                        <Text style={styles.habitTitle} numberOfLines={1}>
-                          {habit.title}
-                        </Text>
-                        <Text style={styles.habitSub}>
-                          {done ? `${computeHabitStreak(days)}-day streak` : 'Not done today'}
-                        </Text>
-                      </View>
-                      <View style={[styles.habitCheck, done && styles.habitCheckOn]}>
-                        {done ? <Icon name="checkmark" size={13} color="#FFFFFF" /> : null}
-                      </View>
-                    </Pressable>
-                  )
-                })}
-              </>
-            )}
-          </View>
 
           {badges.length > 0 ? (
             <>
@@ -288,12 +358,6 @@ export default function StatsScreen() {
                 ))}
               </View>
             </>
-          ) : null}
-
-          {nothingYet ? (
-            <Text style={styles.footHint}>
-              Finish a session or add a habit and it will show up here.
-            </Text>
           ) : null}
         </ScrollView>
       </SafeAreaView>
@@ -322,15 +386,76 @@ function EmptyBlock({ title, body }: { title: string; body: string }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
-  scroll: { paddingHorizontal: 20 },
+  scroll: { paddingHorizontal: 24, paddingTop: 32 },
 
-  title: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 32,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.6,
+  eyebrow: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.4,
+    color: PraaniTheme.primary,
     marginTop: 10,
+    textTransform: 'uppercase',
+  },
+  title: {
+    fontFamily: DisplayFonts.regular,
+    fontSize: 34,
+    lineHeight: 40,
+    color: PraaniTheme.ink,
+    letterSpacing: -0.55,
+    marginTop: 4,
+    marginBottom: 6,
+  },
+  subtitle: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: PraaniTheme.sub,
     marginBottom: 18,
+    maxWidth: 320,
+  },
+
+  emptyHero: {
+    backgroundColor: '#14231D',
+    borderWidth: 1,
+    borderColor: 'rgba(143,209,168,0.08)',
+    borderRadius: 24,
+    padding: 24,
+    marginBottom: 14,
+    gap: 8,
+  },
+  emptyHeroEyebrow: {
+    fontFamily: HomeFonts.bold,
+    fontSize: 11,
+    letterSpacing: 1.3,
+    color: 'rgba(255,248,239,0.62)',
+  },
+  emptyHeroTitle: {
+    fontFamily: DisplayFonts.regular,
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.4,
+    color: '#EEF3EE',
+  },
+  emptyHeroBody: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: 'rgba(255,248,239,0.72)',
+    marginBottom: 6,
+  },
+  emptyHeroCta: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    backgroundColor: '#8FD1A8',
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  emptyHeroCtaText: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 15,
+    color: '#0B1411',
+    letterSpacing: -0.1,
   },
 
   heroCard: {
@@ -340,6 +465,8 @@ const styles = StyleSheet.create({
     borderColor: HomeStudioTheme.glassBorder,
     padding: 20,
   },
+  // New users: the empty streak card is hidden; the Open Moment card is the one focal point.
+  heroCardMuted: { display: 'none' },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   heroNumber: {
     fontFamily: NumericFonts.bold,
@@ -356,7 +483,7 @@ const styles = StyleSheet.create({
   },
   heroSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 2,
   },
@@ -403,7 +530,7 @@ const styles = StyleSheet.create({
   segmentItemOn: { backgroundColor: PraaniTheme.card },
   segmentText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   segmentTextOn: { color: PraaniTheme.ink },
@@ -426,7 +553,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 4,
   },
@@ -442,13 +569,15 @@ const styles = StyleSheet.create({
   },
   sectionHead: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop: 28,
+    marginBottom: 12,
   },
-  sectionHeadLabel: { flex: 1 },
+  sectionHeadLabel: { flex: 1, marginTop: 0, marginBottom: 0 },
   sectionLink: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
 
@@ -486,7 +615,7 @@ const styles = StyleSheet.create({
 
   moodTodayLine: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginBottom: 12,
   },
@@ -499,7 +628,7 @@ const styles = StyleSheet.create({
   },
   habitsHeadLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   habitRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11 },
@@ -515,7 +644,7 @@ const styles = StyleSheet.create({
   },
   habitSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginTop: 2,
   },
@@ -545,7 +674,7 @@ const styles = StyleSheet.create({
   },
   badgeChipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
 
@@ -557,16 +686,8 @@ const styles = StyleSheet.create({
   },
   emptyBody: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
-    textAlign: 'center',
-    lineHeight: 19,
-  },
-  footHint: {
-    marginTop: 24,
-    fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: PraaniTheme.muted,
     textAlign: 'center',
     lineHeight: 19,
   },

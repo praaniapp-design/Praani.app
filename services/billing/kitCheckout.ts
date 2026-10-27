@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { BACKEND_V2 } from './backendCompat'
 import { Platform } from 'react-native'
 import { MEMBERSHIP_PRODUCT_NAME, planFromMemberType } from '../../constants/MembershipPricing'
 import type { MemberType, MembershipPlan } from '../../constants/MembershipPricing'
@@ -201,7 +202,7 @@ export async function startMembershipCheckout(
   const captured = await pollForCapturedPayment(supabase, payment.razorpay_order_id)
   if (!captured) {
     throw new Error(
-      'Payment received — confirming with the bank. Wait a moment, then try again from Membership.'
+      'Payment received — we’re confirming it now. Give it a moment, then try again from Membership.'
     )
   }
 
@@ -310,9 +311,46 @@ export async function fetchCapturedKitPaymentId(supabase: SupabaseClient): Promi
   return data?.id ?? null
 }
 
-export async function fetchOwnHeadphoneClaim(
-  supabase: SupabaseClient
-): Promise<{ id: string; status: string } | null> {
+export type OwnClaim = {
+  id: string
+  status: string
+  createdAt: string | null
+  packedAt: string | null
+  shippedAt: string | null
+  deliveredAt: string | null
+  courier: string | null
+  trackingRef: string | null
+  name: string
+  street: string
+  line2: string
+  city: string
+  state: string
+  pin: string
+  mobile: string
+}
+
+export type DeliveryFields = {
+  name: string
+  street: string
+  line2: string
+  city: string
+  state: string
+  pin: string
+  mobile: string
+}
+
+/** Thrown by claim calls; `fields` carries per-field messages from the server. */
+export class ClaimError extends Error {
+  fields?: Record<string, string>
+  status?: number
+  constructor(message: string, fields?: Record<string, string>, status?: number) {
+    super(message)
+    this.fields = fields
+    this.status = status
+  }
+}
+
+export async function fetchOwnHeadphoneClaim(supabase: SupabaseClient): Promise<OwnClaim | null> {
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -321,38 +359,98 @@ export async function fetchOwnHeadphoneClaim(
   }
   const { data } = await supabase
     .from('welcome_kit_claims')
-    .select('id, status')
+    .select<string, Record<string, string | null>>(
+      BACKEND_V2
+        ? 'id, status, created_at, packed_at, shipped_at, delivered_at, courier, tracking_ref, full_name, address_line1, address_line2, city, state, pincode, mobile, branch_address'
+        : 'id, status, created_at, full_name, mobile, branch_address'
+    )
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
-  return data ?? null
+  if (!data) {
+    return null
+  }
+  const row = data as Record<string, string | null>
+  return {
+    id: String(row.id),
+    status: String(row.status ?? 'pending'),
+    createdAt: row.created_at ?? null,
+    packedAt: row.packed_at ?? null,
+    shippedAt: row.shipped_at ?? null,
+    deliveredAt: row.delivered_at ?? null,
+    courier: row.courier ?? null,
+    trackingRef: row.tracking_ref ?? null,
+    name: row.full_name ?? '',
+    // Older rows only have the printable address; show it in the street field.
+    street: row.address_line1 ?? row.branch_address ?? '',
+    line2: row.address_line2 ?? '',
+    city: row.city ?? '',
+    state: row.state ?? '',
+    pin: row.pincode ?? '',
+    mobile: row.mobile ?? '',
+  }
 }
 
-export async function submitHeadphoneClaim(
+async function invokeClaimFn(
   supabase: SupabaseClient,
-  fields: {
-    fullName: string
-    organizationEmail: string
-    ecNo: string
-    branchAddress: string
-    mobile: string
-  }
-): Promise<{ claimId: string }> {
+  fn: string,
+  body: Record<string, unknown>
+): Promise<{ claimId?: string }> {
   const { data, error } = await supabase.functions.invoke<{
     ok?: boolean
     claimId?: string
     error?: string
-  }>('submit-welcome-kit-claim', { body: fields })
+    fields?: Record<string, string>
+  }>(fn, { body })
+  let payload = data
+  let status: number | undefined
   if (error) {
-    const msg =
-      data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
-        ? data.error
-        : error.message
-    throw new Error(msg ?? 'Claim failed')
+    const ctx = (error as { context?: Response }).context
+    status = ctx?.status
+    if (ctx && typeof ctx.json === 'function') {
+      payload = await ctx.json().catch(() => null)
+    }
+    throw new ClaimError(
+      payload?.error ?? error.message ?? 'Claim failed',
+      payload?.fields,
+      status
+    )
   }
-  if (!data?.ok || !data.claimId) {
-    throw new Error(data?.error ?? 'Claim failed')
+  if (!payload?.ok) {
+    throw new ClaimError(payload?.error ?? 'Claim failed', payload?.fields)
   }
-  return { claimId: data.claimId }
+  return { claimId: payload.claimId }
+}
+
+export async function submitHeadphoneClaim(
+  supabase: SupabaseClient,
+  fields: DeliveryFields & { organizationEmail: string; ecNo: string }
+): Promise<{ claimId: string }> {
+  const out = await invokeClaimFn(supabase, 'submit-welcome-kit-claim', {
+    fullName: fields.name,
+    organizationEmail: fields.organizationEmail,
+    ecNo: fields.ecNo,
+    // Older backend reads one combined address; newer one reads the parts below.
+    branchAddress: [fields.street, fields.line2, `${fields.city}, ${fields.state} ${fields.pin}`]
+      .filter(Boolean)
+      .join('\n'),
+    street: fields.street,
+    line2: fields.line2,
+    city: fields.city,
+    state: fields.state,
+    pin: fields.pin,
+    mobile: fields.mobile,
+  })
+  if (!out.claimId) {
+    throw new ClaimError('Claim failed')
+  }
+  return { claimId: out.claimId }
+}
+
+export async function updateHeadphoneClaim(
+  supabase: SupabaseClient,
+  fields: DeliveryFields
+): Promise<void> {
+  await invokeClaimFn(supabase, 'update-welcome-kit-claim', { ...fields })
 }

@@ -103,14 +103,14 @@ const styles = StyleSheet.create({
   root: { flexGrow: 1 },
   section: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginBottom: 8,
   },
   sectionSpaced: { marginTop: 18 },
   list: { gap: 8, marginTop: 4 },
   row: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
@@ -127,13 +127,13 @@ const styles = StyleSheet.create({
   },
   rowMeta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
     marginTop: 2,
   },
   rowBenefit: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 4,
   },
@@ -155,6 +155,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
 })

@@ -62,7 +62,7 @@ export function StudioTabOrb({
           justifyContent: 'center',
         }}
       >
-        <Icon name={icon} size={iconSize} color="#FFFFFF" />
+        <Icon name={icon} size={iconSize} color="#0B1411" />
       </LinearGradient>
     </View>
   )
@@ -70,21 +70,21 @@ export function StudioTabOrb({
 
 const styles = StyleSheet.create({
   ring: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: '#14231D',
+    borderColor: '#EEF3EE',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'visible',
     ...Platform.select({
       ios: {
-        shadowColor: '#1A2B25',
+        shadowColor: '#EEF3EE',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.14,
         shadowRadius: 8,
       },
       android: { elevation: 5 },
       web: {
-        boxShadow: '0 4px 12px rgba(26, 43, 37, 0.14)',
+        boxShadow: '0 4px 12px rgba(220,235,225,0.14)',
       },
       default: {},
     }),
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
       },
       android: { elevation: 7 },
       web: {
-        boxShadow: '0 6px 16px rgba(26, 43, 37, 0.2)',
+        boxShadow: '0 6px 16px rgba(220,235,225,0.2)',
       },
       default: {},
     }),

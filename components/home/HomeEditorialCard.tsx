@@ -72,19 +72,19 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(21, 34, 56, 0.05)',
+    borderColor: 'rgba(5, 10, 8, 0.05)',
     ...Platform.select({
       ios: {
-        shadowColor: '#152238',
+        shadowColor: '#EEF3EE',
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.08,
         shadowRadius: 14,
       },
       android: { elevation: 4 },
-      web: { boxShadow: '0 6px 20px rgba(21, 34, 56, 0.07)' },
+      web: { boxShadow: '0 6px 20px rgba(5, 10, 8, 0.07)' },
       default: {},
     }),
   },
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     aspectRatio: 4 / 5,
     width: '100%',
     overflow: 'hidden',
-    backgroundColor: '#E8EDF3',
+    backgroundColor: '#1B2E26',
   },
   image: {
     width: '100%',
@@ -126,13 +126,13 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 20,
-    color: '#152238',
+    color: '#EEF3EE',
     letterSpacing: -0.5,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
-    color: '#5C6B7E',
+    fontSize: 14,
+    color: '#9DB0A6',
   },
   arrowIcon: {
     marginBottom: 2,

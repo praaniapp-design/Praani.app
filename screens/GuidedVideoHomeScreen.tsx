@@ -9,6 +9,7 @@ import { HOME_MORE_MODALITIES } from '../components/home/concepts/homeConceptDat
 import type { HomeModalityConfig } from '../components/home/concepts/homeConceptData'
 import { GuidedVideoCollectionCard } from '../components/guided/GuidedVideoCollectionCard'
 import { GuidedVideoSectionHeader } from '../components/guided/GuidedVideoSectionHeader'
+import { DeskMoveHub } from '../components/guided/DeskMoveHub'
 import { GuidedVideoHero } from '../components/guided/GuidedVideoHero'
 import { GuidedVideoJourneyProgress } from '../components/guided/GuidedVideoJourneyProgress'
 import { GuidedVideoLibraryCard } from '../components/guided/GuidedVideoLibraryCard'
@@ -18,6 +19,8 @@ import {
   StudioHubTabBar,
   useStudioHubTabBarPadding,
 } from '../components/navigation/StudioHubTabBar'
+import { Button as DsButton, Screen as DsScreen, Text as DsText } from '../components/ds'
+import { Theme } from '../constants/theme'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'
 import { GuidedSessionTheme } from '../constants/GuidedSessionTheme'
@@ -150,6 +153,57 @@ function PlaylistView({
         <HeaderBackButton onPress={() => goBackOrHome(navigation)} color={HabitTheme.text} />
         <Text style={styles.missing}>This collection is unavailable.</Text>
       </SafeAreaView>
+    )
+  }
+
+  if (isCourse) {
+    const next = progress.nextVideo ?? videos[0]
+    const done = progress.completedIds.size
+    return (
+      <DsScreen bottomInset={tabPad + 48}>
+        <HeaderBackButton
+          onPress={() => goBackOrHome(navigation)}
+          color={Theme.color.textPrimary}
+        />
+        <DsText variant="eyebrow">{`${done} of ${videos.length} done`}</DsText>
+        <DsText variant="display">{playlist.title}</DsText>
+        {next ? (
+          <View style={dsStyles.cta}>
+            <DsButton
+              label={progress.allComplete ? 'Practise again' : done ? 'Continue' : 'Begin'}
+              meta={next.durationLabel}
+              play
+              onPress={() => openVideo(next)}
+            />
+          </View>
+        ) : null}
+        <View style={dsStyles.list}>
+          {videos.map((v, i) => {
+            const st = lessonState(v)
+            return (
+              <Pressable
+                key={v.id}
+                onPress={() => openVideo(v)}
+                style={dsStyles.row}
+                accessibilityRole="button"
+                accessibilityLabel={`${v.title}, ${v.durationLabel}${
+                  st === 'completed' ? ', done' : st === 'locked' ? ', members' : ''
+                }`}
+              >
+                <DsText variant="caption" style={dsStyles.num}>
+                  {st === 'completed' ? '✓' : String(i + 1)}
+                </DsText>
+                <View style={dsStyles.rowBody}>
+                  <DsText variant="body">{v.title}</DsText>
+                  <DsText variant="caption">
+                    {st === 'locked' ? `${v.durationLabel} · Members` : v.durationLabel}
+                  </DsText>
+                </View>
+              </Pressable>
+            )
+          })}
+        </View>
+      </DsScreen>
     )
   }
 
@@ -390,8 +444,8 @@ function hubPresentation(library?: GuidedLibraryId): {
   if (library === 'meditation') {
     return {
       kicker: 'MEDITATION LIBRARY',
-      title: 'Meditation videos',
-      intro: 'Raja Yoga meditation films — watched in the app, starting after the opening bumper.',
+      title: 'Raja Yoga videos',
+      intro: 'Raja Yoga films — watched in the app, starting after the opening bumper.',
       hero: MEDITATION_HUB_HERO,
       playlists: activeMeditationPlaylists(),
       libraryParam: 'meditation',
@@ -412,7 +466,7 @@ function hubPresentation(library?: GuidedLibraryId): {
   return {
     kicker: 'VIDEO LIBRARY',
     title: 'Video library',
-    intro: 'Yoga, stretch, daily workout, meditation, and guided sessions — pick a library below.',
+    intro: 'Yoga, stretch, daily workout, Raja Yoga, and guided sessions — pick a library below.',
     hero: GUIDED_HUB_HERO,
     playlists: [],
     libraryParam: undefined,
@@ -507,23 +561,23 @@ function HubView({
 
 export function GuidedVideoHomeScreen({ navigation, route }: Props): React.ReactElement {
   const tabPad = useStudioHubTabBarPadding(40)
-  const playlistId = resolvePlaylistId(route.params?.playlistId)
-  const library = resolveLibrary(route.params?.library)
 
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#F6F1EA', GuidedSessionTheme.bg]}
+        colors={[PraaniTheme.canvas, '#0F1C17', GuidedSessionTheme.bg]}
         locations={[0, 0.42, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-        {playlistId ? (
-          <PlaylistView playlistId={playlistId} navigation={navigation} tabPad={tabPad} />
-        ) : (
-          <HubView navigation={navigation} tabPad={tabPad} library={library} />
-        )}
+        <DeskMoveHub
+          onBack={() => goBackOrHome(navigation)}
+          onOpenSession={(courseId) => navigation.navigate('YogaCourseDetail', { courseId })}
+          onOpenVoice={(sessionId, autostart) =>
+            navigation.navigate('YogaVoiceSession', { sessionId, autostart })
+          }
+        />
         <StudioHubTabBar />
       </SafeAreaView>
     </View>
@@ -683,13 +737,13 @@ const styles = StyleSheet.create({
   },
   libHeadSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: GuidedSessionTheme.textSecondary,
   },
   libHeadMeta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: GuidedSessionTheme.leaf,
     marginTop: 6,
   },
@@ -701,4 +755,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: GuidedSessionTheme.accentSoft,
   },
+})
+
+const dsStyles = StyleSheet.create({
+  cta: { marginTop: 24 },
+  list: { marginTop: 32 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 64,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(238,243,238,0.12)',
+  },
+  num: { width: 32 },
+  rowBody: { flex: 1, gap: 2 },
 })

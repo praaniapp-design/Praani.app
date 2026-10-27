@@ -24,9 +24,9 @@ These are **required at build time** (Expo bakes `EXPO_PUBLIC_*` into the JS bun
 | `EXPO_PUBLIC_MSG91_WIDGET_ID` | **Yes** (for SMS OTP) | MSG91 widget id (`SecureOTPWidgetN7WJ`) |
 | `EXPO_PUBLIC_MSG91_WIDGET_TOKEN` | **Yes** (for SMS OTP) | MSG91 widget **tokenAuth** (not AuthKey) |
 | `EXPO_PUBLIC_LISTEN_CDN_URL` | For Listen audio | R2 public CDN URL |
-| `MEDITO_APP_KEY` | Extended library | Tier 2 Listen |
-| `MEDITO_CONTENT_BASE_URL` | Extended library | Listen API |
-| `MEDITO_AUTH_URL` | Extended library | Listen auth |
+| `LISTEN_APP_KEY` | Extended library | Tier 2 Listen |
+| `LISTEN_CONTENT_BASE_URL` | Extended library | Listen API |
+| `LISTEN_AUTH_URL` | Extended library | Listen auth |
 
 If `EXPO_PUBLIC_MSG91_WIDGET_ID` / `EXPO_PUBLIC_MSG91_WIDGET_TOKEN` are missing from the Pages build, OTP shows **“SMS verification is not configured yet.”** Local `.env` is not uploaded with git — copy the same values into Cloudflare, then **Redeploy**.
 
@@ -53,7 +53,7 @@ covers/{trackId}.webp
 npm install -g wrangler
 wrangler login
 R2_BUCKET=praani-listen node scripts/upload-listen-to-r2.mjs \
-  --mirror-dir "D:/Clone_wellness/medito-mirror-sample"
+  --mirror-dir "D:/Clone_wellness/listen-mirror-sample"
 ```
 
 Connect a custom domain (e.g. `cdn.praani.com`) to the R2 bucket in Cloudflare dashboard. Enable CORS for your Pages origin.

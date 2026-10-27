@@ -96,8 +96,8 @@ const styles = StyleSheet.create({
   },
   segLabel: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    color: '#FFFFFF',
+    fontSize: 11,
+    color: '#EEF3EE',
     textAlign: 'center',
   },
   labelsRow: { flexDirection: 'row' },

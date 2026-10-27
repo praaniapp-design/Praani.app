@@ -78,7 +78,7 @@ export function GuidedVideoLibraryCard({
             <Icon
               name={locked ? 'lock-closed' : completed ? 'checkmark' : 'play'}
               size={13}
-              color="#FFFFFF"
+              color="#EEF3EE"
             />
           </View>
         </View>
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#EDE7DD',
+    backgroundColor: '#14231D',
   },
   thumb: {
     width: '100%',
@@ -148,12 +148,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    backgroundColor: 'rgba(26, 43, 37, 0.7)',
+    backgroundColor: 'rgba(5,10,8,0.7)',
   },
   indexText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 10,
-    color: '#FFFFFF',
+    fontSize: 11,
+    color: '#EEF3EE',
     letterSpacing: 0.4,
   },
   playCenter: {
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#4D8273',
+    backgroundColor: '#3F6F58',
     alignItems: 'center',
     justifyContent: 'center',
     paddingLeft: 2,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   day: {
     flex: 1,
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textMuted,
     letterSpacing: 0.2,
   },
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textMuted,
     marginTop: 4,
   },

@@ -38,8 +38,8 @@ walk you through it live in the browser step by step — either works.
 Google sign-in needs a free OAuth Client from Google Cloud Console, then you
 paste its ID/secret into Supabase.
 
-1. Go to https://console.cloud.google.com/ → create a project (e.g. "Hey
-   Linda").
+1. Go to https://console.cloud.google.com/ → create a project (e.g. "Praani
+   Auth").
 2. Go to **APIs & Services → OAuth consent screen**:
    - User type: External
    - App name: Praani, support email: your email, add your email as

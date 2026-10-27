@@ -1,0 +1,13 @@
+{
+ "hash": "72f8cbd1ed",
+ "ok": false,
+ "problems": [
+  "transcript mismatch cov=0.87"
+ ],
+ "dur": 11.41551,
+ "lufs": -16.6,
+ "tp": -4.7,
+ "heard": "Switch, left arm under your right, lift the elbows and breathe into your upper back.",
+ "cov": 0.8666666666666667,
+ "text": "Switch. Left arm under your right. Lift the elbows, and breathe into your upper back."
+}

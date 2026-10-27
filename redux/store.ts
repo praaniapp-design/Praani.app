@@ -37,6 +37,7 @@ function stripPersistedEntitlements(raw: string): string {
     if (parsed?.billing && typeof parsed.billing === 'object') {
       parsed.billing.isPro = false
       parsed.billing.planExpiresAt = null
+      parsed.billing.entitlementsChecked = false
       return JSON.stringify(parsed)
     }
   } catch {
@@ -70,6 +71,7 @@ const persistConfig = {
       const billing = next.billing as Record<string, unknown>
       billing.isPro = false
       billing.planExpiresAt = null
+      billing.entitlementsChecked = false
       if (billing.deviceWelcomeComplete == null) {
         // Upgrades: if they already finished mood onboarding, treat install as welcomed.
         const mood = next.mood as { onboardingComplete?: boolean } | undefined

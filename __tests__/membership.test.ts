@@ -48,7 +48,7 @@ describe('optional guest mobile', () => {
 describe('organization email', () => {
   it('accepts corporate domains including multi-part TLDs', () => {
     expect(isValidOrganizationEmail('user@company.co.in')).toBe(true)
-    expect(isValidOrganizationEmail('user@org.bank.in')).toBe(true)
+    expect(isValidOrganizationEmail('user@org.finance.in')).toBe(true)
     expect(isValidOrganizationEmail('User@Employer.COM')).toBe(true)
   })
 

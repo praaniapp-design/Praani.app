@@ -22,6 +22,7 @@ const APP_FONTS = {
   Inter_700Bold: face('Inter_700Bold.woff2'),
   Inter_800ExtraBold: face('Inter_800ExtraBold.woff2'),
   Fraunces_400Regular: face('Fraunces_400Regular.woff2'),
+  Fraunces_400Regular_Italic: face('Fraunces_400Regular_Italic.woff2'),
   Fraunces_500Medium: face('Fraunces_500Medium.woff2'),
   Fraunces_600SemiBold: face('Fraunces_600SemiBold.woff2'),
   Fraunces_700Bold: face('Fraunces_700Bold.woff2'),

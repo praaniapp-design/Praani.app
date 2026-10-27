@@ -286,18 +286,18 @@ export function navigatePrescription(
     navigation.navigate('GuidedSession', params)
     return
   }
-  if (rec.route === 'MeditoPlayer' && rec.params) {
-    const params = rec.params as MainStackParamList['MeditoPlayer']
+  if (rec.route === 'MomentHome' && rec.params) {
+    const params = rec.params as MainStackParamList['MomentHome']
     const trackId = params?.trackId
     if (trackId && !requireEssentialsTrack(trackId)) {
       return
     }
-    navigation.navigate('MeditoPlayer', params)
+    navigation.navigate('MomentHome', params)
     return
   }
   if (rec.route === 'SoundTherapy') {
     navigation.navigate('SoundTherapy')
     return
   }
-  navigation.navigate(rec.route as 'MeditoHome')
+  navigation.navigate(rec.route as 'ResetExplore')
 }

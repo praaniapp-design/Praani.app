@@ -23,7 +23,7 @@ describe('navigateToResetStep walk modality', () => {
     })
   })
 
-  it('opens weekday workout video without sending the user Home', () => {
+  it('skips a saved third-party video step instead of opening a dead player', () => {
     const replace = jest.fn()
     const navigate = jest.fn()
     const navigation = {
@@ -32,21 +32,12 @@ describe('navigateToResetStep walk modality', () => {
     } as unknown as Parameters<typeof navigateToResetStep>[0]
 
     const steps: DailyRoutineStep[] = [
-      {
-        modality: 'guided_video',
-        videoId: 'daily_workout_friday',
-        durationMin: 30,
-        label: 'Workout video',
-      },
+      { modality: 'guided_video', videoId: 'daily_workout_friday', durationMin: 30, label: 'Video' },
     ]
 
-    expect(navigateToResetStep(navigation, 'daily-4', 0, steps)).toBe(true)
+    expect(navigateToResetStep(navigation, 'daily-4', 0, steps)).toBe(false)
+    expect(replace).not.toHaveBeenCalled()
     expect(navigate).not.toHaveBeenCalled()
-    expect(replace).toHaveBeenCalledWith('GuidedVideoPlayer', {
-      videoId: 'daily_workout_friday',
-      resetFlowId: 'daily-4',
-      resetStepIndex: 0,
-    })
   })
 
   it('returns false for a missing step without navigating away', () => {

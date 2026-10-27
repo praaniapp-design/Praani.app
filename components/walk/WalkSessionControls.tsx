@@ -61,7 +61,7 @@ export function WalkSessionControls({ paused, onTogglePlay, onEnd }: Props): Rea
             <Icon
               name={paused ? 'play' : 'pause'}
               size={28}
-              color="#FFFFFF"
+              color="#EEF3EE"
               style={paused ? styles.playNudge : undefined}
             />
           </View>
@@ -92,16 +92,16 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: PraaniTheme.card,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    backgroundColor: '#14231D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(220,235,225,0.28)',
     ...PraaniTheme.shadowCard,
   },
   sidePressed: { opacity: 0.82, transform: [{ scale: 0.96 }] },
   sideCaption: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 11,
-    color: PraaniTheme.sub,
+    fontSize: 14,
+    color: PraaniTheme.ink,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
         shadowRadius: 14,
       },
       android: { elevation: 6 },
-      web: { boxShadow: '0 8px 24px rgba(46, 94, 78, 0.22)' },
+      web: { boxShadow: '0 8px 24px rgba(143,209,168,0.22)' },
       default: {},
     }),
   },

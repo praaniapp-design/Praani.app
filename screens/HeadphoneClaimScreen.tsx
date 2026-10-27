@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
+  Linking,
   Platform,
   Pressable,
   StyleSheet,
@@ -38,7 +39,25 @@ import {
 } from '../services/auth/msg91ClaimEmailOtpWidget'
 import { ensureKitAuthSession } from '../services/billing/runBillingSync'
 import { getSupabase } from '../services/billing/supabase'
-import { fetchOwnHeadphoneClaim, submitHeadphoneClaim } from '../services/billing/kitCheckout'
+import {
+  ClaimError,
+  fetchOwnHeadphoneClaim,
+  submitHeadphoneClaim,
+  updateHeadphoneClaim,
+  type OwnClaim,
+} from '../services/billing/kitCheckout'
+import { BACKEND_V2 } from '../services/billing/backendCompat'
+import { ClaimTimeline } from '../components/membership/ClaimTimeline'
+import {
+  canEditClaim,
+  cleanMobile,
+  cleanPin,
+  deriveOrganizationFromEmail,
+  normalizeClaimStatus,
+  validateDelivery,
+  type DeliveryErrors,
+} from '../services/billing/claimRules'
+import { AppConfig } from '../constants/AppConfig'
 import { validateOrganizationEmail } from '../services/billing/organizationEmail'
 import {
   formatIndianMobile,
@@ -57,6 +76,23 @@ const RESEND_SECONDS = 30
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'HeadphoneClaim'>
+}
+
+/** localhost only: ?preview=claim-pending|packed|shipped|delivered|form lets us walk these screens without a backend. */
+function localClaimPreview(): string | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return null
+  }
+  try {
+    const host = window.location.hostname
+    if (host !== 'localhost' && host !== '127.0.0.1') {
+      return null
+    }
+    const v = new URLSearchParams(window.location.search).get('preview')
+    return v && v.startsWith('claim-') ? v.slice(6) : null
+  } catch {
+    return null
+  }
 }
 
 function addDays(from: Date, days: number): Date {
@@ -81,7 +117,9 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     }
     goToMainHome(navigation)
   }
-  const { username, displayName, isPro } = useEntitlements()
+  const { username, displayName, isPro: isProReal } = useEntitlements()
+  const preview = localClaimPreview()
+  const isPro = isProReal || Boolean(preview)
   const [fullName, setFullName] = useState(displayName ?? '')
   const [accountMobile, setAccountMobile] = useState(username ?? '')
   const [organizationName, setOrganizationName] = useState('')
@@ -107,7 +145,11 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   const [claimSuccess, setClaimSuccess] = useState(false)
   const [etaDate, setEtaDate] = useState<Date | null>(null)
   const [alreadyClaimed, setAlreadyClaimed] = useState(false)
-  const [existingClaimStatus, setExistingClaimStatus] = useState<string | null>(null)
+  const [claim, setClaim] = useState<OwnClaim | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [justClaimed, setJustClaimed] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<DeliveryErrors>({})
+  const [loadFailed, setLoadFailed] = useState(false)
   const otpRef = useRef<TextInputType>(null)
   const sendLockRef = useRef(false)
   const verifyLockRef = useRef(false)
@@ -121,16 +163,59 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   }, [cooldown])
 
   const refresh = useCallback(async () => {
+    if (preview) {
+      const t = new Date('2026-10-15T10:00:00+05:30').toISOString()
+      if (preview === 'form') {
+        setEmailVerified(true)
+        setOrganizationEmail('asha.rao@acme-labs.com')
+        setStatusReady(true)
+        return
+      }
+      setAlreadyClaimed(true)
+      setClaim({
+        id: 'preview',
+        status: preview,
+        createdAt: t,
+        packedAt: preview === 'pending' ? null : t,
+        shippedAt: preview === 'shipped' || preview === 'delivered' ? t : null,
+        deliveredAt: preview === 'delivered' ? t : null,
+        courier: preview === 'shipped' || preview === 'delivered' ? 'Courier' : null,
+        trackingRef: preview === 'shipped' || preview === 'delivered' ? 'TRK-0000' : null,
+        name: 'Asha Rao',
+        street: '12 MG Road, Indiranagar',
+        line2: '',
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        pin: '560038',
+        mobile: '9845012345',
+      })
+      setShipName('Asha Rao')
+      setShipStreet('12 MG Road, Indiranagar')
+      setShipCity('Bengaluru')
+      setShipState('Karnataka')
+      setShipPin('560038')
+      setShipMobile('9845012345')
+      setStatusReady(true)
+      return
+    }
     try {
       await ensureKitAuthSession()
       const supabase = getSupabase()
       if (!supabase) {
         return
       }
+      setLoadFailed(false)
       const existing = await fetchOwnHeadphoneClaim(supabase)
       if (existing) {
         setAlreadyClaimed(true)
-        setExistingClaimStatus(existing.status ?? 'pending')
+        setClaim(existing)
+        setShipName(existing.name)
+        setShipStreet(existing.street)
+        setShipLine2(existing.line2)
+        setShipCity(existing.city)
+        setShipState(existing.state)
+        setShipPin(existing.pin)
+        setShipMobile(existing.mobile)
         setStatusReady(true)
         return
       }
@@ -187,11 +272,12 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         setMaskedEmail(null)
       }
     } catch {
-      // keep local state
+      // Keep whatever is on screen, but tell the user the status could not load.
+      setLoadFailed(true)
     } finally {
       setStatusReady(true)
     }
-  }, [displayName, username])
+  }, [displayName, username, preview])
 
   useFocusEffect(
     useCallback(() => {
@@ -223,23 +309,237 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     )
   }
 
-  if (statusReady && alreadyClaimed) {
-    const statusLabel =
-      existingClaimStatus === 'shipped'
-        ? ProductCopy.membership.claimStatusShipped
-        : existingClaimStatus === 'delivered'
-        ? ProductCopy.membership.claimStatusDelivered
-        : ProductCopy.membership.claimStatusClaimed
+  const emailDerivedOrg = organizationName || deriveOrganizationFromEmail(organizationEmail)
+
+  const onSupport = () => {
+    void Linking.openURL(
+      `mailto:${AppConfig.supportEmail}?subject=${encodeURIComponent('Praani earbuds claim')}`
+    )
+  }
+
+  const deliveryForm = (
+    <>
+      <FormField
+        label={C.fields.fullName}
+        value={shipName}
+        onChangeText={setShipName}
+        autoCapitalize="words"
+        error={fieldErrors.name}
+        required
+      />
+      <FormField
+        label={C.fields.address}
+        value={shipStreet}
+        onChangeText={setShipStreet}
+        multiline
+        error={fieldErrors.street}
+        required
+      />
+      <FormField label={C.fields.addressLine2} value={shipLine2} onChangeText={setShipLine2} />
+      <FormField
+        label={C.fields.city}
+        value={shipCity}
+        onChangeText={setShipCity}
+        autoCapitalize="words"
+        error={fieldErrors.city}
+        required
+      />
+      <FormSelect
+        label={C.fields.state}
+        value={shipState}
+        options={STATE_OPTIONS}
+        onChange={setShipState}
+        placeholder={C.statePlaceholder}
+        searchable
+        searchPlaceholder={C.stateSearch}
+        error={fieldErrors.state}
+      />
+      <FormField
+        label={C.fields.pin}
+        value={shipPin}
+        onChangeText={(t) => setShipPin(cleanPin(t))}
+        keyboardType="number-pad"
+        maxLength={6}
+        error={fieldErrors.pin}
+        required
+      />
+      <FormField
+        label={C.fields.mobile}
+        value={shipMobile}
+        onChangeText={(t) => setShipMobile(t.replace(/\D/g, '').slice(0, 10))}
+        keyboardType="number-pad"
+        maxLength={10}
+        error={fieldErrors.mobile}
+        required
+        helper={C.mobileDifferentHint}
+      />
+    </>
+  )
+
+  const currentDelivery = () => ({
+    name: shipName.trim() || fullName.trim(),
+    street: shipStreet.trim(),
+    line2: shipLine2.trim(),
+    city: shipCity.trim(),
+    state: shipState.trim(),
+    pin: cleanPin(shipPin),
+    mobile: cleanMobile(shipMobile),
+  })
+
+  const onSaveEdit = async () => {
+    setFormError(null)
+    const delivery = currentDelivery()
+    const errs = validateDelivery(delivery, isIndianStateOrUt)
+    setFieldErrors(errs)
+    if (Object.keys(errs).length) {
+      setFormError(C.errors.fixHighlighted)
+      return
+    }
+    setBusy(true)
+    try {
+      await ensureKitAuthSession()
+      const supabase = getSupabase()
+      if (!supabase) {
+        throw new Error(C.errors.unavailable)
+      }
+      await updateHeadphoneClaim(supabase, delivery)
+      setEditing(false)
+      setJustClaimed(false)
+      await refresh()
+      showUserMessage(C.title, C.editSaved)
+    } catch (e) {
+      if (e instanceof ClaimError && e.fields) {
+        setFieldErrors(e.fields as DeliveryErrors)
+      }
+      if (e instanceof ClaimError && e.status === 409) {
+        setEditing(false)
+        await refresh()
+      }
+      setFormError(toUserFacingError(e, C.errors.editFailed))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (statusReady && alreadyClaimed && claim && editing && canEditClaim(claim.status)) {
     return (
-      <StudioFormShell title={C.title} onBack={leaveClaim}>
+      <StudioFormShell
+        title={C.editTitle}
+        onBack={() => {
+          setEditing(false)
+          setFieldErrors({})
+          setFormError(null)
+        }}
+        keyboardAvoid
+        footer={
+          <View style={styles.footer}>
+            {formError ? <Text style={styles.formError} accessibilityRole="alert">{formError}</Text> : null}
+            <Button
+              label={busy ? C.saving : C.saveChanges}
+              onPress={() => {
+                if (!busy) void onSaveEdit()
+              }}
+              fullWidth
+              loading={busy}
+            />
+          </View>
+        }
+      >
+        <FormSection title={C.sections.delivery}>
+          <Text style={styles.shipHint}>{C.editHint}</Text>
+          {deliveryForm}
+        </FormSection>
+      </StudioFormShell>
+    )
+  }
+
+  if (statusReady && alreadyClaimed && claim) {
+    const st = normalizeClaimStatus(claim.status)
+    const cancelled = st === 'cancelled'
+    const editable = BACKEND_V2 && canEditClaim(st)
+    const title = cancelled
+      ? C.status.cancelledTitle
+      : justClaimed
+      ? C.claimSuccessTitle
+      : st === 'delivered'
+      ? C.status.deliveredTitle
+      : st === 'shipped'
+      ? C.status.shippedTitle
+      : st === 'packed'
+      ? C.status.packedTitle
+      : C.status.confirmedTitle
+    const body = cancelled
+      ? C.status.cancelledBody
+      : st === 'delivered'
+      ? C.status.deliveredBody
+      : st === 'shipped'
+      ? C.status.shippedBody
+      : st === 'packed'
+      ? C.status.packedBody
+      : successBody
+    const address = [claim.street, claim.line2, [claim.city, claim.state, claim.pin].filter(Boolean).join(' ')]
+      .filter(Boolean)
+      .join('\n')
+    return (
+      <StudioFormShell
+        title={C.title}
+        onBack={leaveClaim}
+        footer={
+          <View style={styles.footer}>
+            <Button label={C.claimSuccessCta} onPress={() => goToMainHome(navigation)} fullWidth />
+          </View>
+        }
+      >
         <View style={styles.gate}>
           <View style={styles.gateIcon}>
             <Icon name="checkmark-circle" size={36} color={PraaniTheme.primary} />
           </View>
-          <Text style={styles.gateTitle}>{C.alreadyClaimedTitle}</Text>
-          <Text style={styles.gateBody}>{C.alreadyClaimedBody}</Text>
-          <Text style={styles.claimedStatus}>{statusLabel}</Text>
-          <Button label={C.claimSuccessCta} onPress={() => goToMainHome(navigation)} fullWidth />
+          <Text style={styles.gateTitle} accessibilityRole="header">{title}</Text>
+          <Text style={styles.gateBody}>{body}</Text>
+          {loadFailed ? (
+            <Text style={styles.formError}>{C.status.staleNote}</Text>
+          ) : null}
+          {cancelled ? null : (
+            <ClaimTimeline
+              status={st}
+              at={{
+                createdAt: claim.createdAt,
+                packedAt: claim.packedAt,
+                shippedAt: claim.shippedAt,
+                deliveredAt: claim.deliveredAt,
+              }}
+            />
+          )}
+          {claim.trackingRef ? (
+            <Text style={styles.claimedStatus}>
+              {[claim.courier, claim.trackingRef].filter(Boolean).join(' · ')}
+            </Text>
+          ) : null}
+          {address ? (
+            <View style={styles.addressCard}>
+              <Text style={styles.addressLabel}>{C.status.shipsTo}</Text>
+              <Text style={styles.addressText}>{claim.name}</Text>
+              <Text style={styles.addressText}>{address}</Text>
+              <Text style={styles.addressText}>{formatIndianMobile(claim.mobile)}</Text>
+            </View>
+          ) : null}
+          {editable ? (
+            <Button
+              label={C.status.editAddress}
+              variant="secondary"
+              onPress={() => {
+                setFieldErrors({})
+                setFormError(null)
+                setEditing(true)
+              }}
+              fullWidth
+            />
+          ) : cancelled || !BACKEND_V2 ? null : (
+            <Text style={styles.lockNote}>{C.status.lockedNote}</Text>
+          )}
+          <Pressable onPress={onSupport} accessibilityRole="link" style={styles.resendBtn}>
+            <Text style={styles.resendText}>{C.status.help}</Text>
+          </Pressable>
         </View>
       </StudioFormShell>
     )
@@ -328,42 +628,16 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       return
     }
 
-    const delivery = {
-      name: shipName.trim() || fullName.trim() || 'Member',
-      street: shipStreet.trim(),
-      line2: shipLine2.trim(),
-      city: shipCity.trim(),
-      state: shipState.trim(),
-      pin: shipPin.trim(),
-      mobile: normalizeIndianMobile(shipMobile),
-    }
-
+    const delivery = currentDelivery()
     const emailError = validateOrganizationEmail(organizationEmail)
-    const addressOk =
-      delivery.name.length >= 2 &&
-      delivery.street.length >= 8 &&
-      delivery.city.length >= 2 &&
-      isIndianStateOrUt(delivery.state) &&
-      /^\d{6}$/.test(delivery.pin) &&
-      isValidIndianMobile(delivery.mobile)
-
-    if (!employeeCode.trim() || emailError || !addressOk) {
-      const msg =
-        emailError ??
-        (!isIndianStateOrUt(delivery.state) && delivery.state ? C.errors.stateInvalid : null) ??
-        C.errors.required
+    const errs = validateDelivery(delivery, isIndianStateOrUt)
+    setFieldErrors(errs)
+    if (emailError || Object.keys(errs).length || !employeeCode.trim()) {
+      const msg = emailError ?? C.errors.fixHighlighted
       setFormError(msg)
       showUserMessage(C.title, msg)
       return
     }
-
-    const branchAddress = formatIndianShippingAddress({
-      street: delivery.street,
-      line2: delivery.line2,
-      city: delivery.city,
-      state: delivery.state,
-      pin: delivery.pin,
-    })
 
     setBusy(true)
     try {
@@ -373,16 +647,23 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         throw new Error(C.errors.unavailable)
       }
       await submitHeadphoneClaim(supabase, {
-        fullName: delivery.name,
+        ...delivery,
         organizationEmail: organizationEmail.trim(),
         ecNo: employeeCode.trim(),
-        branchAddress,
-        mobile: delivery.mobile,
       })
-      const eta = addDays(new Date(), 15)
-      setEtaDate(eta)
+      setEtaDate(addDays(new Date(), 15))
+      setJustClaimed(true)
       setClaimSuccess(true)
+      await refresh()
     } catch (e) {
+      if (e instanceof ClaimError && e.fields) {
+        setFieldErrors(e.fields as DeliveryErrors)
+      }
+      if (e instanceof ClaimError && e.status === 409) {
+        // Already on file (double tap or another device): show the status instead.
+        await refresh()
+        return
+      }
       const msg = toUserFacingError(e, C.errors.failed)
       setFormError(msg)
       showUserMessage(C.title, msg)
@@ -391,55 +672,21 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     }
   }
 
-  if (claimSuccess) {
+  if (claimSuccess && !alreadyClaimed) {
+    // Claim saved but the status could not be re-read: still confirm.
     return (
       <StudioFormShell
         title={C.title}
         onBack={leaveClaim}
-        footer={
-          <Button label={C.claimSuccessCta} onPress={() => goToMainHome(navigation)} fullWidth />
-        }
+        footer={<Button label={C.claimSuccessCta} onPress={() => goToMainHome(navigation)} fullWidth />}
       >
         <View style={styles.gate}>
           <View style={styles.gateIcon}>
             <Icon name="checkmark-circle" size={36} color={PraaniTheme.primary} />
           </View>
-          <Text style={styles.gateTitle}>{C.claimSuccessTitle}</Text>
+          <Text style={styles.gateTitle} accessibilityRole="header">{C.claimSuccessTitle}</Text>
           <Text style={styles.gateBody}>{successBody}</Text>
-
-          {/* Interactive Order Timeline Tracker */}
-          <View style={styles.timelineCard}>
-            <Text style={styles.timelineCardTitle}>Fulfillment Status</Text>
-            <View style={styles.timelineRow}>
-              <View style={styles.timelineNode}>
-                <View style={[styles.timelineDot, styles.timelineDotActive]}>
-                  <Text style={styles.timelineCheck}>✓</Text>
-                </View>
-                <Text style={styles.timelineNodeLabel}>Claimed</Text>
-              </View>
-              <View style={styles.timelineLine} />
-              <View style={styles.timelineNode}>
-                <View style={[styles.timelineDot, styles.timelineDotActive]}>
-                  <Text style={styles.timelineCheck}>✓</Text>
-                </View>
-                <Text style={styles.timelineNodeLabel}>Processing</Text>
-              </View>
-              <View style={styles.timelineLine} />
-              <View style={styles.timelineNode}>
-                <View style={styles.timelineDot}>
-                  <Text style={styles.timelineDotNum}>3</Text>
-                </View>
-                <Text style={styles.timelineNodeLabel}>Dispatch</Text>
-              </View>
-              <View style={styles.timelineLine} />
-              <View style={styles.timelineNode}>
-                <View style={styles.timelineDot}>
-                  <Text style={styles.timelineDotNum}>4</Text>
-                </View>
-                <Text style={styles.timelineNodeLabel}>Delivered</Text>
-              </View>
-            </View>
-          </View>
+          <ClaimTimeline status="pending" at={{ createdAt: new Date().toISOString() }} />
         </View>
       </StudioFormShell>
     )
@@ -512,7 +759,11 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       keyboardAvoid
       footer={
         <View style={styles.footer}>
-          {formError ? <Text style={styles.formError}>{formError}</Text> : null}
+          {formError ? (
+            <Text style={styles.formError} accessibilityRole="alert">
+              {formError}
+            </Text>
+          ) : null}
           {footer}
         </View>
       }
@@ -541,7 +792,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
           <View style={styles.accountStrip}>
             <Text style={styles.accountName}>{fullName || 'Member'}</Text>
             <Text style={styles.accountMeta}>
-              {[formatIndianMobile(accountMobile), organizationName].filter(Boolean).join(' · ')}
+              {[formatIndianMobile(accountMobile), emailDerivedOrg].filter(Boolean).join(' · ')}
             </Text>
           </View>
 
@@ -612,58 +863,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
             <FormSection title={C.sections.delivery}>
               <Text style={styles.shipHint}>{C.shipHint}</Text>
               <Text style={styles.shipRequired}>{C.shipRequiredNote}</Text>
-              <FormField
-                label={C.fields.fullName}
-                value={shipName}
-                onChangeText={setShipName}
-                autoCapitalize="words"
-                required
-              />
-              <FormField
-                label={C.fields.address}
-                value={shipStreet}
-                onChangeText={setShipStreet}
-                multiline
-                required
-              />
-              <FormField
-                label={C.fields.addressLine2}
-                value={shipLine2}
-                onChangeText={setShipLine2}
-              />
-              <FormField
-                label={C.fields.city}
-                value={shipCity}
-                onChangeText={setShipCity}
-                autoCapitalize="words"
-                required
-              />
-              <FormSelect
-                label={C.fields.state}
-                value={shipState}
-                options={STATE_OPTIONS}
-                onChange={setShipState}
-                placeholder={C.statePlaceholder}
-                searchable
-                searchPlaceholder={C.stateSearch}
-              />
-              <FormField
-                label={C.fields.pin}
-                value={shipPin}
-                onChangeText={(t) => setShipPin(t.replace(/\D/g, '').slice(0, 6))}
-                keyboardType="number-pad"
-                maxLength={6}
-                required
-              />
-              <FormField
-                label={C.fields.mobile}
-                value={shipMobile}
-                onChangeText={(t) => setShipMobile(t.replace(/\D/g, '').slice(0, 10))}
-                keyboardType="number-pad"
-                maxLength={10}
-                required
-                helper={C.mobileDifferentHint}
-              />
+              {deliveryForm}
               <FormField
                 label={C.fields.employeeNumber}
                 value={employeeCode}
@@ -680,6 +880,37 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
 }
 
 const styles = StyleSheet.create({
+  addressCard: {
+    alignSelf: 'stretch',
+    backgroundColor: PraaniTheme.card,
+    borderRadius: PraaniTheme.radius.card,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    padding: 16,
+    marginBottom: 8,
+    gap: 2,
+  },
+  addressLabel: {
+    fontFamily: HomeFonts.semiBold,
+    fontSize: 12,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: PraaniTheme.muted,
+    marginBottom: 4,
+  },
+  addressText: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: PraaniTheme.ink,
+  },
+  lockNote: {
+    fontFamily: HomeFonts.regular,
+    fontSize: 13,
+    lineHeight: 19,
+    color: PraaniTheme.sub,
+    textAlign: 'center',
+  },
   gate: {
     alignItems: 'center',
     gap: 12,
@@ -742,12 +973,12 @@ const styles = StyleSheet.create({
   },
   heroMeta: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   policyLink: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
     marginTop: 4,
   },
@@ -763,7 +994,7 @@ const styles = StyleSheet.create({
   },
   accountMeta: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.sub,
   },
   emailCard: {
@@ -782,7 +1013,7 @@ const styles = StyleSheet.create({
   },
   emailCardTitle: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 12,
+    fontSize: 14,
     lineHeight: 16,
     color: PraaniTheme.muted,
     letterSpacing: 0.8,
@@ -792,7 +1023,7 @@ const styles = StyleSheet.create({
   spinner: { marginVertical: 24 },
   verifyBody: {
     fontFamily: HomeFonts.regular,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
     color: PraaniTheme.sub,
     marginTop: 2,
@@ -805,7 +1036,7 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
   },
   inboxCallout: {
@@ -821,13 +1052,13 @@ const styles = StyleSheet.create({
   inboxCalloutText: {
     flex: 1,
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
     color: PraaniTheme.ink,
   },
   otpLabel: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: PraaniTheme.sub,
     marginBottom: 6,
   },
@@ -853,14 +1084,14 @@ const styles = StyleSheet.create({
   },
   shipRequired: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.primary,
     marginBottom: 14,
   },
   footer: { gap: 8 },
   formError: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.danger,
     textAlign: 'center',
   },
@@ -889,7 +1120,7 @@ const styles = StyleSheet.create({
   },
   timelineCardTitle: {
     fontFamily: HomeFonts.bold,
-    fontSize: 12,
+    fontSize: 14,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     color: PraaniTheme.muted,
@@ -927,7 +1158,7 @@ const styles = StyleSheet.create({
   timelineDotNum: {
     color: PraaniTheme.sub,
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
   },
   timelineNodeLabel: {
     fontFamily: HomeFonts.medium,

@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 26,
-    color: '#FFFFFF',
+    color: '#EEF3EE',
     letterSpacing: -0.4,
     marginTop: 8,
   },
@@ -191,11 +191,11 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: '#EEF3EE',
   },
   rowMeta: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: YogaTheme.textMuted,
     marginTop: 2,
   },

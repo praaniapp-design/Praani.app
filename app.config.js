@@ -7,10 +7,6 @@ try {
 
 const appJson = require('./app.json')
 
-const meditoContentBaseUrl = process.env.MEDITO_CONTENT_BASE_URL || 'https://v2.api.medito.dev/'
-const meditoAuthUrl = process.env.MEDITO_AUTH_URL || 'https://auth.medito.dev/'
-const meditoAppKey = process.env.MEDITO_APP_KEY || 'Librarian1-Footer9-Untangled5-Supremacy2'
-
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || ''
 const supabaseAnonKey =
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
@@ -23,7 +19,7 @@ const billingSiteUrl =
   process.env.EXPO_PUBLIC_SITE_URL ||
   process.env.EXPO_PUBLIC_BILLING_SITE_URL ||
   'https://praani.app'
-const freeMeditoTrackIds = process.env.FREE_MEDITO_TRACK_IDS || ''
+const freeListenTrackIds = process.env.FREE_LISTEN_TRACK_IDS || ''
 const freeEssentialsTrackIds = process.env.FREE_ESSENTIALS_TRACK_IDS || ''
 const freeYogaCourseIds = process.env.FREE_YOGA_COURSE_IDS || ''
 const freeBreathingTechniqueIds = process.env.FREE_BREATHING_TECHNIQUE_IDS || ''
@@ -39,16 +35,13 @@ module.exports = {
   expo: {
     ...appJson.expo,
     extra: {
-      meditoContentBaseUrl,
-      meditoAuthUrl,
-      meditoAppKey,
       supabaseUrl,
       supabaseAnonKey,
       stripePublishableKey,
       stripePriceId,
       stripeAnnualPriceId,
       billingSiteUrl,
-      freeMeditoTrackIds,
+      freeListenTrackIds,
       freeEssentialsTrackIds,
       freeYogaCourseIds,
       freeBreathingTechniqueIds,

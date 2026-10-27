@@ -30,7 +30,7 @@ const DOORS: Door[] = [
   },
   {
     modality: 'listen',
-    title: 'Meditate',
+    title: 'Resets',
     intent: 'Guided audio by intent and length',
     icon: 'play-circle-outline',
   },
@@ -39,12 +39,6 @@ const DOORS: Door[] = [
     title: 'Walk',
     intent: 'Set your outdoor minutes',
     icon: 'walk-outline',
-  },
-  {
-    modality: 'guided_video',
-    title: 'Guided video',
-    intent: 'Yoga, stretch, workout, or meditation video',
-    icon: 'videocam-outline',
   },
 ]
 
@@ -85,7 +79,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 18,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
@@ -111,7 +105,7 @@ const styles = StyleSheet.create({
   },
   intent: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 2,
     lineHeight: 18,

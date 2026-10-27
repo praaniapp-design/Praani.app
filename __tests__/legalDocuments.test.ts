@@ -42,6 +42,15 @@ describe('legal documents', () => {
     expect(text).toMatch(/does not use advertising trackers/)
   })
 
+  test('privacy matches app behaviour and avoids old wording', () => {
+    const text = LEGAL_DOCUMENTS.privacy.sections.flatMap((s) => s.paragraphs).join(' ')
+    expect(text).toMatch(/no employer view/i)
+    expect(text).toMatch(/technically see/i)
+    expect(text).toMatch(/for information only/i)
+    expect(text).toMatch(/corporate employee plan/i)
+    expect(text).not.toMatch(/if you choose corporate membership|reimburse|\bbank\b/i)
+  })
+
   test('shipping is India-only and gated on verified work email', () => {
     const text = LEGAL_DOCUMENTS.shipping.sections.flatMap((s) => s.paragraphs).join(' ')
     expect(text).toMatch(/India/)

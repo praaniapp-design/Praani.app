@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 26,
-    color: '#FFFFFF',
+    color: '#EEF3EE',
     letterSpacing: -0.4,
   },
   sub: {
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: YogaTheme.textMuted,
   },
   chipTextActive: { color: YogaTheme.accent },

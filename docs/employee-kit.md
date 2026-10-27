@@ -1,8 +1,9 @@
 # Yearly membership (Razorpay + username/PIN)
 
 ## Price
-- ₹3,999 / year
-- ₹1,999 / year with a work email (honor system: `@bankofbaroda.co.in`, `.com`, `.bank.in`, or any non-Gmail/Yahoo domain)
+- ₹3,999 for 12 months from the day of payment
+- ₹1,999 with a work email (50% off), valid until 31 March (the financial year). Access ends on that date, not 12 months after payment.
+- Work-email eligibility: any address that is not a free-mail domain (list in `services/billing/corporateEmail.ts`). Checked at checkout.
 - Charged as those amounts — no extra GST line in checkout
 
 ## Account

@@ -11,7 +11,7 @@ import {
 import { resolveReceiptMemberName } from '../services/billing/paymentReceipt'
 
 const FIELDS = {
-  invoiceNumber: 'PRAANI-2026-000001',
+  invoiceNumber: 'PR/26-27/000001',
   memberName: 'bala',
   mobile: '9994276939',
   organization: 'bob',
@@ -64,8 +64,8 @@ describe('receipt field formatting', () => {
 
   it('preserves acronyms and keeps particles lowercase mid-name', () => {
     expect(titleCase('BOB')).toBe('BOB')
-    expect(titleCase('HDFC bank')).toBe('HDFC Bank')
-    expect(titleCase('bank of baroda corporate wellness')).toBe('Bank of Baroda Corporate Wellness')
+    expect(titleCase('HDFC finance')).toBe('HDFC Finance')
+    expect(titleCase('house of acme corporate wellness')).toBe('House of Acme Corporate Wellness')
     expect(titleCase('')).toBe('')
   })
 
@@ -151,7 +151,7 @@ describe('receipt pdf document', () => {
     expect(doc).toContain(FIELDS.paymentId)
     expect(doc).toContain(FIELDS.orderId)
     expect(doc).toContain('INR 1,999.00')
-    expect(doc).toContain('PRAANI-2026-000001')
+    expect(doc).toContain('PR/26-27/000001')
     expect(doc).toContain('Payment receipt')
     expect(doc).toContain('Total paid')
   })
@@ -193,7 +193,7 @@ describe('receipt pdf document', () => {
         billingCity: 'chennai',
         billingState: 'Tamil Nadu',
         billingPincode: '600001',
-        organizationEmail: 'bala@bob.bank.in',
+        organizationEmail: 'bala@bob.example.in',
         employeeId: 'EC-1024',
       })
     )
@@ -201,7 +201,7 @@ describe('receipt pdf document', () => {
     expect(full).toContain('12 Anna Salai')
     expect(full).toContain('Chennai, Tamil Nadu, 600001')
     expect(full).toContain('Organization email')
-    expect(full).toContain('bala@bob.bank.in')
+    expect(full).toContain('bala@bob.example.in')
     expect(full).toContain('Employee ID number')
     expect(full).toContain('EC-1024')
   })
@@ -244,7 +244,7 @@ describe('receipt pdf document', () => {
     const later = ascii(
       buildReceiptPdfBytes({
         ...FIELDS,
-        invoiceNumber: 'PRAANI-2027-000002',
+        invoiceNumber: 'PR/27-28/000002',
         paidAt: '2027-04-01T00:00:00+05:30',
       })
     )

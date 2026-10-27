@@ -82,7 +82,7 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
     const fixed = suggestOrderedSteps(steps)
     if (fixed) {
       setCoachBanner(
-        'Most people settle better with breath first, then body, then walk or meditate.'
+        'Most people settle better with breath first, then body, then walk or a reset.'
       )
     } else {
       setCoachBanner(null)
@@ -203,7 +203,7 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#F6F1EA', PraaniTheme.canvas]}
+        colors={[PraaniTheme.canvas, '#0F1C17', PraaniTheme.canvas]}
         locations={[0, 0.45, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   savePillText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: '#0B1411',
   },
   scroll: {
     paddingHorizontal: 20,
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
   },
   pathBannerCopy: { flex: 1 },
   pathBannerTitle: {
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   },
   pathBannerSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 12,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 2,
     lineHeight: 16,
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   },
   coachText: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.forest,
     lineHeight: 19,
   },
@@ -454,12 +454,12 @@ const styles = StyleSheet.create({
   },
   coachFix: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.leaf,
   },
   coachKeep: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
   },
   sectionLabel: {
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   },
   modalScroll: { maxHeight: 360 },
   templateRow: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#14231D',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
   },
   templateSub: {
     fontFamily: HomeFonts.medium,
-    fontSize: 13,
+    fontSize: 14,
     color: HomeStudioTheme.textSecondary,
     marginTop: 4,
     lineHeight: 18,

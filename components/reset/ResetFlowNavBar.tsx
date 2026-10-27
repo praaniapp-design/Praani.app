@@ -55,7 +55,7 @@ export function ResetFlowNavBar({
         accessibilityRole="button"
       >
         <Text style={styles.nextBtnText}>{canGoNext ? 'Next session' : 'Finish flow'}</Text>
-        <Icon name={canGoNext ? 'chevron-forward' : 'checkmark-circle'} size={18} color="#FFFFFF" />
+        <Icon name={canGoNext ? 'chevron-forward' : 'checkmark-circle'} size={18} color="#EEF3EE" />
       </TouchableOpacity>
     </View>
   )
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   },
   backBtnText: {
     fontFamily: HomeFonts.semiBold,
-    fontSize: 13,
+    fontSize: 14,
     color: PraaniTheme.ink,
   },
   btnDisabled: { opacity: 0.45 },
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   nextBtnText: {
     fontFamily: HomeFonts.bold,
-    fontSize: 13,
-    color: '#FFFFFF',
+    fontSize: 14,
+    color: '#EEF3EE',
   },
 })

@@ -1,0 +1,115 @@
+/**
+ * Voice-guided yoga sessions (docs/YOGA-EXPERIENCE-PLAN-2026-10-15.md).
+ * Source of truth: yoga-voice-source.json (written by tools/yoga-voice/author_sessions.py, also the TTS script source).
+ * A session is RELEASED only when every clip it needs has passed transcript QA and exists in YOGA_VOICE_AUDIO;
+ * the rest stay queued (docs/YOGA-VOICE-QUEUE.md) and are hidden from every surface.
+ */
+import source from './yoga-voice-source.json'
+import { YOGA_VOICE_AUDIO } from './yogaVoiceAudio'
+import { POSE_MOTION_DEMO } from './poseMotionDemo'
+import { POSE_RIG_ENABLED } from '../../../components/yoga/poseRig/flag'
+
+export type VoiceFamily = 'desk' | 'morning' | 'evening' | 'night'
+export type VoiceSide = 'none' | 'left' | 'right' | 'both'
+export type VoiceMoment = 'any' | 'between-meetings' | 'after-lunch' | 'end-of-day' | 'morning' | 'weekend' | 'evening' | 'night'
+
+export type VoiceStep = {
+  key: string
+  name: string
+  sec: number
+  /** Existing pose art slug, or null: the player draws the theme-A typographic card instead of a wrong image. */
+  art: string | null
+  side: VoiceSide
+  enter: string
+  /** The spoken enter cue, shown as the on-screen caption. */
+  cue: string
+  hold?: string
+  /** Seconds into the step at which the hold cue fires (half-way). */
+  holdAtSec?: number
+  /** Seconds into a two-sided step when the "switch" chime + haptic fire. */
+  sideSwitchAtSec?: number
+}
+
+export type VoiceSession = {
+  id: string
+  name: string
+  family: VoiceFamily
+  place: string
+  summary: string
+  /** Who should skip / adapt (general guidance, not medical advice). */
+  skip: string
+  free: boolean
+  musicDefault: boolean
+  when: VoiceMoment[]
+  totalSec: number
+  intro: string
+  outro: string
+  steps: VoiceStep[]
+}
+
+type SourceStep = Omit<VoiceStep, 'holdAtSec' | 'sideSwitchAtSec' | 'cue'>
+type SourceSession = Omit<VoiceSession, 'steps' | 'when'> & { steps: SourceStep[]; when: string[] }
+
+export const VOICE_SAFETY_LINE = source.safeLine
+
+function build(s: SourceSession): VoiceSession {
+  return {
+    ...s,
+    when: s.when as VoiceMoment[],
+    steps: s.steps.map((st) => ({
+      ...st,
+      cue: (source.clips as Record<string, { text: string }>)[st.enter].text,
+      holdAtSec: st.hold ? Math.round(st.sec / 2) : undefined,
+      sideSwitchAtSec: st.side === 'both' ? Math.round(st.sec / 2) : undefined,
+    })),
+  }
+}
+
+export const ALL_VOICE_SESSIONS: VoiceSession[] = (source.sessions as unknown as SourceSession[]).map(build)
+
+export function clipIdsFor(s: VoiceSession): string[] {
+  const ids = new Set<string>([s.intro, s.outro])
+  s.steps.forEach((st) => {
+    ids.add(st.enter)
+    if (st.hold) ids.add(st.hold)
+  })
+  return [...ids]
+}
+
+export function isVoiceSessionReady(s: VoiceSession, have: Record<string, unknown> = YOGA_VOICE_AUDIO): boolean {
+  return clipIdsFor(s).every((id) => !!have[id])
+}
+
+/** Released sessions only (all clips rendered and QA-passed). */
+// `?voiceqa=1` (web only) lists every session so layouts can be reviewed before all clips are rendered. Sessions
+// without clips are simply silent there. Real users only ever see the released set.
+const SHOW_ALL_FOR_QA =
+  typeof window !== 'undefined' && /[?&]voiceqa=1\b/.test(String(window.location?.search ?? ''))
+// `?voiceqa=1&posemotion=1` also lists the pose-motion prototype session (see poseMotionDemo.ts). QA only.
+const SHOW_POSE_DEMO = POSE_RIG_ENABLED && SHOW_ALL_FOR_QA && /[?&]posemotion=1\b/.test(String(window.location?.search ?? ''))
+export const VOICE_SESSIONS: VoiceSession[] = [
+  ...ALL_VOICE_SESSIONS.filter((s) => SHOW_ALL_FOR_QA || isVoiceSessionReady(s)),
+  ...(SHOW_POSE_DEMO ? [POSE_MOTION_DEMO] : []),
+]
+
+export const DESK_VOICE_SESSIONS = VOICE_SESSIONS.filter((s) => s.family === 'desk')
+export const FULL_VOICE_SESSIONS = VOICE_SESSIONS.filter((s) => s.family !== 'desk')
+
+export function getVoiceSession(id: string | undefined): VoiceSession | undefined {
+  return VOICE_SESSIONS.find((s) => s.id === id)
+}
+
+export function formatSessionLength(totalSec: number): string {
+  const half = Math.max(1, Math.round(totalSec / 30))
+  const m = Math.floor(half / 2)
+  if (m === 0) {
+    return '½ min'
+  }
+  return half % 2 ? `${m}½ min` : `${m} min`
+}
+
+/** Free voice sessions (Bala, 2026-10-15): Neck Release, Between Meetings, Morning Wake-Up. */
+/** Entitlement id for a guided session. Prefixed so it can never collide with a legacy class id (e.g. 'morning-flow'). */
+export const voiceAccessId = (sessionId: string) => `voice:${sessionId}`
+
+export const FREE_VOICE_SESSION_IDS = [...ALL_VOICE_SESSIONS.filter((s) => s.free).map((s) => s.id), ...(SHOW_POSE_DEMO ? [POSE_MOTION_DEMO.id] : [])]
