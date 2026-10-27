@@ -437,3 +437,6 @@ verify_jwt = true
 [functions.verify-org-email]
 verify_jwt = false
 
+
+[functions.get-payment-receipt]
+verify_jwt = false

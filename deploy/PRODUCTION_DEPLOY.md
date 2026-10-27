@@ -67,7 +67,8 @@ supabase functions deploy create-razorpay-order
 supabase functions deploy verify-razorpay-payment
 supabase functions deploy member-auth
 supabase functions deploy send-web-push
-supabase functions deploy submit-headphone-claim
+supabase functions deploy submit-welcome-kit-claim
+supabase functions deploy update-welcome-kit-claim
 supabase functions deploy get-payment-receipt
 
 # Or deploy all in one shot:

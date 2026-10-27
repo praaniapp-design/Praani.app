@@ -17,4 +17,6 @@ export function isBackendV2(env: Record<string, string | undefined> = process.en
   return v === 'true' || v === '1' || v === 'yes'
 }
 
-export const BACKEND_V2 = isBackendV2()
+// The member access must be written literally: the Expo web bundler only inlines
+// process.env.EXPO_PUBLIC_* when it is read as a property, not through the whole object.
+export const BACKEND_V2 = isBackendV2({ EXPO_PUBLIC_BACKEND_V2: process.env.EXPO_PUBLIC_BACKEND_V2 })
