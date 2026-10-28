@@ -222,7 +222,7 @@ export const ProductCopy = {
   },
   shipping: {
     title: 'Free wireless earbuds',
-    subtitle: 'Confirm email, then enter where we should ship it.',
+    subtitle: 'Add your work email, tick the confirmation, then tell us where to ship.',
     productName: 'Praani earbuds',
     productMeta: 'Included once with the corporate employee plan',
     policyLink: 'Shipping policy',
