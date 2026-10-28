@@ -14,7 +14,16 @@ await page.getByText(/Skip for now/i).first().click().catch(() => console.log('n
 await wait(1500)
 await page.getByText(/^Continue$/).first().click().catch(() => {})
 await wait(1500)
-for (const [n, at] of [['morning', '08:30'], ['afternoon', '14:00'], ['night', '22:30']]) {
+await page.evaluate(() => {
+  const now = new Date('2026-10-30T16:00:00'); const log = []
+  ;['too-much-to-do', 'before-you-reply', 'just-need-a-reset', 'monday-dread'].forEach((id, i) => {
+    const d = new Date(now); d.setDate(d.getDate() - i); d.setHours(15, 10)
+    const p = (v) => String(v).padStart(2, '0')
+    log.push({ id, day: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, at: d.getTime(), sec: 65, outcome: 'better' })
+  })
+  localStorage.setItem('praani.resets.v1', JSON.stringify(log))
+})
+for (const [n, at] of [['morning', '08:30'], ['afternoon', '14:00'], ['dusk', '18:00'], ['night', '22:30']]) {
   await go(at)
   await page.screenshot({ path: `${OUT}/home-${n}.png` })
   console.log('shot', n)
@@ -26,7 +35,9 @@ const scrollTo = async (id) => {
 }
 await scrollTo('home-practices')
 await page.screenshot({ path: `${OUT}/home-practices.png` })
-await page.mouse.wheel(0, 700)
+await scrollTo('home-tool-WorkWords')
+await page.screenshot({ path: `${OUT}/home-tools.png` })
+await page.mouse.wheel(0, 500)
 await wait(1500)
 await page.screenshot({ path: `${OUT}/home-scrolled.png` })
 await page.mouse.wheel(0, 900)

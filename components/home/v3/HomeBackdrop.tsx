@@ -8,13 +8,13 @@ import React, { useEffect, useRef } from 'react'
 import { Animated, Easing, Image, Platform, StyleSheet, View } from 'react-native'
 import { prefersReducedMotion } from '../../ds'
 
-const ART = {
+export const HOME_ART = {
   morning: require('../../../assets/images/home/morning.jpg'),
   day: require('../../../assets/images/home/day.jpg'),
   dusk: require('../../../assets/images/home/dusk.jpg'),
   night: require('../../../assets/images/home/night.jpg'),
 }
-export type Daypart = keyof typeof ART
+export type Daypart = keyof typeof HOME_ART
 
 export function daypart(d: Date): Daypart {
   const h = d.getHours()
@@ -68,7 +68,7 @@ export function HomeBackdrop({ now }: { now: Date }) {
     <View pointerEvents="none" style={s.wrap} testID={`home-backdrop-${part}`}>
       <Animated.View style={[FILL, { opacity: fade }]}>
         <Image
-          source={ART[part]}
+          source={HOME_ART[part]}
           style={[FILL, { opacity: part === 'night' ? 0.75 : 0.6 }]}
           resizeMode="cover"
         />

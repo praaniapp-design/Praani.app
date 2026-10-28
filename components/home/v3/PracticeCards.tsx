@@ -39,7 +39,7 @@ const PRACTICES: {
     id: 'yoga_sessions',
     art: 'yoga',
     title: 'Yoga',
-    benefit: 'Desk stretches for neck and back.',
+    benefit: 'Gentle desk stretches.',
     duration: 'Guided',
   },
   {
