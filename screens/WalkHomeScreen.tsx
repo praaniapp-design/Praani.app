@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics'
+import { HealthNote } from '../moment/next/components/Safety'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Button, Text as DsText } from '../components/ds'
 import Theme from '../constants/theme'
@@ -114,6 +115,7 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
               ))}
             </View>
           ) : null}
+          <HealthNote style={{ marginHorizontal: 20, marginBottom: 24 }} />
         </ScreenScrollView>
         <StudioHubTabBar />
       </SafeAreaView>

@@ -201,3 +201,17 @@ export function localDay(d = new Date()): string {
   const p = (v: number) => String(v).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
+
+/* ---------- WHO-5 / PHQ-4 self-checks (score only, on this phone) ---------- */
+import type { SavedSelfCheck } from '../logic/selfCheck'
+const SELF_KEY = 'praani.next.selfchecks.v1'
+export const loadSelfChecks = () => readList<SavedSelfCheck>(SELF_KEY)
+export async function addSelfCheck(c: SavedSelfCheck): Promise<SavedSelfCheck[]> {
+  const l = await loadSelfChecks()
+  l.push(c)
+  await write(SELF_KEY, l.slice(-200))
+  return l
+}
+export async function clearSelfChecks(): Promise<void> {
+  await write(SELF_KEY, [])
+}

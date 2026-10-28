@@ -6,6 +6,7 @@ import { BackLink } from '../../../components/common/BackLink'
 import { PressScale, Screen, Text, useEntrance } from '../../../components/ds'
 import Theme from '../../../constants/theme'
 import { goBackOrHome } from '../../../utils/navigateToMain'
+import { HealthNote } from './Safety'
 
 const C = Theme.color
 
@@ -28,8 +29,10 @@ export function NextShell({
   sub,
   back = 'Home',
   testID,
+  note = true,
   children,
 }: {
+  note?: boolean
   eyebrow?: string
   title: string
   sub?: string
@@ -59,6 +62,7 @@ export function NextShell({
             ) : null}
           </Rise>
           {children}
+          {note ? <HealthNote /> : null}
         </View>
       </Screen>
     </View>

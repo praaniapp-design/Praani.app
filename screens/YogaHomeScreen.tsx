@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react'
+import { HealthNote } from '../moment/next/components/Safety'
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { ScreenScrollView } from '../components/ScreenScrollView'
@@ -288,6 +289,7 @@ export const YogaHomeScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.browseAllText}>Browse all courses</Text>
           <Icon name="chevron-forward" size={18} color={PraaniTheme.ink} />
         </TouchableOpacity>
+        <HealthNote style={{ marginHorizontal: 20, marginBottom: 24 }} />
       </ScreenScrollView>
       <StudioHubTabBar />
     </SafeAreaView>

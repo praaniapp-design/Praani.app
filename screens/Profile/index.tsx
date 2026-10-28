@@ -338,8 +338,20 @@ export default function ProfileScreen({ navigation }: Props) {
             <ProfileRow
               icon="pulse-outline"
               title="Check-in"
-              subtitle="Mood and energy in two taps, and a burnout self-check."
+              subtitle="Ten seconds a day, with a weekly trend."
               onPress={() => openMain().navigate('EnergyCheckIn')}
+            />
+            <ProfileRow
+              icon="analytics-outline"
+              title="Wellbeing self-checks"
+              subtitle="WHO-5 and PHQ-4. Honest scores, no diagnosis."
+              onPress={() => openMain().navigate('SelfCheck')}
+            />
+            <ProfileRow
+              icon="body-outline"
+              title="Desk stretches"
+              subtitle="Six painted moves, eye and posture breaks."
+              onPress={() => openMain().navigate('Stretches')}
             />
             <ProfileRow
               icon="moon-outline"
@@ -350,7 +362,7 @@ export default function ProfileScreen({ navigation }: Props) {
             <ProfileRow
               icon="calendar-outline"
               title="Reminders"
-              subtitle="Up to two gentle nudges a day."
+              subtitle="Daily check-in and desk breaks, even when Praani is closed."
               onPress={() => openMain().navigate('Reminders')}
             />
             <ProfileRow
@@ -372,9 +384,15 @@ export default function ProfileScreen({ navigation }: Props) {
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="shield-checkmark-outline"
-              title="Privacy in plain words"
-              subtitle="Your office never sees this. What we keep, and why."
+              title="Trust centre"
+              subtitle="Privacy notice, your consent, security. Nothing goes to any employer."
               onPress={() => openMain().navigate('Trust')}
+            />
+            <ProfileRow
+              icon="download-outline"
+              title="Download or delete my data"
+              subtitle="Get a copy of everything, or close your account."
+              onPress={() => navigation.navigate('ManageDataScreen')}
             />
             <ProfileRow
               icon="help-circle-outline"
@@ -419,8 +437,8 @@ export default function ProfileScreen({ navigation }: Props) {
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="trash-outline"
-              title={P.manageData}
-              subtitle={P.manageDataSubtitle}
+              title="Download or delete my data"
+              subtitle="Copy, clear this phone, or delete your account."
               onPress={() => navigation.navigate('ManageDataScreen')}
               isLast={!isSignedIn}
             />

@@ -1,153 +1,262 @@
+/**
+ * You → Manage data. Download everything (JSON + check-ins CSV), clear this phone, or delete the
+ * account. Payment records are kept by the server only where the law requires.
+ */
 import * as React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import type { StackNavigationProp } from '@react-navigation/stack'
-import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
+import { Alert, Platform, StyleSheet, View } from 'react-native'
+import Svg, { Path } from 'react-native-svg'
+import { Button, PressScale, Text } from '../../components/ds'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
-import { HeaderBackButton } from '../../components/ui/HeaderBackButton'
-import { Icon } from '../../components/ui/Icon'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
+import Theme from '../../constants/theme'
 import { ProductCopy } from '../../constants/ProductCopy'
-import { webMaxWidth } from '../../constants/responsive'
-import { useAppDispatch } from '../../hooks'
+import { useAppDispatch, useAppSelector } from '../../hooks'
+import { Panel } from '../../moment/next/components/kit'
+import { NextShell, Rise, ui } from '../../moment/next/components/ui'
+import { clearSelfChecks } from '../../moment/next/state/nextStore'
 import { resetHabits } from '../../redux/habitsSlice'
 import { resetJourneys } from '../../redux/journeySlice'
 import { reset } from '../../redux/meditationSlice'
 import { resetYoga } from '../../redux/yogaSlice'
-import type { ProfileParamList } from '../../types'
+import { requestAccountDeletion } from '../../services/account/deleteAccount'
+import { DELETE_ACCOUNT_FN } from '../../services/billing/backendCompat'
+import { logoutToWelcome } from '../../services/billing/sessionLogout'
+import { getSupabase } from '../../services/billing/supabase'
+import { deleteLocalPracticeData } from '../../services/data/deleteLocalData'
+import { downloadMyData } from '../../services/data/exportMyData'
+import { buildDeleteRequestMailto } from '../../services/support/supportRequests'
 
 const P = ProductCopy.profile
-
-type Props = {
-  navigation: StackNavigationProp<ProfileParamList, 'ManageDataScreen'>
-}
-
+const C = Theme.color
 type Pending = 'yoga' | 'all' | null
 
-export default function ManageDataScreen({ navigation }: Props): React.ReactElement {
+function Row({
+  icon,
+  title,
+  sub,
+  onPress,
+  danger,
+  testID,
+}: {
+  icon: string
+  title: string
+  sub: string
+  onPress: () => void
+  danger?: boolean
+  testID?: string
+}) {
+  return (
+    <PressScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${sub}`}
+      testID={testID}
+      style={s.row}
+    >
+      <View
+        style={[
+          s.icon,
+          danger && {
+            backgroundColor: 'rgba(242,160,151,0.12)',
+            borderColor: 'rgba(242,160,151,0.3)',
+          },
+        ]}
+      >
+        <Svg width={20} height={20} viewBox="0 0 24 24">
+          <Path
+            d={icon}
+            stroke={danger ? C.danger : C.accent}
+            strokeWidth={1.7}
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text
+          variant="body"
+          style={{ fontFamily: Theme.fonts.textSemiBold, color: danger ? C.danger : C.textPrimary }}
+        >
+          {title}
+        </Text>
+        <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+          {sub}
+        </Text>
+      </View>
+    </PressScale>
+  )
+}
+
+export default function ManageDataScreen(): React.ReactElement {
   const dispatch = useAppDispatch()
+  const signedIn = useAppSelector((st) => Boolean(st.billing?.isPhoneVerified))
   const [pending, setPending] = React.useState<Pending>(null)
+  const [msg, setMsg] = React.useState<string | null>(null)
+  const [busy, setBusy] = React.useState(false)
 
   const run = () => {
     const action = pending
     setPending(null)
-    if (action === 'yoga') {
-      dispatch(resetYoga())
-      return
-    }
+    if (action === 'yoga') dispatch(resetYoga())
     if (action === 'all') {
       dispatch(reset())
       dispatch(resetYoga())
       dispatch(resetJourneys())
       dispatch(resetHabits())
+      void clearSelfChecks()
     }
+  }
+
+  const download = async () => {
+    setBusy(true)
+    const r = await downloadMyData().catch(() => null)
+    setBusy(false)
+    setMsg(
+      r
+        ? `Downloaded ${r.keys} on-phone records${
+            r.server ? ' and your server records' : ''
+          }. Check your downloads folder.`
+        : 'Could not prepare the download. Try again.'
+    )
+  }
+
+  const deleteAccount = async () => {
+    const supabase = getSupabase()
+    if (!supabase || !DELETE_ACCOUNT_FN) {
+      if (typeof window !== 'undefined') window.open(buildDeleteRequestMailto(), '_blank')
+      return
+    }
+    setBusy(true)
+    const res = await requestAccountDeletion(supabase)
+    setBusy(false)
+    if (!res.ok) return setMsg(res.message)
+    await deleteLocalPracticeData(dispatch as never)
+    await logoutToWelcome(dispatch as never)
+  }
+  const askDelete = () => {
+    const m =
+      'This permanently deletes your Praani account, practice history and saved choices. Payment records are kept where the law requires. This cannot be undone.'
+    if (Platform.OS === 'web') {
+      // eslint-disable-next-line no-alert
+      if (typeof window !== 'undefined' && window.confirm(m)) void deleteAccount()
+      return
+    }
+    Alert.alert('Delete your account?', m, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => void deleteAccount() },
+    ])
   }
 
   const copy =
     pending === 'yoga'
-      ? {
-          title: P.clearYoga,
-          message: P.clearYogaConfirm,
-          confirmLabel: P.clearYoga,
-        }
-      : {
-          title: P.clearAll,
-          message: P.clearAllConfirm,
-          confirmLabel: P.clearAll,
-        }
+      ? { title: P.clearYoga, message: P.clearYogaConfirm }
+      : { title: P.clearAll, message: P.clearAllConfirm }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <View style={[styles.shell, webMaxWidth()]}>
-        <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
-        <Text style={styles.title}>{P.manageData}</Text>
-        <Text style={styles.subtitle}>{P.manageDataSubtitle}</Text>
-        <Text style={styles.body}>{P.manageDataBody}</Text>
-        <HabitGlassCard style={styles.card}>
-          <Pressable
-            style={styles.row}
+    <NextShell
+      eyebrow="Your data"
+      title="Yours to take, or to erase."
+      sub="Download a copy of everything, clear this phone, or close your account. Nothing is ever shared with any employer."
+      back="You"
+      note={false}
+      testID="manage-data-screen"
+    >
+      <Rise i={1} style={ui.section}>
+        <Panel tone="accent">
+          <Text variant="heading" style={{ fontSize: 20 }}>
+            Download my data
+          </Text>
+          <Text variant="caption" tone="secondary" style={{ marginTop: 6 }}>
+            A JSON file of everything on this phone
+            {signedIn ? ' and on our server for your account' : ''}, plus a spreadsheet of your
+            check-ins. Login tokens are left out.
+          </Text>
+          <Button
+            label={busy ? 'Preparing…' : 'Download my data'}
+            style={{ marginTop: 16 }}
+            onPress={() => void download()}
+            testID="download-my-data"
+          />
+        </Panel>
+      </Rise>
+      {msg ? (
+        <Text
+          variant="caption"
+          tone="accent"
+          style={{ marginTop: 12 }}
+          accessibilityLiveRegion="polite"
+          testID="manage-data-msg"
+        >
+          {msg}
+        </Text>
+      ) : null}
+      <Rise i={2} style={ui.section}>
+        <Text variant="eyebrow" tone="secondary">
+          On this phone
+        </Text>
+        <Panel style={{ marginTop: 12, paddingVertical: 4 }}>
+          <Row
+            icon="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"
+            title={P.clearYoga}
+            sub="Yoga history and saved routines"
             onPress={() => setPending('yoga')}
-            accessibilityRole="button"
-          >
-            <View style={styles.icon}>
-              <Icon name="leaf-outline" size={18} color={PraaniTheme.danger} />
-            </View>
-            <Text style={styles.rowTitle}>{P.clearYoga}</Text>
-          </Pressable>
-          <Pressable
-            style={[styles.row, styles.rowLast]}
+            testID="clear-yoga"
+          />
+          <View style={s.sep} />
+          <Row
+            icon="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"
+            title={P.clearAll}
+            sub="Every session, check-in and self-check on this phone"
             onPress={() => setPending('all')}
-            accessibilityRole="button"
-          >
-            <View style={styles.icon}>
-              <Icon name="trash-outline" size={18} color={PraaniTheme.danger} />
-            </View>
-            <Text style={styles.rowTitle}>{P.clearAll}</Text>
-          </Pressable>
-        </HabitGlassCard>
-      </View>
+            testID="clear-all"
+          />
+        </Panel>
+      </Rise>
+      <Rise i={3} style={ui.section}>
+        <Text variant="eyebrow" tone="secondary">
+          Account
+        </Text>
+        <Panel style={{ marginTop: 12, paddingVertical: 4 }}>
+          <Row
+            danger
+            icon="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
+            title={
+              signedIn && DELETE_ACCOUNT_FN ? 'Delete my account' : 'Ask us to delete my account'
+            }
+            sub={
+              signedIn
+                ? 'Erases your account and personal data on our server'
+                : 'Not signed in: sends a deletion request by email'
+            }
+            onPress={signedIn && DELETE_ACCOUNT_FN ? askDelete : () => void deleteAccount()}
+            testID="delete-account"
+          />
+        </Panel>
+      </Rise>
       <ConfirmDialog
         visible={pending != null}
         title={copy.title}
         message={copy.message}
-        confirmLabel={copy.confirmLabel}
+        confirmLabel={copy.title}
         destructive
         onCancel={() => setPending(null)}
         onConfirm={run}
       />
-    </SafeAreaView>
+    </NextShell>
   )
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: PraaniTheme.canvas },
-  shell: { flex: 1, paddingHorizontal: PraaniTheme.spacing.xl, paddingTop: 4 },
-  title: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: PraaniTheme.type.display.fontSize,
-    lineHeight: PraaniTheme.type.display.lineHeight,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.6,
-    marginTop: 8,
-  },
-  subtitle: {
-    fontFamily: HomeFonts.medium,
-    fontSize: PraaniTheme.type.body.fontSize,
-    lineHeight: PraaniTheme.type.body.lineHeight,
-    color: PraaniTheme.sub,
-    marginTop: 4,
-    marginBottom: PraaniTheme.spacing.md,
-  },
-  body: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    lineHeight: 20,
-    color: PraaniTheme.sub,
-    marginBottom: PraaniTheme.spacing.xl,
-  },
-  card: { paddingHorizontal: 4, paddingVertical: 4 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: PraaniTheme.border,
-  },
-  rowLast: { borderBottomWidth: 0 },
+const s = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, minHeight: 56 },
+  sep: { height: 1, backgroundColor: C.hairline },
   icon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: PraaniTheme.dangerSoft,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  rowTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 15,
-    color: PraaniTheme.ink,
+    backgroundColor: C.accentSoft,
+    borderWidth: 1,
+    borderColor: 'rgba(143,209,168,0.28)',
   },
 })

@@ -4,6 +4,7 @@
  * an immersive circle of that art that breathes while it plays, wrapped in the timer ring.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { HealthNote } from '../moment/next/components/Safety'
 import {
   ActivityIndicator,
   Animated,
@@ -60,7 +61,8 @@ const META: Record<string, { line: string; glow: string; group: 'focus' | 'sleep
   fireplace: { line: 'Embers, low crackle', glow: '#F0B36E', group: 'sleep' },
   calm: { line: 'A deep, still hum', glow: '#8FD1A8', group: 'sleep' },
 }
-const metaFor = (id: string) => META[id] ?? { line: 'Ambient loop', glow: C.accent, group: 'focus' as const }
+const metaFor = (id: string) =>
+  META[id] ?? { line: 'Ambient loop', glow: C.accent, group: 'focus' as const }
 
 const TIMERS: (number | null)[] = [null, 15, 30, 60]
 const VOLUMES = [
@@ -103,7 +105,12 @@ function NowPlaying({
   useEffect(() => {
     if (prefersReducedMotion()) return
     enter.setValue(0)
-    Animated.timing(enter, { toValue: 1, duration: 520, easing: Easing.bezier(0.22, 1, 0.36, 1), useNativeDriver: native }).start()
+    Animated.timing(enter, {
+      toValue: 1,
+      duration: 520,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+      useNativeDriver: native,
+    }).start()
   }, [scape.id, enter])
   useEffect(() => {
     if (prefersReducedMotion() || !playing) {
@@ -112,8 +119,18 @@ function NowPlaying({
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(breath, { toValue: 1, duration: 4200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-        Animated.timing(breath, { toValue: 0, duration: 5200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+        Animated.timing(breath, {
+          toValue: 1,
+          duration: 4200,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: native,
+        }),
+        Animated.timing(breath, {
+          toValue: 0,
+          duration: 5200,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: native,
+        }),
       ])
     )
     loop.start()
@@ -134,12 +151,22 @@ function NowPlaying({
     <Animated.View
       style={[
         st.player,
-        { opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] },
+        {
+          opacity: enter,
+          transform: [
+            { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) },
+          ],
+        },
       ]}
       testID="sounds-now-playing"
     >
       {scape.art ? (
-        <Image source={scape.art} style={[st.fill, st.blurBg]} resizeMode="cover" blurRadius={native ? 30 : 0} />
+        <Image
+          source={scape.art}
+          style={[st.fill, st.blurBg]}
+          resizeMode="cover"
+          blurRadius={native ? 30 : 0}
+        />
       ) : null}
       <LinearGradient
         colors={['rgba(11,20,17,0.10)', 'rgba(11,20,17,0.55)', 'rgba(11,20,17,0.92)']}
@@ -148,9 +175,21 @@ function NowPlaying({
       />
 
       <View style={st.stage}>
-        <Animated.View style={[st.halo, { backgroundColor: m.glow, opacity: haloOp, transform: [{ scale: haloScale }] }]} />
+        <Animated.View
+          style={[
+            st.halo,
+            { backgroundColor: m.glow, opacity: haloOp, transform: [{ scale: haloScale }] },
+          ]}
+        />
         <Svg width={STAGE} height={STAGE} style={StyleSheet.absoluteFill as object}>
-          <Circle cx={STAGE / 2} cy={STAGE / 2} r={RING_R} stroke="rgba(238,243,238,0.12)" strokeWidth={2} fill="none" />
+          <Circle
+            cx={STAGE / 2}
+            cy={STAGE / 2}
+            r={RING_R}
+            stroke="rgba(238,243,238,0.12)"
+            strokeWidth={2}
+            fill="none"
+          />
           <Circle
             cx={STAGE / 2}
             cy={STAGE / 2}
@@ -166,7 +205,10 @@ function NowPlaying({
         </Svg>
         <Animated.View style={[st.disc, { transform: [{ scale: artScale }] }]}>
           {scape.art ? <Image source={scape.art} style={st.discImg} /> : null}
-          <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(5,10,8,0.35)']} style={StyleSheet.absoluteFill} />
+          <LinearGradient
+            colors={['rgba(0,0,0,0)', 'rgba(5,10,8,0.35)']}
+            style={StyleSheet.absoluteFill}
+          />
         </Animated.View>
       </View>
 
@@ -188,7 +230,12 @@ function NowPlaying({
         {loading ? (
           <ActivityIndicator color={C.onAccent} />
         ) : (
-          <Icon name={playing ? 'pause' : 'play'} size={28} color={C.onAccent} style={!playing ? { marginLeft: 3 } : undefined} />
+          <Icon
+            name={playing ? 'pause' : 'play'}
+            size={28}
+            color={C.onAccent}
+            style={!playing ? { marginLeft: 3 } : undefined}
+          />
         )}
       </PressScale>
 
@@ -268,7 +315,10 @@ function Bars({ color }: { color: string }) {
   return (
     <View style={st.bars}>
       {vals.map((v, i) => (
-        <Animated.View key={i} style={[st.bar, { backgroundColor: color, transform: [{ scaleY: v }] }]} />
+        <Animated.View
+          key={i}
+          style={[st.bar, { backgroundColor: color, transform: [{ scaleY: v }] }]}
+        />
       ))}
     </View>
   )
@@ -295,7 +345,11 @@ function Cover({
       accessibilityState={{ selected: active }}
       accessibilityLabel={active ? `Pause ${scape.title}` : `Play ${scape.title}`}
       containerStyle={wide ? st.wideWrap : st.tileWrap}
-      style={[st.tile, wide && st.wide, active && { borderColor: m.glow, shadowColor: m.glow, shadowOpacity: 0.45 }]}
+      style={[
+        st.tile,
+        wide && st.wide,
+        active && { borderColor: m.glow, shadowColor: m.glow, shadowOpacity: 0.45 },
+      ]}
       testID={`sound-${scape.id}`}
     >
       {scape.art ? <Image source={scape.art} style={st.fill} resizeMode="cover" /> : null}
@@ -350,7 +404,8 @@ export default function SoundTherapyScreen({ navigation }: Props) {
   const scrollRef = useRef<ScrollView | null>(null)
 
   const scapes = useMemo<Scape[]>(
-    () => catalog.ambient.map((a) => ({ id: a.id, title: a.title, url: a.audioUrl, art: ART[a.id] })),
+    () =>
+      catalog.ambient.map((a) => ({ id: a.id, title: a.title, url: a.audioUrl, art: ART[a.id] })),
     [catalog.ambient]
   )
   const focus = scapes.filter((s) => metaFor(s.id).group === 'focus')
@@ -444,7 +499,12 @@ export default function SoundTherapyScreen({ navigation }: Props) {
     <View style={st.root}>
       {heroArt ? (
         <View style={st.backdrop} pointerEvents="none">
-          <Image source={heroArt} style={[st.fill, st.blurBg]} resizeMode="cover" blurRadius={native ? 40 : 0} />
+          <Image
+            source={heroArt}
+            style={[st.fill, st.blurBg]}
+            resizeMode="cover"
+            blurRadius={native ? 40 : 0}
+          />
           <LinearGradient
             colors={['rgba(11,20,17,0.30)', 'rgba(11,20,17,0.80)', C.bg, C.bg]}
             locations={[0, 0.5, 0.88, 1]}
@@ -456,7 +516,11 @@ export default function SoundTherapyScreen({ navigation }: Props) {
         <ScrollView
           ref={scrollRef}
           style={SCREEN_SCROLL_STYLE}
-          contentContainerStyle={[st.scroll, webMaxWidth(GRID_MAX_WIDTH), { paddingBottom: scrollBottom }]}
+          contentContainerStyle={[
+            st.scroll,
+            webMaxWidth(GRID_MAX_WIDTH),
+            { paddingBottom: scrollBottom },
+          ]}
           showsVerticalScrollIndicator={false}
         >
           <Text variant="caption" style={st.kicker}>
@@ -481,7 +545,13 @@ export default function SoundTherapyScreen({ navigation }: Props) {
             />
           ) : featured ? (
             <View style={{ marginTop: 22 }}>
-              <Cover scape={featured} active={false} loading={loadingId === featured.id} onPress={() => void play(featured)} wide />
+              <Cover
+                scape={featured}
+                active={false}
+                loading={loadingId === featured.id}
+                onPress={() => void play(featured)}
+                wide
+              />
             </View>
           ) : null}
 
@@ -499,7 +569,13 @@ export default function SoundTherapyScreen({ navigation }: Props) {
           </View>
           <View style={st.grid}>
             {focus.map((sc) => (
-              <Cover key={sc.id} scape={sc} active={playingId === sc.id} loading={loadingId === sc.id} onPress={() => void play(sc)} />
+              <Cover
+                key={sc.id}
+                scape={sc}
+                active={playingId === sc.id}
+                loading={loadingId === sc.id}
+                onPress={() => void play(sc)}
+              />
             ))}
           </View>
 
@@ -511,9 +587,16 @@ export default function SoundTherapyScreen({ navigation }: Props) {
           </View>
           <View style={st.grid}>
             {sleep.map((sc) => (
-              <Cover key={sc.id} scape={sc} active={playingId === sc.id} loading={loadingId === sc.id} onPress={() => void play(sc)} />
+              <Cover
+                key={sc.id}
+                scape={sc}
+                active={playingId === sc.id}
+                loading={loadingId === sc.id}
+                onPress={() => void play(sc)}
+              />
             ))}
           </View>
+          <HealthNote style={{ marginHorizontal: 20, marginBottom: 24 }} />
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -523,11 +606,22 @@ export default function SoundTherapyScreen({ navigation }: Props) {
 const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 620, overflow: 'hidden' },
-  blurBg: { opacity: 1, ...(Platform.OS === 'web' ? ({ filter: 'blur(28px)', transform: [{ scale: 1.2 }] } as object) : {}) },
+  blurBg: {
+    opacity: 1,
+    ...(Platform.OS === 'web'
+      ? ({ filter: 'blur(28px)', transform: [{ scale: 1.2 }] } as object)
+      : {}),
+  },
   fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   scroll: { paddingHorizontal: 20, paddingTop: 18 },
   kicker: { color: C.accent, letterSpacing: 2, fontFamily: Theme.fonts.textSemiBold },
-  h1: { fontFamily: Theme.fonts.display, fontSize: 36, lineHeight: 42, color: C.textPrimary, marginTop: 6 },
+  h1: {
+    fontFamily: Theme.fonts.display,
+    fontSize: 36,
+    lineHeight: 42,
+    color: C.textPrimary,
+    marginTop: 6,
+  },
   sub: { marginTop: 8, maxWidth: 340 },
   h2: { fontFamily: Theme.fonts.displayMedium, fontSize: 22, lineHeight: 28, color: C.textPrimary },
   sectionHead: { marginTop: 30, marginBottom: 14, gap: 2 },
@@ -546,7 +640,13 @@ const st = StyleSheet.create({
     backgroundColor: C.surface,
   },
   stage: { width: STAGE, height: STAGE, alignItems: 'center', justifyContent: 'center' },
-  halo: { position: 'absolute', width: 230, height: 230, borderRadius: 115, ...(Platform.OS === 'web' ? ({ filter: 'blur(36px)' } as object) : {}) },
+  halo: {
+    position: 'absolute',
+    width: 230,
+    height: 230,
+    borderRadius: 115,
+    ...(Platform.OS === 'web' ? ({ filter: 'blur(36px)' } as object) : {}),
+  },
   disc: {
     width: 216,
     height: 216,
@@ -557,7 +657,13 @@ const st = StyleSheet.create({
   },
   discImg: { width: '100%', height: '100%', resizeMode: 'cover' },
   eyebrow: { marginTop: 18, letterSpacing: 2, fontFamily: Theme.fonts.textSemiBold },
-  playerTitle: { fontFamily: Theme.fonts.display, fontSize: 30, lineHeight: 36, color: C.textPrimary, marginTop: 4 },
+  playerTitle: {
+    fontFamily: Theme.fonts.display,
+    fontSize: 30,
+    lineHeight: 36,
+    color: C.textPrimary,
+    marginTop: 4,
+  },
   playerSub: { marginTop: 2 },
   bigBtn: {
     marginTop: 16,
@@ -574,7 +680,13 @@ const st = StyleSheet.create({
   },
   ctlBlock: { alignSelf: 'stretch', marginTop: 20 },
   ctlHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingLeft: 2 },
-  seg: { flexDirection: 'row', padding: 4, borderRadius: 999, backgroundColor: 'rgba(238,243,238,0.06)', gap: 4 },
+  seg: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: 999,
+    backgroundColor: 'rgba(238,243,238,0.06)',
+    gap: 4,
+  },
   segItem: { minHeight: 38, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: 'rgba(143,209,168,0.22)' },
   segText: { color: C.textSecondary, fontFamily: Theme.fonts.textMedium },
@@ -609,7 +721,12 @@ const st = StyleSheet.create({
     ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(10px)' } as object) : {}),
   },
   tileCopy: { position: 'absolute', left: 14, right: 14, bottom: 14 },
-  tileTitle: { fontFamily: Theme.fonts.displayMedium, fontSize: 19, lineHeight: 24, color: C.textPrimary },
+  tileTitle: {
+    fontFamily: Theme.fonts.displayMedium,
+    fontSize: 19,
+    lineHeight: 24,
+    color: C.textPrimary,
+  },
   wideTitle: { fontSize: 28, lineHeight: 34 },
   featEyebrow: { letterSpacing: 2, fontFamily: Theme.fonts.textSemiBold, marginBottom: 4 },
   tileLine: { color: 'rgba(238,243,238,0.72)', marginTop: 2 },

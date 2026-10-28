@@ -1,3 +1,4 @@
+import { hasConsent } from '../privacy/consent'
 /**
  * Fire-and-forget client error reporter → Supabase app_error_logs.
  * Never throws; never blocks UX. Safe to call from catch / ErrorBoundary.
@@ -35,6 +36,9 @@ export async function reportError(opts: {
     return
   }
 
+  if (!hasConsent('errors')) {
+    return
+  }
   try {
     const supabase = getSupabase()
     if (!supabase) {

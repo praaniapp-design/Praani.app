@@ -3,6 +3,7 @@ import Constants from 'expo-constants'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { ensureKitAuthSession } from '../billing/runBillingSync'
 import { getSupabase } from '../billing/supabase'
+import { DEFAULT_PUSH_PREFS, type PushPrefs } from './pushSchedule'
 
 function readVapidPublicKey(): string {
   const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, string | undefined>
@@ -145,4 +146,88 @@ export async function savePushSubscriptionLocal(
   if (error) {
     throw new Error(error.message)
   }
+}
+
+/* ---------- Reminders that reach a closed app ---------- */
+const PUSH_PREFS_KEY = 'praani.push.prefs.v1'
+export function pushAvailable(): boolean {
+  return (
+    Platform.OS === 'web' &&
+    typeof window !== 'undefined' &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window &&
+    !!readVapidPublicKey()
+  )
+}
+export function loadPushPrefs(): PushPrefs & { on: boolean } {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(PUSH_PREFS_KEY) : null
+    return { on: false, ...DEFAULT_PUSH_PREFS, ...(raw ? JSON.parse(raw) : {}) }
+  } catch {
+    return { on: false, ...DEFAULT_PUSH_PREFS }
+  }
+}
+export function savePushPrefs(p: ReturnType<typeof loadPushPrefs>): void {
+  try {
+    localStorage.setItem(PUSH_PREFS_KEY, JSON.stringify(p))
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Subscribe (if needed) and save the schedule on the server. Needs a signed-in member and a VAPID key.
+ * Returns a reason when it cannot, so the screen can explain honestly.
+ */
+export async function syncClosedAppReminders(
+  on: boolean,
+  schedule: unknown
+): Promise<'ok' | 'off' | 'unsupported' | 'signed-out' | 'denied' | 'error'> {
+  if (!pushAvailable()) return 'unsupported'
+  const supabase = getSupabase()
+  if (!supabase) return 'unsupported'
+  await ensureKitAuthSession().catch(() => undefined)
+  const { data } = await supabase.auth.getSession()
+  if (!data?.session) return 'signed-out'
+  const registration = await navigator.serviceWorker.ready
+  let sub = await registration.pushManager.getSubscription()
+  if (!on) {
+    if (sub) {
+      const j = sub.toJSON()
+      await supabase.functions
+        .invoke('save-push-subscription', {
+          body: {
+            endpoint: j.endpoint,
+            p256dh: j.keys?.p256dh,
+            auth: j.keys?.auth,
+            remindersOn: false,
+            schedule,
+          },
+        })
+        .catch(() => undefined)
+    }
+    return 'off'
+  }
+  if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
+    const p = await Notification.requestPermission()
+    if (p !== 'granted') return 'denied'
+  }
+  if (!sub) {
+    sub = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(readVapidPublicKey()) as BufferSource,
+    })
+  }
+  const j = sub.toJSON()
+  const { error } = await supabase.functions.invoke('save-push-subscription', {
+    body: {
+      endpoint: j.endpoint,
+      p256dh: j.keys?.p256dh,
+      auth: j.keys?.auth,
+      userAgent: navigator.userAgent,
+      remindersOn: true,
+      schedule,
+    },
+  })
+  return error ? 'error' : 'ok'
 }

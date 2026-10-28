@@ -1,8 +1,9 @@
 /**
  * Save web push subscription for the authenticated user.
- * Body: { endpoint, p256dh, auth, userAgent? }
+ * Body: { endpoint, p256dh, auth, userAgent?, remindersOn?, schedule? } (schedule drives send-due-reminders)
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { sanitizeSchedule } from '../_shared/reminderSchedule.ts'
 
 const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -59,6 +60,8 @@ Deno.serve(async (req) => {
       p256dh,
       auth,
       user_agent: userAgent,
+      reminders_on: body?.remindersOn === true,
+      schedule: sanitizeSchedule(body?.schedule),
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'endpoint' }

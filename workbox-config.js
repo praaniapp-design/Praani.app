@@ -72,7 +72,7 @@ module.exports = {
   globDirectory: 'dist',
   // App shell only (code, styles, fonts). Images and audio are cached at runtime when first used,
   // so installing the PWA no longer downloads ~40 MB of art and every reset up front.
-  globPatterns: ['**/*.{js,css,html,ico,json,ttf,otf,woff,woff2}'],
+  globPatterns: ['**/*.{js,css,html,ico,json,ttf,otf,woff,woff2}', 'assets/**/stretches/*.jpg'],
   // Icons / favicon use NetworkFirst + versioned URLs — do not freeze them in precache.
   globIgnores: ['**/node_modules/**/*', 'icons/**', 'favicon.png', 'serve.json', 'metadata.json'],
   /** AppEntry bundle is ~4 MB; default 2 MB limit skips it and breaks offline + stale-hash 404s. */

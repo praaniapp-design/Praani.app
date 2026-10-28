@@ -1,3 +1,4 @@
+import { hasConsent } from '../privacy/consent'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { practiceDayKey } from '../../utils/practiceDayKey'
 
@@ -38,7 +39,7 @@ export async function syncPracticeDailyRollup(
     updated_at: new Date().toISOString(),
   }))
 
-  if (rows.length === 0) {
+  if (rows.length === 0 || !hasConsent('sync')) {
     return
   }
 

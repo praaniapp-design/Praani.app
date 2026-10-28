@@ -124,7 +124,7 @@ const hubLight = {
   text: '#EEF3EE',
   textPrimary: '#EEF3EE',
   textSecondary: '#9DB0A6',
-  textMuted: '#7E9389',
+  textMuted: '#869A90',
   accent: AppThemeColors.brand.primary,
   accentSoft: '#1B2E26',
   accentLight: '#1B2E26',

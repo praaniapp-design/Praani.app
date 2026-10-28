@@ -1,5 +1,6 @@
 /** Breathe — rebuilt on components/ds. One focal quick start, then a quiet list. */
 import React, { useMemo } from 'react'
+import { HealthNote } from '../moment/next/components/Safety'
 import { Animated, StyleSheet, View } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { Button, PressScale, Screen, Text, useEntrance } from '../components/ds'
@@ -120,6 +121,7 @@ export default function BreathingScreen({ navigation }: Props) {
             ))}
           </View>
         </Rise>
+        <HealthNote style={{ marginHorizontal: 20, marginBottom: 24 }} />
       </Screen>
       <StudioHubTabBar />
     </View>
