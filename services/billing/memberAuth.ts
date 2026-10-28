@@ -209,6 +209,42 @@ export async function verifyMemberOtpToken(
   }
 }
 
+/**
+ * One path after the SMS widget says "code OK":
+ * 1. The server checks the one-time MSG91 token (with this install id) — the only proof we trust.
+ * 2. A returning member then signs in on the install attestation the server just recorded
+ *    (empty token: the one-time code is never sent twice).
+ * A new person gets { exists: false }; Pay Now later registers on the same attestation, so no
+ * second SMS. Throws a clear error when the server rejects the code.
+ */
+export async function verifyOtpThenSignIn(
+  supabase: SupabaseClient,
+  fields: { phone: string; accessToken: string; installId: string }
+): Promise<{ exists: boolean; profile: MemberProfile | null }> {
+  let verified: { phoneVerified: boolean; exists: boolean }
+  try {
+    verified = await verifyMemberOtpToken(supabase, fields)
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : ''
+    if (/too many/i.test(msg)) throw e
+    throw new Error(
+      msg && msg !== 'Edge Function returned a non-2xx status code'
+        ? msg
+        : 'We could not confirm that code. Please request a new one.'
+    )
+  }
+  if (!verified.phoneVerified) {
+    throw new Error('We could not confirm that code. Please request a new one.')
+  }
+  if (!verified.exists) return { exists: false, profile: null }
+  const profile = await loginMemberWithOtp(supabase, {
+    phone: fields.phone,
+    accessToken: '',
+    installId: fields.installId,
+  })
+  return { exists: true, profile }
+}
+
 /** Sign in with MSG91-verified OTP, or same-install onboarding attestation. */
 export async function loginMemberWithOtp(
   supabase: SupabaseClient,
