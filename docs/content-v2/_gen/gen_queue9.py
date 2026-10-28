@@ -15,7 +15,7 @@ L=["# Content-9 voice queue","","Voice: Callirrhoe, gemini-2.5-flash-preview-tts
 f"## Batch 5: voiced and live ({len(done)} of {len(B5)})","","| id | shelf | length |","|---|---|---|"]
 L+=[f"| {b[0]} | {b[2]} | {man.get(b[0],'?')} s |" for b in done]
 L+=["",f"## Batch 5: still to voice ({len(todo)})","","Order: sleep, anxious, burnout, first week, anger, home, money. Scripts: `docs/content-v2/scripts/batch5/`.","","| id | shelf | words |","|---|---|---|"]
-L+=[f"| {b[0]} | {b[2]} | {len(re.sub(r'\\[[^\\]]*\\]','',b[6]).split())} |" for b in todo]
+L+=[f"| {b[0]} | {b[2]} | {len(re.sub(r'[[][^]]*[]]','',b[6]).split())} |" for b in todo]
 L+=["",f"## Batch 4 scripts still to voice ({len(b4)})","","Skipping `after-you-read-your-rating` (duplicate of the appraisal and criticism tracks). Scripts: `docs/content-v2/scripts/batch4/`. Render with `_gen/tts_render_batch.py`.","","| id | title |","|---|---|"]
 L+=[f"| {r['id']} | {r['title']} |" for r in b4]
 L+=["",f"## Yoga and Breathe clips: {ym.group(1) if ym else '?'} remaining","","Tracked in `docs/YOGA-VOICE-QUEUE.md`; run `npm run build:yoga-voice` after the daily quota resets. Hidden sessions appear by themselves once their clips pass QA.","",

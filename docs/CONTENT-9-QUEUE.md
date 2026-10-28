@@ -15,7 +15,7 @@ Voice: Callirrhoe, gemini-2.5-flash-preview-tts, free tier (100 requests a day p
 | cant-switch-off-in-bed | sleep | 62.6 s |
 | awake-at-3am | sleep | 60.2 s |
 | thoughts-on-loop | sleep | 59.2 s |
-| body-scan-for-bed | sleep | 112 s |
+| body-scan-for-bed | sleep | 88.6 s |
 | short-nap-reset | sleep | 62.5 s |
 | after-a-late-finish | sleep | 52.3 s |
 | heart-racing-right-now | anxious | 61.2 s |
@@ -48,11 +48,11 @@ Order: sleep, anxious, burnout, first week, anger, home, money. Scripts: `docs/c
 
 | id | shelf | words |
 |---|---|---|
-| lonely-in-a-new-city | home | 126 |
-| guilt-about-family-time | home | 123 |
-| bills-on-my-mind | money | 123 |
-| comparing-salaries | money | 120 |
-| unexpected-expense | money | 123 |
+| lonely-in-a-new-city | home | 108 |
+| guilt-about-family-time | home | 103 |
+| bills-on-my-mind | money | 107 |
+| comparing-salaries | money | 100 |
+| unexpected-expense | money | 99 |
 
 ## Batch 4 scripts still to voice (12)
 

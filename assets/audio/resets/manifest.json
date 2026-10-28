@@ -2885,7 +2885,7 @@
     "type": "reset",
     "file": "body-scan-for-bed.mp3",
     "title": "Body Scan for Bed",
-    "duration_sec": 112,
+    "duration_sec": 88.6,
     "time_block": "night",
     "time_blocks": [
       "night"
@@ -2912,10 +2912,10 @@
     ],
     "transcript_first_line": "Lie the way you usually sleep.",
     "source": "audio-source/resets/body-scan-for-bed.flac",
-    "source_sha": "30d3dcbc",
+    "source_sha": "21653cee",
     "master_version": 3,
     "lufs": -16.4,
-    "true_peak": -2.9,
+    "true_peak": -2.8,
     "kbps": 64
   },
   {
