@@ -28,6 +28,8 @@ import type { MainStackParamList } from '../../types'
 import { getMoodFlowById } from '../../data/moodFlows'
 import { checkinToMoodPill, HOME_MOOD_PILLS } from '../../utils/homeMoodPills'
 import { practiceDayKey } from '../../utils/practiceDayKey'
+import { activityDays, loadActivity, streakFrom } from '../../moment/logic/activityStreak'
+import { loadBookends, loadDeskLog, loadMeetings } from '../../moment/next/state/nextStore'
 
 /** Habits are retired from the user path (routes redirect Home). */
 const SHOW_LEGACY_HABITS = false as boolean
@@ -85,6 +87,47 @@ export default function StatsScreen() {
       }
     }, [])
   )
+  // Every real log on this phone counts toward the streak: sessions, resets and the minute button,
+  // guided voice (bookends, desk, meeting prep, pranayama, tracks), bookend saves, desk moves, meeting prep.
+  const [extraTimes, setExtraTimes] = React.useState<number[]>([])
+  useFocusEffect(
+    React.useCallback(() => {
+      let live = true
+      void Promise.all([loadActivity(), loadBookends(), loadDeskLog(), loadMeetings()])
+        .then(([a, b, d, m]) => {
+          if (live) setExtraTimes([...a, ...b, ...d, ...m].map((x) => x.at))
+        })
+        .catch(() => undefined)
+      return () => {
+        live = false
+      }
+    }, [])
+  )
+  const completedSessions = useAppSelector((s) => s.yoga?.completedSessions ?? [])
+  const realDays = React.useMemo(
+    () =>
+      activityDays(
+        completedSessions.map((s) => s.completedAt),
+        resetLog.map((r) => r.at),
+        extraTimes
+      ),
+    [completedSessions, resetLog, extraTimes]
+  )
+  const realStreak = React.useMemo(() => streakFrom(realDays), [realDays])
+  const realWeek = React.useMemo(() => {
+    const today = new Date()
+    const todayKey = practiceDayKey(today)
+    const dow = today.getDay()
+    const monday = new Date(today)
+    monday.setDate(today.getDate() + (dow === 0 ? -6 : 1 - dow))
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(monday)
+      d.setDate(monday.getDate() + i)
+      const key = practiceDayKey(d)
+      return { letter: 'SMTWTFS'[d.getDay()], done: realDays.has(key), isToday: key === todayKey }
+    })
+  }, [realDays])
+
   const resetSummary = React.useMemo(
     () => summariseResets(resetLog, rangeStart(range)),
     [resetLog, range]
@@ -139,7 +182,7 @@ export default function StatsScreen() {
     [navigation]
   )
 
-  const nothingYet = stats.sessions === 0 && activeHabits.length === 0 && resetLog.length === 0
+  const nothingYet = stats.sessions === 0 && activeHabits.length === 0 && realDays.size === 0
 
   return (
     <View style={styles.root}>
@@ -172,21 +215,21 @@ export default function StatsScreen() {
           ) : null}
 
           {/* Streak and the week live in one card — they are the same idea. */}
-          {stats.sessions === 0 ? null : (
+          {realDays.size === 0 ? null : (
           <View style={styles.heroCard}>
             <View style={styles.heroTop}>
-              <Text style={styles.heroNumber}>{stats.streak}</Text>
+              <Text style={styles.heroNumber}>{realStreak}</Text>
               <View style={styles.heroMeta}>
                 <Text style={styles.heroLabel}>day streak</Text>
                 <Text style={styles.heroSub}>
-                  {stats.week.filter((d) => d.done).length} of 7 days this week
+                  {realWeek.filter((d) => d.done).length} of 7 days this week
                 </Text>
               </View>
               <Icon name="flame" size={22} color={PraaniTheme.primary} />
             </View>
 
             <View style={styles.weekRow}>
-              {stats.week.map((d, i) => (
+              {realWeek.map((d, i) => (
                 <View key={i} style={styles.weekDay}>
                   <View
                     style={[

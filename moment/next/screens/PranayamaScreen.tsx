@@ -5,6 +5,7 @@ import { Button, Card, Text, prefersReducedMotion } from '../../../components/ds
 import Theme from '../../../constants/theme'
 import { PRANAYAMA, type Pranayama } from '../content/pranayama'
 import { GuidedVoice } from '../components/GuidedVoice'
+import { logActivity } from '../../logic/activityStreak'
 import { NextShell, Rise, ui } from '../components/ui'
 
 const C = Theme.color
@@ -97,7 +98,13 @@ export default function PranayamaScreen(): React.ReactElement {
               />
             </>
           ) : phase === 'pace' ? (
-            <Pacer p={sel} onDone={() => setPhase('done')} />
+            <Pacer
+              p={sel}
+              onDone={() => {
+                void logActivity('pranayama', sel.id)
+                setPhase('done')
+              }}
+            />
           ) : (
             <Card style={{ padding: 22 }}>
               <Text variant="heading">Done. Notice how you feel.</Text>

@@ -14,6 +14,7 @@ import { RESET_AUDIO } from '../../content/resetAudio'
 import { RESET_BY_ID } from '../../content/resets'
 import { NEXT_VOICE, NEXT_VOICE_SEC } from '../content/nextVoiceAudio'
 import { SCRIPTS } from '../content/scripts'
+import { logActivity } from '../../logic/activityStreak'
 
 const C = Theme.color
 
@@ -60,9 +61,11 @@ export function GuidedVoice({
       if (ended.current) return
       ended.current = true
       setState('ended')
+      // Finished for real: counts toward the Progress streak.
+      void logActivity('voice', `${source.kind}:${source.id}`)
       onDone?.(sec)
     },
-    [onDone]
+    [onDone, source.kind, source.id]
   )
 
   // Slow 10s breath on the orb (4 in, 6 out); still when reduced motion is on.
