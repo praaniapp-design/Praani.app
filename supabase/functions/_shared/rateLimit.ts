@@ -49,9 +49,10 @@ export function tooManyMessage(waitSec: number): string {
 }
 
 export function clientIp(req: Request): string {
+  // Supabase's edge sets x-forwarded-for to the caller; cf-connecting-ip is the proxy hop.
   return (
-    req.headers.get('cf-connecting-ip') ??
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    req.headers.get('cf-connecting-ip') ||
     'unknown'
   )
 }
