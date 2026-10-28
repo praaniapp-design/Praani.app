@@ -6,7 +6,7 @@ import type { VoiceMix } from '../../services/voice/voiceMix'
 
 const C = Theme.color
 
-/** Voice · Chime · Music: three quiet toggles. Used by the yoga player and Breathe. */
+/** Voice · Chime: quiet toggles (Music under voice was removed; it masked the voice). Used by the yoga player and Breathe. */
 export function VoiceMixRow({
   mix,
   onChange,
@@ -21,7 +21,7 @@ export function VoiceMixRow({
   const label = { voice: 'Voice', chime: 'Chime', music: 'Music' } as const
   return (
     <View style={s.row} accessibilityRole="toolbar">
-      {show.map((k) => {
+      {show.filter((k) => k !== 'music').map((k) => {
         const on = mix[k]
         return (
           <PressScale

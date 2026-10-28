@@ -108,7 +108,7 @@ export function formatSessionLength(totalSec: number): string {
   return half % 2 ? `${m}½ min` : `${m} min`
 }
 
-/** Free voice sessions (Bala, 2026-10-15): Neck Release, Between Meetings, Morning Wake-Up. */
+/** Free voice sessions (owner, 2026-10-15): Neck Release, Between Meetings, Morning Wake-Up. */
 /** Entitlement id for a guided session. Prefixed so it can never collide with a legacy class id (e.g. 'morning-flow'). */
 export const voiceAccessId = (sessionId: string) => `voice:${sessionId}`
 

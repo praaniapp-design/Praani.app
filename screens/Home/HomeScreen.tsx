@@ -54,11 +54,23 @@ import { PracticeCards } from '../../components/home/v3/PracticeCards'
 import { ProgramCard } from '../../components/home/v3/ProgramCard'
 import { WeekStrip } from '../../components/home/v3/WeekStrip'
 import { homeProgramCopy } from '../../components/home/v2/HomeProgramCard'
-import { BookendCard, DeskDueCard, MomentButton, ToolsRow } from '../../moment/next/components/HomeNext'
+import { HOME_ART, HomeBackdrop, daypart } from '../../components/home/v3/HomeBackdrop'
+import {
+  BookendCard,
+  DeskDueCard,
+  MomentButton,
+  ToolsRow,
+} from '../../moment/next/components/HomeNext'
 import { warmMomentTracks } from '../../moment/next/components/MomentNowFlow'
 import { useDeskTimer } from '../../moment/next/components/useDeskTimer'
 import { bookendNow, doneBookend, fmtClock } from '../../moment/next/logic/bookends'
-import { DEFAULT_SHIFT, loadBookends, loadShift, type BookendEntry, type Shift } from '../../moment/next/state/nextStore'
+import {
+  DEFAULT_SHIFT,
+  loadBookends,
+  loadShift,
+  type BookendEntry,
+  type Shift,
+} from '../../moment/next/state/nextStore'
 
 function greetingFor(d: Date) {
   const h = d.getHours()
@@ -207,6 +219,7 @@ export default function HomeScreen(): React.ReactElement {
 
   const hero = courseFocal ? (
     <HomeHero
+      art={HOME_ART[daypart(now)]}
       chip={`Day ${pst.current} of ${pst.total} · ${program.title}`}
       glyph={glyph}
       title={course.title}
@@ -219,6 +232,7 @@ export default function HomeScreen(): React.ReactElement {
     />
   ) : (
     <HomeHero
+      art={HOME_ART[daypart(now)]}
       chip={clockChip}
       glyph={glyph}
       title={pick.hero.title}
@@ -236,6 +250,7 @@ export default function HomeScreen(): React.ReactElement {
     <View style={{ flex: 1 }} testID="home-v3">
       <Screen>
         <View style={[s.col, wide && s.colWide]}>
+          <HomeBackdrop now={now} />
           <Rise i={0}>{header}</Rise>
           {dueMoment ? (
             <Rise i={1} style={{ marginTop: 20 }}>
@@ -276,7 +291,10 @@ export default function HomeScreen(): React.ReactElement {
 
           {deskDue ? (
             <Rise i={2} style={{ marginTop: 12 }}>
-              <DeskDueCard move={deskDue} onPress={() => navigateMain('DeskBody', { move: deskDue.id })} />
+              <DeskDueCard
+                move={deskDue}
+                onPress={() => navigateMain('DeskBody', { move: deskDue.id })}
+              />
             </Rise>
           ) : null}
 
@@ -317,7 +335,7 @@ export default function HomeScreen(): React.ReactElement {
 
           <Rise i={4} style={s.section}>
             <SectionHead title="For your workday" sub="Small tools for the moments in between." />
-            <ToolsRow onOpen={(id) => navigateMain(id)} />
+            <ToolsRow now={now} onOpen={(id) => navigateMain(id)} />
           </Rise>
 
           <Rise i={4} style={s.section}>

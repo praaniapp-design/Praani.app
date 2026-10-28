@@ -1,6 +1,6 @@
 /**
  * Renewal gift choice: shown near renewal as a thank-you, never with a price.
- * Options other than earbuds need the founder's sourcing sign-off, so this ships behind
+ * Options other than earbuds need the owner's sourcing sign-off, so this ships behind
  * EXPO_PUBLIC_RENEWAL_GIFT (off) and saves the choice on this device only for now.
  */
 export interface RenewalGift {

@@ -27,6 +27,11 @@ import DeskBodyScreen from '../moment/next/screens/DeskBodyScreen'
 import ParkThoughtScreen from '../moment/next/screens/ParkThoughtScreen'
 import MeetingCoachScreen from '../moment/next/screens/MeetingCoachScreen'
 import RecapScreen from '../moment/next/screens/RecapScreen'
+import TrustScreen from '../moment/next/screens/TrustScreen'
+import WorkWordsScreen from '../moment/next/screens/WorkWordsScreen'
+import SleepKitScreen from '../moment/next/screens/SleepKitScreen'
+import FocusScreen from '../moment/next/screens/FocusScreen'
+import EnergyCheckInScreen from '../moment/next/screens/CheckInScreen'
 import PranayamaScreen from '../moment/next/screens/PranayamaScreen'
 import LifeTracksScreen from '../moment/next/screens/LifeTracksScreen'
 import VoiceLanguageScreen from '../moment/next/screens/VoiceLanguageScreen'
@@ -70,6 +75,8 @@ const SafeYogaCourseDetail = withSessionErrorBoundary(YogaCourseDetailScreen)
 const SafeMomentNowScreen = withSessionErrorBoundary(MomentNowScreen)
 const SafeBookendScreen = withSessionErrorBoundary(BookendScreen)
 const SafeDeskBodyScreen = withSessionErrorBoundary(DeskBodyScreen)
+const SafeSleepKitScreen = withSessionErrorBoundary(SleepKitScreen)
+const SafeFocusScreen = withSessionErrorBoundary(FocusScreen)
 const SafeMeetingCoachScreen = withSessionErrorBoundary(MeetingCoachScreen)
 const SafePranayamaScreen = withSessionErrorBoundary(PranayamaScreen)
 const SafeLifeTracksScreen = withSessionErrorBoundary(LifeTracksScreen)
@@ -203,6 +210,11 @@ export default function MainNavigator() {
       <Stack.Screen name="ParkThought" component={ParkThoughtScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
       <Stack.Screen name="MeetingCoach" component={SafeMeetingCoachScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
       <Stack.Screen name="Recap" component={RecapScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="Trust" component={TrustScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="WorkWords" component={WorkWordsScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="SleepKit" component={SafeSleepKitScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="Focus" component={SafeFocusScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="EnergyCheckIn" component={EnergyCheckInScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
       <Stack.Screen name="Pranayama" component={SafePranayamaScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
       <Stack.Screen name="LifeTracks" component={SafeLifeTracksScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
       <Stack.Screen name="VoiceLanguage" component={VoiceLanguageScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />

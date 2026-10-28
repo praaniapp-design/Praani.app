@@ -1,5 +1,5 @@
 import React from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, View, Platform } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import Theme from '../../../constants/theme'
 import { dayKey, type ResetEntry } from '../../../moment/state/resetStore'
@@ -41,7 +41,12 @@ export function WeekStrip({
     .map((d) => `${NAMES[d.dow]} ${d.done ? 'done' : 'not yet'}`)
     .join(', ')}`
   return (
-    <View style={s.card} testID="home-week-strip" accessible accessibilityLabel={a11y}>
+    <View
+      style={[s.card, Platform.OS === 'web' ? (WEB_CARD as object) : null]}
+      testID="home-week-strip"
+      accessible
+      accessibilityLabel={a11y}
+    >
       <View style={s.top}>
         <View>
           <Text variant="eyebrow" tone="secondary">
@@ -91,13 +96,20 @@ export function WeekStrip({
   )
 }
 
+const WEB_CARD = {
+  backgroundImage:
+    'radial-gradient(90% 120% at 100% 0%, rgba(233,201,139,0.14) 0%, rgba(233,201,139,0) 55%), radial-gradient(80% 100% at 0% 100%, rgba(143,209,168,0.14) 0%, rgba(143,209,168,0) 60%), linear-gradient(170deg,#1B2E26 0%,#14231D 80%)',
+  boxShadow: '0 14px 32px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.06)',
+}
+
 const s = StyleSheet.create({
   card: {
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: C.hairline,
+    borderColor: 'rgba(143,209,168,0.18)',
     backgroundColor: C.surface,
     padding: 18,
+    overflow: 'hidden',
   },
   top: { flexDirection: 'row', justifyContent: 'space-between' },
   head: { marginTop: 4 },
@@ -112,7 +124,13 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dotDone: { backgroundColor: C.accent, borderColor: C.accent },
+  dotDone: {
+    backgroundColor: C.accent,
+    borderColor: C.accent,
+    shadowColor: C.accent,
+    shadowOpacity: 0.55,
+    shadowRadius: 10,
+  },
   dotToday: { borderColor: C.accent },
   dotFuture: { opacity: 0.4 },
   letter: { fontSize: 10, letterSpacing: 0.6 },

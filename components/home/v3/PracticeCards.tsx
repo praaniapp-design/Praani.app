@@ -1,5 +1,7 @@
 import React from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
+import { Image, Platform, StyleSheet, View } from 'react-native'
+import Svg, { Path } from 'react-native-svg'
 import Theme from '../../../constants/theme'
 import { useContentAccess } from '../../../hooks/useContentAccess'
 import { useTodayVoiceMove } from '../../../hooks/useTodayVoiceMove'
@@ -12,7 +14,7 @@ import {
 import { LockGlyph } from '../../../moment/components/LockGlyph'
 import { openMembershipScreen } from '../../../services/billing/membershipNav'
 import { PressScale, Text } from '../../ds'
-import { Glyph, PracticeArt } from './HomeGlyphs'
+import { Glyph } from './HomeGlyphs'
 
 const C = Theme.color
 const web = Platform.OS === 'web'
@@ -37,7 +39,7 @@ const PRACTICES: {
     id: 'yoga_sessions',
     art: 'yoga',
     title: 'Yoga',
-    benefit: 'Desk-friendly stretches for neck, back and shoulders.',
+    benefit: 'Gentle desk stretches.',
     duration: 'Guided',
   },
   {
@@ -82,118 +84,158 @@ export function PracticeCards({
     }
     onOpenSession(sess.id, true)
   }
-  return (
-    <View testID="home-practices" style={[s.list, wide && s.listWide]}>
-      {PRACTICES.map((p) => {
-        const hero = p.id === 'yoga_sessions' ? pick?.hero : undefined
-        const locked = hero ? !canStartYogaCourse(voiceAccessId(hero.id)) : false
-        const duration = p.id === 'yoga_sessions' ? yogaRange() : p.duration
-        return (
-          <View key={p.id} style={[s.card, web ? (s.cardWeb as object) : null, wide && s.cardWide]}>
-            <PressScale
-              onPress={() => onOpen(p.id)}
-              testID={`home-practice-${p.id}`}
-              accessibilityLabel={`${p.title}. ${p.benefit} ${duration}`}
-              style={[s.main, wide && s.mainWide]}
-            >
-              <PracticeArt kind={p.art} size={wide ? 88 : 84} />
-              <View style={s.text}>
-                <View style={s.titleRow}>
-                  <Text variant="heading" style={s.title}>
-                    {p.title}
-                  </Text>
-                  <View style={s.pill}>
-                    <Glyph name="clock" size={13} color={C.textSecondary} />
-                    <Text variant="caption" tone="secondary" style={s.pillText}>
-                      {duration}
-                    </Text>
-                  </View>
-                </View>
-                <Text variant="caption" tone="secondary" style={s.benefit} numberOfLines={3}>
-                  {p.benefit}
-                </Text>
+  const hero = pick?.hero
+  const locked = hero ? !canStartYogaCourse(voiceAccessId(hero.id)) : false
+  const card = (p: (typeof PRACTICES)[number], big: boolean) => {
+    const duration = p.id === 'yoga_sessions' ? yogaRange() : p.duration
+    return (
+      <View key={p.id} style={big ? null : { flex: 1 }}>
+        <PressScale
+          onPress={() => onOpen(p.id)}
+          testID={`home-practice-${p.id}`}
+          accessibilityLabel={`${p.title}. ${p.benefit} ${duration}`}
+          style={[s.card, big ? s.big : s.small, web ? (s.cardWeb as object) : null]}
+        >
+          <Image
+            source={ART[p.art]}
+            style={FILL}
+            resizeMode="cover"
+            accessibilityIgnoresInvertColors
+          />
+          <LinearGradient
+            colors={['rgba(11,20,17,0)', 'rgba(11,20,17,0.5)', 'rgba(11,20,17,0.95)']}
+            locations={[0.42, 0.72, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={[s.chip, web ? (s.frost as object) : null]}>
+            <Glyph name="clock" size={12} color={C.textPrimary} />
+            <Text variant="caption" style={s.chipText}>
+              {duration}
+            </Text>
+          </View>
+          <View style={s.body}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text variant="title" style={big ? s.titleBig : s.title}>
+                {p.title}
+              </Text>
+              <Text variant="caption" tone="secondary" style={s.benefit} numberOfLines={2}>
+                {p.benefit}
+              </Text>
+            </View>
+            {big ? (
+              <View style={[s.play, web ? (s.frost as object) : null]}>
+                <Svg width={16} height={16} viewBox="0 0 24 24">
+                  <Path d="M8 5.5v13l10.5-6.5z" fill={C.textPrimary} />
+                </Svg>
               </View>
-              {!wide ? <Glyph name="chevron" size={20} color={C.textSecondary} /> : null}
-            </PressScale>
-            {hero && pick ? (
-              <PressScale
-                onPress={() => go(hero)}
-                testID="home-move-card"
-                accessibilityLabel={`${pick.eyebrow.toLowerCase()}: ${
-                  hero.name
-                }, ${formatSessionLength(hero.totalSec)}. Begin`}
-                style={s.foot}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text variant="eyebrow" tone="accent">
-                    {pick.eyebrow}
-                    {doneToday.includes(hero.id) ? ' · done today' : ''}
-                  </Text>
-                  <Text variant="caption" numberOfLines={1} style={s.footName}>
-                    {hero.name} · {formatSessionLength(hero.totalSec)}
-                  </Text>
-                </View>
-                <View style={s.go}>
-                  {locked ? <LockGlyph size={13} color={C.onAccent} /> : null}
-                  <Text variant="caption" tone="onAccent" style={s.goText}>
-                    Start
-                  </Text>
-                </View>
-              </PressScale>
             ) : null}
           </View>
-        )
-      })}
+        </PressScale>
+      </View>
+    )
+  }
+  return (
+    <View testID="home-practices" style={{ gap: 12 }}>
+      {card(PRACTICES[0], true)}
+      <View style={s.row}>
+        {card(PRACTICES[1], false)}
+        {card(PRACTICES[2], false)}
+      </View>
+      {hero && pick ? (
+        <PressScale
+          onPress={() => go(hero)}
+          testID="home-move-card"
+          accessibilityLabel={`${pick.eyebrow.toLowerCase()}: ${hero.name}, ${formatSessionLength(
+            hero.totalSec
+          )}. Begin`}
+          style={s.foot}
+        >
+          <View style={{ flex: 1 }}>
+            <Text variant="eyebrow" tone="accent">
+              {pick.eyebrow}
+              {doneToday.includes(hero.id) ? ' · done today' : ''}
+            </Text>
+            <Text variant="caption" numberOfLines={1} style={s.footName}>
+              Yoga · {hero.name} · {formatSessionLength(hero.totalSec)}
+            </Text>
+          </View>
+          <View style={s.go}>
+            {locked ? <LockGlyph size={13} color={C.onAccent} /> : null}
+            <Text variant="caption" tone="onAccent" style={s.goText}>
+              Start
+            </Text>
+          </View>
+        </PressScale>
+      ) : null}
     </View>
   )
 }
 
+const ART = {
+  breathe: require('../../../assets/images/practices/breathe.jpg'),
+  yoga: require('../../../assets/images/practices/yoga.jpg'),
+  walk: require('../../../assets/images/practices/walk.jpg'),
+}
+
+const FILL = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } as const
+
 const s = StyleSheet.create({
-  list: { gap: 12 },
-  listWide: { flexDirection: 'row', alignItems: 'stretch' },
+  row: { flexDirection: 'row', gap: 12 },
   card: {
-    borderRadius: 24,
+    borderRadius: 26,
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.12)',
+    borderColor: 'rgba(143,209,168,0.14)',
     backgroundColor: C.surface,
     overflow: 'hidden',
+    justifyContent: 'flex-end',
   },
-  cardWide: { flex: 1 },
-  cardWeb: {
-    backgroundImage: 'linear-gradient(180deg,rgba(238,243,238,0.045) 0%,rgba(238,243,238,0) 70%)',
-    boxShadow: '0 10px 28px rgba(5,10,8,.28)',
-  } as object,
-  main: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    padding: 14,
-    paddingRight: 16,
-    minHeight: 112,
-  },
-  mainWide: { flexDirection: 'column', alignItems: 'flex-start', padding: 18, flex: 1 },
-  text: { flex: 1, minWidth: 0 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  title: { fontSize: 22, lineHeight: 28 },
-  pill: {
+  big: { height: 210 },
+  small: { height: 236 },
+  cardWeb: { boxShadow: '0 14px 34px rgba(5,10,8,.38)' } as object,
+  frost: { backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' } as object,
+  chip: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: C.chip,
+    backgroundColor: 'rgba(11,20,17,0.45)',
+    borderWidth: 1,
+    borderColor: 'rgba(238,243,238,0.14)',
   },
-  pillText: { fontSize: 12, lineHeight: 16 },
-  benefit: { marginTop: 4 },
+  chipText: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: C.textPrimary,
+    fontFamily: Theme.fonts.textMedium,
+  },
+  body: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, padding: 16 },
+  titleBig: { fontSize: 30, lineHeight: 34 },
+  title: { fontSize: 24, lineHeight: 28 },
+  benefit: { marginTop: 4, color: 'rgba(238,243,238,0.78)' },
+  play: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(238,243,238,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(238,243,238,0.25)',
+  },
   foot: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: C.hairline,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(143,209,168,0.18)',
     backgroundColor: C.accentSoft,
     minHeight: 60,
   },

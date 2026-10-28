@@ -1,5 +1,6 @@
+import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import { Animated, Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Animated, Platform, StyleSheet, useWindowDimensions, View, Image } from 'react-native'
 import Theme from '../../../constants/theme'
 import { Button, PressScale, Text, useBreath } from '../../ds'
 import { Glyph, HeroRings, type TimeGlyph } from './HomeGlyphs'
@@ -24,6 +25,7 @@ export function HomeHero({
   beginTestID = 'home-begin',
   onMind,
   proof,
+  art,
 }: {
   chip: string
   glyph: TimeGlyph
@@ -37,11 +39,22 @@ export function HomeHero({
   beginTestID?: string
   onMind: () => void
   proof?: string
+  art?: number
 }) {
   const breath = useBreath()
   const wide = useWindowDimensions().width >= 768
   return (
     <View style={[s.card, web ? (s.cardWeb as object) : null]} testID="home-hero">
+      {art ? (
+        <View pointerEvents="none" style={s.photo}>
+          <Image source={art} style={s.photoImg} resizeMode="cover" />
+          <LinearGradient
+            colors={['rgba(20,35,29,0.2)', 'rgba(20,35,29,0.7)', C.surface]}
+            locations={[0, 0.55, 1]}
+            style={s.photoImg}
+          />
+        </View>
+      ) : null}
       <Animated.View pointerEvents="none" style={[s.art, breath.halo]}>
         <HeroRings size={230} />
       </Animated.View>
@@ -110,6 +123,8 @@ const s = StyleSheet.create({
     boxShadow: '0 18px 48px rgba(5,10,8,.45), inset 0 1px 0 rgba(238,243,238,.07)',
   } as object,
   art: { position: 'absolute', top: -70, right: -70 },
+  photo: { position: 'absolute', top: 0, left: 0, right: 0, height: 260 },
+  photoImg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0.85 },
   body: { paddingHorizontal: 22, paddingTop: 20, paddingBottom: 20 },
   chip: {
     flexDirection: 'row',

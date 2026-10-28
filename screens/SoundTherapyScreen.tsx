@@ -1,128 +1,362 @@
+/**
+ * Sounds — standalone focus and sleep soundscapes. No voice. One sound at a time; it fades out when you leave
+ * this page (audioGuard) or when the timer ends. Each sound has its own painted cover; the now-playing stage is
+ * an immersive circle of that art that breathes while it plays, wrapped in the timer ring.
+ */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
-import { GRID_MAX_WIDTH, webMaxWidth } from '../constants/responsive'
 import {
   ActivityIndicator,
+  Animated,
+  Easing,
+  Image,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { Audio } from 'expo-av'
+import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
+import { GRID_MAX_WIDTH, webMaxWidth } from '../constants/responsive'
 import { tabBarFloatingBottomInset } from '../constants/TabTheme'
-import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
-import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
-import { SOUND_COVER_IMAGES } from '../data/soundTherapy'
+import Theme from '../constants/theme'
+import { PressScale, Text, prefersReducedMotion } from '../components/ds'
+import { Icon } from '../components/ui/Icon'
 import { soundSource } from '../services/sounds/soundLoops'
 import { useListenEssentials } from '../hooks/useListenEssentials'
-import type { MainStackParamList } from '../types'
 import { saveBreatheSettings } from '../services/breathe/breatheSettings'
-import { Icon } from '../components/ui/Icon'
-import { useAppSelector } from '../hooks/useAppSelector'
-import {
-  DEFAULT_BED_TITLE,
-  bedTitle,
-  loadBedSettings,
-  onBedSettings,
-  saveBedSettings,
-  type BedSettings,
-} from '../moment/state/bedSettings'
+import type { MainStackParamList } from '../types'
 
-type Props = {
-  navigation: StackNavigationProp<MainStackParamList, 'SoundTherapy'>
-}
+const C = Theme.color
+const native = Platform.OS !== 'web'
 
-/** Cover + abstract art per loop id (kept from the old 13-loop grid: rain, waves, river, fireplace, chimes, night, noise, café). */
-const COVER_BY_ID: Record<string, string> = {
-  rain: 'rocks',
-  waves: 'meditate3',
-  river: 'meditate5',
-  fireplace: 'tea',
-  calm: 'meditate1',
-  night: 'love',
-  'brown-noise': 'meditate6',
-  cafe: 'tea',
-}
-const ART_BY_ID: Record<string, number> = {
-  rain: 0,
-  waves: 1,
-  river: 2,
-  fireplace: 3,
-  calm: 4,
-  cafe: 7,
-  night: 9,
-  'brown-noise': 10,
-}
-const artFor = (id: string, i: number) => SCAPE_ART[(ART_BY_ID[id] ?? i) % SCAPE_ART.length]
+type Props = { navigation: StackNavigationProp<MainStackParamList, 'SoundTherapy'> }
 
+/* eslint-disable @typescript-eslint/no-var-requires */
+const ART: Record<string, number> = {
+  rain: require('../assets/images/sounds/rain.jpg'),
+  waves: require('../assets/images/sounds/waves.jpg'),
+  river: require('../assets/images/sounds/river.jpg'),
+  fireplace: require('../assets/images/sounds/fireplace.jpg'),
+  night: require('../assets/images/sounds/night.jpg'),
+  cafe: require('../assets/images/sounds/cafe.jpg'),
+  'brown-noise': require('../assets/images/sounds/brown-noise.jpg'),
+  calm: require('../assets/images/sounds/calm.jpg'),
+}
+/* eslint-enable @typescript-eslint/no-var-requires */
+
+/** Mood line + glow tint per sound. */
+const META: Record<string, { line: string; glow: string; group: 'focus' | 'sleep' }> = {
+  rain: { line: 'Rain on pines', glow: '#8FD1A8', group: 'focus' },
+  cafe: { line: 'Warm, low murmur', glow: '#E9C98B', group: 'focus' },
+  'brown-noise': { line: 'Soft, even, deep', glow: '#C9A27A', group: 'focus' },
+  river: { line: 'Water over stone', glow: '#BFE3B4', group: 'focus' },
+  waves: { line: 'Slow moonlit tide', glow: '#8FC9C1', group: 'sleep' },
+  night: { line: 'Crickets, warm air', glow: '#E9C98B', group: 'sleep' },
+  fireplace: { line: 'Embers, low crackle', glow: '#F0B36E', group: 'sleep' },
+  calm: { line: 'A deep, still hum', glow: '#8FD1A8', group: 'sleep' },
+}
+const metaFor = (id: string) => META[id] ?? { line: 'Ambient loop', glow: C.accent, group: 'focus' as const }
+
+const TIMERS: (number | null)[] = [null, 15, 30, 60]
 const VOLUMES = [
   { id: 'soft', label: 'Soft', value: 0.45 },
   { id: 'medium', label: 'Medium', value: 0.7 },
   { id: 'full', label: 'Full', value: 1 },
 ]
 
-type Soundscape = {
-  id: string
-  title: string
-  url: string
-  cover: (typeof SOUND_COVER_IMAGES)[keyof typeof SOUND_COVER_IMAGES] | undefined
-  art: [string, string, string]
+type Scape = { id: string; title: string; url: string; art?: number }
+
+/* ---------- Now playing: breathing art circle + timer ring ---------- */
+const STAGE = 260
+const RING_R = 124
+const RING_C = 2 * Math.PI * RING_R
+
+function NowPlaying({
+  scape,
+  loading,
+  playing,
+  timerMin,
+  timerLeft,
+  volume,
+  onToggle,
+  onTimer,
+  onVolume,
+}: {
+  scape: Scape
+  loading: boolean
+  playing: boolean
+  timerMin: number | null
+  timerLeft: number | null
+  volume: number
+  onToggle: () => void
+  onTimer: (m: number | null) => void
+  onVolume: (v: number) => void
+}) {
+  const m = metaFor(scape.id)
+  const breath = useRef(new Animated.Value(0)).current
+  const enter = useRef(new Animated.Value(prefersReducedMotion() ? 1 : 0)).current
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    enter.setValue(0)
+    Animated.timing(enter, { toValue: 1, duration: 520, easing: Easing.bezier(0.22, 1, 0.36, 1), useNativeDriver: native }).start()
+  }, [scape.id, enter])
+  useEffect(() => {
+    if (prefersReducedMotion() || !playing) {
+      breath.stopAnimation()
+      return
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breath, { toValue: 1, duration: 4200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+        Animated.timing(breath, { toValue: 0, duration: 5200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+      ])
+    )
+    loop.start()
+    return () => loop.stop()
+  }, [playing, breath])
+  const artScale = breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] })
+  const haloScale = breath.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.08] })
+  const haloOp = breath.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.7] })
+  const frac = timerMin && timerLeft != null ? timerLeft / (timerMin * 60) : 1
+  const timeLabel =
+    timerLeft != null
+      ? `${Math.floor(timerLeft / 60)}:${String(timerLeft % 60).padStart(2, '0')} left`
+      : playing
+      ? 'Plays until you stop it'
+      : 'Paused'
+
+  return (
+    <Animated.View
+      style={[
+        st.player,
+        { opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] },
+      ]}
+      testID="sounds-now-playing"
+    >
+      {scape.art ? (
+        <Image source={scape.art} style={[st.fill, st.blurBg]} resizeMode="cover" blurRadius={native ? 30 : 0} />
+      ) : null}
+      <LinearGradient
+        colors={['rgba(11,20,17,0.10)', 'rgba(11,20,17,0.55)', 'rgba(11,20,17,0.92)']}
+        locations={[0, 0.5, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      <View style={st.stage}>
+        <Animated.View style={[st.halo, { backgroundColor: m.glow, opacity: haloOp, transform: [{ scale: haloScale }] }]} />
+        <Svg width={STAGE} height={STAGE} style={StyleSheet.absoluteFill as object}>
+          <Circle cx={STAGE / 2} cy={STAGE / 2} r={RING_R} stroke="rgba(238,243,238,0.12)" strokeWidth={2} fill="none" />
+          <Circle
+            cx={STAGE / 2}
+            cy={STAGE / 2}
+            r={RING_R}
+            stroke={m.glow}
+            strokeWidth={3}
+            fill="none"
+            strokeDasharray={`${RING_C} ${RING_C}`}
+            strokeDashoffset={RING_C * (1 - frac)}
+            strokeLinecap="round"
+            transform={`rotate(-90 ${STAGE / 2} ${STAGE / 2})`}
+          />
+        </Svg>
+        <Animated.View style={[st.disc, { transform: [{ scale: artScale }] }]}>
+          {scape.art ? <Image source={scape.art} style={st.discImg} /> : null}
+          <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(5,10,8,0.35)']} style={StyleSheet.absoluteFill} />
+        </Animated.View>
+      </View>
+
+      <Text variant="caption" style={[st.eyebrow, { color: m.glow }]}>
+        {playing ? 'NOW PLAYING' : 'READY'}
+      </Text>
+      <Text style={st.playerTitle}>{scape.title}</Text>
+      <Text variant="caption" tone="secondary" style={st.playerSub}>
+        {timeLabel}
+      </Text>
+
+      <PressScale
+        onPress={onToggle}
+        accessibilityRole="button"
+        accessibilityLabel={playing ? `Pause ${scape.title}` : `Play ${scape.title}`}
+        style={st.bigBtn}
+        testID="sounds-toggle"
+      >
+        {loading ? (
+          <ActivityIndicator color={C.onAccent} />
+        ) : (
+          <Icon name={playing ? 'pause' : 'play'} size={28} color={C.onAccent} style={!playing ? { marginLeft: 3 } : undefined} />
+        )}
+      </PressScale>
+
+      <View style={st.ctlBlock}>
+        <View style={st.ctlHead}>
+          <Icon name="timer-outline" size={14} color={C.textSecondary} />
+          <Text variant="caption" tone="secondary">
+            Sleep timer
+          </Text>
+        </View>
+        <View style={st.seg}>
+          {TIMERS.map((t) => {
+            const on = timerMin === t
+            return (
+              <PressScale
+                key={String(t)}
+                onPress={() => onTimer(t)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                containerStyle={{ flex: 1 }}
+                style={[st.segItem, on && st.segOn]}
+                testID={`sound-timer-${t ?? 'off'}`}
+              >
+                <Text variant="caption" style={[st.segText, on && st.segTextOn]}>
+                  {t == null ? 'Off' : `${t}m`}
+                </Text>
+              </PressScale>
+            )
+          })}
+        </View>
+        <View style={[st.ctlHead, { marginTop: 14 }]}>
+          <Icon name="volume-high-outline" size={14} color={C.textSecondary} />
+          <Text variant="caption" tone="secondary">
+            Volume
+          </Text>
+        </View>
+        <View style={st.seg}>
+          {VOLUMES.map((v) => {
+            const on = Math.abs(volume - v.value) < 0.01
+            return (
+              <PressScale
+                key={v.id}
+                onPress={() => onVolume(v.value)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                containerStyle={{ flex: 1 }}
+                style={[st.segItem, on && st.segOn]}
+              >
+                <Text variant="caption" style={[st.segText, on && st.segTextOn]}>
+                  {v.label}
+                </Text>
+              </PressScale>
+            )
+          })}
+        </View>
+      </View>
+    </Animated.View>
+  )
 }
 
+/* ---------- Cover card ---------- */
+function Bars({ color }: { color: string }) {
+  const vals = useRef([0, 1, 2].map(() => new Animated.Value(0.4))).current
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    const loops = vals.map((v, i) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(v, { toValue: 1, duration: 420 + i * 130, useNativeDriver: native }),
+          Animated.timing(v, { toValue: 0.3, duration: 480 + i * 110, useNativeDriver: native }),
+        ])
+      )
+    )
+    loops.forEach((l) => l.start())
+    return () => loops.forEach((l) => l.stop())
+  }, [vals])
+  return (
+    <View style={st.bars}>
+      {vals.map((v, i) => (
+        <Animated.View key={i} style={[st.bar, { backgroundColor: color, transform: [{ scaleY: v }] }]} />
+      ))}
+    </View>
+  )
+}
+
+function Cover({
+  scape,
+  active,
+  loading,
+  onPress,
+  wide,
+}: {
+  scape: Scape
+  active: boolean
+  loading: boolean
+  onPress: () => void
+  wide?: boolean
+}) {
+  const m = metaFor(scape.id)
+  return (
+    <PressScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={active ? `Pause ${scape.title}` : `Play ${scape.title}`}
+      containerStyle={wide ? st.wideWrap : st.tileWrap}
+      style={[st.tile, wide && st.wide, active && { borderColor: m.glow, shadowColor: m.glow, shadowOpacity: 0.45 }]}
+      testID={`sound-${scape.id}`}
+    >
+      {scape.art ? <Image source={scape.art} style={st.fill} resizeMode="cover" /> : null}
+      <LinearGradient
+        colors={['rgba(5,10,8,0)', 'rgba(5,10,8,0.15)', 'rgba(5,10,8,0.88)']}
+        locations={[0, 0.45, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+      <View style={st.tileTop}>
+        <View style={[st.glass, active && { backgroundColor: m.glow }]}>
+          {loading ? (
+            <ActivityIndicator size="small" color={C.textPrimary} />
+          ) : active ? (
+            <Bars color={C.onAccent} />
+          ) : (
+            <Icon name="play" size={14} color={C.textPrimary} style={{ marginLeft: 2 }} />
+          )}
+        </View>
+      </View>
+      <View style={st.tileCopy}>
+        {wide ? (
+          <Text variant="caption" style={[st.featEyebrow, { color: m.glow }]}>
+            FEATURED
+          </Text>
+        ) : null}
+        <Text style={[st.tileTitle, wide && st.wideTitle]} numberOfLines={1}>
+          {scape.title}
+        </Text>
+        <Text variant="caption" style={st.tileLine} numberOfLines={1}>
+          {m.line}
+        </Text>
+      </View>
+    </PressScale>
+  )
+}
+
+/* ---------- Screen ---------- */
 export default function SoundTherapyScreen({ navigation }: Props) {
+  void navigation
   const insets = useSafeAreaInsets()
-  const scrollBottom = tabBarFloatingBottomInset(insets, 12)
+  const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const { catalog } = useListenEssentials()
 
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [playingId, setPlayingId] = useState<string | null>(null)
   const [loadingId, setLoadingId] = useState<string | null>(null)
-  const [playbackError, setPlaybackError] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
   const [volume, setVolume] = useState(0.7)
+  const [timerMin, setTimerMin] = useState<number | null>(null)
+  const [timerLeft, setTimerLeft] = useState<number | null>(null)
   const soundRef = useRef<Audio.Sound | null>(null)
-  const isMember = useAppSelector((st) => st.billing.isPro)
-  const [bed, setBed] = useState<BedSettings | null>(null)
-  useEffect(() => {
-    let live = true
-    void loadBedSettings().then((b) => live && setBed(b))
-    const off = onBedSettings((b) => setBed(b))
-    return () => {
-      live = false
-      off()
-    }
-  }, [])
-  const bedId = bed?.loop?.id ?? null
-  const chooseBed = useCallback(
-    (sc: { id: string; title: string; url: string }) =>
-      void saveBedSettings(
-        bedId === sc.id
-          ? { loop: null, enabled: true }
-          : { loop: { id: sc.id, title: sc.title, url: sc.url }, enabled: true }
-      ),
-    [bedId]
-  )
+  const scrollRef = useRef<ScrollView | null>(null)
 
-  const scapes = useMemo<Soundscape[]>(
-    () =>
-      catalog.ambient.map((a, i) => ({
-        id: a.id,
-        title: a.title,
-        url: a.audioUrl,
-        cover: SOUND_COVER_IMAGES[COVER_BY_ID[a.id] ?? 'rocks'],
-        art: artFor(a.id, i),
-      })),
+  const scapes = useMemo<Scape[]>(
+    () => catalog.ambient.map((a) => ({ id: a.id, title: a.title, url: a.audioUrl, art: ART[a.id] })),
     [catalog.ambient]
   )
-
-  const activeScape = useMemo(
-    () => scapes.find((s) => s.id === playingId) ?? null,
-    [playingId, scapes]
-  )
+  const focus = scapes.filter((s) => metaFor(s.id).group === 'focus')
+  const sleep = scapes.filter((s) => metaFor(s.id).group === 'sleep')
+  const selected = scapes.find((s) => s.id === selectedId) ?? null
+  const featured = sleep.find((s) => s.id === 'waves') ?? scapes[0]
 
   const stop = useCallback(async () => {
     const s = soundRef.current
@@ -130,282 +364,155 @@ export default function SoundTherapyScreen({ navigation }: Props) {
     setPlayingId(null)
     setLoadingId(null)
     if (s) {
-      try {
-        await s.stopAsync()
-        await s.unloadAsync()
-      } catch {
-        // already released
+      // short fade so a stop never clicks
+      for (const v of [0.5, 0.25, 0.1]) {
+        await s.setVolumeAsync(v).catch(() => undefined)
+        await new Promise((r) => setTimeout(r, 60))
       }
+      await s.stopAsync().catch(() => undefined)
+      await s.unloadAsync().catch(() => undefined)
     }
   }, [])
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        void stop()
-      }
-    }, [stop])
-  )
-
+  useFocusEffect(useCallback(() => () => void stop(), [stop]))
   useEffect(() => {
     void Audio.setAudioModeAsync({ playsInSilentModeIOS: true, staysActiveInBackground: false })
-    return () => {
-      void stop()
-    }
+    return () => void stop()
   }, [stop])
 
-  const toggle = useCallback(
-    async (id: string, url: string) => {
-      if (playingId === id) {
+  const play = useCallback(
+    async (sc: Scape) => {
+      if (playingId === sc.id) {
         await stop()
         return
       }
       await stop()
-      setPlaybackError(null)
-      setLoadingId(id)
+      setSelectedId(sc.id)
+      setErr(null)
+      setLoadingId(sc.id)
+      scrollRef.current?.scrollTo({ y: 0, animated: !prefersReducedMotion() })
       try {
-        const { sound } = await Audio.Sound.createAsync(await soundSource(url), {
+        const { sound } = await Audio.Sound.createAsync(await soundSource(sc.url), {
           isLooping: true,
           volume,
           shouldPlay: true,
         })
         soundRef.current = sound
-        setPlayingId(id)
-        const title = scapes.find((s) => s.id === id)?.title ?? id
+        setPlayingId(sc.id)
         void saveBreatheSettings({
-          selectedSoundscapeId: id,
-          selectedSoundscapeUrl: url,
-          selectedSoundscapeTitle: title,
+          selectedSoundscapeId: sc.id,
+          selectedSoundscapeUrl: sc.url,
+          selectedSoundscapeTitle: sc.title,
         })
       } catch {
-        setPlayingId(null)
-        setPlaybackError('Could not play this sound. Try again in a moment.')
+        setErr('Could not play this sound. Check your connection and try again.')
       } finally {
         setLoadingId(null)
       }
     },
-    [playingId, stop, volume, scapes]
+    [playingId, stop, volume]
   )
+
+  useEffect(() => {
+    if (!playingId || timerMin == null) {
+      setTimerLeft(null)
+      return
+    }
+    setTimerLeft(timerMin * 60)
+    const h = setInterval(() => {
+      setTimerLeft((l) => {
+        if (l == null) return l
+        if (l <= 1) {
+          clearInterval(h)
+          void stop()
+          return null
+        }
+        return l - 1
+      })
+    }, 1000)
+    return () => clearInterval(h)
+  }, [playingId, timerMin, stop])
 
   const changeVolume = useCallback(async (v: number) => {
     setVolume(v)
-    try {
-      await soundRef.current?.setVolumeAsync(v)
-    } catch {
-      // ignore
-    }
+    await soundRef.current?.setVolumeAsync(v).catch(() => undefined)
   }, [])
 
+  const heroArt = selected?.art ?? featured?.art
+
   return (
-    <View style={styles.root}>
-      <LinearGradient
-        colors={[PraaniTheme.canvas, '#0F1C17', PraaniTheme.canvas]}
-        locations={[0, 0.42, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-      <SafeAreaView style={styles.safe} edges={['top']}>
+    <View style={st.root}>
+      {heroArt ? (
+        <View style={st.backdrop} pointerEvents="none">
+          <Image source={heroArt} style={[st.fill, st.blurBg]} resizeMode="cover" blurRadius={native ? 40 : 0} />
+          <LinearGradient
+            colors={['rgba(11,20,17,0.30)', 'rgba(11,20,17,0.80)', C.bg, C.bg]}
+            locations={[0, 0.5, 0.88, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+      ) : null}
+      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ScrollView
+          ref={scrollRef}
           style={SCREEN_SCROLL_STYLE}
-          contentContainerStyle={[
-            styles.scroll,
-            webMaxWidth(GRID_MAX_WIDTH),
-            { paddingBottom: scrollBottom },
-          ]}
+          contentContainerStyle={[st.scroll, webMaxWidth(GRID_MAX_WIDTH), { paddingBottom: scrollBottom }]}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.header}>
-            <Text style={styles.title}>Sounds</Text>
-            <Text style={styles.sub}>Play one under your work.</Text>
-          </View>
+          <Text variant="caption" style={st.kicker}>
+            SOUNDS
+          </Text>
+          <Text style={st.h1}>Find your quiet.</Text>
+          <Text variant="body" tone="secondary" style={st.sub}>
+            Soundscapes for deep work and sleep. No voice, just sound.
+          </Text>
 
-          <View style={styles.bedCard} testID="sounds-bed-row">
-            <LinearGradient
-              colors={['#1B2E26', '#14231D']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
+          {selected ? (
+            <NowPlaying
+              scape={selected}
+              loading={loadingId === selected.id}
+              playing={playingId === selected.id}
+              timerMin={timerMin}
+              timerLeft={timerLeft}
+              volume={volume}
+              onToggle={() => void play(selected)}
+              onTimer={setTimerMin}
+              onVolume={(v) => void changeVolume(v)}
             />
-            <View style={styles.bedGlow} pointerEvents="none" />
-            <View style={styles.bedTop}>
-              <View style={styles.bedIcon}>
-                <Icon name="musical-notes" size={16} color="#EEF3EE" />
-              </View>
-              <View style={styles.bedMeta}>
-                <Text style={styles.bedTitle} numberOfLines={1}>
-                  {bed && !bed.enabled
-                    ? 'Background music is off'
-                    : bed
-                    ? bedTitle(bed)
-                    : DEFAULT_BED_TITLE}
-                </Text>
-                <Text style={styles.bedSub}>
-                  {bed?.loop ? 'Plays under every reset.' : 'Plays under every reset.'}
-                </Text>
-              </View>
-              {bed?.loop ? (
-                <Pressable
-                  onPress={() => void saveBedSettings({ loop: null })}
-                  style={({ pressed }) => [styles.bedReset, pressed && styles.pressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Use Cosmic Waves under resets"
-                  testID="sounds-bed-default"
-                >
-                  <Text style={styles.bedResetT}>Default</Text>
-                </Pressable>
-              ) : null}
+          ) : featured ? (
+            <View style={{ marginTop: 22 }}>
+              <Cover scape={featured} active={false} loading={loadingId === featured.id} onPress={() => void play(featured)} wide />
             </View>
-            {!isMember ? (
-              <Pressable
-                onPress={() => navigation.navigate('KitJoin' as never)}
-                style={({ pressed }) => [styles.bedHint, pressed && styles.pressed]}
-                accessibilityRole="link"
-                testID="sounds-member-hint"
-              >
-                <Text style={styles.bedHintT} numberOfLines={2}>
-                  Free Praani earbuds
-                  with the corporate employee plan. <Text style={styles.bedHintLink}>See membership</Text>
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
+          ) : null}
 
-          {playbackError ? (
-            <Text style={styles.playbackError} accessibilityRole="alert">
-              {playbackError}
+          {err ? (
+            <Text variant="caption" style={st.err} accessibilityRole="alert">
+              {err}
             </Text>
           ) : null}
 
-          {activeScape ? (
-            <View style={styles.playerCard}>
-              <View style={styles.playerTop}>
-                <LinearGradient
-                  colors={[activeScape.art[0], activeScape.art[1]]}
-                  style={styles.playerArt}
-                />
-                <View style={styles.playerMeta}>
-                  <Text style={styles.playerEyebrow}>NOW PLAYING</Text>
-                  <Text style={styles.playerTitle} numberOfLines={2}>
-                    {activeScape.title}
-                  </Text>
-                  <Text style={styles.playerHint}>Loops until you pause</Text>
-                </View>
-                <Pressable
-                  onPress={() => void stop()}
-                  style={({ pressed }) => [styles.playerStop, pressed && styles.pressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Pause sound"
-                >
-                  <Icon name="pause" size={22} color="#EEF3EE" />
-                </Pressable>
-              </View>
+          <View style={st.sectionHead}>
+            <Text style={st.h2}>For deep work</Text>
+            <Text variant="caption" tone="secondary">
+              Mask the noise, keep the thread
+            </Text>
+          </View>
+          <View style={st.grid}>
+            {focus.map((sc) => (
+              <Cover key={sc.id} scape={sc} active={playingId === sc.id} loading={loadingId === sc.id} onPress={() => void play(sc)} />
+            ))}
+          </View>
 
-              <View style={styles.volumeBlock}>
-                <Text style={styles.volumeLabel}>Volume</Text>
-                <View style={styles.volumeChips}>
-                  {VOLUMES.map((v) => {
-                    const on = Math.abs(volume - v.value) < 0.01
-                    return (
-                      <Pressable
-                        key={v.id}
-                        style={[styles.volChip, on && styles.volChipOn]}
-                        onPress={() => void changeVolume(v.value)}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: on }}
-                      >
-                        <Text style={[styles.volChipText, on && styles.volChipTextOn]}>
-                          {v.label}
-                        </Text>
-                      </Pressable>
-                    )
-                  })}
-                </View>
-              </View>
-            </View>
-          ) : null}
-
-          <Text style={styles.sectionLabel}>All sounds</Text>
-
-          <View style={styles.grid}>
-            {scapes.map((sc) => {
-              const isPlaying = playingId === sc.id
-              const isLoading = loadingId === sc.id
-              const [c1, c2, glow] = sc.art
-              return (
-                <Pressable
-                  key={sc.id}
-                  style={({ pressed }) => [
-                    styles.tile,
-                    isPlaying && styles.tileOn,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => void toggle(sc.id, sc.url)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isPlaying }}
-                  accessibilityLabel={isPlaying ? `Pause ${sc.title}` : `Play ${sc.title}`}
-                >
-                  <LinearGradient
-                    colors={[c1, c2]}
-                    start={{ x: 0.1, y: 0 }}
-                    end={{ x: 0.9, y: 1 }}
-                    style={StyleSheet.absoluteFill}
-                  />
-                  <View style={[styles.tileGlow, { backgroundColor: glow }]} pointerEvents="none" />
-                  <View style={[styles.tileGlow2, { borderColor: glow }]} pointerEvents="none" />
-                  <View style={[styles.tilePlay, isPlaying && styles.tilePlayOn]}>
-                    {isLoading ? (
-                      <ActivityIndicator size="small" color="#EEF3EE" />
-                    ) : (
-                      <Icon
-                        name={isPlaying ? 'pause' : 'play'}
-                        size={15}
-                        color="#EEF3EE"
-                        style={!isPlaying ? styles.playNudge : undefined}
-                      />
-                    )}
-                  </View>
-                  <LinearGradient
-                    colors={['rgba(5,10,8,0)', 'rgba(5,10,8,0.55)', 'rgba(5,10,8,0.85)']}
-                    locations={[0, 0.45, 1]}
-                    style={styles.tileScrim}
-                    pointerEvents="none"
-                  />
-                  <View style={styles.tileCopy}>
-                    <Text style={styles.tileTitle} numberOfLines={2}>
-                      {sc.title}
-                    </Text>
-                    <Text style={styles.tileSub}>
-                      {isLoading ? 'Loading…' : isPlaying ? 'Playing' : ' '}
-                    </Text>
-                    <Pressable
-                      onPress={() => chooseBed(sc)}
-                      hitSlop={6}
-                      style={({ pressed }) => [
-                        styles.bedPill,
-                        bedId === sc.id && styles.bedPillOn,
-                        pressed && styles.pressed,
-                      ]}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: bedId === sc.id }}
-                      accessibilityLabel={
-                        bedId === sc.id
-                          ? `${sc.title} plays under your resets. Tap to use Cosmic Waves`
-                          : `Use ${sc.title} as background for resets`
-                      }
-                      testID={`use-bed-${sc.id}`}
-                    >
-                      {bedId === sc.id ? <Icon name="checkmark" size={11} color="#8FD1A8" /> : null}
-                      <Text
-                        style={[styles.bedPillT, bedId === sc.id && styles.bedPillTOn]}
-                        numberOfLines={1}
-                      >
-                        {bedId === sc.id ? 'Under resets' : 'Use as background'}
-                      </Text>
-                    </Pressable>
-                  </View>
-                </Pressable>
-              )
-            })}
+          <View style={st.sectionHead}>
+            <Text style={st.h2}>For winding down</Text>
+            <Text variant="caption" tone="secondary">
+              Set a timer and let it fade
+            </Text>
+          </View>
+          <View style={st.grid}>
+            {sleep.map((sc) => (
+              <Cover key={sc.id} scape={sc} active={playingId === sc.id} loading={loadingId === sc.id} onPress={() => void play(sc)} />
+            ))}
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -413,390 +520,99 @@ export default function SoundTherapyScreen({ navigation }: Props) {
   )
 }
 
-const PLAY_FILL = PraaniTheme.primary
+const st = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 620, overflow: 'hidden' },
+  blurBg: { opacity: 1, ...(Platform.OS === 'web' ? ({ filter: 'blur(28px)', transform: [{ scale: 1.2 }] } as object) : {}) },
+  fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  scroll: { paddingHorizontal: 20, paddingTop: 18 },
+  kicker: { color: C.accent, letterSpacing: 2, fontFamily: Theme.fonts.textSemiBold },
+  h1: { fontFamily: Theme.fonts.display, fontSize: 36, lineHeight: 42, color: C.textPrimary, marginTop: 6 },
+  sub: { marginTop: 8, maxWidth: 340 },
+  h2: { fontFamily: Theme.fonts.displayMedium, fontSize: 22, lineHeight: 28, color: C.textPrimary },
+  sectionHead: { marginTop: 30, marginBottom: 14, gap: 2 },
+  err: { color: C.danger, marginTop: 12 },
 
-/** Abstract art per loop (no stock people): [top, bottom, glow]. Forest-led, one warm accent. */
-const SCAPE_ART: [string, string, string][] = [
-  ['#2A4A3B', '#0F1C17', 'rgba(143,209,168,.38)'], // rain
-  ['#1F3B30', '#0B1411', 'rgba(143,209,168,.28)'], // waves
-  ['#2A4A3B', '#0F1C17', 'rgba(143,209,168,.38)'], // river
-  ['#4A3F25', '#16130C', 'rgba(233,201,139,.34)'], // fireplace
-  ['#34523F', '#101A14', 'rgba(168,216,143,.30)'], // chimes
-  ['#1F3B30', '#0B1411', 'rgba(143,209,168,.28)'],
-  ['#2A4A3B', '#0F1C17', 'rgba(143,209,168,.38)'],
-  ['#4A3F25', '#16130C', 'rgba(233,201,139,.34)'],
-  ['#34523F', '#101A14', 'rgba(168,216,143,.30)'],
-  ['#1F3B30', '#0B1411', 'rgba(143,209,168,.28)'],
-  ['#34523F', '#101A14', 'rgba(168,216,143,.30)'],
-  ['#2A4A3B', '#0F1C17', 'rgba(143,209,168,.38)'],
-]
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: PraaniTheme.canvas },
-  safe: { flex: 1 },
-  scroll: {
-    paddingHorizontal: 24,
-    paddingTop: 40,
-  },
-  header: {
-    marginBottom: 20,
-  },
-  title: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 32,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.6,
-    lineHeight: 38,
-  },
-  sub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 15,
-    color: HomeStudioTheme.textSecondary,
-    lineHeight: 21,
-    marginTop: 4,
-  },
-  playbackError: {
-    marginHorizontal: 20,
-    marginBottom: 12,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: 'rgba(242, 160, 151, 0.1)',
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: '#F2A097',
-    textAlign: 'center',
-  },
-  playerCard: {
-    borderRadius: HomeStudioTheme.cardRadius,
-    backgroundColor: PraaniTheme.card,
-    borderWidth: 1,
-    borderColor: HomeStudioTheme.accentLine,
-    padding: 14,
-    marginBottom: 24,
-    ...PraaniTheme.shadowCard,
-  },
-  playerTop: {
-    flexDirection: 'row',
+  player: {
+    marginTop: 22,
+    borderRadius: 30,
+    overflow: 'hidden',
     alignItems: 'center',
-    gap: 12,
+    paddingTop: 26,
+    paddingBottom: 22,
+    paddingHorizontal: 18,
+    borderWidth: 1,
+    borderColor: 'rgba(238,243,238,0.10)',
+    backgroundColor: C.surface,
   },
-  playerArt: {
-    width: 64,
-    height: 64,
-    borderRadius: 14,
-    backgroundColor: '#14231D',
+  stage: { width: STAGE, height: STAGE, alignItems: 'center', justifyContent: 'center' },
+  halo: { position: 'absolute', width: 230, height: 230, borderRadius: 115, ...(Platform.OS === 'web' ? ({ filter: 'blur(36px)' } as object) : {}) },
+  disc: {
+    width: 216,
+    height: 216,
+    borderRadius: 108,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(238,243,238,0.18)',
   },
-  playerArtFallback: {
-    backgroundColor: HomeStudioTheme.muted,
-  },
-  playerMeta: {
-    flex: 1,
-    minWidth: 0,
-  },
-  playerEyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    color: PraaniTheme.primary,
-    marginBottom: 4,
-  },
-  playerTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 17,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.2,
-    lineHeight: 22,
-  },
-  playerHint: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HomeStudioTheme.textMuted,
-    marginTop: 2,
-  },
-  playerStop: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+  discImg: { width: '100%', height: '100%', resizeMode: 'cover' },
+  eyebrow: { marginTop: 18, letterSpacing: 2, fontFamily: Theme.fonts.textSemiBold },
+  playerTitle: { fontFamily: Theme.fonts.display, fontSize: 30, lineHeight: 36, color: C.textPrimary, marginTop: 4 },
+  playerSub: { marginTop: 2 },
+  bigBtn: {
+    marginTop: 16,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: C.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: PLAY_FILL,
+    shadowColor: C.accent,
+    shadowOpacity: 0.45,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 6 },
   },
-  volumeBlock: {
-    marginTop: 14,
-    paddingTop: 14,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: PraaniTheme.border,
-  },
-  volumeLabel: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: PraaniTheme.sub,
-    marginBottom: 10,
-  },
-  volumeChips: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  volChip: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: PraaniTheme.border,
-    backgroundColor: PraaniTheme.canvas,
-  },
-  volChipOn: {
-    backgroundColor: HomeStudioTheme.accentWash,
-    borderColor: PraaniTheme.primary,
-  },
-  volChipText: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: PraaniTheme.sub,
-  },
-  volChipTextOn: {
-    color: PraaniTheme.primary,
-  },
-  sectionLabel: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    color: HomeStudioTheme.textMuted,
-    marginBottom: 10,
-  },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  ctlBlock: { alignSelf: 'stretch', marginTop: 20 },
+  ctlHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingLeft: 2 },
+  seg: { flexDirection: 'row', padding: 4, borderRadius: 999, backgroundColor: 'rgba(238,243,238,0.06)', gap: 4 },
+  segItem: { minHeight: 38, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: 'rgba(143,209,168,0.22)' },
+  segText: { color: C.textSecondary, fontFamily: Theme.fonts.textMedium },
+  segTextOn: { color: C.textPrimary, fontFamily: Theme.fonts.textSemiBold },
+
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 14 },
+  tileWrap: { width: '48.2%' },
+  wideWrap: { width: '100%' },
   tile: {
-    width: '48.4%',
-    aspectRatio: 1.08,
-    borderRadius: 22,
+    aspectRatio: 0.78,
+    borderRadius: 24,
     overflow: 'hidden',
-    padding: 14,
-    justifyContent: 'flex-end',
-    ...(Platform.OS === 'web'
-      ? ({
-          boxShadow: '0 12px 28px rgba(220,235,225,.16), inset 0 1px 0 rgba(255,255,255,.10)',
-        } as object)
-      : {
-          shadowColor: '#EEF3EE',
-          shadowOpacity: 0.16,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: 6 },
-          elevation: 3,
-        }),
-  },
-  tileOn: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,.55)' },
-  bedCard: {
-    borderRadius: 22,
-    overflow: 'hidden',
-    padding: 16,
-    marginBottom: 20,
-    ...(Platform.OS === 'web'
-      ? ({
-          boxShadow: '0 14px 30px rgba(18,32,26,.20), inset 0 1px 0 rgba(255,255,255,.10)',
-        } as object)
-      : {
-          shadowColor: '#14231D',
-          shadowOpacity: 0.2,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: 6 },
-          elevation: 3,
-        }),
-  },
-  bedGlow: {
-    position: 'absolute',
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    right: -50,
-    top: -90,
-    backgroundColor: 'rgba(159,208,176,.22)',
-    ...(Platform.OS === 'web' ? ({ filter: 'blur(26px)' } as object) : {}),
-  },
-  bedTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  bedIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,.10)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,.30)',
-  },
-  bedMeta: { flex: 1, minWidth: 0 },
-  bedEyebrow: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.3,
-    color: 'rgba(200,230,210,.80)',
-  },
-  bedTitle: {
-    fontFamily: DisplayFonts.regular,
-    fontSize: 19,
-    lineHeight: 24,
-    color: '#EEF3EE',
-    letterSpacing: -0.2,
-    marginTop: 2,
-  },
-  bedSub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    lineHeight: 16,
-    color: 'rgba(238,243,238,.62)',
-    marginTop: 2,
-  },
-  bedReset: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 999,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,.40)',
-    backgroundColor: 'rgba(255,255,255,.08)',
-  },
-  bedResetT: { fontFamily: HomeFonts.semiBold, fontSize: 14, color: '#EEF3EE' },
-  bedHint: {
-    marginTop: 12,
-    paddingTop: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,.14)',
-  },
-  bedHintT: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    lineHeight: 16,
-    color: 'rgba(238,243,238,.62)',
-  },
-  bedHintLink: { fontFamily: HomeFonts.semiBold, color: '#8FD1A8' },
-  bedPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 4,
-    marginTop: 8,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,.12)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,.34)',
-    maxWidth: '100%',
-  },
-  bedPillOn: { backgroundColor: '#14231D', borderColor: 'rgba(220,235,225,0.12)' },
-  bedPillT: { fontFamily: HomeFonts.semiBold, fontSize: 11, color: '#EEF3EE', letterSpacing: 0.1 },
-  bedPillTOn: { color: '#14231D' },
-  tileGlow: {
-    position: 'absolute',
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    top: -26,
-    left: -20,
-    opacity: 0.9,
-    ...(Platform.OS === 'web' ? ({ filter: 'blur(18px)' } as object) : {}),
-  },
-  tileGlow2: {
-    position: 'absolute',
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    right: -60,
-    bottom: -70,
-    borderWidth: StyleSheet.hairlineWidth,
-    opacity: 0.8,
-  },
-  tilePlay: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,.14)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,.35)',
-  },
-  tilePlayOn: { backgroundColor: 'rgba(238,243,238,0.05)' },
-  tileCopy: {},
-  tileScrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '70%' },
-  tileTitle: {
-    color: '#EEF3EE',
-    fontFamily: DisplayFonts.regular,
-    fontSize: 18,
-    lineHeight: 22,
-    letterSpacing: -0.2,
-    paddingRight: 8,
-  },
-  tileSub: {
-    color: 'rgba(238,243,238,.78)',
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    marginTop: 2,
-    letterSpacing: 0.4,
-  },
-  list: {
-    gap: 8,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 16,
-    backgroundColor: PraaniTheme.card,
     borderWidth: 1,
-    borderColor: PraaniTheme.border,
+    borderColor: 'rgba(238,243,238,0.08)',
+    backgroundColor: C.surface,
+    shadowColor: '#000',
+    shadowOpacity: 0.4,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
   },
-  rowOn: {
-    borderColor: HomeStudioTheme.accentLine,
-    backgroundColor: HomeStudioTheme.accentWash,
-  },
-  rowArt: {
-    width: 52,
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: '#14231D',
-  },
-  rowArtFallback: {
-    backgroundColor: HomeStudioTheme.muted,
-  },
-  rowCopy: {
-    flex: 1,
-    minWidth: 0,
-  },
-  rowTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
-    color: PraaniTheme.ink,
-    letterSpacing: -0.2,
-  },
-  rowTitleOn: {
-    color: PraaniTheme.primary,
-  },
-  rowSub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HomeStudioTheme.textMuted,
-    marginTop: 2,
-  },
-  rowAction: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  wide: { aspectRatio: 1.35 },
+  tileTop: { position: 'absolute', top: 12, right: 12 },
+  glass: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(11,20,17,0.45)',
+    borderWidth: 1,
+    borderColor: 'rgba(238,243,238,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: HomeStudioTheme.accentWash,
+    ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(10px)' } as object) : {}),
   },
-  rowActionOn: {
-    backgroundColor: PLAY_FILL,
-  },
-  playNudge: {
-    marginLeft: 2,
-  },
-  pressed: {
-    opacity: Platform.OS === 'web' ? 0.92 : 0.88,
-  },
+  tileCopy: { position: 'absolute', left: 14, right: 14, bottom: 14 },
+  tileTitle: { fontFamily: Theme.fonts.displayMedium, fontSize: 19, lineHeight: 24, color: C.textPrimary },
+  wideTitle: { fontSize: 28, lineHeight: 34 },
+  featEyebrow: { letterSpacing: 2, fontFamily: Theme.fonts.textSemiBold, marginBottom: 4 },
+  tileLine: { color: 'rgba(238,243,238,0.72)', marginTop: 2 },
+  bars: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 16 },
+  bar: { width: 3, height: 16, borderRadius: 2 },
 })

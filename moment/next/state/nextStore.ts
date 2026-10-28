@@ -5,6 +5,8 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { VoiceLang } from '../content/languages'
+import type { SleepEntry } from '../logic/sleep'
+import type { CheckIn } from '../logic/checkin'
 
 async function read<T>(key: string, fallback: T): Promise<T> {
   try {
@@ -157,3 +159,45 @@ export const saveGift = (id: string) => write(GIFT_KEY, { id })
 const NUDGE_KEY = 'praani.next.smartnudge.v1'
 export const loadNudgeDismissed = async () => (await read<{ at?: number }>(NUDGE_KEY, {})).at
 export const dismissNudge = () => write(NUDGE_KEY, { at: Date.now() })
+
+/* ---------- Sleep log (Sleep kit) ---------- */
+const SLEEP_KEY = 'praani.next.sleep.v1'
+export const loadSleep = () => readList<SleepEntry>(SLEEP_KEY)
+export async function addSleep(e: SleepEntry): Promise<SleepEntry[]> {
+  const l = (await loadSleep()).filter((x) => x.day !== e.day)
+  l.push(e)
+  await write(SLEEP_KEY, l.slice(-400))
+  return l
+}
+const WIND_KEY = 'praani.next.winddown.v1'
+export const loadWindDown = () => read<{ min: number }>(WIND_KEY, { min: 30 })
+export const saveWindDown = (min: number) => write(WIND_KEY, { min })
+
+/* ---------- Focus blocks ---------- */
+export interface FocusDone {
+  at: number
+  min: number
+  label?: string
+}
+const FOCUS_KEY = 'praani.next.focus.v1'
+export const loadFocus = () => readList<FocusDone>(FOCUS_KEY)
+export async function logFocus(f: FocusDone): Promise<void> {
+  const l = await loadFocus()
+  l.push(f)
+  await write(FOCUS_KEY, l.slice(-1000))
+}
+
+/* ---------- Mood + energy check-ins ---------- */
+const CHECK_KEY = 'praani.next.checkins.v1'
+export const loadCheckIns = () => readList<CheckIn>(CHECK_KEY)
+export async function addCheckIn(c: CheckIn): Promise<CheckIn[]> {
+  const l = (await loadCheckIns()).filter((x) => x.day !== c.day)
+  l.push(c)
+  await write(CHECK_KEY, l.slice(-800))
+  return l
+}
+
+export function localDay(d = new Date()): string {
+  const p = (v: number) => String(v).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}

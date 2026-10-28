@@ -1,4 +1,5 @@
 import React from 'react'
+import { richCard } from './richCard'
 import { StyleSheet, View } from 'react-native'
 import Theme from '../../../constants/theme'
 import { PressScale, Text } from '../../ds'
@@ -27,7 +28,7 @@ export function ProgramCard({
       onPress={onPress}
       testID="home-course"
       accessibilityLabel={`${title}. ${sub}`}
-      style={s.card}
+      style={[s.card, richCard]}
     >
       <View style={{ flex: 1 }}>
         <Text variant="eyebrow" tone="secondary">

@@ -318,8 +318,8 @@ export const ProductCopy = {
     },
   },
   profile: {
-    title: 'Profile',
-    subtitle: 'Membership, listening and privacy.',
+    title: 'You',
+    subtitle: 'Membership, your day, privacy and help.',
     membership: 'Membership',
     annualPlan: 'Annual plan',
     memberHeadphones: 'Your free Praani earbuds',

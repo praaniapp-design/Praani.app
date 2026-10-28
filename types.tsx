@@ -70,6 +70,11 @@ export type MainStackParamList = {
   ParkThought: undefined
   MeetingCoach: undefined
   Recap: undefined
+  Trust: undefined
+  WorkWords: undefined
+  SleepKit: undefined
+  Focus: undefined
+  EnergyCheckIn: undefined
   Pranayama: undefined
   LifeTracks: undefined
   VoiceLanguage: undefined

@@ -12,6 +12,9 @@ import { rootNavigationRef } from './rootNavigationRef'
 import { stackScreenOptions } from './stackScreenOptions'
 import { initializeAnalytics, logEvent } from '../utils/analytics'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
+import { installAudioGuard, onRouteChange } from '../services/audio/audioGuard'
+
+installAudioGuard()
 
 const PRAANI_NAV_THEME = {
   ...DefaultTheme,
@@ -33,7 +36,10 @@ export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeNa
   }, [])
 
   const handleNavigationStateChange = () => {
-    const currentRouteName = rootNavigationRef.getCurrentRoute()?.name
+    const route = rootNavigationRef.getCurrentRoute()
+    // Leaving a screen (back, browser back, tab switch) always stops its audio.
+    onRouteChange(route?.key)
+    const currentRouteName = route?.name
     void logEvent(currentRouteName ? `Screen:${currentRouteName}` : 'Screen:Unknown')
   }
 

@@ -8,18 +8,17 @@ import { StyleSheet, View } from 'react-native'
 import { Button, Card, Text } from '../../../components/ds'
 import Theme from '../../../constants/theme'
 import { addReminderAt } from '../logic/smartNudge'
-import { loadResetLog, type ResetEntry } from '../../state/resetStore'
+import { loadResetLog } from '../../state/resetStore'
 import { NextShell, Pill, Rise, Stat, ui } from '../components/ui'
-import { fmtHour, summarise, weekRange, yearRange } from '../logic/recap'
+import { fmtHour, summarise, type RecapInput, weekRange, yearRange } from '../logic/recap'
 import {
   loadBookends,
+  loadCheckIns,
   loadDeskLog,
+  loadFocus,
   loadMeetings,
   loadParked,
-  type BookendEntry,
-  type DeskDone,
-  type MeetingDone,
-  type ParkedThought,
+  loadSleep,
 } from '../state/nextStore'
 
 const C = Theme.color
@@ -27,13 +26,7 @@ const C = Theme.color
 export default function RecapScreen(): React.ReactElement {
   const navigation = useNavigation() as unknown as { navigate: (r: string, p?: object) => void }
   const [span, setSpan] = useState<'week' | 'year'>('week')
-  const [data, setData] = useState<{
-    resets: ResetEntry[]
-    bookends: BookendEntry[]
-    parked: ParkedThought[]
-    desk: DeskDone[]
-    meetings: MeetingDone[]
-  } | null>(null)
+  const [data, setData] = useState<RecapInput | null>(null)
   const [nudged, setNudged] = useState(false)
   useFocusEffect(
     useCallback(() => {
@@ -43,8 +36,11 @@ export default function RecapScreen(): React.ReactElement {
         loadParked(),
         loadDeskLog(),
         loadMeetings(),
-      ]).then(([resets, bookends, parked, desk, meetings]) =>
-        setData({ resets, bookends, parked, desk, meetings })
+        loadFocus(),
+        loadSleep(),
+        loadCheckIns(),
+      ]).then(([resets, bookends, parked, desk, meetings, focus, sleep, checkins]) =>
+        setData({ resets, bookends, parked, desk, meetings, focus, sleep, checkins })
       )
     }, [])
   )
@@ -127,7 +123,15 @@ export default function RecapScreen(): React.ReactElement {
               </Card>
             </Rise>
           ) : null}
-          {r.starts + r.closes + r.parked + r.deskMoves + r.meetingsPrepped > 0 ? (
+          {r.starts +
+            r.closes +
+            r.parked +
+            r.deskMoves +
+            r.meetingsPrepped +
+            r.focusBlocks +
+            r.sleepLogged +
+            r.checkIns >
+          0 ? (
             <Rise i={4} style={ui.section}>
               <Text variant="eyebrow" tone="secondary">
                 Your habits
@@ -142,6 +146,9 @@ export default function RecapScreen(): React.ReactElement {
                   ],
                   [r.deskMoves, 'desk moves for your body'],
                   [r.meetingsPrepped, 'meetings prepared for'],
+                  [r.focusBlocks, `focus blocks · ${r.focusMinutes} deep-work minutes`],
+                  [r.sleepLogged, 'nights logged in your sleep log'],
+                  [r.checkIns, 'check-ins with yourself'],
                 ]
                   .filter(([n]) => (n as number) > 0)
                   .map(([n, l], i) => (

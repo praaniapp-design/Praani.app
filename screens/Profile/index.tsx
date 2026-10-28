@@ -1,5 +1,6 @@
 import { RenewalGiftCard } from '../../moment/next/components/RenewalGiftCard'
 import * as React from 'react'
+import { LinearGradient } from 'expo-linear-gradient'
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
@@ -7,7 +8,6 @@ import { StackNavigationProp } from '@react-navigation/stack'
 
 import { AccountSection } from '../../components/billing/AccountSection'
 import { MembershipPitchCard } from '../../components/billing/MembershipPitchCard'
-import { BackgroundMusicCard } from '../../components/settings/BackgroundMusicCard'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
@@ -281,6 +281,11 @@ export default function ProfileScreen({ navigation }: Props) {
 
   return (
     <View style={styles.root}>
+      <LinearGradient
+        colors={['#1D3A2E', 'rgba(11,20,17,0)']}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 420 }}
+        pointerEvents="none"
+      />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <ScrollView
           style={SCREEN_SCROLL_STYLE}
@@ -322,51 +327,64 @@ export default function ProfileScreen({ navigation }: Props) {
             </View>
           ) : null}
 
-          <Text style={styles.sectionLabel}>Listening</Text>
+          <Text style={styles.sectionLabel}>Your day</Text>
           <HabitGlassCard style={styles.listCard}>
-            <BackgroundMusicCard />
-          </HabitGlassCard>
-
-          <HabitGlassCard style={styles.listCard}>
-            <ProfileRow
-              icon="notifications-outline"
-              title="Reminders"
-              subtitle="Pick up to two moments in your day."
-              onPress={() => openMain().navigate('Reminders')}
-            />
-            <ProfileRow
-              icon="stats-chart-outline"
-              title="Your week and year"
-              subtitle="What you did, counted honestly."
-              onPress={() => openMain().navigate('Recap')}
-            />
             <ProfileRow
               icon="sunny-outline"
-              title="Work hours and bookends"
-              subtitle="Start my day and Close my day, fitted to your shift."
+              title="Work hours"
+              subtitle="Start my day and Close my day follow your shift."
               onPress={() => openMain().navigate('Bookend', { kind: 'start' })}
             />
             <ProfileRow
-              icon="language-outline"
+              icon="pulse-outline"
+              title="Check-in"
+              subtitle="Mood and energy in two taps, and a burnout self-check."
+              onPress={() => openMain().navigate('EnergyCheckIn')}
+            />
+            <ProfileRow
+              icon="moon-outline"
+              title="Sleep kit"
+              subtitle="Wind-down, can't sleep, after a night shift."
+              onPress={() => openMain().navigate('SleepKit')}
+            />
+            <ProfileRow
+              icon="calendar-outline"
+              title="Reminders"
+              subtitle="Up to two gentle nudges a day."
+              onPress={() => openMain().navigate('Reminders')}
+            />
+            <ProfileRow
+              icon="volume-high-outline"
               title="Voice language"
-              subtitle="English now. Hindi and Tamil coming."
+              subtitle="English. Hindi and Tamil are coming."
               onPress={() => openMain().navigate('VoiceLanguage')}
             />
             <ProfileRow
               icon="download-outline"
-              title="Offline for the commute"
-              subtitle="Save resets for no-signal rides."
+              title="Offline resets"
+              subtitle="Save a few for no-signal commutes."
               onPress={() => openMain().navigate('Offline')}
+              isLast
             />
+          </HabitGlassCard>
+
+          <Text style={styles.sectionLabel}>Privacy and help</Text>
+          <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="shield-checkmark-outline"
-              title="Privacy"
-              subtitle="What stays on this phone, and what doesn't."
-              onPress={() => openMain().navigate('PrivacyPromise')}
+              title="Privacy in plain words"
+              subtitle="Your office never sees this. What we keep, and why."
+              onPress={() => openMain().navigate('Trust')}
             />
             <ProfileRow
-              icon="call-outline"
-              title="Get real help"
+              icon="help-circle-outline"
+              title={P.support}
+              subtitle="Questions about your plan or earbuds."
+              onPress={() => openMain().navigate('Support')}
+            />
+            <ProfileRow
+              icon="heart-outline"
+              title="Talk to someone now"
               subtitle="Free helplines in India."
               onPress={() => openMain().navigate('GetHelp')}
               isLast
@@ -390,12 +408,6 @@ export default function ProfileScreen({ navigation }: Props) {
                 onPress={() => void requestInstall()}
               />
             ) : null}
-            <ProfileRow
-              icon="help-circle-outline"
-              title={P.support}
-              subtitle="Questions, your data, contact us."
-              onPress={() => openMain().navigate('Support')}
-            />
             <ProfileRow
               icon="information-circle-outline"
               title={P.about}
@@ -462,7 +474,7 @@ const styles = StyleSheet.create({
     color: PraaniTheme.muted,
     textTransform: 'uppercase',
     marginBottom: 10,
-    marginTop: 4,
+    marginTop: 20,
   },
   listCard: {
     paddingHorizontal: 4,

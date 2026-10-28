@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
+import { Dimensions, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
@@ -28,6 +29,8 @@ import type { MainStackParamList } from '../../types'
 import { getMoodFlowById } from '../../data/moodFlows'
 import { checkinToMoodPill, HOME_MOOD_PILLS } from '../../utils/homeMoodPills'
 import { practiceDayKey } from '../../utils/practiceDayKey'
+import { activityDays, loadActivity, streakFrom } from '../../moment/logic/activityStreak'
+import { loadBookends, loadDeskLog, loadMeetings } from '../../moment/next/state/nextStore'
 
 /** Habits are retired from the user path (routes redirect Home). */
 const SHOW_LEGACY_HABITS = false as boolean
@@ -85,6 +88,47 @@ export default function StatsScreen() {
       }
     }, [])
   )
+  // Every real log on this phone counts toward the streak: sessions, resets and the minute button,
+  // guided voice (bookends, desk, meeting prep, pranayama, tracks), bookend saves, desk moves, meeting prep.
+  const [extraTimes, setExtraTimes] = React.useState<number[]>([])
+  useFocusEffect(
+    React.useCallback(() => {
+      let live = true
+      void Promise.all([loadActivity(), loadBookends(), loadDeskLog(), loadMeetings()])
+        .then(([a, b, d, m]) => {
+          if (live) setExtraTimes([...a, ...b, ...d, ...m].map((x) => x.at))
+        })
+        .catch(() => undefined)
+      return () => {
+        live = false
+      }
+    }, [])
+  )
+  const completedSessions = useAppSelector((s) => s.yoga?.completedSessions ?? [])
+  const realDays = React.useMemo(
+    () =>
+      activityDays(
+        completedSessions.map((s) => s.completedAt),
+        resetLog.map((r) => r.at),
+        extraTimes
+      ),
+    [completedSessions, resetLog, extraTimes]
+  )
+  const realStreak = React.useMemo(() => streakFrom(realDays), [realDays])
+  const realWeek = React.useMemo(() => {
+    const today = new Date()
+    const todayKey = practiceDayKey(today)
+    const dow = today.getDay()
+    const monday = new Date(today)
+    monday.setDate(today.getDate() + (dow === 0 ? -6 : 1 - dow))
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(monday)
+      d.setDate(monday.getDate() + i)
+      const key = practiceDayKey(d)
+      return { letter: 'SMTWTFS'[d.getDay()], done: realDays.has(key), isToday: key === todayKey }
+    })
+  }, [realDays])
+
   const resetSummary = React.useMemo(
     () => summariseResets(resetLog, rangeStart(range)),
     [resetLog, range]
@@ -139,10 +183,15 @@ export default function StatsScreen() {
     [navigation]
   )
 
-  const nothingYet = stats.sessions === 0 && activeHabits.length === 0
+  const nothingYet = stats.sessions === 0 && activeHabits.length === 0 && realDays.size === 0
 
   return (
     <View style={styles.root}>
+      <LinearGradient
+        colors={['#1D3A2E', 'rgba(11,20,17,0)']}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 420 }}
+        pointerEvents="none"
+      />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <ScrollView
           style={SCREEN_SCROLL_STYLE}
@@ -151,7 +200,9 @@ export default function StatsScreen() {
         >
           <Text style={styles.title}>Progress</Text>
           <Text style={styles.subtitle}>
-            {nothingYet ? 'Nothing yet.' : 'Your resets, adding up.'}
+            {nothingYet
+              ? 'Only what you actually do shows up here. No estimates.'
+              : 'Counted from what you actually did on this phone.'}
           </Text>
 
           {nothingYet ? (
@@ -161,45 +212,56 @@ export default function StatsScreen() {
               accessibilityRole="button"
               accessibilityLabel="Open Moment — about 90 seconds"
             >
+              <Image source={require('../../assets/images/sounds/calm.jpg')} style={styles.emptyArt} resizeMode="cover" />
+              <LinearGradient
+                colors={['rgba(11,20,17,0)', 'rgba(11,20,17,0.35)', 'rgba(11,20,17,0.94)']}
+                locations={[0, 0.5, 1]}
+                style={StyleSheet.absoluteFill}
+              />
+              <View style={{ height: 150 }} />
               <Text style={styles.emptyHeroTitle}>One Moment for right now.</Text>
-              <Text style={styles.emptyHeroBody}>About a minute. Your streak starts here.</Text>
+              <Text style={styles.emptyHeroBody}>About a minute. Your first one starts your streak and your week.</Text>
               <View style={styles.emptyHeroCta}>
                 <Text style={styles.emptyHeroCtaText}>Open Moment</Text>
               </View>
             </Pressable>
           ) : null}
 
-          {!nothingYet ? (
-            <View style={{ marginTop: 16 }}>
-              <WeekCard
-                week={weekSummary}
-                canPlay={(id) => canPlayReset(id, entitlement)}
-                onOpenReset={(trackId) => {
-                  const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
-                  const nav =
-                    parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
-                  nav.navigate('MomentHome', { trackId })
-                }}
-                testID="progress-week-card"
-              />
-            </View>
+          {nothingYet ? (
+            <>
+              <Text style={styles.sectionLabel}>What will show up here</Text>
+              <View style={styles.ghostRow}>
+                {[
+                  { i: 'flame-outline', t: 'Streak', s: 'Days you did anything, even one minute.' },
+                  { i: 'calendar-outline', t: 'Your week', s: 'What you did and what helped.' },
+                  { i: 'stats-chart-outline', t: 'Your year', s: 'A recap built from your own use.' },
+                ].map((g) => (
+                  <View key={g.t} style={styles.ghost}>
+                    <Icon name={g.i as never} size={16} color={PraaniTheme.primary} />
+                    <Text style={styles.ghostT}>{g.t}</Text>
+                    <Text style={styles.ghostS}>{g.s}</Text>
+                  </View>
+                ))}
+              </View>
+            </>
           ) : null}
 
           {/* Streak and the week live in one card — they are the same idea. */}
-          <View style={[styles.heroCard, nothingYet && styles.heroCardMuted]}>
+          {realDays.size === 0 ? null : (
+          <View style={styles.heroCard}>
             <View style={styles.heroTop}>
-              <Text style={styles.heroNumber}>{stats.streak}</Text>
+              <Text style={styles.heroNumber}>{realStreak}</Text>
               <View style={styles.heroMeta}>
                 <Text style={styles.heroLabel}>day streak</Text>
                 <Text style={styles.heroSub}>
-                  {stats.week.filter((d) => d.done).length} of 7 days this week
+                  {realWeek.filter((d) => d.done).length} of 7 days this week
                 </Text>
               </View>
               <Icon name="flame" size={22} color={PraaniTheme.primary} />
             </View>
 
             <View style={styles.weekRow}>
-              {stats.week.map((d, i) => (
+              {realWeek.map((d, i) => (
                 <View key={i} style={styles.weekDay}>
                   <View
                     style={[
@@ -217,6 +279,24 @@ export default function StatsScreen() {
               ))}
             </View>
           </View>
+
+          )}
+
+          {!nothingYet ? (
+            <View style={{ marginTop: 16 }}>
+              <WeekCard
+                week={weekSummary}
+                canPlay={(id) => canPlayReset(id, entitlement)}
+                onOpenReset={(trackId) => {
+                  const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
+                  const nav =
+                    parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
+                  nav.navigate('MomentHome', { trackId })
+                }}
+                testID="progress-week-card"
+              />
+            </View>
+          ) : null}
 
           {nothingYet ? null : (
             <>
@@ -242,6 +322,25 @@ export default function StatsScreen() {
                 <StatTile value={formatMinutes(stats.minutes)} label="Practised" />
                 <StatTile value={`${stats.activeDays}`} label="Active days" />
               </View>
+
+              <Pressable
+                onPress={() => {
+                  const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
+                  const nav =
+                    parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
+                  ;(nav as unknown as { navigate: (r: string) => void }).navigate('Recap')
+                }}
+                style={styles.recapRow}
+                accessibilityRole="button"
+                accessibilityLabel="Open your week and year recap"
+                testID="progress-recap-link"
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.recapTitle}>Your week and your year</Text>
+                  <Text style={styles.recapSub}>A recap of what you did and what helped.</Text>
+                </View>
+                <Icon name="chevron-forward" size={16} color={PraaniTheme.muted} />
+              </Pressable>
 
               {MODALITIES.filter((m) => stats.byModality[m.key] > 0).length > 1 ? (
                 <>
@@ -384,6 +483,19 @@ function EmptyBlock({ title, body }: { title: string; body: string }) {
 }
 
 const styles = StyleSheet.create({
+  recapRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+  },
+  recapTitle: { fontFamily: DisplayFonts.medium, fontSize: 18, color: PraaniTheme.ink },
+  recapSub: { fontFamily: HomeFonts.medium, fontSize: 13, color: PraaniTheme.muted, marginTop: 3 },
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 24, paddingTop: 32 },
@@ -414,7 +526,22 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
 
+  emptyArt: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  ghostRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  ghost: {
+    flex: 1,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(143,209,168,0.22)',
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    gap: 6,
+  },
+  ghostT: { fontFamily: HomeFonts.semiBold, fontSize: 13, color: PraaniTheme.ink },
+  ghostS: { fontFamily: HomeFonts.medium, fontSize: 12, lineHeight: 16, color: PraaniTheme.muted },
   emptyHero: {
+    overflow: 'hidden',
     backgroundColor: '#14231D',
     borderWidth: 1,
     borderColor: 'rgba(143,209,168,0.08)',

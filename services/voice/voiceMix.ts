@@ -10,19 +10,18 @@ const KEY = 'praani.voiceMix.v1'
 /** First-run defaults: voice ON everywhere. Chime ON for yoga pose changes, OFF for Breathe (the voice is the cue). */
 export const MIX_DEFAULTS: Record<MixScope, VoiceMix> = {
   yoga: { voice: true, chime: true, music: false },
-  breathe: { voice: true, chime: false, music: true },
+  breathe: { voice: true, chime: false, music: false },
 }
 
 export function resolveMix(scope: MixScope, stored: Stored | null, musicDefault?: boolean): VoiceMix {
   const base = { ...MIX_DEFAULTS[scope] }
-  if (musicDefault != null) {
-    base.music = musicDefault
-  }
+  void musicDefault
   const s = stored?.[scope]
   return {
     voice: typeof s?.voice === 'boolean' ? s.voice : base.voice,
     chime: typeof s?.chime === 'boolean' ? s.chime : base.chime,
-    music: typeof s?.music === 'boolean' ? s.music : base.music,
+    // Voice only: no music bed under guided voice (it masked the voice). Stored music choices are ignored.
+    music: false,
   }
 }
 

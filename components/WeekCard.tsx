@@ -1,4 +1,5 @@
 /** "Your week": private on-device summary card (Home on Fri–Sun, always in Progress). Real logged data only. */
+import { richCard } from './home/v3/richCard'
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Button, Card, Text } from './ds'
@@ -27,7 +28,7 @@ export function WeekCard({
 
   if (!week.enough) {
     return (
-      <Card testID={`${testID}-empty`}>
+      <Card testID={`${testID}-empty`} style={richCard as never}>
         <Text variant="eyebrow" tone="secondary">
           Your week
         </Text>
@@ -48,7 +49,7 @@ export function WeekCard({
   }
 
   return (
-    <Card testID={testID}>
+    <Card testID={testID} style={richCard as never}>
       <Text variant="eyebrow" tone="secondary">
         Your week
       </Text>

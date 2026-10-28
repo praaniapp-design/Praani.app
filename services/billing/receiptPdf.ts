@@ -101,7 +101,7 @@ export function receiptFinancialYear(paidAt: string) {
 /** Words kept lowercase mid-name, so orgs read "House of Acme". */
 const PARTICLES = new Set(['of', 'and', 'the', 'for', 'at', 'in', 'on', 'to', 'de', 'da'])
 
-/** Names arrive as typed ("bala", "bob"); a receipt should not shout or mumble. */
+/** Names arrive as typed ("asha", "bob"); a receipt should not shout or mumble. */
 export function titleCase(raw: string): string {
   const words = raw.trim().split(/\s+/).filter(Boolean)
   return words
