@@ -145,6 +145,10 @@ export function DeskDueCard({ move, onPress }: { move: DeskMove; onPress: () => 
 }
 
 export type ToolId =
+  | 'WorkWords'
+  | 'Focus'
+  | 'EnergyCheckIn'
+  | 'SleepKit'
   | 'ParkThought'
   | 'MeetingCoach'
   | 'DeskBody'
@@ -152,6 +156,30 @@ export type ToolId =
   | 'LifeTracks'
   | 'Recap'
 const TOOLS: { id: ToolId; title: string; sub: string; glyph: string }[] = [
+  {
+    id: 'WorkWords',
+    title: 'Work words',
+    sub: 'Say no, soften an email',
+    glyph: 'M5 19c4-1 7-3.5 9.5-7L19 5c-4 .5-8 3-10 7l-2 4M5 19l3-3',
+  },
+  {
+    id: 'Focus',
+    title: 'Focus block',
+    sub: '25, 50 or 90 minutes',
+    glyph: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+  },
+  {
+    id: 'EnergyCheckIn',
+    title: 'Check-in',
+    sub: 'Mood and energy, two taps',
+    glyph: 'M3 12h4l2-5 4 10 2-5h6',
+  },
+  {
+    id: 'SleepKit',
+    title: 'Sleep kit',
+    sub: "Wind-down, can't sleep",
+    glyph: 'M15.5 4.5a8 8 0 1 0 4 14.6 6.5 6.5 0 0 1-4-14.6z',
+  },
   {
     id: 'ParkThought',
     title: 'Park the thought',
@@ -190,20 +218,25 @@ const TOOLS: { id: ToolId; title: string; sub: string; glyph: string }[] = [
   },
 ]
 
-export function ToolsRow({ onOpen }: { onOpen: (id: ToolId) => void }) {
+export function ToolsRow({ onOpen, now }: { onOpen: (id: ToolId) => void; now?: Date }) {
+  const h = (now ?? new Date()).getHours()
+  const night = h >= 21 || h < 5
+  const list = night
+    ? [...TOOLS].sort((a, b) => (a.id === 'SleepKit' ? -1 : b.id === 'SleepKit' ? 1 : 0))
+    : TOOLS
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ gap: 12, paddingRight: 8 }}
     >
-      {TOOLS.map((t) => (
+      {list.map((t) => (
         <PressScale
           key={t.id}
           onPress={() => onOpen(t.id)}
           accessibilityLabel={`${t.title}. ${t.sub}`}
           testID={`home-tool-${t.id}`}
-          style={s.tool}
+          style={[s.tool, Platform.OS === 'web' ? toolWeb : null]}
         >
           <Svg width={26} height={26} viewBox="0 0 24 24">
             <Path
@@ -226,6 +259,11 @@ export function ToolsRow({ onOpen }: { onOpen: (id: ToolId) => void }) {
     </ScrollView>
   )
 }
+
+const toolWeb = {
+  backgroundImage: 'linear-gradient(160deg, rgba(143,209,168,0.08) 0%, rgba(20,35,29,0) 60%)',
+  boxShadow: '0 10px 26px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.05)',
+} as object
 
 const s = StyleSheet.create({
   mb: {

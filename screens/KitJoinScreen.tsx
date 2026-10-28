@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { TrustStrip } from '../moment/next/components/TrustStrip'
 import { clearPendingEntryPath } from '../utils/pendingEntryPath'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
@@ -1446,6 +1447,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 </Text>
               ) : null}
               {fieldErrors.terms ? <Text style={styles.error}>{fieldErrors.terms}</Text> : null}
+              {flow === 'plan' || flow === 'details' ? (
+                <TrustStrip onOpen={() => (navigation as unknown as { navigate: (r: string) => void }).navigate('Trust')} />
+              ) : null}
               {flow === 'details' ? <Text style={styles.payNote}>{C.payReassurance}</Text> : null}
               <Button
                 label={footerLabel}

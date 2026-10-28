@@ -1,7 +1,7 @@
 /** Shared building blocks for the next-phase screens. Evergreen Night tokens only. */
 import { useNavigation } from '@react-navigation/native'
 import React from 'react'
-import { Animated, StyleSheet, View, type ViewStyle } from 'react-native'
+import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { BackLink } from '../../../components/common/BackLink'
 import { PressScale, Screen, Text, useEntrance } from '../../../components/ds'
 import Theme from '../../../constants/theme'
@@ -16,7 +16,7 @@ export function Rise({
 }: {
   i: number
   children: React.ReactNode
-  style?: ViewStyle
+  style?: StyleProp<ViewStyle>
 }) {
   const a = useEntrance(i)
   return <Animated.View style={[a, style]}>{children}</Animated.View>

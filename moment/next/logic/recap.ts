@@ -4,7 +4,15 @@
  */
 import type { ResetEntry } from '../../state/resetStore'
 import { RESET_BY_ID } from '../../content/resets'
-import type { BookendEntry, DeskDone, MeetingDone, ParkedThought } from '../state/nextStore'
+import type {
+  BookendEntry,
+  DeskDone,
+  FocusDone,
+  MeetingDone,
+  ParkedThought,
+} from '../state/nextStore'
+import type { SleepEntry } from './sleep'
+import type { CheckIn } from './checkin'
 
 export interface RecapInput {
   resets: ResetEntry[]
@@ -12,6 +20,9 @@ export interface RecapInput {
   parked: ParkedThought[]
   desk: DeskDone[]
   meetings: MeetingDone[]
+  focus?: FocusDone[]
+  sleep?: SleepEntry[]
+  checkins?: CheckIn[]
 }
 
 export interface Recap {
@@ -29,6 +40,10 @@ export interface Recap {
   parkedLighter: number
   deskMoves: number
   meetingsPrepped: number
+  focusBlocks: number
+  focusMinutes: number
+  sleepLogged: number
+  checkIns: number
   busiestHour: number | null
   empty: boolean
 }
@@ -53,6 +68,10 @@ export function summarise(input: RecapInput, from: number, to: number): Recap {
   const parked = input.parked.filter((p) => inR(p.at))
   const desk = input.desk.filter((d) => inR(d.at)).length
   const meetings = input.meetings.filter((m) => inR(m.at)).length
+  const focus = (input.focus ?? []).filter((f) => inR(f.at))
+  const sleepN = (input.sleep ?? []).filter((e) => inR(e.at)).length
+  const checks = (input.checkins ?? []).filter((c) => inR(c.at))
+  checks.forEach((c) => days.add(c.day))
   const out: Recap = {
     from,
     to,
@@ -68,11 +87,24 @@ export function summarise(input: RecapInput, from: number, to: number): Recap {
     parkedLighter: parked.filter((p) => p.revisited === 'lighter' || p.revisited === 'done').length,
     deskMoves: desk,
     meetingsPrepped: meetings,
+    focusBlocks: focus.length,
+    focusMinutes: focus.reduce((a, f) => a + f.min, 0),
+    sleepLogged: sleepN,
+    checkIns: checks.length,
     busiestHour: usualStressHour(r),
     empty: false,
   }
   out.empty =
-    out.resets + out.starts + out.closes + out.parked + out.deskMoves + out.meetingsPrepped === 0
+    out.resets +
+      out.starts +
+      out.closes +
+      out.parked +
+      out.deskMoves +
+      out.meetingsPrepped +
+      out.focusBlocks +
+      out.sleepLogged +
+      out.checkIns ===
+    0
   return out
 }
 

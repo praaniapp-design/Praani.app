@@ -54,6 +54,7 @@ import { PracticeCards } from '../../components/home/v3/PracticeCards'
 import { ProgramCard } from '../../components/home/v3/ProgramCard'
 import { WeekStrip } from '../../components/home/v3/WeekStrip'
 import { homeProgramCopy } from '../../components/home/v2/HomeProgramCard'
+import { HomeBackdrop } from '../../components/home/v3/HomeBackdrop'
 import { BookendCard, DeskDueCard, MomentButton, ToolsRow } from '../../moment/next/components/HomeNext'
 import { warmMomentTracks } from '../../moment/next/components/MomentNowFlow'
 import { useDeskTimer } from '../../moment/next/components/useDeskTimer'
@@ -236,6 +237,7 @@ export default function HomeScreen(): React.ReactElement {
     <View style={{ flex: 1 }} testID="home-v3">
       <Screen>
         <View style={[s.col, wide && s.colWide]}>
+          <HomeBackdrop now={now} />
           <Rise i={0}>{header}</Rise>
           {dueMoment ? (
             <Rise i={1} style={{ marginTop: 20 }}>
@@ -317,7 +319,7 @@ export default function HomeScreen(): React.ReactElement {
 
           <Rise i={4} style={s.section}>
             <SectionHead title="For your workday" sub="Small tools for the moments in between." />
-            <ToolsRow onOpen={(id) => navigateMain(id)} />
+            <ToolsRow now={now} onOpen={(id) => navigateMain(id)} />
           </Rise>
 
           <Rise i={4} style={s.section}>

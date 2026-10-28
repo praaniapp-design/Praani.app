@@ -69,3 +69,15 @@ Routes (deep links): `/now`, `/day`, `/desk`, `/park`, `/meeting`, `/recap`, `/p
   - Real clip lengths are written to `NEXT_VOICE_SEC`, and the tiles show them.
 - **Welcome:** "Try it now · 60 seconds" is the only filled button. Saving the name is an outline "Save my name and continue", with Skip and Sign in below.
 - **Fonts:** Noto Sans Tamil Medium (74 KB) and a Noto Devanagari subset are bundled and loaded only on Voice language (OFL, `assets/fonts/NOTO-LICENSE.txt`).
+
+## Next 5 + premium Home (28 Oct, afternoon) — preview only, no paid API
+All on-device (AsyncStorage) unless noted. Payments/OTP logic untouched (KitJoin only gains a TrustStrip link).
+- **Trust pack** `/trust` (`screens/TrustScreen`, copy `content/trust.ts`): plain-words privacy, "When you pay" (one-time, no auto-renew, Razorpay, PDF receipt in You), founder note (Bala Murugan — founder should rewrite in his words). No refund promise, no ratings/reviewers. `TrustStrip` on membership Plan + Details steps; Profile "Privacy in plain words" opens it.
+- **Work words** `/words`: Say no / Soften an email / Ask for leave / Push back. `logic/workWords.ts` templates + rule-based softener + harshness meter. Copy button; nothing saved.
+- **Sleep kit** `/sleep`: Can't sleep (4-in/6-out pacer + existing reset `before-sleep-park-tomorrow` audio + 20-minute rule), wind-down 15–60 min with local bell and "Phone down" screen, after-night-shift plan (`logic/sleep.ts`), sleep log + 7-night bars.
+- **Focus blocks** `/focus`: 25/50/90 with 5/10/15 breaks, local chime (`assets/audio/endingbell1.mp3`), logged to `praani.next.focus.v1` + activity streak, counted in recap.
+- **Check-in** `/check-in`: two taps (mood, energy) + optional one line; week pattern names a drain day only after 5 check-ins over 3 weekdays; 6-question burnout self-check (`logic/checkin.ts`), "reflection, not a diagnosis", heavy answers → Tele-MANAS 14416 / 112 / GetHelp; answers not saved.
+- Recap counts focus blocks/minutes, sleep nights, check-ins. Streak counts focus/sleep/check-in/words via `logActivity`.
+- **Home**: tools row leads with Work words, Focus, Check-in, Sleep kit (Sleep first after 9 PM). Time-of-day painted backdrop (`components/home/v3/HomeBackdrop.tsx`, `assets/images/home/{morning,day,dusk,night}.jpg` 14–25 KB) with one slow blurred drifting light (still under reduced motion). Your practices = painted picture cards (1 large Breathe + Yoga/Walk pair; `assets/images/practices/*.jpg` 20–30 KB), duration chip, frosted play.
+- QA: `__tests__/kits.test.ts`; shots `scripts/shot-next5.mjs`, `scripts/shot-home-next5.mjs` → `shots/next5/`.
+- Not built from the table (needs partners/paid/OAuth): counsellor sessions, AI chat, calendar nudges, buddy, family plan; web push still pending.

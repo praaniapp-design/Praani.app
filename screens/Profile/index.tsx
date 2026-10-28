@@ -336,6 +336,18 @@ export default function ProfileScreen({ navigation }: Props) {
               onPress={() => openMain().navigate('Bookend', { kind: 'start' })}
             />
             <ProfileRow
+              icon="pulse-outline"
+              title="Check-in"
+              subtitle="Mood and energy in two taps, and a burnout self-check."
+              onPress={() => openMain().navigate('EnergyCheckIn')}
+            />
+            <ProfileRow
+              icon="moon-outline"
+              title="Sleep kit"
+              subtitle="Wind-down, can't sleep, after a night shift."
+              onPress={() => openMain().navigate('SleepKit')}
+            />
+            <ProfileRow
               icon="calendar-outline"
               title="Reminders"
               subtitle="Up to two gentle nudges a day."
@@ -360,9 +372,9 @@ export default function ProfileScreen({ navigation }: Props) {
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="shield-checkmark-outline"
-              title="Privacy"
-              subtitle="What stays on this phone, and what doesn't."
-              onPress={() => openMain().navigate('PrivacyPromise')}
+              title="Privacy in plain words"
+              subtitle="Your office never sees this. What we keep, and why."
+              onPress={() => openMain().navigate('Trust')}
             />
             <ProfileRow
               icon="help-circle-outline"

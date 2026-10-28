@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { practiceDayKey } from '../../utils/practiceDayKey'
 
 const KEY = 'praani.activity.v1'
-export type ActivityKind = 'voice' | 'pranayama'
+export type ActivityKind = 'voice' | 'pranayama' | 'focus' | 'sleep' | 'checkin' | 'words'
 export interface ActivityEntry {
   kind: ActivityKind
   id: string
