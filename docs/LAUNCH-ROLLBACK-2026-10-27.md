@@ -95,3 +95,10 @@ Schema (columns, constraints, functions, policies, triggers, RLS), data of `welc
 - Result: PR #8 merged into `bb109098/wellness` main as `ff36135`. Production deployment `e9c81afd-2f1c-4d54-b96f-d62696bafc7d` stuck in the queue; retried as **`c896cedc-1da0-4542-bc45-ac7c4a724ab1`**, deploy success. Entry bundle `AppEntry-78bdae5e1864aae0d6e47850c0d8e324.js` has phase-next text, PARK_AI, BACKEND_V2 and DELETE_ACCOUNT_FN inlined as `"true"`; no old CDN host in bundle, `_headers` or `sw.js`.
 - Verified live: `/`, `/home`, `/welcome`, `/membership`, `/claim`, `/sw.js`, `/manifest.json` 200; `content-security-policy-report-only` only, includes cloudflareinsights; Razorpay and MSG91 scripts 200; one `park-thought` call with Origin praani.app returned 200 with a calm line; test usage rows deleted.
 - Rollback target: `96d366e2-edfc-4c32-b1cd-79189cc10d68`.
+
+### Premium release (2026-10-28)
+- Owner approved go-live with a strict rule: no "founder", no personal name anywhere user-facing. Trust page founder note replaced by a brand promise (no person); comments in shipped source cleaned; guard test `__tests__/noPersonalNames.test.ts`.
+- Content: audio stop-on-leave guard, voice-only guided sessions, You/Sounds/Progress rebuild, streak counts all completions, Sounds v2, five kits (Work words, Sleep, Focus, Check-in, Trust), premium Home art. From `preview/content-v2` 6c5ad98.
+- Rollback tag on the previous main (`ff36135`): `live-backup-2026-10-28-premium`. Previous production deployment: `c896cedc-1da0-4542-bc45-ac7c4a724ab1`.
+- Cloudflare variables unchanged (payments, OTP, BACKEND_V2, DELETE_ACCOUNT_FN, PARK_AI; `CSP_MODE=report-only`).
+- Rollback: Cloudflare Pages deployment `c896cedc-1da0-4542-bc45-ac7c4a724ab1` > Rollback (API `POST .../pages/projects/wellness/deployments/c896cedc-1da0-4542-bc45-ac7c4a724ab1/rollback`).
