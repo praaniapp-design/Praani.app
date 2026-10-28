@@ -2,7 +2,7 @@
  * Your Week / Your Year — built only from what this person did on this phone. No invented numbers:
  * empty sections hide, and a brand-new person sees an honest "your recap starts here".
  */
-import { useFocusEffect, useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native'
 import React, { useCallback, useMemo, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Button, Card, Text } from '../../../components/ds'
@@ -10,6 +10,7 @@ import Theme from '../../../constants/theme'
 import { addReminderAt } from '../logic/smartNudge'
 import { loadResetLog } from '../../state/resetStore'
 import { NextShell, Pill, Rise, Stat, ui } from '../components/ui'
+import { monthPillLabel, monthRange, monthTitle } from '../logic/recapMonth'
 import { fmtHour, summarise, type RecapInput, weekRange, yearRange } from '../logic/recap'
 import {
   loadBookends,
@@ -25,7 +26,9 @@ const C = Theme.color
 
 export default function RecapScreen(): React.ReactElement {
   const navigation = useNavigation() as unknown as { navigate: (r: string, p?: object) => void }
-  const [span, setSpan] = useState<'week' | 'year'>('week')
+  const [span, setSpan] = useState<'week' | 'month' | 'year'>(
+    (useRoute().params as { span?: string } | undefined)?.span === 'month' ? 'month' : 'week'
+  )
   const [data, setData] = useState<RecapInput | null>(null)
   const [nudged, setNudged] = useState(false)
   useFocusEffect(
@@ -46,14 +49,25 @@ export default function RecapScreen(): React.ReactElement {
   )
   const r = useMemo(() => {
     if (!data) return null
-    const [a, b] = span === 'week' ? weekRange(new Date()) : yearRange(new Date())
+    const [a, b] =
+      span === 'week'
+        ? weekRange(new Date())
+        : span === 'month'
+        ? monthRange(new Date())
+        : yearRange(new Date())
     return summarise(data, a, b)
   }, [data, span])
 
   return (
     <NextShell
       eyebrow="Your recap"
-      title={span === 'week' ? 'Your week with Praani' : 'Your Praani year'}
+      title={
+        span === 'week'
+          ? 'Your week with Praani'
+          : span === 'month'
+          ? monthTitle(new Date())
+          : 'Your Praani year'
+      }
       sub="Only what you did, counted honestly. Only you see this."
       testID="recap-screen"
     >
@@ -63,6 +77,12 @@ export default function RecapScreen(): React.ReactElement {
           on={span === 'week'}
           onPress={() => setSpan('week')}
           testID="recap-week"
+        />
+        <Pill
+          label={monthPillLabel(new Date())}
+          on={span === 'month'}
+          onPress={() => setSpan('month')}
+          testID="recap-month"
         />
         <Pill
           label="Last 12 months"

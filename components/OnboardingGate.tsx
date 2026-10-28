@@ -3,6 +3,7 @@ import { Animated, StyleSheet, View } from 'react-native'
 import { useAppSelector } from '../hooks/useAppSelector'
 import OnboardingFlow from '../screens/Onboarding'
 import MainNavigator from '../navigation/MainNavigator'
+import { touchLeadDaily } from '../services/billing/captureOnboardingLead'
 
 /**
  * First launch / sign-out gate.
@@ -14,6 +15,12 @@ export function OnboardingGate() {
   const deviceComplete = useAppSelector((s) => s.billing?.deviceWelcomeComplete ?? false)
 
   const showMain = moodComplete || deviceComplete
+  const phone = useAppSelector((s) => s.billing?.verifiedPhone ?? null)
+
+  // Last active, once a day, for people with a verified mobile (keeps the follow-up list fresh).
+  useEffect(() => {
+    if (showMain && phone) touchLeadDaily(String(phone))
+  }, [showMain, phone])
   const fadeAnim = useRef(new Animated.Value(1)).current
   const lastState = useRef(showMain)
 

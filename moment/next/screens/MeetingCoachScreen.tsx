@@ -110,7 +110,11 @@ export default function MeetingCoachScreen(): React.ReactElement {
       >
         <Rise i={1} style={{ marginTop: 18 }}>
           <GuidedVoice
-            source={{ kind: 'script', id: type.scriptId }}
+            source={
+              type.resetId
+                ? { kind: 'reset', id: type.resetId }
+                : { kind: 'script', id: type.scriptId }
+            }
             onDone={() => setPhase('script')}
           />
           <PressScale

@@ -50,6 +50,24 @@
       "title": "Deep calm",
       "audioUrl": "praani-sound://calm",
       "durationMs": 120000
+    },
+    {
+      "id": "sleep-monsoon",
+      "title": "Monsoon night",
+      "audioUrl": "praani-sound://sleep-monsoon",
+      "durationMs": 1500000
+    },
+    {
+      "id": "sleep-tide",
+      "title": "Slow tide",
+      "audioUrl": "praani-sound://sleep-tide",
+      "durationMs": 1500000
+    },
+    {
+      "id": "sleep-hum",
+      "title": "Still pond",
+      "audioUrl": "praani-sound://sleep-hum",
+      "durationMs": 1500000
     }
   ]
 }

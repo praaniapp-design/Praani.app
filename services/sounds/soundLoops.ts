@@ -37,6 +37,9 @@ const FILES: Record<string, number> = {
   cafe: require('../../assets/audio/sounds/cafe.mp3'),
   'brown-noise': require('../../assets/audio/sounds/brown-noise.mp3'),
   calm: require('../../assets/audio/sounds/calm.mp3'),
+  'sleep-monsoon': require('../../assets/audio/sounds/sleep-monsoon.mp3'),
+  'sleep-tide': require('../../assets/audio/sounds/sleep-tide.mp3'),
+  'sleep-hum': require('../../assets/audio/sounds/sleep-hum.mp3'),
 }
 
 /** −6 dB: −24 LUFS loop → −30 LUFS under the voice, same as Cosmic Waves at 100 %. */
@@ -147,6 +150,48 @@ export const SOUND_LOOPS: SoundLoop[] = [
       author: 'HoliznaCC0',
       source: 'https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/dreamscape/',
       license: 'CC0 1.0',
+    },
+  },
+  {
+    id: 'sleep-monsoon',
+    title: 'Monsoon night',
+    short: 'Monsoon',
+    /** 25-minute sleep bed for the Sounds page only (never under a voice). */
+    durationSec: 1500,
+    bedScale: DEFAULT_BED_SCALE,
+    credit: {
+      work: 'Monsoon night',
+      author: 'Praani',
+      source: 'Generated in-house',
+      license: 'Praani original',
+    },
+  },
+  {
+    id: 'sleep-tide',
+    title: 'Slow tide',
+    short: 'Tide',
+    /** 25-minute sleep bed for the Sounds page only (never under a voice). */
+    durationSec: 1500,
+    bedScale: DEFAULT_BED_SCALE,
+    credit: {
+      work: 'Slow tide',
+      author: 'Praani',
+      source: 'Generated in-house',
+      license: 'Praani original',
+    },
+  },
+  {
+    id: 'sleep-hum',
+    title: 'Still pond',
+    short: 'Pond',
+    /** 25-minute sleep bed for the Sounds page only (never under a voice). */
+    durationSec: 1500,
+    bedScale: DEFAULT_BED_SCALE,
+    credit: {
+      work: 'Still pond',
+      author: 'Praani',
+      source: 'Generated in-house',
+      license: 'Praani original',
     },
   },
 ]

@@ -31,6 +31,7 @@ import { checkinToMoodPill, HOME_MOOD_PILLS } from '../../utils/homeMoodPills'
 import { practiceDayKey } from '../../utils/practiceDayKey'
 import { activityDays, loadActivity, streakFrom } from '../../moment/logic/activityStreak'
 import { loadBookends, loadDeskLog, loadMeetings } from '../../moment/next/state/nextStore'
+import { CheckInTrendCard } from '../../moment/next/components/CheckInTrendCard'
 
 /** Habits are retired from the user path (routes redirect Home). */
 const SHOW_LEGACY_HABITS = false as boolean
@@ -212,7 +213,11 @@ export default function StatsScreen() {
               accessibilityRole="button"
               accessibilityLabel="Open Moment — about 90 seconds"
             >
-              <Image source={require('../../assets/images/sounds/calm.jpg')} style={styles.emptyArt} resizeMode="cover" />
+              <Image
+                source={require('../../assets/images/sounds/calm.jpg')}
+                style={styles.emptyArt}
+                resizeMode="cover"
+              />
               <LinearGradient
                 colors={['rgba(11,20,17,0)', 'rgba(11,20,17,0.35)', 'rgba(11,20,17,0.94)']}
                 locations={[0, 0.5, 1]}
@@ -220,7 +225,9 @@ export default function StatsScreen() {
               />
               <View style={{ height: 150 }} />
               <Text style={styles.emptyHeroTitle}>One Moment for right now.</Text>
-              <Text style={styles.emptyHeroBody}>About a minute. Your first one starts your streak and your week.</Text>
+              <Text style={styles.emptyHeroBody}>
+                About a minute. Your first one starts your streak and your week.
+              </Text>
               <View style={styles.emptyHeroCta}>
                 <Text style={styles.emptyHeroCtaText}>Open Moment</Text>
               </View>
@@ -234,7 +241,11 @@ export default function StatsScreen() {
                 {[
                   { i: 'flame-outline', t: 'Streak', s: 'Days you did anything, even one minute.' },
                   { i: 'calendar-outline', t: 'Your week', s: 'What you did and what helped.' },
-                  { i: 'stats-chart-outline', t: 'Your year', s: 'A recap built from your own use.' },
+                  {
+                    i: 'stats-chart-outline',
+                    t: 'Your year',
+                    s: 'A recap built from your own use.',
+                  },
                 ].map((g) => (
                   <View key={g.t} style={styles.ghost}>
                     <Icon name={g.i as never} size={16} color={PraaniTheme.primary} />
@@ -248,38 +259,37 @@ export default function StatsScreen() {
 
           {/* Streak and the week live in one card — they are the same idea. */}
           {realDays.size === 0 ? null : (
-          <View style={styles.heroCard}>
-            <View style={styles.heroTop}>
-              <Text style={styles.heroNumber}>{realStreak}</Text>
-              <View style={styles.heroMeta}>
-                <Text style={styles.heroLabel}>day streak</Text>
-                <Text style={styles.heroSub}>
-                  {realWeek.filter((d) => d.done).length} of 7 days this week
-                </Text>
-              </View>
-              <Icon name="flame" size={22} color={PraaniTheme.primary} />
-            </View>
-
-            <View style={styles.weekRow}>
-              {realWeek.map((d, i) => (
-                <View key={i} style={styles.weekDay}>
-                  <View
-                    style={[
-                      styles.weekDot,
-                      d.done && styles.weekDotOn,
-                      d.isToday && !d.done && styles.weekDotToday,
-                    ]}
-                  >
-                    {d.done ? <Icon name="checkmark" size={11} color="#EEF3EE" /> : null}
-                  </View>
-                  <Text style={[styles.weekLetter, d.isToday && styles.weekLetterToday]}>
-                    {d.letter}
+            <View style={styles.heroCard}>
+              <View style={styles.heroTop}>
+                <Text style={styles.heroNumber}>{realStreak}</Text>
+                <View style={styles.heroMeta}>
+                  <Text style={styles.heroLabel}>day streak</Text>
+                  <Text style={styles.heroSub}>
+                    {realWeek.filter((d) => d.done).length} of 7 days this week
                   </Text>
                 </View>
-              ))}
-            </View>
-          </View>
+                <Icon name="flame" size={22} color={PraaniTheme.primary} />
+              </View>
 
+              <View style={styles.weekRow}>
+                {realWeek.map((d, i) => (
+                  <View key={i} style={styles.weekDay}>
+                    <View
+                      style={[
+                        styles.weekDot,
+                        d.done && styles.weekDotOn,
+                        d.isToday && !d.done && styles.weekDotToday,
+                      ]}
+                    >
+                      {d.done ? <Icon name="checkmark" size={11} color="#EEF3EE" /> : null}
+                    </View>
+                    <Text style={[styles.weekLetter, d.isToday && styles.weekLetterToday]}>
+                      {d.letter}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
           )}
 
           {!nothingYet ? (
@@ -298,6 +308,7 @@ export default function StatsScreen() {
             </View>
           ) : null}
 
+          <CheckInTrendCard />
           {nothingYet ? null : (
             <>
               <View style={styles.segment}>
@@ -332,11 +343,11 @@ export default function StatsScreen() {
                 }}
                 style={styles.recapRow}
                 accessibilityRole="button"
-                accessibilityLabel="Open your week and year recap"
+                accessibilityLabel="Open your week, month and year recap"
                 testID="progress-recap-link"
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.recapTitle}>Your week and your year</Text>
+                  <Text style={styles.recapTitle}>Your week, month and year</Text>
                   <Text style={styles.recapSub}>A recap of what you did and what helped.</Text>
                 </View>
                 <Icon name="chevron-forward" size={16} color={PraaniTheme.muted} />

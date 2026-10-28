@@ -23,7 +23,7 @@ export const Theme = {
     border: 'rgba(220,235,225,0.14)',
     textPrimary: '#EEF3EE',
     textSecondary: '#9DB0A6',
-    textMuted: '#7E9389',
+    textMuted: '#869A90',
     accent: '#8FD1A8',
     accentDeep: '#3F6F58',
     accentSoft: 'rgba(143,209,168,0.14)',

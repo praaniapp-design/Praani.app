@@ -31,7 +31,10 @@ import { setWellnessPrefs } from '../../redux/wellnessCoachSlice'
 import type { AvailableMinutes } from '../../redux/wellnessCoachSlice'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
 import { selectPhoneTrust } from '../../services/billing/phoneTrust'
-import { captureOnboardingLead } from '../../services/billing/captureOnboardingLead'
+import {
+  captureOnboardingLead,
+  FOLLOWUP_CONSENT_TEXT,
+} from '../../services/billing/captureOnboardingLead'
 import { getOrCreateInstallId } from '../../services/billing/installId'
 import { getSupabase } from '../../services/billing/supabase'
 import { loginMemberWithOtp, verifyMemberOtpToken } from '../../services/billing/memberAuth'
@@ -95,6 +98,10 @@ export default function OnboardingFlow() {
   const [mobile, setMobile] = useState(phoneTrust.verifiedPhone ?? '')
   const [mobileError, setMobileError] = useState<string | null>(null)
   const [silentBusy, setSilentBusy] = useState(false)
+  const [consent, setConsent] = useState(false)
+  const consentRef = useRef(false)
+  consentRef.current = consent
+  const triedRef = useRef(false)
 
   const nameRef = useRef(name)
   nameRef.current = name
@@ -113,9 +120,19 @@ export default function OnboardingFlow() {
 
   // Interactive paths: privacy promise → (corporate) Praani buds → Home → first reset.
   const corporateRef = useRef(qaFlag('buds'))
+  // The separate privacy step was removed (one tap of friction); the promise line is on the welcome
+  // screen and the full version lives in the Trust centre.
   const handOff = useCallback(() => {
-    setStep('promise')
-  }, [])
+    if (corporateRef.current) setStep('buds')
+    else finishOnboarding()
+  }, [finishOnboarding])
+  /** What we know about how this person arrived; no extra questions asked. */
+  const answers = () => ({
+    entry: entryKind ?? 'direct',
+    triedFirstMinute: triedRef.current,
+    corporate: corporateRef.current,
+  })
+  const consentField = () => (consentRef.current ? true : undefined)
   const afterPromise = () => (corporateRef.current ? setStep('buds') : finishOnboarding())
 
   const persistName = () => {
@@ -133,6 +150,8 @@ export default function OnboardingFlow() {
       fullName: trimmedName.length >= 2 ? trimmedName : null,
       mobile: isValidIndianMobile(phone) ? phone : null,
       phoneVerified: Boolean(opts?.phoneVerified),
+      followupConsent: consentField(),
+      answers: answers(),
     })
   }
 
@@ -303,6 +322,9 @@ export default function OnboardingFlow() {
         fullName,
         mobile: phone,
         phoneVerified: true,
+        followupConsent: consentField(),
+        answers: answers(),
+        source: 'onboarding_otp',
       })
       handOff()
     } catch (e) {
@@ -315,6 +337,13 @@ export default function OnboardingFlow() {
         context: { screen: 'Onboarding', step: 'onOtpVerified', phone },
       })
     }
+  }
+
+  /** "Skip for now": the person chose not to share, so nothing typed is sent. */
+  const onSkipLink = () => {
+    if (!mobile.trim() || !isValidIndianMobile(mobile)) dispatch(markPhoneOtpSkipped())
+    persistName()
+    handOff()
   }
 
   const onOtpSkip = () => {
@@ -526,10 +555,20 @@ export default function OnboardingFlow() {
                   setMobile(t.replace(/\D/g, '').slice(0, 10))
                   setMobileError(null)
                 }}
-                onTryNow={entryKind ? undefined : () => setStep('firstMinute')}
+                onTryNow={
+                  entryKind
+                    ? undefined
+                    : () => {
+                        triedRef.current = true
+                        setStep('firstMinute')
+                      }
+                }
                 onStart={entryKind ? onSkip : onStart}
-                onSkip={onSkip}
+                onSkip={onSkipLink}
                 onSignIn={onSignIn}
+                consent={consent}
+                consentText={FOLLOWUP_CONSENT_TEXT}
+                onChangeConsent={setConsent}
               />
             )}
           </ScrollView>

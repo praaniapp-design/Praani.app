@@ -69,8 +69,11 @@ export type MainStackParamList = {
   DeskBody: { move?: string } | undefined
   ParkThought: undefined
   MeetingCoach: undefined
-  Recap: undefined
+  Recap: { span?: 'week' | 'month' | 'year' } | undefined
   Trust: undefined
+  Security: undefined
+  SelfCheck: undefined
+  Stretches: undefined
   WorkWords: undefined
   SleepKit: undefined
   Focus: undefined

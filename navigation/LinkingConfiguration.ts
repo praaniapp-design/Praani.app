@@ -59,6 +59,7 @@ const linkingScreens = {
             screens: {
               ProfileScreen: 'profile',
               AboutScreen: 'profile/about',
+              ManageDataScreen: 'profile/data',
             },
           },
         },
@@ -82,6 +83,9 @@ const linkingScreens = {
       MeetingCoach: 'meeting',
       Recap: 'recap',
       Trust: 'trust',
+      Security: 'security',
+      SelfCheck: 'self-check',
+      Stretches: 'stretches',
       WorkWords: 'words',
       SleepKit: 'sleep',
       Focus: 'focus',

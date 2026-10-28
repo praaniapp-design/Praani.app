@@ -148,7 +148,11 @@ export default function BookendScreen(): React.ReactElement {
         ) : null}
         <Rise i={2} style={{ marginTop: 18 }}>
           <GuidedVoice
-            source={{ kind: 'script', id: isStart ? 'start-my-day' : 'close-my-day' }}
+            source={
+              isStart
+                ? { kind: 'script', id: 'start-my-day' }
+                : { kind: 'reset', id: 'close-the-laptop' }
+            }
             onDone={() => setPhase('note')}
           />
           <PressScale

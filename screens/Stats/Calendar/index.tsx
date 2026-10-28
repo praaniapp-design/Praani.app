@@ -47,7 +47,7 @@ export default function Calendar({ setManualEntryTimestamp }: Props) {
         selectedDayTextColor: Theme.color.onAccent,
         todayTextColor: primary,
         dayTextColor: textColor,
-        textDisabledColor: '#7E9389',
+        textDisabledColor: '#869A90',
         dotColor: primary,
         selectedDotColor: Theme.color.onAccent,
         arrowColor: textColor,

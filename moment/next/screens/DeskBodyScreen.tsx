@@ -1,5 +1,8 @@
 /** Desk Body Timer — eyes, posture, water, stand. Each a 30-60s voiced move; nudges while Praani is open. */
-import { useRoute, type RouteProp } from '@react-navigation/native'
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native'
+import { LinearGradient } from 'expo-linear-gradient'
+import { Image } from 'react-native'
+import { PressScale } from '../../../components/ds'
 import React, { useEffect, useState } from 'react'
 import { StyleSheet, Switch, View } from 'react-native'
 import { Button, Card, Text } from '../../../components/ds'
@@ -18,6 +21,7 @@ export default function DeskBodyScreen(): React.ReactElement {
   const [prefs, setPrefs] = useState<DeskPrefs>(DEFAULT_DESK)
   const [playing, setPlaying] = useState<string | null>(route.params?.move ?? null)
   const [done, setDone] = useState(false)
+  const nav = useNavigation() as unknown as { navigate: (r: string) => void }
   useEffect(() => void loadDesk().then(setPrefs), [])
   const update = (p: DeskPrefs) => {
     setPrefs(p)
@@ -59,6 +63,38 @@ export default function DeskBodyScreen(): React.ReactElement {
       sub="Your eyes, neck and back carry the workday. Praani reminds you, gently, while it is open."
       testID="desk-screen"
     >
+      <Rise i={1} style={ui.section}>
+        <PressScale
+          onPress={() => nav.navigate('Stretches')}
+          accessibilityLabel="Desk stretches with pictures, three minutes"
+          testID="desk-open-stretches"
+          style={s.banner}
+        >
+          <Image
+            source={require('../../../assets/images/stretches/reach.jpg')}
+            style={s.fill}
+            resizeMode="cover"
+            accessible={false}
+          />
+          <LinearGradient
+            colors={['rgba(11,20,17,0.1)', 'rgba(11,20,17,0.92)']}
+            start={{ x: 0.3, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={{ marginLeft: 'auto', width: '58%' }}>
+            <Text variant="eyebrow" tone="accent">
+              No voice · 3 min
+            </Text>
+            <Text variant="heading" style={{ marginTop: 6, fontSize: 20, lineHeight: 25 }}>
+              Desk stretches
+            </Text>
+            <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
+              Six painted moves, plus eye and posture breaks.
+            </Text>
+          </View>
+        </PressScale>
+      </Rise>
       <Rise i={1} style={ui.section}>
         <View style={ui.grid}>
           {DESK_MOVES.map((m) => (
@@ -129,8 +165,8 @@ export default function DeskBodyScreen(): React.ReactElement {
                 })}
               </View>
               <Text variant="caption" tone="secondary" style={{ marginTop: 14 }}>
-                Reminders work while Praani is open or installed and running. Your phone’s browser
-                cannot wake a closed app.
+                These nudges work while Praani is open. For desk breaks that reach you when Praani
+                is closed, turn them on in You, Reminders.
               </Text>
             </>
           ) : null}
@@ -141,6 +177,16 @@ export default function DeskBodyScreen(): React.ReactElement {
 }
 
 const s = StyleSheet.create({
+  fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  banner: {
+    height: 150,
+    borderRadius: 24,
+    overflow: 'hidden',
+    padding: 18,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: C.hairline,
+  },
 })

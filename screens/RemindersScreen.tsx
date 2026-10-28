@@ -1,7 +1,7 @@
-/** You → Reminders. Two user-set workday nudges. Local only, no calendar access. */
+/** You → Reminders. Workday nudges on this phone, plus optional web push that reaches a closed app. */
 import { useNavigation } from '@react-navigation/native'
 import React from 'react'
-import { Animated, Platform, StyleSheet, View } from 'react-native'
+import { Animated, Platform, StyleSheet, Switch, View } from 'react-native'
 import { BackLink } from '../components/common/BackLink'
 import { Button, Card, PressScale, Screen, Text, useEntrance } from '../components/ds'
 import Theme from '../constants/theme'
@@ -20,6 +20,26 @@ import {
   type Reminder,
 } from '../services/notifications/reminders'
 import { goBackOrHome } from '../utils/navigateToMain'
+import { setConsent } from '../services/privacy/consent'
+import { buildPushSchedule } from '../services/notifications/pushSchedule'
+import {
+  loadPushPrefs,
+  pushAvailable,
+  savePushPrefs,
+  syncClosedAppReminders,
+} from '../services/notifications/webPush'
+
+const PUSH_MSG: Record<string, string> = {
+  ok: 'On. Reminders will arrive even when Praani is closed.',
+  off: 'Closed-app reminders are off.',
+  unsupported:
+    'This browser cannot receive reminders while Praani is closed. Install Praani to your home screen and try again.',
+  'signed-out': 'Sign in with your mobile number first, so reminders know where to go.',
+  denied:
+    'Notifications are blocked for Praani. Allow them in your browser settings, then try again.',
+  error: 'Could not save just now. Check your connection and try again.',
+}
+const DESK_OPTS = [0, 45, 60, 90] as const
 
 const C = Theme.color
 const STEP = 15
@@ -37,6 +57,25 @@ export default function RemindersScreen(): React.ReactElement {
   const [list, setList] = React.useState<Reminder[] | null>(null)
   const [note, setNote] = React.useState<string | null>(null)
   const [weekdaysOnly, setWeekdaysOnly] = React.useState(true)
+  const [push, setPush] = React.useState(() => loadPushPrefs())
+  const [pushNote, setPushNote] = React.useState<string | null>(null)
+
+  const syncPush = async (next = push, l = list ?? [], wd = weekdaysOnly) => {
+    setPush(next)
+    savePushPrefs(next)
+    if (!next.on && !push.on) return
+    const res = await syncClosedAppReminders(
+      next.on,
+      buildPushSchedule(l, { weekdaysOnly: wd }, next, labelForMoment)
+    )
+    if (next.on && res !== 'ok') {
+      const off = { ...next, on: false }
+      setPush(off)
+      savePushPrefs(off)
+    }
+    setConsent('reminders', next.on && res === 'ok')
+    setPushNote(PUSH_MSG[res])
+  }
 
   React.useEffect(() => {
     void loadReminders().then(setList)
@@ -46,12 +85,14 @@ export default function RemindersScreen(): React.ReactElement {
   const setDays = (v: boolean) => {
     setWeekdaysOnly(v)
     void saveReminderPrefs({ weekdaysOnly: v })
+    if (push.on) void syncPush(push, list ?? [], v)
   }
 
   const update = (id: string, patch: Partial<Reminder>) => {
     setList((cur) => {
       const next = (cur ?? []).map((r) => (r.id === id ? { ...r, ...patch } : r))
       void saveReminders(next)
+      if (push.on) void syncPush(push, next)
       return next
     })
   }
@@ -95,6 +136,98 @@ export default function RemindersScreen(): React.ReactElement {
             each, and you can change it. Times stay on this phone. Praani does not read your
             calendar.
           </Text>
+        </Rise>
+        <Rise i={1}>
+          <View style={s.closed} testID="closed-app-reminders">
+            <View style={s.top}>
+              <View style={{ flex: 1, paddingRight: 12 }}>
+                <Text variant="eyebrow" tone="accent">
+                  Even when Praani is closed
+                </Text>
+                <Text variant="heading" style={{ marginTop: 6 }}>
+                  Reminders on your lock screen
+                </Text>
+              </View>
+              <Switch
+                value={push.on}
+                onValueChange={(v) => void syncPush({ ...push, on: v })}
+                trackColor={{ true: C.accentDeep, false: C.chip }}
+                thumbColor={push.on ? C.accent : C.textMuted}
+                accessibilityLabel="Reminders when Praani is closed"
+                testID="push-toggle"
+              />
+            </View>
+            <Text variant="caption" tone="secondary" style={{ marginTop: 8 }}>
+              {pushAvailable()
+                ? 'Sent by our own server to this device. Only the times are stored, never what you do in the app.'
+                : 'Works once Praani is installed on your home screen and you are signed in.'}
+            </Text>
+            <View style={[s.top, { marginTop: 16 }]}>
+              <View style={{ flex: 1 }}>
+                <Text variant="body">Daily check-in</Text>
+                <Text variant="caption" tone="secondary">
+                  {push.checkInOn ? formatMinutes(push.checkInMinutes) : 'Off'}
+                </Text>
+              </View>
+              <PressScale
+                onPress={() =>
+                  void syncPush({
+                    ...push,
+                    checkInMinutes: (push.checkInMinutes - 30 + 1440) % 1440,
+                  })
+                }
+                accessibilityLabel="Check-in 30 minutes earlier"
+                style={s.stepSm}
+              >
+                <Text variant="heading">−</Text>
+              </PressScale>
+              <PressScale
+                onPress={() =>
+                  void syncPush({ ...push, checkInMinutes: (push.checkInMinutes + 30) % 1440 })
+                }
+                accessibilityLabel="Check-in 30 minutes later"
+                style={s.stepSm}
+              >
+                <Text variant="heading">+</Text>
+              </PressScale>
+              <Switch
+                value={push.checkInOn}
+                onValueChange={(v) => void syncPush({ ...push, checkInOn: v })}
+                trackColor={{ true: C.accentDeep, false: C.chip }}
+                thumbColor={push.checkInOn ? C.accent : C.textMuted}
+                accessibilityLabel="Daily check-in reminder"
+              />
+            </View>
+            <Text variant="body" style={{ marginTop: 16 }}>
+              Desk breaks, {formatMinutes(push.workStart)} to {formatMinutes(push.workEnd)}
+            </Text>
+            <View style={[s.chips, { marginTop: 10 }]}>
+              {DESK_OPTS.map((n) => (
+                <PressScale
+                  key={n}
+                  onPress={() => void syncPush({ ...push, deskEveryMin: n })}
+                  accessibilityLabel={n ? `Every ${n} minutes` : 'Desk breaks off'}
+                  accessibilityState={{ selected: push.deskEveryMin === n }}
+                  style={[s.chip, push.deskEveryMin === n && s.chipOn]}
+                >
+                  <Text variant="caption" tone={push.deskEveryMin === n ? 'accent' : 'secondary'}>
+                    {n ? `Every ${n} min` : 'Off'}
+                  </Text>
+                </PressScale>
+              ))}
+            </View>
+            {pushNote ? (
+              <Text
+                variant="caption"
+                tone="accent"
+                style={{ marginTop: 12 }}
+                accessibilityLiveRegion="polite"
+                testID="push-note"
+              >
+                {pushNote}
+              </Text>
+            ) : null}
+          </View>
         </Rise>
         <Rise i={1}>
           <View style={s.chips} testID="reminder-days">
@@ -231,4 +364,22 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   chipOn: { borderColor: C.accent, backgroundColor: C.accentSoft },
+  closed: {
+    marginTop: 20,
+    padding: 18,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: 'rgba(143,209,168,0.24)',
+    backgroundColor: C.surface,
+  },
+  stepSm: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: C.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
+  },
 })

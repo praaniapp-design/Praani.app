@@ -338,8 +338,75 @@ export const PROGRAMS: Program[] = [
       },
     ],
   },
+  {
+    id: 'first-week-7d',
+    code: 'fwp',
+    title: 'First Week with Praani',
+    sub: '7 days · about a minute a day',
+    goal: 'Seven small skills for anyone new to this: breath, body, thoughts, feelings, the pause, rest, and your own kit.',
+    order: 6,
+    completion:
+      'Seven days, seven skills. You now have a breath, a body check, a way to quiet loud thoughts, words for feelings, a pause, and a rest routine. Use them anywhere, any time.',
+    days: [
+      {
+        n: 1,
+        title: 'One Breath',
+        core: 'fw-day1-one-breath',
+        action: 'Use one slow breath before one reply today.',
+        intro:
+          'Day one. Welcome. This week teaches one small skill a day, each about a minute. Today, the simplest one, and the one you will use most.',
+      },
+      {
+        n: 2,
+        title: 'Where Stress Sits',
+        core: 'fw-day2-body',
+        action: 'Check your stress spot three times today and let it go.',
+        intro:
+          'Day two. Yesterday you learned one breath. Today, find where stress lives in your body, so you can catch it early.',
+      },
+      {
+        n: 3,
+        title: 'Thoughts Are Not Facts',
+        core: 'fw-day3-thoughts',
+        action: "Put 'I'm having the thought' in front of one heavy thought.",
+        intro:
+          "Day three. Today's skill changes how loud your own mind sounds, without arguing with it. Four small words do the work.",
+      },
+      {
+        n: 4,
+        title: 'Name It to Tame It',
+        core: 'fw-day4-feelings',
+        action: 'Name your feeling morning, afternoon and night.',
+        intro:
+          "Day four. Today you'll put an exact word to what you feel, and watch it soften a little. It takes ten seconds.",
+      },
+      {
+        n: 5,
+        title: 'The Pause',
+        core: 'fw-day5-pause',
+        action: 'Notice, breathe, choose, once today.',
+        intro:
+          'Day five. Today, the gap between something happening and your reaction, and how to widen it. Three seconds can change a whole day.',
+      },
+      {
+        n: 6,
+        title: 'Rest on Purpose',
+        core: 'fw-day6-rest',
+        action: 'Dim the lights thirty minutes before bed tonight.',
+        intro:
+          'Day six. Today is about rest you choose, not rest you collapse into late at night. Tonight you set up a short runway.',
+      },
+      {
+        n: 7,
+        title: 'Your Own Kit',
+        core: 'fw-day7-your-kit',
+        action: 'Pair one skill with one moment in your day.',
+        intro:
+          'Day seven. The last day. Today you put the whole week together into a kit that fits your own day.',
+      },
+    ],
+  },
 ]
-
 export const PROGRAM_BY_ID: Record<string, Program> = Object.fromEntries(
   PROGRAMS.map((p) => [p.id, p])
 )

@@ -165,6 +165,8 @@ export type ToolId =
   | 'Pranayama'
   | 'LifeTracks'
   | 'Recap'
+  | 'Stretches'
+  | 'SelfCheck'
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const BK_MORNING = require('../../../assets/images/home/morning.jpg')
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -182,6 +184,8 @@ const TINT: Record<string, string> = {
   Pranayama: '143,209,168',
   LifeTracks: '233,201,139',
   Recap: '120,190,200',
+  Stretches: '143,209,168',
+  SelfCheck: '233,201,139',
 }
 
 const TOOLS: { id: ToolId; title: string; sub: string; glyph: string }[] = [
@@ -220,6 +224,18 @@ const TOOLS: { id: ToolId; title: string; sub: string; glyph: string }[] = [
     title: 'Before a meeting',
     sub: 'Voice prep + your script',
     glyph: 'M4 7h16v10H4zM9 21h6M12 17v4',
+  },
+  {
+    id: 'Stretches',
+    title: 'Desk stretches',
+    sub: 'Six painted moves, 3 min',
+    glyph: 'M12 4a2 2 0 1 0 0 .1M5 9l7 2 7-2M12 11v4l-3 6M12 15l3 6',
+  },
+  {
+    id: 'SelfCheck',
+    title: 'Self-check',
+    sub: 'WHO-5 and PHQ-4',
+    glyph: 'M9 11l2 2 4-4M5 4h14v16H5z',
   },
   {
     id: 'DeskBody',

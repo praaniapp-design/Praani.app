@@ -10,6 +10,8 @@ import { Button, PressScale, Text } from '../../../components/ds'
 import Theme from '../../../constants/theme'
 import { logActivity } from '../../logic/activityStreak'
 import { HeroArt, Panel } from '../components/kit'
+import { TeleManasCard } from '../components/Safety'
+import { needsHelpLink } from '../logic/checkinTrend'
 import { NextShell, Rise, ui } from '../components/ui'
 import { BURNOUT_QS, reflect, weekPattern, type CheckIn, type Freq } from '../logic/checkin'
 import { addCheckIn, loadCheckIns, localDay } from '../state/nextStore'
@@ -121,25 +123,7 @@ export default function CheckInScreen(): React.ReactElement {
         >
           {r.handoff ? (
             <Rise i={1} style={ui.section}>
-              <Panel tone="warm" testID="burnout-handoff">
-                <Text variant="heading" style={{ fontSize: 18 }}>
-                  Talk to a real person
-                </Text>
-                <Text
-                  variant="caption"
-                  tone="secondary"
-                  style={{ marginTop: 6, fontSize: 14, lineHeight: 20 }}
-                >
-                  Tele-MANAS is free and confidential on 14416, any time, in many Indian languages.
-                  If you are in immediate danger, call 112.
-                </Text>
-                <Button
-                  label="See who to call"
-                  style={{ marginTop: 16 }}
-                  onPress={() => navigation.navigate('GetHelp')}
-                  testID="burnout-help"
-                />
-              </Panel>
+              <TeleManasCard lead="Talk it through with a real person." testID="burnout-handoff" />
             </Rise>
           ) : null}
           <Rise i={2} style={[ui.section, { gap: 10 }]}>
@@ -216,7 +200,7 @@ export default function CheckInScreen(): React.ReactElement {
       <Rise i={1} style={{ marginTop: 4 }}>
         <HeroArt
           art="pulse"
-          kicker="Check-in · two taps"
+          kicker="Check-in · 10 seconds"
           title={saved ? 'Noted. Thank you for checking in.' : 'How are you, really?'}
           sub="Mood, then energy. Over a few weeks you will see which days drain you."
         />
@@ -257,6 +241,11 @@ export default function CheckInScreen(): React.ReactElement {
           ) : null}
         </Panel>
       </Rise>
+      {saved && needsHelpLink(mood) ? (
+        <Rise i={2} style={ui.section}>
+          <TeleManasCard lead="A low day is worth saying out loud." testID="checkin-help" />
+        </Rise>
+      ) : null}
       <Rise i={3} style={ui.section}>
         <Panel tone="accent" testID="checkin-week">
           <Text variant="eyebrow" tone="secondary">
@@ -318,6 +307,24 @@ export default function CheckInScreen(): React.ReactElement {
             </Text>
             <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
               Six questions, two minutes. A reflection, not a diagnosis.
+            </Text>
+          </View>
+          <Text variant="heading" tone="accent">
+            →
+          </Text>
+        </PressScale>
+        <PressScale
+          onPress={() => navigation.navigate('SelfCheck')}
+          accessibilityLabel="Wellbeing self-checks, WHO-5 and PHQ-4"
+          testID="checkin-selfcheck"
+          style={[s.self, { marginTop: 12 }]}
+        >
+          <View style={{ flex: 1 }}>
+            <Text variant="heading" style={{ fontSize: 18 }}>
+              Wellbeing self-checks
+            </Text>
+            <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
+              WHO-5 and PHQ-4. Honest scores, no diagnosis.
             </Text>
           </View>
           <Text variant="heading" tone="accent">

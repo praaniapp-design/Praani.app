@@ -2,7 +2,12 @@
  * Capture free-onboarding name + mobile for sales follow-up.
  * Does NOT create member_accounts or a paid session.
  *
- * Body: { fullName?: string, mobile?: string, installId?: string, source?: string }
+ * Body: { fullName?, mobile?, installId?, source?, email?, followupConsent?: boolean,
+ *         consentVersion?, utm?: {source,medium,campaign}, referrer?, landingPath?, answers? }
+ *
+ * Follow-up fields (email, consent, answers, last_active) are only written on an existing mobile row
+ * when the caller is the same install that created / OTP-verified it, or the signed-in member, so
+ * nobody can opt someone else's number in to messages. source 'app_open' never overwrites source.
  *
  * Security: never rebind install_id / phone_verified_at on an existing mobile
  * row. OTP attestation is written only by member-auth verify-otp-token.
@@ -11,6 +16,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
 import { cleanPhone, isValidIndianMobile } from '../_shared/indianPhone.ts'
+import { followupFields } from '../_shared/leadFields.ts'
 
 const hits = new Map<string, { n: number; t: number }>()
 
@@ -102,14 +108,18 @@ Deno.serve(async (req) => {
   if (mobile) {
     const { data: existing } = await admin
       .from('onboarding_leads')
-      .select('id, install_id, phone_verified_at')
+      .select('id, install_id, phone_verified_at, user_id, utm_source')
       .eq('mobile', mobile)
       .maybeSingle()
     if (existing?.id) {
       // Name/source/user only — never steal OTP attestation by rebinding install_id.
+      const owner =
+        (installId && existing.install_id === installId) ||
+        (userId && (existing.user_id === userId || !existing.user_id))
       const safeUpdate: Record<string, unknown> = {
         updated_at: nowIso,
-        source,
+        ...(source === 'app_open' ? {} : { source }),
+        ...(owner ? followupFields(body, nowIso, !existing.utm_source) : {}),
       }
       if (fullName.length >= 2) {
         safeUpdate.full_name = fullName
@@ -137,6 +147,7 @@ Deno.serve(async (req) => {
           user_id: userId,
           source,
           updated_at: nowIso,
+          ...followupFields(body, nowIso, true),
         })
         .select('id')
         .maybeSingle()
@@ -146,14 +157,15 @@ Deno.serve(async (req) => {
   } else if (installId) {
     const { data: existing } = await admin
       .from('onboarding_leads')
-      .select('id')
+      .select('id, utm_source')
       .eq('install_id', installId)
       .is('mobile', null)
       .maybeSingle()
     if (existing?.id) {
       const safeUpdate: Record<string, unknown> = {
         updated_at: nowIso,
-        source,
+        ...(source === 'app_open' ? {} : { source }),
+        ...followupFields(body, nowIso, !existing.utm_source),
       }
       if (fullName.length >= 2) {
         safeUpdate.full_name = fullName
@@ -179,6 +191,7 @@ Deno.serve(async (req) => {
           user_id: userId,
           source,
           updated_at: nowIso,
+          ...followupFields(body, nowIso, true),
         })
         .select('id')
         .maybeSingle()
