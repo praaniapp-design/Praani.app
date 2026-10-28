@@ -102,3 +102,6 @@ Schema (columns, constraints, functions, policies, triggers, RLS), data of `welc
 - Rollback tag on the previous main (`ff36135`): `live-backup-2026-10-28-premium`. Previous production deployment: `c896cedc-1da0-4542-bc45-ac7c4a724ab1`.
 - Cloudflare variables unchanged (payments, OTP, BACKEND_V2, DELETE_ACCOUNT_FN, PARK_AI; `CSP_MODE=report-only`).
 - Rollback: Cloudflare Pages deployment `c896cedc-1da0-4542-bc45-ac7c4a724ab1` > Rollback (API `POST .../pages/projects/wellness/deployments/c896cedc-1da0-4542-bc45-ac7c4a724ab1/rollback`).
+- Result: PR #9 merged into `bb109098/wellness` main as `db2503e`. Production deployment `18716d05-a720-4b5b-bbdb-786b6ed8c23e` stuck in the queue; retried as **`b717bf15-6c89-4c66-9990-26d606248b9e`**, deploy success. Entry bundle `AppEntry-bb1486dacc8082bf85c2d491cfe455cb.js` has "Why Praani exists", BACKEND_V2 and DELETE_ACCOUNT_FN `"true"`, park-thought client present.
+- Verified live: `/`, `/home`, `/welcome`, `/membership`, `/claim`, `/trust`, `/words`, `/sleep`, `/focus`, `/check-in`, `/sw.js`, `/manifest.json` 200; zero "founder"/"Bala"/"Murugan" in HTML, all served JS chunks, manifest and sw.js; CSP report-only only; Razorpay and MSG91 scripts 200.
+- Rollback target: `c896cedc-1da0-4542-bc45-ac7c4a724ab1`.
