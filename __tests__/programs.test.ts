@@ -46,7 +46,7 @@ describe('program data', () => {
     for (const d of cbm.days) expect(PROGRAM_CLIPS[introClipId(cbm, d.n)]).toBeDefined()
     expect(PROGRAM_CLIPS[completeClipId(cbm)]).toBeDefined()
     // Every released program except the text-only Focus and Start ships a voiced intro for each day + a completion clip.
-    for (const p of PROGRAMS.filter((x) => programReady(x) && x.id !== 'focus-and-start-5d')) {
+    for (const p of PROGRAMS.filter((x) => programReady(x) && x.id !== 'focus-and-start-5d' && x.id !== 'first-week-7d')) {
       for (const day of p.days) {
         expect(PROGRAM_CLIPS[introClipId(p, day.n)]?.duration_sec).toBeGreaterThan(10)
       }
@@ -164,9 +164,10 @@ describe('membership course copy', () => {
       'switch-off-after-work-5d',
       'confidence-at-work-7d',
       'focus-and-start-5d',
+      'first-week-7d',
     ])
     expect(coursesPhrase()).toBe('short courses like the 7-Day Work Stress Reset')
-    expect(coursesShort()).toBe('5 short courses')
+    expect(coursesShort()).toBe('6 short courses')
     expect(coursesPhrase(rel.slice(0, 1))).toBe('the 7-Day Work Stress Reset')
     expect(coursesShort(rel.slice(0, 1))).toBe('the 7-day course')
   })

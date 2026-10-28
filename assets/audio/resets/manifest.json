@@ -3171,5 +3171,635 @@
     "lufs": -16.3,
     "true_peak": -2.6,
     "kbps": 64
+  },
+  {
+    "id": "about-to-snap",
+    "type": "reset",
+    "file": "about-to-snap.mp3",
+    "title": "About to Snap",
+    "duration_sec": 55.8,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "angry"
+    ],
+    "mood": [
+      "angry",
+      "overwhelmed"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "angry",
+    "explore_rank": 1,
+    "related": [
+      "after-i-lost-my-temper",
+      "stuck-in-traffic"
+    ],
+    "transcript_first_line": "You're about to say something you can't take back.",
+    "source": "audio-source/resets/about-to-snap.flac",
+    "source_sha": "dfda0696",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "after-i-lost-my-temper",
+    "type": "reset",
+    "file": "after-i-lost-my-temper.mp3",
+    "title": "After I Lost My Temper",
+    "duration_sec": 55.9,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "angry"
+    ],
+    "mood": [
+      "angry",
+      "worried"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "angry",
+    "explore_rank": 2,
+    "related": [
+      "about-to-snap",
+      "stuck-in-traffic"
+    ],
+    "transcript_first_line": "It happened.",
+    "source": "audio-source/resets/after-i-lost-my-temper.flac",
+    "source_sha": "257988ca",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.5,
+    "kbps": 64
+  },
+  {
+    "id": "stuck-in-traffic",
+    "type": "reset",
+    "file": "stuck-in-traffic.mp3",
+    "title": "Stuck in Traffic",
+    "duration_sec": 58.3,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "angry"
+    ],
+    "mood": [
+      "angry",
+      "drained"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "angry",
+    "explore_rank": 3,
+    "related": [
+      "about-to-snap",
+      "after-i-lost-my-temper"
+    ],
+    "transcript_first_line": "Horns, brake lights, and you're going nowhere.",
+    "source": "audio-source/resets/stuck-in-traffic.flac",
+    "source_sha": "3a1b44c9",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.3,
+    "kbps": 64
+  },
+  {
+    "id": "heated-in-the-room",
+    "type": "reset",
+    "file": "heated-in-the-room.mp3",
+    "title": "When It Gets Heated",
+    "duration_sec": 54.4,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "angry"
+    ],
+    "mood": [
+      "angry"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "angry",
+    "explore_rank": 4,
+    "related": [
+      "about-to-snap",
+      "after-i-lost-my-temper"
+    ],
+    "transcript_first_line": "Voices are rising, and you can feel the heat in your face.",
+    "source": "audio-source/resets/heated-in-the-room.flac",
+    "source_sha": "388b0af1",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.5,
+    "kbps": 64
+  },
+  {
+    "id": "running-on-empty",
+    "type": "reset",
+    "file": "running-on-empty.mp3",
+    "title": "Running on Empty",
+    "duration_sec": 60.7,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "burnt_out"
+    ],
+    "mood": [
+      "drained",
+      "numb"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "burnout",
+    "explore_rank": 1,
+    "related": [
+      "feeling-numb",
+      "a-day-off-that-doesnt-rest"
+    ],
+    "transcript_first_line": "You've been running on reserve for a while now.",
+    "source": "audio-source/resets/running-on-empty.flac",
+    "source_sha": "f25f7c58",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.2,
+    "kbps": 64
+  },
+  {
+    "id": "feeling-numb",
+    "type": "reset",
+    "file": "feeling-numb.mp3",
+    "title": "Feeling Numb",
+    "duration_sec": 71.8,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "burnt_out"
+    ],
+    "mood": [
+      "numb",
+      "drained"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "burnout",
+    "explore_rank": 2,
+    "related": [
+      "running-on-empty",
+      "a-day-off-that-doesnt-rest"
+    ],
+    "transcript_first_line": "Nothing feels like much right now.",
+    "source": "audio-source/resets/feeling-numb.flac",
+    "source_sha": "f792f593",
+    "master_version": 3,
+    "lufs": -16.9,
+    "true_peak": -0.8,
+    "kbps": 64
+  },
+  {
+    "id": "a-day-off-that-doesnt-rest",
+    "type": "reset",
+    "file": "a-day-off-that-doesnt-rest.mp3",
+    "title": "A Day Off That Doesn't Rest",
+    "duration_sec": 54.9,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "burnt_out"
+    ],
+    "mood": [
+      "drained",
+      "scattered"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "burnout",
+    "explore_rank": 3,
+    "related": [
+      "running-on-empty",
+      "feeling-numb"
+    ],
+    "transcript_first_line": "It's your day off, but your head hasn't taken it.",
+    "source": "audio-source/resets/a-day-off-that-doesnt-rest.flac",
+    "source_sha": "ea968d7b",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -1.5,
+    "kbps": 64
+  },
+  {
+    "id": "too-tired-to-care",
+    "type": "reset",
+    "file": "too-tired-to-care.mp3",
+    "title": "Too Tired to Care",
+    "duration_sec": 63.5,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "burnt_out"
+    ],
+    "mood": [
+      "numb",
+      "drained"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "burnout",
+    "explore_rank": 4,
+    "related": [
+      "running-on-empty",
+      "feeling-numb"
+    ],
+    "transcript_first_line": "You used to care about this work.",
+    "source": "audio-source/resets/too-tired-to-care.flac",
+    "source_sha": "83428b5f",
+    "master_version": 3,
+    "lufs": -16.2,
+    "true_peak": -2.8,
+    "kbps": 64
+  },
+  {
+    "id": "after-an-argument-at-home",
+    "type": "reset",
+    "file": "after-an-argument-at-home.mp3",
+    "title": "After an Argument at Home",
+    "duration_sec": 56.8,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "home_stress"
+    ],
+    "mood": [
+      "angry",
+      "worried"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "home",
+    "explore_rank": 1,
+    "related": [
+      "leave-work-at-the-door",
+      "caring-for-a-parent"
+    ],
+    "transcript_first_line": "Words were said at home, and they're still sitting in your chest.",
+    "source": "audio-source/resets/after-an-argument-at-home.flac",
+    "source_sha": "52912b84",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "leave-work-at-the-door",
+    "type": "reset",
+    "file": "leave-work-at-the-door.mp3",
+    "title": "Leave Work at the Door",
+    "duration_sec": 55.4,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "home_stress"
+    ],
+    "mood": [
+      "drained",
+      "scattered"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "home",
+    "explore_rank": 2,
+    "related": [
+      "after-an-argument-at-home",
+      "caring-for-a-parent"
+    ],
+    "transcript_first_line": "You're about to walk in through your front door.",
+    "source": "audio-source/resets/leave-work-at-the-door.flac",
+    "source_sha": "0d9ff490",
+    "master_version": 3,
+    "lufs": -16.2,
+    "true_peak": -1.6,
+    "kbps": 64
+  },
+  {
+    "id": "caring-for-a-parent",
+    "type": "reset",
+    "file": "caring-for-a-parent.mp3",
+    "title": "Caring for a Parent",
+    "duration_sec": 58.7,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "home_stress"
+    ],
+    "mood": [
+      "drained",
+      "worried"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "home",
+    "explore_rank": 3,
+    "related": [
+      "after-an-argument-at-home",
+      "leave-work-at-the-door"
+    ],
+    "transcript_first_line": "Looking after a parent, while holding a job, is a lot.",
+    "source": "audio-source/resets/caring-for-a-parent.flac",
+    "source_sha": "2fdac91e",
+    "master_version": 3,
+    "lufs": -16.1,
+    "true_peak": -1.6,
+    "kbps": 64
+  },
+  {
+    "id": "fw-day1-one-breath",
+    "type": "reset",
+    "file": "fw-day1-one-breath.mp3",
+    "title": "Day 1: One Breath",
+    "duration_sec": 59.7,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [],
+    "mood": [
+      "okay"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "start",
+    "explore_rank": 1,
+    "related": [
+      "fw-day2-body",
+      "fw-day3-thoughts"
+    ],
+    "transcript_first_line": "Welcome to your first week.",
+    "source": "audio-source/resets/fw-day1-one-breath.flac",
+    "source_sha": "86756d64",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.7,
+    "kbps": 64
+  },
+  {
+    "id": "fw-day2-body",
+    "type": "reset",
+    "file": "fw-day2-body.mp3",
+    "title": "Day 2: Where Stress Sits",
+    "duration_sec": 60.1,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [],
+    "mood": [
+      "okay"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "start",
+    "explore_rank": 2,
+    "related": [
+      "fw-day1-one-breath",
+      "fw-day3-thoughts"
+    ],
+    "transcript_first_line": "Day two.",
+    "source": "audio-source/resets/fw-day2-body.flac",
+    "source_sha": "7bd37e61",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -1.8,
+    "kbps": 64
+  },
+  {
+    "id": "fw-day3-thoughts",
+    "type": "reset",
+    "file": "fw-day3-thoughts.mp3",
+    "title": "Day 3: Thoughts Are Not Facts",
+    "duration_sec": 48.2,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [],
+    "mood": [
+      "okay",
+      "worried"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "start",
+    "explore_rank": 3,
+    "related": [
+      "fw-day1-one-breath",
+      "fw-day2-body"
+    ],
+    "transcript_first_line": "Day three.",
+    "source": "audio-source/resets/fw-day3-thoughts.flac",
+    "source_sha": "360e9f27",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -1.5,
+    "kbps": 64
+  },
+  {
+    "id": "fw-day4-feelings",
+    "type": "reset",
+    "file": "fw-day4-feelings.mp3",
+    "title": "Day 4: Name It to Tame It",
+    "duration_sec": 47.2,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [],
+    "mood": [
+      "okay",
+      "worried"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "start",
+    "explore_rank": 4,
+    "related": [
+      "fw-day1-one-breath",
+      "fw-day2-body"
+    ],
+    "transcript_first_line": "Day four.",
+    "source": "audio-source/resets/fw-day4-feelings.flac",
+    "source_sha": "c027b1fc",
+    "master_version": 3,
+    "lufs": -16.8,
+    "true_peak": -1.7,
+    "kbps": 64
+  },
+  {
+    "id": "fw-day5-pause",
+    "type": "reset",
+    "file": "fw-day5-pause.mp3",
+    "title": "Day 5: The Pause",
+    "duration_sec": 47.6,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [],
+    "mood": [
+      "okay",
+      "angry"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "start",
+    "explore_rank": 5,
+    "related": [
+      "fw-day1-one-breath",
+      "fw-day2-body"
+    ],
+    "transcript_first_line": "Day five.",
+    "source": "audio-source/resets/fw-day5-pause.flac",
+    "source_sha": "7965818f",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2,
+    "kbps": 64
+  },
+  {
+    "id": "fw-day6-rest",
+    "type": "reset",
+    "file": "fw-day6-rest.mp3",
+    "title": "Day 6: Rest on Purpose",
+    "duration_sec": 54.5,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [],
+    "mood": [
+      "drained",
+      "okay"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "start",
+    "explore_rank": 6,
+    "related": [
+      "fw-day1-one-breath",
+      "fw-day2-body"
+    ],
+    "transcript_first_line": "Day six.",
+    "source": "audio-source/resets/fw-day6-rest.flac",
+    "source_sha": "35d176c6",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2,
+    "kbps": 64
+  },
+  {
+    "id": "fw-day7-your-kit",
+    "type": "reset",
+    "file": "fw-day7-your-kit.mp3",
+    "title": "Day 7: Your Own Kit",
+    "duration_sec": 48.6,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [],
+    "mood": [
+      "okay"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "start",
+    "explore_rank": 7,
+    "related": [
+      "fw-day1-one-breath",
+      "fw-day2-body"
+    ],
+    "transcript_first_line": "Day seven.",
+    "source": "audio-source/resets/fw-day7-your-kit.flac",
+    "source_sha": "8e6caa42",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -3.8,
+    "kbps": 64
   }
 ]
