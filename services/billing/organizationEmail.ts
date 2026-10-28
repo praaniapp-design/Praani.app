@@ -1,4 +1,5 @@
 /** Corporate / work email — blocks public mailbox providers (Gmail, Yahoo, Hotmail, etc.). */
+import { isPersonalEmailDomain } from '../../supabase/functions/_shared/personalEmailDomains'
 
 import { ProductCopy } from '../../constants/ProductCopy'
 
@@ -57,7 +58,7 @@ export function organizationEmailDomain(email: string): string | null {
 
 export function isBlockedConsumerEmailDomain(domain: string): boolean {
   const d = domain.toLowerCase()
-  return BLOCKED_DOMAINS.has(d)
+  return BLOCKED_DOMAINS.has(d) || isPersonalEmailDomain(d)
 }
 
 export function isValidOrganizationEmail(raw: string): boolean {

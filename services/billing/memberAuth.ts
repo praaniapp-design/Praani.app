@@ -122,6 +122,8 @@ export async function saveBillingDetails(
     billingMobile: string
     billingEmployeeId?: string
     workEmail?: string
+    /** Ticked the work-email declaration (saved with a time and version). */
+    workEmailDeclared?: boolean
   }
 ): Promise<{
   organizationName: string
@@ -145,6 +147,7 @@ export async function saveBillingDetails(
     billingMobile: fields.billingMobile.trim(),
     billingEmployeeId: fields.billingEmployeeId?.trim() ?? '',
     workEmail: fields.workEmail?.trim() ?? '',
+    workEmailDeclared: fields.workEmailDeclared === true,
   })
   if (!data.ok) {
     throw new Error(data.error ?? 'Could not save billing details.')
@@ -272,6 +275,8 @@ export async function registerMember(
     organizationName?: string
     memberType: MemberType
     workEmail?: string
+    /** Ticked the work-email declaration (saved with a time and version). */
+    workEmailDeclared?: boolean
     installId?: string
     /** MSG91 widget JWT from verifyOtp — required when MSG91_REQUIRE_OTP=true on server. */
     accessToken?: string
@@ -294,6 +299,7 @@ export async function registerMember(
     organizationName: fields.organizationName?.trim() ?? '',
     memberType: fields.memberType,
     workEmail: fields.workEmail?.trim() ?? '',
+    workEmailDeclared: fields.workEmailDeclared === true,
     installId: fields.installId ?? '',
     accessToken: fields.accessToken?.trim() ?? '',
   })

@@ -59,6 +59,8 @@ import {
 } from '../services/billing/claimRules'
 import { AppConfig } from '../constants/AppConfig'
 import { validateOrganizationEmail } from '../services/billing/organizationEmail'
+import { workEmailVerifyEnabled } from '../services/billing/workEmailFlags'
+import { WorkEmailDeclaration } from '../components/billing/WorkEmailDeclaration'
 import {
   formatIndianMobile,
   isValidIndianMobile,
@@ -137,6 +139,10 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   const [verifyBusy, setVerifyBusy] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [emailVerified, setEmailVerified] = useState(false)
+  const [declared, setDeclared] = useState(false)
+  const [declError, setDeclError] = useState<string | null>(null)
+  // With email verification off, the email field and declaration open the form directly.
+  const emailReady = workEmailVerifyEnabled ? emailVerified : true
   const [otpSent, setOtpSent] = useState(false)
   const [otp, setOtp] = useState('')
   const [maskedEmail, setMaskedEmail] = useState<string | null>(null)
@@ -254,6 +260,10 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         setShipPin((prev) => prev || profile.billingPincode || '')
       }
 
+      if (!workEmailVerifyEnabled) {
+        setOrganizationEmail((prev) => prev || profile.workEmail || '')
+        return
+      }
       const status = await fetchOrgEmailVerifyStatus(supabase)
       const verifiedEmail = status.email ?? ''
       const pending = status.pendingEmail ?? ''
@@ -622,9 +632,15 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
 
   const onSubmit = async () => {
     setFormError(null)
-    if (!emailVerified) {
+    if (workEmailVerifyEnabled && !emailVerified) {
       setFormError(C.errors.verifyRequired)
       showUserMessage(C.title, C.errors.verifyRequired)
+      return
+    }
+    if (!workEmailVerifyEnabled && !declared) {
+      const msg = 'Please tick the declaration to continue.'
+      setDeclError(msg)
+      setFormError(msg)
       return
     }
 
@@ -650,6 +666,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         ...delivery,
         organizationEmail: organizationEmail.trim(),
         ecNo: employeeCode.trim(),
+        workEmailDeclared: !workEmailVerifyEnabled && declared,
       })
       setEtaDate(addDays(new Date(), 15))
       setJustClaimed(true)
@@ -693,7 +710,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   }
 
   const footer = (() => {
-    if (emailVerified) {
+    if (emailReady) {
       return (
         <Button
           label={busy ? C.submitting : C.submit}
@@ -803,7 +820,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
               value={organizationEmail}
               onChangeText={(t) => {
                 setOrganizationEmail(t)
-                if (!emailVerified) {
+                if (workEmailVerifyEnabled && !emailVerified) {
                   setOtpSent(false)
                   setOtp('')
                   setMaskedEmail(null)
@@ -811,18 +828,27 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
               }}
               autoCapitalize="none"
               keyboardType="email-address"
-              readOnly={emailVerified}
-              required={!emailVerified}
+              readOnly={workEmailVerifyEnabled && emailVerified}
+              required={!(workEmailVerifyEnabled && emailVerified)}
             />
             {/* MSG91 custom UI captcha mount (required when exposeMethods: true). */}
-            {Platform.OS === 'web' && !emailVerified ? (
+            {workEmailVerifyEnabled && Platform.OS === 'web' && !emailVerified ? (
               <View
                 nativeID={claimEmailCaptchaRenderId()}
                 style={styles.captchaHost}
                 accessibilityLabel="Verification captcha"
               />
             ) : null}
-            {emailVerified ? (
+            {!workEmailVerifyEnabled ? (
+              <WorkEmailDeclaration
+                checked={declared}
+                onChange={(v) => {
+                  setDeclared(v)
+                  if (v) setDeclError(null)
+                }}
+                error={declError}
+              />
+            ) : emailVerified ? (
               <View style={styles.verifiedRow}>
                 <Icon name="checkmark-circle" size={18} color={PraaniTheme.primary} />
                 <Text style={styles.verifiedText}>{C.verified}</Text>
@@ -859,7 +885,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
             )}
           </View>
 
-          {emailVerified ? (
+          {emailReady ? (
             <FormSection title={C.sections.delivery}>
               <Text style={styles.shipHint}>{C.shipHint}</Text>
               <Text style={styles.shipRequired}>{C.shipRequiredNote}</Text>

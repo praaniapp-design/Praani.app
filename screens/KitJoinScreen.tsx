@@ -56,6 +56,7 @@ import {
 } from '../services/auth/phoneOtpSession'
 import { MobileOtpPanel } from '../components/auth/MobileOtpPanel'
 import { validateOrganizationEmail } from '../services/billing/organizationEmail'
+import { WorkEmailDeclaration } from '../components/billing/WorkEmailDeclaration'
 import {
   ensureKitAuthSession,
   refreshBillingEntitlements,
@@ -111,6 +112,7 @@ type Flow = 'plan' | 'details' | 'otp' | 'signIn' | 'paidConfirm' | 'billing' | 
 
 type FieldErrors = {
   name?: string
+  workEmailDeclaration?: string
   mobile?: string
   organization?: string
   workEmail?: string
@@ -212,6 +214,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [mobile, setMobile] = useState(previewPostPay ? '9999999999' : username ?? '')
   const [organization, setOrganization] = useState(previewPostPay ? 'Preview Corp' : '')
   const [workEmail, setWorkEmail] = useState('')
+  const [workEmailDeclared, setWorkEmailDeclared] = useState(false)
   const [memberType, setMemberType] = useState<MemberType | null>('corporate')
   const [showCompany, setShowCompany] = useState(previewPostPay)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
@@ -673,6 +676,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             : C.errors.workEmailInvalid
       }
     }
+    if (memberType === 'corporate' && !workEmailDeclared) {
+      next.workEmailDeclaration = 'Please tick the declaration to continue.'
+    }
     if (!acceptedTerms) {
       next.terms = C.errors.terms
     }
@@ -887,6 +893,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           organizationName: organization.trim() || undefined,
           memberType: memberType!,
           workEmail: memberType === 'corporate' ? workEmail.trim() : undefined,
+          workEmailDeclared: memberType === 'corporate' && workEmailDeclared,
           installId: await resolveInstallId(),
           accessToken,
         })
@@ -1171,6 +1178,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         billingMobile,
         billingEmployeeId: fulfillment.employeeId.trim() || undefined,
         workEmail: fulfillment.workEmail.trim() || workEmail.trim() || undefined,
+        workEmailDeclared,
       })
       setOrganization(saved.organizationName || organization)
       setWorkEmail(saved.workEmail || workEmail)
@@ -1794,6 +1802,12 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   keyboardType="email-address"
                   required
                   error={fieldErrors.workEmail}
+                />
+                <WorkEmailDeclaration
+                  checked={workEmailDeclared}
+                  onChange={setWorkEmailDeclared}
+                  error={fieldErrors.workEmailDeclaration}
+                  testID="join-work-email-declaration"
                 />
               </FormSection>
             ) : (
