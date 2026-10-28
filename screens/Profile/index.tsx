@@ -7,7 +7,6 @@ import { StackNavigationProp } from '@react-navigation/stack'
 
 import { AccountSection } from '../../components/billing/AccountSection'
 import { MembershipPitchCard } from '../../components/billing/MembershipPitchCard'
-import { BackgroundMusicCard } from '../../components/settings/BackgroundMusicCard'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
@@ -322,42 +321,37 @@ export default function ProfileScreen({ navigation }: Props) {
             </View>
           ) : null}
 
-          <Text style={styles.sectionLabel}>Listening</Text>
+          <Text style={styles.sectionLabel}>Your day</Text>
           <HabitGlassCard style={styles.listCard}>
-            <BackgroundMusicCard />
-          </HabitGlassCard>
-
-          <HabitGlassCard style={styles.listCard}>
-            <ProfileRow
-              icon="notifications-outline"
-              title="Reminders"
-              subtitle="Pick up to two moments in your day."
-              onPress={() => openMain().navigate('Reminders')}
-            />
-            <ProfileRow
-              icon="stats-chart-outline"
-              title="Your week and year"
-              subtitle="What you did, counted honestly."
-              onPress={() => openMain().navigate('Recap')}
-            />
             <ProfileRow
               icon="sunny-outline"
-              title="Work hours and bookends"
-              subtitle="Start my day and Close my day, fitted to your shift."
+              title="Work hours"
+              subtitle="Start my day and Close my day follow your shift."
               onPress={() => openMain().navigate('Bookend', { kind: 'start' })}
             />
             <ProfileRow
-              icon="language-outline"
+              icon="calendar-outline"
+              title="Reminders"
+              subtitle="Up to two gentle nudges a day."
+              onPress={() => openMain().navigate('Reminders')}
+            />
+            <ProfileRow
+              icon="volume-high-outline"
               title="Voice language"
-              subtitle="English now. Hindi and Tamil coming."
+              subtitle="English. Hindi and Tamil are coming."
               onPress={() => openMain().navigate('VoiceLanguage')}
             />
             <ProfileRow
               icon="download-outline"
-              title="Offline for the commute"
-              subtitle="Save resets for no-signal rides."
+              title="Offline resets"
+              subtitle="Save a few for no-signal commutes."
               onPress={() => openMain().navigate('Offline')}
+              isLast
             />
+          </HabitGlassCard>
+
+          <Text style={styles.sectionLabel}>Privacy and help</Text>
+          <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="shield-checkmark-outline"
               title="Privacy"
@@ -365,8 +359,14 @@ export default function ProfileScreen({ navigation }: Props) {
               onPress={() => openMain().navigate('PrivacyPromise')}
             />
             <ProfileRow
-              icon="call-outline"
-              title="Get real help"
+              icon="help-circle-outline"
+              title={P.support}
+              subtitle="Questions about your plan or earbuds."
+              onPress={() => openMain().navigate('Support')}
+            />
+            <ProfileRow
+              icon="heart-outline"
+              title="Talk to someone now"
               subtitle="Free helplines in India."
               onPress={() => openMain().navigate('GetHelp')}
               isLast
@@ -390,12 +390,6 @@ export default function ProfileScreen({ navigation }: Props) {
                 onPress={() => void requestInstall()}
               />
             ) : null}
-            <ProfileRow
-              icon="help-circle-outline"
-              title={P.support}
-              subtitle="Questions, your data, contact us."
-              onPress={() => openMain().navigate('Support')}
-            />
             <ProfileRow
               icon="information-circle-outline"
               title={P.about}
@@ -462,7 +456,7 @@ const styles = StyleSheet.create({
     color: PraaniTheme.muted,
     textTransform: 'uppercase',
     marginBottom: 10,
-    marginTop: 4,
+    marginTop: 20,
   },
   listCard: {
     paddingHorizontal: 4,

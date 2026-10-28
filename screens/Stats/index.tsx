@@ -139,7 +139,7 @@ export default function StatsScreen() {
     [navigation]
   )
 
-  const nothingYet = stats.sessions === 0 && activeHabits.length === 0
+  const nothingYet = stats.sessions === 0 && activeHabits.length === 0 && resetLog.length === 0
 
   return (
     <View style={styles.root}>
@@ -151,7 +151,9 @@ export default function StatsScreen() {
         >
           <Text style={styles.title}>Progress</Text>
           <Text style={styles.subtitle}>
-            {nothingYet ? 'Nothing yet.' : 'Your resets, adding up.'}
+            {nothingYet
+              ? 'Only what you actually do shows up here. No estimates.'
+              : 'Counted from what you actually did on this phone.'}
           </Text>
 
           {nothingYet ? (
@@ -162,31 +164,16 @@ export default function StatsScreen() {
               accessibilityLabel="Open Moment — about 90 seconds"
             >
               <Text style={styles.emptyHeroTitle}>One Moment for right now.</Text>
-              <Text style={styles.emptyHeroBody}>About a minute. Your streak starts here.</Text>
+              <Text style={styles.emptyHeroBody}>About a minute. Your first one starts your streak and your week.</Text>
               <View style={styles.emptyHeroCta}>
                 <Text style={styles.emptyHeroCtaText}>Open Moment</Text>
               </View>
             </Pressable>
           ) : null}
 
-          {!nothingYet ? (
-            <View style={{ marginTop: 16 }}>
-              <WeekCard
-                week={weekSummary}
-                canPlay={(id) => canPlayReset(id, entitlement)}
-                onOpenReset={(trackId) => {
-                  const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
-                  const nav =
-                    parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
-                  nav.navigate('MomentHome', { trackId })
-                }}
-                testID="progress-week-card"
-              />
-            </View>
-          ) : null}
-
           {/* Streak and the week live in one card — they are the same idea. */}
-          <View style={[styles.heroCard, nothingYet && styles.heroCardMuted]}>
+          {stats.sessions === 0 ? null : (
+          <View style={styles.heroCard}>
             <View style={styles.heroTop}>
               <Text style={styles.heroNumber}>{stats.streak}</Text>
               <View style={styles.heroMeta}>
@@ -218,6 +205,24 @@ export default function StatsScreen() {
             </View>
           </View>
 
+          )}
+
+          {!nothingYet ? (
+            <View style={{ marginTop: 16 }}>
+              <WeekCard
+                week={weekSummary}
+                canPlay={(id) => canPlayReset(id, entitlement)}
+                onOpenReset={(trackId) => {
+                  const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
+                  const nav =
+                    parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
+                  nav.navigate('MomentHome', { trackId })
+                }}
+                testID="progress-week-card"
+              />
+            </View>
+          ) : null}
+
           {nothingYet ? null : (
             <>
               <View style={styles.segment}>
@@ -242,6 +247,25 @@ export default function StatsScreen() {
                 <StatTile value={formatMinutes(stats.minutes)} label="Practised" />
                 <StatTile value={`${stats.activeDays}`} label="Active days" />
               </View>
+
+              <Pressable
+                onPress={() => {
+                  const parent = navigation.getParent<StackNavigationProp<MainStackParamList>>()
+                  const nav =
+                    parent ?? (navigation as unknown as StackNavigationProp<MainStackParamList>)
+                  ;(nav as unknown as { navigate: (r: string) => void }).navigate('Recap')
+                }}
+                style={styles.recapRow}
+                accessibilityRole="button"
+                accessibilityLabel="Open your week and year recap"
+                testID="progress-recap-link"
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.recapTitle}>Your week and your year</Text>
+                  <Text style={styles.recapSub}>A recap of what you did and what helped.</Text>
+                </View>
+                <Icon name="chevron-forward" size={16} color={PraaniTheme.muted} />
+              </Pressable>
 
               {MODALITIES.filter((m) => stats.byModality[m.key] > 0).length > 1 ? (
                 <>
@@ -384,6 +408,19 @@ function EmptyBlock({ title, body }: { title: string; body: string }) {
 }
 
 const styles = StyleSheet.create({
+  recapRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: PraaniTheme.border,
+    backgroundColor: PraaniTheme.card,
+  },
+  recapTitle: { fontFamily: DisplayFonts.medium, fontSize: 18, color: PraaniTheme.ink },
+  recapSub: { fontFamily: HomeFonts.medium, fontSize: 13, color: PraaniTheme.muted, marginTop: 3 },
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 24, paddingTop: 32 },

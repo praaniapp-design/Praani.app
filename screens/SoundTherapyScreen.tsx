@@ -24,15 +24,6 @@ import { useListenEssentials } from '../hooks/useListenEssentials'
 import type { MainStackParamList } from '../types'
 import { saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { Icon } from '../components/ui/Icon'
-import { useAppSelector } from '../hooks/useAppSelector'
-import {
-  DEFAULT_BED_TITLE,
-  bedTitle,
-  loadBedSettings,
-  onBedSettings,
-  saveBedSettings,
-  type BedSettings,
-} from '../moment/state/bedSettings'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'SoundTherapy'>
@@ -61,6 +52,8 @@ const ART_BY_ID: Record<string, number> = {
 }
 const artFor = (id: string, i: number) => SCAPE_ART[(ART_BY_ID[id] ?? i) % SCAPE_ART.length]
 
+const TIMERS: (number | null)[] = [null, 15, 30, 60]
+
 const VOLUMES = [
   { id: 'soft', label: 'Soft', value: 0.45 },
   { id: 'medium', label: 'Medium', value: 0.7 },
@@ -85,27 +78,8 @@ export default function SoundTherapyScreen({ navigation }: Props) {
   const [playbackError, setPlaybackError] = useState<string | null>(null)
   const [volume, setVolume] = useState(0.7)
   const soundRef = useRef<Audio.Sound | null>(null)
-  const isMember = useAppSelector((st) => st.billing.isPro)
-  const [bed, setBed] = useState<BedSettings | null>(null)
-  useEffect(() => {
-    let live = true
-    void loadBedSettings().then((b) => live && setBed(b))
-    const off = onBedSettings((b) => setBed(b))
-    return () => {
-      live = false
-      off()
-    }
-  }, [])
-  const bedId = bed?.loop?.id ?? null
-  const chooseBed = useCallback(
-    (sc: { id: string; title: string; url: string }) =>
-      void saveBedSettings(
-        bedId === sc.id
-          ? { loop: null, enabled: true }
-          : { loop: { id: sc.id, title: sc.title, url: sc.url }, enabled: true }
-      ),
-    [bedId]
-  )
+  const [timerMin, setTimerMin] = useState<number | null>(null)
+  const [timerLeft, setTimerLeft] = useState<number | null>(null)
 
   const scapes = useMemo<Soundscape[]>(
     () =>
@@ -187,6 +161,27 @@ export default function SoundTherapyScreen({ navigation }: Props) {
     [playingId, stop, volume, scapes]
   )
 
+  // Sleep timer: counts down while a sound plays, then fades it out.
+  useEffect(() => {
+    if (!playingId || timerMin == null) {
+      setTimerLeft(null)
+      return
+    }
+    setTimerLeft(timerMin * 60)
+    const h = setInterval(() => {
+      setTimerLeft((l) => {
+        if (l == null) return l
+        if (l <= 1) {
+          clearInterval(h)
+          void stop()
+          return null
+        }
+        return l - 1
+      })
+    }, 1000)
+    return () => clearInterval(h)
+  }, [playingId, timerMin, stop])
+
   const changeVolume = useCallback(async (v: number) => {
     setVolume(v)
     try {
@@ -216,58 +211,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
         >
           <View style={styles.header}>
             <Text style={styles.title}>Sounds</Text>
-            <Text style={styles.sub}>Play one under your work.</Text>
-          </View>
-
-          <View style={styles.bedCard} testID="sounds-bed-row">
-            <LinearGradient
-              colors={['#1B2E26', '#14231D']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.bedGlow} pointerEvents="none" />
-            <View style={styles.bedTop}>
-              <View style={styles.bedIcon}>
-                <Icon name="musical-notes" size={16} color="#EEF3EE" />
-              </View>
-              <View style={styles.bedMeta}>
-                <Text style={styles.bedTitle} numberOfLines={1}>
-                  {bed && !bed.enabled
-                    ? 'Background music is off'
-                    : bed
-                    ? bedTitle(bed)
-                    : DEFAULT_BED_TITLE}
-                </Text>
-                <Text style={styles.bedSub}>
-                  {bed?.loop ? 'Plays under every reset.' : 'Plays under every reset.'}
-                </Text>
-              </View>
-              {bed?.loop ? (
-                <Pressable
-                  onPress={() => void saveBedSettings({ loop: null })}
-                  style={({ pressed }) => [styles.bedReset, pressed && styles.pressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Use Cosmic Waves under resets"
-                  testID="sounds-bed-default"
-                >
-                  <Text style={styles.bedResetT}>Default</Text>
-                </Pressable>
-              ) : null}
-            </View>
-            {!isMember ? (
-              <Pressable
-                onPress={() => navigation.navigate('KitJoin' as never)}
-                style={({ pressed }) => [styles.bedHint, pressed && styles.pressed]}
-                accessibilityRole="link"
-                testID="sounds-member-hint"
-              >
-                <Text style={styles.bedHintT} numberOfLines={2}>
-                  Free Praani earbuds
-                  with the corporate employee plan. <Text style={styles.bedHintLink}>See membership</Text>
-                </Text>
-              </Pressable>
-            ) : null}
+            <Text style={styles.sub}>Soundscapes for focus and sleep. No voice, just sound. Stops when you leave this page.</Text>
           </View>
 
           {playbackError ? (
@@ -288,7 +232,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                   <Text style={styles.playerTitle} numberOfLines={2}>
                     {activeScape.title}
                   </Text>
-                  <Text style={styles.playerHint}>Loops until you pause</Text>
+                  <Text style={styles.playerHint}>{timerLeft != null ? `Stops in ${Math.floor(timerLeft / 60)}:${String(timerLeft % 60).padStart(2, '0')}` : 'Loops until you pause'}</Text>
                 </View>
                 <Pressable
                   onPress={() => void stop()}
@@ -315,6 +259,28 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                       >
                         <Text style={[styles.volChipText, on && styles.volChipTextOn]}>
                           {v.label}
+                        </Text>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              </View>
+              <View style={styles.volumeBlock}>
+                <Text style={styles.volumeLabel}>Timer</Text>
+                <View style={styles.volumeChips}>
+                  {TIMERS.map((m) => {
+                    const on = timerMin === m
+                    return (
+                      <Pressable
+                        key={String(m)}
+                        style={[styles.volChip, on && styles.volChipOn]}
+                        onPress={() => setTimerMin(m)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: on }}
+                        testID={`sound-timer-${m ?? 'off'}`}
+                      >
+                        <Text style={[styles.volChipText, on && styles.volChipTextOn]}>
+                          {m == null ? 'Off' : `${m} min`}
                         </Text>
                       </Pressable>
                     )
@@ -377,31 +343,6 @@ export default function SoundTherapyScreen({ navigation }: Props) {
                     <Text style={styles.tileSub}>
                       {isLoading ? 'Loading…' : isPlaying ? 'Playing' : ' '}
                     </Text>
-                    <Pressable
-                      onPress={() => chooseBed(sc)}
-                      hitSlop={6}
-                      style={({ pressed }) => [
-                        styles.bedPill,
-                        bedId === sc.id && styles.bedPillOn,
-                        pressed && styles.pressed,
-                      ]}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: bedId === sc.id }}
-                      accessibilityLabel={
-                        bedId === sc.id
-                          ? `${sc.title} plays under your resets. Tap to use Cosmic Waves`
-                          : `Use ${sc.title} as background for resets`
-                      }
-                      testID={`use-bed-${sc.id}`}
-                    >
-                      {bedId === sc.id ? <Icon name="checkmark" size={11} color="#8FD1A8" /> : null}
-                      <Text
-                        style={[styles.bedPillT, bedId === sc.id && styles.bedPillTOn]}
-                        numberOfLines={1}
-                      >
-                        {bedId === sc.id ? 'Under resets' : 'Use as background'}
-                      </Text>
-                    </Pressable>
                   </View>
                 </Pressable>
               )

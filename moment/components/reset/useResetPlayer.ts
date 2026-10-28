@@ -94,7 +94,8 @@ const asTrack = (s: Audio.Sound): Track => ({
 })
 
 export function useResetPlayer(onEnd: () => void, opts: { bed?: boolean } = {}) {
-  const withBed = opts.bed !== false
+  // Voice only by default: an ambient bed under the voice masked it. Opt in with { bed: true } (nobody does).
+  const withBed = opts.bed === true
   const sound = useRef<Audio.Sound | null>(null)
   const bedRef = useRef<Audio.Sound | null>(null)
   const sync = useRef<BedSync | null>(null)
