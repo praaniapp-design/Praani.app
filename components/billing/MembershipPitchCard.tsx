@@ -1,5 +1,6 @@
 import React from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
@@ -22,6 +23,19 @@ export function MembershipPitchCard({ onJoin }: Props): React.ReactElement {
       accessibilityRole="button"
       accessibilityLabel={`${P.pitchTitle}. ${P.pitchPromise}. ${P.joinCta}`}
     >
+      <Image
+        source={require('../../assets/images/sounds/river.jpg')}
+        style={styles.art}
+        resizeMode="cover"
+      />
+      <LinearGradient
+        colors={['rgba(20,35,29,0.97)', 'rgba(20,35,29,0.86)', 'rgba(20,35,29,0.35)']}
+        locations={[0, 0.55, 1]}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
       <View style={styles.wash} pointerEvents="none" />
       <Text style={styles.title}>{P.pitchTitle}</Text>
       <Text style={styles.promise}>{P.pitchPromise}</Text>
@@ -35,6 +49,7 @@ export function MembershipPitchCard({ onJoin }: Props): React.ReactElement {
 }
 
 const styles = StyleSheet.create({
+  art: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   card: {
     borderRadius: PraaniTheme.radius.card,
     marginBottom: 22,

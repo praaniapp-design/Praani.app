@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
+import { Dimensions, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
@@ -186,6 +187,11 @@ export default function StatsScreen() {
 
   return (
     <View style={styles.root}>
+      <LinearGradient
+        colors={['#1D3A2E', 'rgba(11,20,17,0)']}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 420 }}
+        pointerEvents="none"
+      />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <ScrollView
           style={SCREEN_SCROLL_STYLE}
@@ -206,12 +212,38 @@ export default function StatsScreen() {
               accessibilityRole="button"
               accessibilityLabel="Open Moment — about 90 seconds"
             >
+              <Image source={require('../../assets/images/sounds/calm.jpg')} style={styles.emptyArt} resizeMode="cover" />
+              <LinearGradient
+                colors={['rgba(11,20,17,0)', 'rgba(11,20,17,0.35)', 'rgba(11,20,17,0.94)']}
+                locations={[0, 0.5, 1]}
+                style={StyleSheet.absoluteFill}
+              />
+              <View style={{ height: 150 }} />
               <Text style={styles.emptyHeroTitle}>One Moment for right now.</Text>
               <Text style={styles.emptyHeroBody}>About a minute. Your first one starts your streak and your week.</Text>
               <View style={styles.emptyHeroCta}>
                 <Text style={styles.emptyHeroCtaText}>Open Moment</Text>
               </View>
             </Pressable>
+          ) : null}
+
+          {nothingYet ? (
+            <>
+              <Text style={styles.sectionLabel}>What will show up here</Text>
+              <View style={styles.ghostRow}>
+                {[
+                  { i: 'flame-outline', t: 'Streak', s: 'Days you did anything, even one minute.' },
+                  { i: 'calendar-outline', t: 'Your week', s: 'What you did and what helped.' },
+                  { i: 'stats-chart-outline', t: 'Your year', s: 'A recap built from your own use.' },
+                ].map((g) => (
+                  <View key={g.t} style={styles.ghost}>
+                    <Icon name={g.i as never} size={16} color={PraaniTheme.primary} />
+                    <Text style={styles.ghostT}>{g.t}</Text>
+                    <Text style={styles.ghostS}>{g.s}</Text>
+                  </View>
+                ))}
+              </View>
+            </>
           ) : null}
 
           {/* Streak and the week live in one card — they are the same idea. */}
@@ -494,7 +526,22 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
 
+  emptyArt: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  ghostRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  ghost: {
+    flex: 1,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(143,209,168,0.22)',
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    gap: 6,
+  },
+  ghostT: { fontFamily: HomeFonts.semiBold, fontSize: 13, color: PraaniTheme.ink },
+  ghostS: { fontFamily: HomeFonts.medium, fontSize: 12, lineHeight: 16, color: PraaniTheme.muted },
   emptyHero: {
+    overflow: 'hidden',
     backgroundColor: '#14231D',
     borderWidth: 1,
     borderColor: 'rgba(143,209,168,0.08)',

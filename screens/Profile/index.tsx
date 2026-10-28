@@ -1,5 +1,6 @@
 import { RenewalGiftCard } from '../../moment/next/components/RenewalGiftCard'
 import * as React from 'react'
+import { LinearGradient } from 'expo-linear-gradient'
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
@@ -280,6 +281,11 @@ export default function ProfileScreen({ navigation }: Props) {
 
   return (
     <View style={styles.root}>
+      <LinearGradient
+        colors={['#1D3A2E', 'rgba(11,20,17,0)']}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 420 }}
+        pointerEvents="none"
+      />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <ScrollView
           style={SCREEN_SCROLL_STYLE}
