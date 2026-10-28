@@ -2,14 +2,11 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
 export const NEXT_VOICE: Record<string, number> = {
   'start-my-day': require('../../../assets/audio/next/start-my-day.mp3'),
-  'close-my-day': require('../../../assets/audio/next/close-my-day.mp3'),
   'meeting-review': require('../../../assets/audio/next/meeting-review.mp3'),
   'meeting-one-on-one': require('../../../assets/audio/next/meeting-one-on-one.mp3'),
   'meeting-client': require('../../../assets/audio/next/meeting-client.mp3'),
-  'meeting-hard-talk': require('../../../assets/audio/next/meeting-hard-talk.mp3'),
   'desk-eyes': require('../../../assets/audio/next/desk-eyes.mp3'),
   'desk-posture': require('../../../assets/audio/next/desk-posture.mp3'),
-  'desk-water': require('../../../assets/audio/next/desk-water.mp3'),
   'desk-stand': require('../../../assets/audio/next/desk-stand.mp3'),
   'pranayama-nadi': require('../../../assets/audio/next/pranayama-nadi.mp3'),
   'pranayama-bhramari': require('../../../assets/audio/next/pranayama-bhramari.mp3'),
@@ -19,14 +16,11 @@ export const NEXT_VOICE: Record<string, number> = {
 /** Real clip lengths in seconds (shown on tiles). */
 export const NEXT_VOICE_SEC: Record<string, number> = {
   'start-my-day': 46,
-  'close-my-day': 48,
   'meeting-review': 59,
   'meeting-one-on-one': 37,
   'meeting-client': 39,
-  'meeting-hard-talk': 45,
   'desk-eyes': 41,
   'desk-posture': 33,
-  'desk-water': 32,
   'desk-stand': 40,
   'pranayama-nadi': 48,
   'pranayama-bhramari': 40,

@@ -6,6 +6,7 @@ import {
   QUICK_RESET_ID,
   EXPLORE_GROUPS,
   isNew,
+  RETIRED_IDS,
   type ResetTrack,
 } from '../moment/content/resets'
 import {
@@ -20,6 +21,10 @@ import {
 } from '../moment/logic/routeReset'
 
 const at = (h: number, m = 0) => new Date(2026, 9, 7, h, m, 0)
+/** Chips with at least one live, non-retired track (chips for unvoiced shelves auto-hide). */
+const MAPPED = INTENT_CHIPS.filter((c) =>
+  RESETS.some((t) => !RETIRED_IDS.has(t.id) && t.intents.includes(c.id))
+)
 const titles = (ts: ResetTrack[]) => ts.map((t) => t.title)
 
 describe('manifest', () => {
@@ -132,18 +137,18 @@ describe('chips', () => {
     expect(trackForIntent(id as never, at(h as number))?.title).toBe(title)
   })
   it('all chips available in the evening; time-locked-only chips hide outside their window', () => {
-    expect(availableChips(at(19)).length).toBe(INTENT_CHIPS.length)
+    expect(availableChips(at(19)).length).toBe(MAPPED.length)
     // "Can't switch off" only maps to End of the Day / The Day Is Over, so it hides at noon.
     expect(availableChips(at(12)).map((c) => c.id)).not.toContain('cant_switch_off')
-    expect(availableChips(at(12)).length).toBe(INTENT_CHIPS.length - 1)
+    expect(availableChips(at(12)).length).toBe(MAPPED.length - 1)
     const without = RESETS.filter((r) => !r.intents.includes('say_no'))
     expect(availableChips(at(12), without).map((c) => c.id)).not.toContain('say_no')
   })
   it('chips are ordered contextually per time block', () => {
     expect(availableChips(at(15))[0].id).toBe('drained')
-    expect(availableChips(at(22))[0].id).toBe('cant_switch_off')
+    expect(availableChips(at(22))[0].id).toBe('cant_sleep')
     expect(availableChips(at(12))[0].id).toBe('urgent')
-    expect(INTENT_CHIPS.length).toBe(17)
+    expect(INTENT_CHIPS.length).toBe(23)
   })
   it('afternoon: drained still reachable as related of heavy', () => {
     expect(nextRelated('when-the-day-feels-heavy').id).toBe('when-you-feel-drained')
@@ -296,7 +301,7 @@ describe('v2: chips prefer a track not played today / not last played', () => {
       'urgent',
       'When Everything Feels Urgent',
       'when-everything-feels-urgent',
-      'When Everyone Wants It Now',
+      'When Plans Change at the Last Minute',
     ],
     [
       'cant_focus',
@@ -334,18 +339,21 @@ describe('v2: Explore "New" pill + shelves', () => {
     expect(isNew(RESETS.find((r) => r.id === 'too-much-to-do')!, on(2026, 10, 11, 9))).toBe(false)
   })
   it('three shelves, no "More resets"; every track shelved exactly once', () => {
-    expect(EXPLORE_GROUPS.map((g) => g.title)).toEqual([
+    expect(EXPLORE_GROUPS.map((g) => g.title).slice(0, 3)).toEqual([
       'During the workday',
       'When it gets to you',
       'Switching off',
     ])
     const ids = EXPLORE_GROUPS.flatMap((g) => g.ids)
     expect(new Set(ids).size).toBe(ids.length)
-    expect(ids.length).toBe(RESETS.length)
+    // Retired near-duplicates and the 7-day course tracks are not shelved.
+    const shelvable = RESETS.filter((t) => !RETIRED_IDS.has(t.id) && !t.id.startsWith('fw-day'))
+    expect(ids.length).toBe(shelvable.length)
+    for (const id of RETIRED_IDS) expect(ids).not.toContain(id)
   })
   it("each shelf's first 5 rows mix new + existing (≥2 new, ≥2 existing)", () => {
     const d = on(2026, 10, 14, 9)
-    for (const g of EXPLORE_GROUPS) {
+    for (const g of EXPLORE_GROUPS.slice(0, 3)) {
       const top = g.ids.slice(0, 5).map((id) => RESETS.find((r) => r.id === id)!)
       const fresh = top.filter((t) => isNew(t, d)).length
       expect(fresh).toBeGreaterThanOrEqual(2)

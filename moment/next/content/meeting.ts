@@ -6,6 +6,8 @@ export interface MeetingType {
   label: string
   sub: string
   scriptId: string
+  /** Merged: play this full reset instead of the short script clip. */
+  resetId?: string
   prompts: [string, string, string]
   placeholders: [string, string, string]
   /** Builds the three-line script from the person's own answers. */
@@ -77,6 +79,7 @@ export const MEETING_TYPES: readonly MeetingType[] = [
     label: 'Hard talk',
     sub: 'A difficult conversation',
     scriptId: 'meeting-hard-talk',
+    resetId: 'before-a-difficult-conversation',
     prompts: [
       'What happened (facts only)',
       'How it affected the work or you',

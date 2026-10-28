@@ -2765,5 +2765,411 @@
     "lufs": -16.4,
     "true_peak": -2.4,
     "kbps": 64
+  },
+  {
+    "id": "cant-switch-off-in-bed",
+    "type": "reset",
+    "file": "cant-switch-off-in-bed.mp3",
+    "title": "Can't Switch Off in Bed",
+    "duration_sec": 62.6,
+    "time_block": "night",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "cant_sleep"
+    ],
+    "mood": [
+      "worried",
+      "scattered"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "sleep",
+    "explore_rank": 1,
+    "related": [
+      "awake-at-3am",
+      "thoughts-on-loop"
+    ],
+    "transcript_first_line": "The lights are off.",
+    "source": "audio-source/resets/cant-switch-off-in-bed.flac",
+    "source_sha": "1c60f5bb",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -1.6,
+    "kbps": 64
+  },
+  {
+    "id": "awake-at-3am",
+    "type": "reset",
+    "file": "awake-at-3am.mp3",
+    "title": "Awake at 3 a.m.",
+    "duration_sec": 60.2,
+    "time_block": "night",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "cant_sleep"
+    ],
+    "mood": [
+      "worried",
+      "overwhelmed"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "sleep",
+    "explore_rank": 2,
+    "related": [
+      "cant-switch-off-in-bed",
+      "thoughts-on-loop"
+    ],
+    "transcript_first_line": "It's the middle of the night, and you're awake again.",
+    "source": "audio-source/resets/awake-at-3am.flac",
+    "source_sha": "e72d1d08",
+    "master_version": 3,
+    "lufs": -16.5,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "thoughts-on-loop",
+    "type": "reset",
+    "file": "thoughts-on-loop.mp3",
+    "title": "Thoughts on Loop",
+    "duration_sec": 59.2,
+    "time_block": "night",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "cant_sleep"
+    ],
+    "mood": [
+      "worried",
+      "scattered"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "sleep",
+    "explore_rank": 3,
+    "related": [
+      "cant-switch-off-in-bed",
+      "awake-at-3am"
+    ],
+    "transcript_first_line": "Same thought, again and again.",
+    "source": "audio-source/resets/thoughts-on-loop.flac",
+    "source_sha": "eb59a489",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.7,
+    "kbps": 64
+  },
+  {
+    "id": "body-scan-for-bed",
+    "type": "reset",
+    "file": "body-scan-for-bed.mp3",
+    "title": "Body Scan for Bed",
+    "duration_sec": 112,
+    "time_block": "night",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "cant_sleep"
+    ],
+    "mood": [
+      "drained",
+      "worried"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "sleep",
+    "explore_rank": 4,
+    "related": [
+      "cant-switch-off-in-bed",
+      "awake-at-3am"
+    ],
+    "transcript_first_line": "Lie the way you usually sleep.",
+    "source": "audio-source/resets/body-scan-for-bed.flac",
+    "source_sha": "30d3dcbc",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.9,
+    "kbps": 64
+  },
+  {
+    "id": "short-nap-reset",
+    "type": "reset",
+    "file": "short-nap-reset.mp3",
+    "title": "Ten-Minute Rest",
+    "duration_sec": 62.5,
+    "time_block": "midday",
+    "time_blocks": [
+      "midday",
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "drained"
+    ],
+    "mood": [
+      "drained"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "sleep",
+    "explore_rank": 5,
+    "related": [
+      "cant-switch-off-in-bed",
+      "awake-at-3am"
+    ],
+    "transcript_first_line": "You have a few minutes, and your body is asking for rest.",
+    "source": "audio-source/resets/short-nap-reset.flac",
+    "source_sha": "7587954c",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.7,
+    "kbps": 64
+  },
+  {
+    "id": "after-a-late-finish",
+    "type": "reset",
+    "file": "after-a-late-finish.mp3",
+    "title": "After a Late Finish",
+    "duration_sec": 52.3,
+    "time_block": "night",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "cant_sleep"
+    ],
+    "mood": [
+      "drained",
+      "scattered"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "sleep",
+    "explore_rank": 6,
+    "related": [
+      "cant-switch-off-in-bed",
+      "awake-at-3am"
+    ],
+    "transcript_first_line": "You've finished late.",
+    "source": "audio-source/resets/after-a-late-finish.flac",
+    "source_sha": "8936f3a1",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -3.1,
+    "kbps": 64
+  },
+  {
+    "id": "heart-racing-right-now",
+    "type": "reset",
+    "file": "heart-racing-right-now.mp3",
+    "title": "Heart Racing Right Now",
+    "duration_sec": 61.2,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "anxious"
+    ],
+    "mood": [
+      "worried",
+      "overwhelmed"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "anxious",
+    "explore_rank": 1,
+    "related": [
+      "ground-in-five-senses",
+      "dread-before-a-big-day"
+    ],
+    "transcript_first_line": "Your heart is racing, and it feels like too much.",
+    "source": "audio-source/resets/heart-racing-right-now.flac",
+    "source_sha": "c1eb0ae6",
+    "master_version": 3,
+    "lufs": -16.2,
+    "true_peak": -2.3,
+    "kbps": 64
+  },
+  {
+    "id": "ground-in-five-senses",
+    "type": "reset",
+    "file": "ground-in-five-senses.mp3",
+    "title": "Five Senses, Right Now",
+    "duration_sec": 60.7,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "anxious"
+    ],
+    "mood": [
+      "worried",
+      "scattered"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "anxious",
+    "explore_rank": 2,
+    "related": [
+      "heart-racing-right-now",
+      "dread-before-a-big-day"
+    ],
+    "transcript_first_line": "When anxiety pulls you into the future, your senses bring you back to now.",
+    "source": "audio-source/resets/ground-in-five-senses.flac",
+    "source_sha": "160a617b",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.3,
+    "kbps": 64
+  },
+  {
+    "id": "dread-before-a-big-day",
+    "type": "reset",
+    "file": "dread-before-a-big-day.mp3",
+    "title": "Dread Before a Big Day",
+    "duration_sec": 62.7,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "anxious"
+    ],
+    "mood": [
+      "worried"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "anxious",
+    "explore_rank": 3,
+    "related": [
+      "heart-racing-right-now",
+      "ground-in-five-senses"
+    ],
+    "transcript_first_line": "Tomorrow feels big, and your stomach knows it.",
+    "source": "audio-source/resets/dread-before-a-big-day.flac",
+    "source_sha": "6959c9b8",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.8,
+    "kbps": 64
+  },
+  {
+    "id": "worried-about-my-health",
+    "type": "reset",
+    "file": "worried-about-my-health.mp3",
+    "title": "Worried About My Health",
+    "duration_sec": 63,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "anxious"
+    ],
+    "mood": [
+      "worried"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "anxious",
+    "explore_rank": 4,
+    "related": [
+      "heart-racing-right-now",
+      "ground-in-five-senses"
+    ],
+    "transcript_first_line": "Something in your body has your attention, and your mind has already searched for the worst.",
+    "source": "audio-source/resets/worried-about-my-health.flac",
+    "source_sha": "488077f8",
+    "master_version": 3,
+    "lufs": -16.2,
+    "true_peak": -2.5,
+    "kbps": 64
+  },
+  {
+    "id": "after-the-panic-passes",
+    "type": "reset",
+    "file": "after-the-panic-passes.mp3",
+    "title": "After the Panic Passes",
+    "duration_sec": 62.1,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "anxious"
+    ],
+    "mood": [
+      "drained",
+      "worried"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "anxious",
+    "explore_rank": 5,
+    "related": [
+      "heart-racing-right-now",
+      "ground-in-five-senses"
+    ],
+    "transcript_first_line": "It's passing now.",
+    "source": "audio-source/resets/after-the-panic-passes.flac",
+    "source_sha": "1fa9d851",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.6,
+    "kbps": 64
   }
 ]

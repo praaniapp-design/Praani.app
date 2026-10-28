@@ -9,6 +9,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Animated,
   Easing,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -301,19 +302,39 @@ function ProgramCard({
   )
 }
 
+/* eslint-disable @typescript-eslint/no-var-requires */
+/** Painted Evergreen Night banners for the life shelves (content-9). */
+const SHELF_ART: Record<string, number> = {
+  sleep: require('../../assets/images/shelves/sleep.jpg'),
+  anxious: require('../../assets/images/shelves/anxious.jpg'),
+  angry: require('../../assets/images/shelves/angry.jpg'),
+  burnout: require('../../assets/images/shelves/burnout.jpg'),
+  home: require('../../assets/images/shelves/home.jpg'),
+  money: require('../../assets/images/shelves/money.jpg'),
+}
+/* eslint-enable @typescript-eslint/no-var-requires */
+
 function Section({
   title,
   sub,
   children,
   glass = true,
+  art,
 }: {
   title: string
   sub?: string
   children: React.ReactNode
   glass?: boolean
+  art?: number
 }) {
   return (
     <View style={s.group}>
+      {art ? (
+        <View style={s.artWrap}>
+          <Image source={art} style={s.art} resizeMode="cover" accessibilityIgnoresInvertColors />
+          <View style={s.artFade} pointerEvents="none" />
+        </View>
+      ) : null}
       <View style={s.gHead}>
         <Text style={s.gT}>{title}</Text>
         {sub ? (
@@ -473,7 +494,7 @@ export default function ResetExploreScreen(): React.ReactElement {
           const more = g.tracks.length - SHELF_ROWS
           return (
             <Rise key={g.key} i={i++}>
-              <Section title={g.title} sub={g.sub}>
+              <Section title={g.title} sub={g.sub} art={SHELF_ART[g.key]}>
                 {rows.map((t, k) => {
                   const closed = !!t.window && !availableAt(t, now)
                   return (
@@ -539,6 +560,15 @@ export default function ResetExploreScreen(): React.ReactElement {
 }
 
 const s = StyleSheet.create({
+  artWrap: { height: 112, borderRadius: 18, overflow: 'hidden', marginBottom: 12 },
+  art: { width: '100%', height: '100%' },
+  artFade: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(6, 20, 16, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(143, 209, 168, 0.18)',
+    borderRadius: 18,
+  },
   root: { flex: 1, backgroundColor: P.bg1 },
   back: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
   backT: { color: P.muted, fontFamily: FONT.ui, fontSize: 14 },

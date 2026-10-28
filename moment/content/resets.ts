@@ -26,6 +26,12 @@ export type IntentId =
   | 'decision'
   | 'urgent'
   | 'hard_conversation'
+  | 'cant_sleep'
+  | 'anxious'
+  | 'angry'
+  | 'burnt_out'
+  | 'home_stress'
+  | 'money_worry'
 
 export interface ResetTrack {
   id: string
@@ -157,7 +163,43 @@ export const INTENT_CHIPS: IntentChip[] = [
     label: 'Hard conversation ahead',
     reply: "Let's get clear on why you're having it before you walk in.",
   },
+  {
+    id: 'cant_sleep',
+    label: "Can't sleep",
+    reply: "Let's help your mind slow down for the night.",
+  },
+  {
+    id: 'anxious',
+    label: 'Anxious or panicky',
+    reply: "Let's bring your body back to safe, one breath at a time.",
+  },
+  { id: 'angry', label: 'Angry', reply: "That heat is real. Let's cool it before you act on it." },
+  {
+    id: 'burnt_out',
+    label: 'Burnt out',
+    reply: "Running on empty. Let's be honest about it, gently.",
+  },
+  {
+    id: 'home_stress',
+    label: 'Home and family',
+    reply: "Home is where it matters most. Let's settle you first.",
+  },
+  {
+    id: 'money_worry',
+    label: 'Money worry',
+    reply: "Money worry spreads. Let's give it edges.",
+  },
 ]
+
+/** Newer tracks hidden from Explore and chips (2026-10-28 content-9): near-duplicates of a stronger track.
+ * Audio stays so programs and saved links still play. Never put an original track here. */
+export const RETIRED_IDS: ReadonlySet<string> = new Set([
+  'when-they-havent-replied',
+  'going-back-and-forth',
+  'when-everyone-wants-it-now',
+])
+/** Explore groups that are not shelves (the 7-day course plays them in order). */
+const COURSE_GROUPS = new Set(['start'])
 
 /** Contextual chip order per time block — UI shows the first CHIPS_VISIBLE, rest behind "More". */
 export const CHIPS_VISIBLE = 8
@@ -184,6 +226,7 @@ export const CHIP_PRIORITY: Record<TimeBlock, IntentId[]> = {
   ],
   afternoon: [
     'drained',
+    'burnt_out',
     'cant_focus',
     'about_to_reply',
     'waiting',
@@ -194,6 +237,8 @@ export const CHIP_PRIORITY: Record<TimeBlock, IntentId[]> = {
   ],
   evening: [
     'cant_switch_off',
+    'home_stress',
+    'anxious',
     'someone_upset',
     'setback',
     'criticised',
@@ -203,7 +248,9 @@ export const CHIP_PRIORITY: Record<TimeBlock, IntentId[]> = {
     'decision',
   ],
   night: [
+    'cant_sleep',
     'cant_switch_off',
+    'anxious',
     'worried_mistake',
     'setback',
     'someone_upset',
@@ -221,6 +268,12 @@ const GROUP_META: { key: string; title: string; sub: string }[] = [
   { key: 'work', title: 'During the workday', sub: 'Meetings, messages, priorities, focus' },
   { key: 'mind', title: 'When it gets to you', sub: 'Criticism, doubt, setbacks, mistakes' },
   { key: 'life', title: 'Switching off', sub: 'End of day, nights, Monday' },
+  { key: 'sleep', title: 'Sleep', sub: "Can't switch off, 3 a.m., rest" },
+  { key: 'anxious', title: 'Anxious or panicky', sub: 'Racing heart, dread, health worry' },
+  { key: 'angry', title: 'Anger', sub: 'About to snap, after a blow-up, traffic' },
+  { key: 'burnout', title: 'Burnout', sub: 'Empty, numb, rest that does not rest' },
+  { key: 'home', title: 'Home and family', sub: 'Arguments, parents, loneliness, guilt' },
+  { key: 'money', title: 'Money worry', sub: 'Bills, comparing, a sudden expense' },
 ]
 /** Rows per shelf on Explore home; the rest sit behind "See all". */
 export const SHELF_ROWS = 5
@@ -229,6 +282,8 @@ export const EXPLORE_GROUPS: { key: string; title: string; sub: string; ids: str
     ...g,
     ids: TRACKS.filter(
       (t) =>
+        !RETIRED_IDS.has(t.id) &&
+        !COURSE_GROUPS.has(t.explore_group) &&
         (GROUP_META.some((m) => m.key === t.explore_group) ? t.explore_group : 'mind') === g.key
     )
       .sort((a, b) => a.explore_rank - b.explore_rank)

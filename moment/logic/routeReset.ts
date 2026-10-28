@@ -9,6 +9,7 @@ import {
   QUICK_RESET_ID,
   RESETS,
   RESET_BY_ID,
+  RETIRED_IDS,
   type IntentChip,
   type IntentId,
   type ResetTrack,
@@ -204,7 +205,9 @@ export function trackForIntent(
   doneToday: ReadonlySet<string> = new Set(),
   lastPlayed?: string
 ): ResetTrack | null {
-  let matches = tracks.filter((t) => t.intents.includes(intent) && availableAt(t, now))
+  let matches = tracks.filter(
+    (t) => !RETIRED_IDS.has(t.id) && t.intents.includes(intent) && availableAt(t, now)
+  )
   if (!matches.length) {
     return null
   }

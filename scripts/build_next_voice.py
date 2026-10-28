@@ -22,8 +22,10 @@ QUEUE = os.path.join(ROOT, 'docs/NEXT-VOICE-QUEUE.md')
 MODEL, VOICE = 'gemini-2.5-flash-preview-tts', 'Callirrhoe'
 PROMPT = ("Say this like a calm, warm, capable colleague speaking to someone at their desk. Unhurried, grounded and kind, "
           "not sleepy, not a meditation teacher, neutral Indian English. Pause for a slow breath at the end of each line.")
-ORDER = ['start-my-day', 'close-my-day', 'meeting-review', 'meeting-one-on-one', 'meeting-client', 'meeting-hard-talk',
-         'desk-eyes', 'desk-posture', 'desk-water', 'desk-stand', 'pranayama-nadi', 'pranayama-bhramari', 'pranayama-sheetali']
+# Retired 2026-10-28 (content-9): close-my-day -> close-the-laptop reset, meeting-hard-talk -> before-a-difficult-conversation
+# reset, desk-water -> on-screen text only. Their MP3s stay on disk but are not wired.
+ORDER = ['start-my-day', 'meeting-review', 'meeting-one-on-one', 'meeting-client',
+         'desk-eyes', 'desk-posture', 'desk-stand', 'pranayama-nadi', 'pranayama-bhramari', 'pranayama-sheetali']
 
 ap = argparse.ArgumentParser(); ap.add_argument('--check', action='store_true'); ap.add_argument('--only', default='')
 args = ap.parse_args()

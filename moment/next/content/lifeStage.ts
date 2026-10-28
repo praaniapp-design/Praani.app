@@ -1,3 +1,5 @@
+import { RESET_BY_ID } from '../../content/resets'
+
 /**
  * Life-stage tracks: 30 days, one small step a day (a one-line prompt plus a reset we already have).
  * Four weeks of themes; day 29-30 are a look-back. Replaces adding new standalone 7-day courses.
@@ -18,6 +20,10 @@ export interface LifeTrack {
 
 type Week = { theme: string; tracks: string[]; prompts: string[] }
 
+/** 'new-id|fallback-id': use the track made for this life stage once its audio is live, else the fallback. */
+const pickTrack = (spec: string): string =>
+  spec.split('|').find((id) => !!RESET_BY_ID[id]) ?? spec.split('|').pop()!
+
 function build(weeks: Week[], closing: [string, string]): TrackDay[] {
   const out: TrackDay[] = []
   weeks.forEach((w, wi) => {
@@ -26,7 +32,7 @@ function build(weeks: Week[], closing: [string, string]): TrackDay[] {
         day: wi * 7 + i + 1,
         theme: w.theme,
         prompt: w.prompts[i % w.prompts.length],
-        trackId: w.tracks[i % w.tracks.length],
+        trackId: pickTrack(w.tracks[i % w.tracks.length]),
       })
     }
   })
@@ -50,7 +56,11 @@ export const LIFE_TRACKS: readonly LifeTrack[] = [
       [
         {
           theme: 'Arriving gently',
-          tracks: ['just-need-a-reset', 'when-you-feel-drained', 'start-your-day-with-clarity'],
+          tracks: [
+            'short-nap-reset|just-need-a-reset',
+            'when-you-feel-drained',
+            'body-scan-for-bed|start-your-day-with-clarity',
+          ],
           prompts: [
             'You do not have to catch up in a week. Pick one thing for today.',
             'Notice one thing that went fine today.',
@@ -90,9 +100,9 @@ export const LIFE_TRACKS: readonly LifeTrack[] = [
         {
           theme: 'Your new normal',
           tracks: [
-            'end-of-the-day-leave-work-where-it-is',
-            'before-sleep-park-tomorrow',
-            'get-the-afternoon-back',
+            'guilt-about-family-time|end-of-the-day-leave-work-where-it-is',
+            'leave-work-at-the-door|before-sleep-park-tomorrow',
+            'after-a-late-finish|get-the-afternoon-back',
           ],
           prompts: [
             'Decide your daily cut-off time, and keep it today.',
@@ -120,7 +130,11 @@ export const LIFE_TRACKS: readonly LifeTrack[] = [
       [
         {
           theme: 'Landing',
-          tracks: ['just-need-a-reset', 'start-your-day-with-clarity', 'the-day-is-over'],
+          tracks: [
+            'lonely-in-a-new-city|just-need-a-reset',
+            'start-your-day-with-clarity',
+            'cant-switch-off-in-bed|the-day-is-over',
+          ],
           prompts: [
             'Feeling unsettled is normal. It means you moved.',
             'Find one place near you that feels calm.',
@@ -147,9 +161,9 @@ export const LIFE_TRACKS: readonly LifeTrack[] = [
         {
           theme: 'Lonely days',
           tracks: [
-            'when-the-day-feels-heavy',
+            'lonely-in-a-new-city|when-the-day-feels-heavy',
             'when-you-feel-drained',
-            'before-sleep-park-tomorrow',
+            'awake-at-3am|before-sleep-park-tomorrow',
           ],
           prompts: [
             'Lonely evenings are common in a new city. You are not doing it wrong.',
@@ -191,7 +205,11 @@ export const LIFE_TRACKS: readonly LifeTrack[] = [
       [
         {
           theme: 'You belong here',
-          tracks: ['when-you-doubt-yourself', 'just-need-a-reset', 'start-your-day-with-clarity'],
+          tracks: [
+            'fw-day1-one-breath|when-you-doubt-yourself',
+            'fw-day3-thoughts|just-need-a-reset',
+            'start-your-day-with-clarity',
+          ],
           prompts: [
             'They hired you on purpose.',
             'Write down one thing you learned today.',
@@ -217,7 +235,11 @@ export const LIFE_TRACKS: readonly LifeTrack[] = [
         },
         {
           theme: 'Feedback',
-          tracks: ['when-you-feel-criticised', 'after-a-setback', 'before-an-important-meeting'],
+          tracks: [
+            'when-you-feel-criticised',
+            'fw-day5-pause|after-a-setback',
+            'before-an-important-meeting',
+          ],
           prompts: [
             'Feedback is about the work, not your worth.',
             'Ask: what is one thing I could do better?',
@@ -258,7 +280,11 @@ export const LIFE_TRACKS: readonly LifeTrack[] = [
       [
         {
           theme: 'Steadying',
-          tracks: ['when-the-day-feels-heavy', 'just-need-a-reset', 'the-day-is-over'],
+          tracks: [
+            'feeling-numb|when-the-day-feels-heavy',
+            'dread-before-a-big-day|just-need-a-reset',
+            'bills-on-my-mind|the-day-is-over',
+          ],
           prompts: [
             'It is normal to feel relief and guilt at the same time.',
             'Reach out to one colleague who left.',
@@ -272,8 +298,8 @@ export const LIFE_TRACKS: readonly LifeTrack[] = [
         {
           theme: 'Clarity',
           tracks: [
-            'pick-the-one-thing',
-            'when-everything-feels-urgent',
+            'unexpected-expense|pick-the-one-thing',
+            'running-on-empty|when-everything-feels-urgent',
             'when-you-need-to-make-a-difficult-decision',
           ],
           prompts: [
