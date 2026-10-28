@@ -204,7 +204,7 @@ export const BreathOrb: React.FC<Props> = ({
           ]}
         />
 
-        {/* Thin outer circular ring — founder: "the circle line outside" */}
+        {/* Thin outer circular ring — design note: "the circle line outside" */}
         <Animated.View
           pointerEvents="none"
           style={[

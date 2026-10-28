@@ -1,4 +1,4 @@
-/** Trust pack: plain-words privacy, the payment facts (receipt up front) and a note from the founder. */
+/** Trust pack: plain-words privacy, the payment facts (receipt up front) and the brand promise. No person or name is shown. */
 import { useNavigation } from '@react-navigation/native'
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
@@ -6,7 +6,7 @@ import { Button, Text } from '../../../components/ds'
 import Theme from '../../../constants/theme'
 import { HeroArt, Panel } from '../components/kit'
 import { NextShell, Rise, ui } from '../components/ui'
-import { FOUNDER_NOTE, PAY_FACTS, TRUST_POINTS } from '../content/trust'
+import { PAY_FACTS, PROMISE, TRUST_POINTS } from '../content/trust'
 
 const C = Theme.color
 
@@ -68,9 +68,9 @@ export default function TrustScreen(): React.ReactElement {
         </View>
       </Rise>
       <Rise i={4} style={ui.section}>
-        <Panel tone="warm" testID="trust-founder">
+        <Panel tone="warm" testID="trust-promise">
           <Text variant="eyebrow" tone="warm">
-            Who is behind Praani
+            {PROMISE.kicker}
           </Text>
           <Text
             variant="body"
@@ -82,23 +82,16 @@ export default function TrustScreen(): React.ReactElement {
               lineHeight: 27,
             }}
           >
-            “{FOUNDER_NOTE.body}”
+            “{PROMISE.body}”
           </Text>
           <View style={s.sign}>
-            <View style={s.avatar}>
-              <Text variant="heading" style={{ color: C.onAccent, fontSize: 17 }}>
-                {FOUNDER_NOTE.name
-                  .split(' ')
-                  .map((w) => w[0])
-                  .join('')}
-              </Text>
-            </View>
+            <View style={s.dot} />
             <View>
               <Text variant="body" style={{ fontFamily: Theme.fonts.textSemiBold }}>
-                {FOUNDER_NOTE.name}
+                {PROMISE.sign}
               </Text>
               <Text variant="caption" tone="secondary">
-                {FOUNDER_NOTE.role} · support@praani.app
+                Questions? support@praani.app
               </Text>
             </View>
           </View>
@@ -148,12 +141,5 @@ const s = StyleSheet.create({
   },
   tick: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.accent, marginTop: 8 },
   sign: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18 },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: C.warm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.warm },
 })

@@ -1,6 +1,6 @@
 import { ALL_VOICE_SESSIONS, type VoiceSession } from './voiceSessions'
 
-/** Working hours, local time. Default Mon-Fri 09:30-18:30 (Bala, 2026-10-15). Days use JS getDay(): 0=Sun. */
+/** Working hours, local time. Default Mon-Fri 09:30-18:30 (owner, 2026-10-15). Days use JS getDay(): 0=Sun. */
 export type WorkHours = { startMin: number; endMin: number; days: number[] }
 export const DEFAULT_WORK_HOURS: WorkHours = { startMin: 9 * 60 + 30, endMin: 18 * 60 + 30, days: [1, 2, 3, 4, 5] }
 

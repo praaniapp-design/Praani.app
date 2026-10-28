@@ -2,7 +2,7 @@ import { draftWords, harshness, softenEmail } from '../moment/next/logic/workWor
 import { reflect, weekPattern, type CheckIn } from '../moment/next/logic/checkin'
 import { nightShiftPlan, sleepSummary, fmtClock } from '../moment/next/logic/sleep'
 import { summarise } from '../moment/next/logic/recap'
-import { TRUST_POINTS, PAY_FACTS, FOUNDER_NOTE } from '../moment/next/content/trust'
+import { TRUST_POINTS, PAY_FACTS, PROMISE } from '../moment/next/content/trust'
 
 describe('work words', () => {
   it('drafts three replies that include the ask and offer', () => {
@@ -78,7 +78,7 @@ describe('recap counts focus, sleep and check-ins', () => {
 })
 
 describe('trust copy', () => {
-  const all = JSON.stringify({ TRUST_POINTS, PAY_FACTS, FOUNDER_NOTE }).toLowerCase()
+  const all = JSON.stringify({ TRUST_POINTS, PAY_FACTS, PROMISE }).toLowerCase()
   it('has no refund promise, fake stats or banned words', () => {
     expect(all).not.toMatch(/refund|money back|rated|reviews|users trust|reimburse|\bbank\b|linda|medito|\bhr\b/)
   })

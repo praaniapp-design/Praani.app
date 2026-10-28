@@ -1,7 +1,7 @@
 /**
  * Trust pack copy. Written from what the code does today (see screens/PrivacyPromiseScreen.tsx sources).
  * No refund promise here (not approved). No ratings, user counts or reviewer names (none are real yet).
- * FOUNDER_NOTE is plain and factual; the founder can rewrite it in his own words.
+ * PROMISE is a brand promise only: no person, name or title anywhere on this page.
  */
 export const TRUST_POINTS: { title: string; body: string }[] = [
   {
@@ -37,8 +37,8 @@ export const PAY_FACTS: { title: string; body: string }[] = [
   },
 ]
 
-export const FOUNDER_NOTE = {
-  name: 'Bala Murugan',
-  role: 'Founder, Praani',
-  body: 'I built Praani for the moments between meetings, the ones that wear you down quietly. Not an hour of meditation you never find time for, but one honest minute that helps right now. It is made in India, for Indian workdays, and it is yours alone.',
+export const PROMISE = {
+  kicker: 'Why Praani exists',
+  body: 'For the moments between meetings, the ones that wear you down quietly. Not an hour of meditation you never find time for, but one honest minute that helps right now.',
+  sign: 'Made in India, for Indian workdays',
 }
