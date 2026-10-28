@@ -1,0 +1,100 @@
+// Next-phase screenshots at 390px. BASE defaults to http://127.0.0.1:8082 (serve dist -s).
+//   node scripts/shot-phase-next.mjs   → shots/phase-next/*.png
+import { chromium } from 'playwright'
+import fs from 'fs'
+const B = process.env.BASE || 'http://127.0.0.1:8082'
+const OUT = 'shots/phase-next'
+fs.mkdirSync(OUT, { recursive: true })
+const browser = await chromium.launch({ headless: true, executablePath: '/usr/bin/google-chrome' })
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
+const page = await ctx.newPage()
+const errs = []
+page.on('pageerror', (e) => errs.push(String(e)))
+const wait = (ms) => page.waitForTimeout(ms)
+const shot = async (name, full = false) => {
+  await wait(1200)
+  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: full })
+  console.log('shot', name)
+}
+const tap = async (sel) => {
+  const l = typeof sel === 'string' ? page.getByTestId(sel) : page.getByText(sel)
+  await l.locator('visible=true').first().click({ timeout: 6000 }).catch((e) => console.log('miss', String(sel)))
+  await wait(1200)
+}
+const go = async (path, at = '16:00', day = '2026-10-30') => {
+  await page.goto(`${B}/${path}?at=${at}&day=${day}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
+  await wait(3500)
+}
+
+await go('', '09:10')
+await shot('01-welcome-try-now')
+await tap('welcome-try-now')
+await shot('02-first-minute-pick')
+await tap('moment-feel-overwhelmed')
+await wait(2500)
+await shot('03-first-minute-playing')
+await tap(/^Stop$/)
+await tap(/Skip for now/i)
+await tap(/^Continue$/)
+await wait(2000)
+// seed a real-looking week so recap and smart nudge show real (local) data
+await page.evaluate(() => {
+  const now = new Date('2026-10-30T16:00:00')
+  const log = []
+  const ids = ['too-much-to-do', 'before-you-reply', 'too-much-to-do', 'when-you-feel-drained', 'just-need-a-reset']
+  ids.forEach((id, i) => {
+    const d = new Date(now)
+    d.setDate(d.getDate() - i)
+    d.setHours(15, 10)
+    const p = (v) => String(v).padStart(2, '0')
+    log.push({ id, day: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, at: d.getTime(), sec: 65, outcome: i % 2 ? 'same' : 'better' })
+  })
+  localStorage.setItem('praani.resets.v1', JSON.stringify(log))
+  localStorage.setItem('praani.next.parked.v1', JSON.stringify([{ id: 'p1', at: now.getTime() - 2 * 864e5, text: 'What if the client hates the demo on Thursday', calm: 'Parked. Prepare the one demo flow you trust most, then let the rest go.', tag: 'work' }]))
+  localStorage.setItem('praani.next.bookends.v1', JSON.stringify([{ kind: 'start', day: '2026-10-29', at: now.getTime() - 864e5, note: 'Finish the deck draft' }]))
+})
+await go('', '09:15', '2026-10-28')
+await shot('04-home-morning-bookend')
+await shot('05-home-full', true)
+await go('', '16:00', '2026-10-28')
+await shot('06-home-afternoon')
+await go('now')
+await shot('07-moment-now')
+await go('day', '09:15', '2026-10-28')
+await shot('08-bookend-setup')
+await tap('bookend-save-shift')
+await wait(2500)
+await shot('09-bookend-start-playing')
+await go('desk')
+await shot('10-desk-body')
+await go('park', '16:00', '2026-10-30')
+await shot('11-park-friday')
+await page.getByTestId('park-input').locator('visible=true').first().fill('My manager wants the deck by tomorrow and I have not started').catch(() => {})
+await tap('park-submit')
+await wait(2500)
+await shot('12-park-result')
+await go('meeting')
+await shot('13-meeting-pick')
+await tap('meeting-hard-talk')
+await shot('14-meeting-write')
+await tap('meeting-start')
+await wait(2000)
+await shot('15-meeting-prep')
+await tap(/Skip to my script/)
+await shot('16-meeting-script')
+await go('recap', '16:00', '2026-10-30')
+await shot('17-recap-week', true)
+await go('pranayama')
+await shot('18-pranayama')
+await tap('pranayama-open-bhramari')
+await tap(/Skip to breathing/)
+await wait(2500)
+await shot('19-pranayama-pacer')
+await go('tracks')
+await shot('20-life-tracks')
+await tap('life-open-new-city')
+await shot('21-life-track-day')
+await go('voice-language')
+await shot('22-voice-language')
+console.log('errors', errs.length, errs.slice(0, 3))
+await browser.close()

@@ -63,6 +63,16 @@ export type MainStackParamList = {
   SharedReset: { trackId: string }
   Reminders: undefined
   Offline: undefined
+  /** Next-phase features (moment/next). */
+  MomentNow: undefined
+  Bookend: { kind: 'start' | 'close' } | undefined
+  DeskBody: { move?: string } | undefined
+  ParkThought: undefined
+  MeetingCoach: undefined
+  Recap: undefined
+  Pranayama: undefined
+  LifeTracks: undefined
+  VoiceLanguage: undefined
   /** New Praani Moment session player (time-based DEMO content). */
   MomentSession: { sessionId: string; t?: string }
   YogaHome: NO_PARAMS

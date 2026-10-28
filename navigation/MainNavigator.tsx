@@ -21,6 +21,15 @@ import SupportScreen from '../screens/SupportScreen'
 import SharedResetScreen from '../screens/SharedResetScreen'
 import RemindersScreen from '../screens/RemindersScreen'
 import OfflineScreen from '../screens/OfflineScreen'
+import MomentNowScreen from '../moment/next/screens/MomentNowScreen'
+import BookendScreen from '../moment/next/screens/BookendScreen'
+import DeskBodyScreen from '../moment/next/screens/DeskBodyScreen'
+import ParkThoughtScreen from '../moment/next/screens/ParkThoughtScreen'
+import MeetingCoachScreen from '../moment/next/screens/MeetingCoachScreen'
+import RecapScreen from '../moment/next/screens/RecapScreen'
+import PranayamaScreen from '../moment/next/screens/PranayamaScreen'
+import LifeTracksScreen from '../moment/next/screens/LifeTracksScreen'
+import VoiceLanguageScreen from '../moment/next/screens/VoiceLanguageScreen'
 import {
   LegacyListenRedirect,
   RedirectToDeskYoga,
@@ -58,6 +67,12 @@ const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
 const SafeGuidedVideoPlayer = withSessionErrorBoundary(GuidedVideoPlayerScreen)
 const SafeYogaJourneyDetail = withSessionErrorBoundary(YogaJourneyDetailScreen)
 const SafeYogaCourseDetail = withSessionErrorBoundary(YogaCourseDetailScreen)
+const SafeMomentNowScreen = withSessionErrorBoundary(MomentNowScreen)
+const SafeBookendScreen = withSessionErrorBoundary(BookendScreen)
+const SafeDeskBodyScreen = withSessionErrorBoundary(DeskBodyScreen)
+const SafeMeetingCoachScreen = withSessionErrorBoundary(MeetingCoachScreen)
+const SafePranayamaScreen = withSessionErrorBoundary(PranayamaScreen)
+const SafeLifeTracksScreen = withSessionErrorBoundary(LifeTracksScreen)
 
 export default function MainNavigator() {
   return (
@@ -177,6 +192,20 @@ export default function MainNavigator() {
       />
       <Stack.Screen name="Reminders" component={RemindersScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Offline" component={OfflineScreen} options={{ headerShown: false }} />
+      {/* Moment Button skips the earbuds screen on purpose: in a hard moment, play first. */}
+      <Stack.Screen
+        name="MomentNow"
+        component={SafeMomentNowScreen}
+        options={{ headerShown: false, presentation: 'modal', gestureEnabled: false, ...webSafeModalOptions, cardStyle: sessionCardStyle }}
+      />
+      <Stack.Screen name="Bookend" component={SafeBookendScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="DeskBody" component={SafeDeskBodyScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="ParkThought" component={ParkThoughtScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="MeetingCoach" component={SafeMeetingCoachScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="Recap" component={RecapScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="Pranayama" component={SafePranayamaScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="LifeTracks" component={SafeLifeTracksScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
+      <Stack.Screen name="VoiceLanguage" component={VoiceLanguageScreen} options={{ headerShown: false, cardStyle: sessionCardStyle }} />
       <Stack.Screen
         name="ResetExplore"
         component={ResetExploreScreen}

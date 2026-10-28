@@ -9,8 +9,9 @@
  *  - Razorpay: checkout script, risk-detection script, its payment frame and its API (membership checkout).
  *  - MSG91 / phone91: OTP widget script and API (sign-in).
  *  - Supabase: the project REST/functions API and realtime socket (origin read from EXPO_PUBLIC_SUPABASE_URL).
- *  - Audio hosts: the listen CDN origin (EXPO_PUBLIC_LISTEN_CDN_URL) and any https origin written in
- *    data/meditations.ts (the original tracks). Resets, bed music and loops are same-origin.
+ *  - Audio hosts: any https origin written in data/meditations.ts (the original tracks). Resets, bed music and
+ *    loops are same-origin.
+ *  - Cloudflare Web Analytics: the beacon script (static.cloudflareinsights.com) and its report endpoint.
  *  - Captcha: the OTP widget can show Google reCAPTCHA when the widget is set up with it.
  * Gemini is not called from the app (voices are generated ahead of time), so it is not listed.
  *
@@ -63,11 +64,13 @@ function meditationOrigins() {
 function buildPolicy(html, env = process.env) {
   const supabase = origin(env.EXPO_PUBLIC_SUPABASE_URL)
   const supabaseWs = supabase ? supabase.replace(/^https:/, 'wss:') : ''
-  const audio = [...new Set([origin(env.EXPO_PUBLIC_LISTEN_CDN_URL), ...meditationOrigins()].filter(Boolean))]
+  const audio = [...new Set(meditationOrigins().filter(Boolean))]
   // Checkout pulls a risk-detection script from cdn.razorpay.com and posts analytics to lumberjack.razorpay.com,
   // so the whole razorpay.com family is allowed (found by running checkout under this policy).
   const razorpay = ['https://*.razorpay.com']
   const msg91 = ['https://*.msg91.com', 'https://*.phone91.com']
+  const cfInsights = ['https://static.cloudflareinsights.com']
+  const cfBeacon = ['https://cloudflareinsights.com']
   const captcha = ['https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/']
 
   const directives = {
@@ -78,6 +81,7 @@ function buildPolicy(html, env = process.env) {
       ...razorpay,
       ...msg91,
       ...captcha,
+      ...cfInsights,
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -91,6 +95,7 @@ function buildPolicy(html, env = process.env) {
       supabaseWs,
       ...razorpay,
       ...msg91,
+      ...cfBeacon,
       ...audio,
     ].filter(Boolean),
     'frame-src': [...razorpay, 'https://www.google.com/recaptcha/', 'https://recaptcha.google.com'],

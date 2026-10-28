@@ -23,7 +23,6 @@ const freeListenTrackIds = process.env.FREE_LISTEN_TRACK_IDS || ''
 const freeEssentialsTrackIds = process.env.FREE_ESSENTIALS_TRACK_IDS || ''
 const freeYogaCourseIds = process.env.FREE_YOGA_COURSE_IDS || ''
 const freeBreathingTechniqueIds = process.env.FREE_BREATHING_TECHNIQUE_IDS || ''
-const listenCdnUrl = process.env.EXPO_PUBLIC_LISTEN_CDN_URL || ''
 const amplitudeApiKey = process.env.EXPO_PUBLIC_AMPLITUDE_KEY || ''
 /** Set to true to unlock everything and hide checkout until Razorpay membership is live */
 const billingDisabled = process.env.EXPO_PUBLIC_BILLING_DISABLED || 'false'
@@ -45,7 +44,6 @@ module.exports = {
       freeEssentialsTrackIds,
       freeYogaCourseIds,
       freeBreathingTechniqueIds,
-      listenCdnUrl,
       amplitudeApiKey,
       billingDisabled,
       vapidPublicKey,

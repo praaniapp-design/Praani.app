@@ -5,12 +5,6 @@ try {
   /* dotenv optional at Workbox generate time */
 }
 
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-const listenCdn = (process.env.EXPO_PUBLIC_LISTEN_CDN_URL || '').replace(/\/$/, '')
-
 /** @type {import('workbox-build').RuntimeCaching[]} */
 const runtimeCaching = [
   {
@@ -36,23 +30,6 @@ const runtimeCaching = [
     },
   },
 ]
-
-if (listenCdn) {
-  runtimeCaching.push({
-    urlPattern: new RegExp(`^${escapeRegex(listenCdn)}/.*`, 'i'),
-    handler: 'CacheFirst',
-    options: {
-      cacheName: 'praani-listen-cdn',
-      expiration: {
-        maxEntries: 200,
-        maxAgeSeconds: 60 * 60 * 24 * 30,
-      },
-      cacheableResponse: {
-        statuses: [0, 200],
-      },
-    },
-  })
-}
 
 runtimeCaching.push(
   {

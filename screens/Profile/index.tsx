@@ -1,3 +1,4 @@
+import { RenewalGiftCard } from '../../moment/next/components/RenewalGiftCard'
 import * as React from 'react'
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -315,6 +316,12 @@ export default function ProfileScreen({ navigation }: Props) {
             <MembershipPitchCard onJoin={openMembership} />
           )}
 
+          {isPro ? (
+            <View style={{ marginTop: 16 }}>
+              <RenewalGiftCard />
+            </View>
+          ) : null}
+
           <Text style={styles.sectionLabel}>Listening</Text>
           <HabitGlassCard style={styles.listCard}>
             <BackgroundMusicCard />
@@ -326,6 +333,24 @@ export default function ProfileScreen({ navigation }: Props) {
               title="Reminders"
               subtitle="Pick up to two moments in your day."
               onPress={() => openMain().navigate('Reminders')}
+            />
+            <ProfileRow
+              icon="stats-chart-outline"
+              title="Your week and year"
+              subtitle="What you did, counted honestly."
+              onPress={() => openMain().navigate('Recap')}
+            />
+            <ProfileRow
+              icon="sunny-outline"
+              title="Work hours and bookends"
+              subtitle="Start my day and Close my day, fitted to your shift."
+              onPress={() => openMain().navigate('Bookend', { kind: 'start' })}
+            />
+            <ProfileRow
+              icon="language-outline"
+              title="Voice language"
+              subtitle="English now. Hindi and Tamil coming."
+              onPress={() => openMain().navigate('VoiceLanguage')}
             />
             <ProfileRow
               icon="download-outline"

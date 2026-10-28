@@ -1,6 +1,4 @@
-import { getListenCdnUrl } from './listenConfig'
-
-/** Resolve a catalog media field (full URL or CDN-relative path). */
+/** Resolve a catalog media field. Only full https URLs and Praani pseudo-schemes are valid; relative paths have no host. */
 export function resolveListenMediaUrl(urlOrPath: string | null | undefined): string {
   if (!urlOrPath?.trim()) {
     return ''
@@ -8,9 +6,7 @@ export function resolveListenMediaUrl(urlOrPath: string | null | undefined): str
   if (urlOrPath.startsWith('http://') || urlOrPath.startsWith('https://')) {
     return urlOrPath
   }
-  const base = getListenCdnUrl()
-  const normalized = urlOrPath.startsWith('/') ? urlOrPath.slice(1) : urlOrPath
-  return `${base}/${normalized}`
+  return ''
 }
 
 export function resolveListenCoverUrl(urlOrPath: string | null | undefined): string | null {

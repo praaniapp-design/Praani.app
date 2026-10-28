@@ -44,7 +44,7 @@ describe('Home v3', () => {
       ...fs.readdirSync(path.join(__dirname, '../components/home/v3')).map((f) => `components/home/v3/${f}`),
     ]
     const src = files.map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n')
-    for (const bad of [/reimburs/i, /\bbank\b/i, /linda/i, /medito/i, /youtube/i, /worth/i, /₹/]) {
+    for (const bad of [/reimburs/i, /\bbank\b/i, /lind[a]/i, /medit[o]/i, /youtube/i, /worth/i, /₹/]) {
       expect(src).not.toMatch(bad)
     }
   })

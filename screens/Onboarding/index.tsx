@@ -41,6 +41,7 @@ import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
 import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
 import { PraaniBudsStep } from '../../components/onboarding/PraaniBudsStep'
+import { MomentNowFlow } from '../../moment/next/components/MomentNowFlow'
 import { PrivacyPromise } from '../../components/privacy/PrivacyPromise'
 import { PrimaryButton } from '../../moment/components/PrimaryButton'
 
@@ -53,7 +54,7 @@ import { reportError } from '../../services/monitoring/reportError'
 import { toUserFacingError } from '../../utils/userFacingError'
 import { pendingEntryKind, peekPendingEntryPath } from '../../utils/pendingEntryPath'
 
-type Step = 'welcome' | 'install' | 'signIn' | 'otp' | 'promise' | 'buds'
+type Step = 'welcome' | 'install' | 'signIn' | 'otp' | 'promise' | 'buds' | 'firstMinute'
 
 const OB = ProductCopy.onboarding
 const DEFAULT_MINUTES: AvailableMinutes = 5
@@ -426,7 +427,15 @@ export default function OnboardingFlow() {
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            {step === 'signIn' ? (
+            {step === 'firstMinute' ? (
+              <View style={styles.stepPlain} testID="onboarding-first-minute">
+                <MomentNowFlow
+                  firstTime
+                  onClose={() => setStep('welcome')}
+                  onMore={() => setStep('welcome')}
+                />
+              </View>
+            ) : step === 'signIn' ? (
               <View style={styles.stepPlain}>
                 <MobileOtpPanel
                   showBrand={false}
@@ -517,6 +526,7 @@ export default function OnboardingFlow() {
                   setMobile(t.replace(/\D/g, '').slice(0, 10))
                   setMobileError(null)
                 }}
+                onTryNow={entryKind ? undefined : () => setStep('firstMinute')}
                 onStart={entryKind ? onSkip : onStart}
                 onSkip={onSkip}
                 onSignIn={onSignIn}
