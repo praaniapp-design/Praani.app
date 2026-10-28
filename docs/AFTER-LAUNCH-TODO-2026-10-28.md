@@ -23,3 +23,14 @@ Owner key: **Agent** = the assistant does it. **Bala** = needs you (a phone, a p
 | 17 | Type errors in `tracks.generated.ts`: FIXED on preview (angry and numb added as moods; not shown in the mood picker until they have situation paths) | Done | Agent (done) |
 | 18 | Real-phone test of the new sign-in: new number, SMS code, Pay Now with no second SMS | Needs a real phone and SMS; checked on the server side only | Bala |
 | 19 | Show angry and numb in the mood picker once their tracks have situation tags | More ways in | Agent |
+
+## Work email (2026-10-28)
+Email OTP for work email is off (`EXPO_PUBLIC_WORK_EMAIL_VERIFY` unset = off; server `WORK_EMAIL_VERIFY` unset = off). Personal and disposable domains are blocked in the app and on the server; a declaration (time + version) is saved instead.
+
+| # | What | Owner |
+|---|------|-------|
+| 20 | DNS: delete the duplicate DKIM TXT at `resend._domainkey.praani.app` (two different keys exist; keep only the one Resend shows) | Bala (Cloudflare DNS) |
+| 21 | DNS: add an SPF TXT at the root `praani.app` (e.g. `v=spf1 include:amazonses.com ~all`, plus any other sender you use) | Bala |
+| 22 | DNS: add MX for `praani.app` so replies to `claims@praani.app` can be received (Cloudflare Email Routing is free) | Bala |
+| 23 | DNS: DMARC is `p=quarantine` with reports to a third-party address; set `rua` to an inbox you read, and keep `p=none` until DKIM passes | Bala |
+| 24 | Turn email verification back on once DNS passes (set both flags to `true`) | Agent |
