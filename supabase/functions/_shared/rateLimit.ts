@@ -70,7 +70,7 @@ export function otpRules(
     { key: `${action}:phone-day:${phone}`, window: 86400, max: 10 * scale },
   ]
   if (ip && ip !== 'unknown')
-    rules.push({ key: `${action}:ip:${ip}`, window: 600, max: 30 * scale })
+    rules.push({ key: `${action}:ip:${ip}`, window: 600, max: 150 * scale })
   if (installId) rules.push({ key: `${action}:install:${installId}`, window: 600, max: 5 * scale })
   return rules
 }

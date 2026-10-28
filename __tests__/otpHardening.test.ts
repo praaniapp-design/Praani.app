@@ -80,7 +80,7 @@ describe('durable rate limits', () => {
     expect(r).toEqual([
       { key: 'otp:phone:9483716205', window: 600, max: 5 },
       { key: 'otp:phone-day:9483716205', window: 86400, max: 10 },
-      { key: 'otp:ip:1.2.3.4', window: 600, max: 30 },
+      { key: 'otp:ip:1.2.3.4', window: 600, max: 150 },
       { key: 'otp:install:inst-1', window: 600, max: 5 },
     ])
     expect(otpRules('otp', '9483716205', 'unknown', '').map((x) => x.key)).toHaveLength(2)
