@@ -16,8 +16,10 @@ Owner key: **Agent** = the assistant does it. **Bala** = needs you (a phone, a p
 | 10 | Test on a low-end Android phone and split the app bundle | First load is heavy on cheap phones | Bala (the phone test), Agent (bundle split) |
 | 11 | Add the health note to the older player screens | Same safety note on every player | Agent |
 | 12 | Decide consent defaults (follow-up box is unticked by default) | Unticked is the DPDP-safe choice; changing it needs a decision | Bala (decide), Agent (apply) |
-| 13 | Onboarding: OTP sign-in sends the phone without the install id first, so a new user may need a second SMS at Pay Now | Friction at payment; touches OTP logic, so not changed | Bala (approve a fix), Agent |
-| 14 | Onboarding: OTP rate limits live in memory per server copy, so they are weak | Abuse and SMS cost risk; touches OTP logic | Bala (approve a fix), Agent |
-| 15 | Onboarding: sign-up marks a lead "converted" before payment | Misleading count; the new `signed_up_not_paid` view uses payments instead | Bala (approve), Agent |
+| 13 | Second SMS at Pay Now: FIXED on preview (server verify with install id first, then sign-in on that proof; the used code is never sent again). Live after the next go-live | Server already deployed and works with the live app | Agent (done), Bala (say go live) |
+| 14 | Sign-in limits: FIXED and live (stored in the database: per phone 5 per 10 min and 10 per day, per network, per install; message says when to try again). Note: wrong SMS codes are rejected by the MSG91 widget itself, and SMS sends are limited by MSG91, not by us | Done | Agent (done) |
+| 15 | Lead "converted" before payment: FIXED and live (set only when a captured payment exists, synced every 5 minutes; the one wrong mark was reset) | Done | Agent (done) |
 | 16 | Follow up unpaid sign-ups who ticked consent | Turn interest into subscriptions | Bala (run: `select * from signed_up_not_paid where followup_consent order by days_since_signup;` in Supabase SQL editor) |
-| 17 | Type errors in `moment/content/tracks.generated.ts` (moods "angry", "numb" not in the mood list) | Build works, but the type check fails | Agent |
+| 17 | Type errors in `tracks.generated.ts`: FIXED on preview (angry and numb added as moods; not shown in the mood picker until they have situation paths) | Done | Agent (done) |
+| 18 | Real-phone test of the new sign-in: new number, SMS code, Pay Now with no second SMS | Needs a real phone and SMS; checked on the server side only | Bala |
+| 19 | Show angry and numb in the mood picker once their tracks have situation tags | More ways in | Agent |
