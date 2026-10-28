@@ -14,6 +14,9 @@ Licence-page snapshots and the original files are kept outside the repo in `/wor
 | night.mp3 | Summer night | "Night Crickets Back Porch.aiff", hdfreema | https://freesound.org/people/hdfreema/sounds/333221/ | CC0 1.0 | 7429a4e5…5128a | 91–217 s |
 | cafe.mp3 | Quiet café | "coffee shop ambience", waweee | https://freesound.org/people/waweee/sounds/370973/ | CC0 1.0 | 6d23822d…683a7 | 59–185 s |
 | calm.mp3 | Deep calm | "DreamScape", HoliznaCC0 (album *Space - Sleep - Meditation*) | https://freemusicarchive.org/music/holiznacc0/space-sleep-meditation/dreamscape/ | CC0 1.0 | 77d7ef47…71dc | 528–654 s |
+| sleep-monsoon.mp3 | Monsoon night (25 min) | Praani original: generated (seeded band-passed noise rain, random drop transients, low rumble, slow swell) | n/a | Praani original | n/a | n/a |
+| sleep-tide.mp3 | Slow tide (25 min) | Praani original: generated (integrated noise, 9–13 s wave swells, band-passed wash) | n/a | Praani original | n/a | n/a |
+| sleep-hum.mp3 | Still pond (25 min) | Praani original: generated (low sine drone 55–220 Hz with slow drift, soft band noise) | n/a | Praani original | n/a | n/a |
 | brown-noise.mp3 | Brown noise | Praani original: generated (seeded leaky-integrated white noise, 35 Hz–5 kHz, ±1 dB slow swell) | n/a | Praani original | n/a | n/a |
 
 CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) allows copying, modification and commercial use, including in a paid app, with no attribution required. Credits are shown in About anyway.
@@ -32,3 +35,5 @@ Voice is at about −16 LUFS. Cosmic Waves at 100 % is −30 LUFS (14 dB under).
 - 0.4 (−8 dB → −32 LUFS, 16 dB under): rain, fireplace, café (broadband or transient content masks more at equal loudness)
 
 Whisper (small.en) check, "Just Need a Reset" voice over each loop at its scale: 98.9–100 % word match against voice-only (rain 98.9 %, café 99.6 %, all others 100 %).
+
+The three 25-minute sleep beds (2026-10-28) are for the Sounds page only and never play under a voice. Generator: tools/sound-beds/gen.py (numpy/scipy, seeded), loudness −24 LUFS, 48 kbps mono.

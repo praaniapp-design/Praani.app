@@ -47,6 +47,9 @@ const ART: Record<string, number> = {
   cafe: require('../assets/images/sounds/cafe.jpg'),
   'brown-noise': require('../assets/images/sounds/brown-noise.jpg'),
   calm: require('../assets/images/sounds/calm.jpg'),
+  'sleep-monsoon': require('../assets/images/sounds/sleep-monsoon.jpg'),
+  'sleep-tide': require('../assets/images/sounds/sleep-tide.jpg'),
+  'sleep-hum': require('../assets/images/sounds/sleep-hum.jpg'),
 }
 /* eslint-enable @typescript-eslint/no-var-requires */
 
@@ -60,6 +63,9 @@ const META: Record<string, { line: string; glow: string; group: 'focus' | 'sleep
   night: { line: 'Crickets, warm air', glow: '#E9C98B', group: 'sleep' },
   fireplace: { line: 'Embers, low crackle', glow: '#F0B36E', group: 'sleep' },
   calm: { line: 'A deep, still hum', glow: '#8FD1A8', group: 'sleep' },
+  'sleep-monsoon': { line: '25 min · rain on a hill town', glow: '#8FC9C1', group: 'sleep' },
+  'sleep-tide': { line: '25 min · slow night tide', glow: '#8FC9C1', group: 'sleep' },
+  'sleep-hum': { line: '25 min · a low, still drone', glow: '#E9C98B', group: 'sleep' },
 }
 const metaFor = (id: string) =>
   META[id] ?? { line: 'Ambient loop', glow: C.accent, group: 'focus' as const }
