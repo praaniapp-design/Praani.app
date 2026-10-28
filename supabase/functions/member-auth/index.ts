@@ -7,6 +7,7 @@ import { corsHeaders, json } from '../_shared/cors.ts'
 import { cleanPhone, isValidIndianMobile } from '../_shared/indianPhone.ts'
 import { msg91PhoneMatches, verifyMsg91AccessToken } from '../_shared/msg91Widget.ts'
 import { syntheticMemberEmail } from '../_shared/pinHash.ts'
+import { clientIp, otpRules, takeRateLimit, tooManyMessage } from '../_shared/rateLimit.ts'
 
 function cleanName(raw: unknown): string {
   return String(raw ?? '')
@@ -327,32 +328,6 @@ async function issueMember(
   }
 }
 
-// ─── In-memory rate limiter for check-phone (R-010) ─────────────────────────
-// Protects phone enumeration: 5 requests per IP per 2-minute window.
-// State is per warm instance; sufficient to deter automated enumeration.
-interface RateBucket {
-  count: number
-  resetAt: number
-}
-const RATE_WINDOW_MS = 2 * 60 * 1000
-const RATE_MAX = 5
-const rateBuckets = new Map<string, RateBucket>()
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now()
-  const bucket = rateBuckets.get(ip)
-  if (!bucket || now >= bucket.resetAt) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS })
-    return true
-  }
-  if (bucket.count >= RATE_MAX) {
-    return false
-  }
-  bucket.count++
-  return true
-}
-// ─────────────────────────────────────────────────────────────────────────────
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -369,6 +344,12 @@ Deno.serve(async (req) => {
   const admin = createClient(supabaseUrl, serviceKey)
   const body = await req.json().catch(() => ({}))
   const action = String(body?.action ?? '')
+
+  async function limited(rules: Parameters<typeof takeRateLimit>[1]): Promise<Response | null> {
+    const wait = await takeRateLimit(admin, rules)
+    if (wait <= 0) return null
+    return json({ error: tooManyMessage(wait), retryAfterSec: wait }, 429)
+  }
 
   const authHeader = req.headers.get('Authorization')
   const authed = createClient(supabaseUrl, supabaseAnon, {
@@ -415,16 +396,11 @@ Deno.serve(async (req) => {
   if (action === 'check-phone') {
     // Rate-limit by phone (primary) and IP (secondary) to raise enumeration cost.
     const phone = cleanPhone(body?.phone)
-    const clientIp =
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-      req.headers.get('cf-connecting-ip') ??
-      'unknown'
     if (!isValidIndianMobile(phone)) {
       return json({ error: 'Enter a valid mobile number.' }, 400)
     }
-    if (!checkRateLimit(`phone:${phone}`) || !checkRateLimit(`ip:${clientIp}`)) {
-      return json({ error: 'Too many requests. Try again shortly.' }, 429)
-    }
+    const block = await limited(otpRules('check', phone, clientIp(req), '', 2))
+    if (block) return block
 
     const { data } = await admin
       .from('member_accounts')
@@ -451,10 +427,6 @@ Deno.serve(async (req) => {
     const installId = String(body?.installId ?? '')
       .trim()
       .slice(0, 64)
-    const clientIp =
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-      req.headers.get('cf-connecting-ip') ??
-      'unknown'
 
     if (!isValidIndianMobile(phone)) {
       return json({ error: 'Enter a valid mobile number.' }, 400)
@@ -462,9 +434,8 @@ Deno.serve(async (req) => {
     if (!accessToken) {
       return json({ error: 'Missing OTP verification token.' }, 400)
     }
-    if (!checkRateLimit(`otp:${phone}`) || !checkRateLimit(`otp-ip:${clientIp}`)) {
-      return json({ error: 'Too many requests. Try again shortly.' }, 429)
-    }
+    const block = await limited(otpRules('otp', phone, clientIp(req), installId))
+    if (block) return block
 
     const verified = await verifyMsg91AccessToken(accessToken, undefined, phone)
     if (!verified.ok) {
@@ -500,17 +471,12 @@ Deno.serve(async (req) => {
     const installId = String(body?.installId ?? '')
       .trim()
       .slice(0, 64)
-    const clientIp =
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-      req.headers.get('cf-connecting-ip') ??
-      'unknown'
 
     if (!isValidIndianMobile(phone)) {
       return json({ error: 'Enter a valid mobile number.' }, 400)
     }
-    if (!checkRateLimit(`otp-login:${phone}`) || !checkRateLimit(`otp-login-ip:${clientIp}`)) {
-      return json({ error: 'Too many requests. Try again shortly.' }, 429)
-    }
+    const block = await limited(otpRules('login', phone, clientIp(req), installId, 2))
+    if (block) return block
 
     const gate = await requireMsg91OrInstallAttestation(admin, {
       phone,
@@ -584,6 +550,8 @@ Deno.serve(async (req) => {
     if (!isValidIndianMobile(phone)) {
       return json({ error: 'Enter a valid mobile number.' }, 400)
     }
+    const regBlock = await limited(otpRules('register', phone, clientIp(req), installId))
+    if (regBlock) return regBlock
     const gate = await requireMsg91OrInstallAttestation(admin, {
       phone,
       accessToken,
@@ -619,23 +587,7 @@ Deno.serve(async (req) => {
     })
     if ('error' in issued) return json({ error: issued.error }, issued.status)
 
-    // Mark matching free-onboarding lead as converted (best-effort).
-    const { data: convertedMember } = await admin
-      .from('member_accounts')
-      .select('user_id')
-      .eq('username', phone)
-      .maybeSingle()
-    await admin
-      .from('onboarding_leads')
-      .update({
-        status: 'converted',
-        converted_user_id: convertedMember?.user_id ?? null,
-        converted_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq('mobile', phone)
-      .in('status', ['new', 'contacted'])
-
+    // The lead is marked converted only after a captured payment (sync_lead_conversions).
     return json(issued.body)
   }
 
