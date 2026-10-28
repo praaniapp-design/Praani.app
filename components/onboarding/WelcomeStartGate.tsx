@@ -41,6 +41,10 @@ type Props = {
   onSignIn: () => void
   /** First 60 seconds: play a reset before any sign-up. */
   onTryNow?: () => void
+  /** Explicit, unticked-by-default opt-in to follow-up messages (shown once a mobile is typed). */
+  consent?: boolean
+  consentText?: string
+  onChangeConsent?: (v: boolean) => void
 }
 
 export function WelcomeStartGate({
@@ -56,6 +60,9 @@ export function WelcomeStartGate({
   onSkip,
   onSignIn,
   onTryNow,
+  consent = false,
+  consentText,
+  onChangeConsent,
 }: Props): React.ReactElement {
   const reduced = usePrefersReducedMotion()
   // One screen: brand + promise + optional name/mobile + Start (the separate intro beat was an extra tap).
@@ -221,6 +228,21 @@ export function WelcomeStartGate({
             </View>
             {verifiedHint ? <Text style={styles.verifiedHint}>{OB.verifiedHint}</Text> : null}
             {mobileError ? <Text style={styles.errorText}>{mobileError}</Text> : null}
+            {onChangeConsent && mobile.length > 0 ? (
+              <Pressable
+                onPress={() => onChangeConsent(!consent)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: consent }}
+                accessibilityLabel={consentText}
+                style={styles.consentRow}
+                testID="welcome-followup-consent"
+              >
+                <View style={[styles.box, consent && styles.boxOn]}>
+                  {consent ? <Text style={styles.tick}>✓</Text> : null}
+                </View>
+                <Text style={styles.consentText}>{consentText}</Text>
+              </Pressable>
+            ) : null}
           </View>
 
           <View style={[styles.ctaBlock, { marginTop: 18, marginBottom: 0 }]}>
@@ -267,6 +289,9 @@ export function WelcomeStartGate({
               </Text>
             </Pressable>
           </View>
+          <Text style={styles.privacyLine} testID="welcome-privacy-line">
+            What you do in Praani stays on this phone. No employer ever sees it.
+          </Text>
         </WebDiv>
       </Animated.View>
     </View>
@@ -274,6 +299,40 @@ export function WelcomeStartGate({
 }
 
 const styles = StyleSheet.create({
+  privacyLine: {
+    marginTop: 14,
+    textAlign: 'center',
+    color: 'rgba(157,176,166,0.9)',
+    fontSize: 12.5,
+    lineHeight: 18,
+    fontFamily: HomeFonts.regular,
+  },
+  consentRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    marginTop: 14,
+    minHeight: 44,
+  },
+  box: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: 'rgba(220,235,225,0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  boxOn: { backgroundColor: '#8FD1A8', borderColor: '#8FD1A8' },
+  tick: { color: '#0B1411', fontSize: 13, fontFamily: HomeFonts.semiBold, lineHeight: 16 },
+  consentText: {
+    flex: 1,
+    color: 'rgba(200,214,206,0.92)',
+    fontSize: 13,
+    lineHeight: 19,
+    fontFamily: HomeFonts.regular,
+  },
   outlineBtn: {
     minHeight: 52,
     borderRadius: 999,

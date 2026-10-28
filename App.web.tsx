@@ -22,6 +22,9 @@ import { AppShell } from './components/AppShell'
 import useCachedResources from './hooks/useCachedResources'
 import { persistor, store } from './redux/store'
 import { resetToMainHome } from './utils/navigateToMain'
+import { captureFirstTouch } from './services/billing/attribution'
+
+captureFirstTouch()
 
 export default function App() {
   const isLoadingComplete = useCachedResources()
