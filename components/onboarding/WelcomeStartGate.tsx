@@ -39,6 +39,8 @@ type Props = {
   onStart: () => void
   onSkip: () => void
   onSignIn: () => void
+  /** First 60 seconds: play a reset before any sign-up. */
+  onTryNow?: () => void
 }
 
 export function WelcomeStartGate({
@@ -53,6 +55,7 @@ export function WelcomeStartGate({
   onStart,
   onSkip,
   onSignIn,
+  onTryNow,
 }: Props): React.ReactElement {
   const reduced = usePrefersReducedMotion()
   // One screen: brand + promise + optional name/mobile + Start (the separate intro beat was an extra tap).
@@ -167,6 +170,17 @@ export function WelcomeStartGate({
   return (
     <View style={styles.wrap} testID="welcome-start-gate">
       {heroBlock}
+      {onTryNow ? (
+        <Animated.View testID="welcome-try-now" style={[styles.tryNow, { opacity: gateOp, transform: [{ translateY: gateY }] }]}>
+          <PrimaryButton
+            label="Try it now · 60 seconds"
+            onPress={onTryNow}
+            palette={palette}
+            accessibilityLabel="Try a 60 second reset now, no sign-up"
+          />
+          <Text style={styles.tryNowNote}>No sign-up. Feel better at work in a minute.</Text>
+        </Animated.View>
+      ) : null}
       <Animated.View
         style={[styles.panel, { opacity: gateOp, transform: [{ translateY: gateY }] }]}
         testID="welcome-gate-panel"
@@ -243,6 +257,14 @@ export function WelcomeStartGate({
 }
 
 const styles = StyleSheet.create({
+  tryNow: { width: '100%', marginTop: 4, marginBottom: 18, alignItems: 'stretch' },
+  tryNowNote: {
+    marginTop: 10,
+    textAlign: 'center',
+    color: 'rgba(157,176,166,0.9)',
+    fontSize: 13,
+    fontFamily: HomeFonts.regular,
+  },
   wrap: {
     width: '100%',
     maxWidth: 420,

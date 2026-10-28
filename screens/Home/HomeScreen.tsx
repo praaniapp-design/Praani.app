@@ -54,6 +54,11 @@ import { PracticeCards } from '../../components/home/v3/PracticeCards'
 import { ProgramCard } from '../../components/home/v3/ProgramCard'
 import { WeekStrip } from '../../components/home/v3/WeekStrip'
 import { homeProgramCopy } from '../../components/home/v2/HomeProgramCard'
+import { BookendCard, DeskDueCard, MomentButton, ToolsRow } from '../../moment/next/components/HomeNext'
+import { warmMomentTracks } from '../../moment/next/components/MomentNowFlow'
+import { useDeskTimer } from '../../moment/next/components/useDeskTimer'
+import { bookendNow, doneBookend, fmtClock } from '../../moment/next/logic/bookends'
+import { DEFAULT_SHIFT, loadBookends, loadShift, type BookendEntry, type Shift } from '../../moment/next/state/nextStore'
 
 function greetingFor(d: Date) {
   const h = d.getHours()
@@ -99,6 +104,10 @@ export default function HomeScreen(): React.ReactElement {
   const [log, setLog] = useState<ResetEntry[]>([])
   const [programs, setPrograms] = useState<ProgramState | null>(null)
   const [due, setDue] = useState<Reminder | null>(null)
+  const [shift, setShift] = useState<Shift>(DEFAULT_SHIFT)
+  const [bookends, setBookends] = useState<BookendEntry[]>([])
+  const [focusTick, setFocusTick] = useState(0)
+  const deskDue = useDeskTimer(focusTick)
 
   useFocusEffect(
     useCallback(() => {
@@ -106,8 +115,16 @@ export default function HomeScreen(): React.ReactElement {
       void loadResetLog().then(setLog)
       void loadPrograms().then((p) => setPrograms({ ...p }))
       void dueOnOpen(qaNow() ?? new Date()).then(setDue)
+      void loadShift().then(setShift)
+      void loadBookends().then(setBookends)
+      setFocusTick((t) => t + 1)
     }, [])
   )
+  // Moment Button tracks go into the offline cache on first idle open.
+  useEffect(() => {
+    const t = setTimeout(warmMomentTracks, 4000)
+    return () => clearTimeout(t)
+  }, [])
   useEffect(() => {
     void takeMindOnboardPending().then(
       (v) => v && navigateMain('MindFlow', { entry: 'onboarding' })
@@ -178,6 +195,16 @@ export default function HomeScreen(): React.ReactElement {
   const clockChip = `For your ${reason.picked.replace(/^.*for your /i, '')}`
   const glyph = timeGlyphFor(now.getHours())
 
+  const bk = bookendNow(shift, now)
+  const showBookend = !!bk && !doneBookend(bookends, bk, shift, now)
+  const bookendCard = showBookend ? (
+    <BookendCard
+      kind={bk!}
+      clock={fmtClock(bk === 'start' ? shift.start : shift.end)}
+      onPress={() => navigateMain('Bookend', { kind: bk! })}
+    />
+  ) : null
+
   const hero = courseFocal ? (
     <HomeHero
       chip={`Day ${pst.current} of ${pst.total} · ${program.title}`}
@@ -244,7 +271,17 @@ export default function HomeScreen(): React.ReactElement {
           </Rise>
 
           <Rise i={2} style={{ marginTop: 18 }}>
-            {hero}
+            <MomentButton onPress={() => navigateMain('MomentNow')} />
+          </Rise>
+
+          {deskDue ? (
+            <Rise i={2} style={{ marginTop: 12 }}>
+              <DeskDueCard move={deskDue} onPress={() => navigateMain('DeskBody', { move: deskDue.id })} />
+            </Rise>
+          ) : null}
+
+          <Rise i={2} style={{ marginTop: 14 }}>
+            {bookendCard ?? hero}
           </Rise>
 
           {courseFocal ? (
@@ -276,6 +313,11 @@ export default function HomeScreen(): React.ReactElement {
                 navigateMain('YogaVoiceSession', { sessionId, autostart })
               }
             />
+          </Rise>
+
+          <Rise i={4} style={s.section}>
+            <SectionHead title="For your workday" sub="Small tools for the moments in between." />
+            <ToolsRow onOpen={(id) => navigateMain(id)} />
           </Rise>
 
           <Rise i={4} style={s.section}>

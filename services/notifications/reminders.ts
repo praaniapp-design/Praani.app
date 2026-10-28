@@ -22,6 +22,7 @@ export const REMINDER_MOMENTS: readonly { id: string; label: string; trackId: st
   ...WORKDAY_MOMENTS.map((m) => ({ id: m.id, label: m.label, trackId: m.trackId })),
   { id: 'mid-afternoon', label: 'Mid-afternoon', trackId: 'get-the-afternoon-back' },
   { id: 'wind-down', label: 'Wind-down', trackId: 'before-sleep-park-tomorrow' },
+  { id: 'usual-time', label: 'Your usual tough moment', trackId: 'just-need-a-reset' },
 ]
 
 export const reminderMomentLabel = (id: string): string =>
