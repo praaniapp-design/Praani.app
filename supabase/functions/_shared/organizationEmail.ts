@@ -1,3 +1,4 @@
+import { isPersonalEmailDomain } from './personalEmailDomains.ts'
 const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i
 
 const BLOCKED_DOMAINS = new Set([
@@ -61,7 +62,7 @@ export function isValidOrganizationEmail(raw: string): boolean {
   if (!domain || !domain.includes('.')) {
     return false
   }
-  if (BLOCKED_DOMAINS.has(domain)) {
+  if (BLOCKED_DOMAINS.has(domain) || isPersonalEmailDomain(domain)) {
     return false
   }
   return domain.length >= 4

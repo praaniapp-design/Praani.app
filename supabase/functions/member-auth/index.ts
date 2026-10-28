@@ -7,6 +7,9 @@ import { corsHeaders, json } from '../_shared/cors.ts'
 import { cleanPhone, isValidIndianMobile } from '../_shared/indianPhone.ts'
 import { msg91PhoneMatches, verifyMsg91AccessToken } from '../_shared/msg91Widget.ts'
 import { syntheticMemberEmail } from '../_shared/pinHash.ts'
+import { isValidOrganizationEmail } from '../_shared/organizationEmail.ts'
+import { PERSONAL_EMAIL_MESSAGE } from '../_shared/personalEmailDomains.ts'
+import { WORK_EMAIL_DECLARATION_VERSION } from '../_shared/workEmailDeclaration.ts'
 import { clientIp, otpRules, takeRateLimit, tooManyMessage } from '../_shared/rateLimit.ts'
 
 function cleanName(raw: unknown): string {
@@ -46,6 +49,15 @@ function randomPassword(): string {
 }
 
 type Admin = ReturnType<typeof createClient>
+
+/** Declaration fields when the person ticked the work-email box (additive columns). */
+function declarationFields(body: Record<string, unknown> | null): Record<string, string> {
+  if (body?.workEmailDeclared !== true) return {}
+  return {
+    work_email_declared_at: new Date().toISOString(),
+    work_email_declaration_version: WORK_EMAIL_DECLARATION_VERSION,
+  }
+}
 
 /** How long an onboarding OTP on this install can cover membership register/login. */
 const OTP_ATTESTATION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
@@ -570,6 +582,9 @@ Deno.serve(async (req) => {
     if (memberType === 'corporate' && !workEmail) {
       return json({ error: 'Enter your organization email id for the corporate plan.' }, 400)
     }
+    if (workEmail && !isValidOrganizationEmail(workEmail)) {
+      return json({ error: PERSONAL_EMAIL_MESSAGE }, 400)
+    }
     // Mobile OTP is the sole auth factor — no PIN/DOB.
     const pinHash: string | null = null
     const dobHash: string | null = null
@@ -586,6 +601,10 @@ Deno.serve(async (req) => {
       guest: await currentUser(),
     })
     if ('error' in issued) return json({ error: issued.error }, issued.status)
+    const regDeclaration = declarationFields(body)
+    if (workEmail && Object.keys(regDeclaration).length) {
+      await admin.from('member_accounts').update(regDeclaration).eq('username', phone)
+    }
 
     // The lead is marked converted only after a captured payment (sync_lead_conversions).
     return json(issued.body)
@@ -679,6 +698,9 @@ Deno.serve(async (req) => {
     if (isCorporate && !workEmail) {
       return json({ error: 'Enter your organization email id.' }, 400)
     }
+    if (workEmail && !isValidOrganizationEmail(workEmail)) {
+      return json({ error: PERSONAL_EMAIL_MESSAGE }, 400)
+    }
     if (addressToStore.length < 8) {
       return json({ error: 'Enter full address.' }, 400)
     }
@@ -717,6 +739,7 @@ Deno.serve(async (req) => {
       memberPatch.billing_employee_id = billingEmployeeId
     }
     if (workEmail) {
+      Object.assign(memberPatch, declarationFields(body))
       memberPatch.work_email = workEmail
       const previous = String(memberRow?.work_email ?? '')
         .trim()
