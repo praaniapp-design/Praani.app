@@ -171,7 +171,10 @@ export function WelcomeStartGate({
     <View style={styles.wrap} testID="welcome-start-gate">
       {heroBlock}
       {onTryNow ? (
-        <Animated.View testID="welcome-try-now" style={[styles.tryNow, { opacity: gateOp, transform: [{ translateY: gateY }] }]}>
+        <Animated.View
+          testID="welcome-try-now"
+          style={[styles.tryNow, { opacity: gateOp, transform: [{ translateY: gateY }] }]}
+        >
           <PrimaryButton
             label="Try it now · 60 seconds"
             onPress={onTryNow}
@@ -221,12 +224,26 @@ export function WelcomeStartGate({
           </View>
 
           <View style={[styles.ctaBlock, { marginTop: 18, marginBottom: 0 }]}>
-            <PrimaryButton
-              label={primaryLabel === 'Start' ? 'Start my first reset' : primaryLabel}
-              onPress={onStart}
-              palette={palette}
-              accessibilityLabel={primaryLabel === 'Start' ? 'Start my first reset' : primaryLabel}
-            />
+            {onTryNow ? (
+              <Pressable
+                onPress={onStart}
+                style={styles.outlineBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Save my name and continue"
+                testID="welcome-save-continue"
+              >
+                <Text style={styles.outlineText}>Save my name and continue</Text>
+              </Pressable>
+            ) : (
+              <PrimaryButton
+                label={primaryLabel === 'Start' ? 'Start my first reset' : primaryLabel}
+                onPress={onStart}
+                palette={palette}
+                accessibilityLabel={
+                  primaryLabel === 'Start' ? 'Start my first reset' : primaryLabel
+                }
+              />
+            )}
             {pendingNote ? <Text style={styles.pendingNote}>{pendingNote}</Text> : null}
           </View>
 
@@ -257,6 +274,16 @@ export function WelcomeStartGate({
 }
 
 const styles = StyleSheet.create({
+  outlineBtn: {
+    minHeight: 52,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(220,235,225,0.22)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  outlineText: { color: '#EEF3EE', fontSize: 15, fontFamily: HomeFonts.semiBold },
   tryNow: { width: '100%', marginTop: 4, marginBottom: 18, alignItems: 'stretch' },
   tryNowNote: {
     marginTop: 10,

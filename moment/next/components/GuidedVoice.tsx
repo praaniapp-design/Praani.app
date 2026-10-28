@@ -12,7 +12,7 @@ import { PressScale, Text, prefersReducedMotion } from '../../../components/ds'
 import Theme from '../../../constants/theme'
 import { RESET_AUDIO } from '../../content/resetAudio'
 import { RESET_BY_ID } from '../../content/resets'
-import { NEXT_VOICE } from '../content/nextVoiceAudio'
+import { NEXT_VOICE, NEXT_VOICE_SEC } from '../content/nextVoiceAudio'
 import { SCRIPTS } from '../content/scripts'
 
 const C = Theme.color
@@ -27,6 +27,7 @@ async function uriFor(mod: number) {
 
 export function voiceDurationSec(src: VoiceSource): number {
   if (src.kind === 'reset') return RESET_BY_ID[src.id]?.duration_sec ?? 60
+  if (NEXT_VOICE_SEC[src.id]) return NEXT_VOICE_SEC[src.id]
   const s = SCRIPTS[src.id]
   return s ? s.lines.length * s.lineSec : 60
 }

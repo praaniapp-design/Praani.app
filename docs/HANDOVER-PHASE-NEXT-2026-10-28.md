@@ -43,7 +43,6 @@ Routes (deep links): `/now`, `/day`, `/desk`, `/park`, `/meeting`, `/recap`, `/p
 ## Pending
 - Voice clips: all 13 English clips were rendered on 28 Oct and passed the length QA (Callirrhoe, 0.92, -16 LUFS). Two needed re-takes because the first takes ran far too long (706s and 113s) and were rejected automatically. Status is in `docs/NEXT-VOICE-QUEUE.md`. The founder should still give them a listening pass. If a script changes, re-run `python3 scripts/build_next_voice.py` (the daily cap resets about 12:30 PM IST); until then that clip is read-along text.
 - Hindi/Tamil: needs native-speaker translations and review before rendering.
-- `park-thought` is public (verify_jwt=false) so guests can use it. Add per-IP rate limiting before turning the flag on in production.
 - Web push for a closed app (Smart Nudge when Praani is not open): still not built. Reminders are local, while open or installed.
 - Shareable recap image (with no personal text): not built.
 - Commute Mode: not built as a separate screen (the existing Offline screen covers saved resets).
@@ -55,3 +54,18 @@ Routes (deep links): `/now`, `/day`, `/desk`, `/park`, `/meeting`, `/recap`, `/p
 ## Backend change log
 - 28 Oct 2026: added the function secret `GEMINI_API_KEY` (value never printed). Deployed the new edge function `park-thought` (additive). A snapshot of the existing function list was taken first (`/tmp/sb-backup/functions-*.json` on the box). No migrations and no table changes.
 - Rollback: delete the function `park-thought` in the Supabase dashboard (no other function depends on it).
+
+## Polish pass (28 Oct, 11:00–11:45 IST)
+- **park-thought abuse protection** (deployed and retested):
+  - It only accepts calls from praani.app, the wellness pages.dev previews and localhost (others get 403).
+  - Limits: 20 calls a day per signed-in member (JWT) and 40 per guest network (/24, salted hash, raw IPs never stored), with a 3,000-a-day ceiling for the whole app. Over the limit it returns 429 and the app quietly uses its built-in line.
+  - The counter lives in a new table `park_thought_usage` plus the RPC `park_thought_hit` (migration `20261028110000_park_thought_rate_limit.sql`). RLS is on with no policies, so only the service role can use it.
+  - Tested: the 41st call from one network got 429, a bad origin got 403, and crisis wording got the helpline handoff. Test rows were deleted.
+- **EXPO_PUBLIC_PARK_AI=true** is set on the Cloudflare `wellness` project for **preview** only. Production does not have it.
+- **Client fix:** the Supabase URL and key now come from `getBillingExtra()`; the raw env read was inlined as empty, so the AI was never being called.
+- **Voice QA:** `scripts/qa_next_voice.py` transcribes each clip with faster-whisper and checks word match, speaking speed and the longest pause.
+  - `desk-stand` (only 18% of the words matched) and `pranayama-bhramari` (a 12s silent gap) were re-rendered and now pass: 100% and 98.7% match.
+  - All 13 now match the script at 95% or better. The desk moves run slower (79–92 words a minute) on purpose, to leave time to move.
+  - Real clip lengths are written to `NEXT_VOICE_SEC`, and the tiles show them.
+- **Welcome:** "Try it now · 60 seconds" is the only filled button. Saving the name is an outline "Save my name and continue", with Skip and Sign in below.
+- **Fonts:** Noto Sans Tamil Medium (74 KB) and a Noto Devanagari subset are bundled and loaded only on Voice language (OFL, `assets/fonts/NOTO-LICENSE.txt`).

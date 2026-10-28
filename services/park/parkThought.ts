@@ -3,6 +3,8 @@
  * line (Gemini, server-side key). Otherwise, offline, or on any error it uses the local calm line.
  * Crisis wording is caught here first and never leaves the device.
  */
+import { getBillingExtra } from '../billing/billingConfig'
+import { getSupabase } from '../billing/supabase'
 import { isCrisis, localCalmLine, type ParkTag } from '../../moment/next/logic/park'
 
 export type ParkResult =
@@ -16,19 +18,23 @@ export function parkAiEnabled(): boolean {
 export async function parkThought(text: string): Promise<ParkResult> {
   if (isCrisis(text)) return { crisis: true }
   const local = localCalmLine(text)
-  const url = String(process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').trim()
-  const key = String(
-    process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-      process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ??
-      ''
-  ).trim()
+  const { supabaseUrl: url, supabaseAnonKey: key } = getBillingExtra()
   if (!parkAiEnabled() || !url || !key) return { crisis: false, ...local, source: 'local' }
   try {
     const ctl = new AbortController()
     const t = setTimeout(() => ctl.abort(), 6000)
+    // Signed-in members are counted per member (20/day); guests per network.
+    const session = await getSupabase()
+      ?.auth.getSession()
+      .catch(() => null)
+    const bearer = session?.data?.session?.access_token ?? key
     const r = await fetch(`${url}/functions/v1/park-thought`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}` },
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: key,
+        Authorization: `Bearer ${bearer}`,
+      },
       body: JSON.stringify({ text }),
       signal: ctl.signal,
     })

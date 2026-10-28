@@ -1,6 +1,6 @@
 # Next-phase voice render queue
 
-Updated 2026-10-28 11:01 IST. Rendered 13 of 13 English clips.
+Updated 2026-10-28 11:13 IST. Rendered 13 of 13 English clips.
 Render: `python3 scripts/build_next_voice.py` (resumable; stops cleanly at the daily cap; cap resets ~12:30 PM IST).
 Until a clip is rendered, the app paces the same script on screen (GuidedVoice text fallback).
 
@@ -15,9 +15,9 @@ Until a clip is rendered, the app paces the same script on screen (GuidedVoice t
 | `desk-eyes` | Eyes: 20-20-20 | 30s | rendered | 41s |
 | `desk-posture` | Posture reset | 36s | rendered | 33s |
 | `desk-water` | Water break | 30s | rendered | 32s |
-| `desk-stand` | Stand and stretch | 36s | rendered | 42s |
+| `desk-stand` | Stand and stretch | 36s | rendered | 40s |
 | `pranayama-nadi` | Nadi shodhana | 49s | rendered | 48s |
-| `pranayama-bhramari` | Bhramari | 49s | rendered | 68s |
+| `pranayama-bhramari` | Bhramari | 49s | rendered | 40s |
 | `pranayama-sheetali` | Sheetali | 49s | rendered | 38s |
 
 ## Hindi and Tamil (scaffolded, not rendered)

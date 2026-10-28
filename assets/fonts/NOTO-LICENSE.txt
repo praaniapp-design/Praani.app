@@ -1,0 +1,1 @@
+NotoSansTamil-Medium.ttf / NotoSansDevanagari-sub.ttf: Noto Sans (Google), SIL Open Font License 1.1. Tamil is the full Medium weight (74 KB, loaded only on that screen); Devanagari is subset to the glyphs of the native language names on the Voice language screen.

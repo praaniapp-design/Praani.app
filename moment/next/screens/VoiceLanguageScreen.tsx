@@ -1,4 +1,5 @@
 /** Voice language — English live; Hindi and Tamil scaffolded (chosen now, used as soon as clips land; English until then). */
+import * as Font from 'expo-font'
 import React, { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { Card, Text } from '../../../components/ds'
@@ -9,6 +10,18 @@ import { loadLang, saveLang } from '../state/nextStore'
 export default function VoiceLanguageScreen(): React.ReactElement {
   const [lang, setLang] = useState<VoiceLang>('en')
   useEffect(() => void loadLang().then(setLang), [])
+  // Subset Noto fonts (bundled, a few KB) so हिन्दी and தமிழ் render properly on every phone.
+  const [fonts, setFonts] = useState(false)
+  useEffect(() => {
+    void Font.loadAsync({
+      NotoTamilSub: require('../../../assets/fonts/NotoSansTamil-Medium.ttf'),
+      NotoDevaSub: require('../../../assets/fonts/NotoSansDevanagari-sub.ttf'),
+    })
+      .then(() => setFonts(true))
+      .catch(() => setFonts(true))
+  }, [])
+  const fam = (id: VoiceLang) =>
+    id === 'ta' ? 'NotoTamilSub' : id === 'hi' ? 'NotoDevaSub' : undefined
   return (
     <NextShell
       eyebrow="Voice language"
@@ -37,10 +50,7 @@ export default function VoiceLanguageScreen(): React.ReactElement {
                 style={{
                   fontSize: 21,
                   lineHeight: 30,
-                  fontFamily:
-                    l.id === 'en'
-                      ? undefined
-                      : "'Noto Sans Tamil','Noto Sans Devanagari',sans-serif",
+                  fontFamily: fonts ? fam(l.id) : undefined,
                 }}
               >
                 {l.native}

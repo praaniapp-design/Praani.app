@@ -15,3 +15,20 @@ export const NEXT_VOICE: Record<string, number> = {
   'pranayama-bhramari': require('../../../assets/audio/next/pranayama-bhramari.mp3'),
   'pranayama-sheetali': require('../../../assets/audio/next/pranayama-sheetali.mp3'),
 }
+
+/** Real clip lengths in seconds (shown on tiles). */
+export const NEXT_VOICE_SEC: Record<string, number> = {
+  'start-my-day': 46,
+  'close-my-day': 48,
+  'meeting-review': 59,
+  'meeting-one-on-one': 37,
+  'meeting-client': 39,
+  'meeting-hard-talk': 45,
+  'desk-eyes': 41,
+  'desk-posture': 33,
+  'desk-water': 32,
+  'desk-stand': 40,
+  'pranayama-nadi': 48,
+  'pranayama-bhramari': 40,
+  'pranayama-sheetali': 38,
+}
