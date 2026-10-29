@@ -13,6 +13,7 @@ import { DESK_INTERVALS, DESK_MOVES } from '../content/desk'
 import { GuidedVoice, voiceDurationSec } from '../components/GuidedVoice'
 import { NextShell, Pill, Rise, Tile, ui } from '../components/ui'
 import { DEFAULT_DESK, loadDesk, logDesk, saveDesk, type DeskPrefs } from '../state/nextStore'
+import { STRETCH_HOME_ENABLED } from '../../../constants/stretchGate'
 
 const C = Theme.color
 
@@ -63,6 +64,7 @@ export default function DeskBodyScreen(): React.ReactElement {
       sub="Your eyes, neck and back carry the workday. Praani reminds you, gently, while it is open."
       testID="desk-screen"
     >
+      {STRETCH_HOME_ENABLED ? (
       <Rise i={1} style={ui.section}>
         <PressScale
           onPress={() => nav.navigate('Stretches')}
@@ -95,6 +97,7 @@ export default function DeskBodyScreen(): React.ReactElement {
           </View>
         </PressScale>
       </Rise>
+      ) : null}
       <Rise i={1} style={ui.section}>
         <View style={ui.grid}>
           {DESK_MOVES.map((m) => (

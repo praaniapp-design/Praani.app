@@ -3,7 +3,7 @@ import type { MainStackParamList } from '../types'
 
 export type HomeFeatureRoute = keyof Pick<
   MainStackParamList,
-  'BreathingScreen' | 'YogaHome' | 'ResetExplore' | 'SoundTherapy'
+  'BreathingScreen' | 'YogaBrowse' | 'ResetExplore' | 'SoundTherapy'
 >
 
 export interface HomeFeature {
@@ -39,9 +39,9 @@ export const HOME_FEATURE_ROW: HomeFeature[] = [
   {
     id: 'yoga',
     title: 'Yoga',
-    subtitle: 'Morning yoga · at home',
+    subtitle: 'Silent classes',
     image: require('../assets/images/home/home-yoga-portrait.webp'),
-    route: 'YogaHome',
+    route: 'YogaBrowse',
     accentColor: '#2E5E4E',
     ctaLabel: 'Explore',
   },

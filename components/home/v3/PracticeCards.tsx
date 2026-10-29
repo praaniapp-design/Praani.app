@@ -17,6 +17,7 @@ import { LockGlyph } from '../../../moment/components/LockGlyph'
 import { openMembershipScreen } from '../../../services/billing/membershipNav'
 import { PressScale, Text } from '../../ds'
 import { Glyph } from './HomeGlyphs'
+import { STRETCH_HOME_ENABLED } from '../../../constants/stretchGate'
 
 const C = Theme.color
 const web = Platform.OS === 'web'
@@ -165,15 +166,18 @@ export function PracticeCards({
       </View>
     )
   }
+  const stretch = PRACTICES[1]
+  const walk = PRACTICES[2]
+  const yoga = PRACTICES[3]
   return (
     <View testID="home-practices" style={{ gap: 12 }}>
       {card(PRACTICES[0], true)}
       <View style={s.row}>
-        {card(PRACTICES[1], false)}
-        {card(PRACTICES[2], false)}
+        {STRETCH_HOME_ENABLED ? card(stretch, false) : card(yoga, false)}
+        {card(walk, false)}
       </View>
-      {card(PRACTICES[3], true)}
-      {hero && pick ? (
+      {STRETCH_HOME_ENABLED ? card(yoga, true) : null}
+      {STRETCH_HOME_ENABLED && hero && pick ? (
         <PressScale
           onPress={() => onOpen('yoga_sessions')}
           testID="home-move-card"
