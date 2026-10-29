@@ -5,7 +5,8 @@
  * the timer and the on-screen line keep going (docs/YOGA-VOICE-QUEUE.md).
  */
 import source from './yoga-voice-source.json'
-import { DESK_STEP_ART } from './deskStepArt'
+import { DESK_STEP_STILL } from './stretchStills'
+import { STRETCH_COMPOSED, STRETCH_PLAN_IDS } from './stretchPlan'
 import { YOGA_VOICE_AUDIO } from './yogaVoiceAudio'
 import { POSE_MOTION_DEMO } from './poseMotionDemo'
 import { POSE_RIG_ENABLED } from '../../../components/yoga/poseRig/flag'
@@ -26,8 +27,12 @@ export type VoiceStep = {
   key: string
   name: string
   sec: number
-  /** Existing pose art slug, or null: the player draws the theme-A typographic card instead of a wrong image. */
+  /** Yoga-library slug. Stretch sessions leave this null and use stretchStill. */
   art: string | null
+  /** Office still key in assets/images/stretch. Stretch only. */
+  stretchStill?: string
+  /** Mirror the still for the other side. */
+  stretchFlip?: boolean
   side: VoiceSide
   enter: string
   /** The spoken enter cue, shown as the on-screen caption. */
@@ -65,13 +70,18 @@ function build(s: SourceSession): VoiceSession {
   return {
     ...s,
     when: s.when as VoiceMoment[],
-    steps: s.steps.map((st) => ({
-      ...st,
-      art: st.art ?? (s.family === 'desk' ? DESK_STEP_ART[st.key] ?? null : st.art),
-      cue: (source.clips as Record<string, { text: string }>)[st.enter].text,
-      holdAtSec: st.hold ? Math.round(st.sec / 2) : undefined,
-      sideSwitchAtSec: st.side === 'both' ? Math.round(st.sec / 2) : undefined,
-    })),
+    steps: s.steps.map((st) => {
+      const still = s.family === 'desk' ? DESK_STEP_STILL[st.key] : undefined
+      return {
+        ...st,
+        art: s.family === 'desk' ? null : st.art,
+        stretchStill: still?.still,
+        stretchFlip: still?.flip,
+        cue: (source.clips as Record<string, { text: string }>)[st.enter].text,
+        holdAtSec: st.hold ? Math.round(st.sec / 2) : undefined,
+        sideSwitchAtSec: st.side === 'both' ? Math.round(st.sec / 2) : undefined,
+      }
+    }),
   }
 }
 
@@ -97,13 +107,13 @@ export function isVoiceSessionReady(
   return clipIdsFor(s).every((id) => !!have[id])
 }
 
-/** Desk and standing stretches only. Mat classes stay off the Stretch hub. */
+/** Seated day plan only. Standing desk flows and mat classes stay off Stretch. */
 export function isVoiceSessionOffered(
   s: VoiceSession,
   _have: Record<string, unknown> = YOGA_VOICE_AUDIO
 ): boolean {
   void _have
-  return s.family === 'desk'
+  return (STRETCH_PLAN_IDS as readonly string[]).includes(s.id)
 }
 
 /** All authored sessions. `?voiceqa=1` also lists the pose-motion demo. */
@@ -115,6 +125,7 @@ const SHOW_POSE_DEMO =
   SHOW_ALL_FOR_QA &&
   /[?&]posemotion=1\b/.test(String(window.location?.search ?? ''))
 export const VOICE_SESSIONS: VoiceSession[] = [
+  ...STRETCH_COMPOSED,
   ...ALL_VOICE_SESSIONS.filter((s) => SHOW_ALL_FOR_QA || isVoiceSessionOffered(s)),
   ...(SHOW_POSE_DEMO ? [POSE_MOTION_DEMO] : []),
 ]
@@ -144,7 +155,8 @@ export const voiceAccessId = (sessionId: string) => `voice:${sessionId}`
  */
 export const FREE_VOICE_SESSION_IDS = [
   ...new Set([
-    ...ALL_VOICE_SESSIONS.filter((s) => s.free || s.family === 'desk').map((s) => s.id),
+    ...STRETCH_PLAN_IDS,
+    ...ALL_VOICE_SESSIONS.filter((s) => s.free && s.family !== 'desk').map((s) => s.id),
     ...(SHOW_POSE_DEMO ? [POSE_MOTION_DEMO.id] : []),
   ]),
 ]

@@ -1,12 +1,12 @@
 import source from '../yoga-voice-source.json'
 import {
   ALL_VOICE_SESSIONS,
+  VOICE_SESSIONS,
   clipIdsFor,
   formatSessionLength,
   isVoiceSessionOffered,
   isVoiceSessionReady,
   FREE_VOICE_SESSION_IDS,
-  VOICE_SESSIONS,
 } from '../voiceSessions'
 import { DESK_ATTENTION, DESK_SESSION_COURSE_IDS, sessionIdForOneTap } from '../deskPractice'
 import { pickMove, DEFAULT_WORK_HOURS } from '../moveForNow'
@@ -59,26 +59,40 @@ describe('voice yoga source data', () => {
     expect([...FREE_VOICE_SESSION_IDS].sort()).toEqual(
       [...DESK_SESSION_COURSE_IDS, 'morning-wakeup'].sort()
     )
+    expect(FREE_VOICE_SESSION_IDS).not.toContain('desk-stand')
+    expect(FREE_VOICE_SESSION_IDS).not.toContain('morning-flow')
   })
 
   it('offers every desk session with on-screen cues before clips exist', () => {
     const desk = ALL_VOICE_SESSIONS.filter((s) => s.family === 'desk')
-    expect(desk.map((s) => s.id).sort()).toEqual([...DESK_SESSION_COURSE_IDS].sort())
-    desk.forEach((s) => {
-      expect(isVoiceSessionOffered(s, {})).toBe(true)
+    const offered = desk.filter((s) => isVoiceSessionOffered(s, {}))
+    expect(offered.map((s) => s.id).sort()).toEqual(
+      ['desk-eyes', 'desk-hips', 'desk-neck', 'desk-shoulders', 'desk-spine', 'desk-wrists'].sort()
+    )
+    offered.forEach((s) => {
       expect(s.totalSec).toBeGreaterThanOrEqual(90)
       expect(s.totalSec).toBeLessThanOrEqual(180)
       expect(s.place.toLowerCase()).not.toMatch(/mat|corpse/)
       s.steps.forEach((st) => {
-        expect(st.art).toBeTruthy()
-        expect(st.art).not.toBe('corpse')
+        expect(st.art).toBeNull()
+        expect(st.stretchStill).toBeTruthy()
         expect(
-          fs.existsSync(path.join(__dirname, '../../../../assets/yoga/poses', `${st.art}.png`))
+          fs.existsSync(
+            path.join(__dirname, '../../../../assets/yoga/poses', `${st.stretchStill}.png`)
+          )
+        ).toBe(false)
+        expect(
+          fs.existsSync(
+            path.join(
+              __dirname,
+              '../../../../assets/images/stretch',
+              `stretch-${st.stretchStill}.jpg`
+            )
+          )
         ).toBe(true)
       })
     })
-    expect(desk).toHaveLength(10)
-    expect(VOICE_SESSIONS.filter((s) => s.family === 'desk')).toHaveLength(desk.length)
+    expect(VOICE_SESSIONS.filter((s) => s.id.startsWith('stretch-'))).toHaveLength(3)
   })
 
   it('hides mat flagships from the stretch hub', () => {
@@ -98,7 +112,6 @@ describe('voice yoga source data', () => {
       'eyes',
       'back',
       'hips',
-      'stand',
     ])
     DESK_ATTENTION.forEach((c) => expect(DESK_SESSION_COURSE_IDS).toContain(c.sessionId))
   })
@@ -128,24 +141,24 @@ describe('time-matched pick', () => {
   const at = (iso: string) => new Date(iso) // local time of the test machine; use explicit local constructor below
   const d = (y: number, mo: number, day: number, h: number, mi = 0) =>
     new Date(y, mo - 1, day, h, mi)
-  const all = ALL_VOICE_SESSIONS.map((s) => s.id)
+  const all = VOICE_SESSIONS.map((s) => s.id)
   const pick = (dt: Date, done: string[] = []) => pickMove(dt, DEFAULT_WORK_HOURS, all, done)
 
   it('mornings (Thursday 07:00) start with a standing stretch', () => {
-    expect(pick(d(2026, 10, 15, 7)).hero.id).toBe('desk-stand')
-    expect(pick(d(2026, 10, 15, 7)).hero.family).toBe('desk')
+    expect(pick(d(2026, 10, 15, 7)).hero.id).toBe('stretch-morning')
+    expect(pick(d(2026, 10, 15, 7)).hero.totalSec).toBeGreaterThan(180)
   })
   it('working hours get a desk session, never a mat session', () => {
     for (const h of [10, 11, 13, 15, 16, 17]) {
       expect(pick(d(2026, 10, 15, h)).hero.family).toBe('desk')
     }
-    expect(pick(d(2026, 10, 15, 13)).hero.id).toBe('desk-afterlunch')
-    expect(pick(d(2026, 10, 15, 18)).hero.id).toBe('desk-endofday')
+    expect(pick(d(2026, 10, 15, 13)).hero.id).toBe('stretch-lunch')
+    expect(pick(d(2026, 10, 15, 18)).hero.id).toBe('stretch-endday')
   })
   it('evenings and nights stay desk stretches', () => {
-    expect(pick(d(2026, 10, 15, 19, 30)).hero.id).toBe('desk-endofday')
-    expect(pick(d(2026, 10, 15, 21, 45)).hero.id).toBe('desk-endofday')
-    expect(pick(d(2026, 10, 15, 20, 0)).hero.id).toBe('desk-endofday')
+    expect(pick(d(2026, 10, 15, 19, 30)).hero.id).toBe('stretch-endday')
+    expect(pick(d(2026, 10, 15, 21, 45)).hero.id).toBe('stretch-endday')
+    expect(pick(d(2026, 10, 15, 20, 0)).hero.id).toBe('stretch-endday')
   })
   it('weekends stay desk stretches', () => {
     expect(pick(d(2026, 10, 17, 11)).hero.family).toBe('desk')
@@ -156,21 +169,19 @@ describe('time-matched pick', () => {
   })
   it('respects adjusted working hours', () => {
     const wh = { startMin: 8 * 60, endMin: 16 * 60, days: [1, 2, 3, 4, 5] }
-    expect(pickMove(d(2026, 10, 15, 17), wh, all, []).hero.id).toBe('desk-endofday')
+    expect(pickMove(d(2026, 10, 15, 17), wh, all, []).hero.id).toBe('stretch-endday')
     expect(at).toBeDefined()
   })
   it('uses a desk session outside work hours when flagships are not offered', () => {
     const desk = ALL_VOICE_SESSIONS.filter((s) => s.family === 'desk').map((s) => s.id)
     expect(pickMove(d(2026, 10, 15, 7), DEFAULT_WORK_HOURS, desk, []).hero.family).toBe('desk')
-    expect(pickMove(d(2026, 10, 15, 19, 30), DEFAULT_WORK_HOURS, desk, []).hero.id).toBe(
-      'desk-endofday'
-    )
+    expect(pickMove(d(2026, 10, 15, 19, 30), DEFAULT_WORK_HOURS, desk, []).hero.family).toBe('desk')
     expect(pickMove(d(2026, 10, 15, 22), DEFAULT_WORK_HOURS, desk, []).hero.family).toBe('desk')
     expect(pickMove(d(2026, 10, 17, 11), DEFAULT_WORK_HOURS, desk, []).hero.family).toBe('desk')
   })
   it('one tap starts the evening desk stretch', () => {
     const evening = pickMove(d(2026, 10, 15, 19, 30), DEFAULT_WORK_HOURS, all, [])
-    expect(evening.hero.id).toBe('desk-endofday')
-    expect(sessionIdForOneTap(evening, () => true)).toBe('desk-endofday')
+    expect(evening.hero.id).toBe('stretch-endday')
+    expect(sessionIdForOneTap(evening, () => true)).toBe('stretch-endday')
   })
 })

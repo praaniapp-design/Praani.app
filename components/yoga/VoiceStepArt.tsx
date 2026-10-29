@@ -1,8 +1,9 @@
 import React from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 import Theme from '../../constants/theme'
 import { Text } from '../ds'
 import { PoseIllustration } from './PoseIllustration'
+import { STRETCH_STILLS } from '../../data/yoga/voice/stretchStills'
 import type { VoiceStep } from '../../data/yoga/voice/voiceSessions'
 
 const C = Theme.color
@@ -25,6 +26,26 @@ export function VoiceStepArt({
   variant?: 'card' | 'stage'
 }) {
   const side = SIDE[step.side]
+  const still = step.stretchStill ? STRETCH_STILLS[step.stretchStill] : undefined
+  if (still) {
+    return (
+      <View
+        style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+        testID="voice-stretch-still"
+      >
+        <Image
+          source={still}
+          accessibilityIgnoresInvertColors
+          style={{
+            width: size,
+            height: size,
+            transform: step.stretchFlip ? [{ scaleX: -1 }] : undefined,
+          }}
+          resizeMode="cover"
+        />
+      </View>
+    )
+  }
   if (variant === 'stage') {
     return (
       <View

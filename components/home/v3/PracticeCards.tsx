@@ -186,7 +186,7 @@ export function PracticeCards({
               {doneToday.includes(hero.id) ? ' · done today' : ''}
             </Text>
             <Text variant="caption" numberOfLines={1} style={s.footName}>
-              Neck, shoulders, wrists, eyes, hips, stand
+              Neck, shoulders, wrists, eyes, back, hips
             </Text>
           </View>
           <View style={s.go}>
