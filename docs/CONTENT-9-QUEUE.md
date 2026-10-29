@@ -62,7 +62,7 @@ Skipping `after-you-read-your-rating` (duplicate of the appraisal and criticism 
 |---|---|
 | commute-reset | Commute Reset |
 
-## Yoga and Breathe clips: 107 remaining
+## Yoga and Breathe clips: 99 remaining
 
 Tracked in `docs/YOGA-VOICE-QUEUE.md`; run `npm run build:yoga-voice` after the daily quota resets. Hidden sessions appear by themselves once their clips pass QA.
 
