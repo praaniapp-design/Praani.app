@@ -3568,6 +3568,186 @@
     "kbps": 64
   },
   {
+    "id": "lonely-in-a-new-city",
+    "type": "reset",
+    "file": "lonely-in-a-new-city.mp3",
+    "title": "Lonely in a New City",
+    "duration_sec": 76.3,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "home_stress"
+    ],
+    "mood": [
+      "sad",
+      "drained"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "home",
+    "explore_rank": 4,
+    "related": [
+      "after-an-argument-at-home",
+      "leave-work-at-the-door"
+    ],
+    "transcript_first_line": "New city, new flat, and the evenings are very quiet.",
+    "source": "audio-source/resets/lonely-in-a-new-city.flac",
+    "source_sha": "8efcd948",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "guilt-about-family-time",
+    "type": "reset",
+    "file": "guilt-about-family-time.mp3",
+    "title": "Guilt About Family Time",
+    "duration_sec": 51.6,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "home_stress"
+    ],
+    "mood": [
+      "worried",
+      "drained"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "home",
+    "explore_rank": 5,
+    "related": [
+      "after-an-argument-at-home",
+      "leave-work-at-the-door"
+    ],
+    "transcript_first_line": "You missed something at home again.",
+    "source": "audio-source/resets/guilt-about-family-time.flac",
+    "source_sha": "47196794",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.6,
+    "kbps": 64
+  },
+  {
+    "id": "bills-on-my-mind",
+    "type": "reset",
+    "file": "bills-on-my-mind.mp3",
+    "title": "Bills on My Mind",
+    "duration_sec": 54.9,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "money_worry"
+    ],
+    "mood": [
+      "worried",
+      "overwhelmed"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "money",
+    "explore_rank": 1,
+    "related": [
+      "comparing-salaries",
+      "unexpected-expense"
+    ],
+    "transcript_first_line": "The monthly payments are on your mind again.",
+    "source": "audio-source/resets/bills-on-my-mind.flac",
+    "source_sha": "81d28dda",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.6,
+    "kbps": 64
+  },
+  {
+    "id": "comparing-salaries",
+    "type": "reset",
+    "file": "comparing-salaries.mp3",
+    "title": "Comparing Salaries",
+    "duration_sec": 50.1,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "money_worry"
+    ],
+    "mood": [
+      "worried",
+      "sad"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "money",
+    "explore_rank": 2,
+    "related": [
+      "bills-on-my-mind",
+      "unexpected-expense"
+    ],
+    "transcript_first_line": "Someone mentioned what they earn, and now you can't stop comparing.",
+    "source": "audio-source/resets/comparing-salaries.flac",
+    "source_sha": "37379856",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.6,
+    "kbps": 64
+  },
+  {
+    "id": "unexpected-expense",
+    "type": "reset",
+    "file": "unexpected-expense.mp3",
+    "title": "An Unexpected Expense",
+    "duration_sec": 52.7,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-28",
+    "intents": [
+      "money_worry"
+    ],
+    "mood": [
+      "worried",
+      "overwhelmed"
+    ],
+    "situation": [],
+    "need": [],
+    "explore_group": "money",
+    "explore_rank": 3,
+    "related": [
+      "bills-on-my-mind",
+      "comparing-salaries"
+    ],
+    "transcript_first_line": "Something broke, or someone needed help, and now there's a cost you didn't plan for.",
+    "source": "audio-source/resets/unexpected-expense.flac",
+    "source_sha": "858fbadb",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -1.9,
+    "kbps": 64
+  },
+  {
     "id": "fw-day1-one-breath",
     "type": "reset",
     "file": "fw-day1-one-breath.mp3",
