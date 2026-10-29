@@ -5,6 +5,9 @@ Script text vs what Whisper heard in the *final mastered MP3*. One row per clip.
 | Clip | Dur s | LUFS | Script | Heard | Match |
 |---|---|---|---|---|---|
 | `m-chin-tuck` | 9.72 | -16.4 | Draw your chin straight back, like a small nod. Breathe in, and release. Repeat slowly. | Draw your chin straight back like a small nod. Breathe in and release. Repeat slowly. | 1.00 |
+| `m-neck-ear-r` | 12.62 | -16.3 | Ear toward your right shoulder. Keep the left shoulder heavy. Breathe out slowly. | Ear toward your right shoulder, keep the left shoulder heavy. Breathe out slowly. | 1.00 |
+| `m-neck-ear-l` | 7.81 | -16.6 | Now the left side. Ear toward your left shoulder. Right shoulder heavy. | Now the left side, ear toward your left shoulder, right shoulder heavy. | 1.00 |
+| `m-neck-soften` | 9.14 | -16.3 | Face the screen. Let your jaw loosen and your shoulders drop. Easy breathing. | Face the screen, let your jaw loosen and your shoulders drop, easy breathing. | 1.00 |
 | `i-desk-neck` | 11.83 | -16.5 | Two minutes for your neck. Move gently. Skip anything that doesn't feel right today. Sit tall, feet flat on the floor. | Two minutes for your neck, move gently, skip anything that doesn't feel right today. Sit tall, feet flat on the floor. | 1.00 |
 | `m-cactus` | 10.84 | -16.6 | Bend your elbows, arms out like a cactus. Squeeze your shoulder blades gently. Breathe in as you open. | Bend your elbows, arms out like a cactus. Squeeze your shoulder blades gently. Breathe in as you open. | 1.00 |
 | `m-eagle-r` | 11.36 | -16.4 | Wrap your right arm under your left. Hug yourself, and lift the elbows a little. Breathe into your upper back. | Wrap your right arm under your left. Hug yourself and lift the elbows a little. Breathe into your upper back. | 1.00 |
@@ -48,6 +51,8 @@ Script text vs what Whisper heard in the *final mastered MP3*. One row per clip.
 | `h-night-rest` | 6.50 | -16.2 | Nothing to do. Just breathe. | Nothing to do. Just breathe. | 1.00 |
 | `i-night-restorative` | 15.41 | -16.7 | Nine minutes to wind down for the night. Move gently. Skip anything that doesn't feel right today. You can do this in bed. | Nine minutes to wind down for the night, move gently, skip anything that doesn't feel right today. You can do this in bed. | 1.00 |
 | `b-in` | 1.07 | -16.4 | Breathe in. | Breathe in. | 1.00 |
+| `b-in-short` | 0.68 | -16.4 | In. | in | 1.00 |
+| `b-in-more` | 0.78 | -16.5 | More. | More? | 1.00 |
 | `b-out` | 1.36 | -16.4 | Breathe out. | Breathe out. | 1.00 |
 | `b-sigh` | 1.65 | -16.4 | Sigh out. | Sigh out. | 1.00 |
 | `b-hold` | 0.81 | -16.4 | Hold. | Hold. | 1.00 |
@@ -56,5 +61,8 @@ Script text vs what Whisper heard in the *final mastered MP3*. One row per clip.
 | `b-mid-out` | 2.09 | -16.4 | Slow and even. | Slow and even. | 1.00 |
 | `b-intro` | 5.96 | -16.6 | Settle in. We'll begin with an inhale. | Settle in. We'll begin with an inhale. | 1.00 |
 | `b-outro` | 2.95 | -16.4 | Let your breathing return to normal. | Let your breathing return to normal. | 1.00 |
+| `bi-box` | 11.18 | -16.4 | Settle in. Four counts in, four hold, four out, four hold. We'll begin with an inhale. | settle in, four counts in, four hold, four out, four hold. We'll begin with an inhale. | 1.00 |
 | `bi-478` | 9.64 | -16.5 | Settle in. Breathe in for four, hold for seven, out for eight. We'll begin with an inhale. | Settle in, breathe in for 4, hold for 7, out for 8. We'll begin with an inhale. | 1.00 |
 | `bi-sigh` | 9.67 | -16.5 | Settle in. Two short breaths in, then one long sigh out. We'll begin with an inhale. | Settle in. Two short breaths in, then one long sigh out. We'll begin with an inhale. | 1.00 |
+| `bi-ujjayi` | 16.43 | -16.2 | Settle in. Breathe through your nose, with a soft sound at the back of your throat. We'll begin with an inhale. | said Lin. Breathe through your nose with a soft sound at the back of your throat. We'll begin with an inhale. | 1.00 |
+| `bi-bhramari` | 9.06 | -16.6 | Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale. | Breathe in then hum softly as you breathe out we'll begin with an inhale | 1.00 |
