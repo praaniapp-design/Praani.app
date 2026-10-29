@@ -5,8 +5,10 @@ import Svg, { Path } from 'react-native-svg'
 import Theme from '../../../constants/theme'
 import { useContentAccess } from '../../../hooks/useContentAccess'
 import { useTodayVoiceMove } from '../../../hooks/useTodayVoiceMove'
+import { sessionIdForOneTap } from '../../../data/yoga/voice/deskPractice'
 import {
   formatSessionLength,
+  getVoiceSession,
   VOICE_SESSIONS,
   voiceAccessId,
   type VoiceSession,
@@ -84,16 +86,34 @@ export function PracticeCards({
     }
     onOpenSession(sess.id, true)
   }
-  const hero = pick?.hero
+  const startId = pick
+    ? sessionIdForOneTap(pick, (id) => canStartYogaCourse(voiceAccessId(id)))
+    : null
+  const hero = (startId ? getVoiceSession(startId) : undefined) ?? pick?.hero
   const locked = hero ? !canStartYogaCourse(voiceAccessId(hero.id)) : false
   const card = (p: (typeof PRACTICES)[number], big: boolean) => {
-    const duration = p.id === 'yoga_sessions' ? yogaRange() : p.duration
+    let duration = p.duration
+    if (p.id === 'yoga_sessions') {
+      duration = hero ? formatSessionLength(hero.totalSec) : yogaRange()
+    }
+    const benefit = p.id === 'yoga_sessions' && hero ? hero.name : p.benefit
+    const yogaStarts = p.id === 'yoga_sessions' && !!hero
     return (
       <View key={p.id} style={big ? null : { flex: 1 }}>
         <PressScale
-          onPress={() => onOpen(p.id)}
+          onPress={() => {
+            if (yogaStarts && hero) {
+              go(hero)
+              return
+            }
+            onOpen(p.id)
+          }}
           testID={`home-practice-${p.id}`}
-          accessibilityLabel={`${p.title}. ${p.benefit} ${duration}`}
+          accessibilityLabel={
+            yogaStarts && hero
+              ? `Start ${hero.name}, ${duration}`
+              : `${p.title}. ${benefit} ${duration}`
+          }
           style={[s.card, big ? s.big : s.small, web ? (s.cardWeb as object) : null]}
         >
           <Image
@@ -119,14 +139,18 @@ export function PracticeCards({
                 {p.title}
               </Text>
               <Text variant="caption" tone="secondary" style={s.benefit} numberOfLines={2}>
-                {p.benefit}
+                {benefit}
               </Text>
             </View>
-            {big ? (
+            {big || yogaStarts ? (
               <View style={[s.play, web ? (s.frost as object) : null]}>
-                <Svg width={16} height={16} viewBox="0 0 24 24">
-                  <Path d="M8 5.5v13l10.5-6.5z" fill={C.textPrimary} />
-                </Svg>
+                {locked ? (
+                  <LockGlyph size={14} color={C.textPrimary} />
+                ) : (
+                  <Svg width={16} height={16} viewBox="0 0 24 24">
+                    <Path d="M8 5.5v13l10.5-6.5z" fill={C.textPrimary} />
+                  </Svg>
+                )}
               </View>
             ) : null}
           </View>
@@ -143,11 +167,9 @@ export function PracticeCards({
       </View>
       {hero && pick ? (
         <PressScale
-          onPress={() => go(hero)}
+          onPress={() => onOpen('yoga_sessions')}
           testID="home-move-card"
-          accessibilityLabel={`${pick.eyebrow.toLowerCase()}: ${hero.name}, ${formatSessionLength(
-            hero.totalSec
-          )}. Begin`}
+          accessibilityLabel="Open Yoga. What needs attention."
           style={s.foot}
         >
           <View style={{ flex: 1 }}>
@@ -156,13 +178,12 @@ export function PracticeCards({
               {doneToday.includes(hero.id) ? ' · done today' : ''}
             </Text>
             <Text variant="caption" numberOfLines={1} style={s.footName}>
-              Yoga · {hero.name} · {formatSessionLength(hero.totalSec)}
+              Neck, shoulders, wrists, eyes, hips, stand
             </Text>
           </View>
           <View style={s.go}>
-            {locked ? <LockGlyph size={13} color={C.onAccent} /> : null}
             <Text variant="caption" tone="onAccent" style={s.goText}>
-              Start
+              Open
             </Text>
           </View>
         </PressScale>

@@ -30,8 +30,10 @@ describe('third-party video is off (Praani content only)', () => {
   })
 
   it('no home door or recommendation points at video', () => {
-    // The one GuidedVideoHome door is the Yoga hub (voice sessions + illustrated classes), not a video library.
-    expect(HOME_MODALITIES.filter((m) => m.route === 'GuidedVideoHome').map((m) => m.id)).toEqual(['yoga_sessions'])
+    // Yoga opens the daily practice, not a video library or the pose catalogue.
+    expect(HOME_MODALITIES.filter((m) => m.route === 'GuidedVideoHome')).toEqual([])
+    expect(HOME_MODALITIES.find((m) => m.id === 'yoga_sessions')?.route).toBe('YogaHome')
+    expect(HOME_MODALITIES.some((m) => m.route === 'PoseLibrary')).toBe(false)
     expect(HOME_MORE_MODALITIES).toHaveLength(0)
     expect(CONTENT_EFFECT_PROFILES.some((p) => p.modality === 'guided_video')).toBe(false)
   })

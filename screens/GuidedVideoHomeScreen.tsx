@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { ImageSourcePropType } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
@@ -9,7 +8,7 @@ import { HOME_MORE_MODALITIES } from '../components/home/concepts/homeConceptDat
 import type { HomeModalityConfig } from '../components/home/concepts/homeConceptData'
 import { GuidedVideoCollectionCard } from '../components/guided/GuidedVideoCollectionCard'
 import { GuidedVideoSectionHeader } from '../components/guided/GuidedVideoSectionHeader'
-import { DeskMoveHub } from '../components/guided/DeskMoveHub'
+import { YogaDailyHub } from '../components/yoga/YogaDailyHub'
 import { GuidedVideoHero } from '../components/guided/GuidedVideoHero'
 import { GuidedVideoJourneyProgress } from '../components/guided/GuidedVideoJourneyProgress'
 import { GuidedVideoLibraryCard } from '../components/guided/GuidedVideoLibraryCard'
@@ -559,27 +558,16 @@ function HubView({
   )
 }
 
-export function GuidedVideoHomeScreen({ navigation, route }: Props): React.ReactElement {
+export function GuidedVideoHomeScreen({
+  navigation,
+  route: _route,
+}: Props): React.ReactElement {
   const tabPad = useStudioHubTabBarPadding(40)
 
   return (
     <View style={styles.root}>
-      <LinearGradient
-        colors={[PraaniTheme.canvas, '#0F1C17', GuidedSessionTheme.bg]}
-        locations={[0, 0.42, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-      <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-        <DeskMoveHub
-          onBack={() => goBackOrHome(navigation)}
-          onOpenSession={(courseId) => navigation.navigate('YogaCourseDetail', { courseId })}
-          onOpenVoice={(sessionId, autostart) =>
-            navigation.navigate('YogaVoiceSession', { sessionId, autostart })
-          }
-        />
-        <StudioHubTabBar />
-      </SafeAreaView>
+      <YogaDailyHub bottomInset={tabPad} onBack={() => goBackOrHome(navigation)} />
+      <StudioHubTabBar />
     </View>
   )
 }

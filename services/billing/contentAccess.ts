@@ -1,6 +1,7 @@
 import { getBreathePaywallFreeIds, getTechniqueById } from '../../data/breathingTechniques'
 import { isPlaylistPreviewVideo } from '../../data/guidedVideos'
 import { YOGA_COURSES } from '../../data/yoga-courses'
+import { DESK_SESSION_COURSE_IDS } from '../../data/yoga/canonical-catalog'
 import { FREE_VOICE_SESSION_IDS, voiceAccessId } from '../../data/yoga/voice/voiceSessions'
 import type { RootState } from '../../redux/store'
 import { getBundledEssentialsCatalog } from '../listen/listenEssentialsLoader'
@@ -32,8 +33,11 @@ function freeYogaIds(): string[] {
     return raw
   }
   const first = YOGA_COURSES[0]?.id
-  // Voice-guided sessions: Neck Release, Between Meetings and Morning Wake-Up are free.
-  return [...(first ? [first] : []), ...FREE_VOICE_SESSION_IDS.map(voiceAccessId)]
+  // Desk moves are free. Morning Wake-Up is free. Longer flagships stay with membership.
+  const desk = DESK_SESSION_COURSE_IDS.map((id) => voiceAccessId(id))
+  return [
+    ...new Set([...(first ? [first] : []), ...FREE_VOICE_SESSION_IDS.map(voiceAccessId), ...desk]),
+  ]
 }
 
 function freeBreathingIds(): string[] {

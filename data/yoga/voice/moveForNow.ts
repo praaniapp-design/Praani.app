@@ -2,10 +2,19 @@ import { ALL_VOICE_SESSIONS, type VoiceSession } from './voiceSessions'
 
 /** Working hours, local time. Default Mon-Fri 09:30-18:30 (owner, 2026-10-15). Days use JS getDay(): 0=Sun. */
 export type WorkHours = { startMin: number; endMin: number; days: number[] }
-export const DEFAULT_WORK_HOURS: WorkHours = { startMin: 9 * 60 + 30, endMin: 18 * 60 + 30, days: [1, 2, 3, 4, 5] }
+export const DEFAULT_WORK_HOURS: WorkHours = {
+  startMin: 9 * 60 + 30,
+  endMin: 18 * 60 + 30,
+  days: [1, 2, 3, 4, 5],
+}
 
 export type MoveZone = 'morning' | 'work' | 'evening' | 'night'
-export type MovePick = { hero: VoiceSession; alternates: VoiceSession[]; zone: MoveZone; eyebrow: string }
+export type MovePick = {
+  hero: VoiceSession
+  alternates: VoiceSession[]
+  zone: MoveZone
+  eyebrow: string
+}
 
 const EVENING_END = 21 * 60 + 30 // Night starts 21:30 (never before 20:30)
 const NIGHT_END = 5 * 60 + 30
@@ -19,10 +28,16 @@ const EYEBROW: Record<MoveZone, string> = {
 
 /**
  * Time-matched Move pick (docs/YOGA-EXPERIENCE-PLAN-2026-10-15.md section 5.2).
- * Inside working hours the hero is always a desk session; outside them it is a full session.
- * `releasedIds` = sessions whose voice clips are all rendered (unreleased sessions are never offered).
+ * Inside working hours the hero is always a desk session.
+ * Outside them it is a full session when that session is offered, otherwise a desk move.
+ * `releasedIds` = sessions the product may offer (desk moves always; flagships once voiced).
  */
-export function pickMove(now: Date, wh: WorkHours, releasedIds: string[], doneToday: string[]): MovePick {
+export function pickMove(
+  now: Date,
+  wh: WorkHours,
+  releasedIds: string[],
+  doneToday: string[]
+): MovePick {
   const min = now.getHours() * 60 + now.getMinutes()
   const isWorkday = wh.days.includes(now.getDay())
   const byId = (id: string) => ALL_VOICE_SESSIONS.find((s) => s.id === id)
@@ -71,10 +86,23 @@ export function pickMove(now: Date, wh: WorkHours, releasedIds: string[], doneTo
     alts = ['desk-neck', 'desk-stand']
   }
 
-  const avail = order.filter(ok)
+  const pool = [...order, ...alts]
+  const avail = pool.filter((id, i) => pool.indexOf(id) === i && ok(id))
   const fresh = avail.filter((id) => !doneToday.includes(id))
-  const heroId = fresh[0] ?? avail[0] ?? releasedIds.find((id) => byId(id)) ?? ALL_VOICE_SESSIONS[0].id
-  const rest = [...avail, ...alts].filter((id, i, a) => id !== heroId && a.indexOf(id) === i && ok(id))
+  const shortDesk = ['desk-between', 'desk-neck', 'desk-eyes', 'desk-shoulders'].filter(ok)
+  const heroId =
+    fresh[0] ??
+    avail[0] ??
+    shortDesk[0] ??
+    releasedIds.find((id) => byId(id)?.family === 'desk') ??
+    releasedIds.find((id) => !!byId(id)) ??
+    ALL_VOICE_SESSIONS[0].id
   const hero = byId(heroId) as VoiceSession
-  return { hero, alternates: rest.slice(0, 3).map((id) => byId(id) as VoiceSession), zone, eyebrow: EYEBROW[zone] }
+  const rest = avail.filter((id) => id !== heroId)
+  return {
+    hero,
+    alternates: rest.slice(0, 3).map((id) => byId(id) as VoiceSession),
+    zone,
+    eyebrow: EYEBROW[zone],
+  }
 }

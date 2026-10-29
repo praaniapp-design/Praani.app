@@ -1,13 +1,7 @@
 import type { ImageSourcePropType } from 'react-native'
 import type { MainStackParamList } from '../../../types'
 
-export type HomeModalityId =
-  | 'yoga'
-  | 'breathe'
-  | 'meditate'
-  | 'habits'
-  | 'walk'
-  | 'yoga_sessions'
+export type HomeModalityId = 'yoga' | 'breathe' | 'meditate' | 'habits' | 'walk' | 'yoga_sessions'
 
 export type HomeModalityConfig = {
   id: HomeModalityId
@@ -86,12 +80,11 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'yoga_sessions',
     title: 'Yoga',
-    subtitle: 'Desk, morning and evening sessions',
+    subtitle: "Today's practice",
     duration: 'Guided',
     image: require('../../../assets/images/home/yoga-videos-bright.webp'),
     accentColor: '#3F6F58',
-    route: 'GuidedVideoHome',
-    routeParams: { library: 'yoga' },
+    route: 'YogaHome',
     icon: 'body-outline',
   },
 ]

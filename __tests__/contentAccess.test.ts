@@ -1,3 +1,4 @@
+import { DESK_SESSION_COURSE_IDS } from '../data/yoga/canonical-catalog'
 import { voiceAccessId } from '../data/yoga/voice/voiceSessions'
 import { YOGA_COURSES } from '../data/yoga-courses'
 import { getBreathePaywallFreeIds } from '../data/breathingTechniques'
@@ -49,11 +50,12 @@ describe('contentAccess entitlement truth table', () => {
       expect(canAccessBreathingTechnique(guest, freeBreatheId)).toBe(true)
     })
 
-    it('guided yoga sessions: Neck Release, Between Meetings, Morning Wake-Up are free; the rest are members only', () => {
-      for (const id of ['desk-neck', 'desk-between', 'morning-wakeup']) {
+    it('desk moves and Morning Wake-Up are free; longer flagships stay with membership', () => {
+      for (const id of DESK_SESSION_COURSE_IDS) {
         expect(canAccessYogaCourse(guest, voiceAccessId(id))).toBe(true)
       }
-      for (const id of ['desk-hips', 'morning-flow', 'evening-winddown', 'night-restorative']) {
+      expect(canAccessYogaCourse(guest, voiceAccessId('morning-wakeup'))).toBe(true)
+      for (const id of ['morning-flow', 'evening-winddown', 'night-restorative']) {
         expect([id, canAccessYogaCourse(guest, voiceAccessId(id))]).toEqual([id, false])
       }
     })
