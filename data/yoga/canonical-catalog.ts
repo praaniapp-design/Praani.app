@@ -6,8 +6,8 @@ import { STUDIO_SESSION_IDS } from './studio-library'
 /** Public studio catalog — 16 hand-reviewed home sessions. */
 export const CANONICAL_COURSE_IDS: readonly string[] = STUDIO_SESSION_IDS
 
-/** @deprecated Desk sessions removed from product surface */
-export const DESK_SESSION_COURSE_IDS: readonly string[] = [] as const
+/** Chair and standing desk moves (D1–D10). Free on the daily hub. Not mat classes. */
+export { DESK_SESSION_COURSE_IDS } from './voice/deskPractice'
 
 export type YogaTimeBucket = '5' | '10' | '15' | '20'
 

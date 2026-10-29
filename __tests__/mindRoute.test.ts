@@ -102,8 +102,11 @@ describe('time-locked tracks never leave their time window (every path × 5 time
       'midday-reset-without-losing-momentum',
       'on-the-way-home',
       'start-your-day-with-clarity',
+      'stop-replaying-the-day',
       'the-day-is-over',
+      'the-last-screen-of-the-day',
       'working-late-again',
+      'write-tomorrows-first-task',
     ])
   })
   for (const at of TIMES) {
@@ -155,7 +158,7 @@ describe('time-locked tracks never leave their time window (every path × 5 time
         }
       }
     }
-    expect(checked).toBe(170 * 5) // 167 + 3 batch-3 tag combinations
+    expect(checked).toBe(184 * 5) // 167 + 3 batch-3 + 14 batch-4 tag combinations
   })
 })
 

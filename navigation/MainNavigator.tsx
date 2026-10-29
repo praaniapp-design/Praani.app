@@ -38,12 +38,9 @@ import EnergyCheckInScreen from '../moment/next/screens/CheckInScreen'
 import PranayamaScreen from '../moment/next/screens/PranayamaScreen'
 import LifeTracksScreen from '../moment/next/screens/LifeTracksScreen'
 import VoiceLanguageScreen from '../moment/next/screens/VoiceLanguageScreen'
-import {
-  LegacyListenRedirect,
-  RedirectToDeskYoga,
-  RedirectToHome,
-  RedirectToMind,
-} from './LegacyListenRedirect'
+import { YogaHomeScreen } from '../screens/YogaHomeScreen'
+import { YogaExploreScreen } from '../screens/YogaExploreScreen'
+import { LegacyListenRedirect, RedirectToHome, RedirectToMind } from './LegacyListenRedirect'
 import YogaVoiceSessionScreen from '../screens/YogaVoiceSessionScreen'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import CheckInScreen from '../screens/CheckIn/RedirectToMind'
@@ -133,14 +130,10 @@ export default function MainNavigator() {
           cardStyle: sessionCardStyle,
         }}
       />
-      <Stack.Screen
-        name="YogaHome"
-        component={RedirectToDeskYoga}
-        options={{ headerShown: false }}
-      />
+      <Stack.Screen name="YogaHome" component={YogaHomeScreen} options={{ headerShown: false }} />
       <Stack.Screen
         name="YogaExplore"
-        component={RedirectToDeskYoga}
+        component={YogaExploreScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen

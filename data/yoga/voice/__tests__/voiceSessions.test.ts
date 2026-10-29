@@ -3,9 +3,12 @@ import {
   ALL_VOICE_SESSIONS,
   clipIdsFor,
   formatSessionLength,
+  isVoiceSessionOffered,
   isVoiceSessionReady,
   FREE_VOICE_SESSION_IDS,
+  VOICE_SESSIONS,
 } from '../voiceSessions'
+import { DESK_ATTENTION, DESK_SESSION_COURSE_IDS, sessionIdForOneTap } from '../deskPractice'
 import { pickMove, DEFAULT_WORK_HOURS } from '../moveForNow'
 import fs from 'fs'
 import path from 'path'
@@ -18,12 +21,16 @@ describe('voice yoga source data', () => {
     expect(len['desk-between']).toBe(90)
     expect(len['morning-wakeup']).toBe(330)
     expect(len['night-restorative']).toBe(540)
-    ALL_VOICE_SESSIONS.forEach((s) => expect(s.steps.reduce((a, x) => a + x.sec, 0)).toBe(s.totalSec))
+    ALL_VOICE_SESSIONS.forEach((s) =>
+      expect(s.steps.reduce((a, x) => a + x.sec, 0)).toBe(s.totalSec)
+    )
   })
 
   it('every step references a clip that exists in the script source', () => {
     const clips = source.clips as Record<string, { text: string }>
-    ALL_VOICE_SESSIONS.forEach((s) => clipIdsFor(s).forEach((id) => expect(clips[id]?.text).toBeTruthy()))
+    ALL_VOICE_SESSIONS.forEach((s) =>
+      clipIdsFor(s).forEach((id) => expect(clips[id]?.text).toBeTruthy())
+    )
   })
 
   it('no clip is longer than its step allows (script budget: <= 65% of the step)', () => {
@@ -40,13 +47,60 @@ describe('voice yoga source data', () => {
   it('uses only existing pose art or the typographic card (art null)', () => {
     ALL_VOICE_SESSIONS.forEach((s) =>
       s.steps.forEach((st) => {
-        if (st.art) expect(fs.existsSync(path.join(__dirname, '../../../../assets/yoga/poses', `${st.art}.png`))).toBe(true)
+        if (st.art)
+          expect(
+            fs.existsSync(path.join(__dirname, '../../../../assets/yoga/poses', `${st.art}.png`))
+          ).toBe(true)
       })
     )
   })
 
-  it('free sessions are Neck Release, Between Meetings and Morning Wake-Up', () => {
-    expect([...FREE_VOICE_SESSION_IDS].sort()).toEqual(['desk-between', 'desk-neck', 'morning-wakeup'])
+  it('free sessions are the desk set plus Morning Wake-Up', () => {
+    expect([...FREE_VOICE_SESSION_IDS].sort()).toEqual(
+      [...DESK_SESSION_COURSE_IDS, 'morning-wakeup'].sort()
+    )
+  })
+
+  it('offers every desk session with on-screen cues before clips exist', () => {
+    const desk = ALL_VOICE_SESSIONS.filter((s) => s.family === 'desk')
+    expect(desk.map((s) => s.id).sort()).toEqual([...DESK_SESSION_COURSE_IDS].sort())
+    desk.forEach((s) => {
+      expect(isVoiceSessionOffered(s, {})).toBe(true)
+      expect(s.totalSec).toBeGreaterThanOrEqual(90)
+      expect(s.totalSec).toBeLessThanOrEqual(180)
+      expect(s.place.toLowerCase()).not.toMatch(/mat|corpse/)
+      s.steps.forEach((st) => {
+        expect(st.art).toBeTruthy()
+        expect(st.art).not.toBe('corpse')
+        expect(
+          fs.existsSync(path.join(__dirname, '../../../../assets/yoga/poses', `${st.art}.png`))
+        ).toBe(true)
+      })
+    })
+    expect(desk).toHaveLength(10)
+    expect(VOICE_SESSIONS.filter((s) => s.family === 'desk')).toHaveLength(desk.length)
+  })
+
+  it('hides mat flagships from the stretch hub', () => {
+    for (const id of ['morning-wakeup', 'morning-flow', 'evening-winddown', 'night-restorative']) {
+      const session = ALL_VOICE_SESSIONS.find((s) => s.id === id)
+      expect(session).toBeTruthy()
+      expect(isVoiceSessionOffered(session!, {})).toBe(false)
+      expect(VOICE_SESSIONS.map((s) => s.id)).not.toContain(id)
+    }
+  })
+
+  it('attention chips start desk sessions', () => {
+    expect(DESK_ATTENTION.map((c) => c.id)).toEqual([
+      'neck',
+      'shoulders',
+      'wrists',
+      'eyes',
+      'back',
+      'hips',
+      'stand',
+    ])
+    DESK_ATTENTION.forEach((c) => expect(DESK_SESSION_COURSE_IDS).toContain(c.sessionId))
   })
 
   it('a session is released only when every clip exists', () => {
@@ -64,18 +118,22 @@ describe('voice yoga source data', () => {
 
   it('has no medical-claim words in any spoken text', () => {
     const bad = /\b(cure|treat|heal|relieve|therapy|diagnos|reimburs|bank)\w*/i
-    Object.values(source.clips as Record<string, { text: string }>).forEach((c) => expect(c.text).not.toMatch(bad))
+    Object.values(source.clips as Record<string, { text: string }>).forEach((c) =>
+      expect(c.text).not.toMatch(bad)
+    )
   })
 })
 
 describe('time-matched pick', () => {
   const at = (iso: string) => new Date(iso) // local time of the test machine; use explicit local constructor below
-  const d = (y: number, mo: number, day: number, h: number, mi = 0) => new Date(y, mo - 1, day, h, mi)
+  const d = (y: number, mo: number, day: number, h: number, mi = 0) =>
+    new Date(y, mo - 1, day, h, mi)
   const all = ALL_VOICE_SESSIONS.map((s) => s.id)
   const pick = (dt: Date, done: string[] = []) => pickMove(dt, DEFAULT_WORK_HOURS, all, done)
 
-  it('mornings (Thursday 07:00) start with Morning Wake-Up', () => {
-    expect(pick(d(2026, 10, 15, 7)).hero.id).toBe('morning-wakeup')
+  it('mornings (Thursday 07:00) start with a standing stretch', () => {
+    expect(pick(d(2026, 10, 15, 7)).hero.id).toBe('desk-stand')
+    expect(pick(d(2026, 10, 15, 7)).hero.family).toBe('desk')
   })
   it('working hours get a desk session, never a mat session', () => {
     for (const h of [10, 11, 13, 15, 16, 17]) {
@@ -84,13 +142,13 @@ describe('time-matched pick', () => {
     expect(pick(d(2026, 10, 15, 13)).hero.id).toBe('desk-afterlunch')
     expect(pick(d(2026, 10, 15, 18)).hero.id).toBe('desk-endofday')
   })
-  it('evenings and nights are full sessions; Night not before 20:30', () => {
-    expect(pick(d(2026, 10, 15, 19, 30)).hero.id).toBe('evening-winddown')
-    expect(pick(d(2026, 10, 15, 21, 45)).hero.id).toBe('night-restorative')
-    expect(pick(d(2026, 10, 15, 20, 0)).hero.id).toBe('evening-winddown')
+  it('evenings and nights stay desk stretches', () => {
+    expect(pick(d(2026, 10, 15, 19, 30)).hero.id).toBe('desk-endofday')
+    expect(pick(d(2026, 10, 15, 21, 45)).hero.id).toBe('desk-endofday')
+    expect(pick(d(2026, 10, 15, 20, 0)).hero.id).toBe('desk-endofday')
   })
-  it('weekends use full sessions during the day', () => {
-    expect(pick(d(2026, 10, 17, 11)).hero.family).not.toBe('desk')
+  it('weekends stay desk stretches', () => {
+    expect(pick(d(2026, 10, 17, 11)).hero.family).toBe('desk')
   })
   it('moves on to a different session once the hero was done today', () => {
     const first = pick(d(2026, 10, 15, 10)).hero.id
@@ -98,7 +156,21 @@ describe('time-matched pick', () => {
   })
   it('respects adjusted working hours', () => {
     const wh = { startMin: 8 * 60, endMin: 16 * 60, days: [1, 2, 3, 4, 5] }
-    expect(pickMove(d(2026, 10, 15, 17), wh, all, []).hero.family).not.toBe('desk')
+    expect(pickMove(d(2026, 10, 15, 17), wh, all, []).hero.id).toBe('desk-endofday')
     expect(at).toBeDefined()
+  })
+  it('uses a desk session outside work hours when flagships are not offered', () => {
+    const desk = ALL_VOICE_SESSIONS.filter((s) => s.family === 'desk').map((s) => s.id)
+    expect(pickMove(d(2026, 10, 15, 7), DEFAULT_WORK_HOURS, desk, []).hero.family).toBe('desk')
+    expect(pickMove(d(2026, 10, 15, 19, 30), DEFAULT_WORK_HOURS, desk, []).hero.id).toBe(
+      'desk-endofday'
+    )
+    expect(pickMove(d(2026, 10, 15, 22), DEFAULT_WORK_HOURS, desk, []).hero.family).toBe('desk')
+    expect(pickMove(d(2026, 10, 17, 11), DEFAULT_WORK_HOURS, desk, []).hero.family).toBe('desk')
+  })
+  it('one tap starts the evening desk stretch', () => {
+    const evening = pickMove(d(2026, 10, 15, 19, 30), DEFAULT_WORK_HOURS, all, [])
+    expect(evening.hero.id).toBe('desk-endofday')
+    expect(sessionIdForOneTap(evening, () => true)).toBe('desk-endofday')
   })
 })

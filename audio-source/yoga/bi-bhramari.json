@@ -1,13 +1,11 @@
 {
  "hash": "c537f246e7",
- "ok": false,
- "problems": [
-  "too long 13.87s > 10.00s"
- ],
- "dur": 13.87102,
- "lufs": -16.4,
- "tp": -2.3,
- "heard": "Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale.",
+ "ok": true,
+ "problems": [],
+ "dur": 9.06449,
+ "lufs": -16.6,
+ "tp": -5.2,
+ "heard": "Breathe in then hum softly as you breathe out we'll begin with an inhale",
  "cov": 1.0,
  "text": "Settle in. Breathe in, then hum softly as you breathe out. We'll begin with an inhale."
 }

@@ -17,6 +17,18 @@
   "lufs": -16.4,
   "tp": -4.4
  },
+ "b-in-more": {
+  "dur": 0.783673,
+  "hash": "44fa04a187",
+  "lufs": -16.5,
+  "tp": -2.9
+ },
+ "b-in-short": {
+  "dur": 0.679184,
+  "hash": "7df15f98b5",
+  "lufs": -16.4,
+  "tp": -4.9
+ },
  "b-intro": {
   "dur": 5.955918,
   "hash": "4c0af4d056",
@@ -59,11 +71,29 @@
   "lufs": -16.5,
   "tp": -2.6
  },
+ "bi-bhramari": {
+  "dur": 9.06449,
+  "hash": "c537f246e7",
+  "lufs": -16.6,
+  "tp": -5.2
+ },
+ "bi-box": {
+  "dur": 11.180408,
+  "hash": "ec8ff50760",
+  "lufs": -16.4,
+  "tp": -2.6
+ },
  "bi-sigh": {
   "dur": 9.665306,
   "hash": "4c0df1be01",
   "lufs": -16.5,
   "tp": -3.0
+ },
+ "bi-ujjayi": {
+  "dur": 16.43102,
+  "hash": "46714d64e2",
+  "lufs": -16.2,
+  "tp": -1.6
  },
  "h-bound-angle": {
   "dur": 2.638367,
@@ -322,5 +352,23 @@
   "hash": "5f5ac698f1",
   "lufs": -16.8,
   "tp": -2.6
+ },
+ "m-neck-ear-l": {
+  "dur": 7.810612,
+  "hash": "59baeb4a6a",
+  "lufs": -16.6,
+  "tp": -2.8
+ },
+ "m-neck-ear-r": {
+  "dur": 12.617143,
+  "hash": "d0f6dbe7f2",
+  "lufs": -16.3,
+  "tp": -2.4
+ },
+ "m-neck-soften": {
+  "dur": 9.142857,
+  "hash": "50abd33769",
+  "lufs": -16.3,
+  "tp": -2.9
  }
 }

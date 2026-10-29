@@ -8,7 +8,7 @@ Voice: Callirrhoe, gemini-2.5-flash-preview-tts, free tier (100 requests a day p
 3. `node scripts/build-resets.js` then `npx jest`. Commit the FLAC, MP3, CSV and generated files together.
 4. `python3 docs/content-v2/_gen/gen_queue9.py` refreshes this file.
 
-## Batch 5: voiced and live (29 of 34)
+## Batch 5: voiced and live (34 of 34)
 
 | id | shelf | length |
 |---|---|---|
@@ -34,6 +34,11 @@ Voice: Callirrhoe, gemini-2.5-flash-preview-tts, free tier (100 requests a day p
 | after-an-argument-at-home | home | 56.8 s |
 | leave-work-at-the-door | home | 55.4 s |
 | caring-for-a-parent | home | 58.7 s |
+| lonely-in-a-new-city | home | 76.3 s |
+| guilt-about-family-time | home | 51.6 s |
+| bills-on-my-mind | money | 54.9 s |
+| comparing-salaries | money | 50.1 s |
+| unexpected-expense | money | 52.7 s |
 | fw-day1-one-breath | start | 59.7 s |
 | fw-day2-body | start | 60.1 s |
 | fw-day3-thoughts | start | 48.2 s |
@@ -42,38 +47,22 @@ Voice: Callirrhoe, gemini-2.5-flash-preview-tts, free tier (100 requests a day p
 | fw-day6-rest | start | 54.5 s |
 | fw-day7-your-kit | start | 48.6 s |
 
-## Batch 5: still to voice (5)
+## Batch 5: still to voice (0)
 
 Order: sleep, anxious, burnout, first week, anger, home, money. Scripts: `docs/content-v2/scripts/batch5/`.
 
 | id | shelf | words |
 |---|---|---|
-| lonely-in-a-new-city | home | 108 |
-| guilt-about-family-time | home | 103 |
-| bills-on-my-mind | money | 107 |
-| comparing-salaries | money | 100 |
-| unexpected-expense | money | 99 |
 
-## Batch 4 scripts still to voice (12)
+## Batch 4 scripts still to voice (1)
 
 Skipping `after-you-read-your-rating` (duplicate of the appraisal and criticism tracks). Scripts: `docs/content-v2/scripts/batch4/`. Render with `_gen/tts_render_batch.py`.
 
 | id | title |
 |---|---|
-| commute-reset | Commute Reset |
-| stop-replaying-the-day | Stop Replaying the Day |
-| write-tomorrows-first-task | Write Tomorrow's First Task |
-| the-last-screen-of-the-day | The Last Screen of the Day |
-| before-you-share-your-self-review | Before You Share Your Self-Review |
-| the-night-before-a-deadline | The Night Before a Deadline |
-| desk-eye-break | Quick Eye Break |
-| desk-posture-reset | Desk Posture Reset |
-| desk-neck-release | Desk Neck Release |
-| desk-stand-and-walk-break | Stand and Walk Break |
-| after-a-tough-team-meeting | After a Tough Team Meeting |
-| before-giving-feedback | Before Giving Feedback |
+| commute-reset | Commute Reset (29 Oct take dropped 18 of 139 words in QA; script is the longest, est 69 s; retake next run) |
 
-## Yoga and Breathe clips: 107 remaining
+## Yoga and Breathe clips: 99 remaining
 
 Tracked in `docs/YOGA-VOICE-QUEUE.md`; run `npm run build:yoga-voice` after the daily quota resets. Hidden sessions appear by themselves once their clips pass QA.
 
