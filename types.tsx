@@ -84,6 +84,7 @@ export type MainStackParamList = {
   /** New Praani Moment session player (time-based DEMO content). */
   MomentSession: { sessionId: string; t?: string }
   YogaHome: NO_PARAMS
+  YogaBrowse: NO_PARAMS
   YogaExplore: { initialFilter?: string } | undefined
   YogaJourneyDetail: { programId: YogaProgramId }
   YogaCourseDetail: { courseId: string }

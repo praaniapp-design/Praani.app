@@ -21,7 +21,7 @@ import { Glyph } from './HomeGlyphs'
 const C = Theme.color
 const web = Platform.OS === 'web'
 
-export type PracticeId = 'breathe' | 'yoga_sessions' | 'walk'
+export type PracticeId = 'breathe' | 'yoga_sessions' | 'yoga' | 'walk'
 
 const PRACTICES: {
   id: PracticeId
@@ -50,6 +50,13 @@ const PRACTICES: {
     title: 'Walk',
     benefit: 'Step outside and clear your head.',
     duration: '5–15 min',
+  },
+  {
+    id: 'yoga',
+    art: 'yoga',
+    title: 'Yoga',
+    benefit: 'Silent classes by category.',
+    duration: '8–15 min',
   },
 ]
 
@@ -165,6 +172,7 @@ export function PracticeCards({
         {card(PRACTICES[1], false)}
         {card(PRACTICES[2], false)}
       </View>
+      {card(PRACTICES[3], true)}
       {hero && pick ? (
         <PressScale
           onPress={() => onOpen('yoga_sessions')}
