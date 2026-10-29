@@ -1,5 +1,5 @@
 /**
- * Primary Yoga surface: today's practice, not a pose catalogue.
+ * Stretch hub: one time-of-day stretch, then need chips. Not a pose catalogue.
  * Evergreen Night + Fraunces. Desk moves during work hours.
  */
 import React, { useMemo, useState } from 'react'
@@ -13,8 +13,8 @@ import { HeaderBackButton } from '../ui/HeaderBackButton'
 import { WorkHoursSheet } from '../voice/WorkHoursSheet'
 import { DESK_ATTENTION } from '../../data/yoga/voice/deskPractice'
 import {
-  FULL_VOICE_SESSIONS,
   VOICE_SAFETY_LINE,
+  VOICE_SESSIONS,
   formatSessionLength,
   voiceAccessId,
 } from '../../data/yoga/voice/voiceSessions'
@@ -47,7 +47,7 @@ export function YogaDailyHub({
   const clock = useMemo(() => now ?? new Date(), [now])
   const { pick, doneToday } = useTodayVoiceMove(clock)
   const wh = useWorkHours()
-  const { tryYogaCourse, canStartYogaCourse, tryCustomYogaSession } = useContentAccess()
+  const { tryYogaCourse, canStartYogaCourse } = useContentAccess()
   const streak = useAppSelector((s) => s.yoga?.currentStreak ?? 0)
   const lastPracticeDay = useAppSelector((s) => s.yoga?.lastPracticeDay ?? null)
   const [more, setMore] = useState(false)
@@ -77,7 +77,7 @@ export function YogaDailyHub({
       <Screen bottomInset={bottomInset}>
         <HeaderBackButton onPress={back} color={C.textPrimary} accessibilityLabel="Back" />
         <Text variant="display" style={s.word}>
-          Yoga
+          Stretch
         </Text>
         <Text variant="caption" tone="secondary" testID="yoga-daily-status" style={s.status}>
           {statusLine(streak, done)}
@@ -173,12 +173,15 @@ export function YogaDailyHub({
                 {describeWorkHours(wh.wh)}
               </Text>
             </PressScale>
-            {FULL_VOICE_SESSIONS.map((session) => (
+            {VOICE_SESSIONS.filter((session) =>
+              ['desk-between', 'desk-afterlunch', 'desk-endofday'].includes(session.id)
+            ).map((session) => (
               <PressScale
                 key={session.id}
                 onPress={() => start(session.id)}
                 accessibilityLabel={session.name}
                 style={s.row}
+                testID={`yoga-more-${session.id}`}
               >
                 <Text variant="body">{session.name}</Text>
                 <Text variant="caption" tone="secondary">
@@ -186,33 +189,6 @@ export function YogaDailyHub({
                 </Text>
               </PressScale>
             ))}
-            <PressScale
-              onPress={() => navigation.navigate('YogaExplore')}
-              accessibilityLabel="Classes"
-              style={s.row}
-              testID="yoga-classes"
-            >
-              <Text variant="body">Classes</Text>
-            </PressScale>
-            <PressScale
-              onPress={() => navigation.navigate('PoseLibrary', {})}
-              accessibilityLabel="Pose library"
-              style={s.row}
-              testID="yoga-pose-library"
-            >
-              <Text variant="body">Pose library</Text>
-            </PressScale>
-            <PressScale
-              onPress={() => {
-                if (tryCustomYogaSession()) {
-                  navigation.navigate('YogaSessionBuilder')
-                }
-              }}
-              accessibilityLabel="Session builder"
-              style={s.row}
-            >
-              <Text variant="body">Session builder</Text>
-            </PressScale>
           </View>
         ) : null}
 

@@ -74,16 +74,15 @@ describe('yoga daily hub', () => {
     expect(mockNavigate).not.toHaveBeenCalledWith('PoseLibrary', expect.anything())
   })
 
-  it('keeps the pose library behind More', () => {
+  it('keeps the pose library off the stretch hub', () => {
     const { getByTestId, queryByTestId } = renderHub()
-    expect(queryByTestId('yoga-pose-library')).toBeNull()
     fireEvent.press(getByTestId('yoga-more'))
-    expect(getByTestId('yoga-pose-library')).toBeTruthy()
-    fireEvent.press(getByTestId('yoga-pose-library'))
-    expect(mockNavigate).toHaveBeenCalledWith('PoseLibrary', {})
+    expect(queryByTestId('yoga-pose-library')).toBeNull()
+    expect(queryByTestId('yoga-classes')).toBeNull()
+    expect(getByTestId('yoga-more-desk-afterlunch')).toBeTruthy()
   })
 
-  it('uses Morning Wake-Up before work, and still hides the pose library', () => {
+  it('uses a standing stretch before work, and still hides the pose library', () => {
     const morning = new Date(2026, 9, 15, 7, 0)
     const { getByText, queryByTestId } = render(
       <SafeAreaProvider
@@ -97,7 +96,7 @@ describe('yoga daily hub', () => {
         </Provider>
       </SafeAreaProvider>
     )
-    expect(getByText('Morning Wake-Up')).toBeTruthy()
+    expect(getByText('Stand and Open')).toBeTruthy()
     expect(getByText('THIS MORNING')).toBeTruthy()
     expect(queryByTestId('yoga-pose-library')).toBeNull()
   })

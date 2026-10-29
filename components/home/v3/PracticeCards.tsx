@@ -40,8 +40,8 @@ const PRACTICES: {
   {
     id: 'yoga_sessions',
     art: 'yoga',
-    title: 'Yoga',
-    benefit: 'Gentle desk stretches.',
+    title: 'Stretch',
+    benefit: 'A short stretch at your desk.',
     duration: 'Guided',
   },
   {
@@ -169,7 +169,7 @@ export function PracticeCards({
         <PressScale
           onPress={() => onOpen('yoga_sessions')}
           testID="home-move-card"
-          accessibilityLabel="Open Yoga. What needs attention."
+          accessibilityLabel="Open Stretch. What needs attention."
           style={s.foot}
         >
           <View style={{ flex: 1 }}>

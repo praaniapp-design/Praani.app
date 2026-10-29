@@ -23,6 +23,7 @@ export const DESK_ATTENTION = [
   { id: 'shoulders', label: 'Shoulders', sessionId: 'desk-shoulders' },
   { id: 'wrists', label: 'Wrists', sessionId: 'desk-wrists' },
   { id: 'eyes', label: 'Eyes', sessionId: 'desk-eyes' },
+  { id: 'back', label: 'Back', sessionId: 'desk-spine' },
   { id: 'hips', label: 'Hips', sessionId: 'desk-hips' },
   { id: 'stand', label: 'Stand', sessionId: 'desk-stand' },
 ] as const
