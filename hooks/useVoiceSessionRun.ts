@@ -3,7 +3,8 @@ import { Platform, Vibration } from 'react-native'
 import { VoiceSessionClock } from '../engine/voiceSessionClock'
 import type { VoiceSession } from '../data/yoga/voice/voiceSessions'
 import { clipIdsFor } from '../data/yoga/voice/voiceSessions'
-import { VoicePlayer, clipDurationSec } from '../services/voice/voicePlayer'
+import { VoicePlayer, clipDurationSec, hasClip } from '../services/voice/voicePlayer'
+import { clipIsPlayable, stepSound } from '../services/voice/voiceCuePolicy'
 import type { VoiceMix } from '../services/voice/voiceMix'
 
 let Haptics: typeof import('expo-haptics') | null = null
@@ -18,7 +19,10 @@ const buzz = (kind: 'step' | 'switch' | 'done') => {
     if (kind === 'step') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
     else if (kind === 'switch') {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => {})
-      setTimeout(() => void Haptics?.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => {}), 140)
+      setTimeout(
+        () => void Haptics?.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => {}),
+        140
+      )
     } else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
   } else if (Platform.OS === 'android') {
     Vibration.vibrate(kind === 'switch' ? [0, 30, 90, 30] : kind === 'done' ? 120 : 25)
@@ -38,6 +42,7 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
   const completeRef = useRef(onComplete)
   completeRef.current = onComplete
   const pendingTimers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const stepIndex = useRef(0)
   const clearPending = () => {
     pendingTimers.current.forEach(clearTimeout)
     pendingTimers.current = []
@@ -46,7 +51,11 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
   const clock = useMemo(
     () =>
       new VoiceSessionClock(
-        session.steps.map((s) => ({ sec: s.sec, holdAtSec: s.holdAtSec, sideSwitchAtSec: s.sideSwitchAtSec })),
+        session.steps.map((s) => ({
+          sec: s.sec,
+          holdAtSec: s.holdAtSec,
+          sideSwitchAtSec: s.sideSwitchAtSec,
+        })),
         {}
       ),
     [session.id]
@@ -56,39 +65,47 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
     clock.setHandlers({
       onStep: (i, reason) => {
         const step = session.steps[i]
+        stepIndex.current = i
         clearPending()
         void player.stopVoice()
         buzz('step')
-        if (mixRef.current.chime && !(i === 0 && reason === 'start')) {
+        const sound = stepSound(step, hasClip)
+        // Chime only when this step's voice file exists. A missing clip stays mute.
+        if (mixRef.current.chime && sound.playChime && !(i === 0 && reason === 'start')) {
           void player.playChime()
         }
-        if (mixRef.current.voice) {
-          const t = setTimeout(() => {
-            player.duck(true)
-            void player.play(step.enter).finally(() => player.duck(false))
-          }, mixRef.current.chime ? 600 : 150)
+        if (mixRef.current.voice && sound.playEnter) {
+          const t = setTimeout(
+            () => {
+              player.duck(true)
+              void player.play(step.enter).finally(() => player.duck(false))
+            },
+            mixRef.current.chime && sound.playChime ? 600 : 150
+          )
           pendingTimers.current.push(t)
-          // warm the next clips
           const nxt = session.steps[i + 1]
           if (nxt) void player.preload([nxt.enter, ...(nxt.hold ? [nxt.hold] : [])])
         }
       },
       onHold: (i) => {
         const step = session.steps[i]
-        if (mixRef.current.voice && step.hold) {
+        const sound = stepSound(step, hasClip)
+        if (mixRef.current.voice && sound.playHold && step.hold) {
           player.duck(true)
           void player.play(step.hold).finally(() => player.duck(false))
         }
       },
       onSideSwitch: () => {
-        if (mixRef.current.chime) void player.playChime()
+        const step = session.steps[stepIndex.current]
+        const sound = step ? stepSound(step, hasClip) : { playChime: false }
+        if (mixRef.current.chime && sound.playChime) void player.playChime()
         buzz('switch')
       },
       onComplete: () => {
         clearPending()
         buzz('done')
         const finish = () => completeRef.current()
-        if (mixRef.current.voice) {
+        if (mixRef.current.voice && clipIsPlayable(session.outro, hasClip)) {
           void player.play(session.outro).finally(finish)
         } else {
           finish()
@@ -110,11 +127,10 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
     }
   }, [player, clock, session])
 
-  // music bed follows the toggle
+  // No music under yoga voice. Drop a bed if one was ever started.
   useEffect(() => {
-    if (mix.music && clock.getSnapshot().status === 'running') void player.startBed()
-    if (!mix.music) void player.stopBed()
-  }, [mix.music, player, clock])
+    void player.stopBed()
+  }, [mix.music, player])
   // voice off mid-session cuts the current clip at once
   useEffect(() => {
     if (!mix.voice) {
@@ -128,8 +144,7 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
   /** Begin: plays the intro (the clock is not running yet), then starts step 1. */
   const [introActive, setIntroActive] = useState(false)
   const begin = useCallback(async () => {
-    if (mixRef.current.music) void player.startBed()
-    if (mixRef.current.voice) {
+    if (mixRef.current.voice && clipIsPlayable(session.intro, hasClip)) {
       setIntroActive(true)
       player.duck(true)
       await player.play(session.intro)
@@ -146,16 +161,15 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
   const pause = useCallback(() => {
     clock.pause()
     clearPending()
-    void player.stopVoice()
-    void player.pauseBed()
+    void player.silence()
   }, [clock, player])
   const resume = useCallback(() => {
     clock.resume()
-    void player.resumeBed()
-    // restart the current cue only if the step is still in its first few seconds
     const s = clock.getSnapshot()
     const step = session.steps[s.index]
-    if (mixRef.current.voice && s.stepElapsedMs < 3000) void player.play(step.enter)
+    if (mixRef.current.voice && s.stepElapsedMs < 3000 && step && hasClip(step.enter)) {
+      void player.play(step.enter)
+    }
   }, [clock, player, session])
   const next = useCallback(() => clock.next(), [clock])
   const previous = useCallback(() => clock.previous(), [clock])
@@ -165,5 +179,16 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
     void player.dispose()
   }, [clock, player])
 
-  return { snap, introActive, skipIntro, begin, pause, resume, next, previous, stop, introSec: clipDurationSec(session.intro) }
+  return {
+    snap,
+    introActive,
+    skipIntro,
+    begin,
+    pause,
+    resume,
+    next,
+    previous,
+    stop,
+    introSec: clipDurationSec(session.intro),
+  }
 }

@@ -72,9 +72,16 @@ describe('voice yoga source data', () => {
       s.steps.forEach((st) => expect(st.art).not.toBe('corpse'))
     })
     expect(VOICE_SESSIONS.filter((s) => s.family === 'desk')).toHaveLength(desk.length)
-    const morning = ALL_VOICE_SESSIONS.find((s) => s.id === 'morning-flow')
-    expect(morning).toBeTruthy()
-    expect(isVoiceSessionOffered(morning!, {})).toBe(false)
+  })
+
+  it('offers morning, evening and night flagships even when clips are missing', () => {
+    for (const id of ['morning-wakeup', 'morning-flow', 'evening-winddown', 'night-restorative']) {
+      const session = ALL_VOICE_SESSIONS.find((s) => s.id === id)
+      expect(session).toBeTruthy()
+      expect(isVoiceSessionReady(session!, {})).toBe(false)
+      expect(isVoiceSessionOffered(session!, {})).toBe(true)
+      expect(VOICE_SESSIONS.map((s) => s.id)).toContain(id)
+    }
   })
 
   it('attention chips start desk sessions', () => {
