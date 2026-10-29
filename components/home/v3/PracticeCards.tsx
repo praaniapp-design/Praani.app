@@ -25,7 +25,7 @@ export type PracticeId = 'breathe' | 'yoga_sessions' | 'yoga' | 'walk'
 
 const PRACTICES: {
   id: PracticeId
-  art: 'breathe' | 'yoga' | 'walk'
+  art: 'breathe' | 'stretch' | 'yoga' | 'walk'
   title: string
   benefit: string
   duration: string
@@ -39,7 +39,7 @@ const PRACTICES: {
   },
   {
     id: 'yoga_sessions',
-    art: 'yoga',
+    art: 'stretch',
     title: 'Stretch',
     benefit: 'A short stretch at your desk.',
     duration: 'Guided',
@@ -202,6 +202,7 @@ export function PracticeCards({
 
 const ART = {
   breathe: require('../../../assets/images/practices/breathe.jpg'),
+  stretch: require('../../../assets/images/practices/stretch.jpg'),
   yoga: require('../../../assets/images/practices/yoga.jpg'),
   walk: require('../../../assets/images/practices/walk.jpg'),
 }
