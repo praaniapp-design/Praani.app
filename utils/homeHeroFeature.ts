@@ -6,7 +6,7 @@ export const HOME_HERO_SLIDES: HomeFeature[] = [
     title: 'Yoga',
     subtitle: 'Morning yoga · at home',
     image: require('../assets/images/home/home-yoga.webp'),
-    route: 'YogaHome',
+    route: 'YogaBrowse',
     accentColor: '#2E5E4E',
     ctaLabel: 'Explore yoga',
   },
@@ -42,7 +42,7 @@ export function getHomeHeroEyebrow(feature: HomeFeature): string {
   if (feature.id.includes('breathe') || feature.route === 'BreathingScreen') {
     return 'Breathwork'
   }
-  if (feature.id.includes('yoga') || feature.route === 'YogaHome') {
+  if (feature.id.includes('yoga') || feature.route === 'YogaBrowse') {
     return 'Morning yoga'
   }
   return 'Guided audio'

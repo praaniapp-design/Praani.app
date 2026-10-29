@@ -41,6 +41,17 @@ describe('silent yoga categories', () => {
     expect(fs.existsSync(path.join(__dirname, '../assets/images/practices/yoga.jpg'))).toBe(true)
   })
 
+  it('hides Stretch on Home while Yoga stays', () => {
+    const flag = fs.readFileSync(path.join(__dirname, '../constants/stretchGate.ts'), 'utf8')
+    const cards = fs.readFileSync(
+      path.join(__dirname, '../components/home/v3/PracticeCards.tsx'),
+      'utf8'
+    )
+    expect(flag).toMatch(/STRETCH_HOME_ENABLED = false/)
+    expect(cards).toMatch(/STRETCH_HOME_ENABLED \? card\(stretch/)
+    expect(cards).toMatch(/card\(yoga, false\)/)
+  })
+
   it('keeps Stretch and Yoga on different home doors', () => {
     expect(HOME_MODALITIES.find((m) => m.id === 'yoga_sessions')?.route).toBe('YogaHome')
     expect(HOME_MODALITIES.find((m) => m.id === 'yoga')?.route).toBe('YogaBrowse')

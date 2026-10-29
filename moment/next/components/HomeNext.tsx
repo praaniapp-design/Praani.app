@@ -9,6 +9,7 @@ import Svg, { Circle, Path } from 'react-native-svg'
 import { PressScale, Text, prefersReducedMotion } from '../../../components/ds'
 import Theme from '../../../constants/theme'
 import type { DeskMove } from '../content/desk'
+import { STRETCH_HOME_ENABLED } from '../../../constants/stretchGate'
 
 const C = Theme.color
 const mbWeb = {
@@ -266,9 +267,10 @@ const TOOLS: { id: ToolId; title: string; sub: string; glyph: string }[] = [
 export function ToolsRow({ onOpen, now }: { onOpen: (id: ToolId) => void; now?: Date }) {
   const h = (now ?? new Date()).getHours()
   const night = h >= 21 || h < 5
+  const tools = STRETCH_HOME_ENABLED ? TOOLS : TOOLS.filter((t) => t.id !== 'Stretches')
   const list = night
-    ? [...TOOLS].sort((a, b) => (a.id === 'SleepKit' ? -1 : b.id === 'SleepKit' ? 1 : 0))
-    : TOOLS
+    ? [...tools].sort((a, b) => (a.id === 'SleepKit' ? -1 : b.id === 'SleepKit' ? 1 : 0))
+    : tools
   return (
     <ScrollView
       horizontal

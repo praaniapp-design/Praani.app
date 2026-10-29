@@ -15,6 +15,7 @@ import type { IconName } from '../../components/ui/Icon'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { EyebrowType, HomeFonts, ScreenTitle } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
+import { STRETCH_HOME_ENABLED } from '../../constants/stretchGate'
 import { webMaxWidth } from '../../constants/responsive'
 import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
 import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
@@ -347,12 +348,14 @@ export default function ProfileScreen({ navigation }: Props) {
               subtitle="WHO-5 and PHQ-4. Honest scores, no diagnosis."
               onPress={() => openMain().navigate('SelfCheck')}
             />
+            {STRETCH_HOME_ENABLED ? (
             <ProfileRow
               icon="body-outline"
               title="Desk stretches"
               subtitle="Six painted moves, eye and posture breaks."
               onPress={() => openMain().navigate('Stretches')}
             />
+            ) : null}
             <ProfileRow
               icon="moon-outline"
               title="Sleep kit"
