@@ -54,24 +54,13 @@ Order: sleep, anxious, burnout, first week, anger, home, money. Scripts: `docs/c
 | id | shelf | words |
 |---|---|---|
 
-## Batch 4 scripts still to voice (12)
+## Batch 4 scripts still to voice (1)
 
 Skipping `after-you-read-your-rating` (duplicate of the appraisal and criticism tracks). Scripts: `docs/content-v2/scripts/batch4/`. Render with `_gen/tts_render_batch.py`.
 
 | id | title |
 |---|---|
 | commute-reset | Commute Reset |
-| stop-replaying-the-day | Stop Replaying the Day |
-| write-tomorrows-first-task | Write Tomorrow's First Task |
-| the-last-screen-of-the-day | The Last Screen of the Day |
-| before-you-share-your-self-review | Before You Share Your Self-Review |
-| the-night-before-a-deadline | The Night Before a Deadline |
-| desk-eye-break | Quick Eye Break |
-| desk-posture-reset | Desk Posture Reset |
-| desk-neck-release | Desk Neck Release |
-| desk-stand-and-walk-break | Stand and Walk Break |
-| after-a-tough-team-meeting | After a Tough Team Meeting |
-| before-giving-feedback | Before Giving Feedback |
 
 ## Yoga and Breathe clips: 107 remaining
 
