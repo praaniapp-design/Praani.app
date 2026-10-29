@@ -1,7 +1,7 @@
 # Praani Yoga: voice-guided experience plan
 
 Date: 2026-10-15 · Branch: `preview/content-v2` · Author: Grok Bot (acting as senior yoga trainer + wellness-app product designer)
-Status: **plan only. No app code was changed.** Everything marked "existing" below was read from the repo; everything marked "proposed" is a recommendation, and numbers marked "est." are my estimates, not measurements.
+Status: **Phase 1 shipped 2026-10-29.** The daily desk practice is the Yoga surface. See `docs/YOGA-PHASE1.md`. The sections below are the design record from 2026-10-15.
 
 Bala's brief: yoga as a voice-guided experience like Moment's resets, for working employees: simple desk movements in working hours, full Morning, Evening and Night sessions outside them, designed like a top studio app. Marketing may mention yoga and breathing.
 
