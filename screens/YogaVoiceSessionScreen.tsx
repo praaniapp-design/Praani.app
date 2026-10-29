@@ -460,6 +460,53 @@ function Player({
   )
 }
 
+const WALK_SEC = 45
+
+function WalkCue({ onDone, onOpenWalk }: { onDone: () => void; onOpenWalk: () => void }) {
+  const [left, setLeft] = useState(WALK_SEC)
+  const doneRef = useRef(onDone)
+  doneRef.current = onDone
+  useEffect(() => {
+    const id = setInterval(() => setLeft((n) => (n <= 1 ? 0 : n - 1)), 1000)
+    return () => clearInterval(id)
+  }, [])
+  useEffect(() => {
+    if (left === 0) doneRef.current()
+  }, [left])
+  return (
+    <View style={s.root} testID="stretch-walk-cue">
+      <Atmosphere />
+      <SafeAreaView style={[s.safe, { justifyContent: 'center' }]} edges={['top', 'bottom']}>
+        <Text variant="eyebrow" tone="accent">
+          After stretch
+        </Text>
+        <Text variant="display" style={{ marginTop: 12 }}>
+          Walk for a minute
+        </Text>
+        <Text variant="body" tone="secondary" style={{ marginTop: 10 }}>
+          Step away from the desk.
+        </Text>
+        <Text variant="price" style={{ marginTop: 20 }} testID="stretch-walk-timer">
+          {`0:${String(left).padStart(2, '0')}`}
+        </Text>
+        <Button
+          label="Skip"
+          onPress={onDone}
+          style={{ marginTop: 28 }}
+          testID="stretch-walk-skip"
+        />
+        <Button
+          label="Open Walk"
+          kind="secondary"
+          onPress={onOpenWalk}
+          style={{ marginTop: 12 }}
+          testID="stretch-walk-open"
+        />
+      </SafeAreaView>
+    </View>
+  )
+}
+
 export default function YogaVoiceSessionScreen() {
   const route = useRoute<RouteProp<MainStackParamList, 'YogaVoiceSession'>>()
   const navigation = useNavigation()
@@ -467,7 +514,7 @@ export default function YogaVoiceSessionScreen() {
   const { canStartYogaCourse } = useContentAccess()
   const streak = useAppSelector((st) => st.yoga?.currentStreak ?? 0)
   const session = getVoiceSession(route.params?.sessionId)
-  const [phase, setPhase] = useState<'overview' | 'run' | 'done'>(
+  const [phase, setPhase] = useState<'overview' | 'run' | 'walk' | 'done'>(
     route.params?.autostart ? 'run' : 'overview'
   )
   const [runKey, setRunKey] = useState(0)
@@ -496,7 +543,7 @@ export default function YogaVoiceSessionScreen() {
         uniquePoseSlugs: new Set(session.steps.map((x) => x.key)).size,
       })
     )
-    setPhase('done')
+    setPhase('walk')
   }, [session, dispatch])
 
   const again = useMemo(
@@ -513,6 +560,17 @@ export default function YogaVoiceSessionScreen() {
       <View style={s.root}>
         <Atmosphere />
       </View>
+    )
+  }
+  if (phase === 'walk' && session) {
+    return (
+      <WalkCue
+        onDone={() => setPhase('done')}
+        onOpenWalk={() => {
+          const nav = navigation as { navigate: (name: string) => void }
+          nav.navigate('WalkHome')
+        }}
+      />
     )
   }
   if (phase === 'done') {

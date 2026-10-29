@@ -79,8 +79,8 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   },
   {
     id: 'yoga_sessions',
-    title: 'Yoga',
-    subtitle: "Today's practice",
+    title: 'Stretch',
+    subtitle: "Today's stretch",
     duration: 'Guided',
     image: require('../../../assets/images/home/yoga-videos-bright.webp'),
     accentColor: '#3F6F58',

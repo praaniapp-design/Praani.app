@@ -29,8 +29,7 @@ const EYEBROW: Record<MoveZone, string> = {
 /**
  * Time-matched Move pick (docs/YOGA-EXPERIENCE-PLAN-2026-10-15.md section 5.2).
  * Inside working hours the hero is always a desk session.
- * Outside them it is Morning Wake-Up, Morning Flow, Evening Wind-Down or Night Restorative.
- * If those ids are not in `releasedIds`, the pick falls back to a desk move.
+ * Outside work it is still a short stand or desk stretch, never a mat class.
  */
 export function pickMove(
   now: Date,
@@ -49,12 +48,12 @@ export function pickMove(
 
   if (min >= EVENING_END || min < NIGHT_END) {
     zone = 'night'
-    order = ['night-restorative', 'evening-winddown']
-    alts = ['evening-winddown']
+    order = ['desk-endofday', 'desk-neck', 'desk-shoulders']
+    alts = ['desk-between']
   } else if (min >= wh.endMin) {
     zone = 'evening'
-    order = ['evening-winddown', 'night-restorative']
-    alts = ['desk-endofday']
+    order = ['desk-endofday', 'desk-shoulders', 'desk-neck']
+    alts = ['desk-between']
   } else if (isWorkday && min >= wh.startMin) {
     zone = 'work'
     const lunchFrom = wh.startMin + 180
@@ -73,17 +72,17 @@ export function pickMove(
       alts = ['desk-neck', 'desk-eyes']
     }
   } else if (isWorkday) {
-    zone = 'morning' // before work starts
-    order = ['morning-wakeup', 'morning-flow']
-    alts = ['desk-between', 'desk-neck']
+    zone = 'morning'
+    order = ['desk-stand', 'desk-between', 'desk-neck']
+    alts = ['desk-shoulders']
   } else if (min < 11 * 60) {
     zone = 'morning'
-    order = ['morning-flow', 'morning-wakeup']
-    alts = ['morning-wakeup', 'desk-neck']
+    order = ['desk-stand', 'desk-between']
+    alts = ['desk-neck']
   } else {
-    zone = 'morning' // weekend daytime: full sessions
-    order = ['morning-flow', 'morning-wakeup', 'evening-winddown']
-    alts = ['desk-neck', 'desk-stand']
+    zone = 'morning'
+    order = ['desk-stand', 'desk-between', 'desk-afterlunch']
+    alts = ['desk-neck']
   }
 
   const pool = [...order, ...alts]

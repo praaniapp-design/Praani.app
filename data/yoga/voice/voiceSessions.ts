@@ -5,6 +5,7 @@
  * the timer and the on-screen line keep going (docs/YOGA-VOICE-QUEUE.md).
  */
 import source from './yoga-voice-source.json'
+import { DESK_STEP_ART } from './deskStepArt'
 import { YOGA_VOICE_AUDIO } from './yogaVoiceAudio'
 import { POSE_MOTION_DEMO } from './poseMotionDemo'
 import { POSE_RIG_ENABLED } from '../../../components/yoga/poseRig/flag'
@@ -66,6 +67,7 @@ function build(s: SourceSession): VoiceSession {
     when: s.when as VoiceMoment[],
     steps: s.steps.map((st) => ({
       ...st,
+      art: st.art ?? (s.family === 'desk' ? DESK_STEP_ART[st.key] ?? null : st.art),
       cue: (source.clips as Record<string, { text: string }>)[st.enter].text,
       holdAtSec: st.hold ? Math.round(st.sec / 2) : undefined,
       sideSwitchAtSec: st.side === 'both' ? Math.round(st.sec / 2) : undefined,
@@ -95,18 +97,13 @@ export function isVoiceSessionReady(
   return clipIdsFor(s).every((id) => !!have[id])
 }
 
-/**
- * Desk moves and the morning, evening and night flagships are always on the hub.
- * `have` is unused: missing files do not hide a session.
- */
+/** Desk and standing stretches only. Mat classes stay off the Stretch hub. */
 export function isVoiceSessionOffered(
   s: VoiceSession,
   _have: Record<string, unknown> = YOGA_VOICE_AUDIO
 ): boolean {
   void _have
-  return (
-    s.family === 'desk' || s.family === 'morning' || s.family === 'evening' || s.family === 'night'
-  )
+  return s.family === 'desk'
 }
 
 /** All authored sessions. `?voiceqa=1` also lists the pose-motion demo. */
