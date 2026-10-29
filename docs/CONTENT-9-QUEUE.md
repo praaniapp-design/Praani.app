@@ -60,7 +60,7 @@ Skipping `after-you-read-your-rating` (duplicate of the appraisal and criticism 
 
 | id | title |
 |---|---|
-| commute-reset | Commute Reset |
+| commute-reset | Commute Reset (29 Oct take dropped 18 of 139 words in QA; script is the longest, est 69 s; retake next run) |
 
 ## Yoga and Breathe clips: 99 remaining
 
