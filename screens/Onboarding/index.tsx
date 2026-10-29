@@ -37,7 +37,7 @@ import {
 } from '../../services/billing/captureOnboardingLead'
 import { getOrCreateInstallId } from '../../services/billing/installId'
 import { getSupabase } from '../../services/billing/supabase'
-import { loginMemberWithOtp, verifyMemberOtpToken } from '../../services/billing/memberAuth'
+import { loginMemberWithOtp, verifyOtpThenSignIn } from '../../services/billing/memberAuth'
 import { ensureKitAuthSession } from '../../services/billing/runBillingSync'
 import { clearPhoneOtpSession, phoneOtpSessionMatches } from '../../services/auth/phoneOtpSession'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
@@ -297,24 +297,14 @@ export default function OnboardingFlow() {
       await ensureKitAuthSession()
 
       let fullName: string | null = localName.length >= 2 ? localName : null
-      try {
-        const result = await loginMemberWithOtp(supabase, {
-          phone,
-          accessToken: payload.accessToken,
-        })
-        fullName = localName.length >= 2 ? localName : result?.fullName ?? null
-      } catch {
-        const installId = await getOrCreateInstallId()
-        try {
-          await verifyMemberOtpToken(supabase, {
-            phone,
-            accessToken: payload.accessToken,
-            installId,
-          })
-        } catch {
-          // Attestation optional — local OTP success still counts
-        }
-      }
+      // Server check of the one-time token first (binds this install), never the widget alone.
+      const installId = await getOrCreateInstallId()
+      const result = await verifyOtpThenSignIn(supabase, {
+        phone,
+        accessToken: payload.accessToken,
+        installId,
+      })
+      if (!fullName) fullName = result.profile?.fullName ?? null
 
       clearPhoneOtpSession()
       dispatch(setMemberSessionActive({ phone, name: fullName }))

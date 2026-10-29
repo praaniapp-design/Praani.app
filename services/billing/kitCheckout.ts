@@ -425,7 +425,7 @@ async function invokeClaimFn(
 
 export async function submitHeadphoneClaim(
   supabase: SupabaseClient,
-  fields: DeliveryFields & { organizationEmail: string; ecNo: string }
+  fields: DeliveryFields & { organizationEmail: string; ecNo: string; workEmailDeclared?: boolean }
 ): Promise<{ claimId: string }> {
   const out = await invokeClaimFn(supabase, 'submit-welcome-kit-claim', {
     fullName: fields.name,
@@ -441,6 +441,7 @@ export async function submitHeadphoneClaim(
     state: fields.state,
     pin: fields.pin,
     mobile: fields.mobile,
+    workEmailDeclared: fields.workEmailDeclared === true,
   })
   if (!out.claimId) {
     throw new ClaimError('Claim failed')

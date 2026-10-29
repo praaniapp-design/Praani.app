@@ -4,7 +4,8 @@
  */
 import { TRACKS } from './tracks.generated'
 
-export type MoodId = 'overwhelmed' | 'worried' | 'upset' | 'drained' | 'scattered' | 'doubting' | 'stuck' | 'okay'
+/** 'angry' and 'numb' tag life-shelf tracks; not in the mood picker yet (no situation paths). */
+export type MoodId = 'overwhelmed' | 'worried' | 'upset' | 'drained' | 'scattered' | 'doubting' | 'stuck' | 'angry' | 'numb' | 'okay'
 export type SituationId =
   | 'too_much' | 'conversation_ahead' | 'someone_upset' | 'criticised' | 'mistake' | 'setback'
   | 'waiting' | 'decision' | 'cant_start' | 'urgent' | 'switch_off' | 'say_no' | 'about_to_reply'

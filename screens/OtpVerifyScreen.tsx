@@ -28,7 +28,7 @@ import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { ProductCopy } from '../constants/ProductCopy'
 import { setDisplayName, setMemberSessionActive, setVerifiedIdentity } from '../redux/billingSlice'
-import { loginMemberWithOtp } from '../services/billing/memberAuth'
+import { loginMemberWithOtp, verifyOtpThenSignIn } from '../services/billing/memberAuth'
 import { selectPhoneTrust } from '../services/billing/phoneTrust'
 import { getOrCreateInstallId } from '../services/billing/installId'
 import { getSupabase } from '../services/billing/supabase'
@@ -140,18 +140,15 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
 
         let fullName: string | null = enteredName?.trim() || displayName || null
 
-        if (reason === 'signin' || reason === 'payment-gate') {
-          setStatusMsg(CM.signingInStatus)
-          try {
-            const result = await loginMemberWithOtp(supabase, {
-              phone: verifiedPhone,
-              accessToken,
-            })
-            fullName = result?.fullName || fullName
-          } catch {
-            // Not yet a member — that's fine for payment-gate; they'll register in KitJoin
-          }
-        }
+        // Never trust the widget alone: the server checks the one-time token and binds this
+        // install, so Pay Now later needs no second SMS. Throws a clear error on rejection.
+        setStatusMsg(CM.signingInStatus)
+        const checked = await verifyOtpThenSignIn(supabase, {
+          phone: verifiedPhone,
+          accessToken,
+          installId: await getOrCreateInstallId(),
+        })
+        fullName = checked.profile?.fullName || fullName
 
         if (fullName) {
           dispatch(setDisplayName(fullName))

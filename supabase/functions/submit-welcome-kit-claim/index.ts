@@ -10,6 +10,8 @@ import {
   normalizeOrganizationEmail,
   organizationEmailDomain,
 } from '../_shared/organizationEmail.ts'
+import { PERSONAL_EMAIL_MESSAGE } from '../_shared/personalEmailDomains.ts'
+import { WORK_EMAIL_DECLARATION_VERSION } from '../_shared/workEmailDeclaration.ts'
 import { cleanMobile, cleanPin, validateDelivery } from '../_shared/claimRules.ts'
 import { isIndianStateOrUt } from '../_shared/indianStates.ts'
 
@@ -85,7 +87,7 @@ Deno.serve(async (req) => {
     )
   }
   if (!isValidOrganizationEmail(organizationEmail)) {
-    return new Response(JSON.stringify({ error: 'Use your organization email address.' }), {
+    return new Response(JSON.stringify({ error: PERSONAL_EMAIL_MESSAGE }), {
       status: 400,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
@@ -99,22 +101,31 @@ Deno.serve(async (req) => {
     .eq('user_id', user.id)
     .maybeSingle()
 
+  // Email OTP is off for now (WORK_EMAIL_VERIFY not 'true'): a signed declaration is enough.
+  // A verified email (older app builds) still passes, so live clients keep working.
+  const verifyRequired = (Deno.env.get('WORK_EMAIL_VERIFY') ?? 'false').toLowerCase() === 'true'
   const verifiedEmail = member?.work_email ? normalizeOrganizationEmail(member.work_email) : ''
-  if (!member?.work_email_verified_at || !verifiedEmail) {
+  const isVerified = Boolean(member?.work_email_verified_at) && verifiedEmail === organizationEmail
+  const declared = body?.workEmailDeclared === true
+  if (!isVerified && (verifyRequired || !declared)) {
     return new Response(
-      JSON.stringify({ error: 'Confirm your organization email with the OTP first.' }),
+      JSON.stringify({
+        error: verifyRequired
+          ? 'Confirm your organization email with the OTP first.'
+          : 'Please confirm the work email declaration.',
+      }),
       {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     )
   }
-  if (verifiedEmail !== organizationEmail) {
-    return new Response(JSON.stringify({ error: 'Use your verified organization email.' }), {
-      status: 403,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    })
-  }
+  const declaration = declared
+    ? {
+        work_email_declared_at: new Date().toISOString(),
+        work_email_declaration_version: WORK_EMAIL_DECLARATION_VERSION,
+      }
+    : {}
 
   const claimName = fullName || member?.full_name || 'Member'
   const claimMobile = mobile || member?.username || ''
@@ -167,7 +178,7 @@ Deno.serve(async (req) => {
 
   await admin
     .from('member_accounts')
-    .update({ work_email: organizationEmail, updated_at: nowIso })
+    .update({ work_email: organizationEmail, ...declaration, updated_at: nowIso })
     .eq('user_id', user.id)
 
   const { data: claim, error: claimErr } = await admin
@@ -187,6 +198,7 @@ Deno.serve(async (req) => {
       pincode: pin,
       mobile: claimMobile,
       status: 'pending',
+      ...declaration,
     })
     .select('id, status')
     .single()
