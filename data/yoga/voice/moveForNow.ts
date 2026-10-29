@@ -1,4 +1,4 @@
-import { ALL_VOICE_SESSIONS, type VoiceSession } from './voiceSessions'
+import { ALL_VOICE_SESSIONS, VOICE_SESSIONS, type VoiceSession } from './voiceSessions'
 
 /** Working hours, local time. Default Mon-Fri 09:30-18:30 (owner, 2026-10-15). Days use JS getDay(): 0=Sun. */
 export type WorkHours = { startMin: number; endMin: number; days: number[] }
@@ -39,7 +39,8 @@ export function pickMove(
 ): MovePick {
   const min = now.getHours() * 60 + now.getMinutes()
   const isWorkday = wh.days.includes(now.getDay())
-  const byId = (id: string) => ALL_VOICE_SESSIONS.find((s) => s.id === id)
+  const byId = (id: string) =>
+    VOICE_SESSIONS.find((s) => s.id === id) ?? ALL_VOICE_SESSIONS.find((s) => s.id === id)
   const ok = (id: string) => releasedIds.includes(id) && !!byId(id)
 
   let zone: MoveZone
@@ -48,47 +49,47 @@ export function pickMove(
 
   if (min >= EVENING_END || min < NIGHT_END) {
     zone = 'night'
-    order = ['desk-endofday', 'desk-neck', 'desk-shoulders']
-    alts = ['desk-between']
+    order = ['stretch-endday', 'desk-shoulders', 'desk-neck']
+    alts = ['desk-eyes']
   } else if (min >= wh.endMin) {
     zone = 'evening'
-    order = ['desk-endofday', 'desk-shoulders', 'desk-neck']
-    alts = ['desk-between']
+    order = ['stretch-endday', 'desk-shoulders', 'desk-neck']
+    alts = ['desk-eyes']
   } else if (isWorkday && min >= wh.startMin) {
     zone = 'work'
     const lunchFrom = wh.startMin + 180
     const lunchTo = wh.startMin + 330
     if (min >= wh.endMin - 60) {
-      order = ['desk-endofday', 'desk-shoulders', 'desk-neck']
+      order = ['stretch-endday', 'desk-shoulders', 'desk-neck']
       alts = ['desk-shoulders', 'desk-hips']
     } else if (min >= lunchFrom && min < lunchTo) {
-      order = ['desk-afterlunch', 'desk-hips', 'desk-between']
-      alts = ['desk-hips', 'desk-between']
+      order = ['stretch-lunch', 'desk-hips', 'desk-eyes']
+      alts = ['desk-hips', 'desk-wrists']
     } else if (min < lunchFrom) {
-      order = ['desk-spine', 'desk-shoulders', 'desk-neck', 'desk-stand']
-      alts = ['desk-wrists', 'desk-eyes', 'desk-stand']
+      order = ['desk-spine', 'desk-shoulders', 'desk-neck', 'desk-wrists']
+      alts = ['desk-wrists', 'desk-eyes']
     } else {
       order = ['desk-hips', 'desk-wrists', 'desk-neck', 'desk-eyes']
       alts = ['desk-neck', 'desk-eyes']
     }
   } else if (isWorkday) {
     zone = 'morning'
-    order = ['desk-stand', 'desk-between', 'desk-neck']
-    alts = ['desk-shoulders']
+    order = ['stretch-morning', 'desk-neck', 'desk-shoulders']
+    alts = ['desk-spine']
   } else if (min < 11 * 60) {
     zone = 'morning'
-    order = ['desk-stand', 'desk-between']
-    alts = ['desk-neck']
+    order = ['stretch-morning', 'desk-neck']
+    alts = ['desk-shoulders']
   } else {
     zone = 'morning'
-    order = ['desk-stand', 'desk-between', 'desk-afterlunch']
+    order = ['stretch-morning', 'stretch-lunch', 'desk-hips']
     alts = ['desk-neck']
   }
 
   const pool = [...order, ...alts]
   const avail = pool.filter((id, i) => pool.indexOf(id) === i && ok(id))
   const fresh = avail.filter((id) => !doneToday.includes(id))
-  const shortDesk = ['desk-between', 'desk-neck', 'desk-eyes', 'desk-shoulders'].filter(ok)
+  const shortDesk = ['desk-neck', 'desk-eyes', 'desk-shoulders', 'desk-wrists'].filter(ok)
   const heroId =
     fresh[0] ??
     avail[0] ??
