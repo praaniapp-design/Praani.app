@@ -9,34 +9,78 @@ const C = Theme.color
 const SIDE: Record<string, string> = { left: 'LEFT SIDE', right: 'RIGHT SIDE', both: 'BOTH SIDES' }
 
 /**
- * The picture for a step. A pose with real art shows that art. A movement with no suitable art shows a
- * clean theme-A typographic card instead of a wrong image (art gaps are logged in docs/YOGA-EXPERIENCE-PLAN).
+ * The picture for a step.
+ * `stage` sits inside the player ring: text and pose art share one circle, and the pose fills it.
+ * `card` is the smaller overview disc.
  */
-export function VoiceStepArt({ step, size, place }: { step: VoiceStep; size: number; place?: string }) {
-  if (step.art) {
+export function VoiceStepArt({
+  step,
+  size,
+  place,
+  variant = 'card',
+}: {
+  step: VoiceStep
+  size: number
+  place?: string
+  variant?: 'card' | 'stage'
+}) {
+  const side = SIDE[step.side]
+  if (variant === 'stage') {
     return (
-      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        <PoseIllustration
-          poseSlug={step.art}
-          englishName={step.name}
-          style={{ width: size * 0.9, height: size * 0.9 }}
-          resizeMode="contain"
-          contentPosition="center"
-        />
-        {SIDE[step.side] ? (
+      <View
+        style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+        testID="voice-step-art"
+      >
+        {step.art ? (
+          <PoseIllustration
+            poseSlug={step.art}
+            englishName={step.name}
+            style={{ width: size * 1.18, height: size * 1.18 }}
+            resizeMode="contain"
+            contentPosition="center"
+          />
+        ) : (
+          <View style={s.stageCopy}>
+            {side ? (
+              <Text variant="eyebrow" tone="accent" style={s.eyebrow}>
+                {side}
+              </Text>
+            ) : null}
+            <Text variant="title" style={s.name} numberOfLines={3} adjustsFontSizeToFit>
+              {step.name}
+            </Text>
+          </View>
+        )}
+        {step.art && side ? (
           <View style={s.sideTag}>
             <Text variant="eyebrow" tone="accent">
-              {SIDE[step.side]}
+              {side}
             </Text>
           </View>
         ) : null}
       </View>
     )
   }
+  if (step.art) {
+    return (
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <PoseIllustration
+          poseSlug={step.art}
+          englishName={step.name}
+          style={{ width: size * 0.92, height: size * 0.92 }}
+          resizeMode="contain"
+          contentPosition="center"
+        />
+      </View>
+    )
+  }
   return (
-    <View style={[s.card, { width: size, height: size, borderRadius: size / 2 }]} testID="voice-typo-card">
+    <View
+      style={[s.card, { width: size, height: size, borderRadius: size / 2 }]}
+      testID="voice-typo-card"
+    >
       <Text variant="eyebrow" tone="secondary" style={s.eyebrow}>
-        {(SIDE[step.side] ?? place ?? 'MOVE').toUpperCase()}
+        {(side ?? place ?? 'Move').toUpperCase()}
       </Text>
       <Text variant="title" style={s.name} numberOfLines={3} adjustsFontSizeToFit>
         {step.name}
@@ -47,9 +91,32 @@ export function VoiceStepArt({ step, size, place }: { step: VoiceStep; size: num
 }
 
 const s = StyleSheet.create({
-  card: { alignItems: 'center', justifyContent: 'center', backgroundColor: C.surface, borderWidth: 1, borderColor: C.hairline, paddingHorizontal: 36 },
+  card: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: C.surface,
+    borderWidth: 1,
+    borderColor: C.hairline,
+    paddingHorizontal: 36,
+  },
+  stageCopy: { paddingHorizontal: 28, alignItems: 'center' },
   eyebrow: { textAlign: 'center' },
-  name: { textAlign: 'center', marginTop: 10 },
-  rule: { width: 28, height: 2, borderRadius: 1, backgroundColor: C.accent, opacity: 0.7, marginTop: 16 },
-  sideTag: { position: 'absolute', bottom: 0, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 4, borderRadius: Theme.radius.pill, backgroundColor: C.accentSoft },
+  name: { textAlign: 'center', marginTop: 8 },
+  rule: {
+    width: 28,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: C.accent,
+    opacity: 0.7,
+    marginTop: 16,
+  },
+  sideTag: {
+    position: 'absolute',
+    bottom: 0,
+    alignSelf: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: Theme.radius.pill,
+    backgroundColor: C.accentSoft,
+  },
 })
