@@ -28,6 +28,19 @@ describe('silent yoga categories', () => {
     expect(yogaSilentUsesStudioOnly()).toBe(true)
   })
 
+  it('gives Stretch and Yoga different Home pictures', () => {
+    const src = fs.readFileSync(
+      path.join(__dirname, '../components/home/v3/PracticeCards.tsx'),
+      'utf8'
+    )
+    expect(src).toMatch(/art: 'stretch'/)
+    expect(src).toMatch(/practices\/stretch\.jpg/)
+    expect(src).toMatch(/practices\/yoga\.jpg/)
+    expect(src).not.toMatch(/id: 'yoga_sessions',\s*art: 'yoga'/)
+    expect(fs.existsSync(path.join(__dirname, '../assets/images/practices/stretch.jpg'))).toBe(true)
+    expect(fs.existsSync(path.join(__dirname, '../assets/images/practices/yoga.jpg'))).toBe(true)
+  })
+
   it('keeps Stretch and Yoga on different home doors', () => {
     expect(HOME_MODALITIES.find((m) => m.id === 'yoga_sessions')?.route).toBe('YogaHome')
     expect(HOME_MODALITIES.find((m) => m.id === 'yoga')?.route).toBe('YogaBrowse')
