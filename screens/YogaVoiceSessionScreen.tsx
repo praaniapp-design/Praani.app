@@ -4,7 +4,7 @@
  * hooks/useVoiceSessionRun.ts; this file is presentation only.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, Easing, Platform, StyleSheet, View } from 'react-native'
+import { Animated, Easing, Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -16,6 +16,7 @@ import { Icon } from '../components/ui/Icon'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { VoiceMixRow } from '../components/voice/VoiceMixRow'
 import { VoiceStepArt } from '../components/yoga/VoiceStepArt'
+import { cueBelow, nextStepCue, segmentFills } from '../components/yoga/playerChrome'
 import { PoseStage, sessionHasRig } from '../components/yoga/PoseStage'
 import { POSE_RIG_ENABLED } from '../components/yoga/poseRig/flag'
 import {
@@ -36,7 +37,6 @@ import type { AppDispatch } from '../redux/store'
 
 const C = Theme.color
 const native = Platform.OS !== 'web'
-const RING = 292
 
 const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
 
@@ -58,12 +58,14 @@ function useRise(key: string | number) {
   }
 }
 
-/** Slow breathing ring: 4 s expand, 6 s settle. Static when reduce-motion is on or the session is paused. */
+/** One ring. The stroke and the art share a center, so text steps and pose steps don't jump. */
 function BreathRing({
+  size,
   running,
   progress,
   children,
 }: {
+  size: number
   running: boolean
   progress: number
   children: React.ReactNode
@@ -93,22 +95,21 @@ function BreathRing({
     loop.start()
     return () => loop.stop()
   }, [running, breath])
-  const r = (RING - 14) / 2
+  const stroke = 3
+  const r = (size - stroke) / 2 - 1
   const circ = 2 * Math.PI * r
+  const inner = size - 36
+  const clamped = Math.min(1, Math.max(0, progress))
   return (
-    <View
-      style={{
-        width: RING + 24,
-        height: RING + 24,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View
         pointerEvents="none"
         style={[
           s.halo,
           {
+            width: size,
+            height: size,
+            borderRadius: size / 2,
             transform: [
               { scale: breath.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.06] }) },
             ],
@@ -116,27 +117,41 @@ function BreathRing({
           },
         ]}
       />
-      <Svg
-        width={RING}
-        height={RING}
-        style={StyleSheet.absoluteFill as object}
-        viewBox={`0 0 ${RING} ${RING}`}
-      >
-        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={C.hairline} strokeWidth={3} fill="none" />
+      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <Circle
-          cx={RING / 2}
-          cy={RING / 2}
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={C.hairline}
+          strokeWidth={stroke}
+          fill="none"
+        />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
           r={r}
           stroke={C.accent}
-          strokeWidth={3}
+          strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
           strokeDasharray={`${circ} ${circ}`}
-          strokeDashoffset={circ * (1 - Math.min(1, Math.max(0, progress)))}
-          transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+          strokeDashoffset={circ * (1 - clamped)}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      {children}
+      <View
+        style={{
+          position: 'absolute',
+          width: inner,
+          height: inner,
+          borderRadius: inner / 2,
+          overflow: 'hidden',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {children}
+      </View>
     </View>
   )
 }
@@ -150,19 +165,22 @@ function SegmentBar({
   index: number
   stepProgress: number
 }) {
-  const total = steps.reduce((a, x) => a + x.sec, 0)
+  const fills = segmentFills(steps.length, index, stepProgress)
   return (
-    <View style={s.segRow} accessibilityLabel={`Step ${index + 1} of ${steps.length}`}>
-      {steps.map((st, i) => (
-        <View key={i} style={[s.seg, { flex: st.sec / total }]}>
-          <View
-            style={[
-              s.segFill,
-              { width: `${i < index ? 100 : i === index ? Math.round(stepProgress * 100) : 0}%` },
-            ]}
-          />
-        </View>
-      ))}
+    <View
+      style={s.segRow}
+      accessibilityLabel={`Step ${index + 1} of ${steps.length}`}
+      testID="voice-segments"
+    >
+      {steps.map((st, i) => {
+        const fill = fills[i] ?? 0
+        return (
+          <View key={st.key} style={[s.seg, { flex: st.sec }]}>
+            <View style={{ flex: Math.max(fill, 0.0001), backgroundColor: C.accent }} />
+            <View style={{ flex: Math.max(1 - fill, 0.0001) }} />
+          </View>
+        )
+      })}
     </View>
   )
 }
@@ -270,10 +288,13 @@ function Player({
       }
     }, [])
   )
+  const { width, height } = useWindowDimensions()
+  const ringSize = Math.round(Math.min(width - 64, height * 0.42, 340))
   const { snap } = run
   const voicedIntro = hasClip(session.intro)
-  const step = session.steps[snap.index]
-  const nextStep = session.steps[snap.index + 1]
+  const index = snap.index
+  const step = session.steps[index]
+  const upcoming = nextStepCue(session.steps, index)
   const running = snap.status === 'running'
   const paused = snap.status === 'paused'
   const art = useRise(`${snap.index}-${snap.status === 'idle'}`)
@@ -294,6 +315,12 @@ function Player({
     onClose()
   }
   const remaining = intro ? session.steps[0].sec : snap.stepRemainingSec
+  const line =
+    intro && voicedIntro
+      ? run.introActive
+        ? 'Settle in.'
+        : 'Getting ready.'
+      : cueBelow(step.name, step.cue, !step.art)
 
   return (
     <View style={s.root} testID="voice-player">
@@ -324,64 +351,75 @@ function Player({
             />
           </PressScale>
         </View>
-        <SegmentBar steps={session.steps} index={snap.index} stepProgress={snap.stepProgress} />
+        <SegmentBar
+          steps={session.steps}
+          index={index}
+          stepProgress={intro ? 0 : snap.stepProgress}
+        />
 
         <View style={s.stage}>
-          {POSE_RIG_ENABLED && sessionHasRig(session) ? (
-            <PoseStage session={session} snap={snap} width={338} />
-          ) : (
-            <BreathRing running={running} progress={intro ? 0 : snap.stepProgress}>
-              <Animated.View style={art}>
-                <VoiceStepArt step={step} size={RING - 70} place={session.place} />
-              </Animated.View>
-            </BreathRing>
-          )}
-          <Text
-            variant="price"
-            style={s.timer}
-            testID="voice-timer"
-            accessibilityLabel={`${remaining} seconds left`}
-          >
-            {mmss(remaining)}
-          </Text>
-          <Animated.View style={[{ minHeight: 52 }, cue]}>
+          <View style={s.ringWell}>
+            {POSE_RIG_ENABLED && sessionHasRig(session) ? (
+              <PoseStage session={session} snap={snap} width={338} />
+            ) : (
+              <BreathRing
+                size={ringSize}
+                running={running}
+                progress={intro ? 0 : snap.stepProgress}
+              >
+                <Animated.View style={art}>
+                  <VoiceStepArt
+                    step={step}
+                    size={ringSize - 36}
+                    place={session.place}
+                    variant="stage"
+                  />
+                </Animated.View>
+              </BreathRing>
+            )}
+          </View>
+          <View style={s.readout}>
             <Text
-              variant="body"
-              tone="secondary"
-              style={s.cue}
-              numberOfLines={3}
-              testID="voice-cue"
+              variant="price"
+              style={s.timer}
+              testID="voice-timer"
+              accessibilityLabel={`${remaining} seconds left`}
             >
-              {intro && voicedIntro
-                ? run.introActive
-                  ? 'Settle in.'
-                  : 'Getting ready.'
-                : step.cue}
+              {mmss(remaining)}
             </Text>
-            <Text variant="caption" tone="secondary" style={s.safety} testID="voice-safety">
-              {VOICE_SAFETY_LINE}
-            </Text>
-          </Animated.View>
+            <Animated.View style={[{ minHeight: 44 }, cue]}>
+              {line ? (
+                <Text
+                  variant="body"
+                  tone="secondary"
+                  style={s.cue}
+                  numberOfLines={2}
+                  testID="voice-cue"
+                >
+                  {line}
+                </Text>
+              ) : null}
+              <Text variant="caption" tone="secondary" style={s.safety} testID="voice-safety">
+                {VOICE_SAFETY_LINE}
+              </Text>
+            </Animated.View>
+          </View>
         </View>
 
-        <View style={s.nextRow}>
-          {nextStep ? (
-            <>
-              <Text variant="eyebrow" tone="secondary">
-                NEXT
-              </Text>
-              <Text variant="caption" numberOfLines={1} style={{ flex: 1 }}>
-                {nextStep.name}
-              </Text>
-              <Text variant="caption" tone="secondary">
-                {nextStep.sec}s
-              </Text>
-            </>
-          ) : (
-            <Text variant="eyebrow" tone="secondary">
-              LAST STEP
+        <View style={s.nextRow} testID="voice-next-row">
+          <Text variant="eyebrow" tone="secondary">
+            {upcoming.label}
+          </Text>
+          {upcoming.name ? (
+            <Text variant="caption" numberOfLines={1} style={{ flex: 1 }} testID="voice-next-name">
+              {upcoming.name}
             </Text>
-          )}
+          ) : null}
+          {upcoming.sec != null ? (
+            <Text variant="caption" tone="secondary">
+              {upcoming.sec}s
+            </Text>
+          ) : null}
         </View>
 
         <View style={s.controls}>
@@ -506,20 +544,24 @@ const s = StyleSheet.create({
     marginTop: 4,
   },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  segRow: { flexDirection: 'row', gap: 3, marginTop: 4 },
-  seg: { height: 3, borderRadius: 2, backgroundColor: C.hairline, overflow: 'hidden' },
-  segFill: { height: 3, backgroundColor: C.accent, borderRadius: 2 },
-  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  segRow: { flexDirection: 'row', gap: 4, marginTop: 8, height: 3 },
+  seg: {
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: C.hairline,
+    overflow: 'hidden',
+    flexDirection: 'row',
+  },
+  stage: { flex: 1 },
+  ringWell: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
+  readout: { minHeight: 108, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 4 },
   halo: {
     position: 'absolute',
-    width: RING + 8,
-    height: RING + 8,
-    borderRadius: (RING + 8) / 2,
     backgroundColor: C.sphereGlow,
   },
-  timer: { marginTop: 6, textAlign: 'center', fontVariant: ['tabular-nums'] },
-  cue: { textAlign: 'center', maxWidth: 320, marginTop: 4 },
-  safety: { textAlign: 'center', maxWidth: 320, marginTop: 8 },
+  timer: { textAlign: 'center', fontVariant: ['tabular-nums'] },
+  cue: { textAlign: 'center', maxWidth: 320, marginTop: 6 },
+  safety: { textAlign: 'center', maxWidth: 320, marginTop: 6 },
   nextRow: {
     flexDirection: 'row',
     alignItems: 'center',
