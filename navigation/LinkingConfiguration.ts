@@ -96,6 +96,7 @@ const linkingScreens = {
       Offline: 'offline',
       MomentSession: 'moment/session/:sessionId',
       YogaHome: 'yoga',
+      YogaBrowse: 'yoga/classes',
       YogaExplore: 'yoga/explore',
       YogaJourneyDetail: 'yoga/journey/:programId',
       YogaCourseDetail: 'yoga/course/:courseId',

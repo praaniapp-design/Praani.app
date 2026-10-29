@@ -12,7 +12,13 @@ export type HomeModalityConfig = {
   accentColor: string
   route: keyof Pick<
     MainStackParamList,
-    'YogaHome' | 'BreathingScreen' | 'ResetExplore' | 'HabitsHome' | 'WalkHome' | 'GuidedVideoHome'
+    | 'YogaHome'
+    | 'YogaBrowse'
+    | 'BreathingScreen'
+    | 'ResetExplore'
+    | 'HabitsHome'
+    | 'WalkHome'
+    | 'GuidedVideoHome'
   >
   /** Optional params for GuidedVideoHome deep-links (e.g. yoga-only playlist). */
   routeParams?: MainStackParamList['GuidedVideoHome']
@@ -30,11 +36,11 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'yoga',
     title: 'Yoga',
-    subtitle: 'Beginner to advanced',
-    duration: '10 min',
+    subtitle: 'Silent classes',
+    duration: '8–15 min',
     image: require('../../../assets/images/home/yoga-practice-bright.webp'),
     accentColor: '#3F6F58',
-    route: 'YogaHome',
+    route: 'YogaBrowse',
     icon: 'body-outline',
   },
   {

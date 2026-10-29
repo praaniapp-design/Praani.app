@@ -39,6 +39,7 @@ import PranayamaScreen from '../moment/next/screens/PranayamaScreen'
 import LifeTracksScreen from '../moment/next/screens/LifeTracksScreen'
 import VoiceLanguageScreen from '../moment/next/screens/VoiceLanguageScreen'
 import { YogaHomeScreen } from '../screens/YogaHomeScreen'
+import { YogaBrowseScreen } from '../screens/YogaBrowseScreen'
 import { YogaExploreScreen } from '../screens/YogaExploreScreen'
 import { LegacyListenRedirect, RedirectToHome, RedirectToMind } from './LegacyListenRedirect'
 import YogaVoiceSessionScreen from '../screens/YogaVoiceSessionScreen'
@@ -131,6 +132,11 @@ export default function MainNavigator() {
         }}
       />
       <Stack.Screen name="YogaHome" component={YogaHomeScreen} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="YogaBrowse"
+        component={YogaBrowseScreen}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name="YogaExplore"
         component={YogaExploreScreen}
