@@ -11,6 +11,7 @@ import { HOME_FEATURE_ROW } from '../data/homeFeatures'
 import type { MainStackParamList } from '../types'
 import { Icon } from '../components/ui/Icon'
 import { goBackOrHome } from '../utils/navigateToMain'
+import { STRETCH_HOME_ENABLED } from '../constants/stretchGate'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'HomeExplore'>
@@ -53,7 +54,7 @@ export function HomeExploreScreen({ navigation, route }: Props): React.ReactElem
             />
           ))}
         </View>
-        {showBuildProgram ? (
+        {showBuildProgram && STRETCH_HOME_ENABLED ? (
           <TouchableOpacity
             style={styles.programCard}
             onPress={() => navigation.navigate('YogaHome')}

@@ -174,7 +174,7 @@ export function YogaDailyHub({
               </Text>
             </PressScale>
             {VOICE_SESSIONS.filter((session) =>
-              ['desk-between', 'desk-afterlunch', 'desk-endofday'].includes(session.id)
+              ['stretch-morning', 'stretch-lunch', 'stretch-endday'].includes(session.id)
             ).map((session) => (
               <PressScale
                 key={session.id}

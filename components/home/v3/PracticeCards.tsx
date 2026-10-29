@@ -17,15 +17,16 @@ import { LockGlyph } from '../../../moment/components/LockGlyph'
 import { openMembershipScreen } from '../../../services/billing/membershipNav'
 import { PressScale, Text } from '../../ds'
 import { Glyph } from './HomeGlyphs'
+import { STRETCH_HOME_ENABLED } from '../../../constants/stretchGate'
 
 const C = Theme.color
 const web = Platform.OS === 'web'
 
-export type PracticeId = 'breathe' | 'yoga_sessions' | 'walk'
+export type PracticeId = 'breathe' | 'yoga_sessions' | 'yoga' | 'walk'
 
 const PRACTICES: {
   id: PracticeId
-  art: 'breathe' | 'yoga' | 'walk'
+  art: 'breathe' | 'stretch' | 'yoga' | 'walk'
   title: string
   benefit: string
   duration: string
@@ -39,7 +40,7 @@ const PRACTICES: {
   },
   {
     id: 'yoga_sessions',
-    art: 'yoga',
+    art: 'stretch',
     title: 'Stretch',
     benefit: 'A short stretch at your desk.',
     duration: 'Guided',
@@ -50,6 +51,13 @@ const PRACTICES: {
     title: 'Walk',
     benefit: 'Step outside and clear your head.',
     duration: '5–15 min',
+  },
+  {
+    id: 'yoga',
+    art: 'yoga',
+    title: 'Yoga',
+    benefit: 'Silent classes by category.',
+    duration: '8–15 min',
   },
 ]
 
@@ -158,14 +166,18 @@ export function PracticeCards({
       </View>
     )
   }
+  const stretch = PRACTICES[1]
+  const walk = PRACTICES[2]
+  const yoga = PRACTICES[3]
   return (
     <View testID="home-practices" style={{ gap: 12 }}>
       {card(PRACTICES[0], true)}
       <View style={s.row}>
-        {card(PRACTICES[1], false)}
-        {card(PRACTICES[2], false)}
+        {STRETCH_HOME_ENABLED ? card(stretch, false) : card(yoga, false)}
+        {card(walk, false)}
       </View>
-      {hero && pick ? (
+      {STRETCH_HOME_ENABLED ? card(yoga, true) : null}
+      {STRETCH_HOME_ENABLED && hero && pick ? (
         <PressScale
           onPress={() => onOpen('yoga_sessions')}
           testID="home-move-card"
@@ -178,7 +190,7 @@ export function PracticeCards({
               {doneToday.includes(hero.id) ? ' · done today' : ''}
             </Text>
             <Text variant="caption" numberOfLines={1} style={s.footName}>
-              Neck, shoulders, wrists, eyes, hips, stand
+              Neck, shoulders, wrists, eyes, back, hips
             </Text>
           </View>
           <View style={s.go}>
@@ -194,6 +206,7 @@ export function PracticeCards({
 
 const ART = {
   breathe: require('../../../assets/images/practices/breathe.jpg'),
+  stretch: require('../../../assets/images/practices/stretch.jpg'),
   yoga: require('../../../assets/images/practices/yoga.jpg'),
   walk: require('../../../assets/images/practices/walk.jpg'),
 }

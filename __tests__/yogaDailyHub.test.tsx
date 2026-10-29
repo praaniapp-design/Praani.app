@@ -79,7 +79,7 @@ describe('yoga daily hub', () => {
     fireEvent.press(getByTestId('yoga-more'))
     expect(queryByTestId('yoga-pose-library')).toBeNull()
     expect(queryByTestId('yoga-classes')).toBeNull()
-    expect(getByTestId('yoga-more-desk-afterlunch')).toBeTruthy()
+    expect(getByTestId('yoga-more-stretch-lunch')).toBeTruthy()
   })
 
   it('uses a standing stretch before work, and still hides the pose library', () => {
@@ -96,7 +96,7 @@ describe('yoga daily hub', () => {
         </Provider>
       </SafeAreaProvider>
     )
-    expect(getByText('Stand and Open')).toBeTruthy()
+    expect(getByText('Morning desk wake')).toBeTruthy()
     expect(getByText('THIS MORNING')).toBeTruthy()
     expect(queryByTestId('yoga-pose-library')).toBeNull()
   })

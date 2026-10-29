@@ -1,22 +1,11 @@
 /**
- * Desk practice shown on the Yoga hub (D1–D10).
- * These are chair and standing moves. They are not the dormant floor-pose office-chair courses.
+ * Seated stretch plan on the Stretch hub. Not the yoga pose catalogue.
  */
+import { STRETCH_PLAN_IDS } from './stretchPlan'
 
-export const DESK_SESSION_COURSE_IDS = [
-  'desk-neck',
-  'desk-shoulders',
-  'desk-wrists',
-  'desk-spine',
-  'desk-hips',
-  'desk-eyes',
-  'desk-stand',
-  'desk-between',
-  'desk-afterlunch',
-  'desk-endofday',
-] as const
+export { STRETCH_PLAN_IDS as DESK_SESSION_COURSE_IDS } from './stretchPlan'
 
-export type DeskSessionCourseId = (typeof DESK_SESSION_COURSE_IDS)[number]
+export type DeskSessionCourseId = (typeof STRETCH_PLAN_IDS)[number]
 
 export const DESK_ATTENTION = [
   { id: 'neck', label: 'Neck', sessionId: 'desk-neck' },
@@ -25,7 +14,6 @@ export const DESK_ATTENTION = [
   { id: 'eyes', label: 'Eyes', sessionId: 'desk-eyes' },
   { id: 'back', label: 'Back', sessionId: 'desk-spine' },
   { id: 'hips', label: 'Hips', sessionId: 'desk-hips' },
-  { id: 'stand', label: 'Stand', sessionId: 'desk-stand' },
 ] as const
 
 export function isDeskSessionCourseId(id: string): id is DeskSessionCourseId {
