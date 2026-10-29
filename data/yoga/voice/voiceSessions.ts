@@ -1,9 +1,8 @@
 /**
  * Voice-guided yoga sessions (docs/YOGA-EXPERIENCE-PLAN-2026-10-15.md).
  * Source of truth: yoga-voice-source.json (written by tools/yoga-voice/author_sessions.py, also the TTS script source).
- * Desk sessions stay on the hub with on-screen cues until every clip exists.
- * Morning, evening and night sessions stay hidden until every clip is in YOGA_VOICE_AUDIO
- * (docs/YOGA-VOICE-QUEUE.md).
+ * Every authored session is on the hub. A missing clip stays mute in the player;
+ * the timer and the on-screen line keep going (docs/YOGA-VOICE-QUEUE.md).
  */
 import source from './yoga-voice-source.json'
 import { YOGA_VOICE_AUDIO } from './yogaVoiceAudio'
@@ -96,18 +95,21 @@ export function isVoiceSessionReady(
   return clipIdsFor(s).every((id) => !!have[id])
 }
 
-/** Desk moves are offered with on-screen pacing until their clips exist. Flagships need audio. */
+/**
+ * Desk moves and the morning, evening and night flagships are always on the hub.
+ * `have` is unused: missing files do not hide a session.
+ */
 export function isVoiceSessionOffered(
   s: VoiceSession,
-  have: Record<string, unknown> = YOGA_VOICE_AUDIO
+  _have: Record<string, unknown> = YOGA_VOICE_AUDIO
 ): boolean {
-  if (s.family === 'desk') {
-    return true
-  }
-  return isVoiceSessionReady(s, have)
+  void _have
+  return (
+    s.family === 'desk' || s.family === 'morning' || s.family === 'evening' || s.family === 'night'
+  )
 }
 
-/** Desk moves always. Flagships only once every clip exists. `?voiceqa=1` lists the rest for layout review. */
+/** All authored sessions. `?voiceqa=1` also lists the pose-motion demo. */
 const SHOW_ALL_FOR_QA =
   typeof window !== 'undefined' && /[?&]voiceqa=1\b/.test(String(window.location?.search ?? ''))
 // `?voiceqa=1&posemotion=1` also lists the pose-motion prototype session (see poseMotionDemo.ts). QA only.

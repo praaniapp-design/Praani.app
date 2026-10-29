@@ -29,8 +29,8 @@ const EYEBROW: Record<MoveZone, string> = {
 /**
  * Time-matched Move pick (docs/YOGA-EXPERIENCE-PLAN-2026-10-15.md section 5.2).
  * Inside working hours the hero is always a desk session.
- * Outside them it is a full session when that session is offered, otherwise a desk move.
- * `releasedIds` = sessions the product may offer (desk moves always; flagships once voiced).
+ * Outside them it is Morning Wake-Up, Morning Flow, Evening Wind-Down or Night Restorative.
+ * If those ids are not in `releasedIds`, the pick falls back to a desk move.
  */
 export function pickMove(
   now: Date,

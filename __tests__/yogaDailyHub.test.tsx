@@ -83,6 +83,25 @@ describe('yoga daily hub', () => {
     expect(mockNavigate).toHaveBeenCalledWith('PoseLibrary', {})
   })
 
+  it('uses Morning Wake-Up before work, and still hides the pose library', () => {
+    const morning = new Date(2026, 9, 15, 7, 0)
+    const { getByText, queryByTestId } = render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 390, height: 844 },
+          insets: { top: 0, left: 0, right: 0, bottom: 0 },
+        }}
+      >
+        <Provider store={store}>
+          <YogaDailyHub now={morning} />
+        </Provider>
+      </SafeAreaProvider>
+    )
+    expect(getByText('Morning Wake-Up')).toBeTruthy()
+    expect(getByText('THIS MORNING')).toBeTruthy()
+    expect(queryByTestId('yoga-pose-library')).toBeNull()
+  })
+
   it('does not use the pose library as the Yoga route', () => {
     expect(HOME_MODALITIES.find((m) => m.id === 'yoga_sessions')?.route).toBe('YogaHome')
     const nav = fs.readFileSync(path.join(__dirname, '../navigation/MainNavigator.tsx'), 'utf8')

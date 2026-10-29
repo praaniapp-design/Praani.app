@@ -52,7 +52,9 @@ export class VoicePlayer {
           return
         }
         try {
-          const { sound } = await Audio.Sound.createAsync(YOGA_VOICE_AUDIO[id], { shouldPlay: false })
+          const { sound } = await Audio.Sound.createAsync(YOGA_VOICE_AUDIO[id], {
+            shouldPlay: false,
+          })
           if (this.disposed) {
             await sound.unloadAsync().catch(() => {})
           } else {
@@ -61,6 +63,20 @@ export class VoicePlayer {
         } catch {}
       })
     )
+  }
+
+  /** Cut the pose-change chime. Voice clips are separate. */
+  async stopChime() {
+    try {
+      await this.chime?.stopAsync()
+    } catch {}
+  }
+
+  /** Cut voice and chime. Used when leaving the screen or pausing. */
+  async silence() {
+    await this.stopVoice()
+    await this.stopChime()
+    await this.pauseBed()
   }
 
   /** Cut whatever voice clip is playing. */
@@ -133,7 +149,11 @@ export class VoicePlayer {
       return
     }
     try {
-      const { sound } = await Audio.Sound.createAsync(BED, { isLooping: true, volume: BED_VOLUME, shouldPlay: true })
+      const { sound } = await Audio.Sound.createAsync(BED, {
+        isLooping: true,
+        volume: BED_VOLUME,
+        shouldPlay: true,
+      })
       if (this.disposed) {
         await sound.unloadAsync().catch(() => {})
       } else {
