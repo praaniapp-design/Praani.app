@@ -2767,6 +2767,488 @@
     "kbps": 64
   },
   {
+    "id": "stop-replaying-the-day",
+    "type": "reset",
+    "file": "stop-replaying-the-day.mp3",
+    "title": "Stop Replaying the Day",
+    "duration_sec": 54.4,
+    "time_block": "night",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": true,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "cant_switch_off"
+    ],
+    "mood": [
+      "worried",
+      "overwhelmed",
+      "scattered"
+    ],
+    "situation": [
+      "switch_off"
+    ],
+    "need": [
+      "let_go",
+      "calm"
+    ],
+    "explore_group": "life",
+    "explore_rank": 10,
+    "related": [
+      "before-sleep-park-tomorrow",
+      "the-day-is-over"
+    ],
+    "transcript_first_line": "It's late, and something from today is playing again.",
+    "source": "audio-source/resets/stop-replaying-the-day.flac",
+    "source_sha": "726b52dd",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.3,
+    "kbps": 64
+  },
+  {
+    "id": "write-tomorrows-first-task",
+    "type": "reset",
+    "file": "write-tomorrows-first-task.mp3",
+    "title": "Write Tomorrow's First Task",
+    "duration_sec": 49.6,
+    "time_block": "evening",
+    "time_blocks": [
+      "evening",
+      "night"
+    ],
+    "time_locked": true,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "cant_switch_off"
+    ],
+    "mood": [
+      "worried",
+      "overwhelmed"
+    ],
+    "situation": [
+      "switch_off",
+      "too_much"
+    ],
+    "need": [
+      "let_go",
+      "clear"
+    ],
+    "explore_group": "life",
+    "explore_rank": 11,
+    "related": [
+      "before-sleep-park-tomorrow",
+      "too-much-to-do"
+    ],
+    "transcript_first_line": "Tomorrow has already started in your head.",
+    "source": "audio-source/resets/write-tomorrows-first-task.flac",
+    "source_sha": "d91f1acf",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.3,
+    "kbps": 64
+  },
+  {
+    "id": "the-last-screen-of-the-day",
+    "type": "reset",
+    "file": "the-last-screen-of-the-day.mp3",
+    "title": "The Last Screen of the Day",
+    "duration_sec": 48.2,
+    "time_block": "night",
+    "time_blocks": [
+      "night"
+    ],
+    "time_locked": true,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "cant_switch_off"
+    ],
+    "mood": [
+      "scattered",
+      "worried",
+      "drained"
+    ],
+    "situation": [
+      "switch_off"
+    ],
+    "need": [
+      "let_go",
+      "calm"
+    ],
+    "explore_group": "life",
+    "explore_rank": 12,
+    "related": [
+      "before-sleep-park-tomorrow",
+      "close-the-laptop"
+    ],
+    "transcript_first_line": "You're still checking.",
+    "source": "audio-source/resets/the-last-screen-of-the-day.flac",
+    "source_sha": "9c5a61e7",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.1,
+    "kbps": 64
+  },
+  {
+    "id": "before-you-share-your-self-review",
+    "type": "reset",
+    "file": "before-you-share-your-self-review.mp3",
+    "title": "Before You Share Your Self-Review",
+    "duration_sec": 52,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "self_doubt"
+    ],
+    "mood": [
+      "doubting",
+      "worried"
+    ],
+    "situation": [
+      "conversation_ahead",
+      "decision"
+    ],
+    "need": [
+      "confident",
+      "clear"
+    ],
+    "explore_group": "work",
+    "explore_rank": 20,
+    "related": [
+      "when-you-doubt-yourself",
+      "before-your-one-on-one"
+    ],
+    "transcript_first_line": "Your self-review is open, and you're second-guessing every line.",
+    "source": "audio-source/resets/before-you-share-your-self-review.flac",
+    "source_sha": "bdd431f7",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "the-night-before-a-deadline",
+    "type": "reset",
+    "file": "the-night-before-a-deadline.mp3",
+    "title": "The Night Before a Deadline",
+    "duration_sec": 49.1,
+    "time_block": "evening",
+    "time_blocks": [
+      "evening",
+      "night"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "urgent"
+    ],
+    "mood": [
+      "overwhelmed",
+      "worried"
+    ],
+    "situation": [
+      "urgent",
+      "too_much"
+    ],
+    "need": [
+      "clear",
+      "calm"
+    ],
+    "explore_group": "work",
+    "explore_rank": 22,
+    "related": [
+      "when-everything-feels-urgent",
+      "too-much-to-do"
+    ],
+    "transcript_first_line": "The deadline is tomorrow, and there's more left than there are hours.",
+    "source": "audio-source/resets/the-night-before-a-deadline.flac",
+    "source_sha": "76d5f05d",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.4,
+    "kbps": 64
+  },
+  {
+    "id": "desk-eye-break",
+    "type": "reset",
+    "file": "desk-eye-break.mp3",
+    "title": "Quick Eye Break",
+    "duration_sec": 44.4,
+    "time_block": "midday",
+    "time_blocks": [
+      "midday",
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "drained"
+    ],
+    "mood": [
+      "drained",
+      "scattered"
+    ],
+    "situation": [
+      "low_energy",
+      "cant_focus"
+    ],
+    "need": [
+      "clear",
+      "get_going"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 15,
+    "related": [
+      "60-second-reset",
+      "when-you-feel-drained"
+    ],
+    "transcript_first_line": "Your eyes have been on this screen for a long time.",
+    "source": "audio-source/resets/desk-eye-break.flac",
+    "source_sha": "dc2920aa",
+    "master_version": 3,
+    "lufs": -16.6,
+    "true_peak": -1.8,
+    "kbps": 64
+  },
+  {
+    "id": "desk-posture-reset",
+    "type": "reset",
+    "file": "desk-posture-reset.mp3",
+    "title": "Desk Posture Reset",
+    "duration_sec": 48.6,
+    "time_block": "midday",
+    "time_blocks": [
+      "midday",
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "drained"
+    ],
+    "mood": [
+      "drained",
+      "scattered"
+    ],
+    "situation": [
+      "low_energy",
+      "cant_focus"
+    ],
+    "need": [
+      "get_going",
+      "clear"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 16,
+    "related": [
+      "desk-eye-break",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "Notice how you're sitting right now.",
+    "source": "audio-source/resets/desk-posture-reset.flac",
+    "source_sha": "9b21937d",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -1.5,
+    "kbps": 64
+  },
+  {
+    "id": "desk-neck-release",
+    "type": "reset",
+    "file": "desk-neck-release.mp3",
+    "title": "Desk Neck Release",
+    "duration_sec": 49.2,
+    "time_block": "midday",
+    "time_blocks": [
+      "midday",
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "drained"
+    ],
+    "mood": [
+      "drained",
+      "upset"
+    ],
+    "situation": [
+      "low_energy"
+    ],
+    "need": [
+      "calm",
+      "get_going"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 17,
+    "related": [
+      "desk-posture-reset",
+      "60-second-reset"
+    ],
+    "transcript_first_line": "Your neck has been holding your head forward for a long while.",
+    "source": "audio-source/resets/desk-neck-release.flac",
+    "source_sha": "a768a2a1",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.7,
+    "kbps": 64
+  },
+  {
+    "id": "desk-stand-and-walk-break",
+    "type": "reset",
+    "file": "desk-stand-and-walk-break.mp3",
+    "title": "Stand and Walk Break",
+    "duration_sec": 44.3,
+    "time_block": "midday",
+    "time_blocks": [
+      "midday",
+      "afternoon"
+    ],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "drained"
+    ],
+    "mood": [
+      "drained",
+      "stuck"
+    ],
+    "situation": [
+      "low_energy",
+      "cant_start"
+    ],
+    "need": [
+      "get_going"
+    ],
+    "explore_group": "mind",
+    "explore_rank": 18,
+    "related": [
+      "get-the-afternoon-back",
+      "when-you-feel-drained"
+    ],
+    "transcript_first_line": "You've been sitting for a long time.",
+    "source": "audio-source/resets/desk-stand-and-walk-break.flac",
+    "source_sha": "6b50e7d7",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -2.7,
+    "kbps": 64
+  },
+  {
+    "id": "after-a-tough-team-meeting",
+    "type": "reset",
+    "file": "after-a-tough-team-meeting.mp3",
+    "title": "After a Tough Team Meeting",
+    "duration_sec": 51.5,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "someone_upset"
+    ],
+    "mood": [
+      "overwhelmed",
+      "drained",
+      "upset"
+    ],
+    "situation": [
+      "someone_upset",
+      "setback"
+    ],
+    "need": [
+      "let_go",
+      "clear"
+    ],
+    "explore_group": "work",
+    "explore_rank": 23,
+    "related": [
+      "after-the-meeting-ends",
+      "after-a-difficult-interaction"
+    ],
+    "transcript_first_line": "That meeting was hard.",
+    "source": "audio-source/resets/after-a-tough-team-meeting.flac",
+    "source_sha": "1969e2b3",
+    "master_version": 3,
+    "lufs": -16.4,
+    "true_peak": -2.5,
+    "kbps": 64
+  },
+  {
+    "id": "before-giving-feedback",
+    "type": "reset",
+    "file": "before-giving-feedback.mp3",
+    "title": "Before Giving Feedback",
+    "duration_sec": 45.3,
+    "time_block": "anytime",
+    "time_blocks": [],
+    "time_locked": false,
+    "is_hero": false,
+    "hero_b": false,
+    "window": "",
+    "added": "2026-10-29",
+    "intents": [
+      "hard_conversation"
+    ],
+    "mood": [
+      "worried",
+      "doubting"
+    ],
+    "situation": [
+      "conversation_ahead"
+    ],
+    "need": [
+      "confident",
+      "clear"
+    ],
+    "explore_group": "work",
+    "explore_rank": 24,
+    "related": [
+      "before-a-difficult-conversation",
+      "before-your-one-on-one"
+    ],
+    "transcript_first_line": "You're about to give someone difficult feedback.",
+    "source": "audio-source/resets/before-giving-feedback.flac",
+    "source_sha": "440d6f91",
+    "master_version": 3,
+    "lufs": -16.3,
+    "true_peak": -1.6,
+    "kbps": 64
+  },
+  {
     "id": "cant-switch-off-in-bed",
     "type": "reset",
     "file": "cant-switch-off-in-bed.mp3",
