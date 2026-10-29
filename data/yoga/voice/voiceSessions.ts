@@ -1,8 +1,9 @@
 /**
  * Voice-guided yoga sessions (docs/YOGA-EXPERIENCE-PLAN-2026-10-15.md).
  * Source of truth: yoga-voice-source.json (written by tools/yoga-voice/author_sessions.py, also the TTS script source).
- * A session is RELEASED only when every clip it needs has passed transcript QA and exists in YOGA_VOICE_AUDIO;
- * the rest stay queued (docs/YOGA-VOICE-QUEUE.md) and are hidden from every surface.
+ * Desk sessions stay on the hub with on-screen cues until every clip exists.
+ * Morning, evening and night sessions stay hidden until every clip is in YOGA_VOICE_AUDIO
+ * (docs/YOGA-VOICE-QUEUE.md).
  */
 import source from './yoga-voice-source.json'
 import { YOGA_VOICE_AUDIO } from './yogaVoiceAudio'
@@ -11,7 +12,15 @@ import { POSE_RIG_ENABLED } from '../../../components/yoga/poseRig/flag'
 
 export type VoiceFamily = 'desk' | 'morning' | 'evening' | 'night'
 export type VoiceSide = 'none' | 'left' | 'right' | 'both'
-export type VoiceMoment = 'any' | 'between-meetings' | 'after-lunch' | 'end-of-day' | 'morning' | 'weekend' | 'evening' | 'night'
+export type VoiceMoment =
+  | 'any'
+  | 'between-meetings'
+  | 'after-lunch'
+  | 'end-of-day'
+  | 'morning'
+  | 'weekend'
+  | 'evening'
+  | 'night'
 
 export type VoiceStep = {
   key: string
@@ -65,30 +74,49 @@ function build(s: SourceSession): VoiceSession {
   }
 }
 
-export const ALL_VOICE_SESSIONS: VoiceSession[] = (source.sessions as unknown as SourceSession[]).map(build)
+export const ALL_VOICE_SESSIONS: VoiceSession[] = (
+  source.sessions as unknown as SourceSession[]
+).map(build)
 
 export function clipIdsFor(s: VoiceSession): string[] {
   const ids = new Set<string>([s.intro, s.outro])
   s.steps.forEach((st) => {
     ids.add(st.enter)
-    if (st.hold) ids.add(st.hold)
+    if (st.hold) {
+      ids.add(st.hold)
+    }
   })
   return [...ids]
 }
 
-export function isVoiceSessionReady(s: VoiceSession, have: Record<string, unknown> = YOGA_VOICE_AUDIO): boolean {
+export function isVoiceSessionReady(
+  s: VoiceSession,
+  have: Record<string, unknown> = YOGA_VOICE_AUDIO
+): boolean {
   return clipIdsFor(s).every((id) => !!have[id])
 }
 
-/** Released sessions only (all clips rendered and QA-passed). */
-// `?voiceqa=1` (web only) lists every session so layouts can be reviewed before all clips are rendered. Sessions
-// without clips are simply silent there. Real users only ever see the released set.
+/** Desk moves are offered with on-screen pacing until their clips exist. Flagships need audio. */
+export function isVoiceSessionOffered(
+  s: VoiceSession,
+  have: Record<string, unknown> = YOGA_VOICE_AUDIO
+): boolean {
+  if (s.family === 'desk') {
+    return true
+  }
+  return isVoiceSessionReady(s, have)
+}
+
+/** Desk moves always. Flagships only once every clip exists. `?voiceqa=1` lists the rest for layout review. */
 const SHOW_ALL_FOR_QA =
   typeof window !== 'undefined' && /[?&]voiceqa=1\b/.test(String(window.location?.search ?? ''))
 // `?voiceqa=1&posemotion=1` also lists the pose-motion prototype session (see poseMotionDemo.ts). QA only.
-const SHOW_POSE_DEMO = POSE_RIG_ENABLED && SHOW_ALL_FOR_QA && /[?&]posemotion=1\b/.test(String(window.location?.search ?? ''))
+const SHOW_POSE_DEMO =
+  POSE_RIG_ENABLED &&
+  SHOW_ALL_FOR_QA &&
+  /[?&]posemotion=1\b/.test(String(window.location?.search ?? ''))
 export const VOICE_SESSIONS: VoiceSession[] = [
-  ...ALL_VOICE_SESSIONS.filter((s) => SHOW_ALL_FOR_QA || isVoiceSessionReady(s)),
+  ...ALL_VOICE_SESSIONS.filter((s) => SHOW_ALL_FOR_QA || isVoiceSessionOffered(s)),
   ...(SHOW_POSE_DEMO ? [POSE_MOTION_DEMO] : []),
 ]
 
@@ -108,8 +136,16 @@ export function formatSessionLength(totalSec: number): string {
   return half % 2 ? `${m}½ min` : `${m} min`
 }
 
-/** Free voice sessions (owner, 2026-10-15): Neck Release, Between Meetings, Morning Wake-Up. */
 /** Entitlement id for a guided session. Prefixed so it can never collide with a legacy class id (e.g. 'morning-flow'). */
 export const voiceAccessId = (sessionId: string) => `voice:${sessionId}`
 
-export const FREE_VOICE_SESSION_IDS = [...ALL_VOICE_SESSIONS.filter((s) => s.free).map((s) => s.id), ...(SHOW_POSE_DEMO ? [POSE_MOTION_DEMO.id] : [])]
+/**
+ * Free guided sessions. The whole desk set is free so a daily chair habit can form.
+ * Morning Wake-Up stays free. Longer morning flow, evening and night stay with membership.
+ */
+export const FREE_VOICE_SESSION_IDS = [
+  ...new Set([
+    ...ALL_VOICE_SESSIONS.filter((s) => s.free || s.family === 'desk').map((s) => s.id),
+    ...(SHOW_POSE_DEMO ? [POSE_MOTION_DEMO.id] : []),
+  ]),
+]
