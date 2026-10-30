@@ -1,6 +1,6 @@
 /**
  * Create Razorpay order for yearly membership.
- * ₹3999 full / ₹1999 corporate (catalog).
+ * TEST PRICES: ₹2 full and corporate (200 paise). See docs/TEST-PRICES.md.
  * The client sends plan = annual_corporate | annual_full. Amount, discount,
  * member_type, and period_end in the body are ignored.
  * MEMBERSHIP_CHECKOUT_PAISE applies only when MEMBERSHIP_CHECKOUT_PAISE_ALLOW=true.

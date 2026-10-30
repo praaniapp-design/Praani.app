@@ -89,6 +89,14 @@ function Check() {
 }
 
 export function MembershipValueStack({ compact }: { compact?: boolean }) {
+  const full = MEMBERSHIP_FULL_RUPEES
+  const corporate = MEMBERSHIP_CORPORATE_RUPEES
+  const save = full - corporate
+  const showCompare = save > 0
+  const offPct = full > 0 ? Math.round((save / full) * 100) : 0
+  const priceLabel = showCompare
+    ? `Was ${inr(full)}, now ${inr(corporate)}. Corporate employee plan, ${offPct}% off.`
+    : `${inr(corporate)}. Corporate employee plan.`
   return (
     <View style={s.card} testID="membership-value-stack">
       <View style={s.glow} pointerEvents="none" />
@@ -98,16 +106,16 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
       <View
         accessible
         accessibilityRole="header"
-        accessibilityLabel={`Was ${inr(MEMBERSHIP_FULL_RUPEES)}, now ${inr(
-          MEMBERSHIP_CORPORATE_RUPEES
-        )}. Corporate employee plan, 50% off.`}
+        accessibilityLabel={priceLabel}
         testID="membership-price"
       >
         <View style={s.priceLine}>
-          <Text style={s.was}>{inr(MEMBERSHIP_FULL_RUPEES)}</Text>
-          <Text style={s.price}>{inr(MEMBERSHIP_CORPORATE_RUPEES)}</Text>
+          {showCompare ? <Text style={s.was}>{inr(full)}</Text> : null}
+          <Text style={s.price}>{inr(corporate)}</Text>
         </View>
-        <Text style={[s.day, { marginBottom: 16 }]}>Corporate employee plan · 50% off</Text>
+        <Text style={[s.day, { marginBottom: 16 }]}>
+          {showCompare ? `Corporate employee plan · ${offPct}% off` : 'Corporate employee plan'}
+        </Text>
       </View>
       <View style={s.items}>
         {valueItems().map((v) => (
