@@ -1,11 +1,9 @@
 /**
  * Employee wellness kit pricing (INR).
  *
- * TEST PRICES — preview publish mock journeys only.
+ * Live test amount on preview/content-v2.
  * KIT_BASE_RUPEES is 0.85 so 18% GST (15 paise, rounded) makes the charged
- * total ₹1 (100 paise). Restore KIT_BASE_RUPEES = 2000 (total ₹2,360) after
- * journeys. Do not merge to main until Bala says go live with real prices.
- * See docs/TEST-PRICES.md.
+ * total ₹1 (100 paise). See docs/TEST-PRICES.md.
  */
 export const KIT_BASE_RUPEES = 0.85
 export const KIT_GST_RATE = 0.18

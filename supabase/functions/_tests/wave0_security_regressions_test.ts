@@ -34,7 +34,7 @@ Deno.test('pricing: planFromMemberType("test") charges full price (no TEST_PAISE
 })
 
 Deno.test('pricing: corporate and other use catalog paise (not a test tier)', () => {
-  assertEquals(planFromMemberType('corporate').amountPaise, 200)
+  assertEquals(planFromMemberType('corporate').amountPaise, 100)
   assertEquals(planFromMemberType('other').amountPaise, FULL_PAISE)
   assertEquals(planFromMemberType(undefined).amountPaise, FULL_PAISE)
   assertEquals(planFromMemberType(null).amountPaise, FULL_PAISE)

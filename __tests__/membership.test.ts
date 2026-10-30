@@ -69,16 +69,16 @@ describe('organization email', () => {
 })
 
 describe('membership plans', () => {
-  it('prices corporate membership at the test catalog ₹2', () => {
+  it('prices corporate membership at ₹1', () => {
     expect(planFromMemberType('corporate')).toBe('annual_corporate')
-    expect(rupeesForPlan('annual_corporate')).toBe(2)
-    expect(paiseForPlan('annual_corporate')).toBe(200)
+    expect(rupeesForPlan('annual_corporate')).toBe(1)
+    expect(paiseForPlan('annual_corporate')).toBe(100)
   })
 
   it('shows catalog compare-at pricing for corporate', () => {
-    expect(catalogRupeesForPlan('annual_corporate')).toBe(2)
+    expect(catalogRupeesForPlan('annual_corporate')).toBe(1)
     expect(corporateCompareAtRupees()).toBe(2)
-    expect(corporateSavingsRupees()).toBe(0)
+    expect(corporateSavingsRupees()).toBe(1)
   })
 
   it('keeps the full price for other', () => {

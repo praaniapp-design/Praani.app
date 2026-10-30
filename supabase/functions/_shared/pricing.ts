@@ -1,8 +1,7 @@
 /**
- * TEST PRICES — preview publish mock journeys only.
+ * Live test amounts on preview/content-v2.
  * Membership and kit amounts are the app catalog constants, not a second copy.
- * Restore membership ₹3,999 / ₹1,999 and kit ₹2,000 + 18% GST after journeys.
- * Do not merge to main until Bala says go live with real prices.
+ * Corporate ₹1 (100 paise), public ₹2 (200 paise). Kit total follows KitPricing.
  * See docs/TEST-PRICES.md.
  */
 import {
@@ -13,7 +12,7 @@ import { KIT_TOTAL_PAISE as KIT_CATALOG_TOTAL_PAISE } from '../../../constants/K
 
 export const FULL_PAISE = MEMBERSHIP_FULL_PAISE
 export const CORPORATE_PAISE = MEMBERSHIP_CORPORATE_PAISE
-/** Wellness kit charged total (base + GST). ₹1 / 100 paise in this test window. */
+/** Wellness kit charged total (base + GST). ₹1 / 100 paise. */
 export const KIT_ORDER_PAISE = KIT_CATALOG_TOTAL_PAISE
 
 export type MemberType = 'corporate' | 'other'
@@ -52,8 +51,8 @@ export function priceForPlan(plan: string | null | undefined): {
 /**
  * Optional live checkout override (server secrets only).
  * Pass Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE') from the Edge Function.
- * Catalog is already ₹2 in this test window. An override still replaces it when allowed.
- * Unset the secret and restore catalog constants to return to ₹3999/₹1999.
+ * Catalog is corporate ₹1 and public ₹2. An override still replaces the catalog amount when allowed.
+ * Unset MEMBERSHIP_CHECKOUT_PAISE to charge the catalog constants.
  * Checkout also requires MEMBERSHIP_CHECKOUT_PAISE_ALLOW=true, so a leftover
  * secret cannot change production prices by itself.
  * Never read from the request body — clients cannot spoof this.
