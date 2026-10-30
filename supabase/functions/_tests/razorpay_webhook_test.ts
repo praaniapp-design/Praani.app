@@ -17,7 +17,16 @@ const here = dirname(fromFileUrl(import.meta.url))
 const CAPTURE_HANDLERS = ['razorpay-webhook', 'verify-razorpay-payment']
 
 function handlerSource(name: string): string {
-  return Deno.readTextFileSync(join(here, `../${name}/index.ts`))
+  const dir = join(here, `../${name}`)
+  let src = Deno.readTextFileSync(join(dir, 'index.ts'))
+  // razorpay-webhook keeps HMAC comparison in signature.ts so tests can load
+  // it without the Supabase client. Scan that file too.
+  try {
+    src += `\n${Deno.readTextFileSync(join(dir, 'signature.ts'))}`
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) throw error
+  }
+  return src
 }
 
 Deno.test('capture handlers use the shared guarded helper', () => {
@@ -55,6 +64,15 @@ Deno.test('capture handlers compare signatures in constant time', () => {
   for (const name of CAPTURE_HANDLERS) {
     assertStringIncludes(handlerSource(name), 'timingSafeEqual')
   }
+})
+
+Deno.test('razorpay-webhook imports Buffer and rejects bad signatures with JSON 400', () => {
+  const src = handlerSource('razorpay-webhook')
+  assertStringIncludes(src, "import { Buffer } from 'node:buffer'")
+  assertStringIncludes(src, "JSON.stringify({ error: 'invalid signature' })")
+  assertStringIncludes(src, 'status: 400')
+  assertStringIncludes(src, 'rejectUnsignedWebhook(raw, sig, webhookSecret)')
+  assertStringIncludes(src, 'Deno.serve(handleRazorpayWebhook)')
 })
 
 Deno.test('duplicate capture records the payment without extending entitlement', () => {
