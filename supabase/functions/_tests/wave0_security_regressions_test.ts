@@ -33,8 +33,8 @@ Deno.test('pricing: planFromMemberType("test") charges full price (no TEST_PAISE
   assert(priced.amountPaise >= FULL_PAISE, 'test-tier spoof must not undercut full price')
 })
 
-Deno.test('pricing: corporate and other remain distinct and non-test', () => {
-  assertEquals(planFromMemberType('corporate').amountPaise, 199900)
+Deno.test('pricing: corporate and other use catalog paise (not a test tier)', () => {
+  assertEquals(planFromMemberType('corporate').amountPaise, 100)
   assertEquals(planFromMemberType('other').amountPaise, FULL_PAISE)
   assertEquals(planFromMemberType(undefined).amountPaise, FULL_PAISE)
   assertEquals(planFromMemberType(null).amountPaise, FULL_PAISE)

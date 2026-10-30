@@ -1,5 +1,19 @@
-export const FULL_PAISE = 399900
-export const CORPORATE_PAISE = 199900
+/**
+ * Live test amounts on preview/content-v2.
+ * Membership and kit amounts are the app catalog constants, not a second copy.
+ * Corporate ₹1 (100 paise), public ₹2 (200 paise). Kit total follows KitPricing.
+ * See docs/TEST-PRICES.md.
+ */
+import {
+  MEMBERSHIP_CORPORATE_PAISE,
+  MEMBERSHIP_FULL_PAISE,
+} from '../../../constants/MembershipPricing.ts'
+import { KIT_TOTAL_PAISE as KIT_CATALOG_TOTAL_PAISE } from '../../../constants/KitPricing.ts'
+
+export const FULL_PAISE = MEMBERSHIP_FULL_PAISE
+export const CORPORATE_PAISE = MEMBERSHIP_CORPORATE_PAISE
+/** Wellness kit charged total (base + GST). ₹1 / 100 paise. */
+export const KIT_ORDER_PAISE = KIT_CATALOG_TOTAL_PAISE
 
 export type MemberType = 'corporate' | 'other'
 
@@ -37,7 +51,8 @@ export function priceForPlan(plan: string | null | undefined): {
 /**
  * Optional live checkout override (server secrets only).
  * Pass Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE') from the Edge Function.
- * Set MEMBERSHIP_CHECKOUT_PAISE=200 for a ₹2 smoke test; unset to restore ₹3999/₹1999.
+ * Catalog is corporate ₹1 and public ₹2. An override still replaces the catalog amount when allowed.
+ * Unset MEMBERSHIP_CHECKOUT_PAISE to charge the catalog constants.
  * Checkout also requires MEMBERSHIP_CHECKOUT_PAISE_ALLOW=true, so a leftover
  * secret cannot change production prices by itself.
  * Never read from the request body — clients cannot spoof this.

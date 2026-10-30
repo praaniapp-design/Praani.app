@@ -7,6 +7,13 @@ import {
   corporateSavingsRupees,
 } from '../constants/MembershipPricing'
 import {
+  KIT_BASE_PAISE,
+  KIT_BASE_RUPEES,
+  KIT_GST_PAISE,
+  KIT_TOTAL_PAISE,
+  KIT_TOTAL_RUPEES,
+} from '../constants/KitPricing'
+import {
   formatIndianMobile,
   isValidIndianMobile,
   normalizeIndianMobile,
@@ -62,28 +69,38 @@ describe('organization email', () => {
 })
 
 describe('membership plans', () => {
-  it('prices corporate membership at ₹1,999', () => {
+  it('prices corporate membership at ₹1', () => {
     expect(planFromMemberType('corporate')).toBe('annual_corporate')
-    expect(rupeesForPlan('annual_corporate')).toBe(1999)
-    expect(paiseForPlan('annual_corporate')).toBe(199900)
+    expect(rupeesForPlan('annual_corporate')).toBe(1)
+    expect(paiseForPlan('annual_corporate')).toBe(100)
   })
 
   it('shows catalog compare-at pricing for corporate', () => {
-    expect(catalogRupeesForPlan('annual_corporate')).toBe(1999)
-    expect(corporateCompareAtRupees()).toBe(3999)
-    expect(corporateSavingsRupees()).toBe(2000)
+    expect(catalogRupeesForPlan('annual_corporate')).toBe(1)
+    expect(corporateCompareAtRupees()).toBe(2)
+    expect(corporateSavingsRupees()).toBe(1)
   })
 
   it('keeps the full price for other', () => {
     expect(planFromMemberType('other')).toBe('annual_full')
     expect(planFromMemberType(null)).toBe('annual_full')
-    expect(rupeesForPlan('annual_full')).toBe(3999)
+    expect(rupeesForPlan('annual_full')).toBe(2)
   })
 
   it('maps unknown and legacy test types to full price', () => {
     expect(planFromMemberType(null)).toBe('annual_full')
     expect(planFromMemberType('test')).toBe('annual_full')
-    expect(rupeesForPlan('annual_full')).toBe(3999)
-    expect(rupeesForPlan('annual_test')).toBe(3999)
+    expect(rupeesForPlan('annual_full')).toBe(2)
+    expect(rupeesForPlan('annual_test')).toBe(2)
+  })
+})
+
+describe('kit catalog (test prices)', () => {
+  it('charges ₹1 total: 85 paise base + 15 paise GST', () => {
+    expect(KIT_BASE_RUPEES).toBe(0.85)
+    expect(KIT_BASE_PAISE).toBe(85)
+    expect(KIT_GST_PAISE).toBe(15)
+    expect(KIT_TOTAL_PAISE).toBe(100)
+    expect(KIT_TOTAL_RUPEES).toBe(1)
   })
 })
