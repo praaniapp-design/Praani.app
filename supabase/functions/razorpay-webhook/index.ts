@@ -1,5 +1,4 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { createHmac, timingSafeEqual } from 'node:crypto'
 import {
   applyPaidMemberType,
   captureCreatedOrder,
@@ -7,17 +6,9 @@ import {
   planCapture,
 } from '../_shared/capture.ts'
 import { alertDuplicatePayment } from '../_shared/opsDuplicateAlert.ts'
+import { rejectUnsignedWebhook } from './signature.ts'
 
-function signaturesMatch(expected: string, actual: string): boolean {
-  const a = Buffer.from(expected)
-  const b = Buffer.from(actual)
-  if (a.length !== b.length) {
-    return false
-  }
-  return timingSafeEqual(a, b)
-}
-
-Deno.serve(async (req) => {
+export async function handleRazorpayWebhook(req: Request): Promise<Response> {
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
   const webhookSecret = Deno.env.get('RAZORPAY_WEBHOOK_SECRET') ?? ''
@@ -28,9 +19,9 @@ Deno.serve(async (req) => {
 
   const raw = await req.text()
   const sig = req.headers.get('X-Razorpay-Signature') ?? ''
-  const expected = createHmac('sha256', webhookSecret).update(raw).digest('hex')
-  if (!signaturesMatch(expected, sig)) {
-    return new Response('invalid signature', { status: 400 })
+  const rejected = rejectUnsignedWebhook(raw, sig, webhookSecret)
+  if (rejected) {
+    return rejected
   }
 
   let event: {
@@ -167,4 +158,6 @@ Deno.serve(async (req) => {
   return new Response(JSON.stringify({ ok: true }), {
     headers: { 'Content-Type': 'application/json' },
   })
-})
+}
+
+Deno.serve(handleRazorpayWebhook)
