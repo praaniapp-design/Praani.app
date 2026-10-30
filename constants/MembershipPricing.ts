@@ -1,7 +1,14 @@
-/** Yearly membership (INR). Amounts charged as-is — no extra GST line. */
+/**
+ * Yearly membership (INR). Amounts charged as-is — no extra GST line.
+ *
+ * TEST PRICES — preview publish mock journeys only.
+ * Restore MEMBERSHIP_FULL_RUPEES = 3999 and MEMBERSHIP_CORPORATE_RUPEES = 1999
+ * after journeys. Do not merge to main until Bala says go live with real prices.
+ * See docs/TEST-PRICES.md.
+ */
 
-export const MEMBERSHIP_FULL_RUPEES = 3999
-export const MEMBERSHIP_CORPORATE_RUPEES = 1999
+export const MEMBERSHIP_FULL_RUPEES = 2
+export const MEMBERSHIP_CORPORATE_RUPEES = 2
 
 export const MEMBERSHIP_FULL_PAISE = MEMBERSHIP_FULL_RUPEES * 100
 export const MEMBERSHIP_CORPORATE_PAISE = MEMBERSHIP_CORPORATE_RUPEES * 100
@@ -40,7 +47,7 @@ export function corporateSavingsRupees(): number {
   return MEMBERSHIP_FULL_RUPEES - MEMBERSHIP_CORPORATE_RUPEES
 }
 
-/** Same as catalog — Corporate ₹1,999 / Public ₹3,999. */
+/** Same as catalog. TEST: both plans ₹2. Restore ₹1,999 / ₹3,999 after journeys. */
 export function rupeesForPlan(plan: MembershipPlan): number {
   return catalogRupeesForPlan(plan)
 }

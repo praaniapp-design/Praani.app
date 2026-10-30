@@ -20,7 +20,7 @@ import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { EarbudsGiftCard } from '../components/earbuds/EarbudsGiftCard'
 import { ProductCopy } from '../constants/ProductCopy'
-import { planFromMemberType, rupeesForPlan } from '../constants/MembershipPricing'
+import { paiseForPlan, planFromMemberType, rupeesForPlan } from '../constants/MembershipPricing'
 import type { MemberType } from '../constants/MembershipPricing'
 import { isIndianStateOrUt } from '../constants/IndianStates'
 import { useAppDispatch } from '../hooks/useAppDispatch'
@@ -319,7 +319,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       id: 'preview',
       razorpayPaymentId: 'pay_preview',
       razorpayOrderId: 'order_preview',
-      amountPaise: 199900,
+      amountPaise: paiseForPlan('annual_corporate'),
       plan: 'annual_corporate',
       periodEnd: null,
       paidAt: new Date().toISOString(),
@@ -1384,7 +1384,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         >
           <StudioCard>
             <Text style={styles.deferredLead}>
-              Corporate employee plan ₹1,999, or ₹3,999 for 12 months.
+              {`Corporate employee plan ₹${rupeesForPlan('annual_corporate').toLocaleString(
+                'en-IN'
+              )}, or ₹${rupeesForPlan('annual_full').toLocaleString('en-IN')} for 12 months.`}
             </Text>
             {memberType === 'corporate' ? (
               <Text style={styles.deferredKit}>Free Praani earbuds come with this plan.</Text>
