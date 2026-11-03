@@ -213,6 +213,12 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       setStatusReady(true)
       return
     }
+    // Never spin forever: if loading stalls, fall through to the error state.
+    const stall = setTimeout(() => {
+      setLoadFailed(true)
+      setNeedsSignIn((v) => (v === null ? false : v))
+      setStatusReady(true)
+    }, 12000)
     try {
       await ensureKitAuthSession()
       const supabase = getSupabase()
@@ -232,7 +238,10 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         setShipCity(existing.city)
         setShipState(existing.state)
         setShipPin(existing.pin)
-        setShipMobile(existing.mobile)
+        // Only the member's own typed claim number, and only if it is a real Indian mobile.
+        setShipMobile(isValidIndianMobile(existing.mobile) ? normalizeIndianMobile(existing.mobile) : '')
+        // Signed in with a claim on file: show it (left null, the screen spun forever).
+        setNeedsSignIn(false)
         setStatusReady(true)
         return
       }
@@ -255,7 +264,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       }
       if (mobile) {
         setAccountMobile(mobile)
-        setShipMobile((prev) => prev || mobile)
+        // Delivery mobile is never prefilled from the account: the member types it.
       }
       if (profile.organizationName) {
         setOrganizationName(profile.organizationName)
@@ -305,6 +314,8 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       setLoadFailed(true)
       setNeedsSignIn(false)
     } finally {
+      clearTimeout(stall)
+      setNeedsSignIn((v) => (v === null ? false : v))
       setStatusReady(true)
     }
   }, [displayName, username, preview])
@@ -448,6 +459,9 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         onChangeText={(t) => setShipMobile(t.replace(/\D/g, '').slice(0, 10))}
         keyboardType="number-pad"
         maxLength={10}
+        prefix="+91"
+        placeholder="10-digit mobile"
+        autoComplete="off"
         error={fieldErrors.mobile}
         required
         helper={C.mobileDifferentHint}
@@ -878,7 +892,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
           <View style={styles.accountStrip}>
             <Text style={styles.accountName}>{fullName || 'Member'}</Text>
             <Text style={styles.accountMeta}>
-              {[formatIndianMobile(accountMobile), emailDerivedOrg].filter(Boolean).join(' · ')}
+              {[isValidIndianMobile(accountMobile) ? formatIndianMobile(accountMobile) : '', emailDerivedOrg].filter(Boolean).join(' · ')}
             </Text>
           </View>
 

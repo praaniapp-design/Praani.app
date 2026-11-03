@@ -1,3 +1,4 @@
+import { phoneOtpEnabled } from './phoneOtpFlags'
 /**
  * MSG91 OTP Widget — Web SDK (custom UI / exposeMethods).
  * Loads otp-provider.js, then waits until window.sendOtp is exposed.
@@ -73,6 +74,9 @@ async function waitForSendOtp(
 }
 
 function loadScriptFrom(urls: string[], index = 0): Promise<void> {
+  if (!phoneOtpEnabled) {
+    return Promise.reject(new Error('Mobile sign-in is off. Use Google.'))
+  }
   if (typeof document === 'undefined') {
     return Promise.reject(new Error('MSG91 OTP is only available on web.'))
   }

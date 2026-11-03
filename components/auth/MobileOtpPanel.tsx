@@ -27,6 +27,7 @@ import {
 } from '../../services/auth/msg91OtpWidget'
 import { setPhoneOtpSession, getPhoneOtpSession } from '../../services/auth/phoneOtpSession'
 import { checkMemberPhone } from '../../services/billing/memberAuth'
+import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 import { getSupabase } from '../../services/billing/supabase'
 import { toUserFacingError } from '../../utils/userFacingError'
 
@@ -77,7 +78,13 @@ type Props = {
   showBrand?: boolean
 }
 
-export function MobileOtpPanel({
+export function MobileOtpPanel(props: React.ComponentProps<typeof MobileOtpPanelInner>): React.ReactElement | null {
+  // Phone OTP is off: no screen may ask for a mobile number to sign in.
+  if (!phoneOtpEnabled) return null
+  return <MobileOtpPanelInner {...props} />
+}
+
+function MobileOtpPanelInner({
   initialPhone = '',
   initialName = '',
   allowEditPhone = true,

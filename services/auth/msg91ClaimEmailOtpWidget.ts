@@ -1,3 +1,4 @@
+import { phoneOtpEnabled } from './phoneOtpFlags'
 /**
  * MSG91 OTP Widget — Welcome Kit claim organization EMAIL only.
  *
@@ -118,6 +119,9 @@ async function waitForSendOtp(
 }
 
 function loadScriptFrom(urls: string[], index = 0): Promise<void> {
+  if (!phoneOtpEnabled) {
+    return Promise.reject(new Error('Mobile sign-in is off. Use Google.'))
+  }
   if (typeof document === 'undefined') {
     return Promise.reject(new Error('Email OTP is only available on web.'))
   }

@@ -175,8 +175,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
   // backgroundMusicUrl: music URL when toggle ON + real scape selected
   // muteVoice: true when toggle ON + "Off" scape = complete silence (no music, no hold cue)
-  const backgroundMusicUrl = soundOn && selectedScape.url ? selectedScape.url : null
-  const muteVoice = soundOn && selectedScape.id === 'off'
+  // Breathing is voice-only: no ambient loop ever plays under the guidance.
+  const backgroundMusicUrl: string | null = null
+  const muteVoice = false
 
   useEffect(() => {
     if (params.resetFlowId) {
@@ -438,55 +439,8 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
           <View style={styles.topBarActions}>
             <VoiceMixRow mix={voiceMix} onChange={setVoiceMix} show={['voice', 'chime']} compact />
-            <PressScale
-              onPress={() => (soundOn ? setScapeMenuOpen((p) => !p) : toggleSound())}
-              accessibilityLabel={
-                soundOn ? `Sound: ${selectedScape.title}. Change` : 'Sound off. Turn on'
-              }
-              style={styles.soundPill}
-            >
-              <Icon
-                name={soundOn ? 'musical-notes' : 'volume-mute'}
-                size={16}
-                color={Theme.color.accent}
-              />
-              <DsText variant="caption" style={styles.soundSelectText}>
-                {soundOn ? selectedScape.title : 'Sound off'}
-              </DsText>
-            </PressScale>
-            {soundOn ? (
-              <PressScale
-                onPress={toggleSound}
-                accessibilityLabel="Mute sound"
-                style={styles.soundPill}
-              >
-                <DsText variant="caption" tone="secondary">
-                  Mute
-                </DsText>
-              </PressScale>
-            ) : null}
           </View>
         </View>
-
-        {soundOn && scapeMenuOpen ? (
-          <View style={styles.scapeMenu}>
-            {CURATED_SCAPES.map((s) => {
-              const active = s.id === selectedScape.id
-              return (
-                <TouchableOpacity
-                  key={s.id}
-                  style={[styles.scapeMenuItem, active && styles.scapeMenuItemOn]}
-                  onPress={() => pickScape(s)}
-                  activeOpacity={0.85}
-                >
-                  <Text style={[styles.scapeMenuItemText, active && styles.scapeMenuItemTextOn]}>
-                    {s.title}
-                  </Text>
-                </TouchableOpacity>
-              )
-            })}
-          </View>
-        ) : null}
 
         <View style={styles.exerciseFlex}>
           <BreathingExercise

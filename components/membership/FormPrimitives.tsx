@@ -30,6 +30,10 @@ type FieldProps = {
   error?: string | null
   helper?: string | null
   required?: boolean
+  /** Fixed text shown before the input, e.g. +91. Not part of the value. */
+  prefix?: string
+  /** Browser autofill hint; 'off' stops stored values being filled in. */
+  autoComplete?: 'off' | 'tel-national' | 'email' | 'name'
 }
 
 export function FormSection({
@@ -66,6 +70,8 @@ export function FormField({
   error,
   helper,
   required,
+  prefix,
+  autoComplete,
 }: FieldProps) {
   const locked = Boolean(readOnly || disabled)
   return (
@@ -74,9 +80,13 @@ export function FormField({
         {label}
         {required ? <Text style={styles.required}> *</Text> : null}
       </Text>
+      <View style={prefix ? styles.prefixRow : undefined}>
+      {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
       <TextInput
+        autoComplete={autoComplete}
         style={[
           styles.input,
+          prefix ? styles.inputWithPrefix : null,
           multiline && styles.inputMulti,
           locked && styles.inputReadOnly,
           error ? styles.inputError : null,
@@ -95,6 +105,7 @@ export function FormField({
         accessibilityHint={error ?? undefined}
         secureTextEntry={secureTextEntry}
       />
+      </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {!error && helper ? <Text style={styles.helper}>{helper}</Text> : null}
     </View>
@@ -163,6 +174,16 @@ const styles = StyleSheet.create({
     color: PraaniTheme.ink,
     backgroundColor: PraaniTheme.card,
   },
+  prefixRow: { position: 'relative', justifyContent: 'center' },
+  prefix: {
+    position: 'absolute',
+    left: 14,
+    zIndex: 1,
+    fontFamily: HomeFonts.medium,
+    fontSize: 16,
+    color: PraaniTheme.muted,
+  },
+  inputWithPrefix: { paddingLeft: 52 },
   inputMulti: {
     minHeight: 88,
     textAlignVertical: 'top',

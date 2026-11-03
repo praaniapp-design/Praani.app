@@ -20,8 +20,9 @@ export function useServiceWorkerUpdate() {
         return
       }
 
-      if (registration.waiting) {
-        setWaitingWorker(registration.waiting)
+      void registration.update().catch(() => {})
+      if (registration.waiting && navigator.serviceWorker.controller) {
+        registration.waiting.postMessage({ type: 'SKIP_WAITING' })
       }
 
       registration.addEventListener('updatefound', () => {
@@ -31,7 +32,8 @@ export function useServiceWorkerUpdate() {
         }
         installing.addEventListener('statechange', () => {
           if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-            setWaitingWorker(registration.waiting)
+            // Apply right away (reloads via controllerchange) so no one keeps an old bundle.
+            ;(registration.waiting ?? installing).postMessage({ type: 'SKIP_WAITING' })
           }
         })
       })
