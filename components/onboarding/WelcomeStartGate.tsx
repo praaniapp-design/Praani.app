@@ -39,6 +39,8 @@ type Props = {
   onStart: () => void
   onSkip: () => void
   onSignIn: () => void
+  /** Off while phone OTP is switched off: no mobile field on the welcome gate. */
+  showMobile?: boolean
   /** First 60 seconds: play a reset before any sign-up. */
   onTryNow?: () => void
   /** Explicit, unticked-by-default opt-in to follow-up messages (shown once a mobile is typed). */
@@ -59,6 +61,7 @@ export function WelcomeStartGate({
   onStart,
   onSkip,
   onSignIn,
+  showMobile = true,
   onTryNow,
   consent = false,
   consentText,
@@ -210,6 +213,8 @@ export function WelcomeStartGate({
               accessibilityLabel={OB.nameLabel}
             />
 
+            {showMobile ? (
+            <>
             <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>{OB.mobileLabel}</Text>
             <View style={styles.phoneRow}>
               <View style={styles.prefix}>
@@ -242,6 +247,8 @@ export function WelcomeStartGate({
                 </View>
                 <Text style={styles.consentText}>{consentText}</Text>
               </Pressable>
+            ) : null}
+            </>
             ) : null}
           </View>
 

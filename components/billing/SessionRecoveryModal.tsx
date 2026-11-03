@@ -5,6 +5,7 @@
  * Otherwise: re-verify mobile or continue as guest.
  */
 
+import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 import React, { useEffect, useRef, useState } from 'react'
 import { Modal, StyleSheet, Text, View } from 'react-native'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
@@ -135,12 +136,17 @@ export function SessionRecoveryModal(): React.ReactElement | null {
           <Text style={styles.emoji}>🔐</Text>
           <Text style={styles.title}>Session expired</Text>
           <Text style={styles.body}>
-            Your membership session has expired or couldn&apos;t be restored. Verify your mobile to
-            continue as a member.
+            {phoneOtpEnabled
+              ? 'Your membership session has expired or couldn\u2019t be restored. Verify your mobile to continue as a member.'
+              : 'Your membership session has expired or couldn\u2019t be restored. Sign in with Google to continue as a member.'}
           </Text>
 
           <View style={styles.actions}>
-            <Button label={ProductCopy.recovery.verifyToRestore} onPress={onRecover} fullWidth />
+            <Button
+              label={phoneOtpEnabled ? ProductCopy.recovery.verifyToRestore : 'Sign in to restore'}
+              onPress={onRecover}
+              fullWidth
+            />
             <Button
               label={ProductCopy.recovery.continueAsGuest}
               onPress={onDismiss}

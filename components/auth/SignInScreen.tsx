@@ -19,6 +19,7 @@ import { getSupabase } from '../../services/billing/supabase'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { setGoogleMember } from '../../redux/billingSlice'
 import { toUserFacingError } from '../../utils/userFacingError'
+import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 
 const C = Theme.color
 const G = ProductCopy.google
@@ -43,12 +44,14 @@ function Rise({ index, children }: { index: number; children: React.ReactNode })
 export function SignInScreen({
   returnPath,
   onBack,
-  mobile,
+  mobile: mobileProp,
   error,
   onGoogleSignedIn,
   preview = false,
 }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
+  // Phone OTP is off: the mobile panel is never offered.
+  const mobile = phoneOtpEnabled ? mobileProp : undefined
   const insets = useSafeAreaInsets()
   const now = useMemo(() => new Date(), [])
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -133,6 +136,9 @@ export function SignInScreen({
             <PraaniLogo size={40} />
             <Text variant="display" style={styles.title}>
               {G.title}
+            </Text>
+            <Text variant="heading" tone="secondary" style={styles.subtitle}>
+              {G.subtitle}
             </Text>
           </View>
         </Rise>
@@ -226,6 +232,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center' },
   intro: { marginBottom: 22 },
   title: { marginTop: 18 },
+  subtitle: { marginTop: 10, fontFamily: Theme.fonts.displayItalic },
   card: {
     borderRadius: 28,
     borderColor: 'rgba(143,209,168,0.2)',
@@ -240,17 +247,18 @@ const styles = StyleSheet.create({
   },
   google: {
     minHeight: 56,
+    paddingVertical: 14,
     borderRadius: 999,
     paddingHorizontal: 22,
     backgroundColor: C.elevated,
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.28)',
+    borderColor: 'rgba(143,209,168,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   googleWeb: {
     backgroundImage: `linear-gradient(180deg, ${C.elevated} 0%, ${C.bgAlt} 140%)`,
-    boxShadow: '0 12px 32px rgba(5,10,8,0.45), inset 0 1px 0 rgba(238,243,238,0.1)',
+    boxShadow: '0 0 0 1px rgba(143,209,168,0.12), 0 0 28px rgba(143,209,168,0.16), 0 12px 32px rgba(5,10,8,0.45), inset 0 1px 0 rgba(238,243,238,0.1)',
   } as object,
   googleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
   googleLabel: { fontFamily: Theme.fonts.textSemiBold, color: C.textPrimary },

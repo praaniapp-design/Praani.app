@@ -42,6 +42,7 @@ import { ensureKitAuthSession } from '../../services/billing/runBillingSync'
 import { clearPhoneOtpSession, phoneOtpSessionMatches } from '../../services/auth/phoneOtpSession'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
+import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 import { SignInScreen } from '../../components/auth/SignInScreen'
 import { GoogleReturn, isGoogleAuthUser } from '../../services/auth/googleIdentity'
 import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
@@ -253,7 +254,7 @@ export default function OnboardingFlow() {
 
   const onStart = () => {
     const typedName = persistName()
-    const typed = mobile.trim()
+    const typed = phoneOtpEnabled ? mobile.trim() : ''
 
     if (!typed) {
       enterAsGuest()
@@ -580,6 +581,7 @@ export default function OnboardingFlow() {
                 onStart={entryKind ? onSkip : onStart}
                 onSkip={onSkipLink}
                 onSignIn={onSignIn}
+                showMobile={phoneOtpEnabled}
                 consent={consent}
                 consentText={FOLLOWUP_CONSENT_TEXT}
                 onChangeConsent={setConsent}

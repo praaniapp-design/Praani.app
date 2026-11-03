@@ -1,3 +1,4 @@
+import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 import React from 'react'
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
@@ -28,7 +29,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
 
   const onContinue = () => {
     onClose()
-    if (!phoneKnown) {
+    if (phoneOtpEnabled && !phoneKnown) {
       openOtpVerifyScreen({ reason: 'payment-gate' })
     } else {
       openMembershipScreen()
@@ -36,7 +37,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
   }
 
   const title = lockedLabel ? `Keep ${lockedLabel} continuous` : P.title
-  const ctaLabel = !phoneKnown ? 'Verify mobile to join' : P.cta
+  const ctaLabel = phoneOtpEnabled && !phoneKnown ? 'Verify mobile to join' : P.cta
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -54,7 +55,7 @@ export function PaywallSheet({ visible, onClose, lockedLabel, freeProgress }: Pr
 
             <MembershipValueStack compact />
 
-            {!phoneKnown ? (
+            {phoneOtpEnabled && !phoneKnown ? (
               <View style={styles.phoneHint}>
                 <Icon name="phone-portrait-outline" size={16} color={PraaniTheme.primary} />
                 <Text style={styles.phoneHintText}>

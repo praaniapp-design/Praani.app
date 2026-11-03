@@ -10,7 +10,6 @@ import Navigation from '../navigation'
 import { installErrorHook } from '../services/monitoring/errorHook'
 import { BillingBootstrapRunner } from './billing/BillingBootstrapRunner'
 import { BillingPaywallProvider } from './billing/BillingPaywallProvider'
-import { ReminderMobilePrompt } from './auth/ReminderMobileScreen'
 import { SessionRecoveryModal } from './billing/SessionRecoveryModal'
 import { IosAddToHomeSheet } from './IosAddToHomeSheet'
 import { OfflineBanner } from './OfflineBanner'
@@ -41,7 +40,6 @@ export function AppShell() {
               <Navigation colorScheme={colorScheme} />
               <IosAddToHomeSheet />
               <SessionRecoveryModal />
-              <ReminderMobilePrompt />
             </PwaInstallProvider>
             <StatusBar style="light" />
           </PaperProvider>

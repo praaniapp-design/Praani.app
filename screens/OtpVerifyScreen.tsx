@@ -41,6 +41,7 @@ import {
 import { resetToMainHome } from '../utils/navigateToMain'
 import type { MainStackParamList } from '../types'
 import { toUserFacingError } from '../utils/userFacingError'
+import { phoneOtpEnabled } from '../services/auth/phoneOtpFlags'
 
 const CM = ProductCopy.membership
 
@@ -183,7 +184,7 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
     resetToMainHome(navigation)
   }
 
-  if (!skipping && reason !== 'signup') {
+  if (!skipping && (reason !== 'signup' || !phoneOtpEnabled)) {
     return (
       <SignInScreen
         returnPath={reason === 'payment-gate' ? GoogleReturn.membership : GoogleReturn.signIn}

@@ -12,5 +12,5 @@ if (!fs.existsSync(dist)) {
   process.exit(0)
 }
 
-fs.writeFileSync(redirectsPath, '/* /index.html 200\n', 'utf8')
+fs.writeFileSync(redirectsPath, '/login /signin 302\n/* /index.html 200\n', 'utf8')
 console.log('Wrote dist/_redirects for Cloudflare Pages SPA fallback')

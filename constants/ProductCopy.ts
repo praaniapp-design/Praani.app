@@ -506,6 +506,7 @@ export const ProductCopy = {
   },
   google: {
     title: 'Sign in',
+    subtitle: "Welcome back. One tap and you're in.",
     continue: 'Continue with Google',
     useMobile: 'Use mobile number',
     privacy: 'Used only to sign in.\nPraani has no employer view.',
