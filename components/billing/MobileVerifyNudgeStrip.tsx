@@ -13,6 +13,7 @@ import { ProductCopy } from '../../constants/ProductCopy'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
 import { dismissMobileNudge, selectShowMobileNudge } from '../../redux/membershipPromptSlice'
+import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 import { openOtpVerifyScreen } from '../../services/billing/membershipNav'
 import { Icon } from '../ui/Icon'
 
@@ -28,7 +29,7 @@ export function MobileVerifyNudgeStrip(): React.ReactElement | null {
   const show = useAppSelector(selectShowMobileNudge)
   const shownCount = useAppSelector((s) => s.membershipPrompt.mobileNudgeShownCount)
 
-  if (!show) {
+  if (!phoneOtpEnabled || !show) {
     return null
   }
 

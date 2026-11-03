@@ -162,7 +162,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const phoneOtpSkipped = useAppSelector((s) => s.billing?.phoneOtpSkipped ?? false)
   const { isInstalled, isPhoneOrTablet, requestInstall } = usePwaInstall()
   const signInMode = route.params?.mode === 'signIn'
-  const verifyMobileMode = route.params?.mode === 'verifyMobile'
+  const verifyMobileMode = phoneOtpEnabled && route.params?.mode === 'verifyMobile'
   const previewPostPay = isLocalPostPayPreview(route.params?.mode)
 
   // Shared /membership link honoured — forget it so reloading '/' later stays on Home.
