@@ -1,0 +1,74 @@
+/**
+ * Google member identity. No live Supabase.
+ * deno test --allow-read supabase/functions/_tests/google_member_test.ts
+ */
+import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts'
+import { dirname, fromFileUrl, join } from 'https://deno.land/std@0.224.0/path/mod.ts'
+import {
+  authEmailOf,
+  googleMemberUsername,
+  isGoogleAuthUser,
+  isGoogleMemberUsername,
+  memberNeedsMobile,
+} from '../_shared/googleMember.ts'
+
+const here = dirname(fromFileUrl(import.meta.url))
+
+Deno.test('google username fits member_accounts and is not a phone', () => {
+  const id = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
+  const username = googleMemberUsername(id)
+  assertEquals(username.length, 24)
+  assert(/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username))
+  assert(isGoogleMemberUsername(username))
+  assert(!/^[6-9]\d{9}$/.test(username))
+})
+
+Deno.test('google user detection and email', () => {
+  assert(
+    isGoogleAuthUser({
+      id: '1',
+      app_metadata: { provider: 'google' },
+      email: 'member@gmail.com',
+    })
+  )
+  assert(
+    isGoogleAuthUser({
+      id: '1',
+      identities: [{ provider: 'google' }],
+    })
+  )
+  assert(!isGoogleAuthUser({ id: '1', app_metadata: { provider: 'email' } }))
+  assertEquals(authEmailOf({ email: 'Member@Gmail.com' }), 'member@gmail.com')
+  assertEquals(authEmailOf({ email: '9999999999@members.local' }), null)
+})
+
+Deno.test('reminder mobile is optional until a real Indian mobile is stored', () => {
+  assert(memberNeedsMobile({ username: googleMemberUsername('abc') }))
+  assert(!memberNeedsMobile({ username: '9845012345' }))
+  assert(!memberNeedsMobile({ username: 'g012345678901234567890123', reminder_mobile: '9845012345' }))
+})
+
+Deno.test('member-auth links Google without replacing the session', () => {
+  const src = Deno.readTextFileSync(join(here, '../member-auth/index.ts'))
+  assert(src.includes("action === 'link-google'"))
+  assert(src.includes("action === 'save-reminder-mobile'"))
+  assert(src.includes('ensureGoogleMember'))
+  assert(src.includes("member.auth_provider ?? '') === 'google'"))
+})
+
+Deno.test('razorpay create and verify do not require a phone', () => {
+  const create = Deno.readTextFileSync(join(here, '../create-razorpay-order/index.ts'))
+  const verify = Deno.readTextFileSync(join(here, '../verify-razorpay-payment/index.ts'))
+  assert(create.includes('Sign in before paying.'))
+  assert(!create.includes('Sign in with your mobile number before paying.'))
+  assert(create.includes('payer_email'))
+  assert(create.includes('ensureGoogleMember'))
+  assert(verify.includes('payer_email'))
+  assert(verify.includes('ensureGoogleMember'))
+})
+
+Deno.test('welcome kit claim stores the Google account email', () => {
+  const src = Deno.readTextFileSync(join(here, '../submit-welcome-kit-claim/index.ts'))
+  assert(src.includes('account_email'))
+  assert(src.includes('workEmailDeclared'))
+})

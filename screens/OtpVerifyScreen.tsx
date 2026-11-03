@@ -24,6 +24,8 @@ import type { StackScreenProps } from '@react-navigation/stack'
 import { useAppDispatch } from '../hooks/useAppDispatch'
 import { useAppSelector } from '../hooks/useAppSelector'
 import { MobileOtpPanel } from '../components/auth/MobileOtpPanel'
+import { SignInScreen } from '../components/auth/SignInScreen'
+import { GoogleReturn } from '../services/auth/googleIdentity'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { ProductCopy } from '../constants/ProductCopy'
@@ -39,13 +41,15 @@ import {
 import { resetToMainHome } from '../utils/navigateToMain'
 import type { MainStackParamList } from '../types'
 import { toUserFacingError } from '../utils/userFacingError'
+import { phoneOtpEnabled } from '../services/auth/phoneOtpFlags'
 
 const CM = ProductCopy.membership
 
 type Props = StackScreenProps<MainStackParamList, 'OtpVerify'>
 
 export function OtpVerifyScreen({ route, navigation }: Props) {
-  const { phone, reason, returnTo } = route.params ?? {}
+  const { phone, reason: reasonParam, returnTo } = route.params ?? {}
+  const reason = reasonParam ?? 'signin'
   const dispatch = useAppDispatch()
   const phoneTrust = useAppSelector(selectPhoneTrust)
   const displayName = useAppSelector((s) => s.billing?.displayName ?? null)
@@ -178,6 +182,43 @@ export function OtpVerifyScreen({ route, navigation }: Props) {
       return
     }
     resetToMainHome(navigation)
+  }
+
+  if (!skipping && (reason !== 'signup' || !phoneOtpEnabled)) {
+    return (
+      <SignInScreen
+        returnPath={reason === 'payment-gate' ? GoogleReturn.membership : GoogleReturn.signIn}
+        onBack={handleClose}
+        error={error}
+        onGoogleSignedIn={() => {
+          if (reason === 'payment-gate') {
+            navigation.replace('KitJoin', { mode: 'join' })
+          } else if (returnTo) {
+            navigation.replace(returnTo as keyof MainStackParamList as any)
+          } else {
+            resetToMainHome(navigation)
+          }
+        }}
+        mobile={
+          <MobileOtpPanel
+            initialPhone={phone}
+            initialName={displayName ?? ''}
+            allowEditPhone={!phone}
+            allowEditName
+            requireName={!displayName}
+            allowSkip={false}
+            requireExistingMember={reason === 'signin'}
+            autoSend={!phone}
+            title=""
+            subtitle=""
+            onVerified={handleVerified}
+            onNotRegistered={(p) => {
+              navigation.replace('OtpVerify', { phone: p, reason: 'signup', returnTo })
+            }}
+          />
+        }
+      />
+    )
   }
 
   if (skipping) {

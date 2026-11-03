@@ -1,3 +1,4 @@
+import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 import { RenewalGiftCard } from '../../moment/next/components/RenewalGiftCard'
 import * as React from 'react'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -298,7 +299,7 @@ export default function ProfileScreen({ navigation }: Props) {
           <AccountSection
             onJoinPress={isPro ? undefined : openMembership}
             onVerifyMobilePress={
-              !phoneTrust.isTrustedOnThisInstall
+              phoneOtpEnabled && !phoneTrust.isTrustedOnThisInstall
                 ? () => openMain().navigate('KitJoin', { mode: 'verifyMobile' })
                 : undefined
             }

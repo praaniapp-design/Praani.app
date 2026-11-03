@@ -3,8 +3,10 @@ import { BACKEND_V2 } from './backendCompat'
 import { Platform } from 'react-native'
 import { MEMBERSHIP_PRODUCT_NAME, planFromMemberType } from '../../constants/MembershipPricing'
 import type { MemberType, MembershipPlan } from '../../constants/MembershipPricing'
+import { authEmailOf, isGoogleAuthUser } from '../auth/googleIdentity'
 import { edgeFunctionErrorMessage } from './edgeFunctionError'
 import { getOrCreateInstallId } from './installId'
+import { linkGoogleMember } from './memberAuth'
 
 type OrderResponse = {
   orderId: string
@@ -99,8 +101,12 @@ export async function startMembershipCheckout(
     data: { session },
   } = await supabase.auth.getSession()
   if (!session?.access_token) {
-    throw new Error('Sign in with your mobile number before paying.')
+    throw new Error('Sign in before paying.')
   }
+  if (isGoogleAuthUser(session.user)) {
+    await linkGoogleMember(supabase)
+  }
+  const payerEmail = authEmailOf(session.user)
 
   // Load script in parallel with order creation.
   const scriptReady = loadRazorpayScript()
@@ -151,11 +157,12 @@ export async function startMembershipCheckout(
       description: `Membership · ₹${chargedRupees.toLocaleString('en-IN')}`,
       order_id: data.orderId,
       theme: { color: '#2E5E4E' },
-      ...(hasTrustedContact || prefillName
+      ...(hasTrustedContact || prefillName || payerEmail
         ? {
             prefill: {
               ...(hasTrustedContact ? { contact: contactDigits } : {}),
               ...(prefillName ? { name: prefillName } : {}),
+              ...(payerEmail ? { email: payerEmail } : {}),
             },
           }
         : {}),

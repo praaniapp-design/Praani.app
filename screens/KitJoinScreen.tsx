@@ -35,6 +35,8 @@ import {
   setEntitlements,
   setVerifiedIdentity,
   setMemberSessionActive,
+  setGoogleMember,
+  rememberGoogleMobile,
 } from '../redux/billingSlice'
 import { completeOnboarding } from '../redux/moodSlice'
 import { getOrCreateInstallId } from '../services/billing/installId'
@@ -47,7 +49,12 @@ import {
   registerMember,
   saveBillingDetails,
   verifyMemberOtpToken,
+  linkGoogleMember,
+  saveJoinIdentity,
+  saveReminderMobile,
 } from '../services/billing/memberAuth'
+import { GoogleReturn, isGoogleAuthUser, isGoogleMemberUsername } from '../services/auth/googleIdentity'
+import { SignInScreen } from '../components/auth/SignInScreen'
 import {
   getPhoneOtpSession,
   phoneOtpSessionMatches,
@@ -82,6 +89,30 @@ import { leaveToMainOrBack, resetToMainHome } from '../utils/navigateToMain'
 import { showUserMessage } from '../utils/showUserMessage'
 import { toUserFacingError } from '../utils/userFacingError'
 import { reportError } from '../services/monitoring/reportError'
+import { phoneOtpEnabled } from '../services/auth/phoneOtpFlags'
+import { deriveOrganizationFromEmail } from '../services/billing/claimRules'
+
+/** Plan picked before the Google redirect, so the person lands back on details. */
+const PENDING_PLAN_KEY = '@praani/pending_join_plan_v1'
+function rememberPendingPlan(plan: string | null): void {
+  try {
+    if (typeof sessionStorage === 'undefined') return
+    if (plan) sessionStorage.setItem(PENDING_PLAN_KEY, plan)
+    else sessionStorage.removeItem(PENDING_PLAN_KEY)
+  } catch {
+    /* ignore */
+  }
+}
+function takePendingPlan(): string | null {
+  try {
+    if (typeof sessionStorage === 'undefined') return null
+    const v = sessionStorage.getItem(PENDING_PLAN_KEY)
+    sessionStorage.removeItem(PENDING_PLAN_KEY)
+    return v
+  } catch {
+    return null
+  }
+}
 
 const C = ProductCopy.membership
 
@@ -222,6 +253,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [claimed, setClaimed] = useState(false)
   const [claimStatus, setClaimStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [googleSignedIn, setGoogleSignedIn] = useState(false)
+  const googleLinked = useRef(false)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [justPaid, setJustPaid] = useState(previewPostPay)
   const [paidSummary, setPaidSummary] = useState<CapturedPaymentSummary | null>(null)
@@ -361,8 +394,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (profile.fullName) {
       setName(profile.fullName)
     }
-    if (profile.username) {
-      setMobile(profile.username)
+    const profilePhone = isGoogleMemberUsername(profile.username)
+      ? normalizeIndianMobile(profile.reminderMobile || '')
+      : normalizeIndianMobile(profile.reminderMobile || profile.username || '')
+    if (isValidIndianMobile(profilePhone)) {
+      setMobile(profilePhone)
     }
     if (profile.organizationName) {
       setOrganization(profile.organizationName)
@@ -392,8 +428,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
     if (profile.billingMobile) {
       setFulfillment((prev) => ({ ...prev, mobile: profile.billingMobile || prev.mobile }))
-    } else if (profile.username) {
-      setFulfillment((prev) => ({ ...prev, mobile: profile.username || prev.mobile }))
+    } else if (isValidIndianMobile(profilePhone)) {
+      setFulfillment((prev) => ({ ...prev, mobile: profilePhone }))
     }
     if (profile.billingEmployeeId) {
       setFulfillment((prev) => ({
@@ -413,6 +449,31 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
     let payment = await fetchLatestCapturedPayment(supabase)
     const { data: sessionData } = await supabase.auth.getSession()
+    const google = isGoogleAuthUser(sessionData.session?.user)
+    setGoogleSignedIn(google)
+    if (google) {
+      const pendingPlan = takePendingPlan()
+      if ((pendingPlan === 'corporate' || pendingPlan === 'other') && !Boolean(payment) && !isPro) {
+        setMemberType(pendingPlan)
+        setFlow((current) => (current === 'plan' || current === 'signIn' ? 'details' : current))
+      }
+    }
+    if (google && !googleLinked.current) {
+      try {
+        const linked = await linkGoogleMember(supabase)
+        googleLinked.current = true
+        if (linked.fullName) setName((current) => current || linked.fullName || '')
+        dispatch(
+          setGoogleMember({
+            email: linked.authEmail,
+            name: linked.fullName,
+            needsMobile: Boolean(linked.needsMobile),
+          })
+        )
+      } catch {
+        googleLinked.current = false
+      }
+    }
     if (!payment && sessionData.session) {
       const recovered = await recoverOpenPayment(supabase)
       if (recovered === 'captured') {
@@ -658,13 +719,17 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (!memberType) {
       next.plan = C.errors.plan
     }
-    if (name.trim().length < 2) {
+    if (phoneOtpEnabled && name.trim().length < 2) {
       next.name = C.errors.name
     }
-    if (!isValidIndianMobile(mobile)) {
+    if (!phoneOtpEnabled) {
+      // Google-only: no mobile at payment. Real name + mobile come on the earbuds form.
+    } else if (mobile.trim() && !isValidIndianMobile(mobile)) {
+      next.mobile = C.errors.mobile
+    } else if (!googleSignedIn && !isValidIndianMobile(mobile)) {
       next.mobile = C.errors.mobile
     }
-    if (memberType === 'corporate' && !organization.trim()) {
+    if (phoneOtpEnabled && memberType === 'corporate' && !organization.trim()) {
       next.organization = C.errors.organization
     }
     if (memberType === 'corporate') {
@@ -746,6 +811,38 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setBusy(true)
     try {
       await ensureKitAuthSession()
+      if (googleSignedIn) {
+        await linkGoogleMember(supabase)
+        await saveJoinIdentity(supabase, {
+          fullName: name.trim(),
+          organizationName:
+            organization.trim() ||
+            (memberType === 'corporate' ? deriveOrganizationFromEmail(workEmail.trim()) : ''),
+          workEmail: workEmail.trim(),
+          workEmailDeclared,
+        })
+        if (phoneOtpEnabled && isValidIndianMobile(digits)) {
+          await saveReminderMobile(supabase, digits)
+          dispatch(rememberGoogleMobile(digits))
+        }
+        dispatch(
+          setGoogleMember({
+            email: null,
+            name: name.trim() || null,
+            needsMobile: false,
+          })
+        )
+        await runCheckout(supabase, memberType)
+        return
+      }
+      if (!phoneOtpEnabled) {
+        // Google is the only way in while phone OTP is off.
+        rememberPendingPlan(memberType)
+        setBusy(false)
+        setCheckoutStatus(null)
+        setFlow('signIn')
+        return
+      }
       const check = await checkMemberPhone(supabase, digits)
       const profile = await fetchMemberProfile(supabase)
       const signedInAsPhone =
@@ -1085,7 +1182,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
   // Existing member + phone already verified on this device → skip OTP screen.
   useEffect(() => {
-    if (flow !== 'signIn' || verifyMobileMode || previewPostPay) {
+    if (!phoneOtpEnabled || flow !== 'signIn' || verifyMobileMode || previewPostPay) {
       if (flow !== 'signIn') {
         silentSignInAttemptedRef.current = false
       }
@@ -1262,6 +1359,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
     setFieldErrors({})
     setMemberType((m) => (m === 'other' ? m : 'corporate'))
+    if (!phoneOtpEnabled && !googleSignedIn) {
+      rememberPendingPlan(memberType === 'other' ? 'other' : 'corporate')
+      setFlow('signIn')
+      return
+    }
     setFlow('details')
   }
 
@@ -1269,6 +1371,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setError(null)
     setFieldErrors({})
     setMemberType('other')
+    if (!phoneOtpEnabled && !googleSignedIn) {
+      rememberPendingPlan('other')
+      setFlow('signIn')
+      return
+    }
     setFlow('details')
   }
 
@@ -1394,6 +1501,69 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           </StudioCard>
         </StudioFormShell>
       </Animated.View>
+    )
+  }
+
+  if (flow === 'signIn' && !silentSignIn) {
+    return (
+      <SignInScreen
+        returnPath={GoogleReturn.membership}
+        error={error}
+        onBack={goBack}
+        onGoogleSignedIn={() => {
+          setGoogleSignedIn(true)
+          const pendingPlan = takePendingPlan()
+          if (pendingPlan === 'corporate' || pendingPlan === 'other') {
+            setMemberType(pendingPlan)
+            setFlow('details')
+            return
+          }
+          setFlow('plan')
+        }}
+        mobile={
+          <MobileOtpPanel
+            initialPhone={mobile}
+            initialName={name || displayName || ''}
+            allowEditPhone
+            allowEditName={false}
+            allowSkip={false}
+            requireExistingMember={!verifyMobileMode}
+            title=""
+            subtitle=""
+            notice={error}
+            onNameChange={(n) => setName(n)}
+            onPhoneChange={(p) => setMobile(p)}
+            onNotRegistered={
+              verifyMobileMode
+                ? undefined
+                : (phone) => {
+                    setMobile(phone)
+                    setError(ProductCopy.otp.notRegistered)
+                    setFlow('details')
+                  }
+            }
+            onReuseDeviceVerification={
+              verifyMobileMode
+                ? undefined
+                : (phone) => {
+                    void onSignInVerified(phone, '')
+                  }
+            }
+            onVerified={({ phone, accessToken, name: verifiedName }) => {
+              const resolvedName = verifiedName || name.trim() || displayName || ''
+              if (resolvedName) {
+                setName(resolvedName)
+                dispatch(setDisplayName(resolvedName))
+              }
+              if (verifyMobileMode) {
+                void onVerifyMobileDone(phone, accessToken)
+                return
+              }
+              void onSignInVerified(phone, accessToken)
+            }}
+          />
+        }
+      />
     )
   }
 
@@ -1764,6 +1934,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               <Text style={styles.orderChipPrice}>₹{price.toLocaleString('en-IN')}</Text>
             </View>
 
+            {phoneOtpEnabled ? (
             <FormSection title={C.sectionIdentity}>
               <FormField
                 label={C.fields.name}
@@ -1780,14 +1951,22 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 keyboardType="number-pad"
                 maxLength={10}
                 readOnly={Boolean(phoneOtpVerifiedPhone) || isPro}
-                required
+                required={!googleSignedIn}
                 error={fieldErrors.mobile}
-                helper={phoneOtpVerifiedPhone || isPro ? C.mobileReadOnlyHint : C.mobileVerifyHint}
+                helper={
+                  googleSignedIn
+                    ? undefined
+                    : phoneOtpVerifiedPhone || isPro
+                    ? C.mobileReadOnlyHint
+                    : C.mobileVerifyHint
+                }
               />
             </FormSection>
+            ) : null}
 
             {memberType === 'corporate' ? (
               <FormSection title={C.sectionOrganization}>
+                {phoneOtpEnabled ? (
                 <FormField
                   label={C.fields.organization}
                   value={organization}
@@ -1796,6 +1975,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   required
                   error={fieldErrors.organization}
                 />
+                ) : null}
                 <FormField
                   label={C.fields.workEmail}
                   value={workEmail}
@@ -1812,7 +1992,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   testID="join-work-email-declaration"
                 />
               </FormSection>
-            ) : (
+            ) : !phoneOtpEnabled ? null : (
               <>
                 <Pressable
                   onPress={() => setShowCompany((v) => !v)}

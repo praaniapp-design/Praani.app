@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isValidIndianMobile, normalizeIndianMobile } from './indianPhone'
+import { getOrCreateInstallId } from './installId'
 import { edgeFunctionErrorMessage } from './edgeFunctionError'
 import type { MemberType } from '../../constants/MembershipPricing'
 
@@ -19,6 +20,10 @@ export type MemberProfile = {
   billingPincode?: string | null
   billingMobile?: string | null
   billingEmployeeId?: string | null
+  authEmail?: string | null
+  authProvider?: 'google' | 'phone' | null
+  reminderMobile?: string | null
+  needsMobile?: boolean
 }
 
 type AuthPayload = MemberProfile & {
@@ -41,6 +46,10 @@ type AuthPayload = MemberProfile & {
   billingEmployeeId?: string | null
   pinUpdated?: boolean
   signInAgain?: boolean
+  authEmail?: string | null
+  authProvider?: 'google' | 'phone' | null
+  reminderMobile?: string | null
+  needsMobile?: boolean
 }
 
 async function invokeMemberAuth(
@@ -90,6 +99,10 @@ function toProfile(data: AuthPayload): MemberProfile {
     billingPincode: data.billingPincode ?? null,
     billingMobile: data.billingMobile ?? null,
     billingEmployeeId: data.billingEmployeeId ?? null,
+    authEmail: data.authEmail ?? null,
+    authProvider: data.authProvider ?? null,
+    reminderMobile: data.reminderMobile ?? null,
+    needsMobile: data.needsMobile,
   }
 }
 
@@ -343,4 +356,50 @@ export async function updateMemberName(supabase: SupabaseClient, fullName: strin
 
 export async function logoutMember(supabase: SupabaseClient): Promise<void> {
   await supabase.auth.signOut()
+}
+
+/** Attach the current Google session to member_accounts. Does not replace the session. */
+export async function linkGoogleMember(supabase: SupabaseClient): Promise<MemberProfile> {
+  const data = await invokeMemberAuth(supabase, {
+    action: 'link-google',
+    installId: await getOrCreateInstallId(),
+  })
+  if (data.ok === false) {
+    throw new Error(data.error ?? 'Could not start a signed-in session.')
+  }
+  return toProfile(data)
+}
+
+/** Optional mobile for reminders. Not a sign-in factor. */
+export async function saveReminderMobile(supabase: SupabaseClient, phone: string): Promise<void> {
+  const digits = normalizeIndianMobile(phone)
+  if (!isValidIndianMobile(digits)) {
+    throw new Error('Enter a valid mobile number.')
+  }
+  const data = await invokeMemberAuth(supabase, {
+    action: 'save-reminder-mobile',
+    phone: digits,
+  })
+  if (!data.ok) {
+    throw new Error(data.error ?? 'Could not save your mobile.')
+  }
+}
+
+/** Name, organization, and work-email declaration before a Google checkout. */
+export async function saveJoinIdentity(
+  supabase: SupabaseClient,
+  fields: {
+    fullName: string
+    organizationName?: string
+    workEmail?: string
+    workEmailDeclared?: boolean
+  }
+): Promise<void> {
+  await invokeMemberAuth(supabase, {
+    action: 'update-profile',
+    fullName: fields.fullName.trim(),
+    organizationName: fields.organizationName?.trim() ?? '',
+    workEmail: fields.workEmail?.trim() ?? '',
+    workEmailDeclared: fields.workEmailDeclared === true,
+  })
 }

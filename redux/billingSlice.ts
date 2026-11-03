@@ -39,6 +39,12 @@ export interface BillingState {
    * Triggers a recovery prompt to re-verify mobile.
    */
   sessionNeedsRecovery: boolean
+  /** google when the live session is Google OAuth. */
+  authProvider: 'google' | 'phone' | null
+  /** One skippable prompt after the first Google sign-in. */
+  showReminderMobile: boolean
+  googleReminderDismissed: boolean
+  reminderMobile: string | null
 }
 
 const initialState: BillingState = {
@@ -58,6 +64,10 @@ const initialState: BillingState = {
   isPhoneVerified: false,
   verifiedPhone: null,
   sessionNeedsRecovery: false,
+  authProvider: null,
+  showReminderMobile: false,
+  googleReminderDismissed: false,
+  reminderMobile: null,
 }
 
 const billingSlice = createSlice({
@@ -148,6 +158,37 @@ const billingSlice = createSlice({
     setSessionNeedsRecovery(state, action: PayloadAction<boolean>) {
       state.sessionNeedsRecovery = action.payload
     },
+    setGoogleMember(
+      state,
+      action: PayloadAction<{ email?: string | null; name?: string | null; needsMobile?: boolean }>
+    ) {
+      state.authProvider = 'google'
+      state.isPhoneVerified = true
+      state.sessionNeedsRecovery = false
+      const email = action.payload.email?.trim()
+      if (email) state.linkedEmail = email
+      const name = action.payload.name?.trim()
+      if (name) state.displayName = name
+      const ask = Boolean(action.payload.needsMobile) && !state.googleReminderDismissed
+      state.showReminderMobile = ask
+    },
+    dismissGoogleReminder(state) {
+      state.googleReminderDismissed = true
+      state.showReminderMobile = false
+    },
+    rememberGoogleMobile(state, action: PayloadAction<string>) {
+      const phone = String(action.payload ?? '')
+        .replace(/\D/g, '')
+        .slice(-10)
+      state.reminderMobile = phone || null
+      state.showReminderMobile = false
+      state.googleReminderDismissed = true
+      if (phone) {
+        state.username = phone
+        state.verifiedPhone = phone
+        state.phoneOtpVerifiedPhone = phone
+      }
+    },
     markPhoneOtpSkipped(state) {
       state.phoneOtpSkipped = true
       state.phoneOtpVerifiedPhone = null
@@ -199,6 +240,9 @@ export const {
   setMemberSessionActive,
   markMemberSessionActive,
   setSessionNeedsRecovery,
+  setGoogleMember,
+  dismissGoogleReminder,
+  rememberGoogleMobile,
   markPhoneOtpSkipped,
   clearPhoneOtpFlags,
   resetBilling,

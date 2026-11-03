@@ -1,4 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { isGoogleMemberUsername } from '../auth/googleIdentity'
+import { isValidIndianMobile } from './indianPhone'
 import { resolveMembershipValidUntil } from './membershipPeriod'
 
 const PRO_STATUSES = new Set(['active', 'trialing'])
@@ -28,7 +30,11 @@ export async function fetchEntitlements(supabase: SupabaseClient): Promise<Entit
     .eq('user_id', user.id)
     .maybeSingle()
 
-  const username = member?.username ?? null
+  const rawUsername = member?.username ?? null
+  const username =
+    rawUsername && !isGoogleMemberUsername(rawUsername) && isValidIndianMobile(rawUsername)
+      ? rawUsername
+      : null
   const fullName = member?.full_name ?? null
 
   const { data: payments } = await supabase
