@@ -213,6 +213,12 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       setStatusReady(true)
       return
     }
+    // Never spin forever: if loading stalls, fall through to the error state.
+    const stall = setTimeout(() => {
+      setLoadFailed(true)
+      setNeedsSignIn((v) => (v === null ? false : v))
+      setStatusReady(true)
+    }, 12000)
     try {
       await ensureKitAuthSession()
       const supabase = getSupabase()
@@ -234,6 +240,8 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         setShipPin(existing.pin)
         // Only the member's own typed claim number, and only if it is a real Indian mobile.
         setShipMobile(isValidIndianMobile(existing.mobile) ? normalizeIndianMobile(existing.mobile) : '')
+        // Signed in with a claim on file: show it (left null, the screen spun forever).
+        setNeedsSignIn(false)
         setStatusReady(true)
         return
       }
@@ -306,6 +314,8 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       setLoadFailed(true)
       setNeedsSignIn(false)
     } finally {
+      clearTimeout(stall)
+      setNeedsSignIn((v) => (v === null ? false : v))
       setStatusReady(true)
     }
   }, [displayName, username, preview])
@@ -882,7 +892,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
           <View style={styles.accountStrip}>
             <Text style={styles.accountName}>{fullName || 'Member'}</Text>
             <Text style={styles.accountMeta}>
-              {[formatIndianMobile(accountMobile), emailDerivedOrg].filter(Boolean).join(' · ')}
+              {[isValidIndianMobile(accountMobile) ? formatIndianMobile(accountMobile) : '', emailDerivedOrg].filter(Boolean).join(' · ')}
             </Text>
           </View>
 
