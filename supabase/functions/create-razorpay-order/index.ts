@@ -8,6 +8,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
+import { authEmailOf, ensureGoogleMember, isGoogleAuthUser } from '../_shared/googleMember.ts'
 import { applyCheckoutPaiseOverride, priceForPlan } from '../_shared/pricing.ts'
 
 Deno.serve(async (req) => {
@@ -39,16 +40,26 @@ Deno.serve(async (req) => {
   if (userErr || !user) return json({ error: 'Unauthorized' }, 401)
 
   const admin = createClient(supabaseUrl, serviceKey)
-  const { data: member } = await admin
+  const body = await req.json().catch(() => ({}))
+  const installIdEarly =
+    typeof body?.installId === 'string' ? body.installId.slice(0, 64) : undefined
+
+  let { data: member } = await admin
     .from('member_accounts')
-    .select('username')
+    .select('username, auth_email')
     .eq('user_id', user.id)
     .maybeSingle()
-  if (!member) {
-    return json({ error: 'Sign in with your mobile number before paying.' }, 403)
-  }
 
-  const body = await req.json().catch(() => ({}))
+  if (!member && isGoogleAuthUser(user)) {
+    const linked = await ensureGoogleMember(admin, user, installIdEarly ?? null)
+    if (!linked.ok) return json({ error: linked.error }, linked.status)
+    member = { username: linked.username, auth_email: linked.authEmail }
+  }
+  if (!member) {
+    return json({ error: 'Sign in before paying.' }, 403)
+  }
+  const payerEmail = String(member.auth_email ?? '').trim() || authEmailOf(user) || null
+
   // Client amount, memberType, discount, and period end are intentionally ignored.
   // priceForPlan is the only price authority.
   const priced = priceForPlan(typeof body?.plan === 'string' ? body.plan : '')
@@ -84,7 +95,7 @@ Deno.serve(async (req) => {
       plan: priced.plan,
     })
   }
-  const installId = typeof body?.installId === 'string' ? body.installId.slice(0, 64) : undefined
+  const installId = installIdEarly
   const idempotencyKey =
     typeof body?.idempotencyKey === 'string' ? body.idempotencyKey.trim().slice(0, 80) : ''
 
@@ -133,6 +144,7 @@ Deno.serve(async (req) => {
         plan: priced.plan,
         user_id: user.id,
         username: member.username,
+        email: payerEmail ?? '',
         member_type: priced.memberType,
         checkout_override: amountPaise !== priced.amountPaise ? '1' : '0',
       },
@@ -164,6 +176,7 @@ Deno.serve(async (req) => {
     status: 'created',
     plan: priced.plan,
     idempotency_key: idempotencyKey || null,
+    payer_email: payerEmail,
   })
 
   if (insertErr) {

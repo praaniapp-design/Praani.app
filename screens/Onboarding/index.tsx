@@ -42,6 +42,8 @@ import { ensureKitAuthSession } from '../../services/billing/runBillingSync'
 import { clearPhoneOtpSession, phoneOtpSessionMatches } from '../../services/auth/phoneOtpSession'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
+import { SignInScreen } from '../../components/auth/SignInScreen'
+import { GoogleReturn, isGoogleAuthUser } from '../../services/auth/googleIdentity'
 import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
 import { PraaniBudsStep } from '../../components/onboarding/PraaniBudsStep'
 import { MomentNowFlow } from '../../moment/next/components/MomentNowFlow'
@@ -126,6 +128,27 @@ export default function OnboardingFlow() {
     if (corporateRef.current) setStep('buds')
     else finishOnboarding()
   }, [finishOnboarding])
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return
+    const host = window.location.hostname
+    if ((host === 'localhost' || host === '127.0.0.1') && new URLSearchParams(window.location.search).get('preview') === 'signin') {
+      setStep('signIn')
+    }
+  }, [])
+
+  useEffect(() => {
+    const supabase = getSupabase()
+    if (!supabase) return undefined
+    let cancelled = false
+    void supabase.auth.getSession().then(({ data }) => {
+      if (cancelled || !isGoogleAuthUser(data.session?.user)) return
+      handOff()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [handOff])
   /** What we know about how this person arrived; no extra questions asked. */
   const answers = () => ({
     entry: entryKind ?? 'direct',
@@ -434,6 +457,41 @@ export default function OnboardingFlow() {
     )
   }
 
+  if (step === 'signIn') {
+    return (
+      <SignInScreen
+        returnPath={GoogleReturn.signIn}
+        error={mobileError}
+        onBack={() => {
+          setMobileError(null)
+          setStep('welcome')
+        }}
+        onGoogleSignedIn={() => handOff()}
+        mobile={
+          <MobileOtpPanel
+            showBrand={false}
+            allowEditPhone
+            allowSkip={false}
+            requireExistingMember
+            autoSend={false}
+            title=""
+            subtitle=""
+            onVerified={(payload) => {
+              void onMemberSignInVerified(payload)
+            }}
+            onNotRegistered={() => {
+              setMobileError(OB.signInNotRegistered)
+            }}
+            onPhoneChange={(p) => {
+              setMobile(p)
+              setMobileError(null)
+            }}
+          />
+        }
+      />
+    )
+  }
+
   return (
     <WelcomeAtmosphere showOrb={step === 'welcome' || step === 'otp'}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -453,40 +511,6 @@ export default function OnboardingFlow() {
                   onClose={() => setStep('welcome')}
                   onMore={() => setStep('welcome')}
                 />
-              </View>
-            ) : step === 'signIn' ? (
-              <View style={styles.stepPlain}>
-                <MobileOtpPanel
-                  showBrand={false}
-                  allowEditPhone
-                  allowSkip={false}
-                  requireExistingMember
-                  autoSend={false}
-                  title={OB.signInTitle}
-                  subtitle={OB.signInSub}
-                  onVerified={(payload) => {
-                    void onMemberSignInVerified(payload)
-                  }}
-                  onNotRegistered={() => {
-                    setMobileError(OB.signInNotRegistered)
-                  }}
-                  onPhoneChange={(p) => {
-                    setMobile(p)
-                    setMobileError(null)
-                  }}
-                />
-                {mobileError ? <Text style={styles.errorText}>{mobileError}</Text> : null}
-                <Pressable
-                  onPress={() => {
-                    setMobileError(null)
-                    setStep('welcome')
-                  }}
-                  style={styles.skipLink}
-                  accessibilityRole="button"
-                  accessibilityLabel="Back"
-                >
-                  <Text style={styles.skipText}>{OB.signInBack}</Text>
-                </Pressable>
               </View>
             ) : step === 'promise' ? (
               <View style={styles.stepSoft} testID="onboarding-privacy">

@@ -29,10 +29,12 @@ describe('store migration persist v17 expectations', () => {
     )
     expect(Object.keys(billingInitialState).sort()).toEqual(
       [
+        'authProvider',
         'bootstrapComplete',
         'deviceWelcomeComplete',
         'displayName',
         'entitlementsChecked',
+        'googleReminderDismissed',
         'installId',
         'isPhoneVerified',
         'isPro',
@@ -42,7 +44,9 @@ describe('store migration persist v17 expectations', () => {
         'phoneOtpSkipped',
         'phoneOtpVerifiedPhone',
         'planExpiresAt',
+        'reminderMobile',
         'sessionNeedsRecovery',
+        'showReminderMobile',
         'username',
         'verifiedPhone',
       ].sort()

@@ -14,6 +14,7 @@ import { PERSONAL_EMAIL_MESSAGE } from '../_shared/personalEmailDomains.ts'
 import { WORK_EMAIL_DECLARATION_VERSION } from '../_shared/workEmailDeclaration.ts'
 import { cleanMobile, cleanPin, validateDelivery } from '../_shared/claimRules.ts'
 import { isIndianStateOrUt } from '../_shared/indianStates.ts'
+import { authEmailOf, ensureGoogleMember, isGoogleAuthUser } from '../_shared/googleMember.ts'
 
 const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -94,6 +95,18 @@ Deno.serve(async (req) => {
   }
 
   const admin = createClient(supabaseUrl, serviceKey)
+
+  let accountEmail = authEmailOf(user)
+  if (isGoogleAuthUser(user)) {
+    const linked = await ensureGoogleMember(admin, user, null)
+    if (!linked.ok) {
+      return new Response(JSON.stringify({ error: linked.error }), {
+        status: linked.status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    accountEmail = linked.authEmail
+  }
 
   const { data: member } = await admin
     .from('member_accounts')
@@ -197,6 +210,7 @@ Deno.serve(async (req) => {
       state,
       pincode: pin,
       mobile: claimMobile,
+      account_email: accountEmail,
       status: 'pending',
       ...declaration,
     })

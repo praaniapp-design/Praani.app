@@ -35,6 +35,8 @@ import {
   setEntitlements,
   setVerifiedIdentity,
   setMemberSessionActive,
+  setGoogleMember,
+  rememberGoogleMobile,
 } from '../redux/billingSlice'
 import { completeOnboarding } from '../redux/moodSlice'
 import { getOrCreateInstallId } from '../services/billing/installId'
@@ -47,7 +49,12 @@ import {
   registerMember,
   saveBillingDetails,
   verifyMemberOtpToken,
+  linkGoogleMember,
+  saveJoinIdentity,
+  saveReminderMobile,
 } from '../services/billing/memberAuth'
+import { GoogleReturn, isGoogleAuthUser, isGoogleMemberUsername } from '../services/auth/googleIdentity'
+import { SignInScreen } from '../components/auth/SignInScreen'
 import {
   getPhoneOtpSession,
   phoneOtpSessionMatches,
@@ -222,6 +229,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [claimed, setClaimed] = useState(false)
   const [claimStatus, setClaimStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [googleSignedIn, setGoogleSignedIn] = useState(false)
+  const googleLinked = useRef(false)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [justPaid, setJustPaid] = useState(previewPostPay)
   const [paidSummary, setPaidSummary] = useState<CapturedPaymentSummary | null>(null)
@@ -361,8 +370,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (profile.fullName) {
       setName(profile.fullName)
     }
-    if (profile.username) {
-      setMobile(profile.username)
+    const profilePhone = isGoogleMemberUsername(profile.username)
+      ? normalizeIndianMobile(profile.reminderMobile || '')
+      : normalizeIndianMobile(profile.reminderMobile || profile.username || '')
+    if (isValidIndianMobile(profilePhone)) {
+      setMobile(profilePhone)
     }
     if (profile.organizationName) {
       setOrganization(profile.organizationName)
@@ -392,8 +404,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
     if (profile.billingMobile) {
       setFulfillment((prev) => ({ ...prev, mobile: profile.billingMobile || prev.mobile }))
-    } else if (profile.username) {
-      setFulfillment((prev) => ({ ...prev, mobile: profile.username || prev.mobile }))
+    } else if (isValidIndianMobile(profilePhone)) {
+      setFulfillment((prev) => ({ ...prev, mobile: profilePhone }))
     }
     if (profile.billingEmployeeId) {
       setFulfillment((prev) => ({
@@ -413,6 +425,24 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
     let payment = await fetchLatestCapturedPayment(supabase)
     const { data: sessionData } = await supabase.auth.getSession()
+    const google = isGoogleAuthUser(sessionData.session?.user)
+    setGoogleSignedIn(google)
+    if (google && !googleLinked.current) {
+      try {
+        const linked = await linkGoogleMember(supabase)
+        googleLinked.current = true
+        if (linked.fullName) setName((current) => current || linked.fullName || '')
+        dispatch(
+          setGoogleMember({
+            email: linked.authEmail,
+            name: linked.fullName,
+            needsMobile: Boolean(linked.needsMobile),
+          })
+        )
+      } catch {
+        googleLinked.current = false
+      }
+    }
     if (!payment && sessionData.session) {
       const recovered = await recoverOpenPayment(supabase)
       if (recovered === 'captured') {
@@ -661,7 +691,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (name.trim().length < 2) {
       next.name = C.errors.name
     }
-    if (!isValidIndianMobile(mobile)) {
+    if (mobile.trim() && !isValidIndianMobile(mobile)) {
+      next.mobile = C.errors.mobile
+    } else if (!googleSignedIn && !isValidIndianMobile(mobile)) {
       next.mobile = C.errors.mobile
     }
     if (memberType === 'corporate' && !organization.trim()) {
@@ -746,6 +778,28 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setBusy(true)
     try {
       await ensureKitAuthSession()
+      if (googleSignedIn) {
+        await linkGoogleMember(supabase)
+        await saveJoinIdentity(supabase, {
+          fullName: name.trim(),
+          organizationName: organization.trim(),
+          workEmail: workEmail.trim(),
+          workEmailDeclared,
+        })
+        if (isValidIndianMobile(digits)) {
+          await saveReminderMobile(supabase, digits)
+          dispatch(rememberGoogleMobile(digits))
+        }
+        dispatch(
+          setGoogleMember({
+            email: null,
+            name: name.trim() || null,
+            needsMobile: false,
+          })
+        )
+        await runCheckout(supabase, memberType)
+        return
+      }
       const check = await checkMemberPhone(supabase, digits)
       const profile = await fetchMemberProfile(supabase)
       const signedInAsPhone =
@@ -1397,6 +1451,63 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     )
   }
 
+  if (flow === 'signIn' && !silentSignIn) {
+    return (
+      <SignInScreen
+        returnPath={GoogleReturn.membership}
+        error={error}
+        onBack={goBack}
+        onGoogleSignedIn={() => {
+          setGoogleSignedIn(true)
+          setFlow('plan')
+        }}
+        mobile={
+          <MobileOtpPanel
+            initialPhone={mobile}
+            initialName={name || displayName || ''}
+            allowEditPhone
+            allowEditName={false}
+            allowSkip={false}
+            requireExistingMember={!verifyMobileMode}
+            title=""
+            subtitle=""
+            notice={error}
+            onNameChange={(n) => setName(n)}
+            onPhoneChange={(p) => setMobile(p)}
+            onNotRegistered={
+              verifyMobileMode
+                ? undefined
+                : (phone) => {
+                    setMobile(phone)
+                    setError(ProductCopy.otp.notRegistered)
+                    setFlow('details')
+                  }
+            }
+            onReuseDeviceVerification={
+              verifyMobileMode
+                ? undefined
+                : (phone) => {
+                    void onSignInVerified(phone, '')
+                  }
+            }
+            onVerified={({ phone, accessToken, name: verifiedName }) => {
+              const resolvedName = verifiedName || name.trim() || displayName || ''
+              if (resolvedName) {
+                setName(resolvedName)
+                dispatch(setDisplayName(resolvedName))
+              }
+              if (verifyMobileMode) {
+                void onVerifyMobileDone(phone, accessToken)
+                return
+              }
+              void onSignInVerified(phone, accessToken)
+            }}
+          />
+        }
+      />
+    )
+  }
+
   return (
     <Animated.View style={{ flex: 1, opacity: flowFade }}>
       <StudioFormShell
@@ -1780,9 +1891,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 keyboardType="number-pad"
                 maxLength={10}
                 readOnly={Boolean(phoneOtpVerifiedPhone) || isPro}
-                required
+                required={!googleSignedIn}
                 error={fieldErrors.mobile}
-                helper={phoneOtpVerifiedPhone || isPro ? C.mobileReadOnlyHint : C.mobileVerifyHint}
+                helper={
+                  googleSignedIn
+                    ? undefined
+                    : phoneOtpVerifiedPhone || isPro
+                    ? C.mobileReadOnlyHint
+                    : C.mobileVerifyHint
+                }
               />
             </FormSection>
 

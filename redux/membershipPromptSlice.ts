@@ -207,9 +207,13 @@ export function selectShowMobileNudge(state: {
     verifiedPhone?: string | null
     username?: string | null
     phoneOtpSkipped?: boolean | null
+    authProvider?: 'google' | 'phone' | null
   }
 }): boolean {
   if (state.billing.isPro) {
+    return false
+  }
+  if (state.billing.authProvider === 'google') {
     return false
   }
   // Same trust rule as Pay / content gates — never nudge once this install is trusted.

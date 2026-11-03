@@ -504,6 +504,18 @@ export const ProductCopy = {
     alreadyVerified: 'This mobile is already verified on this device.',
     notRegistered: 'No account for this mobile. Enter your name to join.',
   },
+  google: {
+    title: 'Sign in',
+    continue: 'Continue with Google',
+    useMobile: 'Use mobile number',
+    privacy: 'Used only to sign in.\nPraani has no employer view.',
+    reminderTitle: 'Add your mobile for reminders',
+    reminderContinue: 'Continue',
+    reminderSkip: 'Skip',
+    unavailable: 'Service unavailable.',
+    webOnly: 'Continue in the browser.',
+    signingIn: 'Signing you in',
+  },
   recovery: {
     continueAsGuest: 'Continue as guest',
     verifyToRestore: 'Verify mobile to restore',

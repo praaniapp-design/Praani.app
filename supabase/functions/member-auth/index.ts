@@ -11,6 +11,7 @@ import { isValidOrganizationEmail } from '../_shared/organizationEmail.ts'
 import { PERSONAL_EMAIL_MESSAGE } from '../_shared/personalEmailDomains.ts'
 import { WORK_EMAIL_DECLARATION_VERSION } from '../_shared/workEmailDeclaration.ts'
 import { clientIp, otpRules, takeRateLimit, tooManyMessage } from '../_shared/rateLimit.ts'
+import { ensureGoogleMember, memberNeedsMobile } from '../_shared/googleMember.ts'
 
 function cleanName(raw: unknown): string {
   return String(raw ?? '')
@@ -382,7 +383,7 @@ Deno.serve(async (req) => {
     const { data } = await admin
       .from('member_accounts')
       .select(
-        'username, full_name, organization_name, member_type, work_email, work_email_verified_at, pin_hash, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id'
+        'username, full_name, organization_name, member_type, work_email, work_email_verified_at, pin_hash, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id, auth_email, auth_provider, reminder_mobile'
       )
       .eq('user_id', user.id)
       .maybeSingle()
@@ -395,6 +396,10 @@ Deno.serve(async (req) => {
       workEmailVerified: Boolean(data?.work_email_verified_at && data?.work_email),
       workEmailVerifiedAt: data?.work_email_verified_at ?? null,
       hasPin: Boolean(data?.pin_hash),
+      authEmail: data?.auth_email ?? null,
+      authProvider: data?.auth_provider ?? null,
+      reminderMobile: data?.reminder_mobile ?? null,
+      needsMobile: data ? memberNeedsMobile(data) : false,
       billingCity: data?.billing_city ?? null,
       billingState: data?.billing_state ?? null,
       billingAddress: data?.billing_address ?? null,
@@ -503,12 +508,16 @@ Deno.serve(async (req) => {
 
     const { data: member } = await admin
       .from('member_accounts')
-      .select('user_id, full_name, organization_name, member_type')
+      .select('user_id, full_name, organization_name, member_type, auth_provider')
       .eq('username', phone)
       .maybeSingle()
 
     if (!member?.user_id) {
       return json({ error: 'No account for this mobile. Please register.' }, 404)
+    }
+
+    if (String(member.auth_provider ?? '') === 'google') {
+      return json({ error: 'Continue with Google.' }, 409)
     }
 
     const password = randomPassword()
@@ -610,6 +619,50 @@ Deno.serve(async (req) => {
     return json(issued.body)
   }
 
+  if (action === 'link-google') {
+    const user = await currentUser()
+    if (!user) return json({ error: 'Unauthorized' }, 401)
+    const installId = String(body?.installId ?? '')
+      .trim()
+      .slice(0, 64)
+    const linked = await ensureGoogleMember(admin, user, installId || null)
+    if (!linked.ok) return json({ error: linked.error }, linked.status)
+    return json({
+      ok: true,
+      username: linked.username,
+      fullName: linked.fullName,
+      organizationName: linked.organizationName,
+      memberType: linked.memberType,
+      workEmail: linked.workEmail,
+      authEmail: linked.authEmail,
+      authProvider: 'google',
+      needsMobile: linked.needsMobile,
+    })
+  }
+
+  if (action === 'save-reminder-mobile') {
+    const user = await currentUser()
+    if (!user) return json({ error: 'Unauthorized' }, 401)
+    const phone = cleanPhone(body?.phone)
+    if (!isValidIndianMobile(phone)) {
+      return json({ error: 'Enter a valid mobile number.' }, 400)
+    }
+    const { data: owner } = await admin
+      .from('member_accounts')
+      .select('user_id')
+      .eq('username', phone)
+      .maybeSingle()
+    if (owner?.user_id && owner.user_id !== user.id) {
+      return json({ error: 'This mobile is already registered.' }, 409)
+    }
+    const { error: saveErr } = await admin
+      .from('member_accounts')
+      .update({ reminder_mobile: phone, updated_at: new Date().toISOString() })
+      .eq('user_id', user.id)
+    if (saveErr) return json({ error: 'Could not save your mobile.' }, 500)
+    return json({ ok: true, reminderMobile: phone, needsMobile: false })
+  }
+
   const PIN_RETIRED = 'PIN sign-in is retired. Use mobile OTP to sign in.'
 
   if (
@@ -635,6 +688,29 @@ Deno.serve(async (req) => {
       patch.organization_name = cleanName(body.organizationName).slice(0, 160) || null
     }
     if (fullName) patch.full_name = fullName
+
+    if (typeof body?.workEmail === 'string') {
+      const workEmail = String(body.workEmail).trim().toLowerCase().slice(0, 160)
+      if (workEmail && !isValidOrganizationEmail(workEmail)) {
+        return json({ error: PERSONAL_EMAIL_MESSAGE }, 400)
+      }
+      if (workEmail) {
+        const { data: current } = await admin
+          .from('member_accounts')
+          .select('work_email')
+          .eq('user_id', user.id)
+          .maybeSingle()
+        const previous = String(current?.work_email ?? '')
+          .trim()
+          .toLowerCase()
+        patch.work_email = workEmail
+        if (previous !== workEmail) {
+          patch.work_email_verified_at = null
+          patch.work_email_pending = workEmail
+        }
+        Object.assign(patch, declarationFields(body))
+      }
+    }
 
     const { error: updErr } = await admin
       .from('member_accounts')

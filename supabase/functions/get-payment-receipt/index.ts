@@ -688,13 +688,19 @@ Deno.serve(async (req) => {
   const billingState = String(payment.billing_state ?? '').trim() || member?.billing_state || ''
   const billingAddress =
     String(payment.billing_address ?? '').trim() || member?.billing_address || ''
+  const asIndianMobile = (raw: unknown): string => {
+    const text = String(raw ?? '').trim()
+    if (!text || /^g[a-z0-9]{23}$/.test(text)) return ''
+    let digits = text.replace(/\D/g, '')
+    if (digits.startsWith('91') && digits.length === 12) digits = digits.slice(2)
+    return /^[6-9]\d{9}$/.test(digits) ? digits : ''
+  }
   const billingMobile =
-    String(payment.billing_mobile ?? '').trim() ||
-    member?.billing_mobile ||
-    member?.username ||
-    user.phone ||
-    ''
-  const mobile = member?.username || user.phone || ''
+    asIndianMobile(payment.billing_mobile) ||
+    asIndianMobile(member?.billing_mobile) ||
+    asIndianMobile(member?.username) ||
+    asIndianMobile(user.phone)
+  const mobile = asIndianMobile(member?.username) || asIndianMobile(user.phone) || billingMobile
   const organizationEmail = String(member?.work_email ?? '').trim()
 
   const { data: claim } = await admin

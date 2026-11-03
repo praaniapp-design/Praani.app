@@ -26,7 +26,13 @@ import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { ProductCopy } from '../constants/ProductCopy'
 import { useEntitlements } from '../hooks/useEntitlements'
-import { fetchMemberProfile } from '../services/billing/memberAuth'
+import { fetchMemberProfile, loginMemberWithOtp } from '../services/billing/memberAuth'
+import { getOrCreateInstallId } from '../services/billing/installId'
+import { isGoogleAuthUser, isGoogleMemberUsername, GoogleReturn } from '../services/auth/googleIdentity'
+import { SignInScreen } from '../components/auth/SignInScreen'
+import { MobileOtpPanel } from '../components/auth/MobileOtpPanel'
+import { useAppDispatch } from '../hooks/useAppDispatch'
+import { setMemberSessionActive } from '../redux/billingSlice'
 import {
   fetchOrgEmailVerifyStatus,
   resendOrgEmailOtp,
@@ -37,7 +43,7 @@ import {
   claimEmailCaptchaRenderId,
   releaseClaimEmailWidget,
 } from '../services/auth/msg91ClaimEmailOtpWidget'
-import { ensureKitAuthSession } from '../services/billing/runBillingSync'
+import { ensureKitAuthSession, refreshBillingEntitlements } from '../services/billing/runBillingSync'
 import { getSupabase } from '../services/billing/supabase'
 import {
   ClaimError,
@@ -112,6 +118,7 @@ function formatEta(date: Date): string {
 }
 
 export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement {
+  const dispatch = useAppDispatch()
   const leaveClaim = () => {
     if (navigation.canGoBack()) {
       navigation.goBack()
@@ -156,6 +163,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   const [justClaimed, setJustClaimed] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<DeliveryErrors>({})
   const [loadFailed, setLoadFailed] = useState(false)
+  const [needsSignIn, setNeedsSignIn] = useState<boolean | null>(preview ? false : null)
   const otpRef = useRef<TextInputType>(null)
   const sendLockRef = useRef(false)
   const verifyLockRef = useRef(false)
@@ -201,6 +209,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       setShipState('Karnataka')
       setShipPin('560038')
       setShipMobile('9845012345')
+      setNeedsSignIn(false)
       setStatusReady(true)
       return
     }
@@ -208,8 +217,10 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       await ensureKitAuthSession()
       const supabase = getSupabase()
       if (!supabase) {
+        setNeedsSignIn(true)
         return
       }
+      const { data: sessionData } = await supabase.auth.getSession()
       setLoadFailed(false)
       const existing = await fetchOwnHeadphoneClaim(supabase)
       if (existing) {
@@ -227,6 +238,14 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       }
       setAlreadyClaimed(false)
       const profile = await fetchMemberProfile(supabase)
+      const google =
+        isGoogleAuthUser(sessionData.session?.user) || profile.authProvider === 'google'
+      const phoneMember = isValidIndianMobile(
+        normalizeIndianMobile(
+          profile.reminderMobile || (isGoogleMemberUsername(profile.username) ? '' : profile.username || '')
+        )
+      )
+      setNeedsSignIn(!google && !phoneMember)
       const name = profile.fullName || displayName || ''
       const mobile = profile.billingMobile || profile.username || username || ''
 
@@ -284,6 +303,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     } catch {
       // Keep whatever is on screen, but tell the user the status could not load.
       setLoadFailed(true)
+      setNeedsSignIn(false)
     } finally {
       setStatusReady(true)
     }
@@ -303,6 +323,55 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
     const date = etaDate ? formatEta(etaDate) : formatEta(addDays(new Date(), 15))
     return C.claimSuccessBody.replace('{date}', date)
   }, [etaDate])
+
+  const onClaimPhone = async (payload: { phone: string; accessToken: string; name?: string }) => {
+    const supabase = getSupabase()
+    if (!supabase) {
+      throw new Error(C.errors.unavailable)
+    }
+    const profile = await loginMemberWithOtp(supabase, {
+      phone: payload.phone,
+      accessToken: payload.accessToken,
+      installId: await getOrCreateInstallId(),
+    })
+    dispatch(setMemberSessionActive({ phone: payload.phone, name: profile.fullName }))
+    await refreshBillingEntitlements(dispatch)
+    setNeedsSignIn(false)
+    await refresh()
+  }
+
+  if (!preview && needsSignIn !== false) {
+    if (needsSignIn !== true) {
+      return (
+        <View style={{ flex: 1, backgroundColor: PraaniTheme.canvas, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator color={PraaniTheme.primary} />
+        </View>
+      )
+    }
+    return (
+      <SignInScreen
+        returnPath={GoogleReturn.claim}
+        onBack={leaveClaim}
+        onGoogleSignedIn={() => {
+          setNeedsSignIn(false)
+          void refresh()
+        }}
+        mobile={
+          <MobileOtpPanel
+            allowEditPhone
+            allowSkip={false}
+            requireExistingMember
+            autoSend={false}
+            title=""
+            subtitle=""
+            onVerified={(payload) => {
+              void onClaimPhone(payload)
+            }}
+          />
+        }
+      />
+    )
+  }
 
   if (!isPro) {
     return (
