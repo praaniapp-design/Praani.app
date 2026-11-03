@@ -141,7 +141,8 @@ Deno.serve(async (req) => {
     : {}
 
   const claimName = fullName || member?.full_name || 'Member'
-  const claimMobile = mobile || member?.username || ''
+  // Only the mobile the member typed on this form (validated above), never account data.
+  const claimMobile = mobile
   const organizationName =
     member?.organization_name?.trim() ||
     organizationEmailDomain(organizationEmail) ||

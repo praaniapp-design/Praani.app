@@ -6,7 +6,7 @@ import { INDIAN_STATE_OPTIONS } from '../../constants/IndianStates'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { formatIndianMobile } from '../../services/billing/indianPhone'
+import { formatIndianMobile, isValidIndianMobile } from '../../services/billing/indianPhone'
 
 const C = ProductCopy.membership
 
@@ -66,10 +66,12 @@ export function PostPayFulfillmentForm({
           {identity.fullName.trim() ? (
             <IdentityRow label={C.fields.name} value={identity.fullName.trim()} />
           ) : null}
-          <IdentityRow
-            label={C.fields.verifiedMobile}
-            value={formatIndianMobile(identity.mobile)}
-          />
+          {isValidIndianMobile(identity.mobile) ? (
+            <IdentityRow
+              label={C.fields.verifiedMobile}
+              value={formatIndianMobile(identity.mobile)}
+            />
+          ) : null}
           {corporate && identity.organizationName?.trim() ? (
             <IdentityRow
               label={C.fields.organizationName}

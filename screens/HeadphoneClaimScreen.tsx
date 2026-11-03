@@ -232,7 +232,8 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         setShipCity(existing.city)
         setShipState(existing.state)
         setShipPin(existing.pin)
-        setShipMobile(existing.mobile)
+        // Only the member's own typed claim number, and only if it is a real Indian mobile.
+        setShipMobile(isValidIndianMobile(existing.mobile) ? normalizeIndianMobile(existing.mobile) : '')
         setStatusReady(true)
         return
       }
@@ -255,7 +256,7 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       }
       if (mobile) {
         setAccountMobile(mobile)
-        setShipMobile((prev) => prev || mobile)
+        // Delivery mobile is never prefilled from the account: the member types it.
       }
       if (profile.organizationName) {
         setOrganizationName(profile.organizationName)
@@ -448,6 +449,9 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         onChangeText={(t) => setShipMobile(t.replace(/\D/g, '').slice(0, 10))}
         keyboardType="number-pad"
         maxLength={10}
+        prefix="+91"
+        placeholder="10-digit mobile"
+        autoComplete="off"
         error={fieldErrors.mobile}
         required
         helper={C.mobileDifferentHint}
