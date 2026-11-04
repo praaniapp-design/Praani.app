@@ -8,8 +8,8 @@ import {
 } from '../_shared/pricing.ts'
 
 Deno.test('catalog matches the live test amounts', () => {
-  assertEquals(FULL_PAISE, 200)
-  assertEquals(CORPORATE_PAISE, 100)
+  assertEquals(FULL_PAISE, 399900)
+  assertEquals(CORPORATE_PAISE, 199900)
   assertEquals(KIT_ORDER_PAISE, 100)
 })
 
@@ -17,7 +17,7 @@ Deno.test('planFromMemberType maps corporate to corporate paise', () => {
   const priced = planFromMemberType('corporate')
   assertEquals(priced.plan, 'annual_corporate')
   assertEquals(priced.amountPaise, CORPORATE_PAISE)
-  assertEquals(priced.amountPaise, 100)
+  assertEquals(priced.amountPaise, 199900)
   assertEquals(priced.memberType, 'corporate')
 })
 
@@ -35,7 +35,7 @@ Deno.test('planFromMemberType maps other/null/test to full paise (not ₹1)', ()
     const priced = planFromMemberType(type)
     assertEquals(priced.plan, 'annual_full')
     assertEquals(priced.amountPaise, FULL_PAISE)
-    assertEquals(priced.amountPaise, 200)
+    assertEquals(priced.amountPaise, 399900)
     assertEquals(priced.memberType, 'other')
   }
 })

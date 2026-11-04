@@ -11,3 +11,6 @@ Catalog charged on `preview/content-v2`. Razorpay charges these amounts.
 `KIT_BASE_RUPEES` stays 0.85 so 18% GST rounds to 15 paise and the kit total is exactly ₹1.
 
 `create-razorpay-order` prices membership from `supabase/functions/_shared/pricing.ts`, which imports `constants/MembershipPricing.ts` and `constants/KitPricing.ts`. The kit total is `KIT_ORDER_PAISE` (100). Membership orders use `CORPORATE_PAISE` (100) and `FULL_PAISE` (200).
+
+## 2026-11-04: real prices live
+Corporate ₹1,999 (199900 paise), others ₹3,999 (399900 paise). Kit catalog still 85p+GST=₹1 but is not charged anywhere (earbuds are free with the corporate plan).

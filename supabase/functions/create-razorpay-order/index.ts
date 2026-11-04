@@ -1,6 +1,6 @@
 /**
  * Create Razorpay order for yearly membership.
- * Live test amounts: ₹1 corporate (100 paise) / ₹2 public (200 paise). See docs/TEST-PRICES.md.
+ * Live prices: ₹1,999 corporate (199900 paise) / ₹3,999 public (399900 paise). See docs/TEST-PRICES.md.
  * The client sends plan = annual_corporate | annual_full. Amount, discount,
  * member_type, and period_end in the body are ignored.
  * MEMBERSHIP_CHECKOUT_PAISE applies only when MEMBERSHIP_CHECKOUT_PAISE_ALLOW=true.

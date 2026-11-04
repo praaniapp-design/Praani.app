@@ -1,7 +1,7 @@
 /**
- * Live test amounts on preview/content-v2.
+ * Live prices.
  * Membership and kit amounts are the app catalog constants, not a second copy.
- * Corporate ₹1 (100 paise), public ₹2 (200 paise). Kit total follows KitPricing.
+ * Corporate ₹1,999 (199900 paise), public ₹3,999 (399900 paise). Kit total follows KitPricing.
  * See docs/TEST-PRICES.md.
  */
 import {
@@ -51,7 +51,7 @@ export function priceForPlan(plan: string | null | undefined): {
 /**
  * Optional live checkout override (server secrets only).
  * Pass Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE') from the Edge Function.
- * Catalog is corporate ₹1 and public ₹2. An override still replaces the catalog amount when allowed.
+ * Catalog is corporate ₹1,999 and public ₹3,999. An override still replaces the catalog amount when allowed.
  * Unset MEMBERSHIP_CHECKOUT_PAISE to charge the catalog constants.
  * Checkout also requires MEMBERSHIP_CHECKOUT_PAISE_ALLOW=true, so a leftover
  * secret cannot change production prices by itself.
