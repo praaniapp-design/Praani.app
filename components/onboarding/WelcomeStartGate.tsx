@@ -177,6 +177,41 @@ export function WelcomeStartGate({
     )
   }
 
+  // Simple first visit: one clear action. Name is optional later in You.
+  if (onTryNow) {
+    return (
+      <View style={[styles.wrap, styles.wrapSimple]} testID="welcome-start-gate">
+        <View style={styles.simpleStage}>{heroBlock}</View>
+        <Animated.View
+          testID="welcome-try-now"
+          style={[styles.simpleCta, { opacity: gateOp, transform: [{ translateY: gateY }] }]}
+        >
+          <PrimaryButton
+            label="Try it now · 60 seconds"
+            onPress={onTryNow}
+            palette={palette}
+            accessibilityLabel="Try a 60 second reset now, no sign-up"
+          />
+          <Text style={styles.tryNowNote}>No sign-up. Feel better at work in a minute.</Text>
+          <Pressable
+            onPress={onSignIn}
+            style={[styles.secondaryHit, { marginTop: 18 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Already a member? Sign in"
+            testID="welcome-sign-in"
+          >
+            <Text style={styles.signInText}>
+              Already a member? <Text style={styles.signInEm}>Sign in</Text>
+            </Text>
+          </Pressable>
+          <Text style={styles.privacyLine} testID="welcome-privacy-line">
+            What you do in Praani stays on this phone. No employer ever sees it.
+          </Text>
+        </Animated.View>
+      </View>
+    )
+  }
+
   return (
     <View style={styles.wrap} testID="welcome-start-gate">
       {heroBlock}
@@ -306,6 +341,15 @@ export function WelcomeStartGate({
 }
 
 const styles = StyleSheet.create({
+  wrapSimple: {
+    flexGrow: 1,
+    minHeight: 700,
+    justifyContent: 'space-between',
+    paddingTop: 24,
+    paddingBottom: 12,
+  },
+  simpleStage: { flexGrow: 1, justifyContent: 'center', width: '100%' },
+  simpleCta: { width: '100%', alignItems: 'stretch', paddingBottom: 8 },
   privacyLine: {
     marginTop: 14,
     textAlign: 'center',

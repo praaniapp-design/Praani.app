@@ -116,7 +116,8 @@ export default function OnboardingFlow() {
 
   const finishOnboarding = useCallback(() => {
     applyDefaultGoal()
-    void setMindOnboardPending(true)
+    // They already picked a feeling in the first minute; don't ask again on Home.
+    if (!triedRef.current) void setMindOnboardPending(true)
     dispatch(completeOnboarding())
     dispatch(markDeviceWelcomeComplete())
   }, [dispatch, applyDefaultGoal])
@@ -509,8 +510,10 @@ export default function OnboardingFlow() {
               <View style={styles.stepPlain} testID="onboarding-first-minute">
                 <MomentNowFlow
                   firstTime
-                  onClose={() => setStep('welcome')}
-                  onMore={() => setStep('welcome')}
+                  // Simple welcome has no Skip: finishing or leaving the first minute enters the app
+                  // (same as the old Skip: guest, onboarding complete).
+                  onClose={onSkipLink}
+                  onMore={onSkipLink}
                 />
               </View>
             ) : step === 'promise' ? (
