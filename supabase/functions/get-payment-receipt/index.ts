@@ -43,14 +43,16 @@ function formatPaidDate(iso: string): string {
   return `${get('day')} ${month} ${get('year')}`
 }
 
-function addYear(iso: string): string {
+function addYearMinusDay(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) {
-    return '—'
+    return '-'
   }
   d.setFullYear(d.getFullYear() + 1)
+  d.setDate(d.getDate() - 1)
   return formatPaidDate(d.toISOString())
 }
+
 
 const ONES = [
   '',
@@ -191,10 +193,12 @@ function buildReceiptHtml(fields: {
   const usesFinancialYearPeriod = fields.plan === 'annual_corporate'
   // Corporate receipts already show the Indian FY period (01 Apr – 31 Mar). Skip
   // the extra “FY 2026–27” line.
-  const tablePeriod = usesFinancialYearPeriod ? '' : '12 months'
+  const tablePeriod = ''
+  // Corporate: valid for the Indian FY of the payment (reimbursed per FY).
+  // Public: 12 months from payment, ending the day before the anniversary.
   const membershipPeriod = usesFinancialYearPeriod
-    ? fy.periodLabel
-    : `${paidDate} – ${addYear(fields.paidAt)}`
+    ? `Financial Year ${fy.startYear}–${String(fy.endYear).slice(-2)} (valid till 31 Mar ${fy.endYear})`
+    : `12 months · ${paidDate} – ${addYearMinusDay(fields.paidAt)}`
   const org = fields.organization.trim()
   const employeeId = (fields.employeeId ?? '').trim()
   const billingAddress = receiptAddressLines(fields).join('\n')
@@ -439,11 +443,6 @@ function buildReceiptHtml(fields: {
             <div class="party-row"><span>Payment Date</span> ${escapeHtml(paidDate)}</div>
             <div class="party-row"><span>Payment Mode</span> Razorpay (Online)</div>
             <div class="party-row"><span>Membership Type</span> ${escapeHtml(plan.type)}</div>
-            ${
-              usesFinancialYearPeriod
-                ? ''
-                : `<div class="party-row"><span>Financial Year</span> ${escapeHtml(fy.label)}</div>`
-            }
           </div>
         </div>
       </div>

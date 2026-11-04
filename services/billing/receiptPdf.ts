@@ -192,14 +192,16 @@ export function amountInWords(paise: number): string {
   return p ? `${head} and ${twoDigits(p)} Paise Only` : `${head} Only`
 }
 
-function addYear(iso: string): string {
+function addYearMinusDay(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) {
     return '-'
   }
   d.setFullYear(d.getFullYear() + 1)
+  d.setDate(d.getDate() - 1)
   return formatDate(d.toISOString())
 }
+
 
 export function formatBillingPlace(city?: string, state?: string): string {
   const c = titleCase(city || '')
@@ -239,10 +241,12 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   const usesFinancialYearPeriod = fields.plan === 'annual_corporate'
   // Corporate receipts already show the Indian FY period (01 Apr – 31 Mar). We skip
   // the extra “FY 2026–27” line in the membership details card.
-  const tablePeriod = usesFinancialYearPeriod ? '' : '12 months'
+  const tablePeriod = ''
+  // Corporate: valid for the Indian FY of the payment (reimbursed per FY).
+  // Public: 12 months from payment, ending the day before the anniversary.
   const membershipPeriod = usesFinancialYearPeriod
-    ? fy.periodLabel
-    : `${paidDate} \u2013 ${addYear(fields.paidAt)}`
+    ? `Financial Year ${fy.startYear}\u2013${String(fy.endYear).slice(-2)} (valid till 31 Mar ${fy.endYear})`
+    : `12 months · ${paidDate} \u2013 ${addYearMinusDay(fields.paidAt)}`
   const org = titleCase(fields.organization)
   const employeeId = (fields.employeeId || '').trim()
   const orgEmail = (fields.organizationEmail || '').trim()
@@ -348,14 +352,6 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   for (const lineText of typeLines) {
     details.push(INK, text('F2', 10, C2, detailY, lineText))
     detailY -= 13
-  }
-  if (!usesFinancialYearPeriod) {
-    details.push(
-      SUB,
-      text('F1', 8, C2, detailY - 6, 'Financial year'),
-      INK,
-      text('F2', 10, C2, detailY - 20, fy.label)
-    )
   }
 
   const logoX = L

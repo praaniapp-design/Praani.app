@@ -146,7 +146,10 @@ export function buildInvoiceExtras(
   }
 }
 
-/** Invoice numbers follow the Indian financial year: PR/26-27/000001 (15 characters, GST limit is 16). */
+/**
+ * Legacy sequential format (PR/26-27/000001). New receipts use PRN-YYMM-XXXXXX from the
+ * allocate_invoice_number RPC (see migration 20261104120000_receipt_number_random.sql).
+ */
 export function formatInvoiceNumber(prefix: string, fyShort: string, n: number): string {
   const num = `${prefix}/${fyShort}/${String(n).padStart(6, '0')}`
   if (num.length > 16) {
