@@ -14,3 +14,6 @@ Catalog charged on `preview/content-v2`. Razorpay charges these amounts.
 
 ## 2026-11-04: real prices live
 Corporate ₹1,999 (199900 paise), others ₹3,999 (399900 paise). Kit catalog still 85p+GST=₹1 but is not charged anywhere (earbuds are free with the corporate plan).
+
+## 2026-11-04: kit price removed
+Earbuds are bundled with the corporate plan only. constants/KitPricing.ts and KIT_ORDER_PAISE removed; no standalone kit purchase exists.

@@ -4,13 +4,11 @@ import {
   priceForPlan,
   FULL_PAISE,
   CORPORATE_PAISE,
-  KIT_ORDER_PAISE,
 } from '../_shared/pricing.ts'
 
 Deno.test('catalog matches the live test amounts', () => {
   assertEquals(FULL_PAISE, 399900)
   assertEquals(CORPORATE_PAISE, 199900)
-  assertEquals(KIT_ORDER_PAISE, 100)
 })
 
 Deno.test('planFromMemberType maps corporate to corporate paise', () => {

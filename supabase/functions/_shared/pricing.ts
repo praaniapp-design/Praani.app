@@ -1,19 +1,16 @@
 /**
  * Live prices.
  * Membership and kit amounts are the app catalog constants, not a second copy.
- * Corporate ₹1,999 (199900 paise), public ₹3,999 (399900 paise). Kit total follows KitPricing.
+ * Corporate ₹1,999 (199900 paise), public ₹3,999 (399900 paise).  Earbuds are bundled with the corporate plan; they have no price of their own.
  * See docs/TEST-PRICES.md.
  */
 import {
   MEMBERSHIP_CORPORATE_PAISE,
   MEMBERSHIP_FULL_PAISE,
 } from '../../../constants/MembershipPricing.ts'
-import { KIT_TOTAL_PAISE as KIT_CATALOG_TOTAL_PAISE } from '../../../constants/KitPricing.ts'
 
 export const FULL_PAISE = MEMBERSHIP_FULL_PAISE
 export const CORPORATE_PAISE = MEMBERSHIP_CORPORATE_PAISE
-/** Wellness kit charged total (base + GST). ₹1 / 100 paise. */
-export const KIT_ORDER_PAISE = KIT_CATALOG_TOTAL_PAISE
 
 export type MemberType = 'corporate' | 'other'
 
