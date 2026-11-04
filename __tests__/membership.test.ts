@@ -69,29 +69,29 @@ describe('organization email', () => {
 })
 
 describe('membership plans', () => {
-  it('prices corporate membership at ₹1', () => {
+  it('prices corporate membership at ₹1,999', () => {
     expect(planFromMemberType('corporate')).toBe('annual_corporate')
-    expect(rupeesForPlan('annual_corporate')).toBe(1)
-    expect(paiseForPlan('annual_corporate')).toBe(100)
+    expect(rupeesForPlan('annual_corporate')).toBe(1999)
+    expect(paiseForPlan('annual_corporate')).toBe(199900)
   })
 
   it('shows catalog compare-at pricing for corporate', () => {
-    expect(catalogRupeesForPlan('annual_corporate')).toBe(1)
-    expect(corporateCompareAtRupees()).toBe(2)
-    expect(corporateSavingsRupees()).toBe(1)
+    expect(catalogRupeesForPlan('annual_corporate')).toBe(1999)
+    expect(corporateCompareAtRupees()).toBe(3999)
+    expect(corporateSavingsRupees()).toBe(2000)
   })
 
   it('keeps the full price for other', () => {
     expect(planFromMemberType('other')).toBe('annual_full')
     expect(planFromMemberType(null)).toBe('annual_full')
-    expect(rupeesForPlan('annual_full')).toBe(2)
+    expect(rupeesForPlan('annual_full')).toBe(3999)
   })
 
   it('maps unknown and legacy test types to full price', () => {
     expect(planFromMemberType(null)).toBe('annual_full')
     expect(planFromMemberType('test')).toBe('annual_full')
-    expect(rupeesForPlan('annual_full')).toBe(2)
-    expect(rupeesForPlan('annual_test')).toBe(2)
+    expect(rupeesForPlan('annual_full')).toBe(3999)
+    expect(rupeesForPlan('annual_test')).toBe(3999)
   })
 })
 

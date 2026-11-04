@@ -1,13 +1,12 @@
 /**
  * Yearly membership (INR). Amounts charged as-is — no extra GST line.
  *
- * Live test amounts on preview/content-v2.
- * MEMBERSHIP_CORPORATE_RUPEES = 1. MEMBERSHIP_FULL_RUPEES = 2.
+ * Live prices: corporate employee ₹1,999, others ₹3,999.
  * See docs/TEST-PRICES.md.
  */
 
-export const MEMBERSHIP_FULL_RUPEES = 2
-export const MEMBERSHIP_CORPORATE_RUPEES = 1
+export const MEMBERSHIP_FULL_RUPEES = 3999
+export const MEMBERSHIP_CORPORATE_RUPEES = 1999
 
 export const MEMBERSHIP_FULL_PAISE = MEMBERSHIP_FULL_RUPEES * 100
 export const MEMBERSHIP_CORPORATE_PAISE = MEMBERSHIP_CORPORATE_RUPEES * 100
@@ -46,7 +45,7 @@ export function corporateSavingsRupees(): number {
   return MEMBERSHIP_FULL_RUPEES - MEMBERSHIP_CORPORATE_RUPEES
 }
 
-/** Same as catalog. Corporate ₹1 / public ₹2. */
+/** Same as catalog. Corporate ₹1,999 / public ₹3,999. */
 export function rupeesForPlan(plan: MembershipPlan): number {
   return catalogRupeesForPlan(plan)
 }
