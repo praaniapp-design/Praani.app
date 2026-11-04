@@ -9,6 +9,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import { BreathingExercise } from '../components/breathing/BreathingExercise'
 import type { BreathingExerciseHandle } from '../components/breathing/BreathingExercise'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
+import { EarbudsAfterSessionCard } from '../components/earbuds/promo/EarbudsAfterSessionCard'
+import { useEarbudsPromo } from '../hooks/useEarbudsPromo'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
@@ -68,6 +70,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const [sessionKey, setSessionKey] = useState(0)
   const [studioOpen, setStudioOpen] = useState(false)
   const [completedMinutes, setCompletedMinutes] = useState(1)
+  const promoState = useEarbudsPromo()
   const [countInStep, setCountInStep] = useState<number | 'done'>(3)
   const sessionLoggedRef = useRef(false)
   const exerciseRef = useRef<BreathingExerciseHandle>(null)
@@ -401,6 +404,11 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
         onRestart={handleStudioRestart}
         onExit={handleSessionComplete}
         exitLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
+        promo={
+          promoState === 'join' ? (
+            <EarbudsAfterSessionCard onJoin={() => (navigation as any).navigate('KitJoin')} />
+          ) : undefined
+        }
       />
     )
   }

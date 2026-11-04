@@ -1,7 +1,8 @@
 /** Premium gift-style card for the free Praani earbuds. No price is ever shown. Evergreen Night theme. */
 import React from 'react'
-import { Platform, StyleSheet, Text, View } from 'react-native'
-import { EarbudsArt } from './EarbudsArt'
+import { LinearGradient } from 'expo-linear-gradient'
+import { Image, Platform, StyleSheet, Text, View } from 'react-native'
+import { HERO_IMG } from './promo/promoStyles'
 
 type Props = {
   compact?: boolean
@@ -15,11 +16,21 @@ export function EarbudsGiftCard({
   return (
     <View style={s.card} testID="earbuds-gift-card">
       <View style={s.glow} pointerEvents="none" />
+      <View style={[s.art, { aspectRatio: compact ? 16 / 10 : 4 / 3 }]}>
+        <Image
+          source={HERO_IMG}
+          style={s.img}
+          resizeMode="cover"
+          accessibilityLabel="Praani earbuds and charging case"
+        />
+        <LinearGradient
+          colors={['rgba(15,28,23,0)', 'rgba(15,28,23,1)']}
+          style={s.fade}
+          pointerEvents="none"
+        />
+      </View>
       <View style={s.tag} testID="earbuds-free-tag" accessibilityLabel="Free">
         <Text style={s.tagT}>Free</Text>
-      </View>
-      <View style={s.art}>
-        <EarbudsArt size={compact ? 150 : 200} />
       </View>
       <Text style={s.headline} accessibilityRole="header">
         Your Praani earbuds, on us
@@ -33,7 +44,7 @@ const s = StyleSheet.create({
   card: {
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: 18,
+    paddingTop: 0,
     paddingBottom: 22,
     borderRadius: 26,
     overflow: 'hidden',
@@ -58,7 +69,9 @@ const s = StyleSheet.create({
     backgroundColor: 'rgba(159,208,176,.08)',
   },
   tag: {
-    alignSelf: 'flex-start',
+    position: 'absolute',
+    top: 14,
+    left: 14,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 999,
@@ -73,7 +86,9 @@ const s = StyleSheet.create({
     letterSpacing: 2.2,
     textTransform: 'uppercase',
   },
-  art: { marginTop: 4, marginBottom: 8 },
+  art: { alignSelf: 'stretch', marginHorizontal: -20, marginBottom: 4 },
+  img: { width: '100%', height: '100%' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%' },
   headline: {
     fontFamily: 'Fraunces_400Regular',
     fontSize: 23,

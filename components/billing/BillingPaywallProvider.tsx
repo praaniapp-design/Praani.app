@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { markEarbudsMomentShown } from './earbudsSession'
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
 import { isPaywallEnabled } from '../../services/billing/billingConfig'
@@ -17,7 +17,7 @@ import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { Button } from '../ui/Button'
 import { PaywallSheet } from './PaywallSheet'
-import { EarbudsArt } from '../earbuds/EarbudsArt'
+import { HERO_IMG } from '../earbuds/promo/promoStyles'
 
 export type OpenPaywallOptions = {
   lockedLabel?: string
@@ -143,7 +143,12 @@ export function BillingPaywallProvider({ children }: { children: React.ReactNode
             <View style={styles.budsGlow} pointerEvents="none" />
             <Text style={styles.budsEyebrow}>{P.firstCompleteEyebrow}</Text>
             <View style={styles.budsArt}>
-              <EarbudsArt size={200} />
+              <Image
+                source={HERO_IMG}
+                style={{ width: 240, height: 180, borderRadius: 20 }}
+                resizeMode="cover"
+                accessibilityIgnoresInvertColors
+              />
             </View>
             <Text style={styles.budsTitle}>{P.firstCompleteTitle}</Text>
             <Text style={styles.budsBody}>{P.firstCompleteBody}</Text>

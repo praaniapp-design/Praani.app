@@ -27,6 +27,7 @@ import {
   injectPremiumCss,
 } from './premium'
 import { Orb } from '../Orb'
+import { EarbudsAfterSessionCard } from '../../../components/earbuds/promo/EarbudsAfterSessionCard'
 import { ShareResetSheet } from '../../../components/ShareResetSheet'
 import { isShareableReset } from '../../../services/share/resetLink'
 import { BeginButton } from './BeginButton'
@@ -350,7 +351,10 @@ export function ResetFlow({
   const short = win.height < 780
   const tiny = win.height < 700
   const narrow = win.width < 380
-  const SPH = phase === 'pick' ? (tiny ? 132 : short ? 150 : 210) : short ? 250 : 300
+  // Done + earbuds card: compact orb so Share and Done stay above the tab bar.
+  const compactDone = phase === 'done' && showInvite
+  const SPH =
+    phase === 'pick' ? (tiny ? 132 : short ? 150 : 210) : compactDone ? 150 : short ? 250 : 300
   const progress = player.dur ? player.pos / player.dur : 0
   const hero = phase === 'pick' ? pick.hero : track ?? pick.hero
 
@@ -405,7 +409,7 @@ export function ResetFlow({
           <Animated.View style={{ transform: [{ scale: orbScale }] }}>
             <Orb
               palette={P}
-              size={232}
+              size={compactDone ? 120 : 232}
               night
               dim={phase === 'play' && player.state === 'paused'}
               flare={phase === 'done'}
@@ -559,20 +563,10 @@ export function ResetFlow({
               </View>
             ) : null}
             {showInvite ? (
-              <Pressable
-                onPress={() => nav?.navigate('KitJoin' as never)}
-                accessibilityRole="button"
-                testID="post-reset-invite"
-                accessibilityLabel="The corporate employee plan includes free Praani earbuds. See membership"
-                style={s.invite}
-              >
-                <Text style={s.inviteEye}>Praani membership</Text>
-                <Text style={s.inviteT}>
-                  Guided resets, courses, and{' '}
-                  <Text style={s.titleAccent}>free wireless earbuds</Text> with the corporate employee plan.
-                </Text>
-                <Text style={s.inviteCta}>₹1,999 · see what's included →</Text>
-              </Pressable>
+              <EarbudsAfterSessionCard
+                onJoin={() => nav?.navigate('KitJoin' as never)}
+                style={{ marginTop: 18, marginBottom: 6 }}
+              />
             ) : null}
             {track && isShareableReset(track.id) ? (
               <Pressable

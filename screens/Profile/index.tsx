@@ -9,6 +9,8 @@ import { StackNavigationProp } from '@react-navigation/stack'
 
 import { AccountSection } from '../../components/billing/AccountSection'
 import { MembershipPitchCard } from '../../components/billing/MembershipPitchCard'
+import { EarbudsGiftRow } from '../../components/earbuds/promo/EarbudsGiftRow'
+import { useEarbudsPromo } from '../../hooks/useEarbudsPromo'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
@@ -37,6 +39,8 @@ import {
   fetchLatestCapturedPayment,
 } from '../../services/billing/paymentReceipt'
 import { logoutToWelcome } from '../../services/billing/sessionLogout'
+import { persistor } from '../../redux/store'
+import { GoogleReturn, isGoogleMemberUsername } from '../../services/auth/googleIdentity'
 import { getSupabase } from '../../services/billing/supabase'
 import { ProfileParamList, MainStackParamList } from '../../types'
 import { showUserMessage } from '../../utils/showUserMessage'
@@ -172,12 +176,16 @@ export default function ProfileScreen({ navigation }: Props) {
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const dispatch = useAppDispatch()
   const { isInstalled, isPhoneOrTablet, requestInstall } = usePwaInstall()
-  const { isPro, planExpiresAt, username, displayName } = useEntitlements()
+  const { isPro, planExpiresAt, username, displayName, linkedEmail } = useEntitlements()
+  const promo = useEarbudsPromo()
   const phoneTrust = useAppSelector(selectPhoneTrust)
   /** OTP-verified on this device (member or onboarding) — not the same as Pro. */
   const isSignedIn =
     phoneTrust.isTrustedOnThisInstall ||
-    Boolean(username && username.replace(/\D/g, '').length === 10)
+    Boolean(username && username.replace(/\D/g, '').length === 10) ||
+    isGoogleMemberUsername(username) ||
+    Boolean(linkedEmail) ||
+    isPro
   const rootNav = useNavigation()
   const [planCode, setPlanCode] = React.useState<string | null>(null)
   const [claimStatus, setClaimStatus] = React.useState<string | null>(null)
@@ -295,6 +303,8 @@ export default function ProfileScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.title}>{P.title}</Text>
+
+          <EarbudsGiftRow state={promo} onPress={openHeadphones} />
 
           <AccountSection
             onJoinPress={isPro ? undefined : openMembership}
@@ -438,35 +448,46 @@ export default function ProfileScreen({ navigation }: Props) {
             />
           </HabitGlassCard>
 
-          <HabitGlassCard style={styles.listCard}>
+          {isSignedIn ? (
+            <Pressable
+              onPress={() => setSignOutOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Log out"
+              testID="profile-logout"
+              style={({ pressed }) => [styles.logoutBtn, pressed && { opacity: 0.85 }]}
+            >
+              <Icon name="log-out-outline" size={18} color="#E9C98B" />
+              <Text style={styles.logoutT}>Log out</Text>
+            </Pressable>
+          ) : null}
+
+          <HabitGlassCard style={[styles.listCard, { marginTop: 28 }]}>
             <ProfileRow
               icon="trash-outline"
               title="Download or delete my data"
               subtitle="Copy, clear this phone, or delete your account."
               onPress={() => navigation.navigate('ManageDataScreen')}
-              isLast={!isSignedIn}
+              isLast
             />
-            {isSignedIn ? (
-              <ProfileRow
-                icon="log-out-outline"
-                title={P.signOut}
-                onPress={() => setSignOutOpen(true)}
-                isLast
-              />
-            ) : null}
           </HabitGlassCard>
         </ScrollView>
       </SafeAreaView>
 
       <ConfirmDialog
         visible={signOutOpen}
-        title={P.signOut}
-        message={P.signOutConfirm}
-        confirmLabel={P.signOut}
+        title="Log out?"
+        message="You'll leave Praani on this device. Sign in again with Google any time."
+        confirmLabel="Log out"
         onCancel={() => setSignOutOpen(false)}
         onConfirm={() => {
           setSignOutOpen(false)
-          void logoutToWelcome(dispatch)
+          void logoutToWelcome(dispatch).then(async () => {
+            // Write the cleared state to storage before leaving the page.
+            await persistor.flush().catch(() => undefined)
+            if (Platform.OS === 'web' && typeof window !== 'undefined') {
+              window.location.assign(GoogleReturn.signIn)
+            }
+          })
         }}
       />
     </View>
@@ -474,6 +495,19 @@ export default function ProfileScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  logoutBtn: {
+    marginTop: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(233,201,139,.45)',
+    backgroundColor: 'rgba(233,201,139,.06)',
+  },
+  logoutT: { color: '#E9C98B', fontFamily: 'Inter_600SemiBold', fontSize: 15, letterSpacing: 0.2 },
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 24, paddingTop: 32 },

@@ -19,6 +19,8 @@ type Props = {
   onRestart: () => void
   onExit: () => void
   exitLabel?: string
+  /** Optional soft card under the coach note (e.g. earbuds offer for non-members). */
+  promo?: React.ReactNode
 }
 
 /** Completion: one sphere, one headline, one line, one primary action. */
@@ -30,6 +32,7 @@ export function SessionCompleteStudio({
   onRestart,
   onExit,
   exitLabel = 'Done',
+  promo,
 }: Props) {
   useEffect(() => {
     if (Platform.OS !== 'web') {
@@ -46,7 +49,7 @@ export function SessionCompleteStudio({
       <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
         <View style={s.center}>
           <Animated0 style={a0}>
-            <Sphere size={150} />
+            <Sphere size={promo ? 96 : 150} />
           </Animated0>
           <Animated0 style={a1}>
             <Text variant="eyebrow" tone="secondary" style={s.eyebrow}>
@@ -62,6 +65,7 @@ export function SessionCompleteStudio({
               {COACH_NOTE[modality]}
             </Text>
           </Animated0>
+          {promo ? <Animated0 style={[a2, { width: '100%', marginTop: 20 }]}>{promo}</Animated0> : null}
         </View>
         <Animated0 style={[s.actions, a3]}>
           <Button label={exitLabel} onPress={onExit} />

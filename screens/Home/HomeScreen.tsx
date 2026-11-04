@@ -4,7 +4,7 @@
  * three rich cards, the workday moments as a snapping row, and the person's own week.
  * No sphere (it lives on Moment). Built on the design system in components/ds; no new colours.
  */
-import { useFocusEffect } from '@react-navigation/native'
+import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { BillingSyncErrorStrip } from '../../components/billing/BillingSyncErrorStrip'
@@ -25,6 +25,9 @@ import {
   type Reminder,
 } from '../../services/notifications/reminders'
 import { WeekCard } from '../../components/WeekCard'
+import { EarbudsHomeBanner } from '../../components/earbuds/promo/EarbudsHomeBanner'
+import { EarbudsSpotlight } from '../../components/earbuds/promo/EarbudsSpotlight'
+import { markSpotlightShown, spotlightDue, useEarbudsPromo } from '../../hooks/useEarbudsPromo'
 import { useEntitlement } from '../../hooks/useEntitlement'
 import { canPlayReset } from '../../moment/logic/access'
 import { isWeekEnd, summariseWeek } from '../../moment/logic/weekCard'
@@ -157,6 +160,22 @@ export default function HomeScreen(): React.ReactElement {
   const showProgram = !!enrollment || log.length > 0
 
   const isPro = useAppSelector((st) => st.billing.isPro)
+  const promo = useEarbudsPromo()
+  const [spot, setSpot] = useState(false)
+  const focused = useIsFocused()
+  useEffect(() => {
+    // Only on a settled, focused Home (never over onboarding or another screen).
+    if (!focused || promo !== 'join' || !spotlightDue()) return
+    const t = setTimeout(() => {
+      markSpotlightShown()
+      setSpot(true)
+    }, 1800)
+    return () => clearTimeout(t)
+  }, [promo, focused])
+  const joinFromPromo = () => {
+    setSpot(false)
+    navigateMain('KitJoin')
+  }
   const phoneTrust = useAppSelector(selectPhoneTrust)
   const showMobileNudge = useAppSelector(selectShowMobileNudge)
   const previewSoftGates = isBillingExplicitlyDisabled()
@@ -188,7 +207,7 @@ export default function HomeScreen(): React.ReactElement {
         <PraaniLogo size={28} />
         <Text variant="heading">praani</Text>
       </View>
-      {!isPro ? (
+      {!isPro && promo !== 'join' ? (
         <PressScale
           onPress={() => navigateMain('KitJoin')}
           accessibilityLabel="Free wireless earbuds with the corporate employee plan"
@@ -284,6 +303,16 @@ export default function HomeScreen(): React.ReactElement {
               Mental wellness for your workday.
             </Text>
           </Rise>
+
+          {promo !== 'none' ? (
+            <Rise i={2} style={{ marginTop: 18 }}>
+              <EarbudsHomeBanner
+                state={promo}
+                onJoin={joinFromPromo}
+                onClaim={() => navigateMain('HeadphoneClaim')}
+              />
+            </Rise>
+          ) : null}
 
           <Rise i={2} style={{ marginTop: 18 }}>
             <MomentButton onPress={() => navigateMain('MomentNow')} />
@@ -387,6 +416,7 @@ export default function HomeScreen(): React.ReactElement {
           </View>
         </View>
       </Screen>
+      <EarbudsSpotlight visible={spot} onClose={() => setSpot(false)} onJoin={joinFromPromo} />
     </View>
   )
 }
