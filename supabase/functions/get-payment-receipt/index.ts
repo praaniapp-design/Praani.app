@@ -43,12 +43,13 @@ function formatPaidDate(iso: string): string {
   return `${get('day')} ${month} ${get('year')}`
 }
 
-function addYear(iso: string): string {
+function addYearMinusDay(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) {
-    return '—'
+    return '-'
   }
   d.setFullYear(d.getFullYear() + 1)
+  d.setDate(d.getDate() - 1)
   return formatPaidDate(d.toISOString())
 }
 
@@ -191,10 +192,14 @@ function buildReceiptHtml(fields: {
   const usesFinancialYearPeriod = fields.plan === 'annual_corporate'
   // Corporate receipts already show the Indian FY period (01 Apr – 31 Mar). Skip
   // the extra “FY 2026–27” line.
-  const tablePeriod = usesFinancialYearPeriod ? '' : '12 months'
+  const tablePeriod = ''
+  // Corporate: valid for the Indian FY of the payment (reimbursed per FY).
+  // Public: 12 months from payment, ending the day before the anniversary.
   const membershipPeriod = usesFinancialYearPeriod
-    ? fy.periodLabel
-    : `${paidDate} – ${addYear(fields.paidAt)}`
+    ? `Financial Year ${fy.startYear}–${String(fy.endYear).slice(-2)} (valid till 31 Mar ${
+        fy.endYear
+      })`
+    : `12 months · ${paidDate} – ${addYearMinusDay(fields.paidAt)}`
   const org = fields.organization.trim()
   const employeeId = (fields.employeeId ?? '').trim()
   const billingAddress = receiptAddressLines(fields).join('\n')
@@ -439,11 +444,6 @@ function buildReceiptHtml(fields: {
             <div class="party-row"><span>Payment Date</span> ${escapeHtml(paidDate)}</div>
             <div class="party-row"><span>Payment Mode</span> Razorpay (Online)</div>
             <div class="party-row"><span>Membership Type</span> ${escapeHtml(plan.type)}</div>
-            ${
-              usesFinancialYearPeriod
-                ? ''
-                : `<div class="party-row"><span>Financial Year</span> ${escapeHtml(fy.label)}</div>`
-            }
           </div>
         </div>
       </div>
@@ -559,8 +559,12 @@ async function emailReceipt(args: {
     body: JSON.stringify({
       from: `Praani <${from}>`,
       to: [to],
-      subject: `Your Praani ${receiptFields.extras.title.toLowerCase()} ${receiptFields.invoiceNumber}`,
-      text: `Hi,\n\nThanks for joining Praani. Your ${receiptFields.extras.title.toLowerCase()} ${receiptFields.invoiceNumber} is attached. Open the attachment in a browser and use Print / Save PDF to keep a copy.\n\nYou can also download it any time from Profile in the app.\n\nPraani · support@praani.app`,
+      subject: `Your Praani ${receiptFields.extras.title.toLowerCase()} ${
+        receiptFields.invoiceNumber
+      }`,
+      text: `Hi,\n\nThanks for joining Praani. Your ${receiptFields.extras.title.toLowerCase()} ${
+        receiptFields.invoiceNumber
+      } is attached. Open the attachment in a browser and use Print / Save PDF to keep a copy.\n\nYou can also download it any time from Profile in the app.\n\nPraani · support@praani.app`,
       attachments: [
         {
           filename: `Praani-${receiptFields.invoiceNumber.replace(/[^A-Za-z0-9-]+/g, '-')}.html`,
@@ -570,7 +574,10 @@ async function emailReceipt(args: {
     }),
   }).catch(() => null)
   if (!res || !res.ok) {
-    return json({ error: 'We could not send the email right now. Download the receipt instead.' }, 502)
+    return json(
+      { error: 'We could not send the email right now. Download the receipt instead.' },
+      502
+    )
   }
   await admin
     .from('kit_payments')
@@ -635,7 +642,7 @@ Deno.serve(async (req) => {
   const { data: member } = await admin
     .from('member_accounts')
     .select(
-      'username, full_name, organization_name, work_email, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id'
+      'username, full_name, billing_name_confirmed, organization_name, work_email, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id'
     )
     .eq('user_id', user.id)
     .maybeSingle()
@@ -660,7 +667,49 @@ Deno.serve(async (req) => {
     return null
   }
 
-  const memberName = pickName(body?.memberName, member?.full_name, user.user_metadata?.full_name)
+  const confirmed = Boolean(
+    (member as { billing_name_confirmed?: boolean } | null)?.billing_name_confirmed
+  )
+  const saveConfirmedName = async (name: string) => {
+    await admin
+      .from('member_accounts')
+      .update({
+        full_name: name,
+        billing_name_confirmed: true,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', user.id)
+  }
+
+  // Name on receipt: what the member has confirmed, and a suggestion for the first-download sheet.
+  if (body?.action === 'billing-name') {
+    const { data: claim } = await admin
+      .from('welcome_kit_claims')
+      .select('full_name')
+      .eq('payment_id', payment.id)
+      .maybeSingle()
+    return json({
+      ok: true,
+      confirmed,
+      name: confirmed ? pickName(member?.full_name) : null,
+      suggested: pickName(claim?.full_name, member?.full_name, user.user_metadata?.full_name),
+    })
+  }
+  if (body?.action === 'save-billing-name') {
+    const name = pickName(body?.memberName)
+    if (!name || name.length > 80)
+      return json({ error: 'Enter your full name (2–80 characters).' }, 400)
+    await saveConfirmedName(name)
+    return json({ ok: true, confirmed: true, name })
+  }
+
+  const confirmedNow = body?.confirmBillingName === true ? pickName(body?.memberName) : null
+  if (confirmedNow) await saveConfirmedName(confirmedNow)
+  const memberName = confirmedNow
+    ? confirmedNow
+    : confirmed
+    ? pickName(member?.full_name, body?.memberName, user.user_metadata?.full_name)
+    : pickName(body?.memberName, member?.full_name, user.user_metadata?.full_name)
   if (!memberName) {
     return json(
       {

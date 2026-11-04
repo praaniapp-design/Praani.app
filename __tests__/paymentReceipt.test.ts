@@ -166,7 +166,7 @@ describe('receipt pdf document', () => {
   it('names the corporate plan and financial-year membership period', () => {
     expect(doc).toContain('Corporate Employee Wellness Plan')
     expect(doc).toContain('Praani Annual Wellness Membership')
-    expect(doc).toContain('01 Apr 2026 \\226 31 Mar 2027')
+    expect(doc).toContain('Financial Year 2026\\226' + '27 \\(valid till 31 Mar 2027\\)')
     expect(doc).toContain('02 Sep 2026')
     expect(doc).not.toContain('01 Sep 2027')
     expect(doc).not.toContain('02 Sep 2027')
@@ -248,7 +248,7 @@ describe('receipt pdf document', () => {
         paidAt: '2027-04-01T00:00:00+05:30',
       })
     )
-    expect(later).toContain('01 Apr 2027 \\226 31 Mar 2028')
+    expect(later).toContain('Financial Year 2027\\226' + '28 \\(valid till 31 Mar 2028\\)')
     expect(later).toContain('01 Apr 2027')
   })
 })

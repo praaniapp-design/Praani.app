@@ -292,7 +292,7 @@ export async function ensureLatestInvoiceNumber(
 /** Download membership payment receipt as PDF (web/PWA). */
 export async function openPaymentReceipt(
   supabase: SupabaseClient,
-  fields?: { memberName?: string; organizationName?: string }
+  fields?: { memberName?: string; organizationName?: string; confirmBillingName?: boolean }
 ): Promise<void> {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
     throw new Error('Receipt download is available on web')
@@ -305,6 +305,7 @@ export async function openPaymentReceipt(
       format: 'json',
       memberName: requestedName ?? undefined,
       organizationName: fields?.organizationName,
+      confirmBillingName: fields?.confirmBillingName === true ? true : undefined,
     },
   })
 
@@ -367,4 +368,34 @@ export async function emailPaymentReceipt(
     throw new Error('Email delivery is not available yet. Download the receipt instead.')
   }
   return data.sentTo
+}
+
+export type BillingNameState = { confirmed: boolean; name: string | null; suggested: string | null }
+
+/** Has the member confirmed the name on their receipt? Plus a suggestion (claim → profile → Google). */
+export async function fetchBillingName(supabase: SupabaseClient): Promise<BillingNameState> {
+  const { data, error } = await supabase.functions.invoke<{
+    ok?: boolean
+    confirmed?: boolean
+    name?: string | null
+    suggested?: string | null
+  }>('get-payment-receipt', { body: { action: 'billing-name' } })
+  if (error || !data?.ok) {
+    return { confirmed: false, name: null, suggested: null }
+  }
+  return {
+    confirmed: Boolean(data.confirmed),
+    name: data.name ?? null,
+    suggested: data.suggested ?? null,
+  }
+}
+
+export async function saveBillingName(supabase: SupabaseClient, name: string): Promise<void> {
+  const { data, error } = await supabase.functions.invoke<{ ok?: boolean; error?: string }>(
+    'get-payment-receipt',
+    { body: { action: 'save-billing-name', memberName: name } }
+  )
+  if (error || !data?.ok) {
+    throw new Error(await receiptInvokeErrorMessage(error, data as never))
+  }
 }
