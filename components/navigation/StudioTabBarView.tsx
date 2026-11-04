@@ -17,6 +17,7 @@ import {
 import { Icon } from '../ui/Icon'
 import type { IconName } from '../ui/Icon'
 import { MomentCenterButton } from './WalkCenterButton'
+import { useEarbudsPromo } from '../../hooks/useEarbudsPromo'
 
 export type StudioTabId = 'Home' | 'Sound' | 'Moment' | 'Progress' | 'Profile'
 
@@ -57,6 +58,7 @@ export function StudioTabBarView({
   const panelHeight = STUDIO_TAB_PANEL_CONTENT_HEIGHT + bottomPad
   const visible = showWalk ?? showMoment
   const pressCenter = onPressMoment ?? onPressWalk ?? (() => undefined)
+  const promo = useEarbudsPromo()
 
   const renderTab = (name: SideTab) => {
     const meta = TAB_META[name]
@@ -87,6 +89,9 @@ export function StudioTabBarView({
         <View style={styles.tabInner}>
           <View style={[styles.iconWell, isFocused && styles.iconWellOn]}>
             <Icon name={icon} size={22} color={color} />
+            {name === 'Profile' && promo !== 'none' ? (
+              <View style={styles.giftDot} testID="tab-gift-dot" accessibilityLabel="1 gift waiting" />
+            ) : null}
           </View>
           <Text style={[styles.label, { color }, isFocused && styles.labelOn]} numberOfLines={1}>
             {meta.label}
@@ -130,6 +135,17 @@ export function StudioTabBarView({
 }
 
 const styles = StyleSheet.create({
+  giftDot: {
+    position: 'absolute',
+    top: 2,
+    right: 6,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: '#E9C98B',
+    borderWidth: 1.5,
+    borderColor: '#0F1C17',
+  },
   root: {
     position: 'absolute',
     left: 0,

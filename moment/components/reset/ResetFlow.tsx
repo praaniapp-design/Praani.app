@@ -27,6 +27,7 @@ import {
   injectPremiumCss,
 } from './premium'
 import { Orb } from '../Orb'
+import { EarbudsAfterSessionCard } from '../../../components/earbuds/promo/EarbudsAfterSessionCard'
 import { ShareResetSheet } from '../../../components/ShareResetSheet'
 import { isShareableReset } from '../../../services/share/resetLink'
 import { BeginButton } from './BeginButton'
@@ -559,20 +560,10 @@ export function ResetFlow({
               </View>
             ) : null}
             {showInvite ? (
-              <Pressable
-                onPress={() => nav?.navigate('KitJoin' as never)}
-                accessibilityRole="button"
-                testID="post-reset-invite"
-                accessibilityLabel="The corporate employee plan includes free Praani earbuds. See membership"
-                style={s.invite}
-              >
-                <Text style={s.inviteEye}>Praani membership</Text>
-                <Text style={s.inviteT}>
-                  Guided resets, courses, and{' '}
-                  <Text style={s.titleAccent}>free wireless earbuds</Text> with the corporate employee plan.
-                </Text>
-                <Text style={s.inviteCta}>₹1,999 · see what's included →</Text>
-              </Pressable>
+              <EarbudsAfterSessionCard
+                onJoin={() => nav?.navigate('KitJoin' as never)}
+                style={{ marginTop: 18, marginBottom: 6 }}
+              />
             ) : null}
             {track && isShareableReset(track.id) ? (
               <Pressable

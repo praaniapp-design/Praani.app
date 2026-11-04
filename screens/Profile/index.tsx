@@ -9,6 +9,8 @@ import { StackNavigationProp } from '@react-navigation/stack'
 
 import { AccountSection } from '../../components/billing/AccountSection'
 import { MembershipPitchCard } from '../../components/billing/MembershipPitchCard'
+import { EarbudsGiftRow } from '../../components/earbuds/promo/EarbudsGiftRow'
+import { useEarbudsPromo } from '../../hooks/useEarbudsPromo'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
@@ -173,6 +175,7 @@ export default function ProfileScreen({ navigation }: Props) {
   const dispatch = useAppDispatch()
   const { isInstalled, isPhoneOrTablet, requestInstall } = usePwaInstall()
   const { isPro, planExpiresAt, username, displayName } = useEntitlements()
+  const promo = useEarbudsPromo()
   const phoneTrust = useAppSelector(selectPhoneTrust)
   /** OTP-verified on this device (member or onboarding) — not the same as Pro. */
   const isSignedIn =
@@ -295,6 +298,8 @@ export default function ProfileScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.title}>{P.title}</Text>
+
+          <EarbudsGiftRow state={promo} onPress={openHeadphones} />
 
           <AccountSection
             onJoinPress={isPro ? undefined : openMembership}
