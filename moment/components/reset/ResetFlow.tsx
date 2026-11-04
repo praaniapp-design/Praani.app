@@ -351,7 +351,10 @@ export function ResetFlow({
   const short = win.height < 780
   const tiny = win.height < 700
   const narrow = win.width < 380
-  const SPH = phase === 'pick' ? (tiny ? 132 : short ? 150 : 210) : short ? 250 : 300
+  // Done + earbuds card: compact orb so Share and Done stay above the tab bar.
+  const compactDone = phase === 'done' && showInvite
+  const SPH =
+    phase === 'pick' ? (tiny ? 132 : short ? 150 : 210) : compactDone ? 150 : short ? 250 : 300
   const progress = player.dur ? player.pos / player.dur : 0
   const hero = phase === 'pick' ? pick.hero : track ?? pick.hero
 
@@ -406,7 +409,7 @@ export function ResetFlow({
           <Animated.View style={{ transform: [{ scale: orbScale }] }}>
             <Orb
               palette={P}
-              size={232}
+              size={compactDone ? 120 : 232}
               night
               dim={phase === 'play' && player.state === 'paused'}
               flare={phase === 'done'}
