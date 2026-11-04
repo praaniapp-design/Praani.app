@@ -36,8 +36,11 @@ import {
 } from '../../services/billing/membershipPeriod'
 import {
   openPaymentReceipt,
+  fetchBillingName,
   fetchLatestCapturedPayment,
+  saveBillingName,
 } from '../../services/billing/paymentReceipt'
+import { BillingNameSheet } from '../../components/billing/BillingNameSheet'
 import { logoutToWelcome } from '../../services/billing/sessionLogout'
 import { persistor } from '../../redux/store'
 import { GoogleReturn, isGoogleMemberUsername } from '../../services/auth/googleIdentity'
@@ -258,6 +261,21 @@ export default function ProfileScreen({ navigation }: Props) {
     (rootNav.getParent() as StackNavigationProp<MainStackParamList> | undefined) ??
     (rootNav as unknown as StackNavigationProp<MainStackParamList>)
 
+  const [nameSheet, setNameSheet] = React.useState<null | 'download' | 'edit'>(null)
+  const [nameDraft, setNameDraft] = React.useState('')
+  const [nameBusy, setNameBusy] = React.useState(false)
+  const [nameError, setNameError] = React.useState<string | null>(null)
+
+  const download = async (
+    supabase: NonNullable<ReturnType<typeof getSupabase>>,
+    memberName: string,
+    confirm: boolean
+  ) => {
+    await openPaymentReceipt(supabase, { memberName, confirmBillingName: confirm })
+    showUserMessage(P.paymentReceipt, P.receiptSaved)
+  }
+
+  /** First download asks for the name on the receipt once; later downloads go straight through. */
   const onDownloadReceipt = async () => {
     setReceiptBusy(true)
     try {
@@ -265,16 +283,62 @@ export default function ProfileScreen({ navigation }: Props) {
       if (!supabase) {
         throw new Error(M.errors.unavailable)
       }
-      const memberName = displayName?.trim()
-      if (!memberName || memberName.length < 2) {
-        throw new Error(M.errors.receiptNameRequired)
+      const state = await fetchBillingName(supabase)
+      if (state.confirmed && state.name) {
+        await download(supabase, state.name, false)
+        return
       }
-      await openPaymentReceipt(supabase, { memberName })
-      showUserMessage(P.paymentReceipt, P.receiptSaved)
+      setNameDraft(state.suggested ?? displayName?.trim() ?? '')
+      setNameError(null)
+      setNameSheet('download')
     } catch (e) {
       showUserMessage(P.paymentReceipt, e instanceof Error ? e.message : M.errors.receiptFailed)
     } finally {
       setReceiptBusy(false)
+    }
+  }
+
+  // Preview-only QA (never on praani.app): localStorage praani_qa_name_sheet=1 opens the sheet.
+  React.useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return
+    try {
+      if (/praani\.app$/.test(window.location.hostname)) return
+      if (window.localStorage.getItem('praani_qa_name_sheet') === '1') {
+        setNameDraft('Priya Raman')
+        setNameSheet('download')
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [])
+
+  const onEditReceiptName = async () => {
+    const supabase = getSupabase()
+    if (!supabase) return
+    const state = await fetchBillingName(supabase)
+    setNameDraft(state.name ?? state.suggested ?? displayName?.trim() ?? '')
+    setNameError(null)
+    setNameSheet('edit')
+  }
+
+  const onSubmitName = async (name: string) => {
+    const supabase = getSupabase()
+    if (!supabase) return
+    setNameBusy(true)
+    setNameError(null)
+    try {
+      if (nameSheet === 'edit') {
+        await saveBillingName(supabase, name)
+        setNameSheet(null)
+        showUserMessage('Name on receipt', 'Saved. Your next receipt will use this name.')
+      } else {
+        await download(supabase, name, true)
+        setNameSheet(null)
+      }
+    } catch (e) {
+      setNameError(e instanceof Error ? e.message : M.errors.receiptFailed)
+    } finally {
+      setNameBusy(false)
     }
   }
 
@@ -328,6 +392,17 @@ export default function ProfileScreen({ navigation }: Props) {
                 onReceipt={() => void onDownloadReceipt()}
                 showKit={planCode === 'annual_corporate'}
               />
+              {hasReceipt ? (
+                <HabitGlassCard style={[styles.listCard, { marginTop: 12 }]}>
+                  <ProfileRow
+                    icon="create-outline"
+                    title="Name on receipt"
+                    subtitle="Edit the billing name printed on your receipt."
+                    onPress={() => void onEditReceiptName()}
+                    isLast
+                  />
+                </HabitGlassCard>
+              ) : null}
             </>
           ) : (
             <MembershipPitchCard onJoin={openMembership} />
@@ -360,12 +435,12 @@ export default function ProfileScreen({ navigation }: Props) {
               onPress={() => openMain().navigate('SelfCheck')}
             />
             {STRETCH_HOME_ENABLED ? (
-            <ProfileRow
-              icon="body-outline"
-              title="Desk stretches"
-              subtitle="Six painted moves, eye and posture breaks."
-              onPress={() => openMain().navigate('Stretches')}
-            />
+              <ProfileRow
+                icon="body-outline"
+                title="Desk stretches"
+                subtitle="Six painted moves, eye and posture breaks."
+                onPress={() => openMain().navigate('Stretches')}
+              />
             ) : null}
             <ProfileRow
               icon="moon-outline"
@@ -472,6 +547,16 @@ export default function ProfileScreen({ navigation }: Props) {
           </HabitGlassCard>
         </ScrollView>
       </SafeAreaView>
+
+      <BillingNameSheet
+        visible={nameSheet != null}
+        initialName={nameDraft}
+        busy={nameBusy}
+        error={nameError}
+        submitLabel={nameSheet === 'edit' ? 'Save name' : 'Download receipt'}
+        onSubmit={(n) => void onSubmitName(n)}
+        onClose={() => setNameSheet(null)}
+      />
 
       <ConfirmDialog
         visible={signOutOpen}
