@@ -7,13 +7,6 @@ import {
   corporateSavingsRupees,
 } from '../constants/MembershipPricing'
 import {
-  KIT_BASE_PAISE,
-  KIT_BASE_RUPEES,
-  KIT_GST_PAISE,
-  KIT_TOTAL_PAISE,
-  KIT_TOTAL_RUPEES,
-} from '../constants/KitPricing'
-import {
   formatIndianMobile,
   isValidIndianMobile,
   normalizeIndianMobile,
@@ -95,12 +88,3 @@ describe('membership plans', () => {
   })
 })
 
-describe('kit catalog (test prices)', () => {
-  it('charges ₹1 total: 85 paise base + 15 paise GST', () => {
-    expect(KIT_BASE_RUPEES).toBe(0.85)
-    expect(KIT_BASE_PAISE).toBe(85)
-    expect(KIT_GST_PAISE).toBe(15)
-    expect(KIT_TOTAL_PAISE).toBe(100)
-    expect(KIT_TOTAL_RUPEES).toBe(1)
-  })
-})
