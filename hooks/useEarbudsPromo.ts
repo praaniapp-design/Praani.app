@@ -80,6 +80,6 @@ export function markSpotlightShown(now = Date.now()): void {
 
 export const PROMO_COPY = {
   priceLine: '₹1,999 for the year · about ₹5 a day',
-  fyLine: 'Valid for FY 2026–27 (Apr–Mar) · receipt for reimbursement',
+  calmLine: 'Premium earbuds for your daily calm moments',
   includedLine: 'Free with the corporate employee plan',
 }

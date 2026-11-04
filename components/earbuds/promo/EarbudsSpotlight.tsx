@@ -45,7 +45,7 @@ export function EarbudsSpotlight({
               {PROMO_COPY.includedLine}, together with every guided reset, course and practice.
             </Text>
             <View style={s.rows}>
-              {[PROMO_COPY.priceLine, PROMO_COPY.fyLine, 'Delivered to your desk or home'].map((t) => (
+              {[PROMO_COPY.priceLine, PROMO_COPY.calmLine, 'Delivered to your desk or home'].map((t) => (
                 <View key={t} style={s.row}>
                   <View style={s.dot} />
                   <Text style={s.rowT}>{t}</Text>
