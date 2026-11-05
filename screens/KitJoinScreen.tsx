@@ -75,10 +75,8 @@ import {
   recoverOpenPayment,
   startMembershipCheckout,
 } from '../services/billing/kitCheckout'
-import { BACKEND_V2 } from '../services/billing/backendCompat'
 import {
   openPaymentReceipt,
-  emailPaymentReceipt,
   fetchLatestCapturedPayment,
   ensureLatestInvoiceNumber,
   fetchBillingName,
@@ -218,8 +216,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [paymentDeferred, setPaymentDeferred] = useState(false)
   const billingOff = isBillingExplicitlyDisabled()
   const [receiptBusy, setReceiptBusy] = useState(false)
-  const [emailBusy, setEmailBusy] = useState(false)
-  const [nameSheet, setNameSheet] = useState<null | 'download' | 'email'>(null)
+  const [nameSheet, setNameSheet] = useState<null | 'download'>(null)
   const [nameDraft, setNameDraft] = useState('')
   const [nameBusy, setNameBusy] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
@@ -543,20 +540,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     showUserMessage(C.receipt, C.receiptSaved)
   }
 
-  const emailReceipt = async (
-    supabase: NonNullable<ReturnType<typeof getSupabase>>,
-    memberName: string,
-    confirm: boolean
-  ) => {
-    const sentTo = await emailPaymentReceipt(supabase, {
-      memberName,
-      organizationName: organization.trim(),
-      confirmBillingName: confirm,
-    })
-    showUserMessage(C.receipt, C.receiptEmailed.replace('{email}', sentTo))
-  }
-
-  /** First receipt asks for the name once; later downloads/emails go straight through. */
+  /** First receipt asks for the name once; later downloads go straight through. */
   const onDownloadReceipt = async () => {
     if (previewPostPay) {
       showUserMessage(C.receipt, 'Preview mode — real PDF needs a captured payment.')
@@ -583,43 +567,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
   }
 
-  const onEmailReceipt = async () => {
-    if (previewPostPay) {
-      showUserMessage(C.receipt, 'Preview mode: email needs a captured payment.')
-      return
-    }
-    setEmailBusy(true)
-    try {
-      const supabase = getSupabase()
-      if (!supabase) {
-        throw new Error(C.errors.unavailable)
-      }
-      const state = await fetchBillingName(supabase)
-      if (state.confirmed && state.name) {
-        await emailReceipt(supabase, state.name, false)
-        return
-      }
-      setNameDraft(state.suggested ?? (name.trim() || displayName?.trim() || ''))
-      setNameError(null)
-      setNameSheet('email')
-    } catch (e) {
-      showUserMessage(C.receipt, toUserFacingError(e, C.errors.receiptEmailFailed))
-    } finally {
-      setEmailBusy(false)
-    }
-  }
-
   const onSubmitBillingName = async (memberName: string) => {
     const supabase = getSupabase()
     if (!supabase) return
     setNameBusy(true)
     setNameError(null)
     try {
-      if (nameSheet === 'email') {
-        await emailReceipt(supabase, memberName, true)
-      } else {
-        await downloadReceipt(supabase, memberName, true)
-      }
+      await downloadReceipt(supabase, memberName, true)
       setNameSheet(null)
     } catch (e) {
       setNameError(toUserFacingError(e, C.errors.receiptFailed))
@@ -1809,19 +1763,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 disabled={receiptBusy}
                 fullWidth
               />
-              {BACKEND_V2 ? (
-                <Button
-                  label={emailBusy ? C.opening : C.receiptEmail}
-                  variant="secondary"
-                  onPress={() => {
-                    if (!emailBusy) {
-                      void onEmailReceipt()
-                    }
-                  }}
-                  disabled={emailBusy}
-                  fullWidth
-                />
-              ) : null}
             </StudioCard>
 
             {isCorporatePlan ? (
@@ -2068,7 +2009,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         initialName={nameDraft}
         busy={nameBusy}
         error={nameError}
-        submitLabel={nameSheet === 'email' ? 'Email receipt' : 'Download receipt'}
+        submitLabel="Download receipt"
         onSubmit={(n) => void onSubmitBillingName(n)}
         onClose={() => setNameSheet(null)}
       />

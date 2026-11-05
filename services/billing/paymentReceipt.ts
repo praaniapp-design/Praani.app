@@ -307,30 +307,6 @@ export async function openPaymentReceipt(
   await deliverPdfBytes(bytes, data.invoiceNumber)
 }
 
-/** Email the receipt to the address already on the member's account. Returns a masked address. */
-export async function emailPaymentReceipt(
-  supabase: SupabaseClient,
-  fields?: { memberName?: string; organizationName?: string; confirmBillingName?: boolean }
-): Promise<string> {
-  const memberName = resolveReceiptMemberName(fields?.memberName)
-  const { data, error } = await supabase.functions.invoke<ReceiptResponse>('get-payment-receipt', {
-    body: {
-      format: 'email',
-      memberName: memberName ?? undefined,
-      organizationName: fields?.organizationName,
-      confirmBillingName: fields?.confirmBillingName === true ? true : undefined,
-    },
-  })
-  if (error || !data?.ok) {
-    throw new Error(await receiptInvokeErrorMessage(error, data))
-  }
-  if (!data.sentTo) {
-    // An older backend answers with the receipt itself and sends nothing.
-    throw new Error('Email delivery is not available yet. Download the receipt instead.')
-  }
-  return data.sentTo
-}
-
 export type BillingNameState = { confirmed: boolean; name: string | null; suggested: string | null }
 
 /** Has the member confirmed the name on their receipt? Plus a suggestion (claim → profile → Google). */
