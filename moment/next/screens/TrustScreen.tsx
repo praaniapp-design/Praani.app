@@ -22,7 +22,7 @@ export default function TrustScreen(): React.ReactElement {
         <HeroArt
           art="shield"
           kicker="Trust centre"
-          title="Nobody at work sees this."
+          title="Your practice stays with you."
           sub="What Praani keeps, where it lives, your choices, and how you delete it."
         />
       </Rise>

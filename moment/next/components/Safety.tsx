@@ -50,7 +50,7 @@ export function TeleManasCard({
       </Text>
       <Text variant="caption" tone="secondary" style={{ marginTop: 8 }}>
         Tele-MANAS is the Government of India mental health line. Free, every day, 24 hours, in 20
-        languages. Nobody at work is told.
+        languages. It stays with you.
       </Text>
       <View style={{ marginTop: 16, gap: 10 }}>
         <Button

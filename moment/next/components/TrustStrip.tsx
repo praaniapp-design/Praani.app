@@ -11,7 +11,7 @@ export function TrustStrip({ onOpen }: { onOpen: () => void }) {
   return (
     <PressScale
       onPress={onOpen}
-      accessibilityLabel="Your office never sees your data. How Praani protects you."
+      accessibilityLabel="Your practice stays with you. How Praani protects you."
       testID="paywall-trust"
       style={s.wrap}
     >
@@ -30,7 +30,7 @@ export function TrustStrip({ onOpen }: { onOpen: () => void }) {
           variant="caption"
           style={{ color: C.textPrimary, fontFamily: Theme.fonts.textSemiBold }}
         >
-          Your office never sees your data
+          Your practice stays with you
         </Text>
         <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
           One-time payment · no auto-renew · PDF receipt in You

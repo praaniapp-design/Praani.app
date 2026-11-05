@@ -205,7 +205,7 @@ export function WelcomeStartGate({
             </Text>
           </Pressable>
           <Text style={styles.privacyLine} testID="welcome-privacy-line">
-            What you do in Praani stays on this phone. No employer ever sees it.
+            What you do in Praani stays on this phone.
           </Text>
         </Animated.View>
       </View>
@@ -332,7 +332,7 @@ export function WelcomeStartGate({
             </Pressable>
           </View>
           <Text style={styles.privacyLine} testID="welcome-privacy-line">
-            What you do in Praani stays on this phone. No employer ever sees it.
+            What you do in Praani stays on this phone.
           </Text>
         </WebDiv>
       </Animated.View>

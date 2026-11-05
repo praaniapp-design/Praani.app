@@ -195,26 +195,45 @@ export async function startMembershipCheckout(
       },
     }
   )
-  if (verifyErr) {
-    throw new Error(
-      await edgeFunctionErrorMessage(verifyErr, verified?.error ?? 'Payment verification failed')
-    )
-  }
-  if (!verified?.ok || !verified.paymentId) {
-    throw new Error(verified?.error ?? 'Payment not confirmed')
-  }
-
-  // R-008: Poll until the captured row is readable by the current user's
-  // RLS context. Do not advance UI to "paid" until this succeeds.
-  const captured = await pollForCapturedPayment(supabase, payment.razorpay_order_id)
-  if (!captured) {
-    throw new Error(
-      'Payment received — we’re confirming it now. Give it a moment, then try again from Membership.'
-    )
+  // Razorpay already took money. If verify's HTTP call fails (mobile network /
+  // FunctionsFetchError), ask reconcile + poll before showing an error.
+  if (verifyErr || !verified?.ok || !verified.paymentId) {
+    const recovered = await recoverOpenPayment(supabase)
+    if (recovered !== 'captured') {
+      const capturedAnyway = await pollForCapturedPayment(supabase, payment.razorpay_order_id, 8, 1500)
+      if (!capturedAnyway) {
+        throw new Error(
+          await edgeFunctionErrorMessage(
+            verifyErr,
+            verified?.error ??
+              'Payment received — we’re confirming it now. Give it a moment, then try again from Membership.'
+          )
+        )
+      }
+    }
+  } else {
+    // R-008: Poll until the captured row is readable by the current user's
+    // RLS context. Do not advance UI to "paid" until this succeeds.
+    const captured = await pollForCapturedPayment(supabase, payment.razorpay_order_id)
+    if (!captured) {
+      throw new Error(
+        'Payment received — we’re confirming it now. Give it a moment, then try again from Membership.'
+      )
+    }
   }
 
   clearCheckoutIdempotencyKey(plan)
-  return { paymentRowId: verified.paymentId, plan: chargedPlan }
+  let paymentRowId = verified?.paymentId ?? ''
+  if (!paymentRowId) {
+    const { data: row } = await supabase
+      .from('kit_payments')
+      .select('id')
+      .eq('razorpay_order_id', payment.razorpay_order_id)
+      .eq('status', 'captured')
+      .maybeSingle()
+    paymentRowId = row?.id ?? payment.razorpay_payment_id
+  }
+  return { paymentRowId, plan: chargedPlan }
 }
 
 const CHECKOUT_KEY_PREFIX = 'praani.checkout.idempotency.'

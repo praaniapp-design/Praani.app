@@ -261,6 +261,7 @@ async function issueMember(
       .from('member_accounts')
       .update({
         full_name: fields.fullName || existing?.full_name || null,
+        billing_name_confirmed: Boolean(fields.fullName),
         organization_name: fields.organizationName || existing?.organization_name || null,
         member_type: existing?.member_type ?? null,
         work_email: fields.workEmail || null,
@@ -305,6 +306,7 @@ async function issueMember(
       user_id: userId,
       username: fields.phone,
       full_name: fields.fullName || null,
+      billing_name_confirmed: Boolean(fields.fullName),
       organization_name: fields.organizationName || null,
       member_type: null,
       work_email: fields.workEmail || null,
@@ -687,7 +689,11 @@ Deno.serve(async (req) => {
     if (body?.organizationName !== undefined && body?.organizationName !== null) {
       patch.organization_name = cleanName(body.organizationName).slice(0, 160) || null
     }
-    if (fullName) patch.full_name = fullName
+    if (fullName) {
+      patch.full_name = fullName
+      // Name entered at checkout is the receipt name — no second Google-name surprise.
+      patch.billing_name_confirmed = true
+    }
 
     if (typeof body?.workEmail === 'string') {
       const workEmail = String(body.workEmail).trim().toLowerCase().slice(0, 160)

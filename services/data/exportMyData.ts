@@ -44,7 +44,7 @@ export function buildBundle(
   return {
     format: 'praani-export-v1',
     exportedAt: now.toISOString(),
-    note: 'Your Praani data. Nothing here has been shared with any employer. Login tokens are left out on purpose.',
+    note: 'Your Praani data. Login tokens are left out on purpose.',
     onThisPhone,
     onOurServer: server ?? 'Not signed in, so nothing is stored on our server for you.',
   }

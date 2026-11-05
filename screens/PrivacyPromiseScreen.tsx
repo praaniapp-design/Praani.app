@@ -5,7 +5,7 @@
  *   meditation, habits, journeys, wellness coach (services/sync/userStateSync.ts), plus daily practice totals.
  * - Membership: name, mobile, organisation, work email, delivery address, payment references (Supabase tables).
  * - Errors: app_error_logs (install id, app version, message).
- * - Web build: no analytics SDK. No employer view or export exists anywhere.
+ * - Web build: no analytics SDK. We do not sell practice data or show ads.
  */
 import { useNavigation } from '@react-navigation/native'
 import React from 'react'
@@ -34,7 +34,7 @@ export const SECTIONS: readonly { t: string; items: readonly string[] }[] = [
     t: 'Who can see it',
     items: [
       'Someone at Praani with access to our database can technically see a signed-in member’s backed-up mood and practice totals. We use that only to run, secure and support the service.',
-      'We never share individual practice with employers, and we do not sell your data or show third-party ads.',
+      'We do not sell your data or show third-party ads.',
     ],
   },
   {
@@ -43,13 +43,6 @@ export const SECTIONS: readonly { t: string; items: readonly string[] }[] = [
       'Your name, mobile number and payment reference.',
       'On the corporate employee plan: your organisation, work email and delivery address, so we can verify the plan and send the earbuds.',
       'Card details go to the payment provider, not to us.',
-    ],
-  },
-  {
-    t: 'Your employer',
-    items: [
-      'Praani has no employer dashboard, report or export. Nothing about what you play or say is shown to your company.',
-      'We use your work email only to check the plan and send the earbuds.',
     ],
   },
   {

@@ -156,7 +156,7 @@ export default function ManageDataScreen(): React.ReactElement {
     <NextShell
       eyebrow="Your data"
       title="Yours to take, or to erase."
-      sub="Download a copy of everything, clear this phone, or close your account. Nothing is ever shared with any employer."
+      sub="Download a copy of everything, clear this phone, or close your account."
       back="You"
       note={false}
       testID="manage-data-screen"

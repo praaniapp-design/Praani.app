@@ -28,9 +28,9 @@ describe('help and support', () => {
 describe('in-app privacy summary matches the policy', () => {
   const policy = flat(LEGAL_DOCUMENTS.privacy)
   const summary = flat(SECTIONS)
-  it('both say there is no employer view and no ads', () => {
-    expect(summary).toContain('no employer dashboard')
-    expect(policy).toContain('no employer view')
+  it('both say practice stays private and no ads', () => {
+    expect(summary).toMatch(/private|stay/i)
+    expect(policy).toMatch(/do not sell your data|third-party ads/i)
     expect(summary).toContain('third-party ads')
     expect(policy).toContain('third-party ads')
   })

@@ -4,7 +4,7 @@
  *   (moment/state/resetStore.ts, programStore.ts) and are not uploaded.
  * - When signed in, mood + practice totals back up to the member's own Praani account
  *   (services/sync/userStateSync.ts, practiceDailyRollup.ts) for cross-device sync.
- * - There is no employer/company view or report anywhere in the app or backend.
+ * - We do not sell practice data or show third-party ads.
  * Do not claim more than this.
  */
 import React from 'react'
@@ -12,15 +12,15 @@ import { StyleSheet, Text, View } from 'react-native'
 import Svg, { Circle, Path, Rect } from 'react-native-svg'
 
 export const PRIVACY_HEADLINE = 'Your answers stay on this phone.'
-export const PRIVACY_SUB = 'Praani has no employer view.'
+export const PRIVACY_SUB = 'We do not sell your data or show ads.'
 export const PRIVACY_POINTS = [
   {
     t: 'Answers stay here',
     s: "What's on your mind and what you play are saved on this device.",
   },
   {
-    t: 'No company view',
-    s: 'There is no dashboard or report for your employer.',
+    t: 'Not for ads',
+    s: 'We do not sell your data or show third-party ads.',
   },
   {
     t: 'Backup is yours',
