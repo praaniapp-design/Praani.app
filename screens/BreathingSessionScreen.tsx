@@ -10,7 +10,9 @@ import { BreathingExercise } from '../components/breathing/BreathingExercise'
 import type { BreathingExerciseHandle } from '../components/breathing/BreathingExercise'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { EarbudsAfterSessionCard } from '../components/earbuds/promo/EarbudsAfterSessionCard'
+import { InstallAfterSessionCard } from '../components/pwa/InstallAfterSessionCard'
 import { useEarbudsPromo } from '../hooks/useEarbudsPromo'
+import { usePwaInstall } from '../hooks/usePwaInstall'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
 import { PraaniTheme } from '../constants/HomeStudioTheme'
@@ -71,6 +73,7 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
   const [studioOpen, setStudioOpen] = useState(false)
   const [completedMinutes, setCompletedMinutes] = useState(1)
   const promoState = useEarbudsPromo()
+  const { showHomeInstallCard: showInstallNudge } = usePwaInstall()
   const [countInStep, setCountInStep] = useState<number | 'done'>(3)
   const sessionLoggedRef = useRef(false)
   const exerciseRef = useRef<BreathingExerciseHandle>(null)
@@ -405,7 +408,9 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
         onExit={handleSessionComplete}
         exitLabel={hasNextProgramStep || resetHasMoreSteps ? 'Continue to next step' : 'Done'}
         promo={
-          promoState === 'join' ? (
+          showInstallNudge ? (
+            <InstallAfterSessionCard />
+          ) : promoState === 'join' ? (
             <EarbudsAfterSessionCard onJoin={() => (navigation as any).navigate('KitJoin')} />
           ) : undefined
         }

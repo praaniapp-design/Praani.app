@@ -28,6 +28,8 @@ import {
 } from './premium'
 import { Orb } from '../Orb'
 import { EarbudsAfterSessionCard } from '../../../components/earbuds/promo/EarbudsAfterSessionCard'
+import { InstallAfterSessionCard } from '../../../components/pwa/InstallAfterSessionCard'
+import { usePwaInstall } from '../../../hooks/usePwaInstall'
 import { ShareResetSheet } from '../../../components/ShareResetSheet'
 import { isShareableReset } from '../../../services/share/resetLink'
 import { BeginButton } from './BeginButton'
@@ -134,6 +136,7 @@ export function ResetFlow({
   const momentWillShow = useAppSelector((st) => !st.membershipPrompt.firstCompletionShown)
   const [momentSeen, setMomentSeen] = useState(earbudsMomentShown)
   useEffect(() => onEarbudsMoment(() => setMomentSeen(true)), [])
+  const { showHomeInstallCard: showInstallNudge } = usePwaInstall()
   const showInvite = showPostResetInvite({
     isMember,
     momentShownThisSession: momentSeen,
@@ -352,7 +355,7 @@ export function ResetFlow({
   const tiny = win.height < 700
   const narrow = win.width < 380
   // Done + earbuds card: compact orb so Share and Done stay above the tab bar.
-  const compactDone = phase === 'done' && showInvite
+  const compactDone = phase === 'done' && (showInvite || showInstallNudge)
   const SPH =
     phase === 'pick' ? (tiny ? 132 : short ? 150 : 210) : compactDone ? 150 : short ? 250 : 300
   const progress = player.dur ? player.pos / player.dur : 0
@@ -562,7 +565,9 @@ export function ResetFlow({
                 ))}
               </View>
             ) : null}
-            {showInvite ? (
+            {showInstallNudge ? (
+              <InstallAfterSessionCard style={{ marginTop: 18, marginBottom: 6 }} />
+            ) : showInvite ? (
               <EarbudsAfterSessionCard
                 onJoin={() => nav?.navigate('KitJoin' as never)}
                 style={{ marginTop: 18, marginBottom: 6 }}

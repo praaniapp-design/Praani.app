@@ -14,6 +14,13 @@ import { AppConfig } from '../constants/AppConfig'
 
 /** Legacy keys — cleared once so old snooze / session gates do not hide the card. */
 const SNOOZE_UNTIL_KEY = '@pwa/install-snooze-until'
+
+/** Milliseconds of install-nudge snooze after dismiss. */
+export const INSTALL_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
+
+export function installSnoozeUntilKey(): string {
+  return SNOOZE_UNTIL_KEY
+}
 const SESSION_COUNT_KEY = '@pwa/session-count'
 const LEGACY_DISMISS_KEY = '@pwa/install-dismissed'
 
@@ -319,6 +326,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   const [phoneOrTablet, setPhoneOrTablet] = useState(false)
   const [fromWhatsAppCampaign, setFromWhatsAppCampaign] = useState(false)
   const [fromJoinPending, setFromJoinPending] = useState(false)
+  const [installSnoozed, setInstallSnoozed] = useState(false)
 
   const stashPrompt = useCallback((event: BeforeInstallPromptEvent | null) => {
     deferredPromptRef.current = event
@@ -334,6 +342,20 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     setPhoneOrTablet(isPhoneOrTablet())
     setFromWhatsAppCampaign(isInstallCampaignEntry())
     setFromJoinPending(readJoinInstallPending())
+    void (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(SNOOZE_UNTIL_KEY)
+        const until = raw ? Number(raw) : 0
+        if (until > Date.now()) {
+          setInstallSnoozed(true)
+          setDismissedThisVisit(true)
+        } else if (raw) {
+          await AsyncStorage.removeItem(SNOOZE_UNTIL_KEY)
+        }
+      } catch {
+        /* private mode */
+      }
+    })()
 
     const syncInstalled = () => {
       const installed = isStandaloneDisplay()
@@ -351,11 +373,10 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       setDeferredPrompt(already)
     }
 
-    // Clear legacy persistence so prior 7-day snooze / session count cannot hide the card.
+    // Clear old forever-dismiss + session-count keys; keep the 7-day snooze.
     void (async () => {
       await Promise.all([
         AsyncStorage.removeItem(LEGACY_DISMISS_KEY),
-        AsyncStorage.removeItem(SNOOZE_UNTIL_KEY),
         AsyncStorage.removeItem(SESSION_COUNT_KEY),
       ])
     })()
@@ -501,10 +522,17 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     }
   }, [fromWhatsAppCampaign, isInstalled, stashPrompt])
 
-  /** Hide for this visit only — next WhatsApp tap / reload shows again. */
+  /** Hide Home / after-session install nudges for 7 days. */
   const dismiss = useCallback(async () => {
+    const until = Date.now() + INSTALL_SNOOZE_MS
+    setInstallSnoozed(true)
     setDismissedThisVisit(true)
     setInstallSheetOpen(false)
+    try {
+      await AsyncStorage.setItem(SNOOZE_UNTIL_KEY, String(until))
+    } catch {
+      /* private mode — still hidden this visit */
+    }
   }, [])
 
   const closeInstallSheet = useCallback(() => {
@@ -619,8 +647,9 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
   const showInstallGuide = Platform.OS === 'web' && !isInstalled && installSheetOpen
 
-  /** Home no longer leads with install. Profile asks once, on a phone. */
-  const showHomeInstallCard = false
+  /** Phone/tablet web, not installed, not in the 7-day snooze. Never on welcome (Home only). */
+  const showHomeInstallCard =
+    Platform.OS === 'web' && phoneOrTablet && !isInstalled && !installSnoozed && !dismissedThisVisit
 
   const liveGuideKind = resolveInstallGuideKind({
     canPromptInstall: Boolean(deferredPrompt) || Boolean(readStashedPrompt()),
@@ -664,6 +693,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       fromJoinPending,
       fromWhatsAppCampaign,
       installGuideKind,
+      installSnoozed,
       isInstalled,
       liveGuideKind,
       markJoinPending,

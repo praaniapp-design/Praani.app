@@ -178,7 +178,7 @@ export default function ProfileScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets()
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const dispatch = useAppDispatch()
-  const { isInstalled, isPhoneOrTablet, requestInstall } = usePwaInstall()
+  const { isInstalled, isPhoneOrTablet, requestInstall, isIosDevice } = usePwaInstall()
   const { isPro, planExpiresAt, username, displayName, linkedEmail } = useEntitlements()
   const promo = useEarbudsPromo()
   const phoneTrust = useAppSelector(selectPhoneTrust)
@@ -511,7 +511,8 @@ export default function ProfileScreen({ navigation }: Props) {
             {showInstall ? (
               <ProfileRow
                 icon="download-outline"
-                title={I.installApp}
+                title={isIosDevice ? I.addToHomeScreenCta : I.installApp}
+                subtitle="One tap from your home screen."
                 onPress={() => void requestInstall()}
               />
             ) : null}
