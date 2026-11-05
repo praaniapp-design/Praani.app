@@ -20,8 +20,8 @@ export const FAQ: readonly { q: string; a: string }[] = [
     a: 'A short spoken reset for a hard moment at work, usually a minute or two. It is a companion for your workday. It is not therapy.',
   },
   {
-    q: 'Can my employer see what I do?',
-    a: 'No. Praani has no employer dashboard, report or export. Nobody at your company sees what you play, what you tell the app or how you feel.',
+    q: 'Is what I do in Praani private?',
+    a: 'Yes. What you play and tell the app stays with you. We do not sell your data or show third-party ads.',
   },
   {
     q: 'Do I need earbuds?',

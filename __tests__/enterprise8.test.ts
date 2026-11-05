@@ -126,7 +126,7 @@ describe('download my data', () => {
     expect(Object.keys(b.onThisPhone)).toEqual(['praani.next.checkins.v1', 'plain'])
     expect(b.onThisPhone.plain).toBe('text')
     expect(String(b.onOurServer)).toMatch(/Not signed in/)
-    expect(b.note).toMatch(/any employer/)
+    expect(b.note).toMatch(/Praani data/)
   })
   it('writes a safe CSV', () => {
     expect(checkInsCsv([{ day: '2026-10-28', mood: 3, energy: 4, note: 'long, "day"' }])).toBe(
@@ -227,6 +227,6 @@ describe('trust copy rules', () => {
   })
   it('always points to Tele-MANAS 14416', () => {
     expect(HEALTH_NOTE).toMatch(/14416/)
-    expect(all).toMatch(/Nothing is shared with any employer/)
+    expect(all).toMatch(/Your practice stays with you/)
   })
 })

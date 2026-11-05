@@ -242,51 +242,11 @@ async function receiptInvokeErrorMessage(
  */
 export async function ensureLatestInvoiceNumber(
   supabase: SupabaseClient,
-  fields?: { memberName?: string; organizationName?: string }
+  _fields?: { memberName?: string; organizationName?: string }
 ): Promise<CapturedPaymentSummary | null> {
-  const existing = await fetchLatestCapturedPayment(supabase)
-  if (existing?.invoiceNumber) {
-    return existing
-  }
-  const memberName = resolveReceiptMemberName(fields?.memberName)
-  const { data, error } = await supabase.functions.invoke<ReceiptResponse>('get-payment-receipt', {
-    body: {
-      format: 'json',
-      memberName: memberName ?? undefined,
-      organizationName: fields?.organizationName,
-    },
-  })
-  if (error || !data?.ok) {
-    return existing
-  }
-  const refreshed = await fetchLatestCapturedPayment(supabase)
-  if (refreshed) {
-    return {
-      ...refreshed,
-      invoiceNumber: refreshed.invoiceNumber || data.invoiceNumber || null,
-      razorpayPaymentId: refreshed.razorpayPaymentId || data.paymentId || null,
-      amountPaise: refreshed.amountPaise || data.amountPaise || 0,
-    }
-  }
-  if (!data.invoiceNumber) {
-    return existing
-  }
-  return {
-    id: existing?.id ?? '',
-    razorpayPaymentId: data.paymentId ?? existing?.razorpayPaymentId ?? null,
-    razorpayOrderId: data.orderId ?? existing?.razorpayOrderId ?? '',
-    amountPaise: data.amountPaise ?? existing?.amountPaise ?? 0,
-    plan: data.plan ?? existing?.plan ?? null,
-    periodEnd: existing?.periodEnd ?? null,
-    paidAt: data.paidAt ?? existing?.paidAt ?? new Date().toISOString(),
-    invoiceNumber: data.invoiceNumber,
-    billingOrganization: existing?.billingOrganization ?? null,
-    billingAddress: existing?.billingAddress ?? null,
-    billingMobile: existing?.billingMobile ?? null,
-    billingEmployeeId: existing?.billingEmployeeId ?? null,
-    billingCity: existing?.billingCity ?? null,
-    billingState: existing?.billingState ?? null,
-  }
+  // Invoice numbers are allocated at capture. Never call get-payment-receipt here —
+  // that used to print a Google name before the Name on receipt sheet.
+  return fetchLatestCapturedPayment(supabase)
 }
 
 /** Download membership payment receipt as PDF (web/PWA). */
@@ -350,7 +310,7 @@ export async function openPaymentReceipt(
 /** Email the receipt to the address already on the member's account. Returns a masked address. */
 export async function emailPaymentReceipt(
   supabase: SupabaseClient,
-  fields?: { memberName?: string; organizationName?: string }
+  fields?: { memberName?: string; organizationName?: string; confirmBillingName?: boolean }
 ): Promise<string> {
   const memberName = resolveReceiptMemberName(fields?.memberName)
   const { data, error } = await supabase.functions.invoke<ReceiptResponse>('get-payment-receipt', {
@@ -358,6 +318,7 @@ export async function emailPaymentReceipt(
       format: 'email',
       memberName: memberName ?? undefined,
       organizationName: fields?.organizationName,
+      confirmBillingName: fields?.confirmBillingName === true ? true : undefined,
     },
   })
   if (error || !data?.ok) {

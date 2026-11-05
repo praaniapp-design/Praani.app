@@ -63,7 +63,6 @@ import {
 } from '../services/auth/phoneOtpSession'
 import { MobileOtpPanel } from '../components/auth/MobileOtpPanel'
 import { validateOrganizationEmail } from '../services/billing/organizationEmail'
-import { WorkEmailDeclaration } from '../components/billing/WorkEmailDeclaration'
 import {
   ensureKitAuthSession,
   refreshBillingEntitlements,
@@ -82,12 +81,14 @@ import {
   emailPaymentReceipt,
   fetchLatestCapturedPayment,
   ensureLatestInvoiceNumber,
+  fetchBillingName,
   type CapturedPaymentSummary,
 } from '../services/billing/paymentReceipt'
 import type { MainStackParamList } from '../types'
 import { leaveToMainOrBack, resetToMainHome } from '../utils/navigateToMain'
 import { showUserMessage } from '../utils/showUserMessage'
 import { toUserFacingError } from '../utils/userFacingError'
+import { BillingNameSheet } from '../components/billing/BillingNameSheet'
 import { reportError } from '../services/monitoring/reportError'
 import { phoneOtpEnabled } from '../services/auth/phoneOtpFlags'
 import { deriveOrganizationFromEmail } from '../services/billing/claimRules'
@@ -143,7 +144,6 @@ type Flow = 'plan' | 'details' | 'otp' | 'signIn' | 'paidConfirm' | 'billing' | 
 
 type FieldErrors = {
   name?: string
-  workEmailDeclaration?: string
   mobile?: string
   organization?: string
   workEmail?: string
@@ -219,6 +219,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const billingOff = isBillingExplicitlyDisabled()
   const [receiptBusy, setReceiptBusy] = useState(false)
   const [emailBusy, setEmailBusy] = useState(false)
+  const [nameSheet, setNameSheet] = useState<null | 'download' | 'email'>(null)
+  const [nameDraft, setNameDraft] = useState('')
+  const [nameBusy, setNameBusy] = useState(false)
+  const [nameError, setNameError] = useState<string | null>(null)
   const [flow, setFlow] = useState<Flow>(
     previewPostPay ? 'billing' : signInMode || verifyMobileMode ? 'signIn' : 'plan'
   )
@@ -245,7 +249,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [mobile, setMobile] = useState(previewPostPay ? '9999999999' : username ?? '')
   const [organization, setOrganization] = useState(previewPostPay ? 'Preview Corp' : '')
   const [workEmail, setWorkEmail] = useState('')
-  const [workEmailDeclared, setWorkEmailDeclared] = useState(false)
   const [memberType, setMemberType] = useState<MemberType | null>('corporate')
   const [showCompany, setShowCompany] = useState(previewPostPay)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
@@ -527,6 +530,33 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
   const resolveInstallId = async () => installId || (await getOrCreateInstallId())
 
+  const downloadReceipt = async (
+    supabase: NonNullable<ReturnType<typeof getSupabase>>,
+    memberName: string,
+    confirm: boolean
+  ) => {
+    await openPaymentReceipt(supabase, {
+      memberName,
+      organizationName: organization.trim(),
+      confirmBillingName: confirm,
+    })
+    showUserMessage(C.receipt, C.receiptSaved)
+  }
+
+  const emailReceipt = async (
+    supabase: NonNullable<ReturnType<typeof getSupabase>>,
+    memberName: string,
+    confirm: boolean
+  ) => {
+    const sentTo = await emailPaymentReceipt(supabase, {
+      memberName,
+      organizationName: organization.trim(),
+      confirmBillingName: confirm,
+    })
+    showUserMessage(C.receipt, C.receiptEmailed.replace('{email}', sentTo))
+  }
+
+  /** First receipt asks for the name once; later downloads/emails go straight through. */
   const onDownloadReceipt = async () => {
     if (previewPostPay) {
       showUserMessage(C.receipt, 'Preview mode — real PDF needs a captured payment.')
@@ -538,15 +568,14 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       if (!supabase) {
         throw new Error(C.errors.unavailable)
       }
-      const memberName = (name.trim() || displayName?.trim() || '').trim()
-      if (memberName.length < 2) {
-        throw new Error(C.errors.receiptNameRequired)
+      const state = await fetchBillingName(supabase)
+      if (state.confirmed && state.name) {
+        await downloadReceipt(supabase, state.name, false)
+        return
       }
-      await openPaymentReceipt(supabase, {
-        memberName,
-        organizationName: organization.trim(),
-      })
-      showUserMessage(C.receipt, C.receiptSaved)
+      setNameDraft(state.suggested ?? (name.trim() || displayName?.trim() || ''))
+      setNameError(null)
+      setNameSheet('download')
     } catch (e) {
       showUserMessage(C.receipt, toUserFacingError(e, C.errors.receiptFailed))
     } finally {
@@ -565,15 +594,37 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       if (!supabase) {
         throw new Error(C.errors.unavailable)
       }
-      const sentTo = await emailPaymentReceipt(supabase, {
-        memberName: (name.trim() || displayName?.trim() || '').trim(),
-        organizationName: organization.trim(),
-      })
-      showUserMessage(C.receipt, C.receiptEmailed.replace('{email}', sentTo))
+      const state = await fetchBillingName(supabase)
+      if (state.confirmed && state.name) {
+        await emailReceipt(supabase, state.name, false)
+        return
+      }
+      setNameDraft(state.suggested ?? (name.trim() || displayName?.trim() || ''))
+      setNameError(null)
+      setNameSheet('email')
     } catch (e) {
       showUserMessage(C.receipt, toUserFacingError(e, C.errors.receiptEmailFailed))
     } finally {
       setEmailBusy(false)
+    }
+  }
+
+  const onSubmitBillingName = async (memberName: string) => {
+    const supabase = getSupabase()
+    if (!supabase) return
+    setNameBusy(true)
+    setNameError(null)
+    try {
+      if (nameSheet === 'email') {
+        await emailReceipt(supabase, memberName, true)
+      } else {
+        await downloadReceipt(supabase, memberName, true)
+      }
+      setNameSheet(null)
+    } catch (e) {
+      setNameError(toUserFacingError(e, C.errors.receiptFailed))
+    } finally {
+      setNameBusy(false)
     }
   }
 
@@ -721,11 +772,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     if (!memberType) {
       next.plan = C.errors.plan
     }
-    if (phoneOtpEnabled && name.trim().length < 2) {
+    if (name.trim().length < 2) {
       next.name = C.errors.name
     }
     if (!phoneOtpEnabled) {
-      // Google-only: no mobile at payment. Real name + mobile come on the earbuds form.
+      // Google-only: no mobile at payment. Name on receipt is collected here; mobile comes on the earbuds form.
     } else if (mobile.trim() && !isValidIndianMobile(mobile)) {
       next.mobile = C.errors.mobile
     } else if (!googleSignedIn && !isValidIndianMobile(mobile)) {
@@ -742,9 +793,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             ? C.errors.workEmail
             : C.errors.workEmailInvalid
       }
-    }
-    if (memberType === 'corporate' && !workEmailDeclared) {
-      next.workEmailDeclaration = 'Please tick the declaration to continue.'
     }
     if (!acceptedTerms) {
       next.terms = C.errors.terms
@@ -821,7 +869,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             organization.trim() ||
             (memberType === 'corporate' ? deriveOrganizationFromEmail(workEmail.trim()) : ''),
           workEmail: workEmail.trim(),
-          workEmailDeclared,
+          workEmailDeclared: memberType === 'corporate' && acceptedTerms,
         })
         if (phoneOtpEnabled && isValidIndianMobile(digits)) {
           await saveReminderMobile(supabase, digits)
@@ -992,7 +1040,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           organizationName: organization.trim() || undefined,
           memberType: memberType!,
           workEmail: memberType === 'corporate' ? workEmail.trim() : undefined,
-          workEmailDeclared: memberType === 'corporate' && workEmailDeclared,
+          workEmailDeclared: memberType === 'corporate' && acceptedTerms,
           installId: await resolveInstallId(),
           accessToken,
         })
@@ -1277,7 +1325,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         billingMobile,
         billingEmployeeId: fulfillment.employeeId.trim() || undefined,
         workEmail: fulfillment.workEmail.trim() || workEmail.trim() || undefined,
-        workEmailDeclared,
+        workEmailDeclared: memberType === 'corporate' && acceptedTerms,
       })
       setOrganization(saved.organizationName || organization)
       setWorkEmail(saved.workEmail || workEmail)
@@ -1599,7 +1647,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                     </View>
                   </Pressable>
                   <Text style={styles.termsText}>
-                    {C.acceptTerms}{' '}
+                    I agree to the{' '}
                     <Text
                       style={styles.termsLink}
                       onPress={() => navigation.navigate('LegalDocument', { doc: 'terms' })}
@@ -1613,7 +1661,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                     >
                       {C.privacyLink}
                     </Text>
-                    {' · '}
+                    {' and '}
                     <Text
                       style={styles.termsLink}
                       onPress={() => navigation.navigate('LegalDocument', { doc: 'refund' })}
@@ -1936,16 +1984,17 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
               <Text style={styles.orderChipPrice}>₹{price.toLocaleString('en-IN')}</Text>
             </View>
 
-            {phoneOtpEnabled ? (
             <FormSection title={C.sectionIdentity}>
               <FormField
-                label={C.fields.name}
+                label={C.fields.billingName}
                 value={name}
                 onChangeText={setName}
                 autoCapitalize="words"
                 required
                 error={fieldErrors.name}
+                helper="Shown on your payment receipt."
               />
+              {phoneOtpEnabled ? (
               <FormField
                 label={phoneOtpVerifiedPhone || isPro ? C.fields.verifiedMobile : C.fields.mobile}
                 value={mobile}
@@ -1963,8 +2012,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                     : C.mobileVerifyHint
                 }
               />
+              ) : null}
             </FormSection>
-            ) : null}
 
             {memberType === 'corporate' ? (
               <FormSection title={C.sectionOrganization}>
@@ -1986,12 +2035,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   keyboardType="email-address"
                   required
                   error={fieldErrors.workEmail}
-                />
-                <WorkEmailDeclaration
-                  checked={workEmailDeclared}
-                  onChange={setWorkEmailDeclared}
-                  error={fieldErrors.workEmailDeclaration}
-                  testID="join-work-email-declaration"
                 />
               </FormSection>
             ) : !phoneOtpEnabled ? null : (
@@ -2019,6 +2062,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       <CheckoutPreparingOverlay
         visible={Boolean(checkoutStatus)}
         status={checkoutStatus ?? undefined}
+      />
+      <BillingNameSheet
+        visible={nameSheet != null}
+        initialName={nameDraft}
+        busy={nameBusy}
+        error={nameError}
+        submitLabel={nameSheet === 'email' ? 'Email receipt' : 'Download receipt'}
+        onSubmit={(n) => void onSubmitBillingName(n)}
+        onClose={() => setNameSheet(null)}
       />
     </Animated.View>
   )

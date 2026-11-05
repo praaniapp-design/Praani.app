@@ -117,7 +117,7 @@ export default function SelfCheckScreen(): React.ReactElement {
           <Button label="Done" kind="quiet" onPress={() => setKind(null)} />
         </Rise>
         <Text variant="caption" tone="secondary" style={{ marginTop: 18, textAlign: 'center' }}>
-          Only the score is saved, on this phone. Never shared with any employer.
+          Only the score is saved, on this phone.
         </Text>
       </NextShell>
     )

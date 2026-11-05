@@ -3,8 +3,8 @@
  * Written from what the code does. No employer is named; no person is named.
  */
 export const NO_EMPLOYER_PROMISE = {
-  title: 'Nothing is shared with any employer.',
-  body: 'Not your check-ins, not your self-check scores, not what you play or type. There is no employer dashboard, no usage report and no export to any company. Not even a count.',
+  title: 'Your practice stays with you.',
+  body: 'Not your check-ins, not your self-check scores, not what you play or type. We do not sell your data or show third-party ads.',
 }
 
 export const NOTICE: { h: string; b: string }[] = [
@@ -30,7 +30,7 @@ export const NOTICE: { h: string; b: string }[] = [
   },
   {
     h: 'Who we share with',
-    b: 'Only the services that run Praani for you: secure payments, one-time login codes, hosting and the earbuds courier. Never an employer, never advertisers, never data brokers.',
+    b: 'Only the services that run Praani for you: secure payments, one-time login codes, hosting and the earbuds courier. Never advertisers, never data brokers.',
   },
   {
     h: 'Not medical care',

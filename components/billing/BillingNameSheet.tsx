@@ -50,7 +50,7 @@ export function BillingNameSheet({
           <Text style={s.title} accessibilityRole="header">
             Name on receipt
           </Text>
-          <Text style={s.label}>Billing name (as per your employer records)</Text>
+          <Text style={s.label}>Billing name</Text>
           <TextInput
             value={name}
             onChangeText={(v) => setName(v.slice(0, 80))}
@@ -60,7 +60,7 @@ export function BillingNameSheet({
             autoFocus
             placeholder="Your full name"
             placeholderTextColor="rgba(157,176,166,.55)"
-            accessibilityLabel="Billing name (as per your employer records)"
+            accessibilityLabel="Billing name"
             testID="billing-name-input"
             returnKeyType="done"
             onSubmitEditing={() => valid && !busy && onSubmit(clean)}

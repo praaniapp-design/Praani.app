@@ -5,7 +5,7 @@ import {
   MEMBERSHIP_PERIOD_DAYS,
 } from '../../constants/MembershipPricing'
 
-export const LEGAL_UPDATED_ON = '8 September 2026'
+export const LEGAL_UPDATED_ON = '5 November 2026'
 
 export const LEGAL_DOC_IDS = ['terms', 'privacy', 'refund', 'shipping', 'health'] as const
 export type LegalDocId = (typeof LEGAL_DOC_IDS)[number]
@@ -75,6 +75,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
           )} when you register with a work email (the corporate employee plan). Prices are in Indian rupees and include all applicable taxes. You receive a payment receipt, not a GST tax invoice.`,
           'Price at checkout is taken from your account. Choosing a plan on a lock screen does not change what you are charged.',
           'Browse and a free tier stay available without paying. Paid sessions unlock after we confirm payment.',
+          'If you choose the corporate employee plan, by agreeing to these terms you confirm that the work email you enter is yours and that you are an employee of that organisation. We use that email only to check the plan and to send the earbuds.',
         ],
       },
       {
@@ -141,13 +142,13 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         heading: 'What stays on your phone',
         paragraphs: [
           'Your answers to check-ins and questions stay on your phone. We do not upload them.',
-          'Praani has no employer view. Nobody at your company can see your practice, mood or answers, and we do not share individual practice with employers.',
+          'Your practice, mood and answers stay with you. We do not sell your data or show third-party ads.',
         ],
       },
       {
         heading: 'What we store when you sign in',
         paragraphs: [
-          'Account: mobile number, name, and optional company name. If you use the corporate employee plan or claim a Welcome Kit, we also keep your work email. If you set a PIN, we store a one-way hash of it (never the PIN itself) and your date of birth so you can reset it.',
+          'Account: mobile number, name, and optional company name. If you use the corporate employee plan or claim a Welcome Kit, we also keep your work email. By agreeing to the Terms and this Privacy policy at checkout, you confirm that work email is yours and that you are an employee of that organisation. If you set a PIN, we store a one-way hash of it (never the PIN itself) and your date of birth so you can reset it.',
           'Progress: when you are signed in, your mood check-ins, habits, journeys, yoga and guided-session history, and practice totals back up to your own Praani account so you can continue on another device.',
           'Payments: Razorpay processes the card or UPI payment. We store order and payment identifiers, plan, amount, and membership end date. We do not store your card number.',
           'Shipping: if you claim a Welcome Kit, we collect the delivery address and related details you submit.',
@@ -157,7 +158,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Who can see it',
         paragraphs: [
-          'Someone at Praani who has access to our database can technically see a signed-in member’s mood and practice totals. We use that access only to run, secure and support the service, not to share with employers.',
+          'Someone at Praani who has access to our database can technically see a signed-in member’s mood and practice totals. We use that access only to run, secure and support the service.',
           'Our providers see only what they need to do their job: Razorpay for payment, email delivery for confirmation and shipping mail, and the hosting and database services that run praani.app.',
           'We may disclose information if Indian law requires it.',
         ],

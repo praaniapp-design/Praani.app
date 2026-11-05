@@ -474,7 +474,7 @@ export default function ProfileScreen({ navigation }: Props) {
             <ProfileRow
               icon="shield-checkmark-outline"
               title="Trust centre"
-              subtitle="Privacy notice, your consent, security. Nothing goes to any employer."
+              subtitle="Privacy notice, your consent, and security."
               onPress={() => openMain().navigate('Trust')}
             />
             <ProfileRow

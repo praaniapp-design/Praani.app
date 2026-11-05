@@ -705,11 +705,32 @@ Deno.serve(async (req) => {
 
   const confirmedNow = body?.confirmBillingName === true ? pickName(body?.memberName) : null
   if (confirmedNow) await saveConfirmedName(confirmedNow)
+
+  // First download must go through the Name on receipt sheet. Never silently use Google name.
+  if (!confirmed && !confirmedNow) {
+    const { data: claimForName } = await admin
+      .from('welcome_kit_claims')
+      .select('full_name')
+      .eq('payment_id', payment.id)
+      .maybeSingle()
+    return json(
+      {
+        ok: false,
+        code: 'billing_name_required',
+        error: 'Confirm the name on your receipt.',
+        suggested: pickName(
+          claimForName?.full_name,
+          member?.full_name,
+          user.user_metadata?.full_name
+        ),
+      },
+      409
+    )
+  }
+
   const memberName = confirmedNow
     ? confirmedNow
-    : confirmed
-    ? pickName(member?.full_name, body?.memberName, user.user_metadata?.full_name)
-    : pickName(body?.memberName, member?.full_name, user.user_metadata?.full_name)
+    : pickName(member?.full_name, body?.memberName, user.user_metadata?.full_name)
   if (!memberName) {
     return json(
       {
@@ -718,14 +739,6 @@ Deno.serve(async (req) => {
       },
       400
     )
-  }
-
-  // Persist name if the member profile is still empty — keeps future receipts correct.
-  if (!String(member?.full_name ?? '').trim()) {
-    await admin
-      .from('member_accounts')
-      .update({ full_name: memberName, updated_at: new Date().toISOString() })
-      .eq('user_id', user.id)
   }
 
   const organization =

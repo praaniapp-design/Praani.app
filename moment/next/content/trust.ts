@@ -5,8 +5,8 @@
  */
 export const TRUST_POINTS: { title: string; body: string }[] = [
   {
-    title: 'Your office never sees this',
-    body: 'Praani has no employer dashboard, report or export. Nothing you play, type or say is shown to your company. Your work email is used only to check the corporate employee plan and send your earbuds.',
+    title: 'Private by default',
+    body: 'What you play, type or say stays with you. We do not sell your data or show third-party ads. Your work email is used only to check the corporate employee plan and send your earbuds.',
   },
   {
     title: 'Most of it never leaves your phone',

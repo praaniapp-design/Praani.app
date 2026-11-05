@@ -44,7 +44,7 @@ describe('legal documents', () => {
 
   test('privacy matches app behaviour and avoids old wording', () => {
     const text = LEGAL_DOCUMENTS.privacy.sections.flatMap((s) => s.paragraphs).join(' ')
-    expect(text).toMatch(/no employer view/i)
+    expect(text).toMatch(/do not sell your data|third-party ads/i)
     expect(text).toMatch(/technically see/i)
     expect(text).toMatch(/for information only/i)
     expect(text).toMatch(/corporate employee plan/i)
