@@ -20,7 +20,16 @@ export async function edgeFunctionErrorMessage(
     }
   }
   if (error instanceof Error && error.message.trim()) {
-    return error.message.trim()
+    const msg = error.message.trim()
+    // Never surface SDK transport strings — callers pass a human fallback.
+    if (
+      /edge function returned a non-2xx|failed to send a request to the edge function|relay error invoking the edge function|failed to fetch|network request failed/i.test(
+        msg
+      )
+    ) {
+      return fallback
+    }
+    return msg
   }
   return fallback
 }

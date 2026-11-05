@@ -643,7 +643,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         return
       }
       if (recovered === 'failed') {
-        setError(C.paymentNotConfirmed)
+        // Previous abandoned attempt — start a fresh checkout; don't leave the error up.
+        setError(null)
       }
       setCheckoutStatus(C.checkoutPreparingTitle)
       const contact =
@@ -662,6 +663,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         },
       })
       setCheckoutStatus(C.checkoutConfirmingStatus)
+      setError(null)
       await enterPaidConfirm(supabase)
     } finally {
       setCheckoutStatus(null)
