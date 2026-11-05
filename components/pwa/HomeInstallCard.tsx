@@ -1,14 +1,15 @@
+/** In-flow Home install nudge — phone/tablet web only; 7-day snooze on dismiss. Evergreen Night. */
 import React, { useState } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { AppConfig } from '../../constants/AppConfig'
 import { ProductCopy } from '../../constants/ProductCopy'
-import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { PwaAppIcon } from './PwaAppIcon'
 import { Icon } from '../ui/Icon'
 
-/** In-flow Home install nudge — phone/tablet only; every visit until installed. */
+const GOLD = '#E9C98B'
+const INK = '#F3EFE6'
+
 export function HomeInstallCard() {
   const {
     showHomeInstallCard,
@@ -17,6 +18,7 @@ export function HomeInstallCard() {
     installGuideKind,
     fromJoinPending,
     copyInstallLink,
+    isIosDevice,
   } = usePwaInstall()
   const [copied, setCopied] = useState(false)
 
@@ -30,7 +32,7 @@ export function HomeInstallCard() {
 
   let title: string = fromJoinPending ? I.homeTitleJoinPending : I.homeTitle
   let subtitle: string = fromJoinPending ? I.homeSubtitleJoinPending : I.homeSubtitle
-  let actionLabel: string = I.installApp
+  let actionLabel: string = isIosDevice ? I.addToHomeScreenCta : I.installApp
 
   if (installGuideKind === 'ios-chrome') {
     title = I.homeTitleSafariRequired
@@ -42,7 +44,7 @@ export function HomeInstallCard() {
     actionLabel = I.copyLink
   } else if (installGuideKind === 'ios-safari') {
     subtitle = I.iosSafariSubtitle
-    actionLabel = I.installPraani
+    actionLabel = I.addToHomeScreenCta
   } else if (installGuideKind === 'android-inapp') {
     title = I.androidInAppTitle
     subtitle = I.androidInAppSubtitle
@@ -67,11 +69,11 @@ export function HomeInstallCard() {
   }
 
   return (
-    <View style={styles.card}>
+    <View style={styles.card} testID="home-install-card">
       <View style={styles.glow} pointerEvents="none" />
       <View style={styles.topRow}>
         <View style={styles.iconWrap}>
-          <PwaAppIcon size={56} />
+          <PwaAppIcon size={52} />
         </View>
         <View style={styles.copy}>
           <Text style={styles.eyebrow}>ON YOUR PHONE</Text>
@@ -86,8 +88,9 @@ export function HomeInstallCard() {
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel="Dismiss"
+          testID="home-install-dismiss"
         >
-          <Icon name="close" size={20} color={PraaniTheme.sub} />
+          <Icon name="close" size={18} color={INK} />
         </Pressable>
       </View>
       <Pressable
@@ -97,8 +100,9 @@ export function HomeInstallCard() {
         }}
         accessibilityRole="button"
         accessibilityLabel={`${copied ? I.linkCopied : actionLabel} ${AppConfig.appName}`}
+        testID="home-install-cta"
       >
-        <Icon name={needsSafari ? 'share-outline' : 'download-outline'} size={18} color="#EEF3EE" />
+        <Icon name={needsSafari ? 'share-outline' : 'download-outline'} size={18} color="#14261F" />
         <Text style={styles.actionText}>{copied ? I.linkCopied : actionLabel}</Text>
       </Pressable>
     </View>
@@ -107,32 +111,28 @@ export function HomeInstallCard() {
 
 const styles = StyleSheet.create({
   card: {
-    marginHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 12,
+    marginTop: 4,
+    marginBottom: 4,
     paddingTop: 16,
     paddingHorizontal: 16,
     paddingBottom: 16,
-    borderRadius: 24,
-    backgroundColor: PraaniTheme.primary,
+    borderRadius: 26,
     overflow: 'hidden',
-    ...Platform.select({
-      web: {
-        boxShadow: '0 14px 36px rgba(143,209,168,0.28)',
-      },
-      default: {
-        elevation: 6,
-      },
-    }),
+    backgroundColor: '#0F1C17',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(233,201,139,.38)',
+    ...(Platform.OS === 'web'
+      ? ({ boxShadow: '0 22px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)' } as object)
+      : {}),
   },
   glow: {
     position: 'absolute',
-    top: -40,
-    right: -30,
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(238,243,238,0.16)',
+    top: -50,
+    right: -20,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: 'rgba(159,208,176,.08)',
   },
   topRow: {
     flexDirection: 'row',
@@ -141,10 +141,12 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   iconWrap: {
-    width: 64,
-    height: 64,
+    width: 60,
+    height: 60,
     borderRadius: 18,
-    backgroundColor: HomeStudioTheme.canvas,
+    backgroundColor: 'rgba(243,239,230,.06)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(233,201,139,.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -155,49 +157,51 @@ const styles = StyleSheet.create({
     paddingTop: 2,
   },
   eyebrow: {
-    fontFamily: HomeFonts.bold,
+    fontFamily: 'Inter_700Bold',
     fontSize: 11,
-    letterSpacing: 1.2,
-    color: 'rgba(238,243,238,0.72)',
+    letterSpacing: 1.6,
+    color: GOLD,
   },
   title: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 20,
-    lineHeight: 24,
-    color: '#EEF3EE',
-    letterSpacing: -0.3,
+    lineHeight: 25,
+    color: INK,
   },
   subtitle: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13.5,
     lineHeight: 18,
-    color: 'rgba(11,20,17,0.88)',
+    color: 'rgba(243,239,230,.72)',
   },
   action: {
     alignSelf: 'stretch',
-    borderRadius: 16,
-    backgroundColor: HomeStudioTheme.canvas,
-    paddingVertical: 14,
+    borderRadius: 999,
+    backgroundColor: GOLD,
+    paddingVertical: 13,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    ...(Platform.OS === 'web'
+      ? ({ backgroundImage: 'linear-gradient(135deg,#F2DBA8 0%,#E9C98B 55%,#C9A563 100%)' } as object)
+      : {}),
   },
   actionText: {
-    fontFamily: HomeFonts.bold,
+    fontFamily: 'Inter_700Bold',
     fontSize: 15,
-    color: PraaniTheme.primary,
+    color: '#14261F',
   },
   close: {
-    width: 40,
-    height: 40,
-    marginRight: -6,
-    marginTop: -4,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    marginRight: -4,
+    marginTop: -2,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(238,243,238,0.12)',
+    backgroundColor: 'rgba(243,239,230,.08)',
   },
   pressed: {
     opacity: 0.88,

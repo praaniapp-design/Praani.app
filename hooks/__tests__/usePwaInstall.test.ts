@@ -275,3 +275,11 @@ describe('resolveInstallGuideKind', () => {
     expect(resolveInstallGuideKind({ standalone: false, canPromptInstall: false })).toBe('android')
   })
 })
+
+describe('install snooze constants', () => {
+  it('snoozes for 7 days', () => {
+    const { INSTALL_SNOOZE_MS, installSnoozeUntilKey } = require('../usePwaInstall') as typeof import('../usePwaInstall')
+    expect(INSTALL_SNOOZE_MS).toBe(7 * 24 * 60 * 60 * 1000)
+    expect(installSnoozeUntilKey()).toBe('@pwa/install-snooze-until')
+  })
+})

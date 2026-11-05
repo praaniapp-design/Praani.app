@@ -26,6 +26,7 @@ import {
 } from '../../services/notifications/reminders'
 import { WeekCard } from '../../components/WeekCard'
 import { EarbudsHomeBanner } from '../../components/earbuds/promo/EarbudsHomeBanner'
+import { HomeInstallCard } from '../../components/pwa/HomeInstallCard'
 import { EarbudsSpotlight } from '../../components/earbuds/promo/EarbudsSpotlight'
 import { markSpotlightShown, spotlightDue, useEarbudsPromo } from '../../hooks/useEarbudsPromo'
 import { useEntitlement } from '../../hooks/useEntitlement'
@@ -313,6 +314,10 @@ export default function HomeScreen(): React.ReactElement {
               />
             </Rise>
           ) : null}
+
+          <Rise i={2} style={{ marginTop: 14 }}>
+            <HomeInstallCard />
+          </Rise>
 
           <Rise i={2} style={{ marginTop: 18 }}>
             <MomentButton onPress={() => navigateMain('MomentNow')} />
