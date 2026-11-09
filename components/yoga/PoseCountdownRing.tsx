@@ -91,6 +91,7 @@ export const PoseCountdownRing: React.FC<Props> = ({
       </Svg>
       <View style={styles.center} pointerEvents="none">
         <Text
+          testID="pose-countdown-time"
           style={[styles.timeText, isSession && styles.timeTextSession, { color: centerColor }]}
         >
           {displayTime}

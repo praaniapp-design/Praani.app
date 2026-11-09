@@ -228,6 +228,9 @@ export class SessionClock {
     }
     this.applySkip()
     if (isClockRunning(this.phase)) {
+      // Restart the 1 s interval on a skip so the new phase gets whole seconds from the tap
+      // (voice cues are placed on these ticks).
+      this.stopTick()
       this.ensureTick()
     }
     this.bump()
@@ -238,6 +241,8 @@ export class SessionClock {
       return
     }
     const wasPaused = this.phase === 'paused'
+    // Same as next(): a pose re-entered with back starts on a fresh 1 s interval.
+    this.stopTick()
 
     if (this.segIndex === 1) {
       const sp = splitsFor(this.sequence, this.poseIndex)

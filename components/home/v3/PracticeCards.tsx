@@ -56,8 +56,8 @@ const PRACTICES: {
     id: 'yoga',
     art: 'yoga',
     title: 'Yoga',
-    benefit: 'Silent classes by category.',
-    duration: '8–15 min',
+    benefit: 'Voice-guided classes by category.',
+    duration: '7–13 min',
   },
 ]
 

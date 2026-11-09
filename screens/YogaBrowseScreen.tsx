@@ -1,6 +1,6 @@
 /**
- * Silent Yoga. Categories first, then the classes in that category.
- * Player is the existing pose-and-timer session. No voice.
+ * Yoga. Categories first, then the classes in that category.
+ * Player is the existing pose-and-timer session, with voice guidance for these classes (voice only, no music).
  */
 import React, { useState } from 'react'
 import { View } from 'react-native'
@@ -55,7 +55,9 @@ export const YogaBrowseScreen: React.FC<Props> = ({ navigation }) => {
         <HeaderBackButton onPress={back} color={C.textPrimary} accessibilityLabel="Back" />
         <Text variant="display">{category ? category.label : 'Yoga'}</Text>
         <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
-          {category ? category.line : 'Silent classes. Follow the pose and the timer.'}
+          {category
+            ? category.line
+            : 'Voice-guided classes. Follow the voice, the pose and the timer.'}
         </Text>
 
         {!category
