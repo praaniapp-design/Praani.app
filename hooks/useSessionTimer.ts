@@ -26,6 +26,8 @@ export interface UseSessionTimerReturn {
   restart: () => void
   /** Stop the clock hard (leave / daily-flow skip). */
   dispose: () => void
+  /** Synchronous snapshot listener (fires on every tick and transition, outside React render). */
+  subscribeSnapshot: (fn: (snap: ReturnType<SessionClock['getSnapshot']>) => void) => () => void
 }
 
 export function useSessionTimer(
@@ -80,6 +82,13 @@ export function useSessionTimer(
   const previous = useCallback(() => clockRef.current!.previous(), [])
   const restart = useCallback(() => clockRef.current!.restart(), [])
   const dispose = useCallback(() => clockRef.current?.dispose(), [])
+  const subscribeSnapshot = useCallback(
+    (fn: (snap: ReturnType<SessionClock['getSnapshot']>) => void) => {
+      const clock = clockRef.current!
+      return clock.subscribe(() => fn(clock.getSnapshot()))
+    },
+    []
+  )
 
   return {
     state: snapshot.state,
@@ -101,5 +110,6 @@ export function useSessionTimer(
     previous,
     restart,
     dispose,
+    subscribeSnapshot,
   }
 }

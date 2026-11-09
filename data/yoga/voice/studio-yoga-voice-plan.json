@@ -1,0 +1,2866 @@
+{
+ "_doc": "Voice plan for the 16 visible Yoga classes (/yoga/classes). Source: yoga23-manifest-v2.json revised schedule (8 Nov 2026). Cue \"at\" = seconds from pose start on the session timer. Do not hand-edit timings; tests enforce GAP/SETTLE/BUF.",
+ "rules": {
+  "GAP": 5.0,
+  "SETTLE": 3.0,
+  "BUF": 2.0
+ },
+ "clips": {
+  "h-bound-angle": {
+   "file": "yoga/h-bound-angle.mp3",
+   "sec": 2.638,
+   "text": "Let gravity do the work."
+  },
+  "h-child": {
+   "file": "yoga/h-child.mp3",
+   "sec": 3.918,
+   "text": "Let your back widen with each breath."
+  },
+  "h-dog": {
+   "file": "yoga/h-dog.mp3",
+   "sec": 5.381,
+   "text": "Pedal your feet if you like. Breathe."
+  },
+  "h-seated-fold": {
+   "file": "yoga/h-seated-fold.mp3",
+   "sec": 2.168,
+   "text": "Soft knees are fine."
+  },
+  "h-sup-twist-l": {
+   "file": "yoga/h-sup-twist-l.mp3",
+   "sec": 2.691,
+   "text": "Breathe into the side of your ribs."
+  },
+  "h-sup-twist-r": {
+   "file": "yoga/h-sup-twist-r.mp3",
+   "sec": 3.161,
+   "text": "Breathe into the side of your ribs."
+  },
+  "m-bound-angle": {
+   "file": "yoga/m-bound-angle.mp3",
+   "sec": 7.445,
+   "text": "Bring the soles of your feet together. Let your knees fall open. Sit tall."
+  },
+  "m-cat": {
+   "file": "yoga/m-cat.mp3",
+   "sec": 7.915,
+   "text": "Hands and knees. Breathe out, and round your back like a cat."
+  },
+  "m-cow": {
+   "file": "yoga/m-cow.mp3",
+   "sec": 5.094,
+   "text": "Breathe in, and lift your chest and tailbone."
+  },
+  "m-fold-soft": {
+   "file": "yoga/m-fold-soft.mp3",
+   "sec": 7.576,
+   "text": "Bend your knees, and fold forward. Let your head hang. Breathe out."
+  },
+  "y-bound-out": {
+   "file": "yoga-studio/y-bound-out.mp3",
+   "sec": 3.03,
+   "text": "Use your hands to bring your knees together."
+  },
+  "y-butterfly-hold": {
+   "file": "yoga-studio/y-butterfly-hold.mp3",
+   "sec": 8.725,
+   "text": "Let your head be heavy. Only go as far as feels easy."
+  },
+  "y-butterfly-in": {
+   "file": "yoga-studio/y-butterfly-in.mp3",
+   "sec": 12.539,
+   "text": "Bring the soles of your feet together, a little away from you. Hold your feet, and fold gently forward. Let your back round."
+  },
+  "y-butterfly-out": {
+   "file": "yoga-studio/y-butterfly-out.mp3",
+   "sec": 3.736,
+   "text": "Roll up slowly, and bring your knees together."
+  },
+  "y-cat-hold": {
+   "file": "yoga-studio/y-cat-hold.mp3",
+   "sec": 6.478,
+   "text": "Let your head hang softly. Move slowly, at your own pace."
+  },
+  "y-cat-out": {
+   "file": "yoga-studio/y-cat-out.mp3",
+   "sec": 2.22,
+   "text": "Come back to a flat back."
+  },
+  "y-child-in": {
+   "file": "yoga-studio/y-child-in.mp3",
+   "sec": 16.483,
+   "text": "Kneel, and sit your hips back toward your heels. Walk your hands forward, and rest your forehead down. Your knees can be wide."
+  },
+  "y-child-out": {
+   "file": "yoga-studio/y-child-out.mp3",
+   "sec": 4.493,
+   "text": "Walk your hands back, and slowly sit up."
+  },
+  "y-corpse-hold": {
+   "file": "yoga-studio/y-corpse-hold.mp3",
+   "sec": 5.904,
+   "text": "Let the floor take your weight. Breathe naturally."
+  },
+  "y-corpse-in": {
+   "file": "yoga-studio/y-corpse-in.mp3",
+   "sec": 13.113,
+   "text": "Lie on your back. Let your feet fall open, and rest your arms by your sides, palms up. Close your eyes if you like."
+  },
+  "y-corpse-out": {
+   "file": "yoga-studio/y-corpse-out.mp3",
+   "sec": 6.949,
+   "text": "Wiggle your fingers and toes. Roll onto your side, and come up slowly."
+  },
+  "y-cow-hold": {
+   "file": "yoga-studio/y-cow-hold.mp3",
+   "sec": 6.818,
+   "text": "Keep your neck long. Lift only as much as feels easy."
+  },
+  "y-cow-out": {
+   "file": "yoga-studio/y-cow-out.mp3",
+   "sec": 3.683,
+   "text": "Return to a flat back, and pause."
+  },
+  "y-crescent-hold": {
+   "file": "yoga-studio/y-crescent-hold.mp3",
+   "sec": 5.956,
+   "text": "Front knee stays over your ankle. Keep your chest tall."
+  },
+  "y-crescent-in-r": {
+   "file": "yoga-studio/y-crescent-in-r.mp3",
+   "sec": 13.584,
+   "text": "Step your right foot forward into a lunge, knee over your ankle. Lift your back heel, and reach your arms up. Lower your back knee whenever you need."
+  },
+  "y-crescent-out": {
+   "file": "yoga-studio/y-crescent-out.mp3",
+   "sec": 3.527,
+   "text": "Lower your hands, and step back."
+  },
+  "y-crescent-switch-l": {
+   "file": "yoga-studio/y-crescent-switch-l.mp3",
+   "sec": 9.561,
+   "text": "Step back, and switch. Left foot forward. Back heel lifted, arms up when you feel steady."
+  },
+  "y-dog-in": {
+   "file": "yoga-studio/y-dog-in.mp3",
+   "sec": 11.651,
+   "text": "Come onto your hands and knees. Tuck your toes, and lift your hips up and back. Bend your knees as much as you need."
+  },
+  "y-dog-out": {
+   "file": "yoga-studio/y-dog-out.mp3",
+   "sec": 3.631,
+   "text": "Lower your knees to the mat, and rest."
+  },
+  "y-easy-hold": {
+   "file": "yoga-studio/y-easy-hold.mp3",
+   "sec": 5.355,
+   "text": "Soften your shoulders. Let the breath be easy."
+  },
+  "y-easy-in": {
+   "file": "yoga-studio/y-easy-in.mp3",
+   "sec": 10.214,
+   "text": "Sit cross-legged. Sit on a cushion if your hips feel tight. Rest your hands on your knees, and sit tall."
+  },
+  "y-easy-out": {
+   "file": "yoga-studio/y-easy-out.mp3",
+   "sec": 3.344,
+   "text": "Uncross your legs, and stretch them out."
+  },
+  "y-fold-hold": {
+   "file": "yoga-studio/y-fold-hold.mp3",
+   "sec": 7.131,
+   "text": "Keep your knees soft. Let your neck relax."
+  },
+  "y-fold-out": {
+   "file": "yoga-studio/y-fold-out.mp3",
+   "sec": 6.583,
+   "text": "Bend your knees more, and roll up slowly. Your head comes up last."
+  },
+  "y-happybaby-hold": {
+   "file": "yoga-studio/y-happybaby-hold.mp3",
+   "sec": 7.34,
+   "text": "Let your lower back rest on the floor. Rock side to side if you like."
+  },
+  "y-happybaby-in": {
+   "file": "yoga-studio/y-happybaby-in.mp3",
+   "sec": 11.52,
+   "text": "Lie on your back. Draw your knees toward your chest, and hold the outsides of your feet, or the backs of your thighs."
+  },
+  "y-happybaby-out": {
+   "file": "yoga-studio/y-happybaby-out.mp3",
+   "sec": 3.683,
+   "text": "Release your feet, and hug your knees in."
+  },
+  "y-mountain-hold": {
+   "file": "yoga-studio/y-mountain-hold.mp3",
+   "sec": 9.613,
+   "text": "Feel your feet on the floor. Let the breath move on its own."
+  },
+  "y-mountain-in": {
+   "file": "yoga-studio/y-mountain-in.mp3",
+   "sec": 11.755,
+   "text": "Stand tall, feet hip-width apart. Bring your palms together at your chest. Let your shoulders soften, and breathe easily."
+  },
+  "y-mountain-out": {
+   "file": "yoga-studio/y-mountain-out.mp3",
+   "sec": 3.657,
+   "text": "Release your hands down by your sides."
+  },
+  "y-pigeon-hold": {
+   "file": "yoga-studio/y-pigeon-hold.mp3",
+   "sec": 6.243,
+   "text": "Keep your hips level. A cushion under your hip can help."
+  },
+  "y-pigeon-in-r": {
+   "file": "yoga-studio/y-pigeon-in-r.mp3",
+   "sec": 13.584,
+   "text": "From hands and knees, bring your right knee forward behind your right wrist. Slide your left leg back. Stay up on your hands, or rest on a cushion."
+  },
+  "y-pigeon-out": {
+   "file": "yoga-studio/y-pigeon-out.mp3",
+   "sec": 3.161,
+   "text": "Press back to hands and knees."
+  },
+  "y-pigeon-switch-l": {
+   "file": "yoga-studio/y-pigeon-switch-l.mp3",
+   "sec": 10.632,
+   "text": "Come back to your hands and knees. Now bring your left knee forward, and slide your right leg back."
+  },
+  "y-plank-hold": {
+   "file": "yoga-studio/y-plank-hold.mp3",
+   "sec": 7.367,
+   "text": "Keep your hips in line with your shoulders. Rest your knees down if you need to."
+  },
+  "y-plank-in": {
+   "file": "yoga-studio/y-plank-in.mp3",
+   "sec": 11.651,
+   "text": "From hands and knees, step your feet back into a straight line. Hands under your shoulders. You can lower your knees at any time."
+  },
+  "y-plank-out": {
+   "file": "yoga-studio/y-plank-out.mp3",
+   "sec": 2.691,
+   "text": "Lower your knees, and rest."
+  },
+  "y-seatedfold-in": {
+   "file": "yoga-studio/y-seatedfold-in.mp3",
+   "sec": 13.087,
+   "text": "Sit with your legs straight out in front. Bend your knees as much as you need. Fold forward, and rest your hands on your legs or feet."
+  },
+  "y-seatedfold-out": {
+   "file": "yoga-studio/y-seatedfold-out.mp3",
+   "sec": 3.736,
+   "text": "Roll up slowly, one bone at a time."
+  },
+  "y-seattwist-hold": {
+   "file": "yoga-studio/y-seattwist-hold.mp3",
+   "sec": 4.571,
+   "text": "Sit tall. Keep the twist gentle."
+  },
+  "y-seattwist-in-r-v2": {
+   "file": "yoga-studio/y-seattwist-in-r-v2.mp3",
+   "sec": 16.457,
+   "text": "Sit tall, legs straight. Bend your right knee, and place your right foot flat on the floor, beside your left knee. Hug the knee with your left arm, and turn gently to the right."
+  },
+  "y-seattwist-out": {
+   "file": "yoga-studio/y-seattwist-out.mp3",
+   "sec": 5.407,
+   "text": "Slowly come back to center, and stretch out your legs."
+  },
+  "y-seattwist-switch-l-v2": {
+   "file": "yoga-studio/y-seattwist-switch-l-v2.mp3",
+   "sec": 15.856,
+   "text": "Come back to center, and switch legs. Bend your left knee, foot flat beside your right knee. Hug it with your right arm, and turn gently to the left."
+  },
+  "y-suppigeon-hold": {
+   "file": "yoga-studio/y-suppigeon-hold.mp3",
+   "sec": 8.359,
+   "text": "Keep your head down and your shoulders soft. Ease off if your knee feels it."
+  },
+  "y-suppigeon-in-r": {
+   "file": "yoga-studio/y-suppigeon-in-r.mp3",
+   "sec": 11.416,
+   "text": "Lie on your back, knees bent. Cross your right ankle over your left knee. Stay here, or draw your left thigh toward you."
+  },
+  "y-suppigeon-out": {
+   "file": "yoga-studio/y-suppigeon-out.mp3",
+   "sec": 3.944,
+   "text": "Uncross your legs, and rest your feet on the floor."
+  },
+  "y-suppigeon-switch-l": {
+   "file": "yoga-studio/y-suppigeon-switch-l.mp3",
+   "sec": 5.12,
+   "text": "Uncross, and switch. Left ankle over your right knee."
+  },
+  "y-suptwist-in-r": {
+   "file": "yoga-studio/y-suptwist-in-r.mp3",
+   "sec": 14.08,
+   "text": "Lie on your back. Hug your right knee in, and let it fall across to the left. Stretch your right arm out to the side."
+  },
+  "y-suptwist-out": {
+   "file": "yoga-studio/y-suptwist-out.mp3",
+   "sec": 4.78,
+   "text": "Bring your knee back to center, and stretch out your legs."
+  },
+  "y-suptwist-switch-l": {
+   "file": "yoga-studio/y-suptwist-switch-l.mp3",
+   "sec": 9.77,
+   "text": "Bring your knee back to center. Now hug your left knee in, and let it fall to the right."
+  },
+  "y-tree-hold": {
+   "file": "yoga-studio/y-tree-hold.mp3",
+   "sec": 7.889,
+   "text": "Use a wall or a chair for balance if you need it. Breathe easily."
+  },
+  "y-tree-in-r": {
+   "file": "yoga-studio/y-tree-in-r.mp3",
+   "sec": 17.032,
+   "text": "Stand tall, and shift your weight onto your left foot. Place your right foot on your left ankle or calf, not on the knee. Reach your arms up."
+  },
+  "y-tree-out": {
+   "file": "yoga-studio/y-tree-out.mp3",
+   "sec": 3.579,
+   "text": "Lower your arms, and bring your foot down."
+  },
+  "y-tree-switch-l": {
+   "file": "yoga-studio/y-tree-switch-l.mp3",
+   "sec": 12.147,
+   "text": "Lower your foot. Now stand on your right foot, and place your left foot on your ankle or calf. Arms up when you feel steady."
+  },
+  "y-triangle-hold": {
+   "file": "yoga-studio/y-triangle-hold.mp3",
+   "sec": 5.538,
+   "text": "Reach long through your fingertips. Keep your shoulders soft."
+  },
+  "y-triangle-in": {
+   "file": "yoga-studio/y-triangle-in.mp3",
+   "sec": 10.136,
+   "text": "Step your feet wide, toes facing forward. Stretch your arms out at shoulder height, and stand tall."
+  },
+  "y-triangle-out": {
+   "file": "yoga-studio/y-triangle-out.mp3",
+   "sec": 3.944,
+   "text": "Lower your arms, and step your feet together."
+  },
+  "y-updog-hold": {
+   "file": "yoga-studio/y-updog-hold.mp3",
+   "sec": 10.553,
+   "text": "Lift only as high as feels easy. Your hips can stay down. Keep your neck long."
+  },
+  "y-updog-in": {
+   "file": "yoga-studio/y-updog-in.mp3",
+   "sec": 11.494,
+   "text": "Lie on your belly, hands under your shoulders. Press gently, and lift your chest. Keep your shoulders away from your ears."
+  },
+  "y-updog-out": {
+   "file": "yoga-studio/y-updog-out.mp3",
+   "sec": 3.527,
+   "text": "Lower your chest, and rest your head."
+  },
+  "y-warrior1-hold": {
+   "file": "yoga-studio/y-warrior1-hold.mp3",
+   "sec": 7.105,
+   "text": "Keep your front knee over your ankle. Shoulders soft."
+  },
+  "y-warrior1-in-r": {
+   "file": "yoga-studio/y-warrior1-in-r.mp3",
+   "sec": 14.054,
+   "text": "Step your right foot forward, back foot turned out a little. Bend your front knee over your ankle. Reach your arms up, or keep your hands on your hips."
+  },
+  "y-warrior1-out": {
+   "file": "yoga-studio/y-warrior1-out.mp3",
+   "sec": 3.84,
+   "text": "Lower your arms, and step your feet together."
+  },
+  "y-warrior1-switch-l": {
+   "file": "yoga-studio/y-warrior1-switch-l.mp3",
+   "sec": 10.893,
+   "text": "Step back, and switch sides. Left foot forward, and bend the front knee. Reach up when you're ready."
+  },
+  "y-warrior2-hold": {
+   "file": "yoga-studio/y-warrior2-hold.mp3",
+   "sec": 6.661,
+   "text": "Your front knee points over your toes. Breathe easily."
+  },
+  "y-warrior2-in-r": {
+   "file": "yoga-studio/y-warrior2-in-r.mp3",
+   "sec": 14.655,
+   "text": "Step your feet wide. Turn your right foot out, and bend your right knee over your ankle. Stretch your arms out at shoulder height, and look over your right hand."
+  },
+  "y-warrior2-out": {
+   "file": "yoga-studio/y-warrior2-out.mp3",
+   "sec": 3.944,
+   "text": "Straighten your legs, and lower your arms."
+  },
+  "y-warrior2-switch-l": {
+   "file": "yoga-studio/y-warrior2-switch-l.mp3",
+   "sec": 10.214,
+   "text": "Straighten your legs, and turn to face the left. Bend your left knee, arms wide, and look over your left hand."
+  }
+ },
+ "courses": {
+  "morning-flow": {
+   "rest": 5,
+   "totalSec": 619,
+   "minutes": 10,
+   "poses": [
+    {
+     "slug": "mountain",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-mountain-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-mountain-hold",
+       "role": "hold",
+       "at": 21.75
+      },
+      {
+       "clip": "y-mountain-out",
+       "role": "exit",
+       "at": 39.34
+      }
+     ]
+    },
+    {
+     "slug": "cat",
+     "seconds": 40,
+     "cues": [
+      {
+       "clip": "m-cat",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-cat-hold",
+       "role": "hold",
+       "at": 19.61
+      },
+      {
+       "clip": "y-cat-out",
+       "role": "exit",
+       "at": 35.78
+      }
+     ]
+    },
+    {
+     "slug": "dog",
+     "seconds": 40,
+     "cues": [
+      {
+       "clip": "m-cow",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-cow-hold",
+       "role": "hold",
+       "at": 17.29
+      },
+      {
+       "clip": "y-cow-out",
+       "role": "exit",
+       "at": 34.32
+      }
+     ]
+    },
+    {
+     "slug": "forward-bend",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "m-fold-soft",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-fold-hold",
+       "role": "hold",
+       "at": 19.43
+      },
+      {
+       "clip": "y-fold-out",
+       "role": "exit",
+       "at": 36.42
+      }
+     ]
+    },
+    {
+     "slug": "downward-dog",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-dog-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-dog",
+       "role": "hold",
+       "at": 23.82
+      },
+      {
+       "clip": "y-dog-out",
+       "role": "exit",
+       "at": 39.37
+      }
+     ]
+    },
+    {
+     "slug": "warrior-i",
+     "seconds": 69,
+     "cues": [
+      {
+       "clip": "y-warrior1-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-warrior1-hold",
+       "role": "hold",
+       "at": 20.26
+      },
+      {
+       "clip": "y-warrior1-switch-l",
+       "role": "switch",
+       "at": 31.58
+      },
+      {
+       "clip": "y-warrior1-hold",
+       "role": "hold",
+       "at": 50.26
+      },
+      {
+       "clip": "y-warrior1-out",
+       "role": "exit",
+       "at": 63.16
+      }
+     ]
+    },
+    {
+     "slug": "warrior-ii",
+     "seconds": 69,
+     "cues": [
+      {
+       "clip": "y-warrior2-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 20.76
+      },
+      {
+       "clip": "y-warrior2-switch-l",
+       "role": "switch",
+       "at": 31.53
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 50.07
+      },
+      {
+       "clip": "y-warrior2-out",
+       "role": "exit",
+       "at": 63.06
+      }
+     ]
+    },
+    {
+     "slug": "triangle",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-triangle-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-triangle-hold",
+       "role": "hold",
+       "at": 22.83
+      },
+      {
+       "clip": "y-triangle-out",
+       "role": "exit",
+       "at": 39.06
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 54,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 31.03
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 47.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 122,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 61.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 113.05
+      }
+     ]
+    }
+   ]
+  },
+  "energy-quick-8": {
+   "rest": 4,
+   "totalSec": 399,
+   "minutes": 7,
+   "poses": [
+    {
+     "slug": "mountain",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-mountain-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-mountain-hold",
+       "role": "hold",
+       "at": 21.75
+      },
+      {
+       "clip": "y-mountain-out",
+       "role": "exit",
+       "at": 39.34
+      }
+     ]
+    },
+    {
+     "slug": "forward-bend",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "m-fold-soft",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-fold-hold",
+       "role": "hold",
+       "at": 19.43
+      },
+      {
+       "clip": "y-fold-out",
+       "role": "exit",
+       "at": 36.42
+      }
+     ]
+    },
+    {
+     "slug": "downward-dog",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-dog-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-dog",
+       "role": "hold",
+       "at": 23.82
+      },
+      {
+       "clip": "y-dog-out",
+       "role": "exit",
+       "at": 39.37
+      }
+     ]
+    },
+    {
+     "slug": "warrior-ii",
+     "seconds": 76,
+     "cues": [
+      {
+       "clip": "y-warrior2-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 22.51
+      },
+      {
+       "clip": "y-warrior2-switch-l",
+       "role": "switch",
+       "at": 35.03
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 55.32
+      },
+      {
+       "clip": "y-warrior2-out",
+       "role": "exit",
+       "at": 70.06
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 67,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 37.53
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 60.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 101,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 50.63
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 92.05
+      }
+     ]
+    }
+   ]
+  },
+  "energy-sun-12": {
+   "rest": 5,
+   "totalSec": 582,
+   "minutes": 10,
+   "poses": [
+    {
+     "slug": "mountain",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-mountain-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-mountain-hold",
+       "role": "hold",
+       "at": 21.75
+      },
+      {
+       "clip": "y-mountain-out",
+       "role": "exit",
+       "at": 39.34
+      }
+     ]
+    },
+    {
+     "slug": "forward-bend",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "m-fold-soft",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-fold-hold",
+       "role": "hold",
+       "at": 19.43
+      },
+      {
+       "clip": "y-fold-out",
+       "role": "exit",
+       "at": 36.42
+      }
+     ]
+    },
+    {
+     "slug": "plank",
+     "seconds": 32,
+     "cues": [
+      {
+       "clip": "y-plank-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-plank-hold",
+       "role": "hold",
+       "at": 16.79
+      },
+      {
+       "clip": "y-plank-out",
+       "role": "exit",
+       "at": 27.31
+      }
+     ]
+    },
+    {
+     "slug": "cobra",
+     "seconds": 36,
+     "cues": [
+      {
+       "clip": "y-updog-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-updog-hold",
+       "role": "hold",
+       "at": 16.7
+      },
+      {
+       "clip": "y-updog-out",
+       "role": "exit",
+       "at": 30.47
+      }
+     ]
+    },
+    {
+     "slug": "downward-dog",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-dog-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-dog",
+       "role": "hold",
+       "at": 23.82
+      },
+      {
+       "clip": "y-dog-out",
+       "role": "exit",
+       "at": 39.37
+      }
+     ]
+    },
+    {
+     "slug": "warrior-i",
+     "seconds": 85,
+     "cues": [
+      {
+       "clip": "y-warrior1-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-warrior1-hold",
+       "role": "hold",
+       "at": 24.26
+      },
+      {
+       "clip": "y-warrior1-switch-l",
+       "role": "switch",
+       "at": 39.58
+      },
+      {
+       "clip": "y-warrior1-hold",
+       "role": "hold",
+       "at": 62.26
+      },
+      {
+       "clip": "y-warrior1-out",
+       "role": "exit",
+       "at": 79.16
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 85,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 46.54
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 78.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 174,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 87.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 165.05
+      }
+     ]
+    }
+   ]
+  },
+  "lunch-standing-10": {
+   "rest": 5,
+   "totalSec": 472,
+   "minutes": 8,
+   "poses": [
+    {
+     "slug": "mountain",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-mountain-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-mountain-hold",
+       "role": "hold",
+       "at": 21.75
+      },
+      {
+       "clip": "y-mountain-out",
+       "role": "exit",
+       "at": 39.34
+      }
+     ]
+    },
+    {
+     "slug": "forward-bend",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "m-fold-soft",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-fold-hold",
+       "role": "hold",
+       "at": 19.43
+      },
+      {
+       "clip": "y-fold-out",
+       "role": "exit",
+       "at": 36.42
+      }
+     ]
+    },
+    {
+     "slug": "downward-dog",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-dog-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-dog",
+       "role": "hold",
+       "at": 23.82
+      },
+      {
+       "clip": "y-dog-out",
+       "role": "exit",
+       "at": 39.37
+      }
+     ]
+    },
+    {
+     "slug": "warrior-ii",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-warrior2-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 26.01
+      },
+      {
+       "clip": "y-warrior2-switch-l",
+       "role": "switch",
+       "at": 42.03
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 65.82
+      },
+      {
+       "clip": "y-warrior2-out",
+       "role": "exit",
+       "at": 84.06
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 87,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 47.54
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 80.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 135,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 67.63
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 126.05
+      }
+     ]
+    }
+   ]
+  },
+  "focus-balance-10": {
+   "rest": 5,
+   "totalSec": 506,
+   "minutes": 8,
+   "poses": [
+    {
+     "slug": "mountain",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-mountain-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-mountain-hold",
+       "role": "hold",
+       "at": 21.75
+      },
+      {
+       "clip": "y-mountain-out",
+       "role": "exit",
+       "at": 39.34
+      }
+     ]
+    },
+    {
+     "slug": "tree",
+     "seconds": 86,
+     "cues": [
+      {
+       "clip": "y-tree-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-tree-hold",
+       "role": "hold",
+       "at": 25.68
+      },
+      {
+       "clip": "y-tree-switch-l",
+       "role": "switch",
+       "at": 40.21
+      },
+      {
+       "clip": "y-tree-hold",
+       "role": "hold",
+       "at": 63.45
+      },
+      {
+       "clip": "y-tree-out",
+       "role": "exit",
+       "at": 80.42
+      }
+     ]
+    },
+    {
+     "slug": "warrior-ii",
+     "seconds": 86,
+     "cues": [
+      {
+       "clip": "y-warrior2-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 25.01
+      },
+      {
+       "clip": "y-warrior2-switch-l",
+       "role": "switch",
+       "at": 40.03
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 62.82
+      },
+      {
+       "clip": "y-warrior2-out",
+       "role": "exit",
+       "at": 80.06
+      }
+     ]
+    },
+    {
+     "slug": "triangle",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-triangle-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-triangle-hold",
+       "role": "hold",
+       "at": 22.83
+      },
+      {
+       "clip": "y-triangle-out",
+       "role": "exit",
+       "at": 39.06
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 86,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 47.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 79.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 133,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 66.63
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 124.05
+      }
+     ]
+    }
+   ]
+  },
+  "lunch-flow-15": {
+   "rest": 6,
+   "totalSec": 576,
+   "minutes": 10,
+   "poses": [
+    {
+     "slug": "mountain",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-mountain-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-mountain-hold",
+       "role": "hold",
+       "at": 21.75
+      },
+      {
+       "clip": "y-mountain-out",
+       "role": "exit",
+       "at": 39.34
+      }
+     ]
+    },
+    {
+     "slug": "forward-bend",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "m-fold-soft",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-fold-hold",
+       "role": "hold",
+       "at": 19.43
+      },
+      {
+       "clip": "y-fold-out",
+       "role": "exit",
+       "at": 36.42
+      }
+     ]
+    },
+    {
+     "slug": "downward-dog",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-dog-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-dog",
+       "role": "hold",
+       "at": 23.82
+      },
+      {
+       "clip": "y-dog-out",
+       "role": "exit",
+       "at": 39.37
+      }
+     ]
+    },
+    {
+     "slug": "warrior-ii",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-warrior2-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 26.01
+      },
+      {
+       "clip": "y-warrior2-switch-l",
+       "role": "switch",
+       "at": 42.03
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 65.82
+      },
+      {
+       "clip": "y-warrior2-out",
+       "role": "exit",
+       "at": 84.06
+      }
+     ]
+    },
+    {
+     "slug": "triangle",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-triangle-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-triangle-hold",
+       "role": "hold",
+       "at": 22.83
+      },
+      {
+       "clip": "y-triangle-out",
+       "role": "exit",
+       "at": 39.06
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 180,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 90.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 171.05
+      }
+     ]
+    }
+   ]
+  },
+  "hip-lunch-12": {
+   "rest": 6,
+   "totalSec": 554,
+   "minutes": 9,
+   "poses": [
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "supine-pigeon",
+     "seconds": 100,
+     "cues": [
+      {
+       "clip": "y-suppigeon-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-suppigeon-hold",
+       "role": "hold",
+       "at": 26.05
+      },
+      {
+       "clip": "y-suppigeon-switch-l",
+       "role": "switch",
+       "at": 47.03
+      },
+      {
+       "clip": "y-suppigeon-hold",
+       "role": "hold",
+       "at": 69.93
+      },
+      {
+       "clip": "y-suppigeon-out",
+       "role": "exit",
+       "at": 94.06
+      }
+     ]
+    },
+    {
+     "slug": "supine-spinal-twist",
+     "seconds": 100,
+     "cues": [
+      {
+       "clip": "y-suptwist-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-sup-twist-r",
+       "role": "hold",
+       "at": 29.77
+      },
+      {
+       "clip": "y-suptwist-switch-l",
+       "role": "switch",
+       "at": 46.61
+      },
+      {
+       "clip": "h-sup-twist-l",
+       "role": "hold",
+       "at": 74.45
+      },
+      {
+       "clip": "y-suptwist-out",
+       "role": "exit",
+       "at": 93.22
+      }
+     ]
+    },
+    {
+     "slug": "blissful-baby",
+     "seconds": 60,
+     "cues": [
+      {
+       "clip": "y-happybaby-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-happybaby-hold",
+       "role": "hold",
+       "at": 30.25
+      },
+      {
+       "clip": "y-happybaby-out",
+       "role": "exit",
+       "at": 54.32
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 180,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 90.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 171.05
+      }
+     ]
+    }
+   ]
+  },
+  "hip-opener": {
+   "rest": 6,
+   "totalSec": 727,
+   "minutes": 12,
+   "poses": [
+    {
+     "slug": "mountain",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-mountain-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-mountain-hold",
+       "role": "hold",
+       "at": 21.75
+      },
+      {
+       "clip": "y-mountain-out",
+       "role": "exit",
+       "at": 39.34
+      }
+     ]
+    },
+    {
+     "slug": "forward-bend",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "m-fold-soft",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-fold-hold",
+       "role": "hold",
+       "at": 19.43
+      },
+      {
+       "clip": "y-fold-out",
+       "role": "exit",
+       "at": 36.42
+      }
+     ]
+    },
+    {
+     "slug": "lunge-crescent",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-crescent-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-crescent-hold",
+       "role": "hold",
+       "at": 25.92
+      },
+      {
+       "clip": "y-crescent-switch-l",
+       "role": "switch",
+       "at": 42.23
+      },
+      {
+       "clip": "y-crescent-hold",
+       "role": "hold",
+       "at": 66.15
+      },
+      {
+       "clip": "y-crescent-out",
+       "role": "exit",
+       "at": 84.47
+      }
+     ]
+    },
+    {
+     "slug": "downward-dog",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-dog-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-dog",
+       "role": "hold",
+       "at": 23.82
+      },
+      {
+       "clip": "y-dog-out",
+       "role": "exit",
+       "at": 39.37
+      }
+     ]
+    },
+    {
+     "slug": "bound-angle",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "m-bound-angle",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-bound-angle",
+       "role": "hold",
+       "at": 45.88
+      },
+      {
+       "clip": "y-bound-out",
+       "role": "exit",
+       "at": 84.97
+      }
+     ]
+    },
+    {
+     "slug": "pigeon-half",
+     "seconds": 100,
+     "cues": [
+      {
+       "clip": "y-pigeon-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-pigeon-hold",
+       "role": "hold",
+       "at": 28.38
+      },
+      {
+       "clip": "y-pigeon-switch-l",
+       "role": "switch",
+       "at": 47.42
+      },
+      {
+       "clip": "y-pigeon-hold",
+       "role": "hold",
+       "at": 74.33
+      },
+      {
+       "clip": "y-pigeon-out",
+       "role": "exit",
+       "at": 94.84
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 180,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 90.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 171.05
+      }
+     ]
+    }
+   ]
+  },
+  "spine-twist-12": {
+   "rest": 6,
+   "totalSec": 594,
+   "minutes": 10,
+   "poses": [
+    {
+     "slug": "easy",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-easy-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-easy-hold",
+       "role": "hold",
+       "at": 45.76
+      },
+      {
+       "clip": "y-easy-out",
+       "role": "exit",
+       "at": 84.66
+      }
+     ]
+    },
+    {
+     "slug": "marichi-iii",
+     "seconds": 110,
+     "cues": [
+      {
+       "clip": "y-seattwist-in-r-v2",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-seattwist-hold",
+       "role": "hold",
+       "at": 32.59
+      },
+      {
+       "clip": "y-seattwist-switch-l-v2",
+       "role": "switch",
+       "at": 51.3
+      },
+      {
+       "clip": "y-seattwist-hold",
+       "role": "hold",
+       "at": 83.59
+      },
+      {
+       "clip": "y-seattwist-out",
+       "role": "exit",
+       "at": 102.59
+      }
+     ]
+    },
+    {
+     "slug": "supine-spinal-twist",
+     "seconds": 100,
+     "cues": [
+      {
+       "clip": "y-suptwist-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-sup-twist-r",
+       "role": "hold",
+       "at": 29.77
+      },
+      {
+       "clip": "y-suptwist-switch-l",
+       "role": "switch",
+       "at": 46.61
+      },
+      {
+       "clip": "h-sup-twist-l",
+       "role": "hold",
+       "at": 74.45
+      },
+      {
+       "clip": "y-suptwist-out",
+       "role": "exit",
+       "at": 93.22
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 180,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 90.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 171.05
+      }
+     ]
+    }
+   ]
+  },
+  "full-body-stretch": {
+   "rest": 6,
+   "totalSec": 672,
+   "minutes": 11,
+   "poses": [
+    {
+     "slug": "mountain",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "y-mountain-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-mountain-hold",
+       "role": "hold",
+       "at": 21.75
+      },
+      {
+       "clip": "y-mountain-out",
+       "role": "exit",
+       "at": 39.34
+      }
+     ]
+    },
+    {
+     "slug": "cat",
+     "seconds": 40,
+     "cues": [
+      {
+       "clip": "m-cat",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-cat-hold",
+       "role": "hold",
+       "at": 19.61
+      },
+      {
+       "clip": "y-cat-out",
+       "role": "exit",
+       "at": 35.78
+      }
+     ]
+    },
+    {
+     "slug": "dog",
+     "seconds": 40,
+     "cues": [
+      {
+       "clip": "m-cow",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-cow-hold",
+       "role": "hold",
+       "at": 17.29
+      },
+      {
+       "clip": "y-cow-out",
+       "role": "exit",
+       "at": 34.32
+      }
+     ]
+    },
+    {
+     "slug": "forward-bend",
+     "seconds": 45,
+     "cues": [
+      {
+       "clip": "m-fold-soft",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-fold-hold",
+       "role": "hold",
+       "at": 19.43
+      },
+      {
+       "clip": "y-fold-out",
+       "role": "exit",
+       "at": 36.42
+      }
+     ]
+    },
+    {
+     "slug": "warrior-ii",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-warrior2-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 26.01
+      },
+      {
+       "clip": "y-warrior2-switch-l",
+       "role": "switch",
+       "at": 42.03
+      },
+      {
+       "clip": "y-warrior2-hold",
+       "role": "hold",
+       "at": 65.82
+      },
+      {
+       "clip": "y-warrior2-out",
+       "role": "exit",
+       "at": 84.06
+      }
+     ]
+    },
+    {
+     "slug": "pigeon-half",
+     "seconds": 100,
+     "cues": [
+      {
+       "clip": "y-pigeon-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-pigeon-hold",
+       "role": "hold",
+       "at": 28.38
+      },
+      {
+       "clip": "y-pigeon-switch-l",
+       "role": "switch",
+       "at": 47.42
+      },
+      {
+       "clip": "y-pigeon-hold",
+       "role": "hold",
+       "at": 74.33
+      },
+      {
+       "clip": "y-pigeon-out",
+       "role": "exit",
+       "at": 94.84
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 180,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 90.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 171.05
+      }
+     ]
+    }
+   ]
+  },
+  "easy-stretch-10": {
+   "rest": 5,
+   "totalSec": 551,
+   "minutes": 9,
+   "poses": [
+    {
+     "slug": "child",
+     "seconds": 83,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 45.54
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 76.51
+      }
+     ]
+    },
+    {
+     "slug": "cat",
+     "seconds": 40,
+     "cues": [
+      {
+       "clip": "m-cat",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-cat-hold",
+       "role": "hold",
+       "at": 19.61
+      },
+      {
+       "clip": "y-cat-out",
+       "role": "exit",
+       "at": 35.78
+      }
+     ]
+    },
+    {
+     "slug": "dog",
+     "seconds": 40,
+     "cues": [
+      {
+       "clip": "m-cow",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-cow-hold",
+       "role": "hold",
+       "at": 17.29
+      },
+      {
+       "clip": "y-cow-out",
+       "role": "exit",
+       "at": 34.32
+      }
+     ]
+    },
+    {
+     "slug": "bound-angle",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "m-bound-angle",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-bound-angle",
+       "role": "hold",
+       "at": 45.88
+      },
+      {
+       "clip": "y-bound-out",
+       "role": "exit",
+       "at": 84.97
+      }
+     ]
+    },
+    {
+     "slug": "supine-spinal-twist",
+     "seconds": 83,
+     "cues": [
+      {
+       "clip": "y-suptwist-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-sup-twist-r",
+       "role": "hold",
+       "at": 25.52
+      },
+      {
+       "clip": "y-suptwist-switch-l",
+       "role": "switch",
+       "at": 38.11
+      },
+      {
+       "clip": "h-sup-twist-l",
+       "role": "hold",
+       "at": 61.7
+      },
+      {
+       "clip": "y-suptwist-out",
+       "role": "exit",
+       "at": 76.22
+      }
+     ]
+    },
+    {
+     "slug": "blissful-baby",
+     "seconds": 60,
+     "cues": [
+      {
+       "clip": "y-happybaby-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-happybaby-hold",
+       "role": "hold",
+       "at": 30.25
+      },
+      {
+       "clip": "y-happybaby-out",
+       "role": "exit",
+       "at": 54.32
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 125,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 62.63
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 116.05
+      }
+     ]
+    }
+   ]
+  },
+  "calm-breath-10": {
+   "rest": 5,
+   "totalSec": 520,
+   "minutes": 9,
+   "poses": [
+    {
+     "slug": "easy",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-easy-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-easy-hold",
+       "role": "hold",
+       "at": 45.76
+      },
+      {
+       "clip": "y-easy-out",
+       "role": "exit",
+       "at": 84.66
+      }
+     ]
+    },
+    {
+     "slug": "bound-angle",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "m-bound-angle",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-bound-angle",
+       "role": "hold",
+       "at": 45.88
+      },
+      {
+       "clip": "y-bound-out",
+       "role": "exit",
+       "at": 84.97
+      }
+     ]
+    },
+    {
+     "slug": "butterfly",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-butterfly-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-butterfly-hold",
+       "role": "hold",
+       "at": 45.04
+      },
+      {
+       "clip": "y-butterfly-out",
+       "role": "exit",
+       "at": 84.26
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 140,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 70.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 131.05
+      }
+     ]
+    }
+   ]
+  },
+  "stress-relief-15": {
+   "rest": 6,
+   "totalSec": 766,
+   "minutes": 13,
+   "poses": [
+    {
+     "slug": "easy",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-easy-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-easy-hold",
+       "role": "hold",
+       "at": 45.76
+      },
+      {
+       "clip": "y-easy-out",
+       "role": "exit",
+       "at": 84.66
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "supine-pigeon",
+     "seconds": 100,
+     "cues": [
+      {
+       "clip": "y-suppigeon-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-suppigeon-hold",
+       "role": "hold",
+       "at": 26.05
+      },
+      {
+       "clip": "y-suppigeon-switch-l",
+       "role": "switch",
+       "at": 47.03
+      },
+      {
+       "clip": "y-suppigeon-hold",
+       "role": "hold",
+       "at": 69.93
+      },
+      {
+       "clip": "y-suppigeon-out",
+       "role": "exit",
+       "at": 94.06
+      }
+     ]
+    },
+    {
+     "slug": "bound-angle",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "m-bound-angle",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-bound-angle",
+       "role": "hold",
+       "at": 45.88
+      },
+      {
+       "clip": "y-bound-out",
+       "role": "exit",
+       "at": 84.97
+      }
+     ]
+    },
+    {
+     "slug": "seated-forward-bend",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-seatedfold-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-seated-fold",
+       "role": "hold",
+       "at": 48.59
+      },
+      {
+       "clip": "y-seatedfold-out",
+       "role": "exit",
+       "at": 84.26
+      }
+     ]
+    },
+    {
+     "slug": "supine-spinal-twist",
+     "seconds": 100,
+     "cues": [
+      {
+       "clip": "y-suptwist-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-sup-twist-r",
+       "role": "hold",
+       "at": 29.77
+      },
+      {
+       "clip": "y-suptwist-switch-l",
+       "role": "switch",
+       "at": 46.61
+      },
+      {
+       "clip": "h-sup-twist-l",
+       "role": "hold",
+       "at": 74.45
+      },
+      {
+       "clip": "y-suptwist-out",
+       "role": "exit",
+       "at": 93.22
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 170,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 85.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 161.05
+      }
+     ]
+    }
+   ]
+  },
+  "evening-unwind": {
+   "rest": 6,
+   "totalSec": 525,
+   "minutes": 9,
+   "poses": [
+    {
+     "slug": "easy",
+     "seconds": 83,
+     "cues": [
+      {
+       "clip": "y-easy-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-easy-hold",
+       "role": "hold",
+       "at": 42.26
+      },
+      {
+       "clip": "y-easy-out",
+       "role": "exit",
+       "at": 77.66
+      }
+     ]
+    },
+    {
+     "slug": "bound-angle",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "m-bound-angle",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-bound-angle",
+       "role": "hold",
+       "at": 45.88
+      },
+      {
+       "clip": "y-bound-out",
+       "role": "exit",
+       "at": 84.97
+      }
+     ]
+    },
+    {
+     "slug": "seated-forward-bend",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-seatedfold-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-seated-fold",
+       "role": "hold",
+       "at": 48.59
+      },
+      {
+       "clip": "y-seatedfold-out",
+       "role": "exit",
+       "at": 84.26
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 148,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 74.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 139.05
+      }
+     ]
+    }
+   ]
+  },
+  "decompress-8": {
+   "rest": 4,
+   "totalSec": 406,
+   "minutes": 7,
+   "poses": [
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "supine-spinal-twist",
+     "seconds": 100,
+     "cues": [
+      {
+       "clip": "y-suptwist-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-sup-twist-r",
+       "role": "hold",
+       "at": 29.77
+      },
+      {
+       "clip": "y-suptwist-switch-l",
+       "role": "switch",
+       "at": 46.61
+      },
+      {
+       "clip": "h-sup-twist-l",
+       "role": "hold",
+       "at": 74.45
+      },
+      {
+       "clip": "y-suptwist-out",
+       "role": "exit",
+       "at": 93.22
+      }
+     ]
+    },
+    {
+     "slug": "blissful-baby",
+     "seconds": 60,
+     "cues": [
+      {
+       "clip": "y-happybaby-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-happybaby-hold",
+       "role": "hold",
+       "at": 30.25
+      },
+      {
+       "clip": "y-happybaby-out",
+       "role": "exit",
+       "at": 54.32
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 144,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 72.13
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 135.05
+      }
+     ]
+    }
+   ]
+  },
+  "sleep-evening-10": {
+   "rest": 6,
+   "totalSec": 533,
+   "minutes": 9,
+   "poses": [
+    {
+     "slug": "bound-angle",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "m-bound-angle",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-bound-angle",
+       "role": "hold",
+       "at": 45.88
+      },
+      {
+       "clip": "y-bound-out",
+       "role": "exit",
+       "at": 84.97
+      }
+     ]
+    },
+    {
+     "slug": "seated-forward-bend",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-seatedfold-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-seated-fold",
+       "role": "hold",
+       "at": 48.59
+      },
+      {
+       "clip": "y-seatedfold-out",
+       "role": "exit",
+       "at": 84.26
+      }
+     ]
+    },
+    {
+     "slug": "child",
+     "seconds": 90,
+     "cues": [
+      {
+       "clip": "y-child-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-child",
+       "role": "hold",
+       "at": 49.04
+      },
+      {
+       "clip": "y-child-out",
+       "role": "exit",
+       "at": 83.51
+      }
+     ]
+    },
+    {
+     "slug": "supine-spinal-twist",
+     "seconds": 86,
+     "cues": [
+      {
+       "clip": "y-suptwist-in-r",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "h-sup-twist-r",
+       "role": "hold",
+       "at": 26.27
+      },
+      {
+       "clip": "y-suptwist-switch-l",
+       "role": "switch",
+       "at": 39.61
+      },
+      {
+       "clip": "h-sup-twist-l",
+       "role": "hold",
+       "at": 63.95
+      },
+      {
+       "clip": "y-suptwist-out",
+       "role": "exit",
+       "at": 79.22
+      }
+     ]
+    },
+    {
+     "slug": "corpse",
+     "seconds": 153,
+     "cues": [
+      {
+       "clip": "y-corpse-in",
+       "role": "enter",
+       "at": 0
+      },
+      {
+       "clip": "y-corpse-hold",
+       "role": "hold",
+       "at": 76.63
+      },
+      {
+       "clip": "y-corpse-out",
+       "role": "exit",
+       "at": 144.05
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -36,8 +36,8 @@ export const HOME_MODALITIES: HomeModalityConfig[] = [
   {
     id: 'yoga',
     title: 'Yoga',
-    subtitle: 'Silent classes',
-    duration: '8–15 min',
+    subtitle: 'Voice-guided classes',
+    duration: '7–13 min',
     image: require('../../../assets/images/home/yoga-practice-bright.webp'),
     accentColor: '#3F6F58',
     route: 'YogaBrowse',

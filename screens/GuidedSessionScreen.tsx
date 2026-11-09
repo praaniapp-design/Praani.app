@@ -29,6 +29,7 @@ import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { useSessionTimer } from '../hooks/useSessionTimer'
+import { useStudioYogaVoice } from '../hooks/useStudioYogaVoice'
 import { useSessionLeaveGuard } from '../hooks/useSessionLeaveGuard'
 import { leaveToMainOrBack } from '../utils/navigateToMain'
 import {
@@ -201,12 +202,17 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
     previous,
     restart,
     dispose,
+    subscribeSnapshot,
   } = useSessionTimer(sequence, restBetweenPoses)
 
+  // Voice guidance for the visible Yoga classes (null for every other session).
+  const voice = useStudioYogaVoice(isCustom ? undefined : course?.id, { subscribeSnapshot, pause })
+
   const stopYogaSession = useCallback(() => {
+    voice?.stop()
     pause()
     dispose()
-  }, [pause, dispose])
+  }, [pause, dispose, voice])
   useSessionLeaveGuard(stopYogaSession)
 
   const fadeAnim = useRef(new Animated.Value(1)).current
@@ -373,6 +379,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
               play
               meta={`${durationMinutes} min`}
               onPress={() => {
+                voice?.prime()
                 setSessionStarted(true)
                 setInterludeOpen(true)
               }}
@@ -493,7 +500,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
 
           {currentPose && !isResting ? (
             <View style={styles.poseNameSlot}>
-              <Text style={styles.poseNameText} numberOfLines={2}>
+              <Text style={styles.poseNameText} numberOfLines={2} testID="session-pose-name">
                 {currentPose.english_name}
               </Text>
               <InfoIconButton
