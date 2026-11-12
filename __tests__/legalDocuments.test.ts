@@ -21,11 +21,12 @@ describe('legal documents', () => {
     expect(Object.keys(LEGAL_DOCUMENTS).sort()).toEqual([...LEGAL_DOC_IDS].sort())
   })
 
-  test('terms state a one-time year, age gate, and tax receipt', () => {
+  test('terms state a one-time year, age gate, and prices', () => {
     const text = LEGAL_DOCUMENTS.terms.sections.flatMap((s) => s.paragraphs).join(' ')
     expect(text).toMatch(/does not renew automatically/i)
     expect(text).toMatch(/18/)
-    expect(text).toMatch(/not a GST tax invoice/)
+    expect(text).toMatch(/Standard membership is ₹/)
+    expect(text).toMatch(/Corporate membership is ₹/)
     expect(text).toMatch(/not medical advice/i)
   })
 

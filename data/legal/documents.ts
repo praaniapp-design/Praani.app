@@ -72,17 +72,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
             'en-IN'
           )}. Corporate membership is ₹${MEMBERSHIP_CORPORATE_RUPEES.toLocaleString(
             'en-IN'
-          )} when you register with a work email (the corporate employee plan).`,
-          'Prices are in Indian rupees and include applicable taxes. After payment, you receive a receipt for your records, not a GST tax invoice.',
-          'You are charged the price shown at checkout.',
-          'You can browse free content without paying. Paid content unlocks after payment is confirmed.',
-          'If you choose the corporate employee plan, you confirm that the work email you enter is yours and that you are an employee of that organisation.',
-        ],
-      },
-      {
-        heading: 'Welcome Kit',
-        paragraphs: [
-          'Corporate membership includes the Praani Welcome Kit, shipped in India, subject to stock. We send it after membership is active and your work email is confirmed.',
+          )} when you register with a work email.`,
         ],
       },
       {
@@ -233,12 +223,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
           'Write to support within 7 days of payment if you have not used a paid session and want to cancel. We will refund the membership fee to the original payment method.',
           'We will also refund, or complete access, if: money was taken more than once for the same membership period; money was taken and membership did not unlock after you contacted us; or we cannot provide the digital service.',
           'After 7 days, or after you have used paid sessions, the membership fee is not refunded.',
-        ],
-      },
-      {
-        heading: 'Welcome Kit',
-        paragraphs: [
-          'If the Welcome Kit arrives damaged or does not work, email support within 7 days of delivery with photos. We will replace it, or refund any shipping you paid if we cannot replace it.',
         ],
       },
       {
