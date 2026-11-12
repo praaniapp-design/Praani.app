@@ -73,16 +73,16 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
           )}. Corporate membership is ₹${MEMBERSHIP_CORPORATE_RUPEES.toLocaleString(
             'en-IN'
           )} when you register with a work email (the corporate employee plan).`,
-          'Prices are in Indian rupees and include applicable taxes. After you pay, we give you a payment receipt for your records. This is a receipt, not a GST tax invoice.',
-          'The price you are charged is the one shown at checkout when you complete payment.',
-          'You can browse Praani and use free content without paying. Paid content becomes available after your payment is confirmed.',
-          'If you choose the corporate employee plan, by agreeing to these terms you confirm that the work email you enter is yours and that you are an employee of that organisation. We use that email to confirm your organisation plan and for membership communication, including delivery of the Welcome Kit where it is included.',
+          'Prices are in Indian rupees and include applicable taxes. After payment, you receive a receipt for your records, not a GST tax invoice.',
+          'You are charged the price shown at checkout.',
+          'You can browse free content without paying. Paid content unlocks after payment is confirmed.',
+          'If you choose the corporate employee plan, you confirm that the work email you enter is yours and that you are an employee of that organisation.',
         ],
       },
       {
         heading: 'Welcome Kit',
         paragraphs: [
-          'Corporate membership includes the Praani Welcome Kit, a physical accessory we ship in India, subject to stock and our Shipping policy. We arrange delivery after your membership is active and your work email is confirmed. The digital studio is separate and unlocks in the app.',
+          'Corporate membership includes the Praani Welcome Kit, shipped in India, subject to stock. We send it after membership is active and your work email is confirmed.',
         ],
       },
       {
@@ -232,14 +232,13 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         paragraphs: [
           'Write to support within 7 days of payment if you have not used a paid session and want to cancel. We will refund the membership fee to the original payment method.',
           'We will also refund, or complete access, if: money was taken more than once for the same membership period; money was taken and membership did not unlock after you contacted us; or we cannot provide the digital service.',
-          'After 7 days, or after you have used paid sessions, the membership fee is not refunded for change of mind or unused days. That is because the library is digital content you can open immediately.',
+          'After 7 days, or after you have used paid sessions, the membership fee is not refunded.',
         ],
       },
       {
         heading: 'Welcome Kit',
         paragraphs: [
-          'The Welcome Kit is included with Corporate membership after your work email is confirmed. If a parcel arrives damaged or does not work, email support within 7 days of delivery with photos. We will replace it or, if we cannot replace it, refund any shipping you paid — we will say which, based on stock.',
-          'Membership refunds follow the rules above, whether or not a Welcome Kit is included. After the kit has been dispatched, we do not take it back for change of mind, except where Indian consumer law requires it.',
+          'If the Welcome Kit arrives damaged or does not work, email support within 7 days of delivery with photos. We will replace it, or refund any shipping you paid if we cannot replace it.',
         ],
       },
       {
@@ -258,27 +257,27 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'What we ship',
         paragraphs: [
-          'The Praani Welcome Kit is a physical accessory included with Corporate membership, subject to stock. We do not ship the digital studio — that unlocks in the app after payment.',
+          'The Praani Welcome Kit is included with Corporate membership and ships in India, subject to stock.',
         ],
       },
       {
         heading: 'When we ship',
         paragraphs: [
-          'We ship the Welcome Kit to Corporate members in India after membership is active and the work email is confirmed, to the delivery address you give in the app.',
-          'The Welcome Kit is included with Corporate membership. There is no separate charge for it.',
+          'We ship after Corporate membership is active and the work email is confirmed, to your address in India.',
+          'There is no separate charge for the Welcome Kit.',
         ],
       },
       {
         heading: 'Where and when',
         paragraphs: [
-          'We ship inside India to the address you give. We do not currently ship outside India.',
-          'We usually dispatch within 10 business days, then hand the parcel to a courier. Transit time varies by pin code. We email your work address when we have your delivery details and when the parcel ships, if a tracking id is available.',
+          'We ship only inside India, to the address you give.',
+          'We usually dispatch within 10 business days. Transit time varies by pin code. We email your work address when it ships, if a tracking id is available.',
         ],
       },
       {
         heading: 'Your address',
         paragraphs: [
-          'You are responsible for a complete, reachable address and phone number. We are not responsible for delay or loss caused by an incomplete or incorrect address, or a refused delivery.',
+          'Please give a complete, reachable address and phone number. Delay or loss from an incomplete or incorrect address is outside our control.',
         ],
       },
       {
