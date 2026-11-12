@@ -20,6 +20,9 @@ import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { setGoogleMember } from '../../redux/billingSlice'
 import { toUserFacingError } from '../../utils/userFacingError'
 import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
+import { useOAuthReturn } from '../../hooks/useOAuthReturn'
+import { currentInAppBrowser, openInBrowserUrl } from '../../utils/inAppBrowser'
+import { canonicalOrigin } from '../../services/auth/googleSignIn'
 
 const C = Theme.color
 const G = ProductCopy.google
@@ -34,6 +37,14 @@ type Props = {
   onGoogleSignedIn?: () => void
   /** Skip the live session check (local screenshots). */
   preview?: boolean
+  /** Go straight on to Google (hand-off from www.praani.app, where the tap already happened). */
+  autoStart?: boolean
+}
+
+/** The address to open in a real browser: canonical origin, same path, no OAuth leftovers. */
+function shareableHref(returnPath: string): string {
+  if (typeof window === 'undefined' || !window.location) return `https://praani.app${returnPath}`
+  return `${canonicalOrigin(window.location.origin)}${window.location.pathname || returnPath}`
 }
 
 function Rise({ index, children }: { index: number; children: React.ReactNode }) {
@@ -48,6 +59,7 @@ export function SignInScreen({
   error,
   onGoogleSignedIn,
   preview = false,
+  autoStart = false,
 }: Props): React.ReactElement {
   const dispatch = useAppDispatch()
   // Phone OTP is off: the mobile panel is never offered.
@@ -59,6 +71,13 @@ export function SignInScreen({
   const [localError, setLocalError] = useState<string | null>(null)
   const reveal = useRef(new Animated.Value(0)).current
   const linked = useRef(false)
+  const oauthReturn = useOAuthReturn()
+  const finishing = !preview && oauthReturn.status === 'pending'
+  const returnFailed = !preview && oauthReturn.status === 'failed'
+  const [inApp] = useState(() =>
+    Platform.OS === 'web' && !preview ? currentInAppBrowser() : null
+  )
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     Animated.timing(reveal, {
@@ -107,7 +126,42 @@ export function SignInScreen({
       })
   }
 
-  const message = localError || error
+  const autoStarted = useRef(false)
+  useEffect(() => {
+    if (!autoStart || autoStarted.current || preview || inApp) return
+    autoStarted.current = true
+    onGoogle()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart, preview, inApp])
+
+  const onOpenInBrowser = () => {
+    if (typeof window === 'undefined') return
+    const href = shareableHref(returnPath)
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+    const intent = openInBrowserUrl(href, ua)
+    if (intent) {
+      window.location.href = intent
+      return
+    }
+    onCopyLink()
+  }
+
+  const onCopyLink = () => {
+    const href = shareableHref(returnPath)
+    const done = () => setCopied(true)
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        void navigator.clipboard.writeText(href).then(done, () => fallbackCopy(href, done))
+        return
+      }
+    } catch {
+      /* fall through */
+    }
+    fallbackCopy(href, done)
+  }
+
+  const message =
+    localError || error || (returnFailed && !busy ? G.notFinished : null)
 
   return (
     <View style={styles.root} testID="google-sign-in">
@@ -145,9 +199,54 @@ export function SignInScreen({
 
         <Rise index={1}>
           <Card style={styles.card}>
+            {inApp ? (
+              <View style={styles.inApp} testID="in-app-browser-prompt">
+                <Text variant="body" style={styles.inAppTitle}>
+                  {G.inAppTitle}
+                </Text>
+                <Text variant="caption" tone="secondary" style={styles.inAppBody}>
+                  {G.inAppBody.replace('{app}', inApp === 'app' ? 'this app' : inApp)}
+                </Text>
+                <View style={styles.inAppRow}>
+                  <PressScale
+                    onPress={onOpenInBrowser}
+                    accessibilityLabel={G.inAppOpen}
+                    testID="open-in-browser"
+                    style={styles.inAppAction}
+                  >
+                    <Text variant="caption" style={styles.inAppActionLabel}>
+                      {G.inAppOpen}
+                    </Text>
+                  </PressScale>
+                  <PressScale
+                    onPress={onCopyLink}
+                    accessibilityLabel={G.inAppCopy}
+                    testID="copy-link"
+                    style={styles.inAppAction}
+                  >
+                    <Text variant="caption" style={styles.inAppActionLabel}>
+                      {G.inAppCopy}
+                    </Text>
+                  </PressScale>
+                </View>
+                {copied ? (
+                  <Text variant="caption" tone="secondary" style={styles.inAppBody}>
+                    {G.inAppCopied}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
+            {finishing ? (
+              <View style={styles.finishing} testID="google-finishing">
+                <ActivityIndicator color={C.accent} />
+                <Text variant="caption" tone="secondary" style={styles.finishingLabel}>
+                  {G.finishing}
+                </Text>
+              </View>
+            ) : null}
             <PressScale
               onPress={onGoogle}
-              disabled={busy}
+              disabled={busy || finishing}
               accessibilityLabel={G.continue}
               testID="continue-with-google"
               style={[styles.google, Platform.OS === 'web' ? (styles.googleWeb as object) : null]}
@@ -267,4 +366,49 @@ const styles = StyleSheet.create({
   privacy: { textAlign: 'center', marginTop: 4, paddingHorizontal: 12 },
   error: { color: C.danger, textAlign: 'center', marginTop: 12 },
   mobile: { marginTop: 8 },
+  inApp: {
+    marginBottom: 16,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: C.hairline,
+  },
+  inAppTitle: { fontFamily: Theme.fonts.textSemiBold, color: C.textPrimary, textAlign: 'center' },
+  inAppBody: { textAlign: 'center', marginTop: 6, paddingHorizontal: 8 },
+  inAppRow: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 12 },
+  inAppAction: {
+    minHeight: 40,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(143,209,168,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inAppActionLabel: { fontFamily: Theme.fonts.textSemiBold, color: C.textPrimary },
+  finishing: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    marginBottom: 14,
+  },
+  finishingLabel: { textAlign: 'center' },
 })
+
+function fallbackCopy(text: string, done: () => void): void {
+  try {
+    if (typeof document === 'undefined') return
+    const el = document.createElement('textarea')
+    el.value = text
+    el.setAttribute('readonly', '')
+    el.style.position = 'absolute'
+    el.style.left = '-9999px'
+    document.body.appendChild(el)
+    el.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(el)
+    if (ok) done()
+  } catch {
+    /* nothing else to try */
+  }
+}

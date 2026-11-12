@@ -92,10 +92,20 @@ import { BillingNameSheet } from '../components/billing/BillingNameSheet'
 import { reportError } from '../services/monitoring/reportError'
 import { phoneOtpEnabled } from '../services/auth/phoneOtpFlags'
 import { deriveOrganizationFromEmail } from '../services/billing/claimRules'
+import {
+  clearMembershipReturn,
+  peekContinueGoogleRequest,
+  peekMembershipReturn,
+  rememberMembershipReturn,
+  takeContinueGoogleRequest,
+} from '../utils/membershipReturn'
+import { getOAuthReturnState } from '../services/auth/oauthReturn'
 
 /** Plan picked before the Google redirect, so the person lands back on details. */
 const PENDING_PLAN_KEY = '@praani/pending_join_plan_v1'
 function rememberPendingPlan(plan: string | null): void {
+  // Same intent in localStorage too (survives private mode / a different tab after Google).
+  rememberMembershipReturn(plan === 'corporate' || plan === 'other' ? plan : null)
   try {
     if (typeof sessionStorage === 'undefined') return
     if (plan) sessionStorage.setItem(PENDING_PLAN_KEY, plan)
@@ -105,14 +115,26 @@ function rememberPendingPlan(plan: string | null): void {
   }
 }
 function takePendingPlan(): string | null {
+  let v: string | null = null
   try {
-    if (typeof sessionStorage === 'undefined') return null
-    const v = sessionStorage.getItem(PENDING_PLAN_KEY)
-    sessionStorage.removeItem(PENDING_PLAN_KEY)
-    return v
+    if (typeof sessionStorage !== 'undefined') {
+      v = sessionStorage.getItem(PENDING_PLAN_KEY)
+      sessionStorage.removeItem(PENDING_PLAN_KEY)
+    }
   } catch {
-    return null
+    /* ignore */
   }
+  const durable = peekMembershipReturn()
+  clearMembershipReturn()
+  return v || durable?.plan || null
+}
+
+/** Coming back from Google (or handed over from www): open on sign-in, not the plan grid. */
+function initialGoogleReturnFlow(): boolean {
+  if (Platform.OS !== 'web') return false
+  if (peekContinueGoogleRequest()) return true
+  const { status } = getOAuthReturnState()
+  return (status === 'pending' || status === 'failed') && Boolean(peekMembershipReturn())
 }
 
 const C = ProductCopy.membership
@@ -224,8 +246,16 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [nameBusy, setNameBusy] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
   const [flow, setFlow] = useState<Flow>(
-    previewPostPay ? 'billing' : signInMode || verifyMobileMode ? 'signIn' : 'plan'
+    previewPostPay
+      ? 'billing'
+      : signInMode || verifyMobileMode || initialGoogleReturnFlow()
+        ? 'signIn'
+        : 'plan'
   )
+  // www → praani.app hand-off: carry on straight to Google on this origin.
+  const [autoContinueGoogle] = useState(() => !previewPostPay && takeContinueGoogleRequest())
+  // Plan restored after Google; both the session check and the sign-in listener may ask.
+  const resumedPlanRef = useRef<'corporate' | 'other' | null>(null)
   const reducedMotion = usePrefersReducedMotion()
   const flowFade = useRef(new Animated.Value(1)).current
   const flowFadeReady = useRef(false)
@@ -257,6 +287,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [claimStatus, setClaimStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [googleSignedIn, setGoogleSignedIn] = useState(false)
+  const googleSignedInRef = useRef(false)
+  googleSignedInRef.current = googleSignedIn || googleSignedInRef.current
   const googleLinked = useRef(false)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [justPaid, setJustPaid] = useState(previewPostPay)
@@ -455,7 +487,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     const google = isGoogleAuthUser(sessionData.session?.user)
     setGoogleSignedIn(google)
     if (google) {
-      const pendingPlan = takePendingPlan()
+      const pendingPlan = takePendingPlan() ?? resumedPlanRef.current
+      if (pendingPlan === 'corporate' || pendingPlan === 'other') {
+        resumedPlanRef.current = pendingPlan
+      }
       if ((pendingPlan === 'corporate' || pendingPlan === 'other') && !Boolean(payment) && !isPro) {
         setMemberType(pendingPlan)
         setFlow((current) => (current === 'plan' || current === 'signIn' ? 'details' : current))
@@ -511,6 +546,20 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setClaimStatus(claim?.status ?? null)
     await refreshBillingEntitlements(dispatch)
   }, [dispatch, isPro, previewPostPay])
+
+  // A slow Google return can land after the first refresh: pick it up when it does.
+  useEffect(() => {
+    const supabase = getSupabase()
+    if (!supabase) return undefined
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== 'SIGNED_IN' || !isGoogleAuthUser(session?.user)) return
+      // Only the first Google landing; tab refocus also emits SIGNED_IN.
+      if (googleSignedInRef.current) return
+      googleSignedInRef.current = true
+      void refresh().catch(() => undefined)
+    })
+    return () => data.subscription.unsubscribe()
+  }, [refresh])
 
   useEffect(() => {
     void (async () => {
@@ -1560,15 +1609,19 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         returnPath={GoogleReturn.membership}
         error={error}
         onBack={goBack}
+        autoStart={autoContinueGoogle}
         onGoogleSignedIn={() => {
           setGoogleSignedIn(true)
-          const pendingPlan = takePendingPlan()
+          const pendingPlan = takePendingPlan() ?? resumedPlanRef.current
           if (pendingPlan === 'corporate' || pendingPlan === 'other') {
+            resumedPlanRef.current = pendingPlan
             setMemberType(pendingPlan)
             setFlow('details')
-            return
+          } else {
+            setFlow('plan')
           }
-          setFlow('plan')
+          // Paid members go to their member view; also links the Google member row.
+          void refresh().catch(() => undefined)
         }}
         mobile={
           <MobileOtpPanel

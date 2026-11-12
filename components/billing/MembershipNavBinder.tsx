@@ -21,6 +21,8 @@ import { getSupabase } from '../../services/billing/supabase'
 import type { MainStackParamList } from '../../types'
 import { resolveMainStackNavigation } from '../../utils/navigateToMain'
 import { takePendingEntryPath } from '../../utils/pendingEntryPath'
+import { peekMembershipReturn } from '../../utils/membershipReturn'
+import { initialOAuthCallback } from '../../services/auth/oauthReturn'
 
 function useMainStackNavigation(): StackNavigationProp<MainStackParamList> {
   const navigation = useNavigation<StackNavigationProp<MainStackParamList>>()
@@ -53,7 +55,18 @@ export function MembershipNavBinder(): null {
     if (Platform.OS !== 'web' || typeof window === 'undefined') {
       return
     }
-    const pending = takePendingEntryPath()
+    let pending = takePendingEntryPath()
+    // Google came back but the tab lost sessionStorage (private mode, in-app view,
+    // or Supabase fell back to the site root): the localStorage copy still knows
+    // they started on /membership.
+    if (
+      !pending &&
+      window.location.pathname === '/' &&
+      initialOAuthCallback() &&
+      peekMembershipReturn()
+    ) {
+      pending = '/membership'
+    }
     if (!pending) {
       return
     }

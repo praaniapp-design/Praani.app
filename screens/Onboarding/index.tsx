@@ -59,6 +59,9 @@ import { WelcomeStartGate } from '../../components/onboarding/WelcomeStartGate'
 import { reportError } from '../../services/monitoring/reportError'
 import { toUserFacingError } from '../../utils/userFacingError'
 import { pendingEntryKind, peekPendingEntryPath } from '../../utils/pendingEntryPath'
+import { peekContinueGoogleRequest, peekMembershipReturn } from '../../utils/membershipReturn'
+import { initialOAuthCallback } from '../../services/auth/oauthReturn'
+import { useOAuthReturn } from '../../hooks/useOAuthReturn'
 
 type Step = 'welcome' | 'install' | 'signIn' | 'otp' | 'promise' | 'buds' | 'firstMinute'
 
@@ -96,7 +99,13 @@ export default function OnboardingFlow() {
   const existingDisplayName = useAppSelector((s) => s.billing?.displayName ?? null)
 
   const [step, setStep] = useState<Step>('welcome')
-  const [entryKind] = useState(() => pendingEntryKind(peekPendingEntryPath()))
+  const [entryKind] = useState(
+    () =>
+      pendingEntryKind(peekPendingEntryPath()) ??
+      // Google came back without the tab's sessionStorage: they started on /membership.
+      (initialOAuthCallback() && peekMembershipReturn() ? 'membership' : null)
+  )
+  const oauthReturn = useOAuthReturn()
   const [name, setName] = useState(existingDisplayName?.trim() ?? '')
   const [mobile, setMobile] = useState(phoneTrust.verifiedPhone ?? '')
   const [mobileError, setMobileError] = useState<string | null>(null)
@@ -139,16 +148,29 @@ export default function OnboardingFlow() {
     }
   }, [])
 
+  // Handed over from www.praani.app mid sign-in: they already chose to continue; skip welcome.
+  useEffect(() => {
+    if (peekContinueGoogleRequest()) handOff()
+  }, [handOff])
+
   useEffect(() => {
     const supabase = getSupabase()
     if (!supabase) return undefined
     let cancelled = false
-    void supabase.auth.getSession().then(({ data }) => {
-      if (cancelled || !isGoogleAuthUser(data.session?.user)) return
+    let handed = false
+    const maybeHandOff = (user: Parameters<typeof isGoogleAuthUser>[0]) => {
+      if (cancelled || handed || !isGoogleAuthUser(user)) return
+      handed = true
       handOff()
+    }
+    void supabase.auth.getSession().then(({ data }) => maybeHandOff(data.session?.user))
+    // A slow Google return lands after the first check: hand off when it does.
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      maybeHandOff(session?.user)
     })
     return () => {
       cancelled = true
+      sub.subscription.unsubscribe()
     }
   }, [handOff])
   /** What we know about how this person arrived; no extra questions asked. */
@@ -446,13 +468,20 @@ export default function OnboardingFlow() {
     }
   }
 
-  if (silentBusy || (phoneTrust.isTrustedOnThisInstall && step === 'welcome')) {
+  const finishingGoogle = oauthReturn.status === 'pending' && step === 'welcome'
+  if (
+    silentBusy ||
+    finishingGoogle ||
+    (phoneTrust.isTrustedOnThisInstall && step === 'welcome')
+  ) {
     return (
       <WelcomeAtmosphere showOrb={false}>
         <SafeAreaView style={styles.safe}>
           <View style={[styles.step, { justifyContent: 'center', minHeight: 320 }]}>
             <PraaniLogo size={64} style={styles.logo} />
-            <Text style={styles.subQuiet}>Opening your studio…</Text>
+            <Text style={styles.subQuiet}>
+              {finishingGoogle ? ProductCopy.google.finishing : 'Opening your studio…'}
+            </Text>
           </View>
         </SafeAreaView>
       </WelcomeAtmosphere>

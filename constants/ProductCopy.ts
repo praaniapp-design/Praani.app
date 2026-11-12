@@ -518,6 +518,13 @@ export const ProductCopy = {
     unavailable: 'Service unavailable.',
     webOnly: 'Continue in the browser.',
     signingIn: 'Signing you in',
+    finishing: 'Finishing Google sign-in…',
+    notFinished: "Google sign-in didn't finish. Please continue with Google again.",
+    inAppTitle: 'Open in Chrome or Safari',
+    inAppBody: 'Google sign-in may not work inside {app}. Open praani.app in your browser, then sign in.',
+    inAppOpen: 'Open in browser',
+    inAppCopy: 'Copy link',
+    inAppCopied: 'Link copied. Paste it in Chrome or Safari.',
   },
   recovery: {
     continueAsGuest: 'Continue as guest',

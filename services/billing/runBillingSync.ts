@@ -1,4 +1,5 @@
 import type { AppDispatch } from '../../redux/store'
+import { ProductCopy } from '../../constants/ProductCopy'
 import {
   setBootstrapComplete,
   setEntitlements,
@@ -7,7 +8,13 @@ import {
   setSyncError,
   setSessionNeedsRecovery,
 } from '../../redux/billingSlice'
-import { isGoogleAuthUser, oauthCallbackPending } from '../auth/googleIdentity'
+import { isGoogleAuthUser } from '../auth/googleIdentity'
+import {
+  captureOAuthCallback,
+  initialOAuthCallback,
+  oauthReturnInProgress,
+  waitForOAuthSession,
+} from '../auth/oauthReturn'
 import { isBillingConfigured } from './billingConfig'
 import { fetchEntitlements } from './entitlementSync'
 import { getOrCreateInstallId } from './installId'
@@ -48,10 +55,22 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
     let {
       data: { session },
     } = await supabase.auth.getSession()
-    if (!session && oauthCallbackPending()) {
-      await new Promise((resolve) => setTimeout(resolve, 400))
-      const again = await supabase.auth.getSession()
-      session = again.data.session
+    // Google return still coming back: wait for it (seconds, with retries) and never
+    // start a guest session underneath it — that used to mask a slow Google login.
+    const returning =
+      oauthReturnInProgress() || Boolean(initialOAuthCallback() ?? captureOAuthCallback())
+    if ((!session || session.user?.is_anonymous) && returning) {
+      const google = await waitForOAuthSession(supabase)
+      if (google) {
+        session = google
+      } else {
+        // Sign-in screen shows a clear “Continue with Google” retry. No guest fallback here.
+        const again = await supabase.auth.getSession()
+        session = again.data.session
+        if (!session) {
+          return
+        }
+      }
     }
     if (!session) {
       const { error } = await supabase.auth.signInAnonymously()
@@ -98,11 +117,19 @@ export async function ensureKitAuthSession(): Promise<void> {
   if (!supabase) {
     throw new Error('Could not start an account session. Check your connection and try again.')
   }
-  const {
+  let {
     data: { session },
   } = await supabase.auth.getSession()
-  if (session) {
+  if (session && !(session.user?.is_anonymous && oauthReturnInProgress())) {
     return
+  }
+  if (oauthReturnInProgress()) {
+    // A Google return is still landing: use it instead of minting a guest session.
+    const google = await waitForOAuthSession(supabase)
+    if (google) return
+    session = (await supabase.auth.getSession()).data.session
+    if (session) return
+    throw new Error(ProductCopy.google.notFinished)
   }
   const { error } = await supabase.auth.signInAnonymously()
   if (error) {
