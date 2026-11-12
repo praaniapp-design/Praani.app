@@ -57,6 +57,14 @@ describe('legal documents', () => {
     expect(text).toMatch(/work email/)
   })
 
+  test('legal pages do not talk about claims', () => {
+    for (const id of LEGAL_DOC_IDS) {
+      const doc = LEGAL_DOCUMENTS[id]
+      const text = [doc.title, doc.summary, ...doc.sections.flatMap((s) => [s.heading, ...s.paragraphs])].join(' ')
+      expect(text).not.toMatch(/\bclaims?\b/i)
+    }
+  })
+
   test('health disclaimer is not emergency care', () => {
     const text = LEGAL_DOCUMENTS.health.sections.flatMap((s) => s.paragraphs).join(' ')
     expect(text).toMatch(/not a medical device/)

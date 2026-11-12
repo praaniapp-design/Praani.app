@@ -5,7 +5,7 @@ import {
   MEMBERSHIP_PERIOD_DAYS,
 } from '../../constants/MembershipPricing'
 
-export const LEGAL_UPDATED_ON = '5 November 2026'
+export const LEGAL_UPDATED_ON = '12 November 2026'
 
 export const LEGAL_DOC_IDS = ['terms', 'privacy', 'refund', 'shipping', 'health'] as const
 export type LegalDocId = (typeof LEGAL_DOC_IDS)[number]
@@ -72,17 +72,17 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
             'en-IN'
           )}. Corporate membership is ₹${MEMBERSHIP_CORPORATE_RUPEES.toLocaleString(
             'en-IN'
-          )} when you register with a work email (the corporate employee plan). Prices are in Indian rupees and include all applicable taxes. You receive a payment receipt, not a GST tax invoice.`,
-          'Price at checkout is taken from your account. Choosing a plan on a lock screen does not change what you are charged.',
-          'Browse and a free tier stay available without paying. Paid sessions unlock after we confirm payment.',
-          'If you choose the corporate employee plan, by agreeing to these terms you confirm that the work email you enter is yours and that you are an employee of that organisation. We use that email only to check the plan and to send the earbuds.',
+          )} when you register with a work email (the corporate employee plan).`,
+          'Prices are in Indian rupees and include applicable taxes. After you pay, we give you a payment receipt for your records. This is a receipt, not a GST tax invoice.',
+          'The price you are charged is the one shown at checkout when you complete payment.',
+          'You can browse Praani and use free content without paying. Paid content becomes available after your payment is confirmed.',
+          'If you choose the corporate employee plan, by agreeing to these terms you confirm that the work email you enter is yours and that you are an employee of that organisation. We use that email to confirm your organisation plan and for membership communication, including delivery of the Welcome Kit where it is included.',
         ],
       },
       {
         heading: 'Welcome Kit',
         paragraphs: [
-          'The Praani Welcome Kit is included with Corporate membership, subject to stock and the Shipping policy. A claim is accepted only after membership is active and your work email is confirmed.',
-          'The Welcome Kit is a physical product shipped in India. Digital membership is separate: unused days are not a reason to keep or refuse the Welcome Kit.',
+          'Corporate membership includes the Praani Welcome Kit, a physical accessory we ship in India, subject to stock and our Shipping policy. We arrange delivery after your membership is active and your work email is confirmed. The digital studio is separate and unlocks in the app.',
         ],
       },
       {
@@ -148,10 +148,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'What we store when you sign in',
         paragraphs: [
-          'Account: mobile number, name, and optional company name. If you use the corporate employee plan or claim a Welcome Kit, we also keep your work email. By agreeing to the Terms and this Privacy policy at checkout, you confirm that work email is yours and that you are an employee of that organisation. If you set a PIN, we store a one-way hash of it (never the PIN itself) and your date of birth so you can reset it.',
+          'Account: mobile number, name, and optional company name. If you use the corporate employee plan, we also keep your work email. By agreeing to the Terms and this Privacy policy at checkout, you confirm that work email is yours and that you are an employee of that organisation. If you set a PIN, we store a one-way hash of it (never the PIN itself) and your date of birth so you can reset it.',
           'Progress: when you are signed in, your mood check-ins, habits, journeys, yoga and guided-session history, and practice totals back up to your own Praani account so you can continue on another device.',
           'Payments: Razorpay processes the card or UPI payment. We store order and payment identifiers, plan, amount, and membership end date. We do not store your card number.',
-          'Shipping: if you claim a Welcome Kit, we collect the delivery address and related details you submit.',
+          'Shipping: if we ship a Welcome Kit to you, we collect the delivery address and related details you submit.',
           'App operation: basic device and browser information needed to run the web app and, if you opt in, push notifications. Praani does not use advertising trackers and does not sell your data.',
         ],
       },
@@ -238,8 +238,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: 'Welcome Kit',
         paragraphs: [
-          'A Welcome Kit is claimed after Corporate membership and a confirmed work email. If a parcel arrives damaged or does not work, email support within 7 days of delivery with photos. We will replace it or refund the shipping claim — we will say which, based on stock.',
-          'We do not refund membership because you no longer want the Welcome Kit, and we do not take a Welcome Kit back for change of mind after it has been dispatched, except where Indian consumer law requires it.',
+          'The Welcome Kit is included with Corporate membership after your work email is confirmed. If a parcel arrives damaged or does not work, email support within 7 days of delivery with photos. We will replace it or, if we cannot replace it, refund any shipping you paid — we will say which, based on stock.',
+          'Membership refunds follow the rules above, whether or not a Welcome Kit is included. After the kit has been dispatched, we do not take it back for change of mind, except where Indian consumer law requires it.',
         ],
       },
       {
@@ -262,17 +262,17 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         ],
       },
       {
-        heading: 'When a claim is accepted',
+        heading: 'When we ship',
         paragraphs: [
-          'You must have an active Corporate membership. You must confirm the work email in the app. We then accept a delivery address in India.',
-          'A claim is not a second payment. There is no checkout charge for the Welcome Kit when it is included with Corporate membership.',
+          'We ship the Welcome Kit to Corporate members in India after membership is active and the work email is confirmed, to the delivery address you give in the app.',
+          'The Welcome Kit is included with Corporate membership. There is no separate charge for it.',
         ],
       },
       {
         heading: 'Where and when',
         paragraphs: [
           'We ship inside India to the address you give. We do not currently ship outside India.',
-          'After a claim is accepted we usually dispatch within 10 business days, then hand the parcel to a courier. Transit time varies by pin code. We email your work address when the claim is received and when it ships, if a tracking id is available.',
+          'We usually dispatch within 10 business days, then hand the parcel to a courier. Transit time varies by pin code. We email your work address when we have your delivery details and when the parcel ships, if a tracking id is available.',
         ],
       },
       {
