@@ -53,13 +53,16 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
       const again = await supabase.auth.getSession()
       session = again.data.session
     }
-    if (!session) {
+    // Anonymous sign-in is off in Supabase; only try it when explicitly enabled.
+    if (!session && process.env.EXPO_PUBLIC_ENABLE_ANON_AUTH === 'true') {
       const { error } = await supabase.auth.signInAnonymously()
       if (error && !error.message?.toLowerCase().includes('anonymous')) {
         // Could not establish any session — mark for recovery prompt
         dispatch(setSessionNeedsRecovery(true))
         throw new Error(error.message)
       }
+      const refreshed = await supabase.auth.getSession()
+      session = refreshed.data.session
     }
 
     if (session?.user && isGoogleAuthUser(session.user)) {
@@ -77,7 +80,11 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
       }
     }
 
-    const snap = await fetchEntitlements(supabase)
+    // No session = signed-out visitor: record a checked "not a member" plan so content
+    // gates stay locked. Skipping this would leave the plan unknown and open the gates.
+    const snap = session
+      ? await fetchEntitlements(supabase)
+      : { isPro: false, planExpiresAt: null, linkedEmail: null, username: null, fullName: null }
     dispatch(setEntitlements(snap))
     dispatch(setSyncError(null))
     // Only clear recovery after a full successful bootstrap
