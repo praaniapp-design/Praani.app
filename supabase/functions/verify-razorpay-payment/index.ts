@@ -9,20 +9,11 @@
  * extend period_end, and flag it for ops refund.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { hmacSha256Hex, signaturesMatch } from '../_shared/signatureCompare.ts'
 import { corsHeaders, json } from '../_shared/cors.ts'
 import { applyPaidMemberType, captureCreatedOrder, planCapture } from '../_shared/capture.ts'
 import { authEmailOf, ensureGoogleMember, isGoogleAuthUser } from '../_shared/googleMember.ts'
 import { alertDuplicatePayment } from '../_shared/opsDuplicateAlert.ts'
-
-function signaturesMatch(expected: string, actual: string): boolean {
-  const a = Buffer.from(expected)
-  const b = Buffer.from(actual)
-  if (a.length !== b.length) {
-    return false
-  }
-  return timingSafeEqual(a, b)
-}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -63,7 +54,7 @@ Deno.serve(async (req) => {
     return json({ error: 'Missing payment fields' }, 400)
   }
 
-  const expected = createHmac('sha256', keySecret).update(`${orderId}|${paymentId}`).digest('hex')
+  const expected = await hmacSha256Hex(keySecret, `${orderId}|${paymentId}`)
   if (!signaturesMatch(expected, signature)) {
     return json(
       { error: 'Payment could not be verified. If money was debited, contact support@praani.app.' },
