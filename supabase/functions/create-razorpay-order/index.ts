@@ -10,6 +10,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
 import { authEmailOf, ensureGoogleMember, isGoogleAuthUser } from '../_shared/googleMember.ts'
 import { applyCheckoutPaiseOverride, priceForPlan } from '../_shared/pricing.ts'
+import { TEST_PLAN_ENABLED, TEST_PLAN_ID, TEST_PLAN_PAISE } from '../_shared/capture.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -62,7 +63,12 @@ Deno.serve(async (req) => {
 
   // Client amount, memberType, discount, and period end are intentionally ignored.
   // priceForPlan is the only price authority.
-  const priced = priceForPlan(typeof body?.plan === 'string' ? body.plan : '')
+  const requestedPlan = typeof body?.plan === 'string' ? body.plan : ''
+  // TEMPORARY ₹2 test plan (see TEST_PLAN_* in _shared/capture.ts). Amount is fixed here.
+  const isTestPlan = TEST_PLAN_ENABLED && requestedPlan === TEST_PLAN_ID
+  const priced = isTestPlan
+    ? { plan: TEST_PLAN_ID, amountPaise: TEST_PLAN_PAISE, memberType: 'other' }
+    : priceForPlan(requestedPlan)
   if (!priced) {
     return json({ error: 'Choose Corporate or Public membership.' }, 400)
   }
@@ -81,10 +87,12 @@ Deno.serve(async (req) => {
   }
 
   const allowPriceOverride = Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE_ALLOW') === 'true'
-  const amountPaise = applyCheckoutPaiseOverride(
-    priced.amountPaise,
-    allowPriceOverride ? Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE') : null
-  )
+  const amountPaise = isTestPlan
+    ? TEST_PLAN_PAISE
+    : applyCheckoutPaiseOverride(
+        priced.amountPaise,
+        allowPriceOverride ? Deno.env.get('MEMBERSHIP_CHECKOUT_PAISE') : null
+      )
   if (amountPaise < 100) {
     return json({ error: 'Amount must be at least 100 paise' }, 400)
   }
@@ -140,7 +148,7 @@ Deno.serve(async (req) => {
       currency: 'INR',
       receipt,
       notes: {
-        product: 'yearly_membership',
+        product: isTestPlan ? 'membership_test_2inr' : 'yearly_membership',
         plan: priced.plan,
         user_id: user.id,
         username: member.username,

@@ -20,6 +20,11 @@ import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { EarbudsGiftCard } from '../components/earbuds/EarbudsGiftCard'
 import { ProductCopy } from '../constants/ProductCopy'
 import { paiseForPlan, planFromMemberType, rupeesForPlan } from '../constants/MembershipPricing'
+import {
+  TEST_PLAN_ENABLED,
+  TEST_PLAN_ID,
+  TEST_PLAN_PAISE,
+} from '../supabase/functions/_shared/capture'
 import type { MemberType } from '../constants/MembershipPricing'
 import { isIndianStateOrUt } from '../constants/IndianStates'
 import { useAppDispatch } from '../hooks/useAppDispatch'
@@ -249,6 +254,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [organization, setOrganization] = useState(previewPostPay ? 'Preview Corp' : '')
   const [workEmail, setWorkEmail] = useState('')
   const [memberType, setMemberType] = useState<MemberType | null>('corporate')
+  // TEMPORARY ₹2 test payment (TEST_PLAN_* in _shared/capture.ts). Remove with that flag.
+  const [testPlan, setTestPlan] = useState(false)
   const [showCompany, setShowCompany] = useState(previewPostPay)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [paid, setPaid] = useState(previewPostPay || isPro)
@@ -305,8 +312,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   }, [checkoutStatus])
 
   const plan = planFromMemberType(memberType)
-  const price = rupeesForPlan(plan)
-  const isCorporatePlan = memberType === 'corporate'
+  const useTestPlan = TEST_PLAN_ENABLED && testPlan
+  const price = useTestPlan ? TEST_PLAN_PAISE / 100 : rupeesForPlan(plan)
+  const isCorporatePlan = memberType === 'corporate' && !useTestPlan
 
   // Keep join form aligned with Redux identity (onboarding / prior OTP).
   useEffect(() => {
@@ -456,7 +464,12 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     setGoogleSignedIn(google)
     if (google) {
       const pendingPlan = takePendingPlan()
-      if ((pendingPlan === 'corporate' || pendingPlan === 'other') && !Boolean(payment) && !isPro) {
+      if (pendingPlan === 'test' && TEST_PLAN_ENABLED && !Boolean(payment) && !isPro) {
+        setMemberType('other')
+        setTestPlan(true)
+        setFlow((current) => (current === 'plan' || current === 'signIn' ? 'details' : current))
+      } else if ((pendingPlan === 'corporate' || pendingPlan === 'other') && !Boolean(payment) && !isPro) {
+        setTestPlan(false)
         setMemberType(pendingPlan)
         setFlow((current) => (current === 'plan' || current === 'signIn' ? 'details' : current))
       }
@@ -706,6 +719,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         normalizeIndianMobile(username || '') ||
         undefined
       await startMembershipCheckout(supabase, type, {
+        planOverride: useTestPlan ? TEST_PLAN_ID : undefined,
         onCheckoutReady: () => {
           // Drop overlay before Razorpay mounts so first open is clickable.
           setCheckoutStatus(null)
@@ -784,10 +798,10 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     } else if (!googleSignedIn && !isValidIndianMobile(mobile)) {
       next.mobile = C.errors.mobile
     }
-    if (phoneOtpEnabled && memberType === 'corporate' && !organization.trim()) {
+    if (phoneOtpEnabled && memberType === 'corporate' && !useTestPlan && !organization.trim()) {
       next.organization = C.errors.organization
     }
-    if (memberType === 'corporate') {
+    if (memberType === 'corporate' && !useTestPlan) {
       const emailErr = validateOrganizationEmail(workEmail)
       if (emailErr) {
         next.workEmail =
@@ -1410,6 +1424,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       return
     }
     setFieldErrors({})
+    setTestPlan(false)
     setMemberType((m) => (m === 'other' ? m : 'corporate'))
     if (!phoneOtpEnabled && !googleSignedIn) {
       rememberPendingPlan(memberType === 'other' ? 'other' : 'corporate')
@@ -1422,9 +1437,24 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const chooseStandard = () => {
     setError(null)
     setFieldErrors({})
+    setTestPlan(false)
     setMemberType('other')
     if (!phoneOtpEnabled && !googleSignedIn) {
       rememberPendingPlan('other')
+      setFlow('signIn')
+      return
+    }
+    setFlow('details')
+  }
+
+  /** TEMPORARY ₹2 test payment. Server decides the amount; this only picks the plan id. */
+  const chooseTestPlan = () => {
+    setError(null)
+    setFieldErrors({})
+    setTestPlan(true)
+    setMemberType('other')
+    if (!phoneOtpEnabled && !googleSignedIn) {
+      rememberPendingPlan('test')
       setFlow('signIn')
       return
     }
@@ -1487,8 +1517,9 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       ? C.claimStatusDelivered
       : claimStatus.charAt(0).toUpperCase() + claimStatus.slice(1)
 
-  const planTitle =
-    memberType === 'corporate'
+  const planTitle = useTestPlan
+    ? 'Test payment – ₹2'
+    : memberType === 'corporate'
       ? C.planCorporate
       : memberType === 'test'
       ? C.planTest
@@ -1574,7 +1605,14 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         onGoogleSignedIn={() => {
           setGoogleSignedIn(true)
           const pendingPlan = takePendingPlan()
+          if (pendingPlan === 'test' && TEST_PLAN_ENABLED) {
+            setMemberType('other')
+            setTestPlan(true)
+            setFlow('details')
+            return
+          }
           if (pendingPlan === 'corporate' || pendingPlan === 'other') {
+            setTestPlan(false)
             setMemberType(pendingPlan)
             setFlow('details')
             return
@@ -1706,6 +1744,18 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   <Text style={styles.standardLinkText}>{C.notCorporateLink}</Text>
                 </Pressable>
               ) : null}
+              {flow === 'plan' && TEST_PLAN_ENABLED ? (
+                <Pressable
+                  onPress={chooseTestPlan}
+                  style={styles.linkBtn}
+                  accessibilityRole="button"
+                  testID="plan-test-payment"
+                >
+                  <Text style={styles.standardLinkText}>
+                    Test payment – ₹2 (1-day access, to check payments)
+                  </Text>
+                </Pressable>
+              ) : null}
               {flow === 'billing' && !previewPostPay ? (
                 <Pressable
                   onPress={() => {
@@ -1745,9 +1795,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
             ) : (
               <>
                 <Text style={styles.paidTitle} accessibilityRole="header">
-                  Membership is active.
+                  {useTestPlan || paidSummary?.plan === TEST_PLAN_ID
+                    ? 'Test payment received.'
+                    : 'Membership is active.'}
                 </Text>
-                <Text style={styles.paidBody}>Every reset and course is open.</Text>
+                <Text style={styles.paidBody}>
+                  {useTestPlan || paidSummary?.plan === TEST_PLAN_ID
+                    ? 'Full access is on for 24 hours.'
+                    : 'Every reset and course is open.'}
+                </Text>
               </>
             )}
             <Text style={styles.paidReceipt}>
