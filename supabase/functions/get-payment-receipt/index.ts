@@ -401,7 +401,7 @@ function buildReceiptHtml(fields: {
         <div>
           <div class="section-label">Billed to</div>
           <div class="box party-box">
-            ${person ? `<div class="party-row"><span>Name</span> ${escapeHtml(person)}</div>` : ''}
+            ${person ? `<div class="party-row"><span>Billing Name</span> ${escapeHtml(person)}</div>` : ''}
             ${
               billingMobile
                 ? `<div class="party-row"><span>Mobile Number</span> ${escapeHtml(

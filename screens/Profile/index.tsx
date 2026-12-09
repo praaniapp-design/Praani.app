@@ -329,7 +329,7 @@ export default function ProfileScreen({ navigation }: Props) {
       if (nameSheet === 'edit') {
         await saveBillingName(supabase, name)
         setNameSheet(null)
-        showUserMessage('Name on receipt', 'Saved. Your next receipt will use this name.')
+        showUserMessage('Billing Name', 'Saved. Your next receipt will use this name.')
       } else {
         await download(supabase, name, true)
         setNameSheet(null)
@@ -395,7 +395,7 @@ export default function ProfileScreen({ navigation }: Props) {
                 <HabitGlassCard style={[styles.listCard, { marginTop: 12 }]}>
                   <ProfileRow
                     icon="create-outline"
-                    title="Name on receipt"
+                    title="Billing Name"
                     subtitle="Edit the billing name printed on your receipt."
                     onPress={() => void onEditReceiptName()}
                     isLast

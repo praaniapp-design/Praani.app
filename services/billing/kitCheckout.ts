@@ -85,8 +85,6 @@ export async function startMembershipCheckout(
   memberType?: MemberType,
   options?: {
     onCheckoutReady?: () => void
-    /** TEMPORARY: `annual_test` (₹2). Plan id only; the server decides the amount. */
-    planOverride?: string
     /** Trusted phone / name so Razorpay never re-asks for contact. */
     prefill?: { contact?: string; name?: string }
   }
@@ -95,8 +93,7 @@ export async function startMembershipCheckout(
     throw new Error('Payment is available in the web / installed app')
   }
 
-  const plan =
-    (options?.planOverride as MembershipPlan | undefined) ?? planFromMemberType(memberType)
+  const plan = planFromMemberType(memberType)
   const installId = await getOrCreateInstallId()
   const idempotencyKey = checkoutIdempotencyKey(plan)
 
@@ -157,9 +154,7 @@ export async function startMembershipCheckout(
       amount: data.amount,
       currency: data.currency,
       name: MEMBERSHIP_PRODUCT_NAME,
-      description: `${
-        chargedPlan === 'annual_test' ? 'Test payment' : 'Membership'
-      } · ₹${chargedRupees.toLocaleString('en-IN')}`,
+      description: `Membership · ₹${chargedRupees.toLocaleString('en-IN')}`,
       order_id: data.orderId,
       theme: { color: '#2E5E4E' },
       ...(hasTrustedContact || prefillName || payerEmail

@@ -12,19 +12,6 @@
 
 export const MEMBERSHIP_PERIOD_MS = 365 * 24 * 60 * 60 * 1000
 
-/**
- * TEMPORARY ₹2 end-to-end payment test plan (remove after the Razorpay check).
- * Single switch for client + server. To remove: set TEST_PLAN_ENABLED = false,
- * redeploy create-razorpay-order, then delete this block, the `isTestPlan` branch
- * in create-razorpay-order, and the test row/option in KitJoinScreen
- * (search for TEST_PLAN). `annual_test` is already allowed by kit_payments_plan_check.
- * The amount is decided here on the server; the client only sends the plan id.
- */
-export const TEST_PLAN_ENABLED = true
-export const TEST_PLAN_ID = 'annual_test'
-export const TEST_PLAN_PAISE = 200
-export const TEST_PLAN_PERIOD_MS = 24 * 60 * 60 * 1000
-
 export type PaymentRow = {
   id: string
   status: string
@@ -124,9 +111,6 @@ export function membershipPeriodEnd(
 ): string {
   if (plan === 'annual_corporate') {
     return corporateFinancialYearEnd(now)
-  }
-  if (plan === TEST_PLAN_ID) {
-    return new Date(now.getTime() + TEST_PLAN_PERIOD_MS).toISOString()
   }
   return new Date(now.getTime() + MEMBERSHIP_PERIOD_MS).toISOString()
 }
@@ -247,10 +231,6 @@ export async function applyPaidMemberType(
   plan: string | null | undefined,
   now: Date
 ): Promise<void> {
-  // The ₹2 test plan must not change a member's real type (corporate / other).
-  if (plan === TEST_PLAN_ID) {
-    return
-  }
   const { error } = await admin
     .from('member_accounts')
     .update({
