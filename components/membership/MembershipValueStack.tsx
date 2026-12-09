@@ -95,7 +95,7 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
   return (
     <View style={s.card} testID="membership-value-stack">
       <View style={s.glow} pointerEvents="none" />
-      <View style={{ marginBottom: 18 }}>
+      <View style={{ marginBottom: 14 }}>
         <EarbudsGiftCard compact={compact} line={`${ProductCopy.membership.kitValueLine}`} />
       </View>
       <View
@@ -108,7 +108,7 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
           {showCompare ? <Text style={s.was}>{inr(full)}</Text> : null}
           <Text style={s.price}>{inr(corporate)}</Text>
         </View>
-        <Text style={[s.day, { marginBottom: 16 }]}>
+        <Text style={[s.day, { marginBottom: 12 }]}>
           {showCompare ? `Corporate employee plan · ${offPct}% off` : 'Corporate employee plan'}
         </Text>
       </View>
@@ -152,9 +152,9 @@ const s = StyleSheet.create({
   },
   termT: { fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20, color: '#9DB0A6' },
   card: {
-    marginBottom: 18,
-    padding: 20,
-    borderRadius: 26,
+    marginBottom: 14,
+    padding: 16,
+    borderRadius: 24,
     overflow: 'hidden',
     backgroundColor: '#0F1C17',
     borderWidth: StyleSheet.hairlineWidth,
@@ -183,7 +183,7 @@ const s = StyleSheet.create({
     letterSpacing: 2.2,
     textTransform: 'uppercase',
   },
-  items: { marginTop: 12, gap: 11 },
+  items: { marginTop: 8, gap: 8 },
   item: { flexDirection: 'row', gap: 11, alignItems: 'flex-start' },
   tick: {
     width: 22,

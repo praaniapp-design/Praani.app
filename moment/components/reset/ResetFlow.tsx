@@ -291,10 +291,10 @@ export function ResetFlow({
     setOffer(null)
   }
 
-  // phase transition — fade + gentle rise/scale
+  // phase transition — fade + gentle rise/scale (native only; web stays visible to avoid opacity:0 stalls)
   const t = useRef(new Animated.Value(1)).current
   useEffect(() => {
-    if (reduced) {
+    if (Platform.OS === 'web' || reduced) {
       t.setValue(1)
       return
     }
@@ -303,7 +303,7 @@ export function ResetFlow({
       toValue: 1,
       duration: 720,
       easing: Easing.bezier(0.16, 1, 0.3, 1),
-      useNativeDriver: Platform.OS !== 'web',
+      useNativeDriver: true,
     }).start()
   }, [phase, offer, reduced, t])
   const enter = {

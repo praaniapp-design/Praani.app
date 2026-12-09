@@ -233,9 +233,9 @@ export function Stagger({
   children: React.ReactNode
   style?: ViewStyle
 }) {
-  const a = useRef(new Animated.Value(reduced ? 1 : 0)).current
+  const a = useRef(new Animated.Value(WEB || reduced ? 1 : 0)).current
   useEffect(() => {
-    if (reduced) {
+    if (WEB || reduced) {
       a.setValue(1)
       return
     }
