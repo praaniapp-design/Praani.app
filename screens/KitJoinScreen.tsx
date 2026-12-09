@@ -256,7 +256,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [claimStatus, setClaimStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [googleSignedIn, setGoogleSignedIn] = useState(false)
-  const [hydratingOAuth, setHydratingOAuth] = useState(() => oauthCallbackPending())
+  const [hydrating, setHydrating] = useState(() => !previewPostPay)
+  const [oauthPending] = useState(() => oauthCallbackPending())
   const googleLinked = useRef(false)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [justPaid, setJustPaid] = useState(previewPostPay)
@@ -513,6 +514,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   }, [dispatch, isPro, previewPostPay])
 
   useEffect(() => {
+    const timer = hydrating ? setTimeout(() => setHydrating(false), 3000) : null
     void (async () => {
       try {
         await refresh()
@@ -525,9 +527,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           context: { screen: 'KitJoin', step: 'refresh' },
         })
       } finally {
-        setHydratingOAuth(false)
+        if (timer) clearTimeout(timer)
+        setHydrating(false)
       }
     })()
+    return () => {
+      if (timer) clearTimeout(timer)
+    }
   }, [refresh])
 
   const resolveInstallId = async () => installId || (await getOrCreateInstallId())
@@ -1556,11 +1562,13 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     )
   }
 
-  if (hydratingOAuth) {
+  if (hydrating) {
     return (
       <View style={{ flex: 1, backgroundColor: '#0B1411', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
         <ActivityIndicator color="#8FD1A8" />
-        <Text style={{ color: '#9DB0A6', fontSize: 15 }}>Signing you in…</Text>
+        {oauthPending ? (
+          <Text style={{ color: '#9DB0A6', fontSize: 15 }}>Signing you in…</Text>
+        ) : null}
       </View>
     )
   }
@@ -1688,7 +1696,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 </Text>
               ) : null}
               {fieldErrors.terms ? <Text style={styles.error}>{fieldErrors.terms}</Text> : null}
-              {flow === 'details' ? <Text style={styles.payNote}>{C.payReassurance}</Text> : null}
               <Button
                 label={footerLabel}
                 onPress={footerAction}
@@ -1697,14 +1704,27 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 disabled={payDisabled || planDisabled || Boolean(checkoutStatus)}
               />
               {flow === 'plan' ? (
-                <Pressable
-                  onPress={chooseStandard}
-                  style={styles.linkBtn}
-                  accessibilityRole="button"
-                  testID="plan-not-corporate"
-                >
-                  <Text style={styles.standardLinkText}>{C.notCorporateLink}</Text>
-                </Pressable>
+                <>
+                  <Pressable
+                    onPress={chooseStandard}
+                    style={styles.linkBtn}
+                    accessibilityRole="button"
+                    testID="plan-not-corporate"
+                  >
+                    <Text style={styles.standardLinkText}>{C.notCorporateLink}</Text>
+                  </Pressable>
+                  {!paid && !phoneOtpVerifiedPhone && !googleSignedIn ? (
+                    <Pressable
+                      onPress={() => setFlow('signIn')}
+                      style={[styles.linkBtn, { marginTop: 2 }]}
+                      accessibilityRole="button"
+                    >
+                      <Text style={styles.standardLinkText}>
+                        {C.alreadyRegistered} <Text style={{ color: PraaniTheme.primary }}>{C.signIn}</Text>
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </>
               ) : null}
               {flow === 'billing' && !previewPostPay ? (
                 <Pressable
@@ -1967,24 +1987,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           <>
             <MembershipValueStack />
             {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
-            {!paid && !phoneOtpVerifiedPhone ? (
-              <View style={styles.memberCard}>
-                <Text style={styles.memberPrompt}>{C.alreadyRegistered}</Text>
-                <Button
-                  label={C.signIn}
-                  onPress={() => setFlow('signIn')}
-                  size="md"
-                  variant="secondary"
-                  style={styles.signInBtn}
-                />
-              </View>
-            ) : null}
           </>
         ) : null}
 
         {flow === 'details' ? (
           <>
-            <StepRail active="details" />
             <View style={styles.orderChip}>
               <Text style={styles.orderChipPlan}>{planTitle}</Text>
               <Text style={styles.orderChipPrice}>₹{price.toLocaleString('en-IN')}</Text>

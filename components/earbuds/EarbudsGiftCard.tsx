@@ -16,7 +16,7 @@ export function EarbudsGiftCard({
   return (
     <View style={s.card} testID="earbuds-gift-card">
       <View style={s.glow} pointerEvents="none" />
-      <View style={[s.art, { aspectRatio: compact ? 16 / 10 : 4 / 3, minHeight: compact ? 170 : 210 }]}>
+      <View style={[s.art, { height: compact ? 124 : 146 }]}>
         <Image
           source={HERO_IMG}
           style={s.img}
@@ -32,10 +32,12 @@ export function EarbudsGiftCard({
       <View style={s.tag} testID="earbuds-free-tag" accessibilityLabel="Free">
         <Text style={s.tagT}>Free</Text>
       </View>
-      <Text style={s.headline} accessibilityRole="header">
-        Your Praani earbuds, on us
-      </Text>
-      <Text style={s.line}>{line}</Text>
+      <View style={s.copyWrap}>
+        <Text style={s.headline} accessibilityRole="header">
+          Your Praani earbuds, on us
+        </Text>
+        <Text style={s.line}>{line}</Text>
+      </View>
     </View>
   )
 }
@@ -43,10 +45,10 @@ export function EarbudsGiftCard({
 const s = StyleSheet.create({
   card: {
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 0,
     paddingTop: 0,
-    paddingBottom: 22,
-    borderRadius: 26,
+    paddingBottom: 16,
+    borderRadius: 22,
     overflow: 'hidden',
     backgroundColor: '#0F1C17',
     borderWidth: StyleSheet.hairlineWidth,
@@ -87,20 +89,21 @@ const s = StyleSheet.create({
     textTransform: 'uppercase',
   },
   art: { width: '100%', marginBottom: 4, overflow: 'hidden' },
+  copyWrap: { paddingHorizontal: 16, alignItems: 'center' },
   img: { width: '100%', height: '100%' },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%' },
   headline: {
     fontFamily: 'Fraunces_400Regular',
-    fontSize: 23,
-    lineHeight: 30,
+    fontSize: 20,
+    lineHeight: 26,
     color: '#EEF3EE',
     textAlign: 'center',
   },
   line: {
-    marginTop: 8,
+    marginTop: 4,
     fontFamily: 'Inter_400Regular',
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 13.5,
+    lineHeight: 19,
     color: '#9DB0A6',
     textAlign: 'center',
   },

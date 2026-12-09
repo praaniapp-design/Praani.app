@@ -19,6 +19,9 @@ function normalizeLegacyPath(path: string): string {
   if (trimmed === 'about') {
     return 'profile/about'
   }
+  if (trimmed === 'Sound') {
+    return 'sound'
+  }
   // Bare player/session URLs have no payload — send people to the hub instead of a dead screen.
   if (trimmed === 'listen/player') {
     return 'listen'
@@ -49,6 +52,7 @@ const linkingScreens = {
               HomeScreen: '',
             },
           },
+          Sound: 'sound',
           Progress: {
             path: 'stats',
             screens: {
@@ -113,7 +117,7 @@ const linkingScreens = {
       ListenPlayer: 'listen/player',
       ListenDownloads: 'listen/downloads',
       ListenFavorites: 'listen/favorites',
-      SoundTherapy: 'sound',
+      SoundTherapy: 'sound-therapy',
       CheckIn: 'checkin',
       MoodJourney: 'mood-journey',
       MindGuideHub: 'clear-head',
