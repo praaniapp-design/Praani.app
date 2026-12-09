@@ -12,8 +12,9 @@ const publicFavicon = path.join(ROOT, 'public/favicon.png')
 const assetsFavicon = path.join(ROOT, 'assets/images/favicon.png')
 const splashOut = path.join(ROOT, 'assets/images/splash.png')
 
-/** Opaque plate for maskable / iOS home icons — brand green, never white. */
-const BRAND_PLATE = { r: 46, g: 94, b: 78, alpha: 1 }
+/** Plate behind PWA home-screen icons. Pure white: a green plate showed as green edges/corners
+ *  under Android launcher masks (fixed 9 Dec 2026). */
+const ICON_PLATE = { r: 255, g: 255, b: 255, alpha: 1 }
 /** Splash band — theme primary behind the transparent mark. */
 const BRAND_GREEN = { r: 46, g: 94, b: 78, alpha: 1 }
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 }
@@ -31,8 +32,8 @@ const pwaSizes = [
 async function writeMaskable(sharp, size, filename) {
   const safe = Math.round(size * 0.8)
   const full = await sharp(srcIcon)
-    .resize(size, size, { fit: 'contain', background: BRAND_PLATE })
-    .flatten({ background: BRAND_PLATE })
+    .resize(size, size, { fit: 'contain', background: ICON_PLATE })
+    .flatten({ background: ICON_PLATE })
     .png()
     .toBuffer()
   const scaled = await sharp(full).resize(safe, safe).png().toBuffer()
@@ -42,7 +43,7 @@ async function writeMaskable(sharp, size, filename) {
       width: size,
       height: size,
       channels: 4,
-      background: BRAND_PLATE,
+      background: ICON_PLATE,
     },
   })
     .composite([{ input: scaled, gravity: 'center' }])
@@ -72,10 +73,10 @@ async function main() {
   const writeIcon = async (source, size, outPath, flatten) => {
     let pipeline = sharp(source).resize(size, size, {
       fit: 'contain',
-      background: flatten ? BRAND_PLATE : TRANSPARENT,
+      background: flatten ? ICON_PLATE : TRANSPARENT,
     })
     if (flatten) {
-      pipeline = pipeline.flatten({ background: BRAND_PLATE })
+      pipeline = pipeline.flatten({ background: ICON_PLATE })
     }
     await pipeline.png().toFile(outPath)
   }
