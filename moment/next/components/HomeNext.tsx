@@ -266,11 +266,23 @@ const TOOLS: { id: ToolId; title: string; sub: string; glyph: string }[] = [
 
 export function ToolsRow({ onOpen, now }: { onOpen: (id: ToolId) => void; now?: Date }) {
   const h = (now ?? new Date()).getHours()
-  const night = h >= 21 || h < 5
   const tools = STRETCH_HOME_ENABLED ? TOOLS : TOOLS.filter((t) => t.id !== 'Stretches')
-  const list = night
-    ? [...tools].sort((a, b) => (a.id === 'SleepKit' ? -1 : b.id === 'SleepKit' ? 1 : 0))
-    : tools
+  const priority: ToolId[] =
+    h >= 21 || h < 5
+      ? ['SleepKit', 'Pranayama', 'ParkThought']
+      : h >= 18
+      ? ['SelfCheck', 'Recap', 'SleepKit']
+      : h >= 12
+      ? ['DeskBody', 'ParkThought', 'Pranayama']
+      : ['Focus', 'MeetingCoach', 'ParkThought']
+  const list = [...tools].sort((a, b) => {
+    const ia = priority.indexOf(a.id)
+    const ib = priority.indexOf(b.id)
+    if (ia === -1 && ib === -1) return 0
+    if (ia === -1) return 1
+    if (ib === -1) return -1
+    return ia - ib
+  })
   return (
     <ScrollView
       horizontal
@@ -411,7 +423,7 @@ const s = StyleSheet.create({
   deskDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.accent },
   tool: {
     width: 158,
-    minHeight: 148,
+    height: 174,
     padding: 16,
     borderRadius: 22,
     backgroundColor: C.surface,

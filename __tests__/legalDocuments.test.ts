@@ -16,7 +16,8 @@ describe('legal documents', () => {
       expect(doc.summary).toContain(LEGAL_UPDATED_ON)
       expect(doc.sections.length).toBeGreaterThan(2)
       const text = doc.sections.flatMap((s) => s.paragraphs).join(' ')
-      expect(text).toContain(AppConfig.supportEmail)
+      // The Health disclaimer lists crisis helplines instead of the support email.
+      if (id !== 'health') expect(text).toContain(AppConfig.supportEmail)
     }
     expect(Object.keys(LEGAL_DOCUMENTS).sort()).toEqual([...LEGAL_DOC_IDS].sort())
   })
@@ -31,7 +32,7 @@ describe('legal documents', () => {
 
   test('refund policy is not a subscription', () => {
     const text = LEGAL_DOCUMENTS.refund.sections.flatMap((s) => s.paragraphs).join(' ')
-    expect(text).toMatch(/do not place you on a recurring plan/i)
+    expect(text).toMatch(/do not store cards or auto-renew/i)
     expect(text).toMatch(/7 days/)
   })
 
@@ -39,15 +40,14 @@ describe('legal documents', () => {
     const text = LEGAL_DOCUMENTS.privacy.sections.flatMap((s) => s.paragraphs).join(' ')
     expect(text).toMatch(/Digital Personal Data Protection Act/)
     expect(text).toMatch(/Razorpay/)
-    expect(text).toMatch(/does not use advertising trackers/)
+    expect(text).toMatch(/do not use advertising trackers/)
   })
 
   test('privacy matches app behaviour and avoids old wording', () => {
     const text = LEGAL_DOCUMENTS.privacy.sections.flatMap((s) => s.paragraphs).join(' ')
     expect(text).toMatch(/do not sell your data|third-party ads/i)
-    expect(text).toMatch(/technically see/i)
-    expect(text).toMatch(/for information only/i)
-    expect(text).toMatch(/corporate employee plan/i)
+    expect(text).toMatch(/stay on your device only/i)
+    expect(text).toMatch(/corporate plan/i)
     expect(text).not.toMatch(/if you choose corporate membership|reimburse|\bbank\b/i)
   })
 

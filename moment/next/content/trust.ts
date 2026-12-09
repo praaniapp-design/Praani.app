@@ -6,39 +6,39 @@
 export const TRUST_POINTS: { title: string; body: string }[] = [
   {
     title: 'Private by default',
-    body: 'What you play, type or say stays with you. We do not sell your data or show third-party ads. Your work email is used only to check the corporate employee plan and send your earbuds.',
+    body: 'What you play, type or say stays with you. We never sell your data or show ads.',
   },
   {
-    title: 'Most of it never leaves your phone',
-    body: 'Check-ins, your sleep log, parked thoughts, work words drafts, focus blocks and resets are saved on this phone only. Work words drafts are not saved at all unless you copy them.',
+    title: 'Stored on your device',
+    body: 'Check-ins, sleep logs, parked thoughts, focus blocks, and resets stay on this device unless you choose to sync.',
   },
   {
-    title: 'What we keep for your membership',
-    body: 'Your name, mobile and payment reference. On the corporate employee plan, also your organisation, work email and delivery address. Card details go to the payment provider, not to us.',
+    title: 'Minimal membership records',
+    body: 'Only your name, email, and payment reference—plus work email and delivery address on the corporate plan.',
   },
   {
-    title: 'Delete it yourself, any time',
-    body: 'Clear everything on this phone from You, Manage data. A signed-in member can delete their account, which erases personal data on our server too (payment records stay, as the law requires).',
+    title: 'Full control',
+    body: 'Clear device data or delete your account anytime from You → Manage data.',
   },
 ]
 
 export const PAY_FACTS: { title: string; body: string }[] = [
   {
     title: 'One-time payment',
-    body: 'No auto-renew and no saved card. You choose if you continue next year.',
+    body: 'No auto-renew and no saved card.',
   },
   {
     title: 'Secure checkout',
     body: 'Paid through Razorpay with UPI, cards and other secure methods.',
   },
   {
-    title: 'Receipt right away',
-    body: 'A PDF receipt is ready in You, Membership the moment payment completes.',
+    title: 'Instant receipt',
+    body: 'Available in You → Membership right after payment.',
   },
 ]
 
 export const PROMISE = {
   kicker: 'Why Praani exists',
-  body: 'For the moments between meetings, the ones that wear you down quietly. Not an hour of meditation you never find time for, but one honest minute that helps right now.',
-  sign: 'Made in India, for Indian workdays',
+  body: 'For the quiet moments between meetings. One honest minute that helps right now.',
+  sign: 'Praani Studio',
 }

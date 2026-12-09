@@ -18,7 +18,6 @@ import type { IconName } from '../../components/ui/Icon'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { EyebrowType, HomeFonts, ScreenTitle } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
-import { STRETCH_HOME_ENABLED } from '../../constants/stretchGate'
 import { webMaxWidth } from '../../constants/responsive'
 import { SCREEN_SCROLL_STYLE } from '../../constants/screenScrollStyle'
 import { tabBarFloatingBottomInset } from '../../constants/TabTheme'
@@ -176,7 +175,7 @@ function MembershipStatusCard({
 
 export default function ProfileScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets()
-  const scrollBottom = tabBarFloatingBottomInset(insets, 16)
+  const scrollBottom = tabBarFloatingBottomInset(insets, 28)
   const dispatch = useAppDispatch()
   const { isInstalled, isPhoneOrTablet, requestInstall, isIosDevice } = usePwaInstall()
   const { isPro, planExpiresAt, username, displayName, linkedEmail } = useEntitlements()
@@ -414,80 +413,48 @@ export default function ProfileScreen({ navigation }: Props) {
             </View>
           ) : null}
 
-          <Text style={styles.sectionLabel}>Your day</Text>
+          <Text style={styles.sectionLabel}>Preferences</Text>
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="sunny-outline"
               title="Work hours"
-              subtitle="Start my day and Close my day follow your shift."
+              subtitle="Aligns Start & Close my day to your shift."
               onPress={() => openMain().navigate('Bookend', { kind: 'start' })}
-            />
-            <ProfileRow
-              icon="pulse-outline"
-              title="Check-in"
-              subtitle="Ten seconds a day, with a weekly trend."
-              onPress={() => openMain().navigate('EnergyCheckIn')}
-            />
-            <ProfileRow
-              icon="analytics-outline"
-              title="Wellbeing self-checks"
-              subtitle="WHO-5 and PHQ-4. Honest scores, no diagnosis."
-              onPress={() => openMain().navigate('SelfCheck')}
-            />
-            {STRETCH_HOME_ENABLED ? (
-              <ProfileRow
-                icon="body-outline"
-                title="Desk stretches"
-                subtitle="Six painted moves, eye and posture breaks."
-                onPress={() => openMain().navigate('Stretches')}
-              />
-            ) : null}
-            <ProfileRow
-              icon="moon-outline"
-              title="Sleep kit"
-              subtitle="Wind-down, can't sleep, after a night shift."
-              onPress={() => openMain().navigate('SleepKit')}
             />
             <ProfileRow
               icon="calendar-outline"
               title="Reminders"
-              subtitle="Daily check-in and desk breaks, even when Praani is closed."
+              subtitle="Daily check-in and desk breaks."
               onPress={() => openMain().navigate('Reminders')}
             />
             <ProfileRow
               icon="volume-high-outline"
               title="Voice language"
-              subtitle="English. Hindi and Tamil are coming."
+              subtitle="English"
               onPress={() => openMain().navigate('VoiceLanguage')}
             />
             <ProfileRow
               icon="download-outline"
               title="Offline resets"
-              subtitle="Save a few for no-signal commutes."
+              subtitle="Saved resets for low-signal moments."
               onPress={() => openMain().navigate('Offline')}
               isLast
             />
           </HabitGlassCard>
 
-          <Text style={styles.sectionLabel}>Privacy and help</Text>
+          <Text style={styles.sectionLabel}>Support & info</Text>
           <HabitGlassCard style={styles.listCard}>
-            <ProfileRow
-              icon="shield-checkmark-outline"
-              title="Trust centre"
-              subtitle="Privacy notice, your consent, and security."
-              onPress={() => openMain().navigate('Trust')}
-            />
-            <ProfileRow
-              icon="download-outline"
-              title="Download or delete my data"
-              subtitle="Get a copy of everything, or close your account."
-              onPress={() => navigation.navigate('ManageDataScreen')}
-            />
             <ProfileRow
               icon="help-circle-outline"
               title={P.support}
-              subtitle="Questions about your plan or earbuds."
+              subtitle="FAQs and account help."
               onPress={() => openMain().navigate('Support')}
+            />
+            <ProfileRow
+              icon="shield-checkmark-outline"
+              title="Privacy & data"
+              subtitle="Your preferences, export, or account."
+              onPress={() => navigation.navigate('ManageDataScreen')}
             />
             <ProfileRow
               icon="heart-outline"
@@ -536,16 +503,6 @@ export default function ProfileScreen({ navigation }: Props) {
               <Text style={styles.logoutT}>Log out</Text>
             </Pressable>
           ) : null}
-
-          <HabitGlassCard style={[styles.listCard, { marginTop: 28 }]}>
-            <ProfileRow
-              icon="trash-outline"
-              title="Download or delete my data"
-              subtitle="Copy, clear this phone, or delete your account."
-              onPress={() => navigation.navigate('ManageDataScreen')}
-              isLast
-            />
-          </HabitGlassCard>
         </ScrollView>
       </SafeAreaView>
 

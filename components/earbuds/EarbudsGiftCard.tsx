@@ -16,7 +16,7 @@ export function EarbudsGiftCard({
   return (
     <View style={s.card} testID="earbuds-gift-card">
       <View style={s.glow} pointerEvents="none" />
-      <View style={[s.art, { aspectRatio: compact ? 16 / 10 : 4 / 3 }]}>
+      <View style={[s.art, { aspectRatio: compact ? 16 / 10 : 4 / 3, minHeight: compact ? 170 : 210 }]}>
         <Image
           source={HERO_IMG}
           style={s.img}
@@ -86,7 +86,7 @@ const s = StyleSheet.create({
     letterSpacing: 2.2,
     textTransform: 'uppercase',
   },
-  art: { alignSelf: 'stretch', marginHorizontal: -20, marginBottom: 4 },
+  art: { width: '100%', marginBottom: 4, overflow: 'hidden' },
   img: { width: '100%', height: '100%' },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%' },
   headline: {

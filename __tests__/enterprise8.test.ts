@@ -227,6 +227,6 @@ describe('trust copy rules', () => {
   })
   it('always points to Tele-MANAS 14416', () => {
     expect(HEALTH_NOTE).toMatch(/14416/)
-    expect(all).toMatch(/Your practice stays with you/)
+    expect(all).toMatch(/Your practice stays private/)
   })
 })

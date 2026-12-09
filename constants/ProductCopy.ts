@@ -53,7 +53,7 @@ export const ProductCopy = {
     planCorporateIncludes: 'Full studio access',
     planStandardIncludes: 'Full studio library · 12 months from purchase',
     planStandardBullets: ['Full studio access', '12 months from the day you pay'] as const,
-    oneTimeNote: 'One-time payment · does not renew automatically',
+    oneTimeNote: 'One-time payment · no auto-renew',
     payReassurance: 'One-time · secure payment · receipt in Profile.',
     sectionDetails: 'Your details',
     sectionPay: 'Pay',
@@ -365,7 +365,7 @@ export const ProductCopy = {
     manageDataBody:
       'Does not affect membership or your account. Email support@praani.app to close an account.',
     signIn: 'Sign in',
-    signInSubtitle: 'Enter your mobile to continue',
+    signInSubtitle: 'Continue with Google',
     changePin: 'Account',
     changePinSubtitle: 'Membership is tied to your mobile number',
     signOut: 'Sign out',
@@ -386,11 +386,11 @@ export const ProductCopy = {
     title: 'About',
     whatTitle: 'What Praani is',
     whatBody:
-      'Praani is a wellness studio for yoga, breath, walking, sound, and guided sessions. It is not a clinic, and it is not medical care.',
+      'Praani is a digital wellness studio for yoga, breath, walking, sound, and guided resets. Not medical care.',
     version: 'App version',
     build: 'Build',
     support: 'Support',
-    supportBody: 'Questions, refunds, and account requests go to',
+    supportBody: 'Support, refunds, and account requests:',
     policies: 'Policies',
   },
   install: {
@@ -508,7 +508,7 @@ export const ProductCopy = {
   },
   google: {
     title: 'Sign in',
-    subtitle: "Welcome back. One tap and you're in.",
+    subtitle: 'Continue with your Google account.',
     continue: 'Continue with Google',
     useMobile: 'Use mobile number',
     privacy: 'Used only to sign in.',

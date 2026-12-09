@@ -43,20 +43,16 @@ export function valueFacts() {
 export function valueItems(): { t: string; s: string }[] {
   return [
     {
-      t: 'Guided resets for every moment of your workday',
-      s: 'A few are always free. Membership opens the rest.',
+      t: 'All guided resets & workday tools',
+      s: '',
     },
     {
-      t: 'Courses for stress, confidence and switching off',
-      s: `Days 1–${freeDaysFor('work-stress-reset-7d')} of the Work Stress Reset are free.`,
+      t: 'Full yoga, breathwork & sleep library',
+      s: '',
     },
     {
-      t: 'A full library for whatever the day throws at you',
-      s: `Breathing, desk yoga and illustrated sessions. A taste of each is free.`,
-    },
-    {
-      t: "Every option in What's on your mind?",
-      s: 'Your first pick is always free. Membership adds the alternatives.',
+      t: 'Courses for stress, focus & switching off',
+      s: '',
     },
   ]
 }
@@ -68,9 +64,8 @@ export function alwaysFreeLine(): string {
 
 /** Plain terms, shown before paying. Billing is a one-time Razorpay order (services/billing/kitCheckout.ts). */
 export const MEMBERSHIP_TERMS = [
-  'One payment. Does not renew automatically, so there is nothing to cancel.',
   'Earbuds ship to your address after payment.',
-  'Corporate employee plan is valid for the financial year. The standard plan is 12 months from payment.',
+  'Corporate plan runs through 31 March; standard plan is 12 months from payment.',
 ]
 
 function Check() {
@@ -125,14 +120,10 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.t}>{v.t}</Text>
-              {compact ? null : <Text style={s.sub}>{v.s}</Text>}
             </View>
           </View>
         ))}
       </View>
-      <Text style={s.free} testID="membership-always-free">
-        {alwaysFreeLine()}
-      </Text>
       <View style={s.terms}>
         {MEMBERSHIP_TERMS.map((t) => (
           <Text key={t} style={s.termT}>

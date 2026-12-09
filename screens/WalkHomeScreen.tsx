@@ -83,7 +83,7 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
             Walk
           </DsText>
           <DsText variant="body" tone="secondary" style={{ marginTop: 8 }}>
-            A short walk, phone in your pocket.
+            A short walk with gentle voice cues so you can keep your eyes up and your screen off.
           </DsText>
           <Button
             label="Start walk"

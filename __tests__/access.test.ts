@@ -69,7 +69,7 @@ describe('membership value stack matches what is locked', () => {
     expect(f.paidResets).toBe(RESETS.length - freeResetIds().size)
     expect(f.freeDays).toBe(2)
     const text = JSON.stringify(valueItems())
-    expect(text).toMatch(/always free/)
+    expect(text).toMatch(/All guided resets/)
     expect(text).not.toMatch(/\d+ resets|\d+ program days/i)
     expect(text).not.toMatch(/\d+ (days|resets)|voice/i)
     expect(text).not.toMatch(/one-minute|reimburs|bank/i)

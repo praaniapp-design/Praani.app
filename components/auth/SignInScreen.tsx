@@ -9,11 +9,11 @@ import Theme from '../../constants/theme'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { HomeBackdrop } from '../home/v3/HomeBackdrop'
 import { PraaniLogo } from '../brand/PraaniLogo'
-import { Atmosphere, Card, PressScale, Text, useEntrance } from '../ds'
+import { Card, PressScale, Text, useEntrance } from '../ds'
 import { easeOut, prefersReducedMotion } from '../ds/motion'
 import { GoogleMark } from './GoogleMark'
 import { startGoogleSignIn } from '../../services/auth/googleSignIn'
-import { isGoogleAuthUser } from '../../services/auth/googleIdentity'
+import { isGoogleAuthUser, oauthCallbackPending } from '../../services/auth/googleIdentity'
 import { linkGoogleMember } from '../../services/billing/memberAuth'
 import { getSupabase } from '../../services/billing/supabase'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
@@ -55,7 +55,7 @@ export function SignInScreen({
   const insets = useSafeAreaInsets()
   const now = useMemo(() => new Date(), [])
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(() => oauthCallbackPending())
   const [localError, setLocalError] = useState<string | null>(null)
   const reveal = useRef(new Animated.Value(0)).current
   const linked = useRef(false)
@@ -111,7 +111,6 @@ export function SignInScreen({
 
   return (
     <View style={styles.root} testID="google-sign-in">
-      <Atmosphere />
       <HomeBackdrop now={now} />
       <View
         style={[styles.page, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 28 }]}

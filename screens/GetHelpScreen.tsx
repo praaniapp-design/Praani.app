@@ -22,7 +22,7 @@ export default function GetHelpScreen(): React.ReactElement {
   return (
     <View style={{ flex: 1 }} testID="help-screen">
       <Screen>
-        <BackLink label="You" onPress={() => goBackOrHome(navigation as never)} />
+        <BackLink label="Back" onPress={() => goBackOrHome(navigation as never)} />
         <Rise i={0}>
           <Text variant="title" style={{ marginTop: 16 }}>
             Get real help
@@ -80,7 +80,6 @@ export default function GetHelpScreen(): React.ReactElement {
           </Text>
           <Text variant="caption" tone="secondary" style={{ marginTop: 20 }}>
             {HELP_VERIFIED}
-            {Platform.OS === 'web' ? ' Calling needs a phone.' : ''}
           </Text>
         </Rise>
       </Screen>

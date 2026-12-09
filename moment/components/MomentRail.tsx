@@ -97,7 +97,7 @@ const s = StyleSheet.create({
   cellWide: { flexGrow: 1, flexBasis: 120 },
   card: {
     width: CARD_W,
-    minHeight: 104,
+    height: 118,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(143,209,168,0.16)',
