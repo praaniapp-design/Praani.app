@@ -4,6 +4,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -44,7 +45,7 @@ import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
 import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 import { SignInScreen } from '../../components/auth/SignInScreen'
-import { GoogleReturn, isGoogleAuthUser } from '../../services/auth/googleIdentity'
+import { GoogleReturn, isGoogleAuthUser, oauthCallbackPending } from '../../services/auth/googleIdentity'
 import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
 import { PraaniBudsStep } from '../../components/onboarding/PraaniBudsStep'
 import { MomentNowFlow } from '../../moment/next/components/MomentNowFlow'
@@ -101,6 +102,7 @@ export default function OnboardingFlow() {
   const [mobile, setMobile] = useState(phoneTrust.verifiedPhone ?? '')
   const [mobileError, setMobileError] = useState<string | null>(null)
   const [silentBusy, setSilentBusy] = useState(false)
+  const [oauthResolving, setOauthResolving] = useState(() => oauthCallbackPending())
   const [consent, setConsent] = useState(false)
   const consentRef = useRef(false)
   consentRef.current = consent
@@ -141,16 +143,32 @@ export default function OnboardingFlow() {
 
   useEffect(() => {
     const supabase = getSupabase()
-    if (!supabase) return undefined
+    if (!supabase) {
+      setOauthResolving(false)
+      return undefined
+    }
     let cancelled = false
+    const timer = oauthResolving ? setTimeout(() => { if (!cancelled) setOauthResolving(false) }, 4000) : null
     void supabase.auth.getSession().then(({ data }) => {
-      if (cancelled || !isGoogleAuthUser(data.session?.user)) return
-      handOff()
+      if (cancelled) return
+      if (isGoogleAuthUser(data.session?.user)) {
+        handOff()
+        return
+      }
+      if (!oauthCallbackPending()) setOauthResolving(false)
+    })
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (cancelled) return
+      if (isGoogleAuthUser(session?.user)) {
+        handOff()
+      }
     })
     return () => {
       cancelled = true
+      if (timer) clearTimeout(timer)
+      sub.subscription.unsubscribe()
     }
-  }, [handOff])
+  }, [handOff, oauthResolving])
   /** What we know about how this person arrived; no extra questions asked. */
   const answers = () => ({
     entry: entryKind ?? 'direct',
@@ -453,6 +471,22 @@ export default function OnboardingFlow() {
           <View style={[styles.step, { justifyContent: 'center', minHeight: 320 }]}>
             <PraaniLogo size={64} style={styles.logo} />
             <Text style={styles.subQuiet}>Opening your studio…</Text>
+          </View>
+        </SafeAreaView>
+      </WelcomeAtmosphere>
+    )
+  }
+
+  if (oauthResolving) {
+    return (
+      <WelcomeAtmosphere showOrb={false}>
+        <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+            <PraaniLogo size={56} />
+            <ActivityIndicator color="#8FD1A8" />
+            <Text style={{ color: '#9DB0A6', fontFamily: HomeFonts.medium, fontSize: 15 }}>
+              Signing you in…
+            </Text>
           </View>
         </SafeAreaView>
       </WelcomeAtmosphere>

@@ -45,7 +45,7 @@ export function MomentCenterButton({ onPress, active = false }: Props): React.Re
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         accessibilityRole="button"
-        accessibilityLabel="Open Moment — about 90 seconds for right now"
+        accessibilityLabel="Open Moment — about a minute for right now"
         testID="moment-center-fab"
         style={styles.hit}
       >

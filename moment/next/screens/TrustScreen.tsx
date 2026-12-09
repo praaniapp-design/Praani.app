@@ -8,7 +8,7 @@ import { CONSENTS, NOTICE, NO_EMPLOYER_PROMISE } from '../content/privacy'
 import Theme from '../../../constants/theme'
 import { HeroArt, Panel } from '../components/kit'
 import { NextShell, Rise, ui } from '../components/ui'
-import { PAY_FACTS, PROMISE, TRUST_POINTS } from '../content/trust'
+import { PAY_FACTS, PROMISE } from '../content/trust'
 
 const C = Theme.color
 
@@ -21,48 +21,10 @@ export default function TrustScreen(): React.ReactElement {
       <Rise i={1} style={{ marginTop: 4 }}>
         <HeroArt
           art="shield"
-          kicker="Trust centre"
-          title="Your practice stays with you."
-          sub="What Praani keeps, where it lives, your choices, and how you delete it."
+          kicker="Privacy"
+          title={NO_EMPLOYER_PROMISE.title}
+          sub={NO_EMPLOYER_PROMISE.body}
         />
-      </Rise>
-      <Rise i={1} style={ui.section}>
-        <Panel tone="accent" testID="no-employer-promise">
-          <Text variant="eyebrow" tone="accent">
-            Our promise
-          </Text>
-          <Text variant="heading" style={{ marginTop: 10, fontSize: 21, lineHeight: 27 }}>
-            {NO_EMPLOYER_PROMISE.title}
-          </Text>
-          <Text variant="caption" tone="secondary" style={{ marginTop: 8 }}>
-            {NO_EMPLOYER_PROMISE.body}
-          </Text>
-        </Panel>
-      </Rise>
-      <Rise i={2} style={ui.section}>
-        <Panel>
-          {TRUST_POINTS.map((p, i) => (
-            <View key={p.title} style={[s.point, i > 0 && s.sep]}>
-              <View style={s.num}>
-                <Text
-                  variant="caption"
-                  tone="accent"
-                  style={{ fontFamily: Theme.fonts.textSemiBold }}
-                >
-                  {i + 1}
-                </Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text variant="heading" style={{ fontSize: 17, lineHeight: 22 }}>
-                  {p.title}
-                </Text>
-                <Text variant="caption" tone="secondary" style={{ marginTop: 6 }}>
-                  {p.body}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </Panel>
       </Rise>
       <Rise i={3} style={ui.section}>
         <Text variant="eyebrow" tone="secondary">
@@ -215,19 +177,9 @@ export default function TrustScreen(): React.ReactElement {
       </Rise>
       <Rise i={5} style={[ui.section, { gap: 10 }]}>
         <Button
-          label="Read the full privacy details"
+          label="Privacy policy"
           kind="secondary"
-          onPress={() => navigation.navigate('PrivacyPromise')}
-        />
-        <Button
-          label="Download or delete my data"
-          kind="quiet"
-          onPress={() =>
-            navigation.navigate('Main', {
-              screen: 'Profile',
-              params: { screen: 'ManageDataScreen' },
-            })
-          }
+          onPress={() => navigation.navigate('LegalDocument', { doc: 'privacy' })}
         />
       </Rise>
     </NextShell>

@@ -16,40 +16,29 @@ import { goBackOrHome } from '../utils/navigateToMain'
 
 export const SECTIONS: readonly { t: string; items: readonly string[] }[] = [
   {
-    t: 'Stays on this phone',
+    t: 'Stays on this device',
     items: [
-      'What you tell "What\'s on your mind?", which resets you play, and your course progress.',
-      'Your reminder times and the resets you saved for offline.',
-      'None of this is uploaded, with or without an account.',
+      'Your reflections, played resets, course progress, reminders, and offline saves stay on this device.',
     ],
   },
   {
     t: 'Backed up when you sign in',
     items: [
-      'Signed in with your mobile, your mood check-ins, habits, journeys, yoga and guided-session history, and daily practice totals save to your own Praani account, so they follow you to a new phone.',
-      'You can clear what is saved on this phone from You, Help and support, or Manage data.',
+      'When you sign in, your mood check-ins, habits, journeys, and practice totals sync to your Praani account.',
+      'You can clear local data or delete your account anytime from You → Manage data.',
     ],
   },
   {
-    t: 'Who can see it',
+    t: 'Membership & shipping',
     items: [
-      'Someone at Praani with access to our database can technically see a signed-in member’s backed-up mood and practice totals. We use that only to run, secure and support the service.',
-      'We do not sell your data or show third-party ads.',
+      'We keep your name, account email, and payment reference. On the corporate plan, we also store your work email and delivery address for your Welcome Kit.',
+      'Card details go directly to the payment provider, never to us. We do not sell your data or show ads.',
     ],
   },
   {
-    t: 'What we keep for membership',
+    t: 'Diagnostics',
     items: [
-      'Your name, mobile number and payment reference.',
-      'On the corporate employee plan: your organisation, work email and delivery address, so we can verify the plan and send the earbuds.',
-      'Card details go to the payment provider, not to us.',
-    ],
-  },
-  {
-    t: 'Errors',
-    items: [
-      'If the app breaks, a short error report is sent: an install ID, the app version and the error text. It holds no answers or practice history.',
-      'The web app has no advertising or usage tracking.',
+      'If something breaks, an anonymous error report (app version and error text) helps us fix it. No usage or ad tracking.',
     ],
   },
 ]
@@ -64,16 +53,16 @@ export default function PrivacyPromiseScreen(): React.ReactElement {
   return (
     <View style={{ flex: 1 }} testID="privacy-screen">
       <Screen>
-        <BackLink label="You" onPress={() => goBackOrHome(navigation as never)} />
+        <BackLink label="Back" onPress={() => goBackOrHome(navigation as never)} />
         <Rise i={0}>
           <Text variant="title" style={{ marginTop: 16 }}>
             Your answers{' '}
             <Text variant="title" italic tone="accent">
-              stay on this phone.
+              stay with you.
             </Text>
           </Text>
           <Text variant="body" tone="secondary" style={{ marginTop: 12 }}>
-            Here is exactly what Praani keeps, and where.
+            What Praani keeps, and where.
           </Text>
         </Rise>
         {SECTIONS.map((sec, i) => (

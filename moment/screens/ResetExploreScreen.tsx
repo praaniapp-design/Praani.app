@@ -283,9 +283,7 @@ function ProgramCard({
         <Text style={s.pPillT}>{label}</Text>
       </View>
       <Text style={s.pT}>{p.title}</Text>
-      <Text style={s.pS} numberOfLines={2}>
-        {p.goal}
-      </Text>
+      <Text style={s.pS}>{p.goal}</Text>
       {ready && st.enrolled ? (
         <View style={s.pSegs}>
           {p.days.map((d, k) => (

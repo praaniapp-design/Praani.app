@@ -146,7 +146,7 @@ export function WelcomeStartGate({
         One-minute resets{'\n'}for your <Text style={styles.titleItalic}>workday.</Text>
       </Text>
       <Text style={[styles.sub, phase === 'gate' && styles.subCompact]}>
-        Guided help for stress, focus and switching off — made for people at work.
+        Calm, focus, and switching off — right at your desk.
       </Text>
     </Animated.View>
   )
@@ -187,15 +187,14 @@ export function WelcomeStartGate({
           style={[styles.simpleCta, { opacity: gateOp, transform: [{ translateY: gateY }] }]}
         >
           <PrimaryButton
-            label="Try it now · 60 seconds"
+            label="Try a 60-second reset"
             onPress={onTryNow}
             palette={palette}
             accessibilityLabel="Try a 60 second reset now, no sign-up"
           />
-          <Text style={styles.tryNowNote}>No sign-up. Feel better at work in a minute.</Text>
           <Pressable
             onPress={onSignIn}
-            style={[styles.secondaryHit, { marginTop: 18 }]}
+            style={[styles.secondaryHit, { marginTop: 22 }]}
             accessibilityRole="button"
             accessibilityLabel="Already a member? Sign in"
             testID="welcome-sign-in"
@@ -204,9 +203,6 @@ export function WelcomeStartGate({
               Already a member? <Text style={styles.signInEm}>Sign in</Text>
             </Text>
           </Pressable>
-          <Text style={styles.privacyLine} testID="welcome-privacy-line">
-            What you do in Praani stays on this phone.
-          </Text>
         </Animated.View>
       </View>
     )
@@ -332,7 +328,7 @@ export function WelcomeStartGate({
             </Pressable>
           </View>
           <Text style={styles.privacyLine} testID="welcome-privacy-line">
-            What you do in Praani stays on this phone.
+            What you do in Praani stays with you.
           </Text>
         </WebDiv>
       </Animated.View>

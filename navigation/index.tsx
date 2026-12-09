@@ -47,6 +47,40 @@ export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeNa
     <NavigationContainer
       linking={LinkingConfiguration}
       theme={PRAANI_NAV_THEME}
+      documentTitle={{
+        formatter: (options, route) => {
+          const label = options?.title
+          if (label && label !== 'Root' && label !== 'Main') {
+            return `${label} — Praani`
+          }
+          const name = route?.name
+          if (!name || name === 'Root' || name === 'Main' || name === 'HomeScreen') {
+            return 'Praani'
+          }
+          const titles: Record<string, string> = {
+            ProfileScreen: 'You',
+            AboutScreen: 'About',
+            ManageDataScreen: 'Manage data',
+            StatsScreen: 'Progress',
+            KitJoin: 'Membership',
+            PrivacyPromise: 'Privacy',
+            Trust: 'Trust centre',
+            Security: 'Security',
+            Support: 'Help & support',
+            GetHelp: 'Get real help',
+            LegalDocument: 'Legal',
+            MomentHome: 'Moment',
+            ResetExplore: 'Resets',
+            WalkHome: 'Walk',
+            SoundTherapy: 'Sounds',
+            Offline: 'Offline resets',
+            Reminders: 'Reminders',
+            SelfCheck: 'Self-check',
+            NotFound: 'Page not found',
+          }
+          return titles[name] ? `${titles[name]} — Praani` : 'Praani'
+        },
+      }}
       onStateChange={handleNavigationStateChange}
       ref={rootNavigationRef}
     >

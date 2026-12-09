@@ -3,6 +3,7 @@
  * account. Payment records are kept by the server only where the law requires.
  */
 import * as React from 'react'
+import { useNavigation } from '@react-navigation/native'
 import { Alert, Platform, StyleSheet, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { Button, PressScale, Text } from '../../components/ds'
@@ -88,6 +89,7 @@ function Row({
 }
 
 export default function ManageDataScreen(): React.ReactElement {
+  const navigation = useNavigation()
   const dispatch = useAppDispatch()
   const signedIn = useAppSelector((st) => Boolean(st.billing?.isPhoneVerified))
   const [pending, setPending] = React.useState<Pending>(null)
@@ -154,9 +156,9 @@ export default function ManageDataScreen(): React.ReactElement {
 
   return (
     <NextShell
-      eyebrow="Your data"
-      title="Yours to take, or to erase."
-      sub="Download a copy of everything, clear this phone, or close your account."
+      eyebrow="Privacy & data"
+      title="Your account data."
+      sub="Export your history, clear this device, or manage your account."
       back="You"
       note={false}
       testID="manage-data-screen"
@@ -167,9 +169,8 @@ export default function ManageDataScreen(): React.ReactElement {
             Download my data
           </Text>
           <Text variant="caption" tone="secondary" style={{ marginTop: 6 }}>
-            A JSON file of everything on this phone
-            {signedIn ? ' and on our server for your account' : ''}, plus a spreadsheet of your
-            check-ins. Login tokens are left out.
+            A JSON file of everything on this device
+            {signedIn ? ' and on your account' : ''}, plus a CSV of your check-ins.
           </Text>
           <Button
             label={busy ? 'Preparing…' : 'Download my data'}
@@ -192,9 +193,9 @@ export default function ManageDataScreen(): React.ReactElement {
       ) : null}
       <Rise i={2} style={ui.section}>
         <Text variant="eyebrow" tone="secondary">
-          On this phone
+          On this device
         </Text>
-        <Panel style={{ marginTop: 12, paddingVertical: 4 }}>
+        <Panel style={{ marginTop: 12, paddingVertical: 4, marginBottom: 84 }}>
           <Row
             icon="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"
             title={P.clearYoga}
@@ -206,7 +207,7 @@ export default function ManageDataScreen(): React.ReactElement {
           <Row
             icon="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"
             title={P.clearAll}
-            sub="Every session, check-in and self-check on this phone"
+            sub="Every session, check-in and self-check on this device"
             onPress={() => setPending('all')}
             testID="clear-all"
           />
@@ -214,19 +215,33 @@ export default function ManageDataScreen(): React.ReactElement {
       </Rise>
       <Rise i={3} style={ui.section}>
         <Text variant="eyebrow" tone="secondary">
-          Account
+          Privacy
         </Text>
-        <Panel style={{ marginTop: 12, paddingVertical: 4 }}>
+        <Panel style={{ marginTop: 12, paddingVertical: 4, marginBottom: 84 }}>
+          <Row
+            icon="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+            title="Privacy notice & consents"
+            sub="View what is synced and your notification preferences"
+            onPress={() =>
+              (
+                navigation as never as {
+                  navigate: (n: string) => void
+                }
+              ).navigate('Trust')
+            }
+            testID="open-trust"
+          />
+          <View style={s.sep} />
           <Row
             danger
             icon="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
             title={
-              signedIn && DELETE_ACCOUNT_FN ? 'Delete my account' : 'Ask us to delete my account'
+              signedIn && DELETE_ACCOUNT_FN ? 'Delete account' : 'Request account deletion'
             }
             sub={
               signedIn
-                ? 'Erases your account and personal data on our server'
-                : 'Not signed in: sends a deletion request by email'
+                ? 'Permanently closes your Praani account'
+                : 'Send an account deletion request by email'
             }
             onPress={signedIn && DELETE_ACCOUNT_FN ? askDelete : () => void deleteAccount()}
             testID="delete-account"

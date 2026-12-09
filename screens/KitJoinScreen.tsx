@@ -1,8 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { TrustStrip } from '../moment/next/components/TrustStrip'
 import { clearPendingEntryPath } from '../utils/pendingEntryPath'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
@@ -53,7 +52,7 @@ import {
   saveJoinIdentity,
   saveReminderMobile,
 } from '../services/billing/memberAuth'
-import { GoogleReturn, isGoogleAuthUser, isGoogleMemberUsername } from '../services/auth/googleIdentity'
+import { GoogleReturn, isGoogleAuthUser, isGoogleMemberUsername, oauthCallbackPending } from '../services/auth/googleIdentity'
 import { SignInScreen } from '../components/auth/SignInScreen'
 import {
   getPhoneOtpSession,
@@ -257,6 +256,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   const [claimStatus, setClaimStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [googleSignedIn, setGoogleSignedIn] = useState(false)
+  const [hydratingOAuth, setHydratingOAuth] = useState(() => oauthCallbackPending())
   const googleLinked = useRef(false)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [justPaid, setJustPaid] = useState(previewPostPay)
@@ -524,6 +524,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
           message: msg,
           context: { screen: 'KitJoin', step: 'refresh' },
         })
+      } finally {
+        setHydratingOAuth(false)
       }
     })()
   }, [refresh])
@@ -1554,6 +1556,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     )
   }
 
+  if (hydratingOAuth) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#0B1411', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+        <ActivityIndicator color="#8FD1A8" />
+        <Text style={{ color: '#9DB0A6', fontSize: 15 }}>Signing you in…</Text>
+      </View>
+    )
+  }
+
   if (flow === 'signIn' && !silentSignIn) {
     return (
       <SignInScreen
@@ -1677,9 +1688,6 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 </Text>
               ) : null}
               {fieldErrors.terms ? <Text style={styles.error}>{fieldErrors.terms}</Text> : null}
-              {flow === 'plan' || flow === 'details' ? (
-                <TrustStrip onOpen={() => (navigation as unknown as { navigate: (r: string) => void }).navigate('Trust')} />
-              ) : null}
               {flow === 'details' ? <Text style={styles.payNote}>{C.payReassurance}</Text> : null}
               <Button
                 label={footerLabel}
@@ -1957,9 +1965,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
         {flow === 'plan' ? (
           <>
-            <StepRail active="plan" />
             <MembershipValueStack />
-            <Text style={styles.legalNote}>{C.oneTimeNote}</Text>
             {fieldErrors.plan ? <Text style={styles.error}>{fieldErrors.plan}</Text> : null}
             {!paid && !phoneOtpVerifiedPhone ? (
               <View style={styles.memberCard}>

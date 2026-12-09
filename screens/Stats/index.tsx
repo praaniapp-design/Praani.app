@@ -203,7 +203,7 @@ export default function StatsScreen() {
           <Text style={styles.subtitle}>
             {nothingYet
               ? 'Only what you actually do shows up here. No estimates.'
-              : 'Counted from what you actually did on this phone.'}
+              : 'Counted from what you actually did.'}
           </Text>
 
           {nothingYet ? (
@@ -211,7 +211,7 @@ export default function StatsScreen() {
               onPress={() => openStack('MomentHome')}
               style={styles.emptyHero}
               accessibilityRole="button"
-              accessibilityLabel="Open Moment — about 90 seconds"
+              accessibilityLabel="Open Moment — about a minute"
             >
               <Image
                 source={require('../../assets/images/sounds/calm.jpg')}
