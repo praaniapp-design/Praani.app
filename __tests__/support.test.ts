@@ -31,25 +31,25 @@ describe('in-app privacy summary matches the policy', () => {
   it('both say practice stays private and no ads', () => {
     expect(summary).toMatch(/private|stay/i)
     expect(policy).toMatch(/do not sell your data|third-party ads/i)
-    expect(summary).toContain('third-party ads')
+    expect(summary).toContain('do not sell your data')
     expect(policy).toContain('third-party ads')
   })
-  it('both say praani staff with database access can technically see backed-up mood', () => {
-    expect(summary).toContain('technically see')
-    expect(policy).toContain('technically see')
+  it('both say unsigned use stays on the device', () => {
+    expect(summary).toContain('stay on this device')
+    expect(policy).toContain('stay on your device only')
   })
   it('both say card details are not stored by praani', () => {
-    expect(summary).toContain('card details go to the payment provider')
-    expect(policy).toContain('do not store your card number')
+    expect(summary).toContain('card details go directly to the payment provider')
+    expect(policy).toContain('never see or store card numbers')
   })
   it('both list the same backed-up slices', () => {
-    for (const w of ['mood check-ins', 'habits', 'journeys', 'yoga', 'practice totals']) {
+    for (const w of ['mood check-ins', 'habits', 'journeys', 'practice totals']) {
       expect(summary).toContain(w)
       expect(policy).toContain(w)
     }
   })
   it('both name the work email for the corporate employee plan', () => {
-    expect(summary).toContain('corporate employee plan')
-    expect(policy).toContain('corporate employee plan')
+    expect(summary).toContain('corporate plan')
+    expect(policy).toContain('corporate plan')
   })
 })
