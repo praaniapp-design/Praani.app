@@ -84,6 +84,11 @@ module.exports = {
   cleanupOutdatedCaches: true,
   importScripts: ['pwa-sw-extra.js'],
   navigateFallback: '/index.html',
-  navigateFallbackDenylist: [/^\/_/, /\/[^/?]+\.[^/]+$/],
+  navigateFallbackDenylist: [
+    /^\/_/,
+    /\/[^/?]+\.[^/]+$/,
+    // Static public pages (Google OAuth brand verification) are real HTML files, not SPA routes.
+    /^\/(about-praani|privacy-policy|terms-of-service|refund-policy)\/?$/,
+  ],
   runtimeCaching,
 }

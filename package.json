@@ -27,6 +27,8 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
     "copy:lint": "node scripts/check-copy-strings.js",
+    "build:static-pages": "node scripts/build-static-public-pages.js",
+    "check:static-pages": "node scripts/build-static-public-pages.js --check",
     "perf:budget": "node scripts/check-web-budget.js",
     "prepare": "husky install",
     "prettier": "prettier --write",
