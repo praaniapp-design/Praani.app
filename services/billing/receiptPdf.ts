@@ -302,7 +302,7 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     }
   }
   if (person) {
-    billed.push(SUB, text('F1', 8, L, billedY, 'Name'))
+    billed.push(SUB, text('F1', 8, L, billedY, 'Billing Name'))
     pushValue(person)
     billedY -= 4
   }

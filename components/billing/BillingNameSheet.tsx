@@ -48,7 +48,7 @@ export function BillingNameSheet({
         <View style={s.sheet} testID="billing-name-sheet">
           <View style={s.grab} />
           <Text style={s.title} accessibilityRole="header">
-            Name on receipt
+            Billing Name
           </Text>
           <Text style={s.label}>Billing name</Text>
           <TextInput

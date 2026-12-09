@@ -71,7 +71,7 @@ export const ProductCopy = {
       mobile: 'Mobile',
       verifiedMobile: 'Verified mobile',
       organization: 'Organization name',
-      billingName: 'Name on receipt',
+      billingName: 'Billing Name',
       organizationName: 'Organization name',
       organizationOptional: 'Organization name (optional)',
       workEmail: 'Organization email',
