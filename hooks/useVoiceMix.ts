@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { loadStoredMix, MIX_DEFAULTS, resolveMix, saveMix, type MixScope, type VoiceMix } from '../services/voice/voiceMix'
+import {
+  loadStoredMix,
+  MIX_DEFAULTS,
+  resolveMix,
+  saveMix,
+  type MixScope,
+  type VoiceMix,
+} from '../services/voice/voiceMix'
 
 /** Voice / Chime / Music toggles for a scope, persisted. Starts from the first-run defaults (voice ON). */
 export function useVoiceMix(scope: MixScope, musicDefault?: boolean) {

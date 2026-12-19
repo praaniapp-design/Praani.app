@@ -6,7 +6,13 @@
 
 export type ClaimStatus = 'pending' | 'packed' | 'shipped' | 'delivered' | 'cancelled'
 
-export const CLAIM_STATUSES: ClaimStatus[] = ['pending', 'packed', 'shipped', 'delivered', 'cancelled']
+export const CLAIM_STATUSES: ClaimStatus[] = [
+  'pending',
+  'packed',
+  'shipped',
+  'delivered',
+  'cancelled',
+]
 
 /** Legacy rows used "dispatched"; map any unknown value to the safest earlier step. */
 export function normalizeClaimStatus(raw: unknown): ClaimStatus {
@@ -89,10 +95,14 @@ export type DeliveryInput = {
   pin?: string
   mobile?: string
 }
-export type DeliveryErrors = Partial<Record<'name' | 'street' | 'city' | 'state' | 'pin' | 'mobile', string>>
+export type DeliveryErrors = Partial<
+  Record<'name' | 'street' | 'city' | 'state' | 'pin' | 'mobile', string>
+>
 
 export function cleanPin(raw: unknown): string {
-  return String(raw ?? '').replace(/\D/g, '').slice(0, 6)
+  return String(raw ?? '')
+    .replace(/\D/g, '')
+    .slice(0, 6)
 }
 
 /** Indian PIN codes are 6 digits and never start with 0. */
@@ -138,11 +148,24 @@ export function validateDelivery(
 
 /** Guess the organisation name from a work-email domain (user can edit). */
 const PUBLIC_MAIL = new Set([
-  'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.in', 'outlook.com', 'hotmail.com',
-  'live.com', 'icloud.com', 'proton.me', 'protonmail.com', 'rediffmail.com',
+  'gmail.com',
+  'googlemail.com',
+  'yahoo.com',
+  'yahoo.in',
+  'outlook.com',
+  'hotmail.com',
+  'live.com',
+  'icloud.com',
+  'proton.me',
+  'protonmail.com',
+  'rediffmail.com',
 ])
 export function deriveOrganizationFromEmail(email: string): string {
-  const domain = String(email ?? '').trim().toLowerCase().split('@')[1] ?? ''
+  const domain =
+    String(email ?? '')
+      .trim()
+      .toLowerCase()
+      .split('@')[1] ?? ''
   if (!domain || !domain.includes('.') || PUBLIC_MAIL.has(domain)) return ''
   const parts = domain.split('.')
   const sld = ['co', 'com', 'org', 'net', 'gov', 'ac', 'edu'].includes(parts[parts.length - 2])

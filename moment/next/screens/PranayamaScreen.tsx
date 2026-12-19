@@ -2,13 +2,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, StyleSheet, View } from 'react-native'
 import { Button, Card, Text, prefersReducedMotion } from '../../../components/ds'
-import Theme from '../../../constants/theme'
 import { PRANAYAMA, type Pranayama } from '../content/pranayama'
 import { GuidedVoice } from '../components/GuidedVoice'
 import { logActivity } from '../../logic/activityStreak'
 import { NextShell, Rise, ui } from '../components/ui'
-
-const C = Theme.color
 
 function Pacer({ p, onDone }: { p: Pranayama; onDone: () => void }) {
   const v = useRef(new Animated.Value(0)).current

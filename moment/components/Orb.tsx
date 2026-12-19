@@ -18,7 +18,16 @@ export function Orb({ size = 262, dim, session, style }: Props) {
   const d = Math.round(size * (session ? 0.5 : 0.68))
   return (
     <View
-      style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center', opacity: dim ? 0.7 : 1 }, style]}
+      style={[
+        {
+          width: size,
+          height: size,
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: dim ? 0.7 : 1,
+        },
+        style,
+      ]}
     >
       <Sphere size={d} />
     </View>

@@ -1,9 +1,37 @@
-import { POSES, computeJoints, easeInOutCubic, endPose, hasRig, lerpPose, mirrorPose, moveMs, neutralFor, poseAt, rigKeyframes, VIEW } from '../rig'
+import {
+  POSES,
+  computeJoints,
+  easeInOutCubic,
+  endPose,
+  hasRig,
+  lerpPose,
+  mirrorPose,
+  moveMs,
+  neutralFor,
+  poseAt,
+  rigKeyframes,
+  VIEW,
+} from '../rig'
 
 describe('pose rig', () => {
   test('exposes every required joint', () => {
     const j = computeJoints(POSES.seatedNeutral)
-    for (const k of ['head', 'neck', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR'] as const) {
+    for (const k of [
+      'head',
+      'neck',
+      'shoulderL',
+      'shoulderR',
+      'elbowL',
+      'elbowR',
+      'wristL',
+      'wristR',
+      'hipL',
+      'hipR',
+      'kneeL',
+      'kneeR',
+      'ankleL',
+      'ankleR',
+    ] as const) {
       expect(Number.isFinite(j[k].x) && Number.isFinite(j[k].y)).toBe(true)
     }
   })
@@ -17,7 +45,12 @@ describe('pose rig', () => {
   })
 
   test('every pose stays inside the drawing box', () => {
-    const all = [...Object.values(POSES), mirrorPose(POSES.neckReleaseR), mirrorPose(POSES.seatedTwistR), mirrorPose(POSES.standSideR)]
+    const all = [
+      ...Object.values(POSES),
+      mirrorPose(POSES.neckReleaseR),
+      mirrorPose(POSES.seatedTwistR),
+      mirrorPose(POSES.standSideR),
+    ]
     for (const p of all) {
       const j = computeJoints(p)
       for (const pt of [j.head, j.wristL, j.wristR, j.elbowL, j.elbowR, j.kneeL, j.kneeR]) {
@@ -31,7 +64,9 @@ describe('pose rig', () => {
 
   test('mirror is an involution and flips the head tilt', () => {
     const m = mirrorPose(mirrorPose(POSES.neckReleaseR))
-    ;(Object.keys(m) as (keyof typeof m)[]).forEach((k) => expect(m[k]).toBeCloseTo(POSES.neckReleaseR[k], 6))
+    ;(Object.keys(m) as (keyof typeof m)[]).forEach((k) =>
+      expect(m[k]).toBeCloseTo(POSES.neckReleaseR[k], 6)
+    )
     const j = computeJoints(POSES.neckReleaseR)
     const jm = computeJoints(mirrorPose(POSES.neckReleaseR))
     expect(j.head.x).toBeGreaterThan(120)
@@ -43,7 +78,9 @@ describe('pose rig', () => {
     const base = computeJoints(POSES.seatedNeutral)
     expect(computeJoints(POSES.neckReleaseR).head.x).toBeGreaterThan(base.head.x + 8)
     const tw = computeJoints(POSES.seatedTwistR)
-    expect(tw.shoulderR.x - tw.shoulderL.x).toBeLessThan((base.shoulderR.x - base.shoulderL.x) * 0.75)
+    expect(tw.shoulderR.x - tw.shoulderL.x).toBeLessThan(
+      (base.shoulderR.x - base.shoulderL.x) * 0.75
+    )
   })
 
   test('side stretch lifts both wrists above the head', () => {
@@ -53,7 +90,15 @@ describe('pose rig', () => {
   })
 
   test('only the three prototype movements have rigs', () => {
-    ;['neck-ear-r', 'neck-ear-l', 'twist-r', 'twist-l', 'twist-both', 'reach-lean-r', 'reach-lean-l'].forEach((k) => expect(hasRig(k)).toBe(true))
+    ;[
+      'neck-ear-r',
+      'neck-ear-l',
+      'twist-r',
+      'twist-l',
+      'twist-both',
+      'reach-lean-r',
+      'reach-lean-l',
+    ].forEach((k) => expect(hasRig(k)).toBe(true))
     ;['cat-cow', 'fold', 'shrug', 'settle'].forEach((k) => expect(hasRig(k)).toBe(false))
     expect(rigKeyframes('cat-cow')).toBeNull()
   })

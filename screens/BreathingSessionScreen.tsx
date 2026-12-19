@@ -122,8 +122,10 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
 
   // ── Sound control ────────────────────────────────────────────────────────
   const [soundOn, setSoundOn] = useState(true)
-  const [selectedScape, setSelectedScape] = useState<Scape>(DEFAULT_SCAPE)
-  const [scapeMenuOpen, setScapeMenuOpen] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_selectedScape, setSelectedScape] = useState<Scape>(DEFAULT_SCAPE)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_scapeMenuOpen, setScapeMenuOpen] = useState(false)
 
   // Animated toggle thumb position (0 = off/left, 1 = on/right)
   const toggleAnim = useRef(new Animated.Value(1)).current
@@ -155,7 +157,8 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
       .catch(() => {})
   }, [toggleAnim])
 
-  const toggleSound = useCallback(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _toggleSound = useCallback(() => {
     const next = !soundOn
     setSoundOn(next)
     if (!next) {
@@ -169,7 +172,8 @@ export default function BreathingSessionScreen({ navigation, route }: Props) {
     void saveBreatheSettings({ backgroundMusicEnabled: next })
   }, [soundOn, toggleAnim])
 
-  const pickScape = (scape: Scape) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _pickScape = (scape: Scape) => {
     setSelectedScape(scape)
     setScapeMenuOpen(false)
     void saveBreatheSettings({

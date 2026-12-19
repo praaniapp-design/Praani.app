@@ -62,7 +62,11 @@ Deno.test('shared capture guard applies status=created and never reuses a period
 
 Deno.test('capture handlers compare signatures in constant time', () => {
   for (const name of CAPTURE_HANDLERS) {
-    assertStringIncludes(handlerSource(name), 'timingSafeEqual')
+    const src = handlerSource(name)
+    assert(
+      src.includes('timingSafeEqual') || src.includes('signaturesMatch'),
+      `${name} must compare signatures in constant time`
+    )
   }
 })
 

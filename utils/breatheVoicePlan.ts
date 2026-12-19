@@ -5,7 +5,12 @@ import source from '../data/yoga/voice/yoga-voice-source.json'
  * A cue fires at the phase start (the same moment the sphere starts moving). A halfway cue fires only on
  * phases the author marked with one (7 s or longer).
  */
-type TechVoice = { steps: number[]; intro: string; cues: (string | null)[]; mids: (string | null)[] }
+type TechVoice = {
+  steps: number[]
+  intro: string
+  cues: (string | null)[]
+  mids: (string | null)[]
+}
 const BREATHE = source.breathe as Record<string, TechVoice>
 
 export type PhaseVoicePlan = { cue: string | null; mid: string | null; midAtMs: number }
@@ -28,10 +33,17 @@ export const BREATHE_OUTRO_CLIP = 'b-outro'
 export function breatheClipIds(techId: string): string[] {
   const t = BREATHE[techId]
   if (!t) return []
-  return [...new Set([t.intro, BREATHE_OUTRO_CLIP, ...t.cues, ...t.mids].filter(Boolean) as string[])]
+  return [
+    ...new Set([t.intro, BREATHE_OUTRO_CLIP, ...t.cues, ...t.mids].filter(Boolean) as string[]),
+  ]
 }
 
-export function phaseVoicePlan(techId: string, slot: number, phaseMs: number, steps?: number[]): PhaseVoicePlan {
+export function phaseVoicePlan(
+  techId: string,
+  slot: number,
+  phaseMs: number,
+  steps?: number[]
+): PhaseVoicePlan {
   const t = BREATHE[techId]
   // Only speak when the app's real phase timing matches what the clips were written for.
   if (!t || (steps && steps.some((v, i) => v !== t.steps[i])) || phaseMs <= 0) {

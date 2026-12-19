@@ -65,7 +65,9 @@ export function SessionCompleteStudio({
               {COACH_NOTE[modality]}
             </Text>
           </Animated0>
-          {promo ? <Animated0 style={[a2, { width: '100%', marginTop: 20 }]}>{promo}</Animated0> : null}
+          {promo ? (
+            <Animated0 style={[a2, { width: '100%', marginTop: 20 }]}>{promo}</Animated0>
+          ) : null}
         </View>
         <Animated0 style={[s.actions, a3]}>
           <Button label={exitLabel} onPress={onExit} />

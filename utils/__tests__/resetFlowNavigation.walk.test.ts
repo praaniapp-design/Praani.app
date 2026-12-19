@@ -32,7 +32,12 @@ describe('navigateToResetStep walk modality', () => {
     } as unknown as Parameters<typeof navigateToResetStep>[0]
 
     const steps: DailyRoutineStep[] = [
-      { modality: 'guided_video', videoId: 'daily_workout_friday', durationMin: 30, label: 'Video' },
+      {
+        modality: 'guided_video',
+        videoId: 'daily_workout_friday',
+        durationMin: 30,
+        label: 'Video',
+      },
     ]
 
     expect(navigateToResetStep(navigation, 'daily-4', 0, steps)).toBe(false)

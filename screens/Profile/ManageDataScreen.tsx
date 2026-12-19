@@ -235,9 +235,7 @@ export default function ManageDataScreen(): React.ReactElement {
           <Row
             danger
             icon="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
-            title={
-              signedIn && DELETE_ACCOUNT_FN ? 'Delete account' : 'Request account deletion'
-            }
+            title={signedIn && DELETE_ACCOUNT_FN ? 'Delete account' : 'Request account deletion'}
             sub={
               signedIn
                 ? 'Permanently closes your Praani account'

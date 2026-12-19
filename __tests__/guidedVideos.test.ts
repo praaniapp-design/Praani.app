@@ -33,7 +33,7 @@ describe('third-party video is off (Praani content only)', () => {
     // Yoga opens the daily practice, not a video library or the pose catalogue.
     expect(HOME_MODALITIES.filter((m) => m.route === 'GuidedVideoHome')).toEqual([])
     expect(HOME_MODALITIES.find((m) => m.id === 'yoga_sessions')?.route).toBe('YogaHome')
-    expect(HOME_MODALITIES.some((m) => m.route === 'PoseLibrary')).toBe(false)
+    expect(HOME_MODALITIES.some((m) => (m.route as string) === 'PoseLibrary')).toBe(false)
     expect(HOME_MORE_MODALITIES).toHaveLength(0)
     expect(CONTENT_EFFECT_PROFILES.some((p) => p.modality === 'guided_video')).toBe(false)
   })

@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
   if (pre.kind === 'not_found') {
     return json({ error: 'Payment row not found' }, 404)
   }
-  if (pre.kind === 'replayed') {
+  if (pre.kind === 'replayed' && existing) {
     return json({ ok: true, paymentId: existing.id, status: existing.status, replayed: true })
   }
   if (pre.kind === 'processing') {

@@ -57,17 +57,17 @@ jobs:
         with:
           deno-version: v2.x
       - name: Deno check shared modules
-        run: deno check supabase/functions/_shared/*.ts
+        run: deno check --node-modules-dir=none supabase/functions/_shared/*.ts
       - name: Deno check every function handler
         run: |
           set -e
           for handler in supabase/functions/*/index.ts; do
             echo "::group::deno check $handler"
-            deno check "$handler"
+            deno check --node-modules-dir=none "$handler"
             echo "::endgroup::"
           done
       - name: Deno unit tests (shared)
-        run: deno test --allow-read --allow-env supabase/functions/_tests/
+        run: deno test --node-modules-dir=none --allow-read --allow-env supabase/functions/_tests/
 
   playwright:
     name: Playwright E2E
@@ -118,6 +118,8 @@ jobs:
         run: npm run build:web
         env:
           NODE_OPTIONS: --openssl-legacy-provider
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
       - name: Verify PWA artifacts
         run: |
           test -f dist/index.html

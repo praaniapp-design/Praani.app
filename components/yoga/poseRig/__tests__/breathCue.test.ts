@@ -16,7 +16,10 @@ describe('breath cue timing', () => {
     expect(breathPlan(text, 0)[0].atMs).toBeGreaterThan(CUE_START_MS)
   })
   test('"breathe out" at the end of a cue lands late; none before it is spoken', () => {
-    const plan = breathPlan('Ear toward your right shoulder. Keep the left shoulder heavy. Breathe out slowly.', 6)
+    const plan = breathPlan(
+      'Ear toward your right shoulder. Keep the left shoulder heavy. Breathe out slowly.',
+      6
+    )
     expect(plan[0].phase).toBe('out')
     expect(breathAt(plan, 500)).toBeNull()
     expect(breathAt(plan, plan[0].atMs + 100)?.phase).toBe('out')

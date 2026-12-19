@@ -15,7 +15,9 @@ describe('help and support', () => {
   })
   it('FAQ is plain, non-clinical and has no price or banned words', () => {
     expect(FAQ.length).toBeGreaterThanOrEqual(6)
-    expect(flat(FAQ)).not.toMatch(/₹|rs\.|reimburs|bank|lind[a]|medit[o]|meditation|therapy works|cure/)
+    expect(flat(FAQ)).not.toMatch(
+      /₹|rs\.|reimburs|bank|lind[a]|medit[o]|meditation|therapy works|cure/
+    )
   })
   it('delete-my-data clears practice keys but keeps sign-in', () => {
     expect(isLocalDataKey('praani.resets.v1')).toBe(true)

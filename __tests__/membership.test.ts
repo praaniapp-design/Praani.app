@@ -87,4 +87,3 @@ describe('membership plans', () => {
     expect(rupeesForPlan('annual_test')).toBe(3999)
   })
 })
-

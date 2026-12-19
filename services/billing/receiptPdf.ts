@@ -202,7 +202,6 @@ function addYearMinusDay(iso: string): string {
   return formatDate(d.toISOString())
 }
 
-
 export function formatBillingPlace(city?: string, state?: string): string {
   const c = titleCase(city || '')
   const s = (state || '').trim()
@@ -245,7 +244,9 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   // Corporate: valid for the Indian FY of the payment (reimbursed per FY).
   // Public: 12 months from payment, ending the day before the anniversary.
   const membershipPeriod = usesFinancialYearPeriod
-    ? `Financial Year ${fy.startYear}\u2013${String(fy.endYear).slice(-2)} (valid till 31 Mar ${fy.endYear})`
+    ? `Financial Year ${fy.startYear}\u2013${String(fy.endYear).slice(-2)} (valid till 31 Mar ${
+        fy.endYear
+      })`
     : `12 months · ${paidDate} \u2013 ${addYearMinusDay(fields.paidAt)}`
   const org = titleCase(fields.organization)
   const employeeId = (fields.employeeId || '').trim()

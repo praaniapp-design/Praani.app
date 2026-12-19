@@ -1,12 +1,12 @@
-import React from 'react';
-import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
-import type { Palette } from '../theme/tokens';
+import React from 'react'
+import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native'
+import type { Palette } from '../theme/tokens'
 
 type Props = {
-  palette: Palette;
-  size?: number;
-  style?: StyleProp<TextStyle>;
-};
+  palette: Palette
+  size?: number
+  style?: StyleProp<TextStyle>
+}
 
 /** Moment brand mark: lowercase "praani." with accent period */
 export function Brand({ palette, size = 21, style }: Props) {
@@ -22,7 +22,7 @@ export function Brand({ palette, size = 21, style }: Props) {
       praani
       <Text style={{ color: palette.c3 }}>.</Text>
     </Text>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -30,4 +30,4 @@ const styles = StyleSheet.create({
     fontFamily: 'Fraunces_400Regular',
     fontWeight: '400',
   },
-});
+})

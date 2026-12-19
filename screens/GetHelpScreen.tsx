@@ -1,7 +1,7 @@
 /** You → Get real help. Plain, calm, no clinical claims; Praani points to people who can help. */
 import { useNavigation } from '@react-navigation/native'
 import React from 'react'
-import { Animated, Linking, Platform, StyleSheet, View } from 'react-native'
+import { Animated, Linking, StyleSheet, View } from 'react-native'
 import { BackLink } from '../components/common/BackLink'
 import { Button, Card, Screen, Text, useEntrance } from '../components/ds'
 import { EMERGENCY, HELPLINES, HELP_VERIFIED } from '../moment/content/helplines'

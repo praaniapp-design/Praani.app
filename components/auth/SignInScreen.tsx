@@ -100,11 +100,10 @@ export function SignInScreen({
     if (busy || preview) return
     setLocalError(null)
     setBusy(true)
-    void startGoogleSignIn(returnPath)
-      .catch((e) => {
-        setBusy(false)
-        setLocalError(toUserFacingError(e, G.unavailable))
-      })
+    void startGoogleSignIn(returnPath).catch((e) => {
+      setBusy(false)
+      setLocalError(toUserFacingError(e, G.unavailable))
+    })
   }
 
   const message = localError || error
@@ -130,84 +129,84 @@ export function SignInScreen({
         )}
 
         <View style={styles.center}>
-        <Rise index={0}>
-          <View style={styles.intro}>
-            <PraaniLogo size={40} />
-            <Text variant="display" style={styles.title}>
-              {G.title}
-            </Text>
-            <Text variant="heading" tone="secondary" style={styles.subtitle}>
-              {G.subtitle}
-            </Text>
-          </View>
-        </Rise>
-
-        <Rise index={1}>
-          <Card style={styles.card}>
-            <PressScale
-              onPress={onGoogle}
-              disabled={busy}
-              accessibilityLabel={G.continue}
-              testID="continue-with-google"
-              style={[styles.google, Platform.OS === 'web' ? (styles.googleWeb as object) : null]}
-            >
-              {busy ? (
-                <ActivityIndicator color={C.accent} />
-              ) : (
-                <View style={styles.googleRow}>
-                  <GoogleMark />
-                  <Text variant="body" style={styles.googleLabel}>
-                    {G.continue}
-                  </Text>
-                </View>
-              )}
-            </PressScale>
-
-            {message ? (
-              <Text variant="caption" style={styles.error} accessibilityRole="alert">
-                {message}
+          <Rise index={0}>
+            <View style={styles.intro}>
+              <PraaniLogo size={40} />
+              <Text variant="display" style={styles.title}>
+                {G.title}
               </Text>
-            ) : null}
+              <Text variant="heading" tone="secondary" style={styles.subtitle}>
+                {G.subtitle}
+              </Text>
+            </View>
+          </Rise>
 
-            {mobile && !mobileOpen ? (
-              <>
-                <View style={styles.rule} />
-                <PressScale
-                  onPress={() => setMobileOpen(true)}
-                  accessibilityLabel={G.useMobile}
-                  testID="use-mobile-number"
-                  style={styles.quiet}
-                >
-                  <Text variant="body" tone="secondary" style={styles.quietLabel}>
-                    {G.useMobile}
-                  </Text>
-                </PressScale>
-              </>
-            ) : null}
-
-            <Text variant="caption" tone="secondary" style={styles.privacy}>
-              {G.privacy}
-            </Text>
-
-            {mobile && mobileOpen ? (
-              <Animated.View
-                style={{
-                  opacity: reveal,
-                  transform: [
-                    {
-                      translateY: reveal.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [10, 0],
-                      }),
-                    },
-                  ],
-                }}
+          <Rise index={1}>
+            <Card style={styles.card}>
+              <PressScale
+                onPress={onGoogle}
+                disabled={busy}
+                accessibilityLabel={G.continue}
+                testID="continue-with-google"
+                style={[styles.google, Platform.OS === 'web' ? (styles.googleWeb as object) : null]}
               >
-                <View style={styles.mobile}>{mobile}</View>
-              </Animated.View>
-            ) : null}
-          </Card>
-        </Rise>
+                {busy ? (
+                  <ActivityIndicator color={C.accent} />
+                ) : (
+                  <View style={styles.googleRow}>
+                    <GoogleMark />
+                    <Text variant="body" style={styles.googleLabel}>
+                      {G.continue}
+                    </Text>
+                  </View>
+                )}
+              </PressScale>
+
+              {message ? (
+                <Text variant="caption" style={styles.error} accessibilityRole="alert">
+                  {message}
+                </Text>
+              ) : null}
+
+              {mobile && !mobileOpen ? (
+                <>
+                  <View style={styles.rule} />
+                  <PressScale
+                    onPress={() => setMobileOpen(true)}
+                    accessibilityLabel={G.useMobile}
+                    testID="use-mobile-number"
+                    style={styles.quiet}
+                  >
+                    <Text variant="body" tone="secondary" style={styles.quietLabel}>
+                      {G.useMobile}
+                    </Text>
+                  </PressScale>
+                </>
+              ) : null}
+
+              <Text variant="caption" tone="secondary" style={styles.privacy}>
+                {G.privacy}
+              </Text>
+
+              {mobile && mobileOpen ? (
+                <Animated.View
+                  style={{
+                    opacity: reveal,
+                    transform: [
+                      {
+                        translateY: reveal.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [10, 0],
+                        }),
+                      },
+                    ],
+                  }}
+                >
+                  <View style={styles.mobile}>{mobile}</View>
+                </Animated.View>
+              ) : null}
+            </Card>
+          </Rise>
         </View>
       </View>
     </View>
@@ -257,7 +256,8 @@ const styles = StyleSheet.create({
   },
   googleWeb: {
     backgroundImage: `linear-gradient(180deg, ${C.elevated} 0%, ${C.bgAlt} 140%)`,
-    boxShadow: '0 0 0 1px rgba(143,209,168,0.12), 0 0 28px rgba(143,209,168,0.16), 0 12px 32px rgba(5,10,8,0.45), inset 0 1px 0 rgba(238,243,238,0.1)',
+    boxShadow:
+      '0 0 0 1px rgba(143,209,168,0.12), 0 0 28px rgba(143,209,168,0.16), 0 12px 32px rgba(5,10,8,0.45), inset 0 1px 0 rgba(238,243,238,0.1)',
   } as object,
   googleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
   googleLabel: { fontFamily: Theme.fonts.textSemiBold, color: C.textPrimary },

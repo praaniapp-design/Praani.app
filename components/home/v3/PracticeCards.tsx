@@ -76,7 +76,7 @@ function yogaRange(): string {
  */
 export function PracticeCards({
   now,
-  wide,
+  wide: _wide,
   onOpen,
   onOpenSession,
 }: {

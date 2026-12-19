@@ -6,7 +6,12 @@ import { TRUST_POINTS, PAY_FACTS, PROMISE } from '../moment/next/content/trust'
 
 describe('work words', () => {
   it('drafts three replies that include the ask and offer', () => {
-    const d = draftWords('no', { to: 'manager', tone: 'warm', what: 'the weekend report.', offer: 'review it Monday' })
+    const d = draftWords('no', {
+      to: 'manager',
+      tone: 'warm',
+      what: 'the weekend report.',
+      offer: 'review it Monday',
+    })
     expect(d).toHaveLength(3)
     d.forEach((t) => expect(t).toContain('the weekend report'))
     expect(d.join(' ')).toContain('review it Monday')
@@ -28,12 +33,25 @@ describe('work words', () => {
 })
 
 describe('check-in', () => {
-  const mk = (iso: string, m: number, e: number): CheckIn => ({ day: iso, at: new Date(iso + 'T10:00:00').getTime(), mood: m, energy: e })
+  const mk = (iso: string, m: number, e: number): CheckIn => ({
+    day: iso,
+    at: new Date(iso + 'T10:00:00').getTime(),
+    mood: m,
+    energy: e,
+  })
   it('names no drain day without enough data', () => {
-    expect(weekPattern([mk('2026-10-26', 1, 1)], new Date('2026-10-30T12:00:00')).drainDay).toBeNull()
+    expect(
+      weekPattern([mk('2026-10-26', 1, 1)], new Date('2026-10-30T12:00:00')).drainDay
+    ).toBeNull()
   })
   it('names the lowest weekday after 5 check-ins over 3 days', () => {
-    const l = [mk('2026-10-19', 1, 2), mk('2026-10-26', 2, 1), mk('2026-10-27', 4, 4), mk('2026-10-28', 4, 3), mk('2026-10-29', 5, 5)]
+    const l = [
+      mk('2026-10-19', 1, 2),
+      mk('2026-10-26', 2, 1),
+      mk('2026-10-27', 4, 4),
+      mk('2026-10-28', 4, 3),
+      mk('2026-10-29', 5, 5),
+    ]
     const p = weekPattern(l, new Date('2026-10-30T12:00:00'))
     expect(p.drainDay).toBe('Monday')
     expect(p.bestDay).toBe('Thursday')
@@ -58,7 +76,13 @@ describe('sleep', () => {
   it('summarises only real nights', () => {
     expect(sleepSummary([])).toBeNull()
     const now = new Date('2026-10-30T08:00:00')
-    const s = sleepSummary([{ day: 'a', at: now.getTime() - 3600e3, hours: 6, quality: 3 }, { day: 'b', at: now.getTime() - 86400e3, hours: 7, quality: 1 }], now)
+    const s = sleepSummary(
+      [
+        { day: 'a', at: now.getTime() - 3600e3, hours: 6, quality: 3 },
+        { day: 'b', at: now.getTime() - 86400e3, hours: 7, quality: 1 },
+      ],
+      now
+    )
     expect(s).toEqual({ nights: 2, avgHours: 6.5, rested: 1 })
   })
 })
@@ -67,7 +91,19 @@ describe('recap counts focus, sleep and check-ins', () => {
   it('adds real focus minutes', () => {
     const at = Date.now() - 1000
     const r = summarise(
-      { resets: [], bookends: [], parked: [], desk: [], meetings: [], focus: [{ at, min: 50 }, { at, min: 25 }], sleep: [], checkins: [] },
+      {
+        resets: [],
+        bookends: [],
+        parked: [],
+        desk: [],
+        meetings: [],
+        focus: [
+          { at, min: 50 },
+          { at, min: 25 },
+        ],
+        sleep: [],
+        checkins: [],
+      },
       at - 1e6,
       at + 1e6
     )
@@ -80,7 +116,12 @@ describe('recap counts focus, sleep and check-ins', () => {
 describe('trust copy', () => {
   const all = JSON.stringify({ TRUST_POINTS, PAY_FACTS, PROMISE }).toLowerCase()
   it('has no refund promise, fake stats or banned words', () => {
-    expect(all).not.toMatch(/refund|money back|rated|reviews|users trust|reimburse|\bbank\b|linda|medito|\bhr\b/)
+    expect(all).not.toMatch(
+      /refund|money back|rated|reviews|users trust|reimburse|\bbank\b|linda|medito|\bhr\b/
+    )
   })
-  it('states the office never sees data', () => expect(all).toContain('office never sees'))
+  it('states data stays private by default', () => {
+    expect(all).toContain('private by default')
+    expect(all).toContain('never sell your data')
+  })
 })

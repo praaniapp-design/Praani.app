@@ -30,6 +30,10 @@ module.exports = {
         'components/**/*.tsx',
         'screens/**/*.tsx',
         'utils/**/*.ts',
+        'moment/hooks/useReducedMotion.ts',
+        'services/billing/kitCheckout.ts',
+        'services/monitoring/errorHook.ts',
+        'services/share/resetLink.ts',
       ],
       env: { browser: true },
       globals: {
@@ -47,6 +51,11 @@ module.exports = {
         atob: 'readonly',
         BufferSource: 'readonly',
         RequestInit: 'readonly',
+        Response: 'readonly',
+        ErrorEvent: 'readonly',
+        PromiseRejectionEvent: 'readonly',
+        MediaQueryList: 'readonly',
+        MediaQueryListEvent: 'readonly',
       },
     },
     {

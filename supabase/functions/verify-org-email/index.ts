@@ -55,7 +55,8 @@ function maskEmail(email: string): string {
 }
 
 async function assertClaimEligible(
-  admin: ReturnType<typeof createClient>,
+  // deno-lint-ignore no-explicit-any
+  admin: ReturnType<typeof createClient<any>>,
   userId: string
 ): Promise<{ ok: true } | { ok: false; error: string; status: number }> {
   const nowIso = new Date().toISOString()

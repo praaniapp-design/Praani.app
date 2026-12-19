@@ -46,7 +46,9 @@ describe('program data', () => {
     for (const d of cbm.days) expect(PROGRAM_CLIPS[introClipId(cbm, d.n)]).toBeDefined()
     expect(PROGRAM_CLIPS[completeClipId(cbm)]).toBeDefined()
     // Every released program except the text-only Focus and Start ships a voiced intro for each day + a completion clip.
-    for (const p of PROGRAMS.filter((x) => programReady(x) && x.id !== 'focus-and-start-5d' && x.id !== 'first-week-7d')) {
+    for (const p of PROGRAMS.filter(
+      (x) => programReady(x) && x.id !== 'focus-and-start-5d' && x.id !== 'first-week-7d'
+    )) {
       for (const day of p.days) {
         expect(PROGRAM_CLIPS[introClipId(p, day.n)]?.duration_sec).toBeGreaterThan(10)
       }

@@ -72,3 +72,55 @@ Deno.test('welcome kit claim stores the Google account email', () => {
   assert(src.includes('account_email'))
   assert(src.includes('workEmailDeclared'))
 })
+
+Deno.test('ensureGoogleMember uses upsert on user_id and survives concurrent duplicate race', async () => {
+  const { ensureGoogleMember } = await import('../_shared/googleMember.ts')
+  const userId = '11111111-2222-3333-4444-555555555555'
+  const username = googleMemberUsername(userId)
+  let selectCalls = 0
+  let upsertOpts: Record<string, unknown> | null = null
+  const savedRow = {
+    user_id: userId,
+    username,
+    full_name: 'Test Member',
+    organization_name: null,
+    member_type: null,
+    work_email: null,
+    auth_email: 'member@gmail.com',
+    reminder_mobile: null,
+    billing_mobile: null,
+  }
+  const fakeAdmin = {
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => {
+            selectCalls += 1
+            // Call 1: initial lookup by user_id -> null (race window)
+            // Call 2: lookup by auth_email -> null (race window)
+            // Call 3: reload by user_id after upsert -> row created by concurrent request
+            if (selectCalls <= 2) return { data: null, error: null }
+            return { data: savedRow, error: null }
+          },
+        }),
+      }),
+      upsert: async (_row: unknown, opts: Record<string, unknown>) => {
+        upsertOpts = opts
+        return { error: { code: '23505', message: 'duplicate key value violates unique constraint' } }
+      },
+    }),
+  }
+  const res = await ensureGoogleMember(fakeAdmin, {
+    id: userId,
+    email: 'member@gmail.com',
+    app_metadata: { provider: 'google' },
+    user_metadata: { full_name: 'Test Member' },
+  })
+  assertEquals(upsertOpts, { onConflict: 'user_id', ignoreDuplicates: true })
+  assert(res.ok)
+  if (res.ok) {
+    assertEquals(res.username, username)
+    assertEquals(res.authEmail, 'member@gmail.com')
+    assertEquals(res.needsMobile, true)
+  }
+})

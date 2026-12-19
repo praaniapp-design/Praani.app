@@ -1,37 +1,46 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
-import { parseEmphasis } from '../content/sessions';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-import { webTextStyle } from '../utils/webStyle';
+import React, { useEffect, useMemo, useRef } from 'react'
+import {
+  Animated,
+  Easing,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type TextStyle,
+} from 'react-native'
+import { parseEmphasis } from '../content/sessions'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { webTextStyle } from '../utils/webStyle'
 
 type Props = {
-  children: string;
-  style?: StyleProp<TextStyle>;
-  emStyle?: StyleProp<TextStyle>;
-  animate?: boolean;
-};
+  children: string
+  style?: StyleProp<TextStyle>
+  emStyle?: StyleProp<TextStyle>
+  animate?: boolean
+}
 
 export function EmText({ children, style, emStyle, animate }: Props) {
-  const reduced = useReducedMotion();
-  const parts = useMemo(() => parseEmphasis(children), [children]);
+  const reduced = useReducedMotion()
+  const parts = useMemo(() => parseEmphasis(children), [children])
   const words = useMemo(() => {
-    const out: { text: string; em: boolean; space: boolean }[] = [];
+    const out: { text: string; em: boolean; space: boolean }[] = []
     parts.forEach((p) => {
-      const chunks = p.text.split(/(\s+)/);
+      const chunks = p.text.split(/(\s+)/)
       chunks.forEach((c) => {
-        if (!c) return;
-        if (/^\s+$/.test(c)) out.push({ text: c, em: false, space: true });
-        else out.push({ text: c, em: p.em, space: false });
-      });
-    });
-    return out;
-  }, [parts]);
+        if (!c) return
+        if (/^\s+$/.test(c)) out.push({ text: c, em: false, space: true })
+        else out.push({ text: c, em: p.em, space: false })
+      })
+    })
+    return out
+  }, [parts])
 
   const emBase: TextStyle = {
     fontStyle: 'italic',
     fontFamily: 'Fraunces_400Regular_Italic',
     fontWeight: '400',
-  };
+  }
 
   // Reduced motion: intentional soft fade — never a hard snap
   if (!animate) {
@@ -47,7 +56,7 @@ export function EmText({ children, style, emStyle, animate }: Props) {
           )
         )}
       </Text>
-    );
+    )
   }
 
   if (reduced) {
@@ -72,22 +81,20 @@ export function EmText({ children, style, emStyle, animate }: Props) {
             )
           )}
         </Text>
-      );
+      )
     }
-    return (
-      <FadePlain style={style} emBase={emBase} emStyle={emStyle} parts={parts} />
-    );
+    return <FadePlain style={style} emBase={emBase} emStyle={emStyle} parts={parts} />
   }
 
   if (Platform.OS === 'web') {
-    let wi = 0;
+    let wi = 0
     return (
       <View style={styles.wrap} accessibilityRole="text">
         <Text style={style}>
           {words.map((w, i) => {
-            if (w.space) return <Text key={i}>{w.text}</Text>;
-            const delay = 60 + wi * 88;
-            wi += 1;
+            if (w.space) return <Text key={i}>{w.text}</Text>
+            const delay = 60 + wi * 88
+            wi += 1
             return (
               <Text
                 key={`${i}-${w.text}`}
@@ -102,11 +109,11 @@ export function EmText({ children, style, emStyle, animate }: Props) {
               >
                 {w.text}
               </Text>
-            );
+            )
           })}
         </Text>
       </View>
-    );
+    )
   }
 
   return (
@@ -123,9 +130,8 @@ export function EmText({ children, style, emStyle, animate }: Props) {
         )}
       </Text>
     </View>
-  );
+  )
 }
-
 
 function FadePlain({
   style,
@@ -133,20 +139,20 @@ function FadePlain({
   emStyle,
   parts,
 }: {
-  style?: StyleProp<TextStyle>;
-  emBase: TextStyle;
-  emStyle?: StyleProp<TextStyle>;
-  parts: { text: string; em: boolean }[];
+  style?: StyleProp<TextStyle>
+  emBase: TextStyle
+  emStyle?: StyleProp<TextStyle>
+  parts: { text: string; em: boolean }[]
 }) {
-  const opacity = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(0)).current
   useEffect(() => {
     Animated.timing(opacity, {
       toValue: 1,
       duration: 550,
       easing: Easing.linear,
       useNativeDriver: true,
-    }).start();
-  }, [opacity, parts]);
+    }).start()
+  }, [opacity, parts])
   return (
     <Animated.Text style={[style, { opacity }]}>
       {parts.map((p, i) =>
@@ -159,7 +165,7 @@ function FadePlain({
         )
       )}
     </Animated.Text>
-  );
+  )
 }
 
 function RevealWord({
@@ -168,17 +174,17 @@ function RevealWord({
   em,
   emStyle,
 }: {
-  children: string;
-  delay: number;
-  em: boolean;
-  emStyle?: StyleProp<TextStyle>;
+  children: string
+  delay: number
+  em: boolean
+  emStyle?: StyleProp<TextStyle>
 }) {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const ty = useRef(new Animated.Value(8)).current;
+  const opacity = useRef(new Animated.Value(0)).current
+  const ty = useRef(new Animated.Value(8)).current
 
   useEffect(() => {
-    opacity.setValue(0);
-    ty.setValue(8);
+    opacity.setValue(0)
+    ty.setValue(8)
     const anim = Animated.parallel([
       Animated.timing(opacity, {
         toValue: 1,
@@ -194,10 +200,10 @@ function RevealWord({
         easing: Easing.bezier(0.16, 1, 0.3, 1),
         useNativeDriver: true,
       }),
-    ]);
-    anim.start();
-    return () => anim.stop();
-  }, [children, delay, opacity, ty]);
+    ])
+    anim.start()
+    return () => anim.stop()
+  }, [children, delay, opacity, ty])
 
   return (
     <Animated.Text
@@ -208,9 +214,9 @@ function RevealWord({
     >
       {children}
     </Animated.Text>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   wrap: { width: '100%', alignItems: 'center' },
-});
+})

@@ -16,7 +16,9 @@ export function Glass({
       style={[
         s.base,
         { borderRadius: radius },
-        Platform.OS === 'web' ? ({ backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)' } as object) : null,
+        Platform.OS === 'web'
+          ? ({ backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)' } as object)
+          : null,
         style,
       ]}
     >

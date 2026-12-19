@@ -21,7 +21,11 @@ export const PACKS: ResetPack[] = [
     id: 'appraisal-deadline',
     title: 'Appraisal and deadline week',
     sub: 'For review season and the night before a big delivery',
-    core: ['before-you-share-your-self-review', 'after-you-read-your-rating', 'the-night-before-a-deadline'],
+    core: [
+      'before-you-share-your-self-review',
+      'after-you-read-your-rating',
+      'the-night-before-a-deadline',
+    ],
     order: [
       'before-you-share-your-self-review',
       'before-your-one-on-one',
@@ -51,8 +55,18 @@ export const PACKS: ResetPack[] = [
     id: 'desk-breaks',
     title: 'Desk breaks',
     sub: 'Under a minute each, eyes open, no mat',
-    core: ['desk-eye-break', 'desk-posture-reset', 'desk-neck-release', 'desk-stand-and-walk-break'],
-    order: ['desk-eye-break', 'desk-posture-reset', 'desk-neck-release', 'desk-stand-and-walk-break'],
+    core: [
+      'desk-eye-break',
+      'desk-posture-reset',
+      'desk-neck-release',
+      'desk-stand-and-walk-break',
+    ],
+    order: [
+      'desk-eye-break',
+      'desk-posture-reset',
+      'desk-neck-release',
+      'desk-stand-and-walk-break',
+    ],
   },
   {
     id: 'manager-moments',
@@ -68,7 +82,10 @@ export const PACKS: ResetPack[] = [
   },
 ]
 
-export function packTracks(p: ResetPack, byId: Record<string, ResetTrack> = RESET_BY_ID): ResetTrack[] {
+export function packTracks(
+  p: ResetPack,
+  byId: Record<string, ResetTrack> = RESET_BY_ID
+): ResetTrack[] {
   return p.order.map((id) => byId[id]).filter((t): t is ResetTrack => !!t)
 }
 

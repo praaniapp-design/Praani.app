@@ -68,7 +68,9 @@ export function ReminderMobileScreen({
     <View style={styles.root} testID="google-reminder-mobile">
       <Atmosphere />
       <HomeBackdrop now={now} />
-      <View style={[styles.page, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 28 }]}>
+      <View
+        style={[styles.page, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 28 }]}
+      >
         <Text variant="display" style={styles.title}>
           {G.reminderTitle}
         </Text>

@@ -10,7 +10,10 @@ export function Sphere({ size = 180, style }: { size?: number; style?: ViewStyle
   const web = Platform.OS === 'web'
   return (
     <View
-      style={[{ width: size * 1.5, height: size * 1.5, alignItems: 'center', justifyContent: 'center' }, style]}
+      style={[
+        { width: size * 1.5, height: size * 1.5, alignItems: 'center', justifyContent: 'center' },
+        style,
+      ]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >

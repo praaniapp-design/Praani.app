@@ -1,5 +1,6 @@
 /** "Name on receipt" bottom sheet: first receipt download, or edit from You. Evergreen Night. */
 import React, { useEffect, useState } from 'react'
+import { ProductCopy } from '../../constants/ProductCopy'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -39,7 +40,11 @@ export function BillingNameSheet({
   const valid = clean.length >= 2 && clean.length <= 80
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close" />
+      <Pressable
+        style={s.scrim}
+        onPress={onClose}
+        accessibilityLabel={ProductCopy.membership.fields.close}
+      />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={s.dock}
@@ -58,9 +63,9 @@ export function BillingNameSheet({
             autoCapitalize="words"
             autoCorrect={false}
             autoFocus
-            placeholder="Your full name"
+            placeholder={ProductCopy.membership.fields.billingNamePlaceholder}
             placeholderTextColor="rgba(157,176,166,.55)"
-            accessibilityLabel="Billing name"
+            accessibilityLabel={ProductCopy.membership.fields.billingNameInput}
             testID="billing-name-input"
             returnKeyType="done"
             onSubmitEditing={() => valid && !busy && onSubmit(clean)}

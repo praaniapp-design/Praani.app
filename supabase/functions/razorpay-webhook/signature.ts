@@ -1,3 +1,4 @@
+/// <reference types="npm:@types/node" />
 import { Buffer } from 'node:buffer'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 

@@ -6,7 +6,7 @@ export function nextDeskMove(
   prefs: DeskPrefs,
   log: DeskDone[],
   sinceMs: number,
-  now: number
+  _now: number
 ): { move: DeskMove; dueAt: number } | null {
   if (!prefs.on) return null
   const moves = DESK_MOVES.filter((m) => prefs.moves.includes(m.id))

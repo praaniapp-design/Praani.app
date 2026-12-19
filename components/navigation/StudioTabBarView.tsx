@@ -90,7 +90,11 @@ export function StudioTabBarView({
           <View style={[styles.iconWell, isFocused && styles.iconWellOn]}>
             <Icon name={icon} size={22} color={color} />
             {name === 'Profile' && promo !== 'none' ? (
-              <View style={styles.giftDot} testID="tab-gift-dot" accessibilityLabel="1 gift waiting" />
+              <View
+                style={styles.giftDot}
+                testID="tab-gift-dot"
+                accessibilityLabel="1 gift waiting"
+              />
             ) : null}
           </View>
           <Text style={[styles.label, { color }, isFocused && styles.labelOn]} numberOfLines={1}>

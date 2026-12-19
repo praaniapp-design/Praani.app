@@ -3,7 +3,5 @@ export function displaySessionTitle(raw: unknown): string {
   if (typeof raw !== 'string') {
     return ''
   }
-  return raw
-    .replace(/\s{2,}/g, ' ')
-    .trim()
+  return raw.replace(/\s{2,}/g, ' ').trim()
 }

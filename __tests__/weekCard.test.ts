@@ -40,7 +40,14 @@ describe('your week card', () => {
       e('2026-10-08', { sec: 600 }),
     ]
     const w = summariseWeek(log, FRI)
-    expect(w).toMatchObject({ resets: 3, days: 2, minutes: 4, rated: 2, better: 1, topMood: 'drained' })
+    expect(w).toMatchObject({
+      resets: 3,
+      days: 2,
+      minutes: 4,
+      rated: 2,
+      better: 1,
+      topMood: 'drained',
+    })
     expect(w.enough).toBe(true)
     expect(trendLine(w)).toBe('You felt better after 1 of 2 resets this week.')
   })
@@ -59,7 +66,10 @@ describe('your week card', () => {
   })
   it('next step: mood-matched when playable, otherwise the quick reset', () => {
     const w = summariseWeek(
-      [e('2026-10-12', { moodBefore: 'overwhelmed' }), e('2026-10-13', { moodBefore: 'overwhelmed' })],
+      [
+        e('2026-10-12', { moodBefore: 'overwhelmed' }),
+        e('2026-10-13', { moodBefore: 'overwhelmed' }),
+      ],
       FRI
     )
     expect(suggestNextStep(w, () => true).trackId).toBe('too-much-to-do')

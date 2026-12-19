@@ -245,41 +245,41 @@ export function WelcomeStartGate({
             />
 
             {showMobile ? (
-            <>
-            <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>{OB.mobileLabel}</Text>
-            <View style={styles.phoneRow}>
-              <View style={styles.prefix}>
-                <Text style={styles.prefixText}>+91</Text>
-              </View>
-              <TextInput
-                style={[styles.input, styles.phoneInput]}
-                value={mobile}
-                onChangeText={onChangeMobile}
-                placeholder={OB.mobilePlaceholder || '10-digit mobile'}
-                placeholderTextColor="rgba(157,176,166,0.55)"
-                keyboardType="number-pad"
-                maxLength={10}
-                accessibilityLabel={OB.mobileLabel}
-              />
-            </View>
-            {verifiedHint ? <Text style={styles.verifiedHint}>{OB.verifiedHint}</Text> : null}
-            {mobileError ? <Text style={styles.errorText}>{mobileError}</Text> : null}
-            {onChangeConsent && mobile.length > 0 ? (
-              <Pressable
-                onPress={() => onChangeConsent(!consent)}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: consent }}
-                accessibilityLabel={consentText}
-                style={styles.consentRow}
-                testID="welcome-followup-consent"
-              >
-                <View style={[styles.box, consent && styles.boxOn]}>
-                  {consent ? <Text style={styles.tick}>✓</Text> : null}
+              <>
+                <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>{OB.mobileLabel}</Text>
+                <View style={styles.phoneRow}>
+                  <View style={styles.prefix}>
+                    <Text style={styles.prefixText}>+91</Text>
+                  </View>
+                  <TextInput
+                    style={[styles.input, styles.phoneInput]}
+                    value={mobile}
+                    onChangeText={onChangeMobile}
+                    placeholder={OB.mobilePlaceholder || '10-digit mobile'}
+                    placeholderTextColor="rgba(157,176,166,0.55)"
+                    keyboardType="number-pad"
+                    maxLength={10}
+                    accessibilityLabel={OB.mobileLabel}
+                  />
                 </View>
-                <Text style={styles.consentText}>{consentText}</Text>
-              </Pressable>
-            ) : null}
-            </>
+                {verifiedHint ? <Text style={styles.verifiedHint}>{OB.verifiedHint}</Text> : null}
+                {mobileError ? <Text style={styles.errorText}>{mobileError}</Text> : null}
+                {onChangeConsent && mobile.length > 0 ? (
+                  <Pressable
+                    onPress={() => onChangeConsent(!consent)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: consent }}
+                    accessibilityLabel={consentText}
+                    style={styles.consentRow}
+                    testID="welcome-followup-consent"
+                  >
+                    <View style={[styles.box, consent && styles.boxOn]}>
+                      {consent ? <Text style={styles.tick}>✓</Text> : null}
+                    </View>
+                    <Text style={styles.consentText}>{consentText}</Text>
+                  </Pressable>
+                ) : null}
+              </>
             ) : null}
           </View>
 

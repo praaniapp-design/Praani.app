@@ -13,11 +13,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { Button } from '../components/ui/Button'
-import {
-  FormField,
-  FormSection,
-  formatIndianShippingAddress,
-} from '../components/membership/FormPrimitives'
+import { FormField, FormSection } from '../components/membership/FormPrimitives'
 import { FormSelect } from '../components/membership/FormSelect'
 import { StudioFormShell } from '../components/membership/StudioFormShell'
 import { Icon } from '../components/ui/Icon'
@@ -28,7 +24,11 @@ import { ProductCopy } from '../constants/ProductCopy'
 import { useEntitlements } from '../hooks/useEntitlements'
 import { fetchMemberProfile, loginMemberWithOtp } from '../services/billing/memberAuth'
 import { getOrCreateInstallId } from '../services/billing/installId'
-import { isGoogleAuthUser, isGoogleMemberUsername, GoogleReturn } from '../services/auth/googleIdentity'
+import {
+  isGoogleAuthUser,
+  isGoogleMemberUsername,
+  GoogleReturn,
+} from '../services/auth/googleIdentity'
 import { SignInScreen } from '../components/auth/SignInScreen'
 import { MobileOtpPanel } from '../components/auth/MobileOtpPanel'
 import { useAppDispatch } from '../hooks/useAppDispatch'
@@ -43,7 +43,10 @@ import {
   claimEmailCaptchaRenderId,
   releaseClaimEmailWidget,
 } from '../services/auth/msg91ClaimEmailOtpWidget'
-import { ensureKitAuthSession, refreshBillingEntitlements } from '../services/billing/runBillingSync'
+import {
+  ensureKitAuthSession,
+  refreshBillingEntitlements,
+} from '../services/billing/runBillingSync'
 import { getSupabase } from '../services/billing/supabase'
 import {
   ClaimError,
@@ -239,7 +242,9 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         setShipState(existing.state)
         setShipPin(existing.pin)
         // Only the member's own typed claim number, and only if it is a real Indian mobile.
-        setShipMobile(isValidIndianMobile(existing.mobile) ? normalizeIndianMobile(existing.mobile) : '')
+        setShipMobile(
+          isValidIndianMobile(existing.mobile) ? normalizeIndianMobile(existing.mobile) : ''
+        )
         // Signed in with a claim on file: show it (left null, the screen spun forever).
         setNeedsSignIn(false)
         setStatusReady(true)
@@ -251,7 +256,8 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         isGoogleAuthUser(sessionData.session?.user) || profile.authProvider === 'google'
       const phoneMember = isValidIndianMobile(
         normalizeIndianMobile(
-          profile.reminderMobile || (isGoogleMemberUsername(profile.username) ? '' : profile.username || '')
+          profile.reminderMobile ||
+            (isGoogleMemberUsername(profile.username) ? '' : profile.username || '')
         )
       )
       setNeedsSignIn(!google && !phoneMember)
@@ -354,7 +360,14 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
   if (!preview && needsSignIn !== false) {
     if (needsSignIn !== true) {
       return (
-        <View style={{ flex: 1, backgroundColor: PraaniTheme.canvas, alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: PraaniTheme.canvas,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <ActivityIndicator color={PraaniTheme.primary} />
         </View>
       )
@@ -526,7 +539,11 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
         keyboardAvoid
         footer={
           <View style={styles.footer}>
-            {formError ? <Text style={styles.formError} accessibilityRole="alert">{formError}</Text> : null}
+            {formError ? (
+              <Text style={styles.formError} accessibilityRole="alert">
+                {formError}
+              </Text>
+            ) : null}
             <Button
               label={busy ? C.saving : C.saveChanges}
               onPress={() => {
@@ -570,7 +587,11 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       : st === 'packed'
       ? C.status.packedBody
       : successBody
-    const address = [claim.street, claim.line2, [claim.city, claim.state, claim.pin].filter(Boolean).join(' ')]
+    const address = [
+      claim.street,
+      claim.line2,
+      [claim.city, claim.state, claim.pin].filter(Boolean).join(' '),
+    ]
       .filter(Boolean)
       .join('\n')
     return (
@@ -587,11 +608,11 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
           <View style={styles.gateIcon}>
             <Icon name="checkmark-circle" size={36} color={PraaniTheme.primary} />
           </View>
-          <Text style={styles.gateTitle} accessibilityRole="header">{title}</Text>
+          <Text style={styles.gateTitle} accessibilityRole="header">
+            {title}
+          </Text>
           <Text style={styles.gateBody}>{body}</Text>
-          {loadFailed ? (
-            <Text style={styles.formError}>{C.status.staleNote}</Text>
-          ) : null}
+          {loadFailed ? <Text style={styles.formError}>{C.status.staleNote}</Text> : null}
           {cancelled ? null : (
             <ClaimTimeline
               status={st}
@@ -778,13 +799,17 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       <StudioFormShell
         title={C.title}
         onBack={leaveClaim}
-        footer={<Button label={C.claimSuccessCta} onPress={() => goToMainHome(navigation)} fullWidth />}
+        footer={
+          <Button label={C.claimSuccessCta} onPress={() => goToMainHome(navigation)} fullWidth />
+        }
       >
         <View style={styles.gate}>
           <View style={styles.gateIcon}>
             <Icon name="checkmark-circle" size={36} color={PraaniTheme.primary} />
           </View>
-          <Text style={styles.gateTitle} accessibilityRole="header">{C.claimSuccessTitle}</Text>
+          <Text style={styles.gateTitle} accessibilityRole="header">
+            {C.claimSuccessTitle}
+          </Text>
           <Text style={styles.gateBody}>{successBody}</Text>
           <ClaimTimeline status="pending" at={{ createdAt: new Date().toISOString() }} />
         </View>
@@ -892,7 +917,12 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
           <View style={styles.accountStrip}>
             <Text style={styles.accountName}>{fullName || 'Member'}</Text>
             <Text style={styles.accountMeta}>
-              {[isValidIndianMobile(accountMobile) ? formatIndianMobile(accountMobile) : '', emailDerivedOrg].filter(Boolean).join(' · ')}
+              {[
+                isValidIndianMobile(accountMobile) ? formatIndianMobile(accountMobile) : '',
+                emailDerivedOrg,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
           </View>
 

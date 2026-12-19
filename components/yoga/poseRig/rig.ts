@@ -55,7 +55,18 @@ export type Joints = {
 export const VIEW = { w: 240, h: 330, ground: 315 }
 /** Drawing window: wider than the body so the chair, arms and parallax have room. */
 export const FRAME = { x: -5, y: 30, w: 250, h: 300 }
-export const LEN = { torso: 78, shoulderDrop: 10, neck: 12, headR: 17, shoulderW: 30, hipW: 17, upperArm: 46, foreArm: 42, thigh: 70, shin: 68 }
+export const LEN = {
+  torso: 78,
+  shoulderDrop: 10,
+  neck: 12,
+  headR: 17,
+  shoulderW: 30,
+  hipW: 17,
+  upperArm: 46,
+  foreArm: 42,
+  thigh: 70,
+  shin: 68,
+}
 
 const rad = (d: number) => (d * Math.PI) / 180
 /** Direction for an angle measured from straight-down, positive toward +x. */
@@ -113,27 +124,93 @@ export function computeJoints(p: Pose): Joints {
 // ---- poses -----------------------------------------------------------------------------------------------------
 
 const SEATED: Pose = {
-  hipX: 120, hipY: 237, spine: 0, yaw: 0, shoulderTilt: 0, neck: 0, headYaw: 0,
-  uaL: -9, feL: 12, uaR: 9, feR: -12,
-  thL: -55, thR: 55, thighScale: 0.25, snL: -3, snR: 3, chair: 1,
+  hipX: 120,
+  hipY: 237,
+  spine: 0,
+  yaw: 0,
+  shoulderTilt: 0,
+  neck: 0,
+  headYaw: 0,
+  uaL: -9,
+  feL: 12,
+  uaR: 9,
+  feR: -12,
+  thL: -55,
+  thR: 55,
+  thighScale: 0.25,
+  snL: -3,
+  snR: 3,
+  chair: 1,
 }
 const STANDING: Pose = {
-  hipX: 120, hipY: 177, spine: 0, yaw: 0, shoulderTilt: 0, neck: 0, headYaw: 0,
-  uaL: -7, feL: 5, uaR: 7, feR: -5,
-  thL: -3, thR: 3, thighScale: 1, snL: -3, snR: 3, chair: 0,
+  hipX: 120,
+  hipY: 177,
+  spine: 0,
+  yaw: 0,
+  shoulderTilt: 0,
+  neck: 0,
+  headYaw: 0,
+  uaL: -7,
+  feL: 5,
+  uaR: 7,
+  feR: -5,
+  thL: -3,
+  thR: 3,
+  thighScale: 1,
+  snL: -3,
+  snR: 3,
+  chair: 0,
 }
 export const POSES = {
   seatedNeutral: SEATED,
   standingNeutral: STANDING,
   /** Seated neck release: ear toward the RIGHT shoulder. */
-  neckReleaseR: { ...SEATED, neck: 46, headYaw: 10, shoulderTilt: -6, uaL: -15, feL: 6, uaR: 12, feR: -22 } as Pose,
+  neckReleaseR: {
+    ...SEATED,
+    neck: 46,
+    headYaw: 10,
+    shoulderTilt: -6,
+    uaL: -15,
+    feL: 6,
+    uaR: 12,
+    feR: -22,
+  } as Pose,
   /** Seated twist toward the RIGHT: left hand to right knee, right hand to the chair back. */
-  seatedTwistR: { ...SEATED, yaw: 64, headYaw: 56, neck: 0, spine: 0, uaL: 28, feL: 16, uaR: 30, feR: 14 } as Pose,
+  seatedTwistR: {
+    ...SEATED,
+    yaw: 64,
+    headYaw: 56,
+    neck: 0,
+    spine: 0,
+    uaL: 28,
+    feL: 16,
+    uaR: 30,
+    feR: 14,
+  } as Pose,
   /** Standing side stretch toward the RIGHT: both arms overhead, ribs long, hips shift left. */
-  standSideR: { ...STANDING, spine: 22, hipX: 104, neck: -6, shoulderTilt: 6, uaL: 172, feL: -45, uaR: 192, feR: -35, thL: -4, thR: 7, snL: -4, snR: 7 } as Pose,
+  standSideR: {
+    ...STANDING,
+    spine: 22,
+    hipX: 104,
+    neck: -6,
+    shoulderTilt: 6,
+    uaL: 172,
+    feL: -45,
+    uaR: 192,
+    feR: -35,
+    thL: -4,
+    thR: 7,
+    snL: -4,
+    snR: 7,
+  } as Pose,
 } as const
 
-const SWAP: [PoseKey, PoseKey][] = [['uaL', 'uaR'], ['feL', 'feR'], ['thL', 'thR'], ['snL', 'snR']]
+const SWAP: [PoseKey, PoseKey][] = [
+  ['uaL', 'uaR'],
+  ['feL', 'feR'],
+  ['thL', 'thR'],
+  ['snL', 'snR'],
+]
 /** Mirror a pose left <-> right (for the LEFT-side version of a pose). */
 export function mirrorPose(p: Pose): Pose {
   const o: Pose = { ...p }
@@ -150,7 +227,10 @@ export function mirrorPose(p: Pose): Pose {
   return o
 }
 
-export type Keyframe = { /** 0..1 of the step; the move starts here and takes `moveMs`. */ at: number; pose: Pose }
+export type Keyframe = {
+  /** 0..1 of the step; the move starts here and takes `moveMs`. */ at: number
+  pose: Pose
+}
 
 type RigDef = (side: 'right' | 'left' | 'both') => Keyframe[]
 const R = POSES
@@ -159,14 +239,19 @@ const RIGS: Record<string, RigDef> = {
   'neck-ear-l': () => [{ at: 0, pose: mirrorPose(R.neckReleaseR) }],
   'twist-r': () => [{ at: 0, pose: R.seatedTwistR }],
   'twist-l': () => [{ at: 0, pose: mirrorPose(R.seatedTwistR) }],
-  'twist-both': () => [{ at: 0, pose: R.seatedTwistR }, { at: 0.5, pose: mirrorPose(R.seatedTwistR) }],
+  'twist-both': () => [
+    { at: 0, pose: R.seatedTwistR },
+    { at: 0.5, pose: mirrorPose(R.seatedTwistR) },
+  ],
   'reach-lean-r': () => [{ at: 0, pose: R.standSideR }],
   'reach-lean-l': () => [{ at: 0, pose: mirrorPose(R.standSideR) }],
 }
 
 export const hasRig = (stepKey: string) => stepKey in RIGS
-export const rigKeyframes = (stepKey: string): Keyframe[] | null => (RIGS[stepKey] ? RIGS[stepKey]('both') : null)
-export const neutralFor = (place?: string): Pose => (/^standing/i.test(place ?? '') ? R.standingNeutral : R.seatedNeutral)
+export const rigKeyframes = (stepKey: string): Keyframe[] | null =>
+  RIGS[stepKey] ? RIGS[stepKey]('both') : null
+export const neutralFor = (place?: string): Pose =>
+  /^standing/i.test(place ?? '') ? R.standingNeutral : R.seatedNeutral
 /** The pose a step ends in: its last keyframe, or the neutral pose of that place when it has no rig. */
 export function endPose(stepKey: string, place?: string): Pose {
   const k = rigKeyframes(stepKey)
@@ -175,7 +260,8 @@ export function endPose(stepKey: string, place?: string): Pose {
 
 // ---- timing ----------------------------------------------------------------------------------------------------
 
-export const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+export const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 export const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 
 export function lerpPose(a: Pose, b: Pose, t: number): Pose {
@@ -209,13 +295,25 @@ export function poseAt(from: Pose, frames: Keyframe[], stepMs: number, elapsedMs
 /** Slow shoulder-and-ribs rise and fall (about 6 breaths a minute) layered on a held pose. */
 export function withBreath(p: Pose, elapsedMs: number, amount = 1): Pose {
   const s = Math.sin((elapsedMs / 10000) * Math.PI * 2)
-  return { ...p, hipY: p.hipY, shoulderTilt: p.shoulderTilt, neck: p.neck + s * 0.8 * amount, uaL: p.uaL - s * 0.6 * amount, uaR: p.uaR + s * 0.6 * amount }
+  return {
+    ...p,
+    hipY: p.hipY,
+    shoulderTilt: p.shoulderTilt,
+    neck: p.neck + s * 0.8 * amount,
+    uaL: p.uaL - s * 0.6 * amount,
+    uaR: p.uaR + s * 0.6 * amount,
+  }
 }
 
 // ---- what to point at --------------------------------------------------------------------------------------------
 
 export type FocusKind = 'head' | 'torso' | 'flank'
-export type Focus = { kind: FocusKind; ring: 'head' | 'chest' | 'wrists'; arrow: 'head' | 'wristL' | 'wristR' | 'wrists'; label: string }
+export type Focus = {
+  kind: FocusKind
+  ring: 'head' | 'chest' | 'wrists'
+  arrow: 'head' | 'wristL' | 'wristR' | 'wrists'
+  label: string
+}
 const FOCUS: Record<string, Focus> = {
   'neck-ear-r': { kind: 'head', ring: 'head', arrow: 'head', label: 'Neck' },
   'neck-ear-l': { kind: 'head', ring: 'head', arrow: 'head', label: 'Neck' },

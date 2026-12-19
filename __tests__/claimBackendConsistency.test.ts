@@ -19,7 +19,9 @@ describe('earbuds claim: backend and app agree', () => {
       expect(src).toContain('_shared/claimRules.ts')
     }
     expect(read('supabase/functions/update-welcome-kit-claim/index.ts')).toContain('canEditClaim')
-    expect(read('supabase/functions/update-welcome-kit-claim/index.ts')).toContain(".eq('status', 'pending')")
+    expect(read('supabase/functions/update-welcome-kit-claim/index.ts')).toContain(
+      ".eq('status', 'pending')"
+    )
   })
   it('config lists the real function names with JWT on', () => {
     const cfg = read('supabase/config.toml')

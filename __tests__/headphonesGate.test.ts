@@ -1,4 +1,9 @@
-import { dayKey, shouldShowHeadphonesGate, markHeadphonesGateSeen, readHeadphonesGate } from '../services/headphonesGate'
+import {
+  dayKey,
+  shouldShowHeadphonesGate,
+  markHeadphonesGateSeen,
+  readHeadphonesGate,
+} from '../services/headphonesGate'
 
 describe('headphones gate', () => {
   const now = new Date(2026, 9, 15, 10)

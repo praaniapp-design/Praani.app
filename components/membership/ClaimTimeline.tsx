@@ -20,7 +20,14 @@ export function ClaimTimeline({
   at?: ClaimTimestamps
 }): React.ReactElement {
   const steps = buildClaimTimeline(status, at)
-  const summary = steps.map((s) => `${s.label}: ${s.state === 'done' ? 'done' : s.state === 'current' ? 'in progress' : 'upcoming'}`).join(', ')
+  const summary = steps
+    .map(
+      (s) =>
+        `${s.label}: ${
+          s.state === 'done' ? 'done' : s.state === 'current' ? 'in progress' : 'upcoming'
+        }`
+    )
+    .join(', ')
   return (
     <View style={styles.card} accessible accessibilityLabel={`Order status. ${summary}`}>
       {steps.map((s, i) => (

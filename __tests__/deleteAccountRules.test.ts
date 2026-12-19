@@ -18,7 +18,8 @@ describe('delete-account rules', () => {
     expect(isConfirmed({ confirm: true })).toBe(false)
   })
   it('blocks while a parcel is still moving', () => {
-    for (const s of ['pending', 'packed', 'shipped', 'dispatched']) expect(claimBlocksDeletion(s)).toBe(true)
+    for (const s of ['pending', 'packed', 'shipped', 'dispatched'])
+      expect(claimBlocksDeletion(s)).toBe(true)
     for (const s of ['delivered', 'cancelled']) expect(claimBlocksDeletion(s)).toBe(false)
   })
   it('keeps the login row (renamed and locked) when a legal record exists', () => {
@@ -32,10 +33,15 @@ describe('delete-account rules', () => {
     const f = scrubbedClaimFields()
     expect(f.full_name).toBe('Deleted member')
     expect(f.address_line1).toBeNull()
-    expect(Object.keys(f)).not.toEqual(expect.arrayContaining(['status', 'courier', 'tracking_ref', 'payment_id']))
+    expect(Object.keys(f)).not.toEqual(
+      expect.arrayContaining(['status', 'courier', 'tracking_ref', 'payment_id'])
+    )
   })
   it('function never touches payments or the OTP flow', () => {
-    const src = fs.readFileSync(path.join(__dirname, '../supabase/functions/delete-account/index.ts'), 'utf8')
+    const src = fs.readFileSync(
+      path.join(__dirname, '../supabase/functions/delete-account/index.ts'),
+      'utf8'
+    )
     expect(src).not.toMatch(/from\('kit_payments'\)\s*\.(delete|update)/)
     expect(src).not.toMatch(/razorpay/i)
     expect(src).toMatch(/Unauthorized/)

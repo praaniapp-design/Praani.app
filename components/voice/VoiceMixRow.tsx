@@ -21,25 +21,29 @@ export function VoiceMixRow({
   const label = { voice: 'Voice', chime: 'Chime', music: 'Music' } as const
   return (
     <View style={s.row} accessibilityRole="toolbar">
-      {show.filter((k) => k !== 'music').map((k) => {
-        const on = mix[k]
-        return (
-          <PressScale
-            key={k}
-            onPress={() => onChange({ [k]: !on })}
-            accessibilityLabel={`${label[k]} ${on ? 'on' : 'off'}. Tap to turn ${on ? 'off' : 'on'}`}
-            accessibilityState={{ selected: on }}
-            testID={`mix-${k}`}
-            containerStyle={{ flex: compact ? undefined : 1 }}
-            style={[s.chip, compact && s.compact, on ? s.on : s.off]}
-          >
-            <View style={[s.dot, on ? s.dotOn : s.dotOff]} />
-            <Text variant="caption" tone={on ? 'accent' : 'secondary'}>
-              {label[k]}
-            </Text>
-          </PressScale>
-        )
-      })}
+      {show
+        .filter((k) => k !== 'music')
+        .map((k) => {
+          const on = mix[k]
+          return (
+            <PressScale
+              key={k}
+              onPress={() => onChange({ [k]: !on })}
+              accessibilityLabel={`${label[k]} ${on ? 'on' : 'off'}. Tap to turn ${
+                on ? 'off' : 'on'
+              }`}
+              accessibilityState={{ selected: on }}
+              testID={`mix-${k}`}
+              containerStyle={{ flex: compact ? undefined : 1 }}
+              style={[s.chip, compact && s.compact, on ? s.on : s.off]}
+            >
+              <View style={[s.dot, on ? s.dotOn : s.dotOff]} />
+              <Text variant="caption" tone={on ? 'accent' : 'secondary'}>
+                {label[k]}
+              </Text>
+            </PressScale>
+          )
+        })}
     </View>
   )
 }

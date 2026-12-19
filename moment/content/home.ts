@@ -3,44 +3,56 @@
  * Rails/tiles map to real DEMO session ids. Soft Listening is Kit-tied with real ambient audio.
  */
 
-import type { TimeBand } from '../theme/tokens';
+import type { TimeBand } from '../theme/tokens'
 
-export type NeedId = 'eyes' | 'walks' | 'clear' | 'focus' | 'between' | 'unwind' | 'sleep';
-export type RailId = 'between' | 'eyes' | 'body' | 'quiet';
-export type HeroVariant = 'orb' | 'grain' | 'wash' | null;
+export type NeedId = 'eyes' | 'walks' | 'clear' | 'focus' | 'between' | 'unwind' | 'sleep'
+export type RailId = 'between' | 'eyes' | 'body' | 'quiet'
+export type HeroVariant = 'orb' | 'grain' | 'wash' | null
 
 export type HomeTile = {
-  sessionId: string;
-  title: string;
-  meta: string;
+  sessionId: string
+  title: string
+  meta: string
   /** Soft need whisper — omit when title already carries the need */
-  tag?: string | null;
-  hero?: HeroVariant;
-  icon: 'eyes' | 'palm' | 'focus' | 'shake' | 'reset' | 'name' | 'walk' | 'wrists' | 'neck' | 'exit' | 'moon' | 'unwind';
-};
+  tag?: string | null
+  hero?: HeroVariant
+  icon:
+    | 'eyes'
+    | 'palm'
+    | 'focus'
+    | 'shake'
+    | 'reset'
+    | 'name'
+    | 'walk'
+    | 'wrists'
+    | 'neck'
+    | 'exit'
+    | 'moon'
+    | 'unwind'
+}
 
 export type FeaturedContent = {
-  tag: string;
-  mins: string;
-  title: string;
-  personal: string;
-  sub: string;
-  sessionId: string;
-};
+  tag: string
+  mins: string
+  title: string
+  personal: string
+  sub: string
+  sessionId: string
+}
 
 export type BandHome = {
-  when: string;
-  h1: string;
-  h1Em: string;
-  momentLine: string;
-  exitLine: string;
-  exitCta: string;
+  when: string
+  h1: string
+  h1Em: string
+  momentLine: string
+  exitLine: string
+  exitCta: string
   /** Exit CTA session — kind exit time-aware */
-  exitSessionId: string;
-  rails: RailId[];
-  defaultNeed: NeedId;
-  featured: FeaturedContent;
-};
+  exitSessionId: string
+  rails: RailId[]
+  defaultNeed: NeedId
+  featured: FeaturedContent
+}
 
 export const NEED_CHIPS: { id: NeedId; label: string }[] = [
   { id: 'eyes', label: 'Eyes' },
@@ -50,14 +62,14 @@ export const NEED_CHIPS: { id: NeedId; label: string }[] = [
   { id: 'between', label: 'Between calls' },
   { id: 'unwind', label: 'Unwind' },
   { id: 'sleep', label: 'Sleep' },
-];
+]
 
 export const RAIL_META: Record<RailId, { title: string; span?: string }> = {
   between: { title: 'Between the calls' },
   eyes: { title: 'Eyes & focus' },
   body: { title: 'Body returning' },
   quiet: { title: 'Toward quieter' },
-};
+}
 
 /** Chip → featured + rail re-rank */
 export const NEED_FEATURED: Record<
@@ -134,7 +146,7 @@ export const NEED_FEATURED: Record<
     moment: 'Wind Down — three quieter minutes before rest.',
     railOrder: ['quiet'],
   },
-};
+}
 
 export const BAND_HOME: Record<TimeBand, BandHome> = {
   dawn: {
@@ -232,7 +244,7 @@ export const BAND_HOME: Record<TimeBand, BandHome> = {
       sessionId: 'demo-night-breathe',
     },
   },
-};
+}
 
 /** One editorial hero per rail; need-tags quiet when title carries need.
  * Heroes only from final 12 (SPEC-P1-LIBRARY-CAP) — micros never Threshold rail tiles. */
@@ -326,7 +338,7 @@ export const RAIL_TILES: Record<RailId, HomeTile[]> = {
       icon: 'unwind',
     },
   ],
-};
+}
 
 /** Soft Listening — Kit-tied only; audio required (SPEC forbids fake catalogue). */
 export const SOFT_LISTENING = [
@@ -337,52 +349,52 @@ export const SOFT_LISTENING = [
     kitTied: true as const,
     sessionId: 'listen-kit-soft',
   },
-] as const;
+] as const
 
 /**
  * Time-gated rails + chip re-rank.
  * Dawn/midday/afternoon: max 2 workday rails; quiet only evening·night or Sleep/Unwind chip.
  */
 export function resolveRails(band: TimeBand, need: NeedId, chipDriven: boolean): RailId[] {
-  const bandDef = BAND_HOME[band];
-  const workday = band === 'dawn' || band === 'midday' || band === 'afternoon';
-  const eveningish = band === 'evening' || band === 'night';
+  const bandDef = BAND_HOME[band]
+  const workday = band === 'dawn' || band === 'midday' || band === 'afternoon'
+  const eveningish = band === 'evening' || band === 'night'
 
   if (need === 'sleep' || need === 'unwind') {
-    return NEED_FEATURED[need].railOrder.slice(0, 2);
+    return NEED_FEATURED[need].railOrder.slice(0, 2)
   }
 
   if (!chipDriven) {
-    return bandDef.rails.slice(0, workday ? 2 : 2);
+    return bandDef.rails.slice(0, workday ? 2 : 2)
   }
 
-  const order = NEED_FEATURED[need].railOrder;
-  const allowed = new Set(bandDef.rails);
+  const order = NEED_FEATURED[need].railOrder
+  const allowed = new Set(bandDef.rails)
 
   if (workday) {
     if (band === 'dawn') {
       if (need === 'walks') {
-        const second = bandDef.rails[0] === 'body' ? 'eyes' : bandDef.rails[0];
-        return ['body', second].slice(0, 2) as RailId[];
+        const second = bandDef.rails[0] === 'body' ? 'eyes' : bandDef.rails[0]
+        return ['body', second].slice(0, 2) as RailId[]
       }
-      const primary = (order.find((r) => r !== 'quiet') || 'eyes') as RailId;
-      const second = (bandDef.rails.find((r) => r !== primary) || bandDef.rails[0]) as RailId;
-      return [primary, second].filter((v, i, a) => a.indexOf(v) === i).slice(0, 2) as RailId[];
+      const primary = (order.find((r) => r !== 'quiet') || 'eyes') as RailId
+      const second = (bandDef.rails.find((r) => r !== primary) || bandDef.rails[0]) as RailId
+      return [primary, second].filter((v, i, a) => a.indexOf(v) === i).slice(0, 2) as RailId[]
     }
     // midday / afternoon
-    let show = order.filter((r) => allowed.has(r) || r === 'body').slice(0, 2) as RailId[];
+    let show = order.filter((r) => allowed.has(r) || r === 'body').slice(0, 2) as RailId[]
     if (show.length < 2) {
       for (const r of bandDef.rails) {
-        if (!show.includes(r) && show.length < 2) show.push(r);
+        if (!show.includes(r) && show.length < 2) show.push(r)
       }
     }
-    return show.filter((r) => r !== 'quiet').slice(0, 2);
+    return show.filter((r) => r !== 'quiet').slice(0, 2)
   }
 
   // evening / night
-  let show = order.filter((r) => r === 'quiet' || allowed.has(r)).slice(0, 2) as RailId[];
-  if (eveningish && !show.includes('quiet')) show.push('quiet');
-  return [...new Set(show)].slice(0, 2) as RailId[];
+  let show = order.filter((r) => r === 'quiet' || allowed.has(r)).slice(0, 2) as RailId[]
+  if (eveningish && !show.includes('quiet')) show.push('quiet')
+  return [...new Set(show)].slice(0, 2) as RailId[]
 }
 
 export function resolveFeatured(
@@ -391,7 +403,7 @@ export function resolveFeatured(
   chipDriven: boolean
 ): { featured: FeaturedContent; momentLine: string } {
   if (chipDriven) {
-    const n = NEED_FEATURED[need];
+    const n = NEED_FEATURED[need]
     return {
       featured: {
         tag: n.tag,
@@ -402,8 +414,8 @@ export function resolveFeatured(
         sessionId: n.sessionId,
       },
       momentLine: n.moment,
-    };
+    }
   }
-  const b = BAND_HOME[band];
-  return { featured: b.featured, momentLine: b.momentLine };
+  const b = BAND_HOME[band]
+  return { featured: b.featured, momentLine: b.momentLine }
 }

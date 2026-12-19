@@ -7,8 +7,23 @@ import source from './yoga-voice-source.json'
 import type { VoiceSession, VoiceStep } from './voiceSessions'
 
 const clipText = (id: string) => (source.clips as Record<string, { text: string }>)[id]?.text ?? ''
-const step = (key: string, name: string, sec: number, side: VoiceStep['side'], enter: string, hold?: string): VoiceStep => ({
-  key, name, sec, art: null, side, enter, cue: clipText(enter), hold, holdAtSec: hold ? Math.round(sec / 2) : undefined,
+const step = (
+  key: string,
+  name: string,
+  sec: number,
+  side: VoiceStep['side'],
+  enter: string,
+  hold?: string
+): VoiceStep => ({
+  key,
+  name,
+  sec,
+  art: null,
+  side,
+  enter,
+  cue: clipText(enter),
+  hold,
+  holdAtSec: hold ? Math.round(sec / 2) : undefined,
 })
 
 export const POSE_MOTION_DEMO: VoiceSession = {
