@@ -5,7 +5,7 @@ async function clickIfPresent(
   locator: import('@playwright/test').Locator
 ) {
   try {
-    await locator.click({ timeout: 5000 })
+    await locator.click({ timeout: 600 })
     return true
   } catch {
     return false
@@ -27,7 +27,10 @@ test.describe('onboarding guest', () => {
       /skip/i,
     ]
 
+    const homeOrProgress = page.getByText(/Home|Progress/i).first()
+
     for (let i = 0; i < 6; i++) {
+      if (await homeOrProgress.isVisible().catch(() => false)) break
       let clicked = false
       for (const label of labels) {
         const byRole = page.getByRole('button', { name: label }).first()
@@ -45,7 +48,6 @@ test.describe('onboarding guest', () => {
       await page.waitForTimeout(400)
     }
 
-    const homeOrProgress = page.getByText(/Home|Progress/i).first()
     await expect(homeOrProgress).toBeVisible({ timeout: 15_000 })
   })
 })
