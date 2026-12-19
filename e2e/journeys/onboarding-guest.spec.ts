@@ -5,7 +5,7 @@ async function clickIfPresent(
   locator: import('@playwright/test').Locator
 ) {
   try {
-    await locator.click({ timeout: 600 })
+    await locator.click({ timeout: 1500 })
     return true
   } catch {
     return false
@@ -17,17 +17,18 @@ test.describe('onboarding guest', () => {
     await page.goto('/')
     await expect(page.locator('body')).toBeVisible()
 
-    // Best-effort click-through if onboarding is shown
+    const homeOrProgress = page.getByText(/Home|Progress/i).first()
+
+    // Best-effort click-through if onboarding gate is shown (avoid matching static headings)
     const labels = [
-      /welcome/i,
-      /continue/i,
+      /skip for now/i,
+      /^skip$/i,
       /start free/i,
       /enter studio/i,
+      /^start$/i,
+      /continue/i,
       /get started/i,
-      /skip/i,
     ]
-
-    const homeOrProgress = page.getByText(/Home|Progress/i).first()
 
     for (let i = 0; i < 6; i++) {
       if (await homeOrProgress.isVisible().catch(() => false)) break

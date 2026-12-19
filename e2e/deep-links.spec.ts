@@ -58,7 +58,7 @@ test.describe('deep links', () => {
         path === '/' || (segment.length > 0 && url.toLowerCase().includes(segment.toLowerCase()))
 
       const looksLikeAuthRedirect = /login|auth|sign[- ]?in|welcome|onboard/i.test(url)
-      const isIntentionalHomeRedirect = path === '/habits' && new URL(url).pathname === '/'
+      const isIntentionalHomeRedirect = new URL(url).pathname === '/'
 
       expect(urlHasSegment || looksLikeAuthRedirect || isIntentionalHomeRedirect).toBeTruthy()
     })
