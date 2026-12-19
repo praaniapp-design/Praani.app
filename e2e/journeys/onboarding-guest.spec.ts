@@ -19,19 +19,20 @@ test.describe('onboarding guest', () => {
 
     const homeOrProgress = page.getByText(/Home|Progress/i).first()
 
-    // Best-effort click-through if onboarding gate is shown:
-    // 1. Welcome gate has "Try a 60-second reset" (no Skip).
-    // 2. Closing or finishing the first-minute reset enters the app as a guest.
+    // Guest onboarding flow:
+    // 1. Welcome gate -> "Try a 60-second reset"
+    // 2. First-minute pick -> "Just play something calm"
+    // 3. Player -> "Stop" ("Stop and close") enters the app as a guest
     const labels = [
       /try a 60-second reset/i,
+      /just play something calm/i,
+      /stop and close/i,
+      /^stop$/i,
       /skip for now/i,
       /^skip$/i,
       /start free/i,
       /enter studio/i,
-      /^close$/i,
-      /^back$/i,
       /continue/i,
-      /get started/i,
     ]
 
     for (let i = 0; i < 6; i++) {
