@@ -19,13 +19,17 @@ test.describe('onboarding guest', () => {
 
     const homeOrProgress = page.getByText(/Home|Progress/i).first()
 
-    // Best-effort click-through if onboarding gate is shown (avoid matching static headings)
+    // Best-effort click-through if onboarding gate is shown:
+    // 1. Welcome gate has "Try a 60-second reset" (no Skip).
+    // 2. Closing or finishing the first-minute reset enters the app as a guest.
     const labels = [
+      /try a 60-second reset/i,
       /skip for now/i,
       /^skip$/i,
       /start free/i,
       /enter studio/i,
-      /^start$/i,
+      /^close$/i,
+      /^back$/i,
       /continue/i,
       /get started/i,
     ]
@@ -46,7 +50,7 @@ test.describe('onboarding guest', () => {
         }
       }
       if (!clicked) break
-      await page.waitForTimeout(400)
+      await page.waitForTimeout(500)
     }
 
     await expect(homeOrProgress).toBeVisible({ timeout: 15_000 })
