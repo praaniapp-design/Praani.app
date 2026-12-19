@@ -37,6 +37,7 @@ const buzz = (kind: 'step' | 'switch' | 'done') => {
 export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onComplete: () => void) {
   const mixRef = useRef(mix)
   mixRef.current = mix
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const player = useMemo(() => new VoicePlayer(), [session.id])
   const readyRef = useRef(false)
   const completeRef = useRef(onComplete)
@@ -58,6 +59,7 @@ export function useVoiceSessionRun(session: VoiceSession, mix: VoiceMix, onCompl
         })),
         {}
       ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [session.id]
   )
 

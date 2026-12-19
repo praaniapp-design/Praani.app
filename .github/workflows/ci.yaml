@@ -118,6 +118,8 @@ jobs:
         run: npm run build:web
         env:
           NODE_OPTIONS: --openssl-legacy-provider
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
       - name: Verify PWA artifacts
         run: |
           test -f dist/index.html

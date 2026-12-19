@@ -200,7 +200,12 @@ export async function startMembershipCheckout(
   if (verifyErr || !verified?.ok || !verified.paymentId) {
     const recovered = await recoverOpenPayment(supabase)
     if (recovered !== 'captured') {
-      const capturedAnyway = await pollForCapturedPayment(supabase, payment.razorpay_order_id, 8, 1500)
+      const capturedAnyway = await pollForCapturedPayment(
+        supabase,
+        payment.razorpay_order_id,
+        8,
+        1500
+      )
       if (!capturedAnyway) {
         throw new Error(
           await edgeFunctionErrorMessage(
@@ -437,11 +442,7 @@ async function invokeClaimFn(
     if (ctx && typeof ctx.json === 'function') {
       payload = await ctx.json().catch(() => null)
     }
-    throw new ClaimError(
-      payload?.error ?? error.message ?? 'Claim failed',
-      payload?.fields,
-      status
-    )
+    throw new ClaimError(payload?.error ?? error.message ?? 'Claim failed', payload?.fields, status)
   }
   if (!payload?.ok) {
     throw new ClaimError(payload?.error ?? 'Claim failed', payload?.fields)

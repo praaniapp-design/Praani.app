@@ -43,7 +43,7 @@ import { qaNow } from '../utils/qaNow'
 import { LockGlyph } from '../components/LockGlyph'
 import { useEntitlement } from '../../hooks/useEntitlement'
 import { openMembershipScreen } from '../../services/billing/membershipNav'
-import { canPlayProgramDay, entitlementOpen, freeDaysFor, type Entitlement } from '../logic/access'
+import { canPlayProgramDay, freeDaysFor, type Entitlement } from '../logic/access'
 
 type Nav = StackNavigationProp<MainStackParamList, 'Program'>
 type Phase = 'overview' | 'intro' | 'reset' | 'action' | 'dayDone' | 'complete'

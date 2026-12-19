@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -45,7 +44,11 @@ import { PraaniLogo } from '../../components/brand/PraaniLogo'
 import { MobileOtpPanel } from '../../components/auth/MobileOtpPanel'
 import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 import { SignInScreen } from '../../components/auth/SignInScreen'
-import { GoogleReturn, isGoogleAuthUser, oauthCallbackPending } from '../../services/auth/googleIdentity'
+import {
+  GoogleReturn,
+  isGoogleAuthUser,
+  oauthCallbackPending,
+} from '../../services/auth/googleIdentity'
 import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
 import { PraaniBudsStep } from '../../components/onboarding/PraaniBudsStep'
 import { MomentNowFlow } from '../../moment/next/components/MomentNowFlow'
@@ -136,7 +139,10 @@ export default function OnboardingFlow() {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return
     const host = window.location.hostname
-    if ((host === 'localhost' || host === '127.0.0.1') && new URLSearchParams(window.location.search).get('preview') === 'signin') {
+    if (
+      (host === 'localhost' || host === '127.0.0.1') &&
+      new URLSearchParams(window.location.search).get('preview') === 'signin'
+    ) {
       setStep('signIn')
     }
   }, [])
@@ -148,7 +154,11 @@ export default function OnboardingFlow() {
       return undefined
     }
     let cancelled = false
-    const timer = oauthResolving ? setTimeout(() => { if (!cancelled) setOauthResolving(false) }, 4000) : null
+    const timer = oauthResolving
+      ? setTimeout(() => {
+          if (!cancelled) setOauthResolving(false)
+        }, 4000)
+      : null
     void supabase.auth.getSession().then(({ data }) => {
       if (cancelled) return
       if (isGoogleAuthUser(data.session?.user)) {

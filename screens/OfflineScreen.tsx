@@ -172,8 +172,8 @@ export default function OfflineScreen(): React.ReactElement {
           </Text>
         ) : null}
         <Text variant="caption" tone="secondary" style={{ marginTop: 20 }}>
-          Saved audio lives in this browser on this phone. Clearing site data removes it.{' '}
-          Resets you have not saved still need a connection.
+          Saved audio lives in this browser on this phone. Clearing site data removes it. Resets you
+          have not saved still need a connection.
         </Text>
       </Screen>
     </View>

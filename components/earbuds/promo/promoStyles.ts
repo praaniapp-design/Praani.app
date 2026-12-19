@@ -22,7 +22,9 @@ export const ps = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: GOLD,
     ...(Platform.OS === 'web'
-      ? ({ backgroundImage: 'linear-gradient(135deg,#F2DBA8 0%,#E9C98B 55%,#C9A563 100%)' } as object)
+      ? ({
+          backgroundImage: 'linear-gradient(135deg,#F2DBA8 0%,#E9C98B 55%,#C9A563 100%)',
+        } as object)
       : {}),
   },
   ctaT: { color: '#14261F', fontFamily: 'Inter_700Bold', fontSize: 14, letterSpacing: 0.2 },
@@ -33,7 +35,9 @@ export const ps = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(233,201,139,.38)',
     ...(Platform.OS === 'web'
-      ? ({ boxShadow: '0 22px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)' } as object)
+      ? ({
+          boxShadow: '0 22px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)',
+        } as object)
       : {}),
   },
 })

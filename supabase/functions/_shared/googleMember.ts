@@ -156,27 +156,49 @@ export async function ensureGoogleMember(
   }
 
   const username = googleMemberUsername(user.id)
-  const { error: insertErr } = await admin.from('member_accounts').insert({
-    user_id: user.id,
-    username,
-    full_name: name || null,
-    auth_email: email,
-    auth_provider: 'google',
-    last_install_id: install || null,
-  })
+  const { error: insertErr } = await admin.from('member_accounts').upsert(
+    {
+      user_id: user.id,
+      username,
+      full_name: name || null,
+      auth_email: email,
+      auth_provider: 'google',
+      last_install_id: install || null,
+    },
+    { onConflict: 'user_id', ignoreDuplicates: true }
+  )
   if (insertErr) {
-    console.error('ensureGoogleMember: insert failed', insertErr.message)
+    const isDuplicate =
+      insertErr.code === '23505' ||
+      String(insertErr.message ?? '')
+        .toLowerCase()
+        .includes('duplicate key')
+    if (!isDuplicate) {
+      console.error('ensureGoogleMember: insert failed', insertErr.message)
+      return { ok: false, error: 'Could not create your account.', status: 500 }
+    }
+  }
+
+  const { data: saved, error: reloadErr } = await admin
+    .from('member_accounts')
+    .select(
+      'user_id, username, full_name, organization_name, member_type, work_email, auth_email, reminder_mobile, billing_mobile'
+    )
+    .eq('user_id', user.id)
+    .maybeSingle()
+  if (reloadErr || !saved?.user_id) {
+    console.error('ensureGoogleMember: reload failed', reloadErr?.message ?? 'missing row')
     return { ok: false, error: 'Could not create your account.', status: 500 }
   }
 
   return {
     ok: true,
-    username,
-    fullName: name || null,
-    organizationName: null,
-    memberType: null,
-    workEmail: null,
+    username: String(saved.username ?? username),
+    fullName: asText(saved.full_name) || name || null,
+    organizationName: asText(saved.organization_name),
+    memberType: asText(saved.member_type),
+    workEmail: asText(saved.work_email),
     authEmail: email,
-    needsMobile: true,
+    needsMobile: memberNeedsMobile(saved),
   }
 }

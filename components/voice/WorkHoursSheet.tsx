@@ -7,18 +7,34 @@ import { fmtMin } from '../../services/voice/workHours'
 
 const C = Theme.color
 
-function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+function Stepper({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: number
+  onChange: (v: number) => void
+}) {
   return (
     <View style={s.stepRow}>
       <Text variant="body">{label}</Text>
       <View style={s.stepper}>
-        <PressScale onPress={() => onChange(value - 30)} accessibilityLabel={`${label} 30 minutes earlier`} style={s.stepBtn}>
+        <PressScale
+          onPress={() => onChange(value - 30)}
+          accessibilityLabel={`${label} 30 minutes earlier`}
+          style={s.stepBtn}
+        >
           <Text variant="heading">−</Text>
         </PressScale>
         <Text variant="body" style={s.stepVal}>
           {fmtMin(value)}
         </Text>
-        <PressScale onPress={() => onChange(value + 30)} accessibilityLabel={`${label} 30 minutes later`} style={s.stepBtn}>
+        <PressScale
+          onPress={() => onChange(value + 30)}
+          accessibilityLabel={`${label} 30 minutes later`}
+          style={s.stepBtn}
+        >
           <Text variant="heading">+</Text>
         </PressScale>
       </View>
@@ -27,7 +43,17 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
 }
 
 /** Adjust desk time: desk sessions inside it, full sessions outside it. */
-export function WorkHoursSheet({ visible, onClose, wh, onChange }: { visible: boolean; onClose: () => void; wh: WorkHours; onChange: (w: WorkHours) => void }) {
+export function WorkHoursSheet({
+  visible,
+  onClose,
+  wh,
+  onChange,
+}: {
+  visible: boolean
+  onClose: () => void
+  wh: WorkHours
+  onChange: (w: WorkHours) => void
+}) {
   const weekdays = wh.days.length === 5
   const clampStart = (v: number) => Math.min(Math.max(v, 4 * 60), wh.endMin - 120)
   const clampEnd = (v: number) => Math.max(Math.min(v, 22 * 60), wh.startMin + 120)
@@ -38,8 +64,16 @@ export function WorkHoursSheet({ visible, onClose, wh, onChange }: { visible: bo
         Short desk moves appear inside these hours. Fuller sessions appear outside them.
       </Text>
       <View style={{ marginTop: 20 }}>
-        <Stepper label="Start" value={wh.startMin} onChange={(v) => onChange({ ...wh, startMin: clampStart(v) })} />
-        <Stepper label="Finish" value={wh.endMin} onChange={(v) => onChange({ ...wh, endMin: clampEnd(v) })} />
+        <Stepper
+          label="Start"
+          value={wh.startMin}
+          onChange={(v) => onChange({ ...wh, startMin: clampStart(v) })}
+        />
+        <Stepper
+          label="Finish"
+          value={wh.endMin}
+          onChange={(v) => onChange({ ...wh, endMin: clampEnd(v) })}
+        />
       </View>
       <View style={s.days}>
         {[
@@ -66,12 +100,30 @@ export function WorkHoursSheet({ visible, onClose, wh, onChange }: { visible: bo
 }
 
 const s = StyleSheet.create({
-  stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 56,
+  },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  stepBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: C.chip },
+  stepBtn: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
+    backgroundColor: C.chip,
+  },
   stepVal: { minWidth: 76, textAlign: 'center' },
   days: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  dayChip: { alignItems: 'center', justifyContent: 'center', borderRadius: Theme.radius.pill, borderWidth: 1, minHeight: 44 },
+  dayChip: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Theme.radius.pill,
+    borderWidth: 1,
+    minHeight: 44,
+  },
   dayOn: { backgroundColor: C.accentSoft, borderColor: 'rgba(143,209,168,0.35)' },
   dayOff: { backgroundColor: C.chip, borderColor: C.hairline },
 })

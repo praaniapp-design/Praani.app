@@ -50,6 +50,7 @@ type Props = {
   route: RouteProp<MainStackParamList, 'GuidedVideoHome'>
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function resolvePlaylistId(raw?: string): GuidedPlaylistId | undefined {
   if (
     raw === 'calm_down_playlist' ||
@@ -80,6 +81,7 @@ function resolvePlaylistId(raw?: string): GuidedPlaylistId | undefined {
   return undefined
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function resolveLibrary(raw?: string): GuidedLibraryId | undefined {
   if (
     raw === 'yoga' ||
@@ -93,6 +95,7 @@ function resolveLibrary(raw?: string): GuidedLibraryId | undefined {
   return undefined
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function PlaylistView({
   playlistId,
   navigation,
@@ -473,6 +476,7 @@ function hubPresentation(library?: GuidedLibraryId): {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function HubView({
   navigation,
   tabPad,
@@ -558,10 +562,7 @@ function HubView({
   )
 }
 
-export function GuidedVideoHomeScreen({
-  navigation,
-  route: _route,
-}: Props): React.ReactElement {
+export function GuidedVideoHomeScreen({ navigation, route: _route }: Props): React.ReactElement {
   const tabPad = useStudioHubTabBarPadding(40)
 
   return (

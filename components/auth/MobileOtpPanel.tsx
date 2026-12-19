@@ -78,7 +78,9 @@ type Props = {
   showBrand?: boolean
 }
 
-export function MobileOtpPanel(props: React.ComponentProps<typeof MobileOtpPanelInner>): React.ReactElement | null {
+export function MobileOtpPanel(
+  props: React.ComponentProps<typeof MobileOtpPanelInner>
+): React.ReactElement | null {
   // Phone OTP is off: no screen may ask for a mobile number to sign in.
   if (!phoneOtpEnabled) return null
   return <MobileOtpPanelInner {...props} />

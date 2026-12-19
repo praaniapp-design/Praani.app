@@ -8,7 +8,12 @@ export async function loadWorkHours(): Promise<WorkHours> {
     const raw = await AsyncStorage.getItem(KEY)
     if (!raw) return DEFAULT_WORK_HOURS
     const p = JSON.parse(raw) as Partial<WorkHours>
-    if (typeof p.startMin === 'number' && typeof p.endMin === 'number' && p.endMin > p.startMin && Array.isArray(p.days)) {
+    if (
+      typeof p.startMin === 'number' &&
+      typeof p.endMin === 'number' &&
+      p.endMin > p.startMin &&
+      Array.isArray(p.days)
+    ) {
       return { startMin: p.startMin, endMin: p.endMin, days: p.days }
     }
   } catch {}
@@ -28,5 +33,7 @@ export function fmtMin(m: number): string {
 export function describeWorkHours(w: WorkHours): string {
   const wk = [1, 2, 3, 4, 5].every((d) => w.days.includes(d)) && w.days.length === 5
   const all = w.days.length === 7
-  return `${wk ? 'Mon–Fri' : all ? 'Every day' : 'Your days'}, ${fmtMin(w.startMin)} to ${fmtMin(w.endMin)}`
+  return `${wk ? 'Mon–Fri' : all ? 'Every day' : 'Your days'}, ${fmtMin(w.startMin)} to ${fmtMin(
+    w.endMin
+  )}`
 }

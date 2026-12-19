@@ -1,7 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { clearPendingEntryPath } from '../utils/pendingEntryPath'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Animated,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
@@ -52,7 +60,12 @@ import {
   saveJoinIdentity,
   saveReminderMobile,
 } from '../services/billing/memberAuth'
-import { GoogleReturn, isGoogleAuthUser, isGoogleMemberUsername, oauthCallbackPending } from '../services/auth/googleIdentity'
+import {
+  GoogleReturn,
+  isGoogleAuthUser,
+  isGoogleMemberUsername,
+  oauthCallbackPending,
+} from '../services/auth/googleIdentity'
 import { SignInScreen } from '../components/auth/SignInScreen'
 import {
   getPhoneOtpSession,
@@ -534,6 +547,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     return () => {
       if (timer) clearTimeout(timer)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refresh])
 
   const resolveInstallId = async () => installId || (await getOrCreateInstallId())
@@ -1564,7 +1578,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
 
   if (hydrating) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0B1411', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: '#0B1411',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 14,
+        }}
+      >
         <ActivityIndicator color="#8FD1A8" />
         {oauthPending ? (
           <Text style={{ color: '#9DB0A6', fontSize: 15 }}>Signing you in…</Text>
@@ -1690,7 +1712,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                   </Text>
                 </View>
               ) : null}
-              {flow === 'details' && Object.keys(fieldErrors).filter((k) => k !== 'plan').length > 0 ? (
+              {flow === 'details' &&
+              Object.keys(fieldErrors).filter((k) => k !== 'plan').length > 0 ? (
                 <Text style={styles.error} accessibilityRole="alert">
                   {C.errors.fixHighlighted}
                 </Text>
@@ -1720,7 +1743,8 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                       accessibilityRole="button"
                     >
                       <Text style={styles.standardLinkText}>
-                        {C.alreadyRegistered} <Text style={{ color: PraaniTheme.primary }}>{C.signIn}</Text>
+                        {C.alreadyRegistered}{' '}
+                        <Text style={{ color: PraaniTheme.primary }}>{C.signIn}</Text>
                       </Text>
                     </Pressable>
                   ) : null}
@@ -2008,37 +2032,37 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                 helper="Shown on your payment receipt."
               />
               {phoneOtpEnabled ? (
-              <FormField
-                label={phoneOtpVerifiedPhone || isPro ? C.fields.verifiedMobile : C.fields.mobile}
-                value={mobile}
-                onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
-                keyboardType="number-pad"
-                maxLength={10}
-                readOnly={Boolean(phoneOtpVerifiedPhone) || isPro}
-                required={!googleSignedIn}
-                error={fieldErrors.mobile}
-                helper={
-                  googleSignedIn
-                    ? undefined
-                    : phoneOtpVerifiedPhone || isPro
-                    ? C.mobileReadOnlyHint
-                    : C.mobileVerifyHint
-                }
-              />
+                <FormField
+                  label={phoneOtpVerifiedPhone || isPro ? C.fields.verifiedMobile : C.fields.mobile}
+                  value={mobile}
+                  onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
+                  keyboardType="number-pad"
+                  maxLength={10}
+                  readOnly={Boolean(phoneOtpVerifiedPhone) || isPro}
+                  required={!googleSignedIn}
+                  error={fieldErrors.mobile}
+                  helper={
+                    googleSignedIn
+                      ? undefined
+                      : phoneOtpVerifiedPhone || isPro
+                      ? C.mobileReadOnlyHint
+                      : C.mobileVerifyHint
+                  }
+                />
               ) : null}
             </FormSection>
 
             {memberType === 'corporate' ? (
               <FormSection title={C.sectionOrganization}>
                 {phoneOtpEnabled ? (
-                <FormField
-                  label={C.fields.organization}
-                  value={organization}
-                  onChangeText={setOrganization}
-                  autoCapitalize="words"
-                  required
-                  error={fieldErrors.organization}
-                />
+                  <FormField
+                    label={C.fields.organization}
+                    value={organization}
+                    onChangeText={setOrganization}
+                    autoCapitalize="words"
+                    required
+                    error={fieldErrors.organization}
+                  />
                 ) : null}
                 <FormField
                   label={C.fields.workEmail}
@@ -2089,6 +2113,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
   )
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function StepRail({ active }: { active: 'plan' | 'details' | 'pay' }): React.ReactElement {
   const steps: Array<{ id: 'plan' | 'details' | 'pay'; label: string }> = [
     { id: 'plan', label: C.steps.plan },

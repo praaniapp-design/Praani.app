@@ -14,7 +14,13 @@ import { resetYoga } from '../../redux/yogaSlice'
 import { cancelNativeReminders } from '../notifications/nativeReminders'
 
 /** Local keys that hold practice or preference data. Anything not matched here is left alone. */
-const LOCAL_PREFIXES = ['praani.', 'praani_reminders', 'praani_last_streak', 'praani_morning', 'praani_wind_down']
+const LOCAL_PREFIXES = [
+  'praani.',
+  'praani_reminders',
+  'praani_last_streak',
+  'praani_morning',
+  'praani_wind_down',
+]
 /** Kept: they are about being signed in on this device, not about practice. */
 const KEEP = ['praani_phone_otp_session', 'praani_join_install_pending', 'praani.qaNow']
 

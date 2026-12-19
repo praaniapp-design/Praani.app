@@ -65,38 +65,38 @@ export default function DeskBodyScreen(): React.ReactElement {
       testID="desk-screen"
     >
       {STRETCH_HOME_ENABLED ? (
-      <Rise i={1} style={ui.section}>
-        <PressScale
-          onPress={() => nav.navigate('Stretches')}
-          accessibilityLabel="Desk stretches with pictures, three minutes"
-          testID="desk-open-stretches"
-          style={s.banner}
-        >
-          <Image
-            source={require('../../../assets/images/stretches/reach.jpg')}
-            style={s.fill}
-            resizeMode="cover"
-            accessible={false}
-          />
-          <LinearGradient
-            colors={['rgba(11,20,17,0.1)', 'rgba(11,20,17,0.92)']}
-            start={{ x: 0.3, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={{ marginLeft: 'auto', width: '58%' }}>
-            <Text variant="eyebrow" tone="accent">
-              No voice · 3 min
-            </Text>
-            <Text variant="heading" style={{ marginTop: 6, fontSize: 20, lineHeight: 25 }}>
-              Desk stretches
-            </Text>
-            <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
-              Six painted moves, plus eye and posture breaks.
-            </Text>
-          </View>
-        </PressScale>
-      </Rise>
+        <Rise i={1} style={ui.section}>
+          <PressScale
+            onPress={() => nav.navigate('Stretches')}
+            accessibilityLabel="Desk stretches with pictures, three minutes"
+            testID="desk-open-stretches"
+            style={s.banner}
+          >
+            <Image
+              source={require('../../../assets/images/stretches/reach.jpg')}
+              style={s.fill}
+              resizeMode="cover"
+              accessible={false}
+            />
+            <LinearGradient
+              colors={['rgba(11,20,17,0.1)', 'rgba(11,20,17,0.92)']}
+              start={{ x: 0.3, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={{ marginLeft: 'auto', width: '58%' }}>
+              <Text variant="eyebrow" tone="accent">
+                No voice · 3 min
+              </Text>
+              <Text variant="heading" style={{ marginTop: 6, fontSize: 20, lineHeight: 25 }}>
+                Desk stretches
+              </Text>
+              <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
+                Six painted moves, plus eye and posture breaks.
+              </Text>
+            </View>
+          </PressScale>
+        </Rise>
       ) : null}
       <Rise i={1} style={ui.section}>
         <View style={ui.grid}>

@@ -3,7 +3,7 @@
  */
 import { STRETCH_PLAN_IDS } from './stretchPlan'
 
-export { STRETCH_PLAN_IDS as DESK_SESSION_COURSE_IDS } from './stretchPlan'
+export const DESK_SESSION_COURSE_IDS = STRETCH_PLAN_IDS
 
 export type DeskSessionCourseId = (typeof STRETCH_PLAN_IDS)[number]
 

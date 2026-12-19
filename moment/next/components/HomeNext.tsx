@@ -345,11 +345,6 @@ export function ToolsRow({ onOpen, now }: { onOpen: (id: ToolId) => void; now?: 
   )
 }
 
-const toolWeb = {
-  backgroundImage: 'linear-gradient(160deg, rgba(143,209,168,0.08) 0%, rgba(20,35,29,0) 60%)',
-  boxShadow: '0 10px 26px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.05)',
-} as object
-
 const s = StyleSheet.create({
   mb: {
     flexDirection: 'row',

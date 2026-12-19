@@ -7,14 +7,14 @@ function bytesToB64(bytes: Uint8Array): string {
   return btoa(s)
 }
 
-function b64ToBytes(b64: string): Uint8Array {
+function b64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
   const s = atob(b64)
   const out = new Uint8Array(s.length)
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i)
   return out
 }
 
-async function derive(secret: string, salt: Uint8Array): Promise<Uint8Array> {
+async function derive(secret: string, salt: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
   const key = await crypto.subtle.importKey(
     'raw',
     new TextEncoder().encode(secret),
@@ -39,8 +39,14 @@ export async function hashSecret(secret: string): Promise<string> {
 export async function verifySecret(secret: string, stored: string): Promise<boolean> {
   const parts = stored.split('$')
   if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false
-  const salt = b64ToBytes(parts[2])
-  const expected = b64ToBytes(parts[3])
+  let salt: Uint8Array<ArrayBuffer>
+  let expected: Uint8Array<ArrayBuffer>
+  try {
+    salt = b64ToBytes(parts[2])
+    expected = b64ToBytes(parts[3])
+  } catch {
+    return false
+  }
   const actual = await derive(secret, salt)
   if (actual.length !== expected.length) return false
   let diff = 0

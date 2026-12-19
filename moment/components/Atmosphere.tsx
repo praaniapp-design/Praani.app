@@ -1,25 +1,54 @@
-import React, { useMemo } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
-import { isDarkPalette, type Palette, type TimeBand } from '../theme/tokens';
-import { WebDiv } from './WebDiv';
+import React, { useMemo } from 'react'
+import { Platform, StyleSheet, View } from 'react-native'
+import { isDarkPalette, type Palette, type TimeBand } from '../theme/tokens'
+import { WebDiv } from './WebDiv'
 
 type Props = {
-  palette: Palette;
-  band: TimeBand;
-};
+  palette: Palette
+  band: TimeBand
+}
 
 const STAR_SEED = [
-  [8, 12], [22, 28], [35, 8], [48, 40], [62, 18], [75, 55], [88, 22],
-  [12, 68], [28, 82], [42, 60], [55, 78], [70, 70], [85, 88], [18, 45],
-  [33, 35], [60, 48], [78, 38], [5, 90], [95, 10], [50, 15], [40, 92],
-  [15, 25], [65, 5], [90, 60], [25, 50], [45, 72], [72, 85], [58, 30],
-  [10, 55], [80, 15], [30, 10], [92, 45], [38, 20], [68, 62],
-];
+  [8, 12],
+  [22, 28],
+  [35, 8],
+  [48, 40],
+  [62, 18],
+  [75, 55],
+  [88, 22],
+  [12, 68],
+  [28, 82],
+  [42, 60],
+  [55, 78],
+  [70, 70],
+  [85, 88],
+  [18, 45],
+  [33, 35],
+  [60, 48],
+  [78, 38],
+  [5, 90],
+  [95, 10],
+  [50, 15],
+  [40, 92],
+  [15, 25],
+  [65, 5],
+  [90, 60],
+  [25, 50],
+  [45, 72],
+  [72, 85],
+  [58, 30],
+  [10, 55],
+  [80, 15],
+  [30, 10],
+  [92, 45],
+  [38, 20],
+  [68, 62],
+]
 
 export function Atmosphere({ palette, band }: Props) {
   // Studio green stays light — only paint stars on truly dark skies
-  const nightSky = band === 'night' && isDarkPalette(palette);
-  const stars = useMemo(() => STAR_SEED, []);
+  const nightSky = band === 'night' && isDarkPalette(palette)
+  const stars = useMemo(() => STAR_SEED, [])
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -78,7 +107,7 @@ export function Atmosphere({ palette, band }: Props) {
         ]}
       />
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -94,4 +123,4 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'transparent',
   },
-});
+})

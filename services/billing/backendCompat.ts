@@ -19,7 +19,9 @@ export function isBackendV2(env: Record<string, string | undefined> = process.en
 
 // The member access must be written literally: the Expo web bundler only inlines
 // process.env.EXPO_PUBLIC_* when it is read as a property, not through the whole object.
-export const BACKEND_V2 = isBackendV2({ EXPO_PUBLIC_BACKEND_V2: process.env.EXPO_PUBLIC_BACKEND_V2 })
+export const BACKEND_V2 = isBackendV2({
+  EXPO_PUBLIC_BACKEND_V2: process.env.EXPO_PUBLIC_BACKEND_V2,
+})
 
 /**
  * Delete-account function switch. Default OFF. Set EXPO_PUBLIC_DELETE_ACCOUNT_FN=true at build time

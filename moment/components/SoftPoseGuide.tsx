@@ -1,21 +1,21 @@
-import { Image, Platform, StyleSheet, View } from 'react-native';
-import type { ImageSourcePropType } from 'react-native';
-import { webStyle } from '../utils/webStyle';
-import { WebDiv } from './WebDiv';
+import { Image, Platform, StyleSheet, View } from 'react-native'
+import type { ImageSourcePropType } from 'react-native'
+import { webStyle } from '../utils/webStyle'
+import { WebDiv } from './WebDiv'
 
 type Props = {
-  source: ImageSourcePropType;
-  size?: number;
+  source: ImageSourcePropType
+  size?: number
   /** 0–1 overall opacity of the guide */
-  opacity?: number;
-};
+  opacity?: number
+}
 
 /**
  * Concept A — soft muted pose behind the progress ring.
  * Colour stays readable; timer/chrome stay primary.
  */
 export function SoftPoseGuide({ source, size = 252, opacity = 0.58 }: Props) {
-  const inner = size * 0.92;
+  const inner = size * 0.92
 
   return (
     <View
@@ -71,7 +71,8 @@ export function SoftPoseGuide({ source, size = 252, opacity = 0.58 }: Props) {
             position: 'absolute',
             inset: '22%',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(10,18,14,.22) 0%, rgba(10,18,14,.08) 55%, transparent 100%)',
+            background:
+              'radial-gradient(circle, rgba(10,18,14,.22) 0%, rgba(10,18,14,.08) 55%, transparent 100%)',
             pointerEvents: 'none',
           })}
         />
@@ -79,7 +80,7 @@ export function SoftPoseGuide({ source, size = 252, opacity = 0.58 }: Props) {
         <View style={[styles.centerDim, { opacity: 0.45 }]} />
       )}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -103,4 +104,4 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: 'rgba(10, 18, 14, 0.4)',
   },
-});
+})

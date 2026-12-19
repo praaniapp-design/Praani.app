@@ -2,7 +2,26 @@
 import fs from 'fs'
 import path from 'path'
 
-const ROOTS = ['app', 'moment', 'components', 'screens', 'data', 'services', 'utils', 'constants', 'public', 'supabase/functions', 'navigation', 'hooks', 'contexts', 'legal', 'engine', 'redux', 'types', 'navigation']
+const ROOTS = [
+  'app',
+  'moment',
+  'components',
+  'screens',
+  'data',
+  'services',
+  'utils',
+  'constants',
+  'public',
+  'supabase/functions',
+  'navigation',
+  'hooks',
+  'contexts',
+  'legal',
+  'engine',
+  'redux',
+  'types',
+  'navigation',
+]
 const BANNED = /\bfounders?\b|\bbala\b|murugan/i
 
 function walk(dir: string, out: string[]): void {
@@ -20,8 +39,11 @@ describe('no founder or personal names in shipped sources', () => {
     const files: string[] = []
     const root = path.join(__dirname, '..')
     ROOTS.forEach((r) => walk(path.join(root, r), files))
-    for (const f of ['app.json', 'App.tsx', 'App.web.tsx', 'app.config.js', 'types.tsx']) files.push(path.join(root, f))
-    const hits = files.filter((f) => fs.existsSync(f) && BANNED.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(root, f))
+    for (const f of ['app.json', 'App.tsx', 'App.web.tsx', 'app.config.js', 'types.tsx'])
+      files.push(path.join(root, f))
+    const hits = files
+      .filter((f) => fs.existsSync(f) && BANNED.test(fs.readFileSync(f, 'utf8')))
+      .map((f) => path.relative(root, f))
     expect(hits).toEqual([])
   })
 })

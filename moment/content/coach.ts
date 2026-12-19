@@ -13,7 +13,7 @@ export type CoachTheme =
   | 'no_shame'
   | 'inbox_calm'
   | 'walk'
-  | 'deep_work';
+  | 'deep_work'
 
 export const COACH_BANK: Record<CoachTheme, string[]> = {
   arrival: [
@@ -165,7 +165,7 @@ export const COACH_BANK: Record<CoachTheme, string[]> = {
     "You're allowed a clean start mid-day.",
     'Quiet first. Keys second.',
   ],
-};
+}
 
 const THEME_BY_KIND: Record<string, CoachTheme[]> = {
   breathe: ['arrival', 'shoulders', 'deep_work'],
@@ -175,7 +175,7 @@ const THEME_BY_KIND: Record<string, CoachTheme[]> = {
   transition: ['between_meetings', 'kind_exit'],
   walk: ['walk', 'afternoon_dip'],
   clear_head: ['return', 'soft_note', 'deep_work', 'inbox_calm'],
-};
+}
 
 const THEME_BY_BAND: Record<string, CoachTheme[]> = {
   dawn: ['arrival', 'deep_work'],
@@ -183,8 +183,7 @@ const THEME_BY_BAND: Record<string, CoachTheme[]> = {
   afternoon: ['afternoon_dip', 'walk'],
   evening: ['kind_exit', 'soft_note'],
   night: ['sleep_edge', 'soft_note'],
-};
-
+}
 
 /** Timed-script coach lines for the Wellness final 12. Ready-screen only — steps live on the session. */
 export const COACH_BY_ID: Record<string, string[]> = {
@@ -231,7 +230,7 @@ export const COACH_BY_ID: Record<string, string[]> = {
     "Step together. You're open.",
   ],
   'demo-clear-head': [
-    "Set one thing aside — not forever, just for now.",
+    'Set one thing aside — not forever, just for now.',
     'Name one loop quietly, then place it to the side.',
     'The rest can wait.',
     "Clear enough. Begin when you're ready.",
@@ -259,33 +258,33 @@ export const COACH_BY_ID: Record<string, string[]> = {
     'Feel both feet — or the chair.',
     "You're here. Begin when you're ready.",
   ],
-};
+}
 
 /** Pick one coach line for session ready / complete. Deterministic-ish by time bucket. */
 export function pickCoachLine(opts: {
-  kind?: string;
-  band?: string;
-  theme?: CoachTheme;
-  salt?: number;
-  sessionId?: string;
+  kind?: string
+  band?: string
+  theme?: CoachTheme
+  salt?: number
+  sessionId?: string
 }): string {
-  const locked = opts.sessionId ? COACH_BY_ID[opts.sessionId] : undefined;
+  const locked = opts.sessionId ? COACH_BY_ID[opts.sessionId] : undefined
   if (locked?.length) {
-    const idx = Math.abs(opts.salt ?? 0) % locked.length;
-    return locked[idx];
+    const idx = Math.abs(opts.salt ?? 0) % locked.length
+    return locked[idx]
   }
   const themes: CoachTheme[] = opts.theme
     ? [opts.theme]
     : [
         ...(THEME_BY_BAND[opts.band ?? ''] ?? []),
         ...(THEME_BY_KIND[opts.kind ?? ''] ?? ['arrival']),
-      ];
-  const theme = themes[Math.abs(opts.salt ?? Date.now()) % themes.length] ?? 'arrival';
-  const lines = COACH_BANK[theme];
-  const idx = Math.abs((opts.salt ?? Date.now()) + theme.length * 7) % lines.length;
-  return lines[idx];
+      ]
+  const theme = themes[Math.abs(opts.salt ?? Date.now()) % themes.length] ?? 'arrival'
+  const lines = COACH_BANK[theme]
+  const idx = Math.abs((opts.salt ?? Date.now()) + theme.length * 7) % lines.length
+  return lines[idx]
 }
 
 export function coachLineCount(): number {
-  return Object.values(COACH_BANK).reduce((n, arr) => n + arr.length, 0);
+  return Object.values(COACH_BANK).reduce((n, arr) => n + arr.length, 0)
 }

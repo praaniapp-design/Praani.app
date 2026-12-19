@@ -16,10 +16,20 @@ export function EarbudsSpotlight({
 }): React.ReactElement {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close" testID="earbuds-spotlight-scrim">
+      <Pressable
+        style={s.scrim}
+        onPress={onClose}
+        accessibilityLabel="Close"
+        testID="earbuds-spotlight-scrim"
+      >
         <Pressable style={[ps.card, s.sheet]} onPress={() => {}} testID="earbuds-spotlight">
           <View style={s.imgWrap}>
-            <Image source={HERO_IMG} style={s.img} resizeMode="cover" accessibilityIgnoresInvertColors />
+            <Image
+              source={HERO_IMG}
+              style={s.img}
+              resizeMode="cover"
+              accessibilityIgnoresInvertColors
+            />
             <LinearGradient
               colors={['rgba(15,28,23,0)', 'rgba(15,28,23,1)']}
               style={s.fade}
@@ -45,12 +55,14 @@ export function EarbudsSpotlight({
               {PROMO_COPY.includedLine}, together with every guided reset, course and practice.
             </Text>
             <View style={s.rows}>
-              {[PROMO_COPY.priceLine, PROMO_COPY.calmLine, 'Delivered to your desk or home'].map((t) => (
-                <View key={t} style={s.row}>
-                  <View style={s.dot} />
-                  <Text style={s.rowT}>{t}</Text>
-                </View>
-              ))}
+              {[PROMO_COPY.priceLine, PROMO_COPY.calmLine, 'Delivered to your desk or home'].map(
+                (t) => (
+                  <View key={t} style={s.row}>
+                    <View style={s.dot} />
+                    <Text style={s.rowT}>{t}</Text>
+                  </View>
+                )
+              )}
             </View>
             <Pressable
               onPress={onJoin}

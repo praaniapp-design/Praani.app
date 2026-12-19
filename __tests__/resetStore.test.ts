@@ -1,4 +1,9 @@
-import { doneTodaySet, loadResetLog, recordCompletion, recordOutcome } from '../moment/state/resetStore'
+import {
+  doneTodaySet,
+  loadResetLog,
+  recordCompletion,
+  recordOutcome,
+} from '../moment/state/resetStore'
 
 describe('resetStore', () => {
   it('persists completions + outcome and computes today', async () => {

@@ -17,7 +17,11 @@ describe('packs and batch-4 gating (11 of 12 voiced 2026-10-29)', () => {
     }
   })
   it('a pack stays hidden until every core reset is live', () => {
-    expect(livePacks().map((p) => p.id).sort()).toEqual(['desk-breaks', 'manager-moments', 'sleep-wind-down'])
+    expect(
+      livePacks()
+        .map((p) => p.id)
+        .sort()
+    ).toEqual(['desk-breaks', 'manager-moments', 'sleep-wind-down'])
     const fake = (id: string) => ({ id } as ResetTrack)
     const all: Record<string, ResetTrack> = {}
     for (const p of PACKS) for (const id of p.order) all[id] = fake(id)

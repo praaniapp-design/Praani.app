@@ -19,7 +19,9 @@ export function buildDeleteRequestMailto(): string {
     '',
     'I understand that payment records may be kept where the law requires.',
   ].join('\n')
-  return `mailto:${AppConfig.supportEmail}?subject=${enc('Delete my Praani account')}&body=${enc(body)}`
+  return `mailto:${AppConfig.supportEmail}?subject=${enc('Delete my Praani account')}&body=${enc(
+    body
+  )}`
 }
 
 export const SUPPORT_CONFIGURED = /@/.test(AppConfig.supportEmail)

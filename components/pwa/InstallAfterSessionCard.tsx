@@ -8,11 +8,7 @@ import { PwaAppIcon } from './PwaAppIcon'
 const GOLD = '#E9C98B'
 const INK = '#F3EFE6'
 
-export function InstallAfterSessionCard({
-  style,
-}: {
-  style?: object
-}): React.ReactElement | null {
+export function InstallAfterSessionCard({ style }: { style?: object }): React.ReactElement | null {
   const { showHomeInstallCard, dismiss, requestInstall, isIosDevice } = usePwaInstall()
   if (Platform.OS !== 'web' || !showHomeInstallCard) return null
   const I = ProductCopy.install
@@ -61,7 +57,9 @@ const s = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(233,201,139,.38)',
     ...(Platform.OS === 'web'
-      ? ({ boxShadow: '0 22px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)' } as object)
+      ? ({
+          boxShadow: '0 22px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)',
+        } as object)
       : {}),
   },
   icon: {
@@ -112,7 +110,9 @@ const s = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: GOLD,
     ...(Platform.OS === 'web'
-      ? ({ backgroundImage: 'linear-gradient(135deg,#F2DBA8 0%,#E9C98B 55%,#C9A563 100%)' } as object)
+      ? ({
+          backgroundImage: 'linear-gradient(135deg,#F2DBA8 0%,#E9C98B 55%,#C9A563 100%)',
+        } as object)
       : {}),
   },
   ctaT: { color: '#14261F', fontFamily: 'Inter_700Bold', fontSize: 13.5 },

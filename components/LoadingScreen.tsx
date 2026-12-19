@@ -9,10 +9,7 @@ interface Props {
 }
 
 /** Soft Praani loading — canvas + forest spinner (no flat Expo Paper void). */
-export const LoadingScreen: React.FC<Props> = ({
-  loading = false,
-  label = 'Opening studio…',
-}) => {
+export const LoadingScreen: React.FC<Props> = ({ loading = false, label = 'Opening studio…' }) => {
   if (!loading) {
     return null
   }

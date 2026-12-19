@@ -58,7 +58,11 @@ describe('claim rules', () => {
     expect(states('packed')).toEqual(['done', 'current', 'upcoming', 'upcoming'])
     expect(states('shipped')).toEqual(['done', 'done', 'current', 'upcoming'])
     expect(states('delivered')).toEqual(['done', 'done', 'done', 'done'])
-    expect(buildClaimTimeline('packed', { createdAt: 'a', packedAt: 'b', shippedAt: 'c' }).map((x) => x.at)).toEqual(['a', 'b', null, null])
+    expect(
+      buildClaimTimeline('packed', { createdAt: 'a', packedAt: 'b', shippedAt: 'c' }).map(
+        (x) => x.at
+      )
+    ).toEqual(['a', 'b', null, null])
   })
   it('derives organisation from work email, not from public mail', () => {
     expect(deriveOrganizationFromEmail('a@tata-motors.com')).toBe('Tata Motors')

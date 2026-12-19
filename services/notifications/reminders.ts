@@ -149,9 +149,7 @@ export function notificationsSupported(): boolean {
 }
 
 export function notificationsBlocked(): boolean {
-  return (
-    Platform.OS === 'web' && notificationsSupported() && Notification.permission === 'denied'
-  )
+  return Platform.OS === 'web' && notificationsSupported() && Notification.permission === 'denied'
 }
 
 export async function enableReminderNotifications(): Promise<boolean> {

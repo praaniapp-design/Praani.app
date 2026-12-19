@@ -19,7 +19,7 @@ import { SkiaBreathOrb } from '../skia/SkiaBreathOrb'
 import { advanceStep, resumeStepIndex } from './breathProgress'
 import { BreatheSessionDurationPicker } from './BreatheSessionDurationPicker'
 import { ResetFlowNextButton } from '../reset/ResetFlowNextButton'
-import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
+import { HomeFonts } from '../../constants/HomeTypography'
 import { BreatheSessionTheme } from '../../constants/BreatheSessionTheme'
 import { getSuggestedNextTechnique } from '../../data/breathingTechniques'
 import type { BreathingTechnique } from '../../data/breathingTechniques'
@@ -524,7 +524,12 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       const vm = voiceMixRef.current
       if (vp && vm) {
         // New spoken guidance: fires on the phase boundary, in step with the sphere.
-        const plan = phaseVoicePlan(technique.id, allSteps.indexOf(step), step.duration, technique.steps)
+        const plan = phaseVoicePlan(
+          technique.id,
+          allSteps.indexOf(step),
+          step.duration,
+          technique.steps
+        )
         if (midTimerRef.current) {
           clearTimeout(midTimerRef.current)
           midTimerRef.current = null
@@ -568,23 +573,22 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
         useNativeDriver: true,
       })
 
-    const createStepAnimations = () =>
-      activeSteps.map((x) => makeStepAnimation(x))
+    const createStepAnimations = () => activeSteps.map((x) => makeStepAnimation(x))
 
     const makeStepAnimation = (x: (typeof activeSteps)[number], durationOverride?: number) => {
-        const toValue =
-          x.id === 'inhale'
-            ? 1
-            : x.id === 'exhale'
-            ? 0
-            : x.id === 'hold' &&
-              activeSteps.findIndex((s) => s.id === 'exhale') > activeSteps.indexOf(x)
-            ? 1
-            : 0
-        const easing =
-          x.id === 'inhale' ? EASE_INHALE : x.id === 'exhale' ? EASE_EXHALE : Easing.linear
-        return animateStep(toValue, durationOverride ?? x.duration, easing)
-      }
+      const toValue =
+        x.id === 'inhale'
+          ? 1
+          : x.id === 'exhale'
+          ? 0
+          : x.id === 'hold' &&
+            activeSteps.findIndex((s) => s.id === 'exhale') > activeSteps.indexOf(x)
+          ? 1
+          : 0
+      const easing =
+        x.id === 'inhale' ? EASE_INHALE : x.id === 'exhale' ? EASE_EXHALE : Easing.linear
+      return animateStep(toValue, durationOverride ?? x.duration, easing)
+    }
 
     let animations = createStepAnimations()
     // Resume mid-breath: never restart at step 0 just because we paused.
@@ -644,7 +648,10 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       clearMid()
       const sc = stepClockRef.current
       if (sc.idx >= 0 && sc.segStart > 0) {
-        sc.elapsed = Math.min(activeSteps[sc.idx]?.duration ?? 0, sc.elapsed + (Date.now() - sc.segStart))
+        sc.elapsed = Math.min(
+          activeSteps[sc.idx]?.duration ?? 0,
+          sc.elapsed + (Date.now() - sc.segStart)
+        )
         sc.segStart = 0
       }
       animations.forEach((a) => a.stop())
@@ -656,6 +663,7 @@ export const BreathingExercise = forwardRef(function BreathingExercise(
       stopLoopRef.current = null
       void stopPhaseAudio(soundsRef.current)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     audioReady,
     isSessionActive,

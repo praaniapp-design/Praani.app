@@ -26,7 +26,9 @@ export function EarbudsGiftRow({
           <View style={s.dot} />
           <Text style={s.pillT}>{claim ? '1 gift waiting' : 'Welcome gift'}</Text>
         </View>
-        <Text style={[ps.headline, s.h]}>{claim ? 'Claim your Praani earbuds' : 'Praani earbuds'}</Text>
+        <Text style={[ps.headline, s.h]}>
+          {claim ? 'Claim your Praani earbuds' : 'Praani earbuds'}
+        </Text>
         <Text style={[ps.body, s.b]} numberOfLines={2}>
           {claim ? 'Tap to add your delivery details.' : `${PROMO_COPY.includedLine}.`}
         </Text>
@@ -37,11 +39,24 @@ export function EarbudsGiftRow({
 }
 
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 14, marginTop: 16, marginBottom: 16 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    gap: 14,
+    marginTop: 16,
+    marginBottom: 16,
+  },
   img: { width: 76, height: 76, borderRadius: 18 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: GOLD },
-  pillT: { color: GOLD, fontFamily: 'Inter_700Bold', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase' },
+  pillT: {
+    color: GOLD,
+    fontFamily: 'Inter_700Bold',
+    fontSize: 11,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+  },
   h: { fontSize: 18, lineHeight: 23, marginTop: 4 },
   b: { fontSize: 12.5, lineHeight: 17, marginTop: 2 },
   chev: { color: GOLD, fontSize: 26, paddingRight: 4 },

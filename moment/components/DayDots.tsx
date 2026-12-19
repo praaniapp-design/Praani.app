@@ -1,14 +1,14 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import type { Palette } from '../theme/tokens';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import React, { useEffect, useRef } from 'react'
+import { Animated, StyleSheet, View } from 'react-native'
+import type { Palette } from '../theme/tokens'
+import { useReducedMotion } from '../hooks/useReducedMotion'
 
 type Props = {
-  nowIndex: number;
-  done: number[];
-  palette: Palette;
-  popIndex?: number | null;
-};
+  nowIndex: number
+  done: number[]
+  palette: Palette
+  popIndex?: number | null
+}
 
 function Dot({
   done,
@@ -17,30 +17,40 @@ function Dot({
   palette,
   reduced,
 }: {
-  done: boolean;
-  now: boolean;
-  pop: boolean;
-  palette: Palette;
-  reduced: boolean;
+  done: boolean
+  now: boolean
+  pop: boolean
+  palette: Palette
+  reduced: boolean
 }) {
-  const scale = useRef(new Animated.Value(1)).current;
+  const scale = useRef(new Animated.Value(1)).current
   useEffect(() => {
-    if (!pop || reduced) return;
-    scale.setValue(0.4);
+    if (!pop || reduced) return
+    scale.setValue(0.4)
     Animated.timing(scale, {
       toValue: 1.6,
       duration: 1400,
       useNativeDriver: true,
-    }).start();
-  }, [pop, reduced, scale]);
+    }).start()
+  }, [pop, reduced, scale])
 
   return (
     <View style={styles.slot}>
       <View
         style={[
           styles.dot,
-          done && { backgroundColor: palette.c3, shadowColor: palette.glow, shadowOpacity: 1, shadowRadius: 6 },
-          now && !done && { backgroundColor: 'transparent', borderWidth: 1.2, borderColor: palette.muted },
+          done && {
+            backgroundColor: palette.c3,
+            shadowColor: palette.glow,
+            shadowOpacity: 1,
+            shadowRadius: 6,
+          },
+          now &&
+            !done && {
+              backgroundColor: 'transparent',
+              borderWidth: 1.2,
+              borderColor: palette.muted,
+            },
           !done && !now && { backgroundColor: palette.line },
         ]}
       />
@@ -49,19 +59,23 @@ function Dot({
           pointerEvents="none"
           style={[
             styles.pop,
-            { borderColor: palette.c3, transform: [{ scale }], opacity: scale.interpolate({
-              inputRange: [0.4, 1.6],
-              outputRange: [1, 0],
-            }) },
+            {
+              borderColor: palette.c3,
+              transform: [{ scale }],
+              opacity: scale.interpolate({
+                inputRange: [0.4, 1.6],
+                outputRange: [1, 0],
+              }),
+            },
           ]}
         />
       ) : null}
     </View>
-  );
+  )
 }
 
 export function DayDots({ nowIndex, done, palette, popIndex }: Props) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion()
   return (
     <View style={styles.row} accessibilityRole="image" accessibilityLabel="Today's moments">
       {[0, 1, 2, 3].map((i) => (
@@ -75,7 +89,7 @@ export function DayDots({ nowIndex, done, palette, popIndex }: Props) {
         />
       ))}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -104,4 +118,4 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
   },
-});
+})

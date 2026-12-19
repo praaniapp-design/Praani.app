@@ -49,7 +49,8 @@ function randomPassword(): string {
   return s
 }
 
-type Admin = ReturnType<typeof createClient>
+// deno-lint-ignore no-explicit-any
+type Admin = ReturnType<typeof createClient<any>>
 
 /** Declaration fields when the person ticked the work-email box (additive columns). */
 function declarationFields(body: Record<string, unknown> | null): Record<string, string> {
@@ -302,7 +303,7 @@ async function issueMember(
       userId = created.user.id
     }
 
-    const { error: insertErr } = await admin.from('member_accounts').insert({
+    const { error: insertErr } = await admin.from('member_accounts').upsert({
       user_id: userId,
       username: fields.phone,
       full_name: fields.fullName || null,
@@ -314,7 +315,7 @@ async function issueMember(
       dob_hash: dobHash,
       pin_set_at: pinSetAt,
       last_install_id: fields.installId || null,
-    })
+    }, { onConflict: 'user_id' })
     if (insertErr) {
       console.error('member-auth: member insert failed', insertErr.message)
       return { error: 'Could not create your account. Try again.', status: 500 }

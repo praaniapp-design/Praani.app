@@ -1,11 +1,21 @@
 import { getVisibleTechniques } from '../../data/breathingTechniques'
-import { breatheClipIds, breatheIntroFor, breatheVoiceReady, breatheVoiceTechniqueIds, phaseVoicePlan } from '../breatheVoicePlan'
+import {
+  breatheClipIds,
+  breatheIntroFor,
+  breatheVoiceReady,
+  breatheVoiceTechniqueIds,
+  phaseVoicePlan,
+} from '../breatheVoicePlan'
 import source from '../../data/yoga/voice/yoga-voice-source.json'
 
 describe('breatheVoicePlan', () => {
   const clips = source.clips as Record<string, { text: string; maxSec: number }>
   it('visible list is exactly the voiced 8', () => {
-    expect(getVisibleTechniques().map((t) => t.id).sort()).toEqual(breatheVoiceTechniqueIds().sort())
+    expect(
+      getVisibleTechniques()
+        .map((t) => t.id)
+        .sort()
+    ).toEqual(breatheVoiceTechniqueIds().sort())
   })
   it('covers the 8 visible techniques and every clip is authored', () => {
     expect(breatheVoiceTechniqueIds().sort()).toHaveLength(8)

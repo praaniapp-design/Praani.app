@@ -177,8 +177,7 @@ export function selectShowHomeStrip(state: {
   }
   const p = state.membershipPrompt
   // Never cold-Home commerce — need ≥1 practice (or soft-invite already shown once)
-  const practiced =
-    p.firstCompletionShown || (state.yoga?.completedSessions?.length ?? 0) >= 1
+  const practiced = p.firstCompletionShown || (state.yoga?.completedSessions?.length ?? 0) >= 1
   if (!practiced) {
     return false
   }

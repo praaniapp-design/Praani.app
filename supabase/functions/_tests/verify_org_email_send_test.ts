@@ -15,8 +15,11 @@ const here = dirname(fromFileUrl(import.meta.url))
 Deno.test('verify-org-email: member_accounts pending update is after successful send', () => {
   const src = Deno.readTextFileSync(join(here, '../verify-org-email/index.ts'))
 
-  const sendFailIdx = src.indexOf('if (!sendRes.ok)')
-  const pendingIdx = src.indexOf('work_email_pending: email')
+  const sendActionIdx = src.indexOf("if (action === 'send')")
+  assert(sendActionIdx > 0, 'must have send action')
+  const sendSection = src.slice(sendActionIdx)
+  const sendFailIdx = sendSection.indexOf('if (!sendRes.ok)')
+  const pendingIdx = sendSection.indexOf('work_email_pending: email')
   assert(sendFailIdx > 0, 'must check sendRes.ok')
   assert(pendingIdx > 0, 'must set work_email_pending')
   assert(
@@ -25,7 +28,7 @@ Deno.test('verify-org-email: member_accounts pending update is after successful 
   )
 
   // The failure path must invalidate the token so a dead link cannot be redeemed.
-  const failBlock = src.slice(sendFailIdx, pendingIdx)
+  const failBlock = sendSection.slice(sendFailIdx, pendingIdx)
   assertStringIncludes(failBlock, 'token_hash')
   assert(
     failBlock.includes('used_at') || failBlock.includes('used_at:'),

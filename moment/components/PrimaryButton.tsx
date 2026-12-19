@@ -1,18 +1,25 @@
-import React, { createElement } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import type { Palette } from '../theme/tokens';
-import { webStyle } from '../utils/webStyle';
+import React, { createElement } from 'react'
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native'
+import type { Palette } from '../theme/tokens'
+import { webStyle } from '../utils/webStyle'
 
 type Props = {
-  label: string;
-  onPress: () => void;
-  palette: Palette;
-  disabled?: boolean;
-  style?: ViewStyle;
-  accessibilityLabel?: string;
-};
+  label: string
+  onPress: () => void
+  palette: Palette
+  disabled?: boolean
+  style?: ViewStyle
+  accessibilityLabel?: string
+}
 
-export function PrimaryButton({ label, onPress, palette, disabled, style, accessibilityLabel }: Props) {
+export function PrimaryButton({
+  label,
+  onPress,
+  palette,
+  disabled,
+  style,
+  accessibilityLabel,
+}: Props) {
   const cssVars = webStyle({
     '--btn1': palette.btn1,
     '--btn2': palette.btn2,
@@ -21,7 +28,7 @@ export function PrimaryButton({ label, onPress, palette, disabled, style, access
     '--deep': palette.deep,
     width: '100%',
     position: 'relative',
-  });
+  })
 
   if (Platform.OS === 'web') {
     return createElement(
@@ -39,7 +46,7 @@ export function PrimaryButton({ label, onPress, palette, disabled, style, access
         },
         label
       )
-    );
+    )
   }
 
   return (
@@ -65,7 +72,7 @@ export function PrimaryButton({ label, onPress, palette, disabled, style, access
         <Text style={[styles.label, { color: palette.btnInk }]}>{label}</Text>
       </Pressable>
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -104,4 +111,4 @@ const styles = StyleSheet.create({
     letterSpacing: -0.16,
     zIndex: 1,
   },
-});
+})

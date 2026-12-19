@@ -693,7 +693,6 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       fromJoinPending,
       fromWhatsAppCampaign,
       installGuideKind,
-      installSnoozed,
       isInstalled,
       liveGuideKind,
       markJoinPending,

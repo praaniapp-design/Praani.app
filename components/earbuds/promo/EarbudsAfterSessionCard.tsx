@@ -32,7 +32,12 @@ export function EarbudsAfterSessionCard({
         <Text style={[ps.body, s.b]}>
           {PROMO_COPY.includedLine} · {PROMO_COPY.priceLine}
         </Text>
-        <Pressable onPress={onJoin} style={[ps.cta, s.cta]} accessibilityRole="button" testID="earbuds-after-session-cta">
+        <Pressable
+          onPress={onJoin}
+          style={[ps.cta, s.cta]}
+          accessibilityRole="button"
+          testID="earbuds-after-session-cta"
+        >
           <Text style={ps.ctaT}>See what’s included</Text>
         </Pressable>
       </View>

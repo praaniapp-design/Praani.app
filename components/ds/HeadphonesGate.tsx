@@ -2,7 +2,11 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
 import Theme from '../../constants/theme'
-import { markHeadphonesGateSeen, readHeadphonesGate, shouldShowHeadphonesGate } from '../../services/headphonesGate'
+import {
+  markHeadphonesGateSeen,
+  readHeadphonesGate,
+  shouldShowHeadphonesGate,
+} from '../../services/headphonesGate'
 import { Atmosphere } from './Screen'
 import { Button } from './Button'
 import { PressScale } from './Pressable'
@@ -18,9 +22,19 @@ function EarbudsIcon() {
     if (prefersReducedMotion()) return
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(v, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-        Animated.timing(v, { toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-      ]),
+        Animated.timing(v, {
+          toValue: 1,
+          duration: 2200,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: native,
+        }),
+        Animated.timing(v, {
+          toValue: 0,
+          duration: 2200,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: native,
+        }),
+      ])
     )
     loop.start()
     return () => loop.stop()
@@ -31,10 +45,25 @@ function EarbudsIcon() {
     <View style={s.iconWrap} accessible accessibilityLabel="Earbuds">
       <Animated.View style={[s.halo, { opacity, transform: [{ scale }] }]} />
       <Svg width={44} height={44} viewBox="0 0 44 44">
-        <Circle cx={22} cy={22} r={21} stroke={C.accent} strokeOpacity={0.35} strokeWidth={1} fill="none" />
+        <Circle
+          cx={22}
+          cy={22}
+          r={21}
+          stroke={C.accent}
+          strokeOpacity={0.35}
+          strokeWidth={1}
+          fill="none"
+        />
         {/* two buds */}
-        <Path d="M15 13a4 4 0 0 1 4 4v6a3 3 0 0 1-3 3v5.5a1.5 1.5 0 0 1-3 0V25a4 4 0 0 1-1-2.6V17a4 4 0 0 1 3-4z" fill={C.accent} />
-        <Path d="M29 13a4 4 0 0 0-4 4v6a3 3 0 0 0 3 3v5.5a1.5 1.5 0 0 0 3 0V25a4 4 0 0 0 1-2.6V17a4 4 0 0 0-3-4z" fill={C.accent} fillOpacity={0.7} />
+        <Path
+          d="M15 13a4 4 0 0 1 4 4v6a3 3 0 0 1-3 3v5.5a1.5 1.5 0 0 1-3 0V25a4 4 0 0 1-1-2.6V17a4 4 0 0 1 3-4z"
+          fill={C.accent}
+        />
+        <Path
+          d="M29 13a4 4 0 0 0-4 4v6a3 3 0 0 0 3 3v5.5a1.5 1.5 0 0 0 3 0V25a4 4 0 0 0 1-2.6V17a4 4 0 0 0-3-4z"
+          fill={C.accent}
+          fillOpacity={0.7}
+        />
       </Svg>
     </View>
   )
@@ -55,18 +84,37 @@ export function HeadphonesGateScreen({
       <Atmosphere />
       <View style={s.body}>
         <EarbudsIcon />
-        <Text variant="display" style={s.center}>Put your earbuds in</Text>
-        <Text tone="secondary" style={s.center}>Guided audio sounds best up close.</Text>
+        <Text variant="display" style={s.center}>
+          Put your earbuds in
+        </Text>
+        <Text tone="secondary" style={s.center}>
+          Guided audio sounds best up close.
+        </Text>
       </View>
       <View style={s.foot}>
-        <Button label="Start" onPress={onContinue} testID="headphones-start" style={{ alignSelf: 'stretch' }} />
+        <Button
+          label="Start"
+          onPress={onContinue}
+          testID="headphones-start"
+          style={{ alignSelf: 'stretch' }}
+        />
         <View style={s.links}>
           <PressScale onPress={onSkip} testID="headphones-skip" accessibilityLabel="Skip">
-            <Text variant="caption" tone="secondary">Skip</Text>
+            <Text variant="caption" tone="secondary">
+              Skip
+            </Text>
           </PressScale>
-          <Text variant="caption" tone="secondary">·</Text>
-          <PressScale onPress={onNever} testID="headphones-never" accessibilityLabel="Don't show again">
-            <Text variant="caption" tone="secondary">Don't show again</Text>
+          <Text variant="caption" tone="secondary">
+            ·
+          </Text>
+          <PressScale
+            onPress={onNever}
+            testID="headphones-never"
+            accessibilityLabel="Don't show again"
+          >
+            <Text variant="caption" tone="secondary">
+              Don't show again
+            </Text>
           </PressScale>
         </View>
       </View>
@@ -87,13 +135,24 @@ export function withHeadphonesGate<P extends object>(Inner: React.ComponentType<
         live = false
       }
     }, [])
-    if (phase === 'loading') return <View style={s.root}><Atmosphere /></View>
+    if (phase === 'loading')
+      return (
+        <View style={s.root}>
+          <Atmosphere />
+        </View>
+      )
     if (phase === 'gate') {
       const go = (optOut = false) => {
         markHeadphonesGateSeen({ optOut })
         setPhase('go')
       }
-      return <HeadphonesGateScreen onContinue={() => go()} onSkip={() => go()} onNever={() => go(true)} />
+      return (
+        <HeadphonesGateScreen
+          onContinue={() => go()}
+          onSkip={() => go()}
+          onNever={() => go(true)}
+        />
+      )
     }
     return <Inner {...props} />
   }
@@ -107,6 +166,18 @@ const s = StyleSheet.create({
   center: { textAlign: 'center' },
   foot: { paddingBottom: 40, gap: 18 },
   links: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12 },
-  iconWrap: { width: 88, height: 88, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  halo: { position: 'absolute', width: 60, height: 60, borderRadius: 30, backgroundColor: C.accent },
+  iconWrap: {
+    width: 88,
+    height: 88,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  halo: {
+    position: 'absolute',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: C.accent,
+  },
 })

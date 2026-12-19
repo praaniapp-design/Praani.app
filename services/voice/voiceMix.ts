@@ -13,7 +13,11 @@ export const MIX_DEFAULTS: Record<MixScope, VoiceMix> = {
   breathe: { voice: true, chime: false, music: false },
 }
 
-export function resolveMix(scope: MixScope, stored: Stored | null, musicDefault?: boolean): VoiceMix {
+export function resolveMix(
+  scope: MixScope,
+  stored: Stored | null,
+  musicDefault?: boolean
+): VoiceMix {
   const base = { ...MIX_DEFAULTS[scope] }
   void musicDefault
   const s = stored?.[scope]

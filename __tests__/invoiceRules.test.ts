@@ -13,15 +13,17 @@ const none = readInvoiceConfig(() => undefined)
 // Obviously fake test values, not Praani's real business details.
 const fake = readInvoiceConfig(
   (k) =>
-    ({
-      INVOICE_LEGAL_NAME: 'Test Legal Name Pvt Ltd',
-      INVOICE_GSTIN: '29ABCDE1234F1Z5',
-      INVOICE_ADDRESS: '1 Test Street, Test City 560001',
-      INVOICE_STATE_NAME: 'Karnataka',
-      INVOICE_STATE_CODE: '29',
-      INVOICE_SAC: '999999',
-      INVOICE_GST_RATE: '18',
-    } as Record<string, string>)[k]
+    ((
+      {
+        INVOICE_LEGAL_NAME: 'Test Legal Name Pvt Ltd',
+        INVOICE_GSTIN: '29ABCDE1234F1Z5',
+        INVOICE_ADDRESS: '1 Test Street, Test City 560001',
+        INVOICE_STATE_NAME: 'Karnataka',
+        INVOICE_STATE_CODE: '29',
+        INVOICE_SAC: '999999',
+        INVOICE_GST_RATE: '18',
+      } as Record<string, string>
+    )[k])
 )
 
 describe('invoice numbering', () => {

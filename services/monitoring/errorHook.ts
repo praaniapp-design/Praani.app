@@ -17,8 +17,14 @@ let installed = false
 let sent = 0
 const MAX_PER_SESSION = 5
 
-export function errorReportingEnabled(env: string | undefined = process.env.EXPO_PUBLIC_ERROR_REPORTING): boolean {
-  return String(env ?? 'on').trim().toLowerCase() !== 'off'
+export function errorReportingEnabled(
+  env: string | undefined = process.env.EXPO_PUBLIC_ERROR_REPORTING
+): boolean {
+  return (
+    String(env ?? 'on')
+      .trim()
+      .toLowerCase() !== 'off'
+  )
 }
 
 export function setErrorSink(s: ErrorSink | null): void {
@@ -65,7 +71,9 @@ export function installErrorHook(): void {
   installed = true
   try {
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-      window.addEventListener('error', (e) => handleCaught((e as ErrorEvent).error ?? (e as ErrorEvent).message))
+      window.addEventListener('error', (e) =>
+        handleCaught((e as ErrorEvent).error ?? (e as ErrorEvent).message)
+      )
       window.addEventListener('unhandledrejection', (e) =>
         handleCaught((e as PromiseRejectionEvent).reason, 'unknown')
       )

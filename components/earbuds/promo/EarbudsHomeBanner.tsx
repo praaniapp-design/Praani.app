@@ -21,7 +21,12 @@ export function EarbudsHomeBanner({
     if (reduced || state === 'none') return
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(x, { toValue: 1, duration: 2400, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(x, {
+          toValue: 1,
+          duration: 2400,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
         Animated.delay(3600),
         Animated.timing(x, { toValue: 0, duration: 0, useNativeDriver: true }),
       ])
@@ -37,7 +42,9 @@ export function EarbudsHomeBanner({
       onPress={claim ? onClaim : onJoin}
       accessibilityRole="button"
       accessibilityLabel={
-        claim ? 'Claim your Praani earbuds' : 'Praani earbuds, free with the corporate employee plan. See membership'
+        claim
+          ? 'Claim your Praani earbuds'
+          : 'Praani earbuds, free with the corporate employee plan. See membership'
       }
       testID={claim ? 'home-earbuds-claim' : 'home-earbuds-banner'}
       style={({ pressed }) => [ps.card, s.wrap, pressed && { opacity: 0.92 }]}
@@ -52,7 +59,10 @@ export function EarbudsHomeBanner({
         pointerEvents="none"
       />
       {!reduced ? (
-        <Animated.View pointerEvents="none" style={[s.shine, { transform: [{ translateX: tx }, { rotate: '18deg' }] }]}>
+        <Animated.View
+          pointerEvents="none"
+          style={[s.shine, { transform: [{ translateX: tx }, { rotate: '18deg' }] }]}
+        >
           <LinearGradient
             colors={['rgba(233,201,139,0)', 'rgba(233,201,139,.22)', 'rgba(233,201,139,0)']}
             start={{ x: 0, y: 0.5 }}
@@ -67,7 +77,9 @@ export function EarbudsHomeBanner({
           {claim ? 'Claim your Praani earbuds' : 'Your Praani earbuds are waiting'}
         </Text>
         <Text style={[ps.body, s.b]}>
-          {claim ? 'Included with your membership. Tell us where to deliver.' : `${PROMO_COPY.includedLine} · ${PROMO_COPY.priceLine}`}
+          {claim
+            ? 'Included with your membership. Tell us where to deliver.'
+            : `${PROMO_COPY.includedLine} · ${PROMO_COPY.priceLine}`}
         </Text>
         <View style={[ps.cta, s.cta]}>
           <Text style={ps.ctaT}>{claim ? 'Claim now' : 'See what’s included'}</Text>

@@ -81,30 +81,30 @@ export function FormField({
         {required ? <Text style={styles.required}> *</Text> : null}
       </Text>
       <View style={prefix ? styles.prefixRow : undefined}>
-      {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
-      <TextInput
-        autoComplete={autoComplete}
-        style={[
-          styles.input,
-          prefix ? styles.inputWithPrefix : null,
-          multiline && styles.inputMulti,
-          locked && styles.inputReadOnly,
-          error ? styles.inputError : null,
-          inputStyle,
-        ]}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={PraaniTheme.muted}
-        multiline={multiline}
-        keyboardType={keyboardType}
-        maxLength={maxLength}
-        autoCapitalize={autoCapitalize}
-        editable={!locked}
-        accessibilityLabel={label}
-        accessibilityHint={error ?? undefined}
-        secureTextEntry={secureTextEntry}
-      />
+        {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
+        <TextInput
+          autoComplete={autoComplete}
+          style={[
+            styles.input,
+            prefix ? styles.inputWithPrefix : null,
+            multiline && styles.inputMulti,
+            locked && styles.inputReadOnly,
+            error ? styles.inputError : null,
+            inputStyle,
+          ]}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={PraaniTheme.muted}
+          multiline={multiline}
+          keyboardType={keyboardType}
+          maxLength={maxLength}
+          autoCapitalize={autoCapitalize}
+          editable={!locked}
+          accessibilityLabel={label}
+          accessibilityHint={error ?? undefined}
+          secureTextEntry={secureTextEntry}
+        />
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {!error && helper ? <Text style={styles.helper}>{helper}</Text> : null}

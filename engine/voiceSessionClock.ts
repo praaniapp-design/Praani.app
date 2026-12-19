@@ -42,7 +42,11 @@ export class VoiceSessionClock {
   private listeners = new Set<() => void>()
   private snap: ClockSnapshot
 
-  constructor(steps: ClockStep[], handlers: ClockHandlers = {}, now: () => number = () => Date.now()) {
+  constructor(
+    steps: ClockStep[],
+    handlers: ClockHandlers = {},
+    now: () => number = () => Date.now()
+  ) {
     this.steps = steps
     this.h = handlers
     this.now = now
@@ -130,7 +134,11 @@ export class VoiceSessionClock {
         this.holdFired = true
         this.h.onHold?.(this.index)
       }
-      if (!this.sideFired && step.sideSwitchAtSec != null && this.stepElapsed >= step.sideSwitchAtSec * 1000) {
+      if (
+        !this.sideFired &&
+        step.sideSwitchAtSec != null &&
+        this.stepElapsed >= step.sideSwitchAtSec * 1000
+      ) {
         this.sideFired = true
         this.h.onSideSwitch?.(this.index)
       }

@@ -7,41 +7,41 @@ export type SessionKind =
   | 'walk'
   | 'clear_head'
   | 'focus'
-  | 'transition';
+  | 'transition'
 
 /** @deprecated alias — map old desk_yoga → desk_move */
-export type LegacySessionKind = SessionKind | 'desk_yoga';
+export type LegacySessionKind = SessionKind | 'desk_yoga'
 
 export type DemoSession = {
-  id: string;
-  kind: SessionKind;
-  title: string;
-  label: string;
-  focus: string;
-  cue: string;
-  durationSec: number;
-  durationLabel: string;
-  band?: 'dawn' | 'midday' | 'afternoon' | 'evening' | 'night' | 'any';
+  id: string
+  kind: SessionKind
+  title: string
+  label: string
+  focus: string
+  cue: string
+  durationSec: number
+  durationLabel: string
+  band?: 'dawn' | 'midday' | 'afternoon' | 'evening' | 'night' | 'any'
   /** Extra bands this session fits (ranker soft boost) */
-  bands?: Array<'dawn' | 'midday' | 'afternoon' | 'evening' | 'night' | 'any'>;
-  when: string;
-  homeLine: string;
-  done: string;
-  rest: string;
-  safety: string;
-  steps: string[];
-  easier?: string;
+  bands?: Array<'dawn' | 'midday' | 'afternoon' | 'evening' | 'night' | 'any'>
+  when: string
+  homeLine: string
+  done: string
+  rest: string
+  safety: string
+  steps: string[]
+  easier?: string
   /** Corridor / leave-desk — muted when deskOnly */
-  needsLeaveDesk?: boolean;
+  needsLeaveDesk?: boolean
   /** Hero list vs Quick micros */
-  tier: 'hero' | 'micro';
+  tier: 'hero' | 'micro'
   /** Soft listening / Welcome Kit–tied */
-  kitTied?: boolean;
+  kitTied?: boolean
   /** Content not fully scripted — thin stub for Home rails */
-  stub?: boolean;
+  stub?: boolean
   /** Ambient bed URI path (bundled via require map in player) */
-  audioSrc?: string;
-};
+  audioSrc?: string
+}
 
 export const KIND_LABEL: Record<SessionKind, string> = {
   breathe: 'Breathe',
@@ -51,7 +51,7 @@ export const KIND_LABEL: Record<SessionKind, string> = {
   clear_head: 'Clear head',
   focus: 'Focus',
   transition: 'Transition',
-};
+}
 
 export const DEMOS: DemoSession[] = [
   // ——— Heroes (18) ———
@@ -535,7 +535,8 @@ export const DEMOS: DemoSession[] = [
     homeLine: 'Rise & Open — two silent minutes beside the chair. No deep backbend.',
     done: "You're open. The chair can wait a second.",
     rest: "I'll be here when you sit again.",
-    safety: 'Soft ranges only — no deep backbend. Stop if dizzy; sit and rest. A hand on the desk is fine.',
+    safety:
+      'Soft ranges only — no deep backbend. Stop if dizzy; sit and rest. A hand on the desk is fine.',
     steps: [
       'Stand clear of the chair. Soften the knees. Hands rest.',
       'Arms float overhead — soft ribs, longer out-breath. No backbend.',
@@ -559,10 +560,12 @@ export const DEMOS: DemoSession[] = [
     band: 'any',
     bands: ['any', 'evening', 'night'],
     when: 'Quiet listen with soft sound',
-    homeLine: 'Soft Listening — three quiet minutes. Captions guide you; earbuds optional (Welcome Kit).',
+    homeLine:
+      'Soft Listening — three quiet minutes. Captions guide you; earbuds optional (Welcome Kit).',
     done: "Soft listening — you're here.",
     rest: 'Come back when you want the hush again.',
-    safety: 'Soften or skip holds if lightheaded. Skip the shoulder roll if the shoulders complain.',
+    safety:
+      'Soften or skip holds if lightheaded. Skip the shoulder roll if the shoulders complain.',
     steps: [
       'Find a quiet pocket if you can. Soften the eyes, or leave them half-open. Shoulders drop.',
       'Feel the chair, or the floor under your feet. Hands rest. A little longer on the way out.',
@@ -730,38 +733,37 @@ export const DEMOS: DemoSession[] = [
     steps: ['Soften the jaw. Drop the shoulders.', 'One longer out-breath.', 'Unmute when ready.'],
     tier: 'micro',
   },
-];
+]
 
-export const HEROES = DEMOS.filter((d) => d.tier === 'hero');
-export const MICROS = DEMOS.filter((d) => d.tier === 'micro');
+export const HEROES = DEMOS.filter((d) => d.tier === 'hero')
+export const MICROS = DEMOS.filter((d) => d.tier === 'micro')
 
 export const DEMO_BY_ID = Object.fromEntries(DEMOS.map((d) => [d.id, d])) as Record<
   string,
   DemoSession
->;
+>
 
 /** Phase 1 UI pool — Wellness final 12 + lighter decline glue. Not a 13th hero. */
 export const P1_POOL_IDS = [
-  'dy-eyes-gaze',            // Eye Ease
-  'br-between-calls',        // Between Calls
-  'ch-after-hard-call',      // After the Call
-  'ch-soft-focus-return',    // Back to Focus
-  'dy-wrist-hand',           // Wrists & Neck
-  'demo-afternoon-walk',     // Take a Walk
-  'dy-soft-stretch-stand',   // Rise & Open
-  'demo-clear-head',         // Clear Head
-  'ch-goodnight-desk',       // Kind Exit
-  'listen-kit-soft',         // Soft Listening · kitTied · text-finishable captions
-  'demo-night-breathe',      // Wind Down (one card — not a second evening breathe)
-  'demo-dawn-breathe',       // Settle In · zero-history default
-  'demo-lighter-60s',        // decline only — not one of the 12
-] as const;
+  'dy-eyes-gaze', // Eye Ease
+  'br-between-calls', // Between Calls
+  'ch-after-hard-call', // After the Call
+  'ch-soft-focus-return', // Back to Focus
+  'dy-wrist-hand', // Wrists & Neck
+  'demo-afternoon-walk', // Take a Walk
+  'dy-soft-stretch-stand', // Rise & Open
+  'demo-clear-head', // Clear Head
+  'ch-goodnight-desk', // Kind Exit
+  'listen-kit-soft', // Soft Listening · kitTied · text-finishable captions
+  'demo-night-breathe', // Wind Down (one card — not a second evening breathe)
+  'demo-dawn-breathe', // Settle In · zero-history default
+  'demo-lighter-60s', // decline only — not one of the 12
+] as const
 
-export const P1_POOL: DemoSession[] = P1_POOL_IDS.map((id) => DEMO_BY_ID[id]).filter(Boolean);
+export const P1_POOL: DemoSession[] = P1_POOL_IDS.map((id) => DEMO_BY_ID[id]).filter(Boolean)
 
 /** Heroes in the P1 pool (excludes lighter micro) — Sessions list + ranker primary pool */
-export const P1_HEROES = P1_POOL.filter((d) => d.id !== 'demo-lighter-60s');
-
+export const P1_HEROES = P1_POOL.filter((d) => d.id !== 'demo-lighter-60s')
 
 /** Band → default home session id (baseline before ranker) */
 export const BAND_SESSION: Record<string, string> = {
@@ -770,7 +772,7 @@ export const BAND_SESSION: Record<string, string> = {
   afternoon: 'demo-afternoon-walk',
   evening: 'ch-goodnight-desk',
   night: 'demo-night-breathe',
-};
+}
 
 /** Kind row shortcuts on Home */
 /** Home kind rows — P1 pool only (SPEC-P1-LIBRARY-CAP) */
@@ -782,31 +784,31 @@ export const KIND_SESSION: Partial<Record<SessionKind, string>> = {
   clear_head: 'demo-clear-head',
   focus: 'ch-soft-focus-return',
   transition: 'ch-goodnight-desk',
-};
+}
 
 export function interpolate(text: string, name: string): string {
-  const n = name.trim() || 'friend';
-  return text.replace(/\{name\}/g, n);
+  const n = name.trim() || 'friend'
+  return text.replace(/\{name\}/g, n)
 }
 
 export function parseEmphasis(text: string): { text: string; em: boolean }[] {
-  const parts: { text: string; em: boolean }[] = [];
-  const re = /\*([^*]+)\*/g;
-  let last = 0;
-  let m: RegExpExecArray | null;
+  const parts: { text: string; em: boolean }[] = []
+  const re = /\*([^*]+)\*/g
+  let last = 0
+  let m: RegExpExecArray | null
   while ((m = re.exec(text))) {
-    if (m.index > last) parts.push({ text: text.slice(last, m.index), em: false });
-    parts.push({ text: m[1], em: true });
-    last = m.index + m[0].length;
+    if (m.index > last) parts.push({ text: text.slice(last, m.index), em: false })
+    parts.push({ text: m[1], em: true })
+    last = m.index + m[0].length
   }
-  if (last < text.length) parts.push({ text: text.slice(last), em: false });
-  return parts.length ? parts : [{ text, em: false }];
+  if (last < text.length) parts.push({ text: text.slice(last), em: false })
+  return parts.length ? parts : [{ text, em: false }]
 }
 
 /** Player presentation family */
 export function playerFamily(kind: SessionKind): 'breathe' | 'clear_head' | 'walk' | 'move' {
-  if (kind === 'breathe' || kind === 'focus') return 'breathe';
-  if (kind === 'clear_head') return 'clear_head';
-  if (kind === 'walk') return 'walk';
-  return 'move';
+  if (kind === 'breathe' || kind === 'focus') return 'breathe'
+  if (kind === 'clear_head') return 'clear_head'
+  if (kind === 'walk') return 'walk'
+  return 'move'
 }

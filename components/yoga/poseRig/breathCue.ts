@@ -17,7 +17,10 @@ export function breathPlan(text: string, clipDurSec: number): BreathEvent[] {
   if (!words.length) return []
   const dur = (clipDurSec > 0 ? clipDurSec : words.length / WORDS_PER_SEC) * 1000
   const out: BreathEvent[] = []
-  for (const [re, phase, durMs] of [[IN, 'in', IN_MS], [OUT, 'out', OUT_MS]] as const) {
+  for (const [re, phase, durMs] of [
+    [IN, 'in', IN_MS],
+    [OUT, 'out', OUT_MS],
+  ] as const) {
     const m = re.exec(text)
     if (!m) continue
     const wordIdx = text.slice(0, m.index).split(/\s+/).filter(Boolean).length
@@ -27,7 +30,10 @@ export function breathPlan(text: string, clipDurSec: number): BreathEvent[] {
 }
 
 /** Active breath phase at a step time, with 0..1 progress; null when the voice has not (or no longer) cued one. */
-export function breathAt(plan: BreathEvent[], elapsedMs: number): { phase: 'in' | 'out'; t: number } | null {
+export function breathAt(
+  plan: BreathEvent[],
+  elapsedMs: number
+): { phase: 'in' | 'out'; t: number } | null {
   let cur: BreathEvent | null = null
   for (const e of plan) if (elapsedMs >= e.atMs) cur = e
   if (!cur) return null

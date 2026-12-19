@@ -7,9 +7,9 @@ describe('toUserFacingError', () => {
     expect(toUserFacingError(new Error('Failed to send a request to the Edge Function'), fb)).toBe(
       fb
     )
-    expect(
-      toUserFacingError(new Error('Edge Function returned a non-2xx status code'), fb)
-    ).toBe(fb)
+    expect(toUserFacingError(new Error('Edge Function returned a non-2xx status code'), fb)).toBe(
+      fb
+    )
     expect(toUserFacingError(new Error('Relay Error invoking the Edge Function'), fb)).toBe(fb)
   })
 

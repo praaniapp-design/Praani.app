@@ -130,8 +130,7 @@ export const momentSessionStore: Store = {
     setState({ doneDots: [...state.doneDots, dot] })
   },
   recordCompletion: () => setState({ completedCount: state.completedCount + 1 }),
-  appendSessionLog: (entry) =>
-    setState({ sessionLog: [...state.sessionLog, entry].slice(-200) }),
+  appendSessionLog: (entry) => setState({ sessionLog: [...state.sessionLog, entry].slice(-200) }),
 }
 
 function getSnapshot(): MomentSessionState {

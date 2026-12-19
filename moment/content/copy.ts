@@ -35,8 +35,7 @@ export const MEMBERSHIP = {
   ],
 
   kitTitle: 'Welcome Kit included',
-  kitBody:
-    'The corporate employee plan includes free Praani earbuds, delivered to your desk.',
+  kitBody: 'The corporate employee plan includes free Praani earbuds, delivered to your desk.',
   kitWorth: 'Free Praani earbuds',
 
   unlocksTitle: 'With membership',
