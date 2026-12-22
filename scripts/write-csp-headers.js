@@ -72,6 +72,9 @@ function buildPolicy(html, env = process.env) {
   const cfInsights = ['https://static.cloudflareinsights.com']
   const cfBeacon = ['https://cloudflareinsights.com']
   const captcha = ['https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/']
+  const googleGsiScript = ['https://accounts.google.com/gsi/client']
+  const googleGsiStyle = ['https://accounts.google.com/gsi/style']
+  const googleGsiOrigin = ['https://accounts.google.com/gsi/']
 
   const directives = {
     'default-src': ["'self'"],
@@ -81,9 +84,10 @@ function buildPolicy(html, env = process.env) {
       ...razorpay,
       ...msg91,
       ...captcha,
+      ...googleGsiScript,
       ...cfInsights,
     ],
-    'style-src': ["'self'", "'unsafe-inline'"],
+    'style-src': ["'self'", "'unsafe-inline'", ...googleGsiStyle],
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'media-src': ["'self'", 'blob:', 'data:', ...audio],
     'font-src': ["'self'", 'data:'],
@@ -95,10 +99,16 @@ function buildPolicy(html, env = process.env) {
       supabaseWs,
       ...razorpay,
       ...msg91,
+      ...googleGsiOrigin,
       ...cfBeacon,
       ...audio,
     ].filter(Boolean),
-    'frame-src': [...razorpay, 'https://www.google.com/recaptcha/', 'https://recaptcha.google.com'],
+    'frame-src': [
+      ...razorpay,
+      ...googleGsiOrigin,
+      'https://www.google.com/recaptcha/',
+      'https://recaptcha.google.com',
+    ],
     'worker-src': ["'self'", 'blob:'],
     'manifest-src': ["'self'"],
     'object-src': ["'none'"],
@@ -123,7 +133,11 @@ function main() {
       ? 'Content-Security-Policy-Report-Only'
       : 'Content-Security-Policy'
   const current = fs.readFileSync(headersPath, 'utf8').replace(/\n+# CSP[\s\S]*$/, '\n')
-  fs.writeFileSync(headersPath, `${current.trimEnd()}\n\n# CSP (scripts/write-csp-headers.js)\n/*\n  ${name}: ${buildPolicy(html)}\n`)
+  const policyLine = `  ${name}: ${buildPolicy(html)}`
+  const next = /^\/\*\s*$/m.test(current)
+    ? current.replace(/^(\/\*\s*\n(?:[ \t]+[^\n]*\n)*)/m, `$1${policyLine}\n`)
+    : `${current.trimEnd()}\n\n# CSP (scripts/write-csp-headers.js)\n/*\n${policyLine}\n`
+  fs.writeFileSync(headersPath, next)
   console.log(`write-csp-headers: wrote ${name} to dist/_headers`)
 }
 

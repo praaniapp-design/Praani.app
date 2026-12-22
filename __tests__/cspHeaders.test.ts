@@ -37,6 +37,12 @@ describe('content security policy', () => {
     expect(directive('media-src')).not.toMatch(/youtube/)
     expect(policy).not.toMatch(/youtube|ytimg/)
   })
+  it('allows Google Identity Services (GIS) script, style, frame, and connect', () => {
+    expect(directive('script-src')).toContain('https://accounts.google.com/gsi/client')
+    expect(directive('style-src')).toContain('https://accounts.google.com/gsi/style')
+    expect(directive('connect-src')).toContain('https://accounts.google.com/gsi/')
+    expect(directive('frame-src')).toContain('https://accounts.google.com/gsi/')
+  })
   it('blocks plugins, framing and base-tag tricks', () => {
     expect(directive('object-src')).toBe("object-src 'none'")
     expect(directive('frame-ancestors')).toBe("frame-ancestors 'none'")
