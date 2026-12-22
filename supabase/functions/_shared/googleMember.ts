@@ -20,6 +20,8 @@ export type GoogleAuthUser = {
 // deno-lint-ignore no-explicit-any
 type Admin = { from: (table: string) => any }
 
+export type AuthProviderKind = 'google' | 'email'
+
 export type GoogleMemberOk = {
   ok: true
   username: string
@@ -28,6 +30,7 @@ export type GoogleMemberOk = {
   memberType: string | null
   workEmail: string | null
   authEmail: string
+  authProvider: AuthProviderKind
   needsMobile: boolean
 }
 
@@ -50,6 +53,22 @@ export function isGoogleAuthUser(user: GoogleAuthUser | null | undefined): boole
   if (!user) return false
   if (String(user.app_metadata?.provider ?? '') === 'google') return true
   return (user.identities ?? []).some((identity) => identity?.provider === 'google')
+}
+
+export function isEmailOtpAuthUser(user: GoogleAuthUser | null | undefined): boolean {
+  if (!user || !authEmailOf(user)) return false
+  if (String(user.app_metadata?.provider ?? '') === 'email') return true
+  return (user.identities ?? []).some((identity) => identity?.provider === 'email')
+}
+
+export function isEmailOrGoogleAuthUser(user: GoogleAuthUser | null | undefined): boolean {
+  return isGoogleAuthUser(user) || isEmailOtpAuthUser(user)
+}
+
+export function authProviderOf(user: GoogleAuthUser | null | undefined): AuthProviderKind | null {
+  if (isGoogleAuthUser(user)) return 'google'
+  if (isEmailOtpAuthUser(user)) return 'email'
+  return null
 }
 
 /** Real inbox from the provider. Synthetic phone logins stay out. */
@@ -91,12 +110,13 @@ export async function ensureGoogleMember(
   user: GoogleAuthUser,
   installId?: string | null
 ): Promise<GoogleMemberResult> {
-  if (!isGoogleAuthUser(user)) {
-    return { ok: false, error: 'Continue with Google to use this sign-in.', status: 403 }
+  const provider = authProviderOf(user)
+  if (!provider) {
+    return { ok: false, error: 'Continue with Google or email to use this sign-in.', status: 403 }
   }
   const email = authEmailOf(user)
   if (!email) {
-    return { ok: false, error: 'Google did not share an email address.', status: 400 }
+    return { ok: false, error: 'Sign-in did not include an email address.', status: 400 }
   }
 
   const nowIso = new Date().toISOString()
@@ -120,7 +140,7 @@ export async function ensureGoogleMember(
   if (existing?.user_id) {
     const patch: Record<string, unknown> = {
       auth_email: email,
-      auth_provider: 'google',
+      auth_provider: provider,
       updated_at: nowIso,
     }
     if (install) patch.last_install_id = install
@@ -138,6 +158,7 @@ export async function ensureGoogleMember(
       memberType: asText(existing.member_type),
       workEmail: asText(existing.work_email),
       authEmail: email,
+      authProvider: provider,
       needsMobile: memberNeedsMobile(existing),
     }
   }
@@ -162,7 +183,7 @@ export async function ensureGoogleMember(
       username,
       full_name: name || null,
       auth_email: email,
-      auth_provider: 'google',
+      auth_provider: provider,
       last_install_id: install || null,
     },
     { onConflict: 'user_id', ignoreDuplicates: true }
@@ -199,6 +220,9 @@ export async function ensureGoogleMember(
     memberType: asText(saved.member_type),
     workEmail: asText(saved.work_email),
     authEmail: email,
+    authProvider: provider,
     needsMobile: memberNeedsMobile(saved),
   }
 }
+
+export const ensureSessionMember = ensureGoogleMember

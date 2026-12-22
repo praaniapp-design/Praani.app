@@ -25,7 +25,7 @@ import { useEntitlements } from '../hooks/useEntitlements'
 import { fetchMemberProfile, loginMemberWithOtp } from '../services/billing/memberAuth'
 import { getOrCreateInstallId } from '../services/billing/installId'
 import {
-  isGoogleAuthUser,
+  isEmailOrGoogleAuthUser,
   isGoogleMemberUsername,
   GoogleReturn,
 } from '../services/auth/googleIdentity'
@@ -253,7 +253,9 @@ export function HeadphoneClaimScreen({ navigation }: Props): React.ReactElement 
       setAlreadyClaimed(false)
       const profile = await fetchMemberProfile(supabase)
       const google =
-        isGoogleAuthUser(sessionData.session?.user) || profile.authProvider === 'google'
+        isEmailOrGoogleAuthUser(sessionData.session?.user) ||
+        profile.authProvider === 'google' ||
+        profile.authProvider === 'email'
       const phoneMember = isValidIndianMobile(
         normalizeIndianMobile(
           profile.reminderMobile ||

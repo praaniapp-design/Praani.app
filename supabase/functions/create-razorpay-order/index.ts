@@ -8,7 +8,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
-import { authEmailOf, ensureGoogleMember, isGoogleAuthUser } from '../_shared/googleMember.ts'
+import { authEmailOf, ensureGoogleMember, isEmailOrGoogleAuthUser } from '../_shared/googleMember.ts'
 import { applyCheckoutPaiseOverride, priceForPlan } from '../_shared/pricing.ts'
 
 Deno.serve(async (req) => {
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     .eq('user_id', user.id)
     .maybeSingle()
 
-  if (!member && isGoogleAuthUser(user)) {
+  if (!member && isEmailOrGoogleAuthUser(user)) {
     const linked = await ensureGoogleMember(admin, user, installIdEarly ?? null)
     if (!linked.ok) return json({ error: linked.error }, linked.status)
     member = { username: linked.username, auth_email: linked.authEmail }

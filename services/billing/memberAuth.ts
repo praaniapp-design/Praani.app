@@ -21,7 +21,7 @@ export type MemberProfile = {
   billingMobile?: string | null
   billingEmployeeId?: string | null
   authEmail?: string | null
-  authProvider?: 'google' | 'phone' | null
+  authProvider?: 'google' | 'email' | 'phone' | null
   reminderMobile?: string | null
   needsMobile?: boolean
 }
@@ -47,7 +47,7 @@ type AuthPayload = MemberProfile & {
   pinUpdated?: boolean
   signInAgain?: boolean
   authEmail?: string | null
-  authProvider?: 'google' | 'phone' | null
+  authProvider?: 'google' | 'email' | 'phone' | null
   reminderMobile?: string | null
   needsMobile?: boolean
 }

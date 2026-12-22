@@ -46,7 +46,7 @@ import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 import { SignInScreen } from '../../components/auth/SignInScreen'
 import {
   GoogleReturn,
-  isGoogleAuthUser,
+  isEmailOrGoogleAuthUser,
   oauthCallbackPending,
 } from '../../services/auth/googleIdentity'
 import { OnboardingInstallStep } from '../../components/onboarding/OnboardingInstallStep'
@@ -161,7 +161,7 @@ export default function OnboardingFlow() {
       : null
     void supabase.auth.getSession().then(({ data }) => {
       if (cancelled) return
-      if (isGoogleAuthUser(data.session?.user)) {
+      if (isEmailOrGoogleAuthUser(data.session?.user)) {
         handOff()
         return
       }
@@ -169,7 +169,7 @@ export default function OnboardingFlow() {
     })
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       if (cancelled) return
-      if (isGoogleAuthUser(session?.user)) {
+      if (isEmailOrGoogleAuthUser(session?.user)) {
         handOff()
       }
     })
