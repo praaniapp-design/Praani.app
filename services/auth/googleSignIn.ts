@@ -4,8 +4,32 @@ import { getSupabase } from '../billing/supabase'
 import { googleOAuthRedirect } from './googleIdentity'
 
 /**
- * Continue with Google.
- * redirectTo is this origin plus the screen to reopen (sign-in, membership, or claim).
+ * Exchange a Google Identity Services ID token for a Supabase session without
+ * leaving praani.app (avoids the .supabase.co redirect screen).
+ */
+export async function signInWithGoogleIdToken(token: string, rawNonce: string): Promise<void> {
+  const supabase = getSupabase()
+  if (!supabase) {
+    throw new Error(ProductCopy.google.unavailable)
+  }
+  const cleanToken = String(token ?? '').trim()
+  const cleanNonce = String(rawNonce ?? '').trim()
+  if (!cleanToken || !cleanNonce) {
+    throw new Error(ProductCopy.google.unavailable)
+  }
+  const { error } = await supabase.auth.signInWithIdToken({
+    provider: 'google',
+    token: cleanToken,
+    nonce: cleanNonce,
+  })
+  if (error) {
+    throw new Error(error.message || ProductCopy.google.unavailable)
+  }
+}
+
+/**
+ * Fallback OAuth redirect flow when GIS client ID is not configured or GIS script
+ * cannot load. redirectTo is this origin plus the screen to reopen.
  */
 export async function startGoogleSignIn(returnPath: string): Promise<void> {
   const supabase = getSupabase()

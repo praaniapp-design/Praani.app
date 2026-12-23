@@ -124,3 +124,95 @@ Deno.test('ensureGoogleMember uses upsert on user_id and survives concurrent dup
     assertEquals(res.needsMobile, true)
   }
 })
+
+Deno.test('email OTP user detection excludes synthetic phone emails', async () => {
+  const { isEmailOtpAuthUser, isEmailOrGoogleAuthUser, authProviderOf } = await import(
+    '../_shared/googleMember.ts'
+  )
+  assert(
+    isEmailOtpAuthUser({
+      id: '2',
+      app_metadata: { provider: 'email' },
+      email: 'member@company.in',
+    })
+  )
+  assert(
+    isEmailOrGoogleAuthUser({
+      id: '2',
+      app_metadata: { provider: 'email' },
+      email: 'member@company.in',
+    })
+  )
+  assertEquals(
+    authProviderOf({
+      id: '2',
+      app_metadata: { provider: 'email' },
+      email: 'member@company.in',
+    }),
+    'email'
+  )
+  assert(
+    !isEmailOtpAuthUser({
+      id: '3',
+      app_metadata: { provider: 'email' },
+      email: '9845012345@members.local',
+    })
+  )
+})
+
+Deno.test('ensureGoogleMember links Email OTP sessions with authProvider=email', async () => {
+  const { ensureGoogleMember } = await import('../_shared/googleMember.ts')
+  const userId = '22222222-3333-4444-5555-666666666666'
+  const username = googleMemberUsername(userId)
+  const upsertedRows: Record<string, unknown>[] = []
+  let selectCalls = 0
+  const savedRow = {
+    user_id: userId,
+    username,
+    full_name: null,
+    organization_name: null,
+    member_type: null,
+    work_email: null,
+    auth_email: 'member@company.in',
+    reminder_mobile: null,
+    billing_mobile: null,
+  }
+  const fakeAdmin = {
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => {
+            selectCalls += 1
+            if (selectCalls <= 2) return { data: null, error: null }
+            return { data: savedRow, error: null }
+          },
+        }),
+      }),
+      upsert: async (row: Record<string, unknown>) => {
+        upsertedRows.push(row)
+        return { error: null }
+      },
+    }),
+  }
+  const res = await ensureGoogleMember(fakeAdmin, {
+    id: userId,
+    email: 'member@company.in',
+    app_metadata: { provider: 'email' },
+  })
+  assert(res.ok)
+  if (res.ok) {
+    assertEquals(res.authProvider, 'email')
+    assertEquals(res.authEmail, 'member@company.in')
+    assertEquals(upsertedRows[0]?.auth_provider, 'email')
+  }
+
+  const rejected = await ensureGoogleMember(fakeAdmin, {
+    id: userId,
+    email: '9845012345@members.local',
+    app_metadata: { provider: 'email' },
+  })
+  assertEquals(rejected.ok, false)
+  if (!rejected.ok) {
+    assertEquals(rejected.status, 403)
+  }
+})

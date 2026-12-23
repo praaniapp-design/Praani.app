@@ -522,6 +522,9 @@ Deno.serve(async (req) => {
     if (String(member.auth_provider ?? '') === 'google') {
       return json({ error: 'Continue with Google.' }, 409)
     }
+    if (String(member.auth_provider ?? '') === 'email') {
+      return json({ error: 'Continue with email sign-in.' }, 409)
+    }
 
     const password = randomPassword()
     const email = syntheticMemberEmail(phone)
@@ -622,7 +625,7 @@ Deno.serve(async (req) => {
     return json(issued.body)
   }
 
-  if (action === 'link-google') {
+  if (action === 'link-google' || action === 'link-email' || action === 'link-session') {
     const user = await currentUser()
     if (!user) return json({ error: 'Unauthorized' }, 401)
     const installId = String(body?.installId ?? '')
@@ -638,7 +641,7 @@ Deno.serve(async (req) => {
       memberType: linked.memberType,
       workEmail: linked.workEmail,
       authEmail: linked.authEmail,
-      authProvider: 'google',
+      authProvider: linked.authProvider,
       needsMobile: linked.needsMobile,
     })
   }

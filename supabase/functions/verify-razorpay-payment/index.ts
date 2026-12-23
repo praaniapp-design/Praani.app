@@ -12,7 +12,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { hmacSha256Hex, signaturesMatch } from '../_shared/signatureCompare.ts'
 import { corsHeaders, json } from '../_shared/cors.ts'
 import { applyPaidMemberType, captureCreatedOrder, planCapture } from '../_shared/capture.ts'
-import { authEmailOf, ensureGoogleMember, isGoogleAuthUser } from '../_shared/googleMember.ts'
+import { authEmailOf, ensureGoogleMember, isEmailOrGoogleAuthUser } from '../_shared/googleMember.ts'
 import { alertDuplicatePayment } from '../_shared/opsDuplicateAlert.ts'
 
 Deno.serve(async (req) => {
@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
     return json({ error: 'Could not complete payment verification. Try again.' }, 404)
   }
 
-  if (isGoogleAuthUser(user)) {
+  if (isEmailOrGoogleAuthUser(user)) {
     const linked = await ensureGoogleMember(admin, user, null)
     if (!linked.ok) {
       console.error('verify-razorpay-payment: google member link failed', linked.error)

@@ -1,6 +1,9 @@
 /**
  * Sign-in page. Same canvas as Home: painted backdrop, Evergreen Night atmosphere,
- * Fraunces title, design-system card. Google is a dark pill. Mobile OTP stays secondary.
+ * Fraunces title, design-system card. On web with EXPO_PUBLIC_GOOGLE_CLIENT_ID set,
+ * uses direct Google Identity Services (button + One-Tap) + signInWithIdToken so
+ * users never see the .supabase.co redirect screen, with automatic fallback to
+ * Supabase OAuth. Non-Google emails can sign in with a 6-digit email OTP.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Animated, Platform, StyleSheet, View } from 'react-native'
@@ -12,8 +15,10 @@ import { PraaniLogo } from '../brand/PraaniLogo'
 import { Card, PressScale, Text, useEntrance } from '../ds'
 import { easeOut, prefersReducedMotion } from '../ds/motion'
 import { GoogleMark } from './GoogleMark'
-import { startGoogleSignIn } from '../../services/auth/googleSignIn'
-import { isGoogleAuthUser, oauthCallbackPending } from '../../services/auth/googleIdentity'
+import { EmailOtpPanel } from './EmailOtpPanel'
+import { signInWithGoogleIdToken, startGoogleSignIn } from '../../services/auth/googleSignIn'
+import { getGoogleClientId, initGoogleIdentityServices } from '../../services/auth/googleGis'
+import { isEmailOrGoogleAuthUser, oauthCallbackPending } from '../../services/auth/googleIdentity'
 import { linkGoogleMember } from '../../services/billing/memberAuth'
 import { getSupabase } from '../../services/billing/supabase'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
@@ -23,6 +28,7 @@ import { phoneOtpEnabled } from '../../services/auth/phoneOtpFlags'
 
 const C = Theme.color
 const G = ProductCopy.google
+const E = ProductCopy.emailOtp
 
 type Props = {
   returnPath: string
@@ -30,7 +36,7 @@ type Props = {
   /** Phone OTP panel, revealed by “Use mobile number”. */
   mobile?: React.ReactNode
   error?: string | null
-  /** Called once the Google session is linked to a member row. */
+  /** Called once the Google or Email OTP session is linked to a member row. */
   onGoogleSignedIn?: () => void
   /** Skip the live session check (local screenshots). */
   preview?: boolean
@@ -54,11 +60,18 @@ export function SignInScreen({
   const mobile = phoneOtpEnabled ? mobileProp : undefined
   const insets = useSafeAreaInsets()
   const now = useMemo(() => new Date(), [])
+  const googleClientId = useMemo(() => getGoogleClientId(), [])
+  const canUseGis = Platform.OS === 'web' && Boolean(googleClientId) && !preview
+
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [emailOpen, setEmailOpen] = useState(false)
   const [busy, setBusy] = useState(() => oauthCallbackPending())
+  const [gisReady, setGisReady] = useState(false)
+  const [gisFailed, setGisFailed] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
   const reveal = useRef(new Animated.Value(0)).current
   const linked = useRef(false)
+  const gisHostRef = useRef<View | null>(null)
 
   useEffect(() => {
     Animated.timing(reveal, {
@@ -74,7 +87,7 @@ export function SignInScreen({
     const supabase = getSupabase()
     if (!supabase) return undefined
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (linked.current || !session?.user || !isGoogleAuthUser(session.user)) return
+      if (linked.current || !session?.user || !isEmailOrGoogleAuthUser(session.user)) return
       linked.current = true
       void (async () => {
         try {
@@ -89,6 +102,7 @@ export function SignInScreen({
           onGoogleSignedIn?.()
         } catch (e) {
           linked.current = false
+          setBusy(false)
           setLocalError(toUserFacingError(e, G.unavailable))
         }
       })()
@@ -96,7 +110,51 @@ export function SignInScreen({
     return () => data.subscription.unsubscribe()
   }, [dispatch, onGoogleSignedIn, preview])
 
-  const onGoogle = () => {
+  useEffect(() => {
+    if (!canUseGis || !googleClientId || gisFailed) return undefined
+    let active = true
+    let cleanup: (() => void) | undefined
+
+    const container = (gisHostRef.current as unknown as HTMLElement | null) ?? null
+    void initGoogleIdentityServices({
+      clientId: googleClientId,
+      container,
+      autoPrompt: true,
+      onCredential: (token, rawNonce) => {
+        if (!active) return
+        setLocalError(null)
+        setBusy(true)
+        void signInWithGoogleIdToken(token, rawNonce).catch((e) => {
+          if (!active) return
+          setBusy(false)
+          setLocalError(toUserFacingError(e, G.unavailable))
+        })
+      },
+      onError: (err) => {
+        if (!active) return
+        setLocalError(toUserFacingError(err, G.unavailable))
+      },
+    })
+      .then((cancel) => {
+        if (!active) {
+          cancel()
+          return
+        }
+        cleanup = cancel
+        setGisReady(true)
+      })
+      .catch(() => {
+        if (!active) return
+        setGisFailed(true)
+      })
+
+    return () => {
+      active = false
+      cleanup?.()
+    }
+  }, [canUseGis, googleClientId, gisFailed])
+
+  const onGoogleFallback = () => {
     if (busy || preview) return
     setLocalError(null)
     setBusy(true)
@@ -106,6 +164,7 @@ export function SignInScreen({
     })
   }
 
+  const showGisContainer = canUseGis && !gisFailed
   const message = localError || error
 
   return (
@@ -143,30 +202,79 @@ export function SignInScreen({
 
           <Rise index={1}>
             <Card style={styles.card}>
-              <PressScale
-                onPress={onGoogle}
-                disabled={busy}
-                accessibilityLabel={G.continue}
-                testID="continue-with-google"
-                style={[styles.google, Platform.OS === 'web' ? (styles.googleWeb as object) : null]}
-              >
-                {busy ? (
-                  <ActivityIndicator color={C.accent} />
-                ) : (
-                  <View style={styles.googleRow}>
-                    <GoogleMark />
-                    <Text variant="body" style={styles.googleLabel}>
-                      {G.continue}
-                    </Text>
-                  </View>
-                )}
-              </PressScale>
+              {showGisContainer ? (
+                <View style={styles.gisWrap} testID="continue-with-google">
+                  {busy ? (
+                    <View style={styles.gisBusy}>
+                      <ActivityIndicator color={C.accent} />
+                    </View>
+                  ) : null}
+                  <View
+                    ref={gisHostRef}
+                    style={[styles.gisHost, busy ? styles.gisHidden : null]}
+                    testID="google-gis-button-host"
+                  />
+                  {!gisReady && !busy ? (
+                    <PressScale
+                      onPress={onGoogleFallback}
+                      accessibilityLabel={G.continue}
+                      style={[
+                        styles.google,
+                        Platform.OS === 'web' ? (styles.googleWeb as object) : null,
+                      ]}
+                    >
+                      <View style={styles.googleRow}>
+                        <GoogleMark />
+                        <Text variant="body" style={styles.googleLabel}>
+                          {G.continue}
+                        </Text>
+                      </View>
+                    </PressScale>
+                  ) : null}
+                </View>
+              ) : (
+                <PressScale
+                  onPress={onGoogleFallback}
+                  disabled={busy}
+                  accessibilityLabel={G.continue}
+                  testID="continue-with-google"
+                  style={[
+                    styles.google,
+                    Platform.OS === 'web' ? (styles.googleWeb as object) : null,
+                  ]}
+                >
+                  {busy ? (
+                    <ActivityIndicator color={C.accent} />
+                  ) : (
+                    <View style={styles.googleRow}>
+                      <GoogleMark />
+                      <Text variant="body" style={styles.googleLabel}>
+                        {G.continue}
+                      </Text>
+                    </View>
+                  )}
+                </PressScale>
+              )}
 
               {message ? (
                 <Text variant="caption" style={styles.error} accessibilityRole="alert">
                   {message}
                 </Text>
               ) : null}
+
+              <View style={styles.rule} />
+              <PressScale
+                onPress={() => setEmailOpen((open) => !open)}
+                accessibilityLabel={emailOpen ? E.hide : E.toggle}
+                testID="use-email-otp"
+                style={styles.quiet}
+              >
+                <Text variant="body" tone="secondary" style={styles.quietLabel}>
+                  {emailOpen ? E.hide : E.toggle}
+                </Text>
+              </PressScale>
+
+              {emailOpen ? <EmailOtpPanel disabled={busy} preview={preview} /> : null}
 
               {mobile && !mobileOpen ? (
                 <>
@@ -242,6 +350,24 @@ const styles = StyleSheet.create({
     backgroundColor: C.hairline,
     marginTop: 18,
     marginHorizontal: 4,
+  },
+  gisWrap: {
+    minHeight: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gisHost: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  gisHidden: {
+    display: 'none',
+  },
+  gisBusy: {
+    minHeight: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   google: {
     minHeight: 56,

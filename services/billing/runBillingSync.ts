@@ -7,7 +7,7 @@ import {
   setSyncError,
   setSessionNeedsRecovery,
 } from '../../redux/billingSlice'
-import { isGoogleAuthUser, oauthCallbackPending } from '../auth/googleIdentity'
+import { isEmailOrGoogleAuthUser, oauthCallbackPending } from '../auth/googleIdentity'
 import { isBillingConfigured } from './billingConfig'
 import { fetchEntitlements } from './entitlementSync'
 import { getOrCreateInstallId } from './installId'
@@ -65,7 +65,7 @@ export async function bootstrapBilling(dispatch: AppDispatch): Promise<void> {
       session = refreshed.data.session
     }
 
-    if (session?.user && isGoogleAuthUser(session.user)) {
+    if (session?.user && isEmailOrGoogleAuthUser(session.user)) {
       try {
         const linked = await linkGoogleMember(supabase)
         dispatch(

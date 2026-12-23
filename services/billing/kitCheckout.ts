@@ -3,7 +3,7 @@ import { BACKEND_V2 } from './backendCompat'
 import { Platform } from 'react-native'
 import { MEMBERSHIP_PRODUCT_NAME, planFromMemberType } from '../../constants/MembershipPricing'
 import type { MemberType, MembershipPlan } from '../../constants/MembershipPricing'
-import { authEmailOf, isGoogleAuthUser } from '../auth/googleIdentity'
+import { authEmailOf, isEmailOrGoogleAuthUser } from '../auth/googleIdentity'
 import { edgeFunctionErrorMessage } from './edgeFunctionError'
 import { getOrCreateInstallId } from './installId'
 import { linkGoogleMember } from './memberAuth'
@@ -103,7 +103,7 @@ export async function startMembershipCheckout(
   if (!session?.access_token) {
     throw new Error('Sign in before paying.')
   }
-  if (isGoogleAuthUser(session.user)) {
+  if (isEmailOrGoogleAuthUser(session.user)) {
     await linkGoogleMember(supabase)
   }
   const payerEmail = authEmailOf(session.user)

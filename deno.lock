@@ -159,6 +159,7 @@
         "npm:expo-linear-gradient@~15.0.8",
         "npm:expo-linking@~8.0.12",
         "npm:expo-navigation-bar@~5.0.10",
+        "npm:expo-notifications@~0.32.17",
         "npm:expo-sensors@~15.0.8",
         "npm:expo-splash-screen@~31.0.13",
         "npm:expo-status-bar@~3.0.9",

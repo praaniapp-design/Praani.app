@@ -62,7 +62,7 @@ import {
 } from '../services/billing/memberAuth'
 import {
   GoogleReturn,
-  isGoogleAuthUser,
+  isEmailOrGoogleAuthUser,
   isGoogleMemberUsername,
   oauthCallbackPending,
 } from '../services/auth/googleIdentity'
@@ -466,7 +466,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     }
     let payment = await fetchLatestCapturedPayment(supabase)
     const { data: sessionData } = await supabase.auth.getSession()
-    const google = isGoogleAuthUser(sessionData.session?.user)
+    const google = isEmailOrGoogleAuthUser(sessionData.session?.user)
     setGoogleSignedIn(google)
     if (google) {
       const pendingPlan = takePendingPlan()

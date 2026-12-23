@@ -1,8 +1,8 @@
 /**
- * Client-side Google identity checks. Username minting lives on the server
- * (supabase/functions/_shared/googleMember.ts) so the format stays one place
- * for inserts. This module only decides "is this the Google session?" and
- * builds the OAuth return URL the button must use.
+ * Client-side Google & Email OTP identity checks. Username minting lives on the
+ * server (supabase/functions/_shared/googleMember.ts) so the format stays one
+ * place for inserts. This module only decides whether the session is Google or
+ * Email OTP and builds the OAuth return URL for the fallback button.
  */
 
 type Identity = { provider?: string }
@@ -31,6 +31,18 @@ export function isGoogleAuthUser(user: AuthUserLike | null | undefined): boolean
   if (!user || user.is_anonymous) return false
   if (String(user.app_metadata?.provider ?? '') === 'google') return true
   return (user.identities ?? []).some((identity) => identity?.provider === 'google')
+}
+
+/** Real email-OTP session (excludes anonymous users and synthetic @members.local phone accounts). */
+export function isEmailOtpAuthUser(user: AuthUserLike | null | undefined): boolean {
+  if (!user || user.is_anonymous) return false
+  if (!authEmailOf(user)) return false
+  if (String(user.app_metadata?.provider ?? '') === 'email') return true
+  return (user.identities ?? []).some((identity) => identity?.provider === 'email')
+}
+
+export function isEmailOrGoogleAuthUser(user: AuthUserLike | null | undefined): boolean {
+  return isGoogleAuthUser(user) || isEmailOtpAuthUser(user)
 }
 
 export function authEmailOf(user: AuthUserLike | null | undefined): string | null {
