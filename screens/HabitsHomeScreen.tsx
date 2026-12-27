@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   heroTitle: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 36,
     color: HabitTheme.text,
     letterSpacing: -0.8,
@@ -584,7 +584,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   practiceTitle: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 15,
     color: HabitTheme.text,
     letterSpacing: -0.2,

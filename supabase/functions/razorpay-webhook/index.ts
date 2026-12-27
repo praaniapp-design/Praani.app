@@ -83,7 +83,6 @@ export async function handleRazorpayWebhook(req: Request): Promise<Response> {
         existing: row,
         activeOther,
         now,
-        membershipPlan: row.plan,
       })
 
       if (plan.kind === 'processing') {
@@ -100,9 +99,7 @@ export async function handleRazorpayWebhook(req: Request): Promise<Response> {
       }
 
       const periodEnd =
-        plan.kind === 'duplicate'
-          ? plan.periodEnd
-          : plan.periodEnd || membershipPeriodEnd(now, row.plan)
+        plan.kind === 'duplicate' ? plan.periodEnd : plan.periodEnd || membershipPeriodEnd(now)
 
       const { data, error } = await captureCreatedOrder(admin, {
         orderId,

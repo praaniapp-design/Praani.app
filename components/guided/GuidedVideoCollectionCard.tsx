@@ -40,7 +40,7 @@ export function GuidedVideoCollectionCard({ playlist, onPress }: Props): React.R
         <Image source={thumb} style={styles.thumbImg} resizeMode="cover" />
         <View style={styles.playWell} pointerEvents="none">
           <View style={styles.playDot}>
-            <Icon name="play" size={11} color="#EEF3EE" />
+            <Icon name="play" size={11} color="#10271E" />
           </View>
         </View>
       </View>
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     height: 78,
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
   },
   thumbImg: {
     width: '100%',
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   badge: {
     borderRadius: 999,
-    backgroundColor: '#1B2E26',
+    backgroundColor: '#EAF1EB',
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#1B2E26',
+    backgroundColor: '#EAF1EB',
     borderWidth: 1,
     borderColor: GuidedSessionTheme.surfaceBorder,
     alignItems: 'center',

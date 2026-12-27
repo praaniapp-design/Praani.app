@@ -23,14 +23,14 @@ export function OfflineBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: '#1B2E26',
+    backgroundColor: '#EAF1EB',
     paddingHorizontal: 16,
     paddingBottom: 10,
     zIndex: 999,
   },
   text: {
     fontFamily: HomeFonts.medium,
-    color: '#EEF3EE',
+    color: '#10271E',
     fontSize: 14,
     textAlign: 'center',
     lineHeight: 18,

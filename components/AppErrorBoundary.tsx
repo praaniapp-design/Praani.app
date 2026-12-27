@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   leaveBtn: {
     marginTop: 16,

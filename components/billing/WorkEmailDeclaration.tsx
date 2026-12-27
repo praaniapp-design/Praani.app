@@ -22,6 +22,7 @@ export function WorkEmailDeclaration({
         onPress={() => onChange(!checked)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
+        aria-checked={checked}
         accessibilityLabel={WORK_EMAIL_DECLARATION_TEXT}
         style={styles.row}
         testID={testID}

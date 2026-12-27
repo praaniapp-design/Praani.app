@@ -42,7 +42,7 @@ export function GuidedVideoTodayPractice({ video, dayLabel, onStart }: Props): R
             accessibilityRole="button"
             accessibilityLabel="Start practice"
           >
-            <Icon name="play" size={12} color="#0B1411" style={styles.ctaPlay} />
+            <Icon name="play" size={12} color="#FFFFFF" style={styles.ctaPlay} />
             <Text style={styles.ctaText}>Start practice</Text>
           </TouchableOpacity>
         </View>
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     aspectRatio: 16 / 9,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
   },
   thumb: {
     width: '100%',
@@ -121,6 +121,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
 })

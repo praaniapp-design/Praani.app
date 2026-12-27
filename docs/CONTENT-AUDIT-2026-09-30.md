@@ -124,7 +124,7 @@ Moment copy locks: **NEVER [banned wording] · [banned wording] · [banned wordi
 
 ### Soft Listening / Welcome Kit copy (product)
 
-- **Membership pricing:** Corporate **₹1,999** / financial year; Public **₹3,999** / 12 months; kit shown as a free gift (no amount)
+- **Membership pricing:** Corporate **₹1,999** / 12 months; Public **₹3,999** / 12 months; kit shown as a free gift (no amount)
 - **ProductCopy:** Welcome Kit included; free Praani earbuds on benefits / home strip / gift lines
 - **Live membership plan card (spot):** “Welcome Kit included” — **no earbud amount is shown anywhere (by design)**
 - **Legacy:** `constants/KitPricing.ts` still names `Wellness kit + Bluetooth headphones` (not user-facing path for current membership copy)

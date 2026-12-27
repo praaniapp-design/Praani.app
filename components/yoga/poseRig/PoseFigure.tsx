@@ -11,7 +11,7 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg'
-import Theme from '../../../constants/theme'
+import Theme from '../../../constants/night/theme'
 import { FRAME, LEN, VIEW, computeJoints, type Focus, type Joints, type Pose, type Pt } from './rig'
 
 const C = Theme.color
@@ -162,7 +162,9 @@ function arrowPoints(g0: Pt, g1: Pt): { path: string; head: string } | null {
   const dx = g1.x - g0.x
   const dy = g1.y - g0.y
   const len = Math.hypot(dx, dy)
-  if (len < 10) return null
+  if (len < 10) {
+    return null
+  }
   const mx = (g0.x + g1.x) / 2 - (dy / len) * len * 0.22
   const my = (g0.y + g1.y) / 2 + (dx / len) * len * 0.22
   const ang = Math.atan2(g1.y - my, g1.x - mx)

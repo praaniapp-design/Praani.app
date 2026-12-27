@@ -159,6 +159,7 @@ export default function CheckInScreen({ navigation }: Props) {
                     onPress={() => setMood(m.value)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: mood === m.value }}
+                    aria-pressed={mood === m.value}
                     accessibilityLabel={m.label}
                   >
                     <Text style={[styles.chipText, mood === m.value && styles.chipTextOn]}>
@@ -182,6 +183,7 @@ export default function CheckInScreen({ navigation }: Props) {
                     onPress={() => setEnergy(e.value)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: energy === e.value }}
+                    aria-pressed={energy === e.value}
                     accessibilityLabel={e.label}
                   >
                     <Text style={[styles.chipText, energy === e.value && styles.chipTextOn]}>
@@ -204,6 +206,7 @@ export default function CheckInScreen({ navigation }: Props) {
                   onPress={() => setNeed(n.id)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: need === n.id }}
+                  aria-pressed={need === n.id}
                   accessibilityLabel={n.label}
                 >
                   <Text style={[styles.optionText, need === n.id && styles.optionTextOn]}>
@@ -226,6 +229,7 @@ export default function CheckInScreen({ navigation }: Props) {
                     onPress={() => setStress(n)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: stress === n }}
+                    aria-pressed={stress === n}
                     accessibilityLabel={`Stress level ${n} of 10`}
                   />
                 ))}
@@ -248,6 +252,7 @@ export default function CheckInScreen({ navigation }: Props) {
                       onPress={() => toggleReason(r.id)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: on }}
+                      aria-pressed={on}
                       accessibilityLabel={r.label}
                     >
                       <Text style={[styles.chipText, on && styles.chipTextOn]}>{r.label}</Text>
@@ -424,7 +429,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(220,235,225,0.12)',
+    borderColor: 'rgba(16,48,36,0.12)',
     backgroundColor: HomeStudioTheme.muted,
   },
   chipOn: {
@@ -437,7 +442,7 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
   },
   chipTextOn: {
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   option: {
     padding: 16,
@@ -472,7 +477,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     backgroundColor: HomeStudioTheme.muted,
     borderWidth: 1,
-    borderColor: 'rgba(220,235,225,0.12)',
+    borderColor: 'rgba(16,48,36,0.12)',
   },
   stressDotOn: {
     backgroundColor: HomeStudioTheme.leaf,

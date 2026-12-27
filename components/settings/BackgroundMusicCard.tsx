@@ -1,4 +1,5 @@
 /** You tab: "Background music" toggle (default ON) + level 50 / 75 / 100 %, and the courtesy credit. */
+import { SWITCH_WEB } from '../ds/switchWeb'
 import React, { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
@@ -29,13 +30,14 @@ export function BackgroundMusicCard() {
           <Text style={st.sub}>A soft bed under every reset</Text>
         </View>
         <Switch
+          {...SWITCH_WEB}
           value={s.enabled}
           onValueChange={(v) => set({ enabled: v })}
           accessibilityLabel="Background music"
-          trackColor={{ true: PraaniTheme.primary, false: 'rgba(220,235,225,.18)' }}
-          thumbColor="#EEF3EE"
+          trackColor={{ true: PraaniTheme.primary, false: 'rgba(16,48,36,0.18)' }}
+          thumbColor="#10271E"
           // @ts-expect-error react-native-web prop
-          activeThumbColor="#0B1411"
+          activeThumbColor="#FFFFFF"
         />
       </View>
       {s.enabled ? (
@@ -49,6 +51,7 @@ export function BackgroundMusicCard() {
                 onPress={() => set({ level: l })}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
+                aria-checked={on}
                 style={[st.chip, on && st.chipOn]}
               >
                 <Text style={[st.chipT, on && st.chipTOn]}>{Math.round(l * 100)}%</Text>
@@ -94,11 +97,11 @@ const st = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(220,235,225,.18)',
+    borderColor: 'rgba(16,48,36,0.18)',
   },
   chipOn: { backgroundColor: PraaniTheme.primary, borderColor: PraaniTheme.primary },
   chipT: { color: PraaniTheme.ink, fontFamily: HomeFonts.medium, fontSize: 14 },
-  chipTOn: { color: '#0B1411' },
+  chipTOn: { color: '#FFFFFF' },
   credit: {
     color: PraaniTheme.muted,
     fontFamily: HomeFonts.regular,

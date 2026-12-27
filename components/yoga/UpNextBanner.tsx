@@ -1,10 +1,10 @@
 import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { YogaPose } from '../../data/yoga-data'
-import YogaTheme from '../../constants/YogaTheme'
+import YogaTheme from '../../constants/night/YogaTheme'
 import YogaSessionTheme from '../../constants/YogaSessionTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
+import { PraaniTheme } from '../../constants/night/HomeStudioTheme'
 
 interface Props {
   pose: YogaPose | null

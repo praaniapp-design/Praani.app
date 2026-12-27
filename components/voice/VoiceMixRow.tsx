@@ -33,6 +33,7 @@ export function VoiceMixRow({
                 on ? 'off' : 'on'
               }`}
               accessibilityState={{ selected: on }}
+              aria-pressed={on}
               testID={`mix-${k}`}
               containerStyle={{ flex: compact ? undefined : 1 }}
               style={[s.chip, compact && s.compact, on ? s.on : s.off]}
@@ -61,7 +62,7 @@ const s = StyleSheet.create({
     minHeight: 44,
   },
   compact: { paddingHorizontal: 12 },
-  on: { backgroundColor: C.accentSoft, borderColor: 'rgba(143,209,168,0.35)' },
+  on: { backgroundColor: C.accentSoft, borderColor: 'rgba(27,107,77,0.24)' },
   off: { backgroundColor: C.chip, borderColor: C.hairline },
   dot: { width: 7, height: 7, borderRadius: 4 },
   dotOn: { backgroundColor: C.accent },

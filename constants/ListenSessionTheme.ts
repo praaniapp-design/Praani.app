@@ -1,5 +1,5 @@
 import { BreatheSessionTheme } from './BreatheSessionTheme'
-import { HomeStudioTheme, PraaniTheme } from './HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from './night/HomeStudioTheme'
 
 const PLAY_FILL = PraaniTheme.primary
 

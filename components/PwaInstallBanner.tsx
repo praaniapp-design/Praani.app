@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     ...Platform.select({
-      web: { boxShadow: '0 12px 40px rgba(220,235,225,0.12)' },
+      web: { boxShadow: '0 12px 40px rgba(16,48,36,0.12)' },
       default: {},
     }),
   },
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   actionText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   close: {
     width: 44,

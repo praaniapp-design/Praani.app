@@ -79,6 +79,7 @@ function PlanCard({
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
+      aria-checked={selected}
       accessibilityLabel={label}
     >
       <View style={styles.copy}>

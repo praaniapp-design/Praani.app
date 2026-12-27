@@ -10,7 +10,7 @@ import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navig
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useDispatch } from 'react-redux'
 import type { MainStackParamList } from '../types'
-import Theme from '../constants/theme'
+import Theme from '../constants/night/theme'
 import { Atmosphere, Button, PressScale, Sheet, Text, prefersReducedMotion } from '../components/ds'
 import { Icon } from '../components/ui/Icon'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
@@ -44,7 +44,9 @@ function useRise(key: string | number) {
   const v = useRef(new Animated.Value(0)).current
   useEffect(() => {
     v.setValue(prefersReducedMotion() ? 1 : 0)
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion()) {
+      return
+    }
     Animated.timing(v, {
       toValue: 1,
       duration: 360,
@@ -471,7 +473,9 @@ function WalkCue({ onDone, onOpenWalk }: { onDone: () => void; onOpenWalk: () =>
     return () => clearInterval(id)
   }, [])
   useEffect(() => {
-    if (left === 0) doneRef.current()
+    if (left === 0) {
+      doneRef.current()
+    }
   }, [left])
   return (
     <View style={s.root} testID="stretch-walk-cue">
@@ -523,7 +527,9 @@ export default function YogaVoiceSessionScreen() {
   const close = useCallback(() => leaveToMainOrBack(navigation as never), [navigation])
 
   useEffect(() => {
-    if (!session) return
+    if (!session) {
+      return
+    }
     if (!allowed) {
       // useContentAccess().canStartYogaCourse never opens the paywall; do it here, then leave.
       const { openMembershipScreen } = require('../services/billing/membershipNav')
@@ -533,7 +539,9 @@ export default function YogaVoiceSessionScreen() {
   }, [session, allowed, close])
 
   const finish = useCallback(() => {
-    if (!session || recorded.current) return
+    if (!session || recorded.current) {
+      return
+    }
     recorded.current = true
     dispatch(
       completeSession({

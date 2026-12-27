@@ -2,7 +2,7 @@ import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { PoseCountdownRing } from './PoseCountdownRing'
 import { SessionTransportControls, SessionTransportControlsProps } from './SessionTransportControls'
-import YogaTheme from '../../constants/YogaTheme'
+import YogaTheme from '../../constants/night/YogaTheme'
 
 export interface SessionControlStripProps extends SessionTransportControlsProps {
   progress: number

@@ -32,7 +32,9 @@ type SR = {
   stop: () => void
 }
 function speechCtor(): (new () => SR) | null {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return null
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return null
+  }
   const w = window as unknown as {
     SpeechRecognition?: new () => SR
     webkitSpeechRecognition?: new () => SR
@@ -55,7 +57,9 @@ export default function ParkThoughtScreen(): React.ReactElement {
   useEffect(() => () => rec.current?.stop(), [])
 
   const listen = () => {
-    if (!Ctor) return
+    if (!Ctor) {
+      return
+    }
     if (listening) {
       rec.current?.stop()
       return
@@ -67,7 +71,9 @@ export default function ParkThoughtScreen(): React.ReactElement {
     const base = text ? text + ' ' : ''
     r.onresult = (e) => {
       let t = ''
-      for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript
+      for (let i = 0; i < e.results.length; i++) {
+        t += e.results[i][0].transcript
+      }
       setText((base + t).slice(0, 600))
     }
     r.onend = () => setListening(false)
@@ -80,7 +86,9 @@ export default function ParkThoughtScreen(): React.ReactElement {
 
   const park = async () => {
     const t = text.trim()
-    if (!t) return
+    if (!t) {
+      return
+    }
     rec.current?.stop()
     setBusy(true)
     const res = await parkThought(t)
@@ -268,7 +276,7 @@ export default function ParkThoughtScreen(): React.ReactElement {
 
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  calm: { padding: 22, borderColor: 'rgba(143,209,168,0.22)' },
+  calm: { padding: 22, borderColor: 'rgba(27,107,77,0.15)' },
   mic: {
     minHeight: 52,
     paddingHorizontal: 18,

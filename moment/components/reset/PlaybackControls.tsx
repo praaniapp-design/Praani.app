@@ -3,7 +3,7 @@ import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import Svg, { Path, Rect } from 'react-native-svg'
 import { PressScale, Text } from '../../../components/ds'
-import Theme from '../../../constants/theme'
+import Theme from '../../../constants/night/theme'
 
 const C = Theme.color
 const mmss = (ms: number) => {
@@ -33,7 +33,11 @@ export function PlaybackControls({
       <View
         style={s.track}
         accessibilityRole="progressbar"
+        accessibilityLabel="Playback position"
         accessibilityValue={{ min: 0, max: Math.round(dur / 1000), now: Math.round(pos / 1000) }}
+        aria-valuemin={0}
+        aria-valuemax={Math.round(dur / 1000)}
+        aria-valuenow={Math.round(pos / 1000)}
       >
         <View style={[s.fill, { width: `${pct * 100}%` }]} />
       </View>

@@ -1,15 +1,14 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import { Animated, Platform, StyleSheet, useWindowDimensions, View, Image } from 'react-native'
+import { Image, Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
 import Theme from '../../../constants/theme'
-import { Button, PressScale, Text, useBreath } from '../../ds'
-import { Glyph, HeroRings, type TimeGlyph } from './HomeGlyphs'
+import { Button, PressScale, Text } from '../../ds'
+import { Glyph, type TimeGlyph } from './HomeGlyphs'
 
 const C = Theme.color
 const web = Platform.OS === 'web'
 
 /**
- * Home hero: the one thing to do right now. Time-of-day chip, the pick, why, a single mint Begin,
+ * Home hero: the one thing to do right now. Time-of-day chip, the pick, why, a single green Begin,
  * and the "What's on your mind?" 3-tap flow folded into the same card as its quiet second door.
  */
 export function HomeHero({
@@ -41,50 +40,46 @@ export function HomeHero({
   proof?: string
   art?: number
 }) {
-  const breath = useBreath()
   const wide = useWindowDimensions().width >= 768
   return (
     <View style={[s.card, web ? (s.cardWeb as object) : null]} testID="home-hero">
-      {art ? (
-        <View pointerEvents="none" style={s.photo}>
-          <Image source={art} style={s.photoImg} resizeMode="cover" />
-          <LinearGradient
-            colors={['rgba(20,35,29,0.2)', 'rgba(20,35,29,0.7)', C.surface]}
-            locations={[0, 0.55, 1]}
-            style={s.photoImg}
+      <View style={wide ? s.split : null}>
+        {art ? (
+          <Image
+            source={art}
+            style={wide ? s.photoWide : s.photo}
+            resizeMode="cover"
+            accessible={false}
           />
-        </View>
-      ) : null}
-      <Animated.View pointerEvents="none" style={[s.art, breath.halo]}>
-        <HeroRings size={230} />
-      </Animated.View>
-      <View style={s.body}>
-        <View style={s.chip}>
-          <Glyph name={glyph} size={16} color={C.accent} />
-          <Text variant="eyebrow" tone="accent">
-            {chip}
-          </Text>
-        </View>
-        <Text variant="display" style={s.title} testID={titleTestID}>
-          {title}
-        </Text>
-        <Text variant="body" tone="secondary" style={s.because}>
-          {because}
-        </Text>
-        <Button
-          label={cta}
-          meta={meta}
-          play
-          onPress={onBegin}
-          accessibilityLabel={beginLabel}
-          testID={beginTestID}
-          style={wide ? { ...s.begin, ...s.beginWide } : s.begin}
-        />
-        {proof ? (
-          <Text variant="caption" tone="secondary" style={s.proof}>
-            {proof}
-          </Text>
         ) : null}
+        <View style={[s.body, wide && s.bodyWide]}>
+          <View style={s.chip}>
+            <Glyph name={glyph} size={16} color={C.accent} />
+            <Text variant="eyebrow" tone="accent">
+              {chip}
+            </Text>
+          </View>
+          <Text variant="display" style={s.title} testID={titleTestID}>
+            {title}
+          </Text>
+          <Text variant="body" tone="secondary" style={s.because}>
+            {because}
+          </Text>
+          <Button
+            label={cta}
+            meta={meta}
+            play
+            onPress={onBegin}
+            accessibilityLabel={beginLabel}
+            testID={beginTestID}
+            style={wide ? { ...s.begin, ...s.beginWide } : s.begin}
+          />
+          {proof ? (
+            <Text variant="caption" tone="secondary" style={s.proof}>
+              {proof}
+            </Text>
+          ) : null}
+        </View>
       </View>
       <View style={s.rule} />
       <PressScale
@@ -114,17 +109,15 @@ const s = StyleSheet.create({
   card: {
     borderRadius: 28,
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.2)',
+    borderColor: C.hairline,
     backgroundColor: C.surface,
     overflow: 'hidden',
   },
-  cardWeb: {
-    backgroundImage: `linear-gradient(155deg, ${C.elevated} 0%, ${C.surface} 52%, ${C.bgAlt} 100%)`,
-    boxShadow: '0 18px 48px rgba(5,10,8,.45), inset 0 1px 0 rgba(238,243,238,.07)',
-  } as object,
-  art: { position: 'absolute', top: -70, right: -70 },
-  photo: { position: 'absolute', top: 0, left: 0, right: 0, height: 260 },
-  photoImg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0.85 },
+  cardWeb: { boxShadow: '0 1px 2px rgba(16,48,36,.05), 0 10px 30px rgba(16,48,36,.07)' } as object,
+  photo: { width: '100%', height: 188 },
+  split: { flexDirection: 'row-reverse' },
+  photoWide: { width: '50%', height: 340 },
+  bodyWide: { flex: 1, justifyContent: 'center', paddingHorizontal: 32 },
   body: { paddingHorizontal: 22, paddingTop: 20, paddingBottom: 20 },
   chip: {
     flexDirection: 'row',
@@ -135,13 +128,11 @@ const s = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 999,
     backgroundColor: C.accentSoft,
-    borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.22)',
   },
   title: { marginTop: 18, fontSize: 31, lineHeight: 37 },
   because: { marginTop: 10 },
   begin: { marginTop: 22 },
-  beginWide: { alignSelf: 'flex-start', minWidth: 300 },
+  beginWide: { alignSelf: 'flex-start', minWidth: 240 },
   proof: { marginTop: 14, textAlign: 'center' },
   rule: { height: 1, backgroundColor: C.hairline, marginHorizontal: 22 },
   mind: {

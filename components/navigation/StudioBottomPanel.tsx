@@ -1,6 +1,6 @@
 /**
  * Studio bottom panel with raised center Moment action
- * (Home · Sounds · Moment FAB · Progress · You).
+ * (Home · Explore · Moment FAB · Progress · You).
  * Walk lives on Home modality row + Daily Flow — not the center FAB.
  */
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs'
@@ -27,10 +27,12 @@ export function StudioBottomPanel({ state, navigation }: BottomTabBarProps) {
   const focusedRoute = state.routes[state.index]?.name
   const focused: StudioTabId | null =
     focusedRoute === 'Home' ||
-    focusedRoute === 'Sound' ||
+    focusedRoute === 'Explore' ||
     focusedRoute === 'Progress' ||
     focusedRoute === 'Profile'
       ? focusedRoute
+      : focusedRoute === 'Sound'
+      ? 'Explore'
       : null
 
   return (

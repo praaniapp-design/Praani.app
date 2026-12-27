@@ -89,10 +89,10 @@ export function Button({
             style={[styles.inner, { paddingVertical: padV }, fullWidth && styles.innerFull]}
           >
             {loading ? (
-              <ActivityIndicator color="#0B1411" />
+              <ActivityIndicator color="#FFFFFF" />
             ) : (
               <>
-                {icon ? <Icon name={icon} size={16} color="#0B1411" /> : null}
+                {icon ? <Icon name={icon} size={16} color="#FFFFFF" /> : null}
                 <Text style={styles.primaryText} maxFontSizeMultiplier={1.3}>
                   {label}
                 </Text>
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   primaryText: {
     fontFamily: HomeFonts.bold,
     fontSize: 15,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   secondary: {
     borderWidth: 1.5,

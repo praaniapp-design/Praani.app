@@ -1,4 +1,4 @@
-import { PraaniTheme } from './HomeStudioTheme'
+import { PraaniTheme } from './night/HomeStudioTheme'
 
 /**
  * Guided yoga session — cream atmosphere + outdoor-readable chrome.

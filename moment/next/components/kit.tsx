@@ -7,9 +7,7 @@ import React from 'react'
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native'
 import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { PressScale, Text } from '../../../components/ds'
-import Theme from '../../../constants/theme'
-
-const C = Theme.color
+import { usePalette, useTone } from '../../../components/ds/tone'
 
 export type Art = 'moon' | 'shield' | 'quill' | 'focus' | 'pulse'
 
@@ -30,6 +28,7 @@ export function Glyph({
   size?: number
   tone?: 'accent' | 'warm'
 }) {
+  const C = usePalette()
   const col = tone === 'warm' ? C.warm : C.accent
   return (
     <View
@@ -39,8 +38,8 @@ export function Glyph({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: tone === 'warm' ? 'rgba(233,201,139,0.12)' : C.accentSoft,
-          borderColor: tone === 'warm' ? 'rgba(233,201,139,0.28)' : 'rgba(143,209,168,0.28)',
+          backgroundColor: tone === 'warm' ? 'rgba(168,112,28,0.12)' : C.accentSoft,
+          borderColor: tone === 'warm' ? 'rgba(168,112,28,0.28)' : 'rgba(27,107,77,0.2)',
         },
       ]}
     >
@@ -58,7 +57,7 @@ export function Glyph({
   )
 }
 
-/** A painted hero: deep gradient, a soft glow orb, fine stars/rings, the glyph and a headline. */
+/** A quiet hero: pale gradient, a soft glow orb, fine stars/rings, the glyph and a headline. */
 export function HeroArt({
   art,
   tone = 'accent',
@@ -76,13 +75,18 @@ export function HeroArt({
   children?: React.ReactNode
   testID?: string
 }) {
-  const glow = tone === 'warm' ? '#E9C98B' : '#8FD1A8'
+  const C = usePalette()
+  const night = useTone() === 'night'
+  const glow = tone === 'warm' ? C.warm : C.accent
+  const wash: [string, string] = night
+    ? [C.elevated, C.surface]
+    : tone === 'warm'
+    ? ['#FBF1DE', C.surface]
+    : ['#DDEDE3', C.surface]
   return (
-    <View style={g.hero} testID={testID}>
+    <View style={[g.hero, { borderColor: C.hairline }]} testID={testID}>
       <LinearGradient
-        colors={
-          tone === 'warm' ? ['#2A2A1C', '#16231C', '#0F1A15'] : ['#1F4033', '#142A22', '#0E1915']
-        }
+        colors={wash}
         start={{ x: 0.1, y: 0 }}
         end={{ x: 0.9, y: 1 }}
         style={StyleSheet.absoluteFill}
@@ -129,7 +133,7 @@ export function HeroArt({
               [330, 140, 1],
               [150, 110, 0.7],
             ].map(([x, y, r], i) => (
-              <Circle key={i} cx={x} cy={y} r={r} fill="#EEF3EE" opacity={0.55} />
+              <Circle key={i} cx={x} cy={y} r={r} fill={C.textPrimary} opacity={0.55} />
             ))
           : null}
       </Svg>
@@ -142,7 +146,10 @@ export function HeroArt({
             {kicker}
           </Text>
         ) : null}
-        <Text variant="title" style={{ marginTop: 6, fontSize: 30, lineHeight: 36 }}>
+        <Text
+          variant="title"
+          style={{ marginTop: 6, paddingRight: 56, fontSize: 30, lineHeight: 36 }}
+        >
           {title}
         </Text>
         {sub ? (
@@ -178,13 +185,19 @@ export function ChoiceCard({
   testID?: string
   style?: ViewStyle
 }) {
+  const C = usePalette()
   return (
     <View style={style}>
       <PressScale
         onPress={onPress}
         accessibilityLabel={sub ? `${title}. ${sub}` : title}
         testID={testID}
-        style={[g.choice, selected && g.choiceOn, Platform.OS === 'web' ? web.lift : null]}
+        style={[
+          g.choice,
+          { backgroundColor: C.surface, borderColor: C.hairline },
+          selected && { borderColor: C.accent, backgroundColor: C.elevated },
+          Platform.OS === 'web' ? web.lift : null,
+        ]}
       >
         <View
           style={{
@@ -195,7 +208,7 @@ export function ChoiceCard({
         >
           <Glyph art={art} tone={tone} size={40} />
           {meta ? (
-            <Text variant="caption" tone="secondary" style={g.meta}>
+            <Text variant="caption" tone="secondary" style={[g.meta, { backgroundColor: C.chip }]}>
               {meta}
             </Text>
           ) : null}
@@ -225,13 +238,15 @@ export function Panel({
   testID?: string
   tone?: 'warm' | 'accent'
 }) {
+  const C = usePalette()
   return (
     <View
       testID={testID}
       style={[
         g.panel,
-        tone === 'warm' && { borderColor: 'rgba(233,201,139,0.22)' },
-        tone === 'accent' && { borderColor: 'rgba(143,209,168,0.24)' },
+        { backgroundColor: C.surface, borderColor: C.hairline },
+        tone === 'warm' && { borderColor: 'rgba(168,112,28,0.22)' },
+        tone === 'accent' && { borderColor: 'rgba(27,107,77,0.17)' },
         Platform.OS === 'web' ? web.panelWeb : null,
         style,
       ]}
@@ -269,12 +284,11 @@ export async function copyText(t: string): Promise<boolean> {
 const g = StyleSheet.create({
   chip: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   hero: {
-    minHeight: 248,
+    minHeight: 216,
     borderRadius: 30,
     overflow: 'hidden',
     padding: 22,
     borderWidth: 1,
-    borderColor: 'rgba(220,235,225,0.10)',
   },
   heroGlyph: { position: 'absolute', top: 22, right: 22 },
   choice: {
@@ -282,34 +296,26 @@ const g = StyleSheet.create({
     minHeight: 172,
     padding: 16,
     borderRadius: 24,
-    backgroundColor: C.surface,
     borderWidth: 1,
-    borderColor: C.hairline,
   },
-  choiceOn: { borderColor: C.accent, backgroundColor: C.elevated },
   meta: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: C.chip,
     overflow: 'hidden',
   },
   panel: {
     padding: 20,
     borderRadius: 24,
-    backgroundColor: C.surface,
     borderWidth: 1,
-    borderColor: C.hairline,
   },
 })
 
 const web = {
   lift: {
-    backgroundImage: 'linear-gradient(160deg, rgba(143,209,168,0.07) 0%, rgba(20,35,29,0) 55%)',
-    boxShadow: '0 10px 28px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.05)',
+    boxShadow: '0 1px 2px rgba(16,48,36,.05), 0 6px 20px rgba(16,48,36,.05)',
   },
   panelWeb: {
-    backgroundImage: 'linear-gradient(180deg, rgba(238,243,238,0.035) 0%, rgba(238,243,238,0) 40%)',
-    boxShadow: '0 12px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.05)',
+    boxShadow: '0 1px 2px rgba(16,48,36,.05), 0 6px 20px rgba(16,48,36,.05)',
   },
 } as Record<'lift' | 'panelWeb', object>

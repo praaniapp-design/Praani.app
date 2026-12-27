@@ -47,9 +47,9 @@ export function EarbudsSpotlight({
             <Text style={s.closeT}>✕</Text>
           </Pressable>
           <View style={s.copy}>
-            <Text style={ps.eyebrow}>Welcome gift</Text>
+            <Text style={ps.eyebrow}>With membership</Text>
             <Text style={[ps.headline, s.h]} accessibilityRole="header">
-              Your Praani earbuds are waiting
+              Praani earbuds, included
             </Text>
             <Text style={[ps.body, s.b]}>
               {PROMO_COPY.includedLine}, together with every guided reset, course and practice.
@@ -70,7 +70,7 @@ export function EarbudsSpotlight({
               accessibilityRole="button"
               testID="earbuds-spotlight-cta"
             >
-              <Text style={[ps.ctaT, { textAlign: 'center' }]}>Get my earbuds</Text>
+              <Text style={[ps.ctaT, { textAlign: 'center' }]}>See membership</Text>
             </Pressable>
             <Pressable onPress={onClose} style={s.later} accessibilityRole="button">
               <Text style={s.laterT}>Maybe later</Text>

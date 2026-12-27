@@ -7,7 +7,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, StyleSheet, View } from 'react-native'
 import { Button, PressScale, Text, prefersReducedMotion } from '../../../components/ds'
-import Theme from '../../../constants/theme'
+import Theme from '../../../constants/night/theme'
 import { logActivity } from '../../logic/activityStreak'
 import { GuidedVoice } from '../components/GuidedVoice'
 import { playChime } from '../components/chime'
@@ -25,10 +25,14 @@ function BreathPacer() {
   const v = useRef(new Animated.Value(0)).current
   const [phase, setPhase] = useState<'in' | 'out'>('in')
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion()) {
+      return
+    }
     let alive = true
     const run = () => {
-      if (!alive) return
+      if (!alive) {
+        return
+      }
       setPhase('in')
       Animated.timing(v, {
         toValue: 1,
@@ -36,7 +40,9 @@ function BreathPacer() {
         easing: Easing.inOut(Easing.sin),
         useNativeDriver: true,
       }).start(() => {
-        if (!alive) return
+        if (!alive) {
+          return
+        }
         setPhase('out')
         Animated.timing(v, {
           toValue: 0,
@@ -81,7 +87,9 @@ export default function SleepKitScreen(): React.ReactElement {
     void loadSleep().then(setLog)
   }, [])
   useEffect(() => {
-    if (!windEnd) return
+    if (!windEnd) {
+      return
+    }
     const t = setInterval(() => setNow(Date.now()), 500)
     return () => clearInterval(t)
   }, [windEnd])

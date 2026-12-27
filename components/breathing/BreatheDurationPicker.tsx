@@ -42,6 +42,7 @@ export const BreatheDurationPicker: React.FC<Props> = ({
           ]}
           accessibilityLabel={`${formatBreatheDuration(sec)} session`}
           accessibilityState={{ selected }}
+          aria-pressed={selected}
         >
           <Text
             style={[

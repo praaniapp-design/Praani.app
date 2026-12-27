@@ -52,6 +52,7 @@ const linkingScreens = {
               HomeScreen: '',
             },
           },
+          Explore: 'explore',
           Sound: 'sound',
           Progress: {
             path: 'stats',
@@ -104,7 +105,12 @@ const linkingScreens = {
       YogaExplore: 'yoga/explore',
       YogaJourneyDetail: 'yoga/journey/:programId',
       YogaCourseDetail: 'yoga/course/:courseId',
-      GuidedSession: 'yoga/session',
+      // The pose list travels in memory only: keep it out of the address bar.
+      GuidedSession: {
+        path: 'yoga/session',
+        parse: { customSession: () => undefined },
+        stringify: { customSession: () => 'undefined' },
+      },
       YogaVoiceSession: 'yoga/move/:sessionId',
       YogaSessionBuilder: 'yoga/builder',
       PoseLibrary: 'yoga/poses',
@@ -127,7 +133,9 @@ const linkingScreens = {
       AddHabit: 'habits/add',
       WalkHome: 'walk',
       WalkSession: 'walk/session',
-      HomeExplore: 'explore',
+      Reads: 'reads',
+      Read: 'reads/:readId',
+      PoseFlow: 'yoga/flow/:flowId',
       DailyRoutineEditor: 'reset/edit',
       DailyFlowComposer: 'daily-flow',
       DailyFlowAddSession: 'daily-flow/add',

@@ -1,4 +1,4 @@
-import { HomeStudioTheme, PraaniTheme } from './HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from './night/HomeStudioTheme'
 import type { ImageSourcePropType } from 'react-native'
 
 /** Fallback only — playlist heroes use `guidedPlaylistCover()`. */

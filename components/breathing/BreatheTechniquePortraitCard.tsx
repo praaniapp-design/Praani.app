@@ -32,7 +32,7 @@ export const BreatheTechniquePortraitCard: React.FC<Props> = ({
       <Image source={technique.image} style={styles.image} resizeMode="cover" />
       {locked ? (
         <View style={styles.lock}>
-          <Icon name="lock-closed" size={12} color="#EEF3EE" />
+          <Icon name="lock-closed" size={12} color="#10271E" />
         </View>
       ) : null}
       <View style={styles.levelBadge}>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 8,
     bottom: 8,
-    backgroundColor: 'rgba(238,243,238,0.06)',
+    backgroundColor: 'rgba(16,48,36,0.06)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: BreatheTheme.radius.pill,

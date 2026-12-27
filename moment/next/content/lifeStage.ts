@@ -274,7 +274,7 @@ export const LIFE_TRACKS: readonly LifeTrack[] = [
   {
     id: 'after-layoffs',
     title: 'After layoffs at work',
-    for: 'Those who stayed, and lead those who stayed',
+    for: 'People who stayed, and those leading them',
     promise: 'For uncertainty, survivor guilt and steadying a team.',
     days: build(
       [

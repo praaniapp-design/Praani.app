@@ -1,3 +1,4 @@
+import { COVER } from '../content/covers'
 import { STUDIO_SESSION_IDS } from '../data/yoga/studio-library'
 import {
   YOGA_SILENT_CATEGORIES,
@@ -34,11 +35,12 @@ describe('silent yoga categories', () => {
       'utf8'
     )
     expect(src).toMatch(/art: 'stretch'/)
-    expect(src).toMatch(/practices\/stretch\.jpg/)
-    expect(src).toMatch(/practices\/yoga\.jpg/)
     expect(src).not.toMatch(/id: 'yoga_sessions',\s*art: 'yoga'/)
-    expect(fs.existsSync(path.join(__dirname, '../assets/images/practices/stretch.jpg'))).toBe(true)
-    expect(fs.existsSync(path.join(__dirname, '../assets/images/practices/yoga.jpg'))).toBe(true)
+    expect(COVER.stretch).toBeTruthy()
+    expect(COVER.yoga).toBeTruthy()
+    const covers = fs.readFileSync(path.join(__dirname, '../content/covers.ts'), 'utf8')
+    const photo = (k: string) => new RegExp(`  ${k}: require\\('([^']+)'\\)`).exec(covers)?.[1]
+    expect(photo('stretch')).not.toBe(photo('yoga'))
   })
 
   it('hides Stretch on Home while Yoga stays', () => {

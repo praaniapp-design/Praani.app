@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react'
 import {
+  Image,
   Animated,
   Easing,
   Platform,
@@ -20,10 +21,13 @@ import { WebDiv } from '../../moment/components/WebDiv'
 import { DisplayFonts, HomeFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
-import { welcomeGatePalette } from './WelcomeAtmosphere'
+import { COVER } from '../../content/covers'
+import { Button } from '../ds'
+import { DAY_PALETTE } from '../../moment/theme/resetPalette'
+import { WelcomeLanding } from './WelcomeLanding'
 
 const OB = ProductCopy.onboarding
-const palette = welcomeGatePalette
+const palette = DAY_PALETTE
 
 type Phase = 'intro' | 'gate'
 
@@ -177,54 +181,22 @@ export function WelcomeStartGate({
     )
   }
 
-  // Simple first visit: one clear action. Name is optional later in You.
+  // First visit: a clear promise, what is inside, one main action and a way to just look around.
   if (onTryNow) {
-    return (
-      <View style={[styles.wrap, styles.wrapSimple]} testID="welcome-start-gate">
-        <View style={styles.simpleStage}>{heroBlock}</View>
-        <Animated.View
-          testID="welcome-try-now"
-          style={[styles.simpleCta, { opacity: gateOp, transform: [{ translateY: gateY }] }]}
-        >
-          <PrimaryButton
-            label="Try a 60-second reset"
-            onPress={onTryNow}
-            palette={palette}
-            accessibilityLabel="Try a 60 second reset now, no sign-up"
-          />
-          <Pressable
-            onPress={onSignIn}
-            style={[styles.secondaryHit, { marginTop: 22 }]}
-            accessibilityRole="button"
-            accessibilityLabel="Already a member? Sign in"
-            testID="welcome-sign-in"
-          >
-            <Text style={styles.signInText}>
-              Already a member? <Text style={styles.signInEm}>Sign in</Text>
-            </Text>
-          </Pressable>
-        </Animated.View>
-      </View>
-    )
+    return <WelcomeLanding onTryNow={onTryNow} onLookAround={onSkip} onSignIn={onSignIn} />
   }
 
   return (
     <View style={styles.wrap} testID="welcome-start-gate">
-      {heroBlock}
-      {onTryNow ? (
-        <Animated.View
-          testID="welcome-try-now"
-          style={[styles.tryNow, { opacity: gateOp, transform: [{ translateY: gateY }] }]}
-        >
-          <PrimaryButton
-            label="Try it now · 60 seconds"
-            onPress={onTryNow}
-            palette={palette}
-            accessibilityLabel="Try a 60 second reset now, no sign-up"
-          />
-          <Text style={styles.tryNowNote}>No sign-up. Feel better at work in a minute.</Text>
-        </Animated.View>
-      ) : null}
+      <Image
+        source={COVER.stretch}
+        style={styles.gatePhoto}
+        resizeMode="cover"
+        accessibilityLabel="Someone stretching at their desk by a bright window"
+      />
+      <Text style={styles.gateTitle} accessibilityRole="header">
+        Feel better at work, one minute at a time.
+      </Text>
       <Animated.View
         style={[styles.panel, { opacity: gateOp, transform: [{ translateY: gateY }] }]}
         testID="welcome-gate-panel"
@@ -237,7 +209,7 @@ export function WelcomeStartGate({
               value={name}
               onChangeText={(t) => onChangeName(t.slice(0, 60))}
               placeholder={OB.namePlaceholder || 'Your name'}
-              placeholderTextColor="rgba(157,176,166,0.55)"
+              placeholderTextColor="#5C6F66"
               autoCapitalize="words"
               autoCorrect={false}
               returnKeyType="next"
@@ -256,7 +228,7 @@ export function WelcomeStartGate({
                     value={mobile}
                     onChangeText={onChangeMobile}
                     placeholder={OB.mobilePlaceholder || '10-digit mobile'}
-                    placeholderTextColor="rgba(157,176,166,0.55)"
+                    placeholderTextColor="#5C6F66"
                     keyboardType="number-pad"
                     maxLength={10}
                     accessibilityLabel={OB.mobileLabel}
@@ -269,6 +241,7 @@ export function WelcomeStartGate({
                     onPress={() => onChangeConsent(!consent)}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: consent }}
+                    aria-checked={consent}
                     accessibilityLabel={consentText}
                     style={styles.consentRow}
                     testID="welcome-followup-consent"
@@ -284,26 +257,10 @@ export function WelcomeStartGate({
           </View>
 
           <View style={[styles.ctaBlock, { marginTop: 18, marginBottom: 0 }]}>
-            {onTryNow ? (
-              <Pressable
-                onPress={onStart}
-                style={styles.outlineBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Save my name and continue"
-                testID="welcome-save-continue"
-              >
-                <Text style={styles.outlineText}>Save my name and continue</Text>
-              </Pressable>
-            ) : (
-              <PrimaryButton
-                label={primaryLabel === 'Start' ? 'Start my first reset' : primaryLabel}
-                onPress={onStart}
-                palette={palette}
-                accessibilityLabel={
-                  primaryLabel === 'Start' ? 'Start my first reset' : primaryLabel
-                }
-              />
-            )}
+            <Button
+              label={primaryLabel === 'Start' ? 'Start my first reset' : primaryLabel}
+              onPress={onStart}
+            />
             {pendingNote ? <Text style={styles.pendingNote}>{pendingNote}</Text> : null}
           </View>
 
@@ -337,6 +294,15 @@ export function WelcomeStartGate({
 }
 
 const styles = StyleSheet.create({
+  gatePhoto: { width: '100%', height: 200, borderRadius: 28 },
+  gateTitle: {
+    marginTop: 22,
+    marginBottom: 18,
+    color: palette.ink,
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 32,
+    lineHeight: 38,
+  },
   wrapSimple: {
     flexGrow: 1,
     minHeight: 700,
@@ -347,9 +313,10 @@ const styles = StyleSheet.create({
   simpleStage: { flexGrow: 1, justifyContent: 'center', width: '100%' },
   simpleCta: { width: '100%', alignItems: 'stretch', paddingBottom: 8 },
   privacyLine: {
+    width: '100%',
     marginTop: 14,
     textAlign: 'center',
-    color: 'rgba(157,176,166,0.9)',
+    color: '#4A5E55',
     fontSize: 12.5,
     lineHeight: 18,
     fontFamily: HomeFonts.regular,
@@ -366,16 +333,16 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: 'rgba(220,235,225,0.4)',
+    borderColor: 'rgba(16,48,36,0.4)',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
-  boxOn: { backgroundColor: '#8FD1A8', borderColor: '#8FD1A8' },
-  tick: { color: '#0B1411', fontSize: 13, fontFamily: HomeFonts.semiBold, lineHeight: 16 },
+  boxOn: { backgroundColor: '#1B6B4D', borderColor: '#1B6B4D' },
+  tick: { color: '#FFFFFF', fontSize: 13, fontFamily: HomeFonts.semiBold, lineHeight: 16 },
   consentText: {
     flex: 1,
-    color: 'rgba(200,214,206,0.92)',
+    color: 'rgba(16,48,36,0.92)',
     fontSize: 13,
     lineHeight: 19,
     fontFamily: HomeFonts.regular,
@@ -384,17 +351,17 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(220,235,225,0.22)',
+    borderColor: 'rgba(16,48,36,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
   },
-  outlineText: { color: '#EEF3EE', fontSize: 15, fontFamily: HomeFonts.semiBold },
+  outlineText: { color: '#10271E', fontSize: 15, fontFamily: HomeFonts.semiBold },
   tryNow: { width: '100%', marginTop: 4, marginBottom: 18, alignItems: 'stretch' },
   tryNowNote: {
     marginTop: 10,
     textAlign: 'center',
-    color: 'rgba(157,176,166,0.9)',
+    color: '#4A5E55',
     fontSize: 13,
     fontFamily: HomeFonts.regular,
   },
@@ -451,7 +418,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 999,
-    backgroundColor: 'rgba(143,209,168,0.11)',
+    backgroundColor: 'rgba(27,107,77,0.077)',
   },
   title: {
     fontFamily: DisplayFonts.semiBold,
@@ -495,7 +462,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingHorizontal: 2,
   },
-  optionalNote: { fontSize: 14, color: 'rgba(157,176,166,0.8)', marginTop: 10 },
+  optionalNote: { fontSize: 14, color: '#4A5E55', marginTop: 10 },
   ctaBlock: {
     width: '100%',
     gap: 10,
@@ -514,9 +481,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 18,
     paddingBottom: 14,
-    backgroundColor: 'rgba(238,243,238,0.05)',
+    backgroundColor: 'rgba(16,48,36,0.05)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(220,235,225,0.06)',
+    borderColor: 'rgba(16,48,36,0.06)',
     marginBottom: 6,
   },
   fieldLabel: {
@@ -524,7 +491,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
-    color: 'rgba(157,176,166,0.78)',
+    color: '#4A5E55',
     marginBottom: 6,
   },
   fieldLabelSpaced: {
@@ -538,7 +505,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderWidth: 0,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(220,235,225,0.16)',
+    borderBottomColor: 'rgba(16,48,36,0.16)',
     borderRadius: 0,
     paddingHorizontal: 2,
     paddingTop: 8,
@@ -553,7 +520,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderWidth: 0,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(220,235,225,0.16)',
+    borderBottomColor: 'rgba(16,48,36,0.16)',
     borderRadius: 0,
     paddingHorizontal: 2,
     paddingTop: 8,
@@ -579,7 +546,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontFamily: HomeFonts.regular,
     fontSize: 14,
-    color: '#F2A097',
+    color: '#B3362B',
     marginTop: 8,
   },
   secondaryStack: {
@@ -598,7 +565,7 @@ const styles = StyleSheet.create({
   skipText: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: 'rgba(157,176,166,0.85)',
+    color: '#4A5E55',
     letterSpacing: 0.1,
   },
   signInText: {

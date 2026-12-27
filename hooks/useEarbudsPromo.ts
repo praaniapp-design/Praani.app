@@ -11,6 +11,7 @@ import { useAppSelector } from './useAppSelector'
 import { getSupabase } from '../services/billing/supabase'
 import { fetchOwnHeadphoneClaim } from '../services/billing/kitCheckout'
 import { fetchLatestCapturedPayment } from '../services/billing/paymentReceipt'
+import { MEMBERSHIP_CORPORATE_RUPEES } from '../constants/MembershipPricing'
 import { normalizeClaimStatus } from '../services/billing/claimRules'
 
 export type EarbudsPromoState = 'join' | 'claim' | 'none'
@@ -79,7 +80,7 @@ export function markSpotlightShown(now = Date.now()): void {
 }
 
 export const PROMO_COPY = {
-  priceLine: '₹1,999 for the year · about ₹5 a day',
+  priceLine: `₹${MEMBERSHIP_CORPORATE_RUPEES.toLocaleString('en-IN')} for 12 months`,
   calmLine: 'Premium earbuds for your daily calm moments',
   includedLine: 'Free with the corporate employee plan',
 }

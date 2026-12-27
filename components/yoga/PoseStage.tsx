@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native'
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { Text, prefersReducedMotion } from '../ds'
-import Theme from '../../constants/theme'
+import Theme from '../../constants/night/theme'
 import { VoiceStepArt } from './VoiceStepArt'
 import { PoseFigure } from './poseRig/PoseFigure'
 import { breathAt, breathPlan } from './poseRig/breathCue'
@@ -94,8 +94,9 @@ export function PoseStage({
   useEffect(() => {
     setShown((cur) => {
       const last = cur[cur.length - 1]
-      if (last.group === group)
+      if (last.group === group) {
         return cur.map((c) => (c.group === group ? { group, step, index: snap.index } : c))
+      }
       return [...cur.slice(-1), { group, step, index: snap.index }]
     })
   }, [group, step, snap.index])
@@ -220,8 +221,14 @@ function MovingFigure({
   base.current = { elapsed: snap.stepElapsedMs, at: Date.now() }
   const [, force] = useState(0)
   useEffect(() => {
-    if (!running || !live || prefersReducedMotion() || typeof requestAnimationFrame === 'undefined')
+    if (
+      !running ||
+      !live ||
+      prefersReducedMotion() ||
+      typeof requestAnimationFrame === 'undefined'
+    ) {
       return
+    }
     let raf = 0
     const loop = () => {
       force((n) => (n + 1) % 1e6)
@@ -230,7 +237,9 @@ function MovingFigure({
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [running, live])
-  if (!frames) return null
+  if (!frames) {
+    return null
+  }
   const extra = running && live ? Math.min(180, Date.now() - base.current.at) : 0
   const elapsed = Math.min(stepMs, (live ? base.current.elapsed : stepMs) + extra)
   const reduce = prefersReducedMotion()

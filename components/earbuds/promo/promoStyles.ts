@@ -36,7 +36,7 @@ export const ps = StyleSheet.create({
     borderColor: 'rgba(233,201,139,.38)',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 22px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)',
+          boxShadow: '0 8px 24px rgba(16,48,36,.14), inset 0 1px 0 rgba(255,255,255,.06)',
         } as object)
       : {}),
   },

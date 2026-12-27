@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { Animated, View, Text, StyleSheet } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
-import YogaTheme from '../../constants/YogaTheme'
+import YogaTheme from '../../constants/night/YogaTheme'
 import YogaSessionTheme from '../../constants/YogaSessionTheme'
 import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
 

@@ -41,3 +41,12 @@ rule #1 takes precedence. Same thing goes with any of the above rules taking pre
 - Always start an inline comment with a capital (unless referring to the name of
   a variable/function), and end it with a period.
   - _Ex: `// This is a valid inline comment.`_
+
+## Look and feel: day and night
+
+- **Day** (`constants/theme.ts`) is for browsing, reading and buying: light canvas, white cards, deep green actions.
+- **Night** (`constants/night/*`) is for sessions, sleep and cards over dark art. Wrap a screen with `withNight`, or a part of one with `<Night>`.
+- Shared components read colours with `usePalette()`, never from a fixed theme, so they work in both.
+- Photographs are bright and carry no text. Put the words below, with `PhotoTile` or `PhotoRow`.
+- Every number we state comes from `content/libraryFacts.ts`. Do not type counts by hand.
+- Headings use Fraunces regular. Body text uses Inter.

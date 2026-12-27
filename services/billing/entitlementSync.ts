@@ -46,11 +46,7 @@ export async function fetchEntitlements(supabase: SupabaseClient): Promise<Entit
   const now = Date.now()
   let membershipEnd: number | null = null
   for (const row of payments ?? []) {
-    const endDate = resolveMembershipValidUntil({
-      plan: row.plan,
-      periodEnd: row.period_end,
-      paidAt: row.updated_at ?? row.created_at,
-    })
+    const endDate = resolveMembershipValidUntil(row.period_end)
     const end = endDate?.getTime() ?? null
     // A missing period_end is not an open-ended membership.
     if (end == null) {

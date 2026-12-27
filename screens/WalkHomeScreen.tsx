@@ -1,10 +1,9 @@
 import * as Haptics from 'expo-haptics'
 import { HealthNote } from '../moment/next/components/Safety'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Button, Text as DsText } from '../components/ds'
+import { Button, Card, SectionHead, Text as DsText } from '../components/ds'
 import Theme from '../constants/theme'
 import React, { useMemo } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { Image, Platform, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { StackNavigationProp } from '@react-navigation/stack'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
@@ -13,10 +12,8 @@ import {
   useStudioHubTabBarPadding,
 } from '../components/navigation/StudioHubTabBar'
 import { ScreenScrollView } from '../components/ScreenScrollView'
-import { HabitTheme } from '../constants/HabitTheme'
-import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
-import { DisplayFonts, HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { useAppSelector } from '../hooks/useAppSelector'
+import { COVER } from '../content/covers'
 import type { MainStackParamList } from '../types'
 import { navigateToMain } from '../utils/navigateToMain'
 import { practiceDayKey } from '../utils/practiceDayKey'
@@ -26,7 +23,11 @@ type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'WalkHome'>
 }
 
-const WALK_CTA = PraaniTheme.primary
+const IDEAS: [string, string][] = [
+  ['After lunch', 'Ten easy minutes before you sit back down.'],
+  ['Between calls', 'Take the next one on your feet if you can.'],
+  ['When the day ends', 'One loop of the block, then you are home.'],
+]
 
 function formatWalkWhen(iso: string): string {
   const d = new Date(iso)
@@ -67,55 +68,81 @@ export function WalkHomeScreen({ navigation }: Props): React.ReactElement {
 
   return (
     <View style={styles.root}>
-      <LinearGradient
-        colors={[HabitTheme.bgElevated, HabitTheme.bg, HabitTheme.bg]}
-        locations={[0, 0.45, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-        <View style={styles.header}>
-          <HeaderBackButton onPress={() => navigateToMain(navigation)} color={HabitTheme.text} />
-        </View>
-
         <ScreenScrollView contentContainerStyle={[styles.scroll, { paddingBottom: tabPad }]}>
-          <DsText variant="display" style={{ marginTop: 8 }}>
-            Walk
-          </DsText>
-          <DsText variant="body" tone="secondary" style={{ marginTop: 8 }}>
-            A short walk with gentle voice cues so you can keep your eyes up and your screen off.
-          </DsText>
-          <Button
-            label="Start walk"
-            onPress={onStart}
-            accessibilityLabel="Start walk session"
-            style={{ marginTop: 32, marginBottom: 32 }}
-          />
-
-          {walks.length > 0 ? (
-            <DsText variant="caption" tone="secondary">
-              {walksThisWeek} this week · {walks.length} in total
+          <View style={styles.col}>
+            <HeaderBackButton
+              onPress={() => navigateToMain(navigation)}
+              color={Theme.color.textPrimary}
+              style={{ marginLeft: -12 }}
+            />
+            <DsText variant="display">Walk</DsText>
+            <DsText variant="body" tone="secondary" style={{ marginTop: 8 }}>
+              Gentle voice cues, so you can keep your eyes up and your screen off.
             </DsText>
-          ) : null}
+            <Card style={styles.hero}>
+              <Image
+                source={COVER.walk}
+                style={styles.photo}
+                resizeMode="cover"
+                accessible={false}
+              />
+              <View style={{ padding: 20 }}>
+                <DsText variant="title">Step outside for a bit</DsText>
+                <DsText variant="body" tone="secondary" style={{ marginTop: 6 }}>
+                  Around the block, or along the corridor if it is raining.
+                </DsText>
+                <Button
+                  label="Start walk"
+                  play
+                  onPress={onStart}
+                  accessibilityLabel="Start walk session"
+                  style={{ marginTop: 20 }}
+                />
+              </View>
+            </Card>
 
-          {recent.length > 0 ? (
-            <View style={styles.dsList}>
-              {recent.map((w, i) => (
-                <View key={`${w.completedAt}-${i}`} style={styles.dsRow}>
+            <View style={{ marginTop: 36, marginBottom: 28 }}>
+              <SectionHead title="Good times for a walk" />
+              {IDEAS.map(([t, line]) => (
+                <View key={t} style={styles.dsRow}>
                   <View style={{ flex: 1 }}>
-                    <DsText variant="heading">{formatWalkWhen(w.completedAt)}</DsText>
+                    <DsText variant="heading" style={{ fontSize: 17, lineHeight: 22 }}>
+                      {t}
+                    </DsText>
                     <DsText variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-                      {w.durationMinutes} min
-                      {w.estimatedSteps != null
-                        ? ` · about ${w.estimatedSteps.toLocaleString()} steps`
-                        : ''}
+                      {line}
                     </DsText>
                   </View>
                 </View>
               ))}
             </View>
-          ) : null}
-          <HealthNote style={{ marginHorizontal: 20, marginBottom: 24 }} />
+
+            {walks.length > 0 ? (
+              <DsText variant="caption" tone="secondary">
+                {walksThisWeek} this week · {walks.length} in total
+              </DsText>
+            ) : null}
+
+            {recent.length > 0 ? (
+              <View style={styles.dsList}>
+                {recent.map((w, i) => (
+                  <View key={`${w.completedAt}-${i}`} style={styles.dsRow}>
+                    <View style={{ flex: 1 }}>
+                      <DsText variant="heading">{formatWalkWhen(w.completedAt)}</DsText>
+                      <DsText variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+                        {w.durationMinutes} min
+                        {w.estimatedSteps != null
+                          ? ` · about ${w.estimatedSteps.toLocaleString()} steps`
+                          : ''}
+                      </DsText>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            <HealthNote />
+          </View>
         </ScreenScrollView>
         <StudioHubTabBar />
       </SafeAreaView>
@@ -133,141 +160,10 @@ const styles = StyleSheet.create({
     borderBottomColor: Theme.color.hairline,
     minHeight: 64,
   },
-  root: { flex: 1, backgroundColor: HabitTheme.bg },
+  root: { flex: 1, backgroundColor: Theme.color.bg },
   safe: { flex: 1 },
-  header: {
-    paddingHorizontal: 12,
-    paddingTop: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  scroll: { paddingHorizontal: 20 },
-  dateLine: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 14,
-    color: HabitTheme.accent,
-    letterSpacing: 0.2,
-    marginTop: 4,
-  },
-  heroTitle: {
-    fontFamily: DisplayFonts.bold,
-    fontSize: 36,
-    color: HabitTheme.text,
-    letterSpacing: -0.8,
-    marginTop: 4,
-  },
-  heroSub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 15,
-    color: HabitTheme.textSecondary,
-    lineHeight: 22,
-    marginTop: 8,
-    marginBottom: 24,
-  },
-  pressed: { opacity: 0.88 },
-  cta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    borderRadius: PraaniTheme.radius.button,
-    paddingVertical: 18,
-    marginBottom: 16,
-    backgroundColor: WALK_CTA,
-    ...PraaniTheme.shadowCard,
-  },
-  ctaText: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 17,
-    color: '#0B1411',
-    letterSpacing: -0.2,
-  },
-  guideCard: { padding: 18, marginBottom: 16 },
-  guideTitle: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    color: HabitTheme.accent,
-    textTransform: 'uppercase',
-    marginBottom: 10,
-  },
-  guideLine: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textSecondary,
-    lineHeight: 22,
-  },
-  statRow: { flexDirection: 'row', gap: 10, marginBottom: 22 },
-  statTile: { flex: 1, paddingVertical: 16, alignItems: 'center' },
-  statValue: {
-    fontFamily: NumericFonts.bold,
-    fontSize: 26,
-    color: HabitTheme.text,
-    letterSpacing: -0.5,
-  },
-  statLabel: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textMuted,
-    marginTop: 4,
-  },
-  sectionLabel: {
-    fontFamily: HomeFonts.bold,
-    fontSize: 11,
-    letterSpacing: 1.4,
-    color: HabitTheme.accent,
-    textTransform: 'uppercase',
-    marginBottom: 12,
-  },
-  emptyCard: { padding: 18 },
-  emptyTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 16,
-    color: HabitTheme.text,
-    marginBottom: 6,
-  },
-  emptyBody: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textMuted,
-    lineHeight: 20,
-  },
-  listCard: { paddingHorizontal: 14, paddingVertical: 4 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 14,
-  },
-  rowBorder: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: HabitTheme.hairline,
-  },
-  rowIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: HabitTheme.accentSoft,
-    borderWidth: 1,
-    borderColor: HomeStudioTheme.accentLine,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowMeta: { flex: 1 },
-  rowTitle: {
-    fontFamily: HomeFonts.semiBold,
-    fontSize: 15,
-    color: HabitTheme.text,
-  },
-  rowSub: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textMuted,
-    marginTop: 2,
-  },
-  rowTime: {
-    fontFamily: HomeFonts.medium,
-    fontSize: 14,
-    color: HabitTheme.textSecondary,
-  },
+  scroll: { paddingHorizontal: 24 },
+  col: { width: '100%', maxWidth: 680, alignSelf: 'center' },
+  hero: { padding: 0, marginTop: 24 },
+  photo: { width: '100%', height: 210 },
 })

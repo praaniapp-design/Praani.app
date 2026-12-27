@@ -18,21 +18,25 @@ import {
 import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Circle } from 'react-native-svg'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { BackLink } from '../components/common/BackLink'
 import { useFocusEffect } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { Audio } from 'expo-av'
 import { SCREEN_SCROLL_STYLE } from '../constants/screenScrollStyle'
 import { GRID_MAX_WIDTH, webMaxWidth } from '../constants/responsive'
 import { tabBarFloatingBottomInset } from '../constants/TabTheme'
-import Theme from '../constants/theme'
-import { PressScale, Text, prefersReducedMotion } from '../components/ds'
+import Day from '../constants/theme'
+import Theme from '../constants/night/theme'
+import { Night, PressScale, Text, prefersReducedMotion } from '../components/ds'
 import { Icon } from '../components/ui/Icon'
 import { soundSource } from '../services/sounds/soundLoops'
 import { useListenEssentials } from '../hooks/useListenEssentials'
 import { saveBreatheSettings } from '../services/breathe/breatheSettings'
 import type { MainStackParamList } from '../types'
 
+/** Player and covers sit on painted night art; the page around them is the light canvas. */
 const C = Theme.color
+const D = Day.color
 const native = Platform.OS !== 'web'
 
 type Props = { navigation: StackNavigationProp<MainStackParamList, 'SoundTherapy'> }
@@ -109,7 +113,9 @@ function NowPlaying({
   const breath = useRef(new Animated.Value(0)).current
   const enter = useRef(new Animated.Value(prefersReducedMotion() ? 1 : 0)).current
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion()) {
+      return
+    }
     enter.setValue(0)
     Animated.timing(enter, {
       toValue: 1,
@@ -261,6 +267,7 @@ function NowPlaying({
                 onPress={() => onTimer(t)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
+                aria-pressed={on}
                 containerStyle={{ flex: 1 }}
                 style={[st.segItem, on && st.segOn]}
                 testID={`sound-timer-${t ?? 'off'}`}
@@ -287,6 +294,7 @@ function NowPlaying({
                 onPress={() => onVolume(v.value)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
+                aria-pressed={on}
                 containerStyle={{ flex: 1 }}
                 style={[st.segItem, on && st.segOn]}
               >
@@ -306,7 +314,9 @@ function NowPlaying({
 function Bars({ color }: { color: string }) {
   const vals = useRef([0, 1, 2].map(() => new Animated.Value(0.4))).current
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion()) {
+      return
+    }
     const loops = vals.map((v, i) =>
       Animated.loop(
         Animated.sequence([
@@ -349,6 +359,7 @@ function Cover({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
+      aria-pressed={active}
       accessibilityLabel={active ? `Pause ${scape.title}` : `Play ${scape.title}`}
       containerStyle={wide ? st.wideWrap : st.tileWrap}
       style={[
@@ -394,7 +405,6 @@ function Cover({
 
 /* ---------- Screen ---------- */
 export default function SoundTherapyScreen({ navigation }: Props) {
-  void navigation
   const insets = useSafeAreaInsets()
   const scrollBottom = tabBarFloatingBottomInset(insets, 16)
   const { catalog } = useListenEssentials()
@@ -482,7 +492,9 @@ export default function SoundTherapyScreen({ navigation }: Props) {
     setTimerLeft(timerMin * 60)
     const h = setInterval(() => {
       setTimerLeft((l) => {
-        if (l == null) return l
+        if (l == null) {
+          return l
+        }
         if (l <= 1) {
           clearInterval(h)
           void stop()
@@ -499,25 +511,8 @@ export default function SoundTherapyScreen({ navigation }: Props) {
     await soundRef.current?.setVolumeAsync(v).catch(() => undefined)
   }, [])
 
-  const heroArt = selected?.art ?? featured?.art
-
   return (
     <View style={st.root}>
-      {heroArt ? (
-        <View style={st.backdrop} pointerEvents="none">
-          <Image
-            source={heroArt}
-            style={[st.fill, st.blurBg]}
-            resizeMode="cover"
-            blurRadius={native ? 40 : 0}
-          />
-          <LinearGradient
-            colors={['rgba(11,20,17,0.30)', 'rgba(11,20,17,0.80)', C.bg, C.bg]}
-            locations={[0, 0.5, 0.88, 1]}
-            style={StyleSheet.absoluteFill}
-          />
-        </View>
-      ) : null}
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ScrollView
           ref={scrollRef}
@@ -529,36 +524,41 @@ export default function SoundTherapyScreen({ navigation }: Props) {
           ]}
           showsVerticalScrollIndicator={false}
         >
-          <Text variant="caption" style={st.kicker}>
-            SOUNDS
-          </Text>
+          <BackLink
+            label="Explore"
+            onPress={() => navigation.navigate('Main', { screen: 'Explore' })}
+          />
           <Text style={st.h1}>Find your quiet.</Text>
           <Text variant="body" tone="secondary" style={st.sub}>
             Soundscapes for deep work and sleep. No voice, just sound.
           </Text>
 
           {selected ? (
-            <NowPlaying
-              scape={selected}
-              loading={loadingId === selected.id}
-              playing={playingId === selected.id}
-              timerMin={timerMin}
-              timerLeft={timerLeft}
-              volume={volume}
-              onToggle={() => void play(selected)}
-              onTimer={setTimerMin}
-              onVolume={(v) => void changeVolume(v)}
-            />
-          ) : featured ? (
-            <View style={{ marginTop: 22 }}>
-              <Cover
-                scape={featured}
-                active={false}
-                loading={loadingId === featured.id}
-                onPress={() => void play(featured)}
-                wide
+            <Night>
+              <NowPlaying
+                scape={selected}
+                loading={loadingId === selected.id}
+                playing={playingId === selected.id}
+                timerMin={timerMin}
+                timerLeft={timerLeft}
+                volume={volume}
+                onToggle={() => void play(selected)}
+                onTimer={setTimerMin}
+                onVolume={(v) => void changeVolume(v)}
               />
-            </View>
+            </Night>
+          ) : featured ? (
+            <Night>
+              <View style={{ marginTop: 22 }}>
+                <Cover
+                  scape={featured}
+                  active={false}
+                  loading={loadingId === featured.id}
+                  onPress={() => void play(featured)}
+                  wide
+                />
+              </View>
+            </Night>
           ) : null}
 
           {err ? (
@@ -573,17 +573,19 @@ export default function SoundTherapyScreen({ navigation }: Props) {
               Mask the noise, keep the thread
             </Text>
           </View>
-          <View style={st.grid}>
-            {focus.map((sc) => (
-              <Cover
-                key={sc.id}
-                scape={sc}
-                active={playingId === sc.id}
-                loading={loadingId === sc.id}
-                onPress={() => void play(sc)}
-              />
-            ))}
-          </View>
+          <Night>
+            <View style={st.grid}>
+              {focus.map((sc) => (
+                <Cover
+                  key={sc.id}
+                  scape={sc}
+                  active={playingId === sc.id}
+                  loading={loadingId === sc.id}
+                  onPress={() => void play(sc)}
+                />
+              ))}
+            </View>
+          </Night>
 
           <View style={st.sectionHead}>
             <Text style={st.h2}>For winding down</Text>
@@ -591,17 +593,19 @@ export default function SoundTherapyScreen({ navigation }: Props) {
               Set a timer and let it fade
             </Text>
           </View>
-          <View style={st.grid}>
-            {sleep.map((sc) => (
-              <Cover
-                key={sc.id}
-                scape={sc}
-                active={playingId === sc.id}
-                loading={loadingId === sc.id}
-                onPress={() => void play(sc)}
-              />
-            ))}
-          </View>
+          <Night>
+            <View style={st.grid}>
+              {sleep.map((sc) => (
+                <Cover
+                  key={sc.id}
+                  scape={sc}
+                  active={playingId === sc.id}
+                  loading={loadingId === sc.id}
+                  onPress={() => void play(sc)}
+                />
+              ))}
+            </View>
+          </Night>
           <HealthNote style={{ marginHorizontal: 20, marginBottom: 24 }} />
         </ScrollView>
       </SafeAreaView>
@@ -610,8 +614,7 @@ export default function SoundTherapyScreen({ navigation }: Props) {
 }
 
 const st = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.bg },
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 620, overflow: 'hidden' },
+  root: { flex: 1, backgroundColor: D.bg },
   blurBg: {
     opacity: 1,
     ...(Platform.OS === 'web'
@@ -620,18 +623,18 @@ const st = StyleSheet.create({
   },
   fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   scroll: { paddingHorizontal: 20, paddingTop: 18 },
-  kicker: { color: C.accent, letterSpacing: 2, fontFamily: Theme.fonts.textSemiBold },
+  kicker: { color: D.accent, letterSpacing: 2, fontFamily: Theme.fonts.textSemiBold },
   h1: {
     fontFamily: Theme.fonts.display,
     fontSize: 36,
     lineHeight: 42,
-    color: C.textPrimary,
+    color: D.textPrimary,
     marginTop: 6,
   },
   sub: { marginTop: 8, maxWidth: 340 },
-  h2: { fontFamily: Theme.fonts.displayMedium, fontSize: 22, lineHeight: 28, color: C.textPrimary },
+  h2: { fontFamily: Theme.fonts.displayMedium, fontSize: 22, lineHeight: 28, color: D.textPrimary },
   sectionHead: { marginTop: 30, marginBottom: 14, gap: 2 },
-  err: { color: C.danger, marginTop: 12 },
+  err: { color: D.danger, marginTop: 12 },
 
   player: {
     marginTop: 22,
@@ -680,7 +683,7 @@ const st = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: C.accent,
-    shadowOpacity: 0.45,
+    shadowOpacity: 0.16,
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 6 },
   },
@@ -709,7 +712,7 @@ const st = StyleSheet.create({
     borderColor: 'rgba(238,243,238,0.08)',
     backgroundColor: C.surface,
     shadowColor: '#000',
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.16,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 10 },
   },

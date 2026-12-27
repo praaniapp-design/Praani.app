@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
     fontFamily: HomeFonts.medium,
     fontSize: 15,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   },
   list: { gap: 8, marginTop: 4 },
   row: {
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
@@ -226,6 +226,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
 })

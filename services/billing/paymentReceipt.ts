@@ -25,6 +25,7 @@ type ReceiptResponse = {
   supplierLines?: string[]
   taxLine?: string | null
   docNote?: string
+  periodEnd?: string | null
   sentTo?: string
   error?: string
 }
@@ -299,6 +300,7 @@ export async function openPaymentReceipt(
     paymentId: data.paymentId,
     orderId: data.orderId,
     paidAt: data.paidAt || new Date().toISOString(),
+    periodEnd: data.periodEnd ?? null,
     docTitle: data.docTitle,
     supplierLines: data.supplierLines,
     taxLine: data.taxLine,

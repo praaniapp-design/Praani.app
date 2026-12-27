@@ -15,7 +15,7 @@ import { useEarbudsPromo } from '../hooks/useEarbudsPromo'
 import { usePwaInstall } from '../hooks/usePwaInstall'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { BreatheSessionTheme } from '../constants/BreatheSessionTheme'
-import { PraaniTheme } from '../constants/HomeStudioTheme'
+import { PraaniTheme } from '../constants/night/HomeStudioTheme'
 import {
   getBreathProgramById,
   getTechniqueById,
@@ -29,7 +29,7 @@ import { openMembershipScreen } from '../services/billing/membershipNav'
 import { useContentAccess } from '../hooks/useContentAccess'
 import { Icon } from '../components/ui/Icon'
 import { Atmosphere, PressScale, Text as DsText } from '../components/ds'
-import Theme from '../constants/theme'
+import Theme from '../constants/night/theme'
 import { SessionCountIn } from '../components/session/SessionCountIn'
 import { getBreatheSettings, saveBreatheSettings } from '../services/breathe/breatheSettings'
 import { store } from '../redux/store'

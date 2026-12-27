@@ -7,8 +7,8 @@ import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { PwaAppIcon } from './PwaAppIcon'
 import { Icon } from '../ui/Icon'
 
-const GOLD = '#E9C98B'
-const INK = '#F3EFE6'
+const GOLD = '#8A5A12'
+const INK = '#10271E'
 
 export function HomeInstallCard() {
   const {
@@ -102,7 +102,7 @@ export function HomeInstallCard() {
         accessibilityLabel={`${copied ? I.linkCopied : actionLabel} ${AppConfig.appName}`}
         testID="home-install-cta"
       >
-        <Icon name={needsSafari ? 'share-outline' : 'download-outline'} size={18} color="#14261F" />
+        <Icon name={needsSafari ? 'share-outline' : 'download-outline'} size={18} color="#FFFFFF" />
         <Text style={styles.actionText}>{copied ? I.linkCopied : actionLabel}</Text>
       </Pressable>
     </View>
@@ -118,12 +118,12 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     borderRadius: 26,
     overflow: 'hidden',
-    backgroundColor: '#0F1C17',
+    backgroundColor: '#EDF2ED',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(233,201,139,.38)',
+    borderColor: 'rgba(168,112,28,0.38)',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 22px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)',
+          boxShadow: '0 22px 50px rgba(16,48,36,0.1), inset 0 1px 0 rgba(16,48,36,0.06)',
         } as object)
       : {}),
   },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     width: 160,
     height: 160,
     borderRadius: 80,
-    backgroundColor: 'rgba(159,208,176,.08)',
+    backgroundColor: 'rgba(16,48,36,0.08)',
   },
   topRow: {
     flexDirection: 'row',
@@ -146,9 +146,9 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 18,
-    backgroundColor: 'rgba(243,239,230,.06)',
+    backgroundColor: 'rgba(16,48,36,0.06)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(233,201,139,.28)',
+    borderColor: 'rgba(168,112,28,0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     fontSize: 13.5,
     lineHeight: 18,
-    color: 'rgba(243,239,230,.72)',
+    color: 'rgba(16,48,36,0.72)',
   },
   action: {
     alignSelf: 'stretch',
@@ -188,14 +188,14 @@ const styles = StyleSheet.create({
     gap: 8,
     ...(Platform.OS === 'web'
       ? ({
-          backgroundImage: 'linear-gradient(135deg,#F2DBA8 0%,#E9C98B 55%,#C9A563 100%)',
+          backgroundImage: 'linear-gradient(135deg,#8A5A12 0%,#8A5A12 55%,#8A5A12 100%)',
         } as object)
       : {}),
   },
   actionText: {
     fontFamily: 'Inter_700Bold',
     fontSize: 15,
-    color: '#14261F',
+    color: '#FFFFFF',
   },
   close: {
     width: 36,
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(243,239,230,.08)',
+    backgroundColor: 'rgba(16,48,36,0.08)',
   },
   pressed: {
     opacity: 0.88,

@@ -25,7 +25,7 @@ export function AppBootstrapScreen() {
             StyleSheet.absoluteFill,
             {
               backgroundImage:
-                'radial-gradient(80% 50% at 50% 34%, #14231D 0%, #0B1411 62%, #0B1411 100%)',
+                'radial-gradient(80% 50% at 50% 34%, #FFFFFF 0%, #FFFFFF 62%, #FFFFFF 100%)',
             } as object,
           ]}
         />
@@ -38,5 +38,5 @@ export function AppBootstrapScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0B1411' },
+  root: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F6F8F5' },
 })

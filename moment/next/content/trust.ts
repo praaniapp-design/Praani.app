@@ -10,7 +10,7 @@ export const TRUST_POINTS: { title: string; body: string }[] = [
   },
   {
     title: 'Stored on your device',
-    body: 'Check-ins, sleep logs, parked thoughts, focus blocks, and resets stay on this device unless you choose to sync.',
+    body: 'Daily check-ins, self-checks, sleep logs, parked thoughts and focus blocks stay on this device. Mood journey, habits and practice totals sync when you sign in, and you can turn that off.',
   },
   {
     title: 'Minimal membership records',

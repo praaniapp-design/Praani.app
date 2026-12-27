@@ -10,7 +10,7 @@
 import {
   MEMBERSHIP_PERIOD_MS,
   captureCreatedOrder,
-  indianFinancialYearFromDate,
+  receiptPeriodText,
   membershipPeriodEnd,
   planCapture,
 } from '../supabase/functions/_shared/capture'
@@ -195,30 +195,17 @@ describe('planCapture', () => {
     }
   })
 
-  it('ends corporate membership on 31 March of the current financial year', () => {
-    const midYear = new Date('2026-09-08T12:00:00.000Z')
-    const decision = planCapture({
-      existing: { id: 'pay_1', status: 'created', period_end: null, plan: 'annual_corporate' },
-      activeOther: null,
-      now: midYear,
-    })
-
-    expect(decision.kind).toBe('capture')
-    if (decision.kind === 'capture') {
-      // 31 Mar 2027 23:59:59.999 IST
-      expect(decision.periodEnd).toBe('2027-03-31T18:29:59.999Z')
-    }
-
-    const inQ4 = new Date('2026-02-10T12:00:00.000Z')
-    const q4 = planCapture({
-      existing: { id: 'pay_2', status: 'created', period_end: null, plan: 'annual_corporate' },
-      activeOther: null,
-      now: inQ4,
-    })
-    expect(q4.kind).toBe('capture')
-    if (q4.kind === 'capture') {
-      // Still FY 2025–26 → 31 Mar 2026
-      expect(q4.periodEnd).toBe('2026-03-31T18:29:59.999Z')
+  it('gives the corporate plan 12 months from payment, whatever the month', () => {
+    for (const [paid, end] of [
+      ['2026-09-08T12:00:00.000Z', '2027-09-08T12:00:00.000Z'],
+      ['2026-03-30T12:00:00.000Z', '2027-03-30T12:00:00.000Z'],
+    ]) {
+      const decision = planCapture({
+        existing: { id: 'pay_1', status: 'created', period_end: null, plan: 'annual_corporate' },
+        activeOther: null,
+        now: new Date(paid),
+      })
+      expect(decision).toEqual({ kind: 'capture', periodEnd: end })
     }
   })
 
@@ -262,29 +249,16 @@ describe('planCapture', () => {
   }
 })
 
-describe('indianFinancialYearFromDate', () => {
-  it('maps April 2026 to FY 2026–27', () => {
-    const fy = indianFinancialYearFromDate(new Date('2026-04-01T00:00:00+05:30'))
-    expect(fy.label).toBe('FY 2026\u201327')
-    expect(fy.periodStartLabel).toBe('01 Apr 2026')
-    expect(fy.periodEndLabel).toBe('31 Mar 2027')
+describe('receiptPeriodText', () => {
+  const day = (iso: string) => iso.slice(0, 10)
+  it('prints 12 months with both dates', () => {
+    expect(receiptPeriodText('2026-12-23T06:00:00Z', '2027-12-23T06:00:00Z', day)).toBe(
+      '12 months \u00B7 2026-12-23 \u2013 2027-12-23'
+    )
   })
-
-  it('maps September 2026 to FY 2026–27', () => {
-    const fy = indianFinancialYearFromDate(new Date('2026-09-02T10:30:00.000Z'))
-    expect(fy.label).toBe('FY 2026\u201327')
-    expect(fy.periodLabel).toBe('01 Apr 2026 \u2013 31 Mar 2027')
-  })
-
-  it('maps March 2027 to FY 2026–27', () => {
-    const fy = indianFinancialYearFromDate(new Date('2027-03-15T06:30:00.000Z'))
-    expect(fy.label).toBe('FY 2026\u201327')
-    expect(fy.periodLabel).toBe('01 Apr 2026 \u2013 31 Mar 2027')
-  })
-
-  it('maps April 2027 to FY 2027–28', () => {
-    const fy = indianFinancialYearFromDate(new Date('2027-04-01T00:00:00+05:30'))
-    expect(fy.label).toBe('FY 2027\u201328')
-    expect(fy.periodLabel).toBe('01 Apr 2027 \u2013 31 Mar 2028')
+  it('keeps the real end date on a receipt for an older, shorter term', () => {
+    expect(receiptPeriodText('2026-12-01T06:00:00Z', '2027-03-31T18:29:59Z', day)).toBe(
+      '2026-12-01 \u2013 2027-03-31'
+    )
   })
 })

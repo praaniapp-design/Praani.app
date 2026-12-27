@@ -97,16 +97,14 @@ export function WeekStrip({
 }
 
 const WEB_CARD = {
-  backgroundImage:
-    'radial-gradient(90% 120% at 100% 0%, rgba(233,201,139,0.14) 0%, rgba(233,201,139,0) 55%), radial-gradient(80% 100% at 0% 100%, rgba(143,209,168,0.14) 0%, rgba(143,209,168,0) 60%), linear-gradient(170deg,#1B2E26 0%,#14231D 80%)',
-  boxShadow: '0 14px 32px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.06)',
+  boxShadow: '0 1px 2px rgba(16,48,36,.05), 0 6px 20px rgba(16,48,36,.05)',
 }
 
 const s = StyleSheet.create({
   card: {
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.18)',
+    borderColor: 'rgba(27,107,77,0.13)',
     backgroundColor: C.surface,
     padding: 18,
     overflow: 'hidden',
@@ -127,9 +125,6 @@ const s = StyleSheet.create({
   dotDone: {
     backgroundColor: C.accent,
     borderColor: C.accent,
-    shadowColor: C.accent,
-    shadowOpacity: 0.55,
-    shadowRadius: 10,
   },
   dotToday: { borderColor: C.accent },
   dotFuture: { opacity: 0.4 },

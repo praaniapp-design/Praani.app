@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme } from '../../constants/night/HomeStudioTheme'
 import { SessionCountIn } from '../session/SessionCountIn'
 
 type Props = {

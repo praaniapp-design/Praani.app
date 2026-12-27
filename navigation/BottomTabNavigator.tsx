@@ -9,6 +9,7 @@ import HomeScreen from '../screens/Home'
 import ProfileScreen from '../screens/Profile'
 import ManageDataScreen from '../screens/Profile/ManageDataScreen'
 import StatsScreen from '../screens/Stats'
+import ExploreScreen from '../screens/ExploreScreen'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
 import AboutPage from '../screens/Settings/About'
 import { MembershipNavBinder } from '../components/billing/MembershipNavBinder'
@@ -46,6 +47,7 @@ export default function BottomTabNavigator() {
         }}
       >
         <BottomTab.Screen name="Home" component={TabOneNavigator} options={{ title: 'Home' }} />
+        <BottomTab.Screen name="Explore" component={ExploreScreen} options={{ title: 'Explore' }} />
         <BottomTab.Screen name="Sound" component={SoundTabScreen} options={{ title: 'Sounds' }} />
         <BottomTab.Screen
           name="Progress"

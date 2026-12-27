@@ -1,6 +1,6 @@
 import React from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
-import Theme from '../../constants/theme'
+import Theme from '../../constants/night/theme'
 import { Button, Sphere, Text, useEntrance } from '../ds'
 
 type Props = {

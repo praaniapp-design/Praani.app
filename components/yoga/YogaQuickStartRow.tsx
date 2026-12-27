@@ -28,7 +28,7 @@ export const YogaQuickStartRow: React.FC<Props> = ({ presets, onPressPreset }) =
         </Text>
         <View style={[styles.cta, { backgroundColor: preset.accentColor }]}>
           <Text style={styles.ctaText}>Start</Text>
-          <Icon name="arrow-forward" size={14} color="#0B1411" />
+          <Icon name="arrow-forward" size={14} color="#FFFFFF" />
         </View>
       </TouchableOpacity>
     ))}
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     height: 3,
   },
   title: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 17,
     color: YogaTheme.textPrimary,
     marginTop: 4,
@@ -82,5 +82,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 999,
   },
-  ctaText: { fontFamily: HomeFonts.bold, fontSize: 14, color: '#0B1411' },
+  ctaText: { fontFamily: HomeFonts.bold, fontSize: 14, color: '#FFFFFF' },
 })

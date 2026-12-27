@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     right: 16,
     zIndex: 1001,
     ...Platform.select({
-      web: { boxShadow: '0 8px 24px rgba(220,235,225,0.08)' },
+      web: { boxShadow: '0 8px 24px rgba(16,48,36,0.08)' },
       ios: {
         shadowColor: PraaniTheme.ink,
         shadowOffset: { width: 0, height: 4 },
@@ -113,6 +113,6 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
 })

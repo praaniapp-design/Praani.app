@@ -16,6 +16,7 @@ import { tabBarFloatingBottomInset } from '../../../constants/TabTheme'
 import { webMaxWidth } from '../../../constants/responsive'
 import type { MainStackParamList, ProfileParamList } from '../../../types'
 import { openURL } from '../../../utils'
+import { goBackOrHome } from '../../../utils/navigateToMain'
 
 const A = ProductCopy.about
 const P = ProductCopy.profile
@@ -40,7 +41,10 @@ export default function About(): React.ReactElement {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={[styles.shell, webMaxWidth()]}>
-        <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+        <HeaderBackButton
+          onPress={() => goBackOrHome(navigation as never)}
+          color={PraaniTheme.ink}
+        />
         <ScrollView
           contentContainerStyle={[styles.scroll, { paddingBottom: scrollBottom }]}
           showsVerticalScrollIndicator={false}
@@ -104,7 +108,7 @@ const styles = StyleSheet.create({
   shell: { flex: 1, paddingHorizontal: PraaniTheme.spacing.xl },
   scroll: { paddingBottom: 40 },
   title: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: PraaniTheme.type.display.fontSize,
     lineHeight: PraaniTheme.type.display.lineHeight,
     color: PraaniTheme.ink,
@@ -129,7 +133,7 @@ const styles = StyleSheet.create({
   metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: PraaniTheme.border,
   },
@@ -147,6 +151,6 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
     color: PraaniTheme.primary,
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
 })

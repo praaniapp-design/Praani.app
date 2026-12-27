@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   sectionSpaced: { marginTop: 18 },
   list: { gap: 8 },
   row: {
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
   },
   durChipOn: {
     backgroundColor: HomeStudioTheme.leaf,
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.ink,
   },
-  durTextOn: { color: '#0B1411' },
+  durTextOn: { color: '#FFFFFF' },
   cta: {
     marginTop: 24,
     height: 52,
@@ -186,6 +186,6 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
 })

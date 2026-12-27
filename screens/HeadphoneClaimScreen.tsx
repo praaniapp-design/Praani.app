@@ -1121,7 +1121,8 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
     color: PraaniTheme.primary,
-    marginTop: 4,
+    lineHeight: 20,
+    paddingVertical: 12,
   },
   accountStrip: {
     marginBottom: 16,
@@ -1238,6 +1239,8 @@ const styles = StyleSheet.create({
   },
   resendBtn: {
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
     paddingVertical: 10,
   },
   resendText: {

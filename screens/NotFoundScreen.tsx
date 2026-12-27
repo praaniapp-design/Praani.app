@@ -14,16 +14,14 @@ export default function NotFoundScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <Text style={styles.title}>Page not found</Text>
-      <Text style={styles.body}>
-        This screen is not available. Return to the home screen to continue.
-      </Text>
+      <Text style={styles.body}>The link may be old or mistyped.</Text>
       <TouchableOpacity
         onPress={goHome}
         style={styles.link}
         accessibilityRole="button"
-        accessibilityLabel="Return home"
+        accessibilityLabel="Go to Home"
       >
-        <Text style={styles.linkText}>Return home</Text>
+        <Text style={styles.linkText}>Go to Home</Text>
       </TouchableOpacity>
     </SafeAreaView>
   )
@@ -62,6 +60,6 @@ const styles = StyleSheet.create({
   linkText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
 })

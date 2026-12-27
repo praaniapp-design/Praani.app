@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
     ...Platform.select({
       web: {
-        boxShadow: '0 -12px 40px rgba(220,235,225,0.18)',
+        boxShadow: '0 -12px 40px rgba(16,48,36,0.18)',
       },
       default: {
         elevation: 12,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   title: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: 24,
     color: PraaniTheme.ink,
     letterSpacing: -0.4,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   stepBadgeText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   stepIcon: {
     width: 40,
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontFamily: HomeFonts.bold,
     fontSize: 16,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   linkBtn: {
     marginTop: 12,

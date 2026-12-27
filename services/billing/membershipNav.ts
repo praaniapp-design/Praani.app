@@ -1,3 +1,4 @@
+import { rootNavigationRef } from '../../navigation/rootNavigationRef'
 import type { MainStackParamList } from '../../types'
 
 type Opener = () => void
@@ -12,7 +13,12 @@ export function registerMembershipOpener(fn: Opener | null): void {
 
 export function openMembershipScreen(): boolean {
   if (!membershipOpener) {
-    return false
+    // A shared link can open a screen before the tabs (which register the opener) ever mount.
+    if (!rootNavigationRef.isReady()) return false
+    ;(rootNavigationRef.navigate as unknown as (name: string, params: object) => void)('KitJoin', {
+      mode: 'join',
+    })
+    return true
   }
   membershipOpener()
   return true

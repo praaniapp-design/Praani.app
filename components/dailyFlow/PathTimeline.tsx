@@ -174,13 +174,13 @@ const styles = StyleSheet.create({
   numText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   line: {
     width: 2,
     flex: 1,
     minHeight: 16,
-    backgroundColor: 'rgba(143,209,168,0.28)',
+    backgroundColor: 'rgba(27,107,77,0.2)',
     marginVertical: 4,
   },
   card: {
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     borderRadius: 20,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,

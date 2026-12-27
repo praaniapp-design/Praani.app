@@ -1,7 +1,7 @@
 import React from 'react'
 import { Modal, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Theme from '../../constants/theme'
+import { usePalette } from './tone'
 
 /** Dark bottom sheet: elevated surface, 28 radius, scrim tap to close. */
 export function Sheet({
@@ -14,16 +14,23 @@ export function Sheet({
   children: React.ReactNode
 }) {
   const insets = useSafeAreaInsets()
+  const C = usePalette()
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable
-        style={s.scrim}
+        style={[s.scrim, { backgroundColor: C.scrim }]}
         onPress={onClose}
         accessibilityLabel="Close"
         accessibilityRole="button"
       />
-      <View style={[s.sheet, { paddingBottom: insets.bottom + 24 }]}>
-        <View style={s.grab} />
+      <View
+        style={[
+          s.sheet,
+          { backgroundColor: C.surface, borderColor: C.hairline },
+          { paddingBottom: insets.bottom + 24 },
+        ]}
+      >
+        <View style={[s.grab, { backgroundColor: C.border }]} />
         {children}
       </View>
     </Modal>
@@ -31,25 +38,22 @@ export function Sheet({
 }
 
 const s = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: Theme.color.scrim },
+  scrim: { ...StyleSheet.absoluteFillObject },
   sheet: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: Theme.color.elevated,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 24,
     borderWidth: 1,
-    borderColor: Theme.color.hairline,
   },
   grab: {
     alignSelf: 'center',
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: Theme.color.border,
     marginBottom: 16,
   },
 })

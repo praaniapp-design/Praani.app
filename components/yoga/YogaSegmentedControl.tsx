@@ -26,6 +26,7 @@ export const YogaSegmentedControl: React.FC<Props> = ({ options, selectedId, onS
             style={[styles.pill, active && styles.pillActive]}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
+            aria-pressed={active}
           >
             <Text style={[styles.pillText, active && styles.pillTextActive]}>{opt.label}</Text>
           </TouchableOpacity>

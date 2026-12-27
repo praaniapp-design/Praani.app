@@ -21,7 +21,7 @@ import { parseTimeParam } from '../utils/timeQuery'
 import { webStyle, webTextStyle } from '../utils/webStyle'
 import type { MainStackParamList } from '../../types'
 import { leaveToMainOrBack } from '../../utils/navigateToMain'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme } from '../../constants/night/HomeStudioTheme'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { completeSession } from '../../redux/yogaSlice'
 import {

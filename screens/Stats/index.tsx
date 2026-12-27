@@ -97,7 +97,9 @@ export default function StatsScreen() {
       let live = true
       void Promise.all([loadActivity(), loadBookends(), loadDeskLog(), loadMeetings()])
         .then(([a, b, d, m]) => {
-          if (live) setExtraTimes([...a, ...b, ...d, ...m].map((x) => x.at))
+          if (live) {
+            setExtraTimes([...a, ...b, ...d, ...m].map((x) => x.at))
+          }
         })
         .catch(() => undefined)
       return () => {
@@ -189,7 +191,7 @@ export default function StatsScreen() {
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#1D3A2E', 'rgba(11,20,17,0)']}
+        colors={['#E3EFE6', 'rgba(246,248,245,0)']}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 420 }}
         pointerEvents="none"
       />
@@ -214,16 +216,10 @@ export default function StatsScreen() {
               accessibilityLabel="Open Moment — about a minute"
             >
               <Image
-                source={require('../../assets/images/sounds/calm.jpg')}
+                source={require('../../assets/images/guided/cover-guided-breath.webp')}
                 style={styles.emptyArt}
                 resizeMode="cover"
               />
-              <LinearGradient
-                colors={['rgba(11,20,17,0)', 'rgba(11,20,17,0.35)', 'rgba(11,20,17,0.94)']}
-                locations={[0, 0.5, 1]}
-                style={StyleSheet.absoluteFill}
-              />
-              <View style={{ height: 150 }} />
               <Text style={styles.emptyHeroTitle}>One Moment for right now.</Text>
               <Text style={styles.emptyHeroBody}>
                 About a minute. Your first one starts your streak and your week.
@@ -281,7 +277,7 @@ export default function StatsScreen() {
                         d.isToday && !d.done && styles.weekDotToday,
                       ]}
                     >
-                      {d.done ? <Icon name="checkmark" size={11} color="#EEF3EE" /> : null}
+                      {d.done ? <Icon name="checkmark" size={11} color="#10271E" /> : null}
                     </View>
                     <Text style={[styles.weekLetter, d.isToday && styles.weekLetterToday]}>
                       {d.letter}
@@ -320,6 +316,7 @@ export default function StatsScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={r.label}
                     accessibilityState={{ selected: range === r.id }}
+                    aria-pressed={range === r.id}
                   >
                     <Text style={[styles.segmentText, range === r.id && styles.segmentTextOn]}>
                       {r.label}
@@ -444,7 +441,7 @@ export default function StatsScreen() {
                           </Text>
                         </View>
                         <View style={[styles.habitCheck, done && styles.habitCheckOn]}>
-                          {done ? <Icon name="checkmark" size={13} color="#EEF3EE" /> : null}
+                          {done ? <Icon name="checkmark" size={13} color="#10271E" /> : null}
                         </View>
                       </Pressable>
                     )
@@ -537,14 +534,14 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
 
-  emptyArt: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  emptyArt: { width: '100%', height: 190, borderRadius: 16, marginBottom: 8 },
   ghostRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
   ghost: {
     flex: 1,
     borderRadius: 18,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: 'rgba(143,209,168,0.22)',
+    borderColor: 'rgba(27,107,77,0.15)',
     paddingVertical: 14,
     paddingHorizontal: 12,
     gap: 6,
@@ -553,11 +550,11 @@ const styles = StyleSheet.create({
   ghostS: { fontFamily: HomeFonts.medium, fontSize: 12, lineHeight: 16, color: PraaniTheme.muted },
   emptyHero: {
     overflow: 'hidden',
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.08)',
+    borderColor: 'rgba(27,107,77,0.056)',
     borderRadius: 24,
-    padding: 24,
+    padding: 16,
     marginBottom: 14,
     gap: 8,
   },
@@ -565,26 +562,26 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.bold,
     fontSize: 11,
     letterSpacing: 1.3,
-    color: 'rgba(255,248,239,0.62)',
+    color: 'rgba(16,48,36,0.62)',
   },
   emptyHeroTitle: {
     fontFamily: DisplayFonts.regular,
     fontSize: 26,
     lineHeight: 32,
     letterSpacing: -0.4,
-    color: '#EEF3EE',
+    color: '#10271E',
   },
   emptyHeroBody: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: 'rgba(255,248,239,0.72)',
+    color: 'rgba(16,48,36,0.72)',
     marginBottom: 6,
   },
   emptyHeroCta: {
     alignSelf: 'flex-start',
     marginTop: 4,
-    backgroundColor: '#8FD1A8',
+    backgroundColor: '#1B6B4D',
     borderRadius: 999,
     paddingHorizontal: 18,
     paddingVertical: 12,
@@ -592,7 +589,7 @@ const styles = StyleSheet.create({
   emptyHeroCtaText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
-    color: '#0B1411',
+    color: '#FFFFFF',
     letterSpacing: -0.1,
   },
 

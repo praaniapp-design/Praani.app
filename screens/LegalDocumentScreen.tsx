@@ -9,6 +9,10 @@ import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { webMaxWidth } from '../constants/responsive'
 import { getLegalDocument, parseLegalDocId } from '../data/legal/documents'
 import type { MainStackParamList } from '../types'
+import { goBackOrHome } from '../utils/navigateToMain'
+
+/** Text-only page: focusable so a keyboard can scroll it. */
+const KEYBOARD_SCROLL = { tabIndex: 0 } as object
 
 type Props = {
   route: RouteProp<MainStackParamList, 'LegalDocument'>
@@ -21,8 +25,15 @@ export function LegalDocumentScreen({ route, navigation }: Props): React.ReactEl
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <View style={[styles.shell, webMaxWidth()]}>
-        <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <HeaderBackButton
+          onPress={() => goBackOrHome(navigation as never)}
+          color={PraaniTheme.ink}
+        />
+        <ScrollView
+          {...KEYBOARD_SCROLL}
+          contentContainerStyle={styles.scroll}
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.title}>{doc.title}</Text>
           <Text style={styles.summary}>{doc.summary}</Text>
           {doc.sections.map((section) => (
@@ -46,7 +57,7 @@ const styles = StyleSheet.create({
   shell: { flex: 1, paddingHorizontal: PraaniTheme.spacing.xl },
   scroll: { paddingBottom: 48 },
   title: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: PraaniTheme.type.display.fontSize,
     lineHeight: PraaniTheme.type.display.lineHeight,
     color: PraaniTheme.ink,

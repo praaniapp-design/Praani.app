@@ -72,13 +72,13 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     borderRadius: 22,
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: 'rgba(5, 10, 8, 0.05)',
     ...Platform.select({
       ios: {
-        shadowColor: '#EEF3EE',
+        shadowColor: '#10271E',
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.08,
         shadowRadius: 14,
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     aspectRatio: 4 / 5,
     width: '100%',
     overflow: 'hidden',
-    backgroundColor: '#1B2E26',
+    backgroundColor: '#EAF1EB',
   },
   image: {
     width: '100%',
@@ -126,13 +126,13 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: HomeFonts.extraBold,
     fontSize: 20,
-    color: '#EEF3EE',
+    color: '#10271E',
     letterSpacing: -0.5,
   },
   subtitle: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
-    color: '#9DB0A6',
+    color: '#4A5E55',
   },
   arrowIcon: {
     marginBottom: 2,

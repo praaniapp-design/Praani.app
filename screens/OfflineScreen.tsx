@@ -188,6 +188,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 20,
+    paddingVertical: 14,
     minHeight: 64,
   },
   rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border },

@@ -7,6 +7,9 @@ import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts, ScreenTitle } from '../../constants/HomeTypography'
 import { webMaxWidth } from '../../constants/responsive'
 
+/** Focusable, so a keyboard can scroll the plan page to its terms. */
+const KEYBOARD_SCROLL = { tabIndex: 0 } as object
+
 type Props = {
   title: string
   subtitle?: string
@@ -30,6 +33,7 @@ export function StudioFormShell({
 }: Props): React.ReactElement {
   const scroll = (
     <ScrollView
+      {...KEYBOARD_SCROLL}
       style={styles.flex}
       contentContainerStyle={[styles.scroll, scrollStyle]}
       keyboardShouldPersistTaps="handled"

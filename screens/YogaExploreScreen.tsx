@@ -96,7 +96,8 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
     return list
   }, [allCourses, query, categoryId])
 
-  const ListHeader = useCallback(
+  // An element, not a component: a new component type per keystroke would remount the search field.
+  const listHeader = useMemo(
     () => (
       <View style={styles.listHeader}>
         <View style={styles.header}>
@@ -104,7 +105,9 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
           <View style={styles.headerText}>
             <Text style={styles.title}>Classes</Text>
             <Text style={styles.sub}>
-              {STUDIO_SESSION_IDS.length} guided home sessions · showing {filtered.length}
+              {filtered.length === STUDIO_SESSION_IDS.length
+                ? `${STUDIO_SESSION_IDS.length} voice-guided classes`
+                : `Showing ${filtered.length} of ${STUDIO_SESSION_IDS.length}`}
             </Text>
           </View>
         </View>
@@ -112,6 +115,7 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
         <TextInput
           style={styles.search}
           placeholder="Search classes…"
+          accessibilityLabel="Search classes"
           placeholderTextColor={YogaTheme.textMuted}
           value={query}
           onChangeText={setQuery}
@@ -160,7 +164,7 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
           maxContentWidth={GRID_MAX_WIDTH}
           contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 32 }]}
         >
-          <ListHeader />
+          {listHeader}
           {filtered.length === 0 ? (
             <Text style={styles.empty}>No classes match — try another filter.</Text>
           ) : (
@@ -187,7 +191,7 @@ export const YogaExploreScreen: React.FC<Props> = ({ navigation, route }) => {
           key={`explore-${categoryId}-${gridColumns}`}
           keyExtractor={(item) => item.id}
           numColumns={gridColumns}
-          ListHeaderComponent={ListHeader}
+          ListHeaderComponent={listHeader}
           columnWrapperStyle={styles.gridRow}
           contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 32 }]}
           showsVerticalScrollIndicator={false}
@@ -216,9 +220,9 @@ const styles = StyleSheet.create({
   },
   headerText: { flex: 1, marginLeft: 4 },
   title: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 26,
-    color: '#EEF3EE',
+    color: '#10271E',
     letterSpacing: -0.4,
   },
   sub: {
@@ -270,6 +274,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
+    rowGap: 20,
   },
   webGridItem: {
     width: '48.5%',

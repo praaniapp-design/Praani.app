@@ -11,6 +11,7 @@ import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
 import { webMaxWidth } from '../constants/responsive'
 import type { MainStackParamList } from '../types'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'DailyFlowAddSession'>
@@ -25,14 +26,17 @@ export function DailyFlowAddSessionScreen({ navigation }: Props): React.ReactEle
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#0F1C17', PraaniTheme.canvas]}
+        colors={[PraaniTheme.canvas, '#EDF2ED', PraaniTheme.canvas]}
         locations={[0, 0.4, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+          <HeaderBackButton
+            onPress={() => goBackOrHome(navigation as never)}
+            color={PraaniTheme.ink}
+          />
         </View>
         <ScrollView
           contentContainerStyle={[styles.scroll, webMaxWidth()]}

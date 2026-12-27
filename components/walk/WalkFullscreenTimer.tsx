@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native'
 import { HomeFonts, NumericFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/night/HomeStudioTheme'
 import { formatElapsed } from '../../engine/walk/walkMetrics'
 
 type Props = {

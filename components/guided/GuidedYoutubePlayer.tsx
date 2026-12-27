@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
+import { PraaniTheme } from '../../constants/night/HomeStudioTheme'
 import { GuidedVideoBrandPoster } from './GuidedVideoBrandPoster'
 import { GuidedVideoChromeShields } from './GuidedVideoChromeShields'
 import { GuidedVideoTransport } from './GuidedVideoTransport'

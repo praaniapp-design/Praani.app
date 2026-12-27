@@ -1,8 +1,8 @@
 import React, { useRef } from 'react'
 import { Animated, View, Pressable, StyleSheet, Platform } from 'react-native'
-import YogaTheme from '../../constants/YogaTheme'
+import YogaTheme from '../../constants/night/YogaTheme'
 import YogaSessionTheme from '../../constants/YogaSessionTheme'
-import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/night/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 export interface SessionTransportControlsProps {

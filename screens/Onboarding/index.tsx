@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { Night } from '../../components/ds/tone'
 import { PraaniTheme } from '../../constants/HomeStudioTheme'
 import { HomeFonts } from '../../constants/HomeTypography'
 import { ProductCopy } from '../../constants/ProductCopy'
@@ -122,7 +123,9 @@ export default function OnboardingFlow() {
   const finishOnboarding = useCallback(() => {
     applyDefaultGoal()
     // They already picked a feeling in the first minute; don't ask again on Home.
-    if (!triedRef.current) void setMindOnboardPending(true)
+    if (!triedRef.current) {
+      void setMindOnboardPending(true)
+    }
     dispatch(completeOnboarding())
     dispatch(markDeviceWelcomeComplete())
   }, [dispatch, applyDefaultGoal])
@@ -132,12 +135,17 @@ export default function OnboardingFlow() {
   // The separate privacy step was removed (one tap of friction); the promise line is on the welcome
   // screen and the full version lives in the Trust centre.
   const handOff = useCallback(() => {
-    if (corporateRef.current) setStep('buds')
-    else finishOnboarding()
+    if (corporateRef.current) {
+      setStep('buds')
+    } else {
+      finishOnboarding()
+    }
   }, [finishOnboarding])
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return
+    }
     const host = window.location.hostname
     if (
       (host === 'localhost' || host === '127.0.0.1') &&
@@ -156,26 +164,36 @@ export default function OnboardingFlow() {
     let cancelled = false
     const timer = oauthResolving
       ? setTimeout(() => {
-          if (!cancelled) setOauthResolving(false)
+          if (!cancelled) {
+            setOauthResolving(false)
+          }
         }, 4000)
       : null
     void supabase.auth.getSession().then(({ data }) => {
-      if (cancelled) return
+      if (cancelled) {
+        return
+      }
       if (isEmailOrGoogleAuthUser(data.session?.user)) {
         handOff()
         return
       }
-      if (!oauthCallbackPending()) setOauthResolving(false)
+      if (!oauthCallbackPending()) {
+        setOauthResolving(false)
+      }
     })
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (cancelled) return
+      if (cancelled) {
+        return
+      }
       if (isEmailOrGoogleAuthUser(session?.user)) {
         handOff()
       }
     })
     return () => {
       cancelled = true
-      if (timer) clearTimeout(timer)
+      if (timer) {
+        clearTimeout(timer)
+      }
       sub.subscription.unsubscribe()
     }
   }, [handOff, oauthResolving])
@@ -357,7 +375,9 @@ export default function OnboardingFlow() {
         accessToken: payload.accessToken,
         installId,
       })
-      if (!fullName) fullName = result.profile?.fullName ?? null
+      if (!fullName) {
+        fullName = result.profile?.fullName ?? null
+      }
 
       clearPhoneOtpSession()
       dispatch(setMemberSessionActive({ phone, name: fullName }))
@@ -384,7 +404,9 @@ export default function OnboardingFlow() {
 
   /** "Skip for now": the person chose not to share, so nothing typed is sent. */
   const onSkipLink = () => {
-    if (!mobile.trim() || !isValidIndianMobile(mobile)) dispatch(markPhoneOtpSkipped())
+    if (!mobile.trim() || !isValidIndianMobile(mobile)) {
+      dispatch(markPhoneOtpSkipped())
+    }
     persistName()
     handOff()
   }
@@ -476,7 +498,7 @@ export default function OnboardingFlow() {
 
   if (silentBusy || (phoneTrust.isTrustedOnThisInstall && step === 'welcome')) {
     return (
-      <WelcomeAtmosphere showOrb={false}>
+      <WelcomeAtmosphere>
         <SafeAreaView style={styles.safe}>
           <View style={[styles.step, { justifyContent: 'center', minHeight: 320 }]}>
             <PraaniLogo size={64} style={styles.logo} />
@@ -489,12 +511,12 @@ export default function OnboardingFlow() {
 
   if (oauthResolving) {
     return (
-      <WelcomeAtmosphere showOrb={false}>
+      <WelcomeAtmosphere>
         <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
             <PraaniLogo size={56} />
-            <ActivityIndicator color="#8FD1A8" />
-            <Text style={{ color: '#9DB0A6', fontFamily: HomeFonts.medium, fontSize: 15 }}>
+            <ActivityIndicator color="#1B6B4D" />
+            <Text style={{ color: '#4A5E55', fontFamily: HomeFonts.medium, fontSize: 15 }}>
               Signing you in…
             </Text>
           </View>
@@ -538,15 +560,18 @@ export default function OnboardingFlow() {
     )
   }
 
+  const landing = step === 'welcome' && !entryKind
+  const Backdrop =
+    step === 'welcome' || step === 'install' || step === 'otp' ? DayBackdrop : NightBackdrop
   return (
-    <WelcomeAtmosphere showOrb={step === 'welcome' || step === 'otp'}>
-      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <Backdrop>
+      <SafeAreaView style={styles.safe} edges={landing ? ['top'] : ['top', 'bottom']}>
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <ScrollView
-            contentContainerStyle={styles.scroll}
+            contentContainerStyle={landing ? styles.landing : styles.scroll}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
@@ -626,7 +651,11 @@ export default function OnboardingFlow() {
                       }
                 }
                 onStart={entryKind ? onSkip : onStart}
-                onSkip={onSkipLink}
+                onSkip={() => {
+                  // "Look around first" means Home, not another question.
+                  if (!entryKind) triedRef.current = true
+                  onSkipLink()
+                }}
                 onSignIn={onSignIn}
                 showMobile={phoneOtpEnabled}
                 consent={consent}
@@ -637,12 +666,27 @@ export default function OnboardingFlow() {
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
-    </WelcomeAtmosphere>
+    </Backdrop>
   )
+}
+
+/** The first minute, the privacy promise and the earbuds step keep the calm dark look. */
+function NightBackdrop({ children }: { children: React.ReactNode }) {
+  return (
+    <Night>
+      <WelcomeAtmosphere>{children}</WelcomeAtmosphere>
+    </Night>
+  )
+}
+
+function DayBackdrop({ children }: { children: React.ReactNode }) {
+  return <View style={styles.day}>{children}</View>
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  day: { flex: 1, backgroundColor: PraaniTheme.canvas },
+  landing: { flexGrow: 1 },
   safe: { flex: 1 },
   scroll: {
     flexGrow: 1,
@@ -684,7 +728,7 @@ const styles = StyleSheet.create({
   otpTitle: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 22,
-    color: welcomeGatePalette.ink,
+    color: PraaniTheme.ink,
     marginBottom: 12,
     textAlign: 'center',
   },

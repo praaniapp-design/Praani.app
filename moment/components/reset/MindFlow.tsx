@@ -267,7 +267,11 @@ export function MindFlow({ onExit: exitProp, onboarding, now: nowProp }: Props) 
         >
           <Text style={s.navT}>{step === 1 ? (onboarding ? '' : 'Close') : '‹ Back'}</Text>
         </Pressable>
-        <View style={s.dots} accessibilityLabel={`Step ${Math.min(idx + 1, 3)} of 3`}>
+        <View
+          style={s.dots}
+          accessibilityRole="image"
+          accessibilityLabel={`Step ${Math.min(idx + 1, 3)} of 3`}
+        >
           {[0, 1, 2].map((i) => (
             <View key={i} style={[s.dot, i < idx && s.dotDone, i === idx && s.dotOn]} />
           ))}

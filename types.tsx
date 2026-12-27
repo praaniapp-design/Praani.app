@@ -33,6 +33,8 @@ export type GuidedSessionParams =
         colorAccent: string
         title: string
         durationMinutes: number
+        /** A Praani flow (data/yoga/poseFlows.ts) rather than one the member built. */
+        flowId?: string
       }
     }
 
@@ -118,7 +120,9 @@ export type MainStackParamList = {
         resetStepIndex?: number
       }
     | undefined
-  HomeExplore: { showBuildProgram?: boolean } | undefined
+  Reads: undefined
+  Read: { readId: string }
+  PoseFlow: { flowId: string }
   DailyResetPicker: undefined
   DailyRoutineEditor: { editorTarget?: 'dailyFlow' } | undefined
   /** Production Daily Flow path composer (Home Customize). */
@@ -169,6 +173,8 @@ export type RootTabScreenProps<T extends keyof MainStackParamList> = StackScreen
 
 export type BottomTabParamList = {
   Home: NavigatorScreenParams<HomeParamList>
+  Explore: NO_PARAMS
+  /** Sounds page: no button of its own in the bar, opened from Explore and Home. */
   Sound: NO_PARAMS
   Progress: NO_PARAMS
   Profile: NO_PARAMS

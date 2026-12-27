@@ -58,7 +58,7 @@ export function MoodTrendChart({ checkins, width = 320, height = 120 }: Props) {
           y1={pad + chartH}
           x2={pad + chartW}
           y2={pad + chartH}
-          stroke="rgba(255,255,255,0.12)"
+          stroke="rgba(16,48,36,0.12)"
           strokeWidth={1}
         />
         <Polyline
@@ -93,10 +93,10 @@ export function MoodTrendChart({ checkins, width = 320, height = 120 }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(16,48,36,0.05)',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(16,48,36,0.1)',
     padding: 16,
     marginBottom: 16,
   },

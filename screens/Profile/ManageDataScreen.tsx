@@ -13,10 +13,6 @@ import { ProductCopy } from '../../constants/ProductCopy'
 import { useAppDispatch, useAppSelector } from '../../hooks'
 import { Panel } from '../../moment/next/components/kit'
 import { NextShell, Rise, ui } from '../../moment/next/components/ui'
-import { clearSelfChecks } from '../../moment/next/state/nextStore'
-import { resetHabits } from '../../redux/habitsSlice'
-import { resetJourneys } from '../../redux/journeySlice'
-import { reset } from '../../redux/meditationSlice'
 import { resetYoga } from '../../redux/yogaSlice'
 import { requestAccountDeletion } from '../../services/account/deleteAccount'
 import { DELETE_ACCOUNT_FN } from '../../services/billing/backendCompat'
@@ -99,13 +95,13 @@ export default function ManageDataScreen(): React.ReactElement {
   const run = () => {
     const action = pending
     setPending(null)
-    if (action === 'yoga') dispatch(resetYoga())
-    if (action === 'all') {
-      dispatch(reset())
+    if (action === 'yoga') {
       dispatch(resetYoga())
-      dispatch(resetJourneys())
-      dispatch(resetHabits())
-      void clearSelfChecks()
+    }
+    if (action === 'all') {
+      void deleteLocalPracticeData(dispatch as never).then(() =>
+        setMsg('Cleared. Your practice data on this device is gone.')
+      )
     }
   }
 
@@ -125,13 +121,17 @@ export default function ManageDataScreen(): React.ReactElement {
   const deleteAccount = async () => {
     const supabase = getSupabase()
     if (!supabase || !DELETE_ACCOUNT_FN) {
-      if (typeof window !== 'undefined') window.open(buildDeleteRequestMailto(), '_blank')
+      if (typeof window !== 'undefined') {
+        window.open(buildDeleteRequestMailto(), '_blank')
+      }
       return
     }
     setBusy(true)
     const res = await requestAccountDeletion(supabase)
     setBusy(false)
-    if (!res.ok) return setMsg(res.message)
+    if (!res.ok) {
+      return setMsg(res.message)
+    }
     await deleteLocalPracticeData(dispatch as never)
     await logoutToWelcome(dispatch as never)
   }
@@ -140,7 +140,9 @@ export default function ManageDataScreen(): React.ReactElement {
       'This permanently deletes your Praani account, practice history and saved choices. Payment records are kept where the law requires. This cannot be undone.'
     if (Platform.OS === 'web') {
       // eslint-disable-next-line no-alert
-      if (typeof window !== 'undefined' && window.confirm(m)) void deleteAccount()
+      if (typeof window !== 'undefined' && window.confirm(m)) {
+        void deleteAccount()
+      }
       return
     }
     Alert.alert('Delete your account?', m, [
@@ -195,7 +197,7 @@ export default function ManageDataScreen(): React.ReactElement {
         <Text variant="eyebrow" tone="secondary">
           On this device
         </Text>
-        <Panel style={{ marginTop: 12, paddingVertical: 4, marginBottom: 84 }}>
+        <Panel style={{ marginTop: 12, paddingVertical: 4 }}>
           <Row
             icon="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"
             title={P.clearYoga}
@@ -207,7 +209,7 @@ export default function ManageDataScreen(): React.ReactElement {
           <Row
             icon="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"
             title={P.clearAll}
-            sub="Every session, check-in and self-check on this device"
+            sub="Sessions, check-ins, sleep, thoughts and reminders"
             onPress={() => setPending('all')}
             testID="clear-all"
           />
@@ -270,6 +272,6 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: C.accentSoft,
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.28)',
+    borderColor: 'rgba(27,107,77,0.2)',
   },
 })

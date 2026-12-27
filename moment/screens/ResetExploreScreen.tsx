@@ -25,7 +25,7 @@ import {
 } from '../../components/navigation/StudioHubTabBar'
 import { ScreenScrollView } from '../../components/ScreenScrollView'
 import type { MainStackParamList } from '../../types'
-import { Atmosphere } from '../components/Atmosphere'
+import { Atmosphere } from '../../components/ds'
 import { WebDiv } from '../components/WebDiv'
 import { MIND_TAGS, SITUATIONS } from '../content/mind'
 import { EXPLORE_GROUPS, RESET_BY_ID, SHELF_ROWS, isNew, type ResetTrack } from '../content/resets'
@@ -36,7 +36,7 @@ import { programStatus, type ProgramStatus } from '../logic/programs'
 import { PROGRAMS, programReady, type Program } from '../content/programs'
 import { loadPrograms, type ProgramState } from '../state/programStore'
 import { doneTodaySet, loadResetLog, type ResetEntry } from '../state/resetStore'
-import { FONT, RESET_PALETTE as P } from '../theme/resetPalette'
+import { FONT, DAY_PALETTE as P } from '../theme/resetPalette'
 import { fmtDuration } from '../utils/duration'
 import { qaNow } from '../utils/qaNow'
 import { webStyle } from '../utils/webStyle'
@@ -151,7 +151,7 @@ function Row({
         s.row,
         last && { borderBottomWidth: 0 },
         closed && { opacity: 0.55 },
-        pressed && { backgroundColor: 'rgba(255,255,255,.05)', transform: [{ scale: 0.99 }] },
+        pressed && { backgroundColor: 'rgba(16,48,36,0.05)', transform: [{ scale: 0.99 }] },
       ]}
     >
       <View style={[s.lead, lead === 'hero' && s.leadHero]}>
@@ -161,20 +161,26 @@ function Row({
               StyleSheet.absoluteFillObject as object,
               { borderRadius: 17 },
               webStyle({
-                backgroundImage: `radial-gradient(circle at 34% 30%, ${P.c1} 0%, ${P.c2} 42%, ${P.c3} 100%)`,
+                backgroundImage:
+                  'radial-gradient(circle at 34% 30%, #2F8A66 0%, #1B6B4D 55%, #12503A 100%)',
               }),
             ]}
           />
         ) : null}
         {lead === 'quick' ? (
           <Svg width={14} height={14} viewBox="0 0 14 14">
-            <Path d="M7.8 1.2 3 8h3.6l-.8 4.8L11 6H7.3z" fill="#8FD1A8" />
+            <Path d="M7.8 1.2 3 8h3.6l-.8 4.8L11 6H7.3z" fill="#1B6B4D" />
           </Svg>
         ) : (
-          <Svg width={10} height={11} viewBox="0 0 11 12" style={{ marginLeft: 2 }}>
+          <Svg
+            width={10}
+            height={11}
+            viewBox="0 0 11 12"
+            style={{ marginLeft: 2, zIndex: 1, position: 'relative' }}
+          >
             <Path
               d="M1.5 1.2v9.6c0 .5.5.8.9.5l7.4-4.8c.4-.3.4-.8 0-1.1L2.4.7c-.4-.3-.9 0-.9.5z"
-              fill={lead === 'hero' ? P.deep : '#8FD1A8'}
+              fill={lead === 'hero' ? '#FFFFFF' : '#1B6B4D'}
             />
           </Svg>
         )}
@@ -212,7 +218,7 @@ function Row({
           <Svg width={14} height={14} viewBox="0 0 14 14">
             <Path
               d="M2.5 7.4 5.6 10.4 11.5 3.8"
-              stroke="#8FD1A8"
+              stroke="#1B6B4D"
               strokeWidth={1.6}
               fill="none"
               strokeLinecap="round"
@@ -268,11 +274,9 @@ function ProgramCard({
             StyleSheet.absoluteFillObject as object,
             { borderRadius: 24 },
             webStyle({
-              backgroundImage: ready
-                ? 'radial-gradient(120% 90% at 85% 0%, rgba(111,162,133,.45) 0%, rgba(0,0,0,0.35) 45%, rgba(14,42,33,.2) 100%)'
-                : 'none',
+              backgroundImage: ready ? 'linear-gradient(160deg, #E2EFE6 0%, #FFFFFF 70%)' : 'none',
               boxShadow: ready
-                ? 'inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.3)'
+                ? 'inset 0 1px 0 rgba(16,48,36,0.08), 0 6px 20px rgba(16,48,36,0.06)'
                 : 'none',
             }),
           ]}
@@ -289,7 +293,7 @@ function ProgramCard({
           {p.days.map((d, k) => (
             <View
               key={d.n}
-              style={[s.pSeg, st.states[k] === 'done' && { backgroundColor: '#8FD1A8' }]}
+              style={[s.pSeg, st.states[k] === 'done' && { backgroundColor: '#1B6B4D' }]}
             />
           ))}
         </View>
@@ -350,7 +354,7 @@ function Section({
               webStyle({
                 backdropFilter: 'blur(14px)',
                 WebkitBackdropFilter: 'blur(14px)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,.06), 0 18px 40px rgba(0,0,0,.25)',
+                boxShadow: 'inset 0 1px 0 rgba(16,48,36,0.06), 0 6px 20px rgba(16,48,36,0.05)',
               }),
             ]}
           />
@@ -394,7 +398,7 @@ export default function ResetExploreScreen(): React.ReactElement {
   let i = 0
   return (
     <View style={s.root} testID="reset-explore-screen">
-      <Atmosphere palette={P} band="night" />
+      <Atmosphere />
       <ScreenScrollView
         contentContainerStyle={{
           paddingTop: Math.max(insets.top, 12) + 12,
@@ -525,7 +529,7 @@ export default function ResetExploreScreen(): React.ReactElement {
                     >
                       <Path
                         d="M2.5 4.5 6 8l3.5-3.5"
-                        stroke="#8FD1A8"
+                        stroke="#1B6B4D"
                         strokeWidth={1.4}
                         fill="none"
                         strokeLinecap="round"
@@ -552,7 +556,7 @@ export default function ResetExploreScreen(): React.ReactElement {
           </Section>
         </Rise>
       </ScreenScrollView>
-      <StudioHubTabBar dark />
+      <StudioHubTabBar />
     </View>
   )
 }
@@ -564,14 +568,14 @@ const s = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(6, 20, 16, 0.18)',
     borderWidth: 1,
-    borderColor: 'rgba(143, 209, 168, 0.18)',
+    borderColor: 'rgba(27,107,77,0.13)',
     borderRadius: 18,
   },
   root: { flex: 1, backgroundColor: P.bg1 },
   back: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
   backT: { color: P.muted, fontFamily: FONT.ui, fontSize: 14 },
   kicker: {
-    color: 'rgba(233,201,139,.72)',
+    color: 'rgba(168,112,28,0.72)',
     fontFamily: FONT.uiBold,
     fontSize: 11,
     letterSpacing: 2.4,
@@ -586,7 +590,7 @@ const s = StyleSheet.create({
     letterSpacing: -0.8,
     marginTop: 8,
   },
-  h1i: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#8FD1A8' },
+  h1i: { fontFamily: FONT.displayItalic, fontStyle: 'italic', color: '#1B6B4D' },
   group: { marginTop: 28 },
   gHead: { marginBottom: 10, paddingHorizontal: 0 },
   gT: { color: P.ink, fontFamily: FONT.display, fontSize: 21, letterSpacing: -0.4 },
@@ -599,9 +603,9 @@ const s = StyleSheet.create({
   },
   panel: {
     borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,.035)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(225,236,226,.14)',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(16,48,36,0.10)',
     overflow: 'hidden',
   },
   row: {
@@ -612,7 +616,7 @@ const s = StyleSheet.create({
     paddingVertical: 13,
     paddingHorizontal: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(225,236,226,.09)',
+    borderBottomColor: 'rgba(16,48,36,0.09)',
   },
   lead: {
     width: 34,
@@ -621,17 +625,13 @@ const s = StyleSheet.create({
     borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,.06)',
+    backgroundColor: 'rgba(16,48,36,0.06)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(225,236,226,.18)',
+    borderColor: 'rgba(16,48,36,0.18)',
   },
   leadHero: {
     backgroundColor: P.c2,
-    borderColor: 'rgba(225,250,235,.35)',
-    shadowColor: '#8FD1A8',
-    shadowOpacity: 0.5,
-    shadowRadius: 9,
-    shadowOffset: { width: 0, height: 0 },
+    borderColor: 'rgba(16,48,36,0.35)',
   },
   titleLine: { flexDirection: 'row', alignItems: 'center' },
   rowT: {
@@ -648,12 +648,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 1.5,
     borderRadius: 999,
-    backgroundColor: 'rgba(233,201,139,.16)',
+    backgroundColor: 'rgba(168,112,28,0.16)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(233,201,139,.45)',
+    borderColor: 'rgba(168,112,28,0.45)',
   },
   newT: {
-    color: '#E9C98B',
+    color: '#8A5A12',
     fontFamily: FONT.uiBold,
     fontSize: 11,
     letterSpacing: 1.2,
@@ -661,7 +661,7 @@ const s = StyleSheet.create({
   },
   right: { alignItems: 'flex-end', gap: 4, minWidth: 36 },
   dur: {
-    color: 'rgba(225,236,226,.78)',
+    color: 'rgba(16,48,36,0.78)',
     fontFamily: FONT.ui,
     fontSize: 14,
     fontVariant: ['tabular-nums'],
@@ -672,23 +672,23 @@ const s = StyleSheet.create({
     padding: 18,
     borderRadius: 24,
     overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,.045)',
+    backgroundColor: 'rgba(16,48,36,0.045)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(225,236,226,.16)',
+    borderColor: 'rgba(16,48,36,0.16)',
   },
   pPill: {
     alignSelf: 'flex-start',
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: 'rgba(233,201,139,.16)',
+    backgroundColor: 'rgba(168,112,28,0.16)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(233,201,139,.45)',
+    borderColor: 'rgba(168,112,28,0.45)',
   },
   pPillRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  pPillSoon: { backgroundColor: 'transparent', borderColor: 'rgba(225,236,226,.25)' },
+  pPillSoon: { backgroundColor: 'transparent', borderColor: 'rgba(16,48,36,0.25)' },
   pPillT: {
-    color: '#E9C98B',
+    color: '#8A5A12',
     fontFamily: FONT.uiBold,
     fontSize: 11,
     letterSpacing: 1.1,
@@ -703,14 +703,14 @@ const s = StyleSheet.create({
     marginTop: 14,
   },
   pS: {
-    color: 'rgba(225,236,226,.68)',
+    color: 'rgba(16,48,36,0.68)',
     fontFamily: FONT.ui,
     fontSize: 14,
     lineHeight: 18,
     marginTop: 6,
   },
   pFoot: {
-    color: 'rgba(225,236,226,.55)',
+    color: 'rgba(16,48,36,0.55)',
     fontFamily: FONT.displayItalic,
     fontStyle: 'italic',
     fontSize: 14,
@@ -718,7 +718,7 @@ const s = StyleSheet.create({
     paddingTop: 12,
   },
   pSegs: { flexDirection: 'row', gap: 4, marginTop: 'auto' as unknown as number, paddingTop: 14 },
-  pSeg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(225,236,226,.14)' },
+  pSeg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(16,48,36,0.14)' },
   seeAll: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -726,7 +726,7 @@ const s = StyleSheet.create({
     gap: 6,
     paddingVertical: 13,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(225,236,226,.09)',
+    borderTopColor: 'rgba(16,48,36,0.09)',
   },
-  seeAllT: { color: '#8FD1A8', fontFamily: FONT.uiBold, fontSize: 14, letterSpacing: 0.3 },
+  seeAllT: { color: '#1B6B4D', fontFamily: FONT.uiBold, fontSize: 14, letterSpacing: 0.3 },
 })

@@ -2,15 +2,19 @@
  * Membership value stack — what a year includes, framed per day. Counts come from the live catalogue,
  * prices from constants/MembershipPricing. Earbuds are the corporate Welcome Kit (not charged).
  */
-import React from 'react'
-import { Platform, StyleSheet, Text, View } from 'react-native'
+import React, { useState } from 'react'
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { ProductCopy } from '../../constants/ProductCopy'
+import { DAY_COVER } from '../../content/covers'
+import { libraryFacts } from '../../content/libraryFacts'
+import { MEMBERSHIP_FAQ, MEMBERSHIP_STEPS } from '../../content/membershipFaq'
 import { EarbudsGiftCard } from '../earbuds/EarbudsGiftCard'
 import {
   MEMBERSHIP_CORPORATE_RUPEES,
   MEMBERSHIP_FULL_RUPEES,
 } from '../../constants/MembershipPricing'
+import { purchaseTerm } from '../../services/billing/membershipPeriod'
 import { RESETS } from '../../moment/content/resets'
 import { freeDaysFor, freeResetIds } from '../../moment/logic/access'
 import { getBreathePaywallFreeIds, getVisibleTechniques } from '../../data/breathingTechniques'
@@ -41,19 +45,14 @@ export function valueFacts() {
 }
 
 export function valueItems(): { t: string; s: string }[] {
+  const v = valueFacts()
+  const f = libraryFacts()
   return [
-    {
-      t: 'All guided resets & workday tools',
-      s: '',
-    },
-    {
-      t: 'Full yoga, breathwork & sleep library',
-      s: '',
-    },
-    {
-      t: 'Courses for stress, focus & switching off',
-      s: '',
-    },
+    { t: `${v.resets} guided resets`, s: 'For the call, the inbox, the commute and 2 am.' },
+    { t: `${v.courses} short courses`, s: 'Stress, focus, confidence and switching off.' },
+    { t: `${f.yoga} yoga classes and ${f.flows} flows`, s: 'Desk, standing, floor and bedtime.' },
+    { t: `${v.breathe} breathing patterns`, s: 'Paced on screen, eyes open.' },
+    { t: 'Every workday tool', s: 'Meeting prep, work words, sleep kit, focus blocks.' },
   ]
 }
 
@@ -62,18 +61,25 @@ export function alwaysFreeLine(): string {
   return "Always free: a daily reset, your first pick in What's on your mind?, Sounds and Walk."
 }
 
-/** Plain terms, shown before paying. Billing is a one-time Razorpay order (services/billing/kitCheckout.ts). */
-export const MEMBERSHIP_TERMS = [
-  'Earbuds ship to your address after payment.',
-  'Corporate plan runs through 31 March; standard plan is 12 months from payment.',
-]
+/**
+ * Plain terms, shown before paying, with the exact end date for someone paying today.
+ * Billing is a one-time Razorpay order (services/billing/kitCheckout.ts).
+ */
+export function membershipTerms(now: Date = new Date()): string[] {
+  return [
+    `Both plans run for 12 months from payment. Pay today and yours is valid until ${
+      purchaseTerm(now).label
+    }.`,
+    'One-time payment. Earbuds ship to your address after payment.',
+  ]
+}
 
 function Check() {
   return (
     <Svg width={14} height={14} viewBox="0 0 14 14">
       <Path
         d="M2.5 7.4 5.6 10.4 11.5 3.8"
-        stroke="#8FD1A8"
+        stroke="#1B6B4D"
         strokeWidth={1.7}
         fill="none"
         strokeLinecap="round"
@@ -87,45 +93,82 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
   const full = MEMBERSHIP_FULL_RUPEES
   const corporate = MEMBERSHIP_CORPORATE_RUPEES
   const save = full - corporate
+  const term = purchaseTerm()
   const showCompare = save > 0
   const offPct = full > 0 ? Math.round((save / full) * 100) : 0
   const priceLabel = showCompare
-    ? `Was ${inr(full)}, now ${inr(corporate)}. Corporate employee plan, ${offPct}% off.`
-    : `${inr(corporate)}. Corporate employee plan.`
+    ? `${inr(
+        corporate
+      )} for 12 months. Corporate employee plan, ${offPct}% less than the public price of ${inr(
+        full
+      )}. Valid until ${term.label}.`
+    : `${inr(corporate)} for 12 months. Corporate employee plan. Valid until ${term.label}.`
   return (
-    <View style={s.card} testID="membership-value-stack">
-      <View style={s.glow} pointerEvents="none" />
-      <View style={{ marginBottom: 14 }}>
-        <EarbudsGiftCard compact={compact} line={`${ProductCopy.membership.kitValueLine}`} />
-      </View>
-      <View
-        accessible
-        accessibilityRole="header"
-        accessibilityLabel={priceLabel}
-        testID="membership-price"
-      >
-        <View style={s.priceLine}>
-          {showCompare ? <Text style={s.was}>{inr(full)}</Text> : null}
-          <Text style={s.price}>{inr(corporate)}</Text>
-        </View>
-        <Text style={[s.day, { marginBottom: 12 }]}>
-          {showCompare ? `Corporate employee plan · ${offPct}% off` : 'Corporate employee plan'}
-        </Text>
-      </View>
-      <View style={s.items}>
-        {valueItems().map((v) => (
-          <View key={v.t} style={s.item}>
-            <View style={s.tick}>
-              <Check />
+    <View testID="membership-value-stack">
+      <View style={[s.card, LIFT]}>
+        <Image source={DAY_COVER.dusk} style={s.photo} resizeMode="cover" accessible={false} />
+        <View style={s.pad}>
+          <View
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel={priceLabel}
+            testID="membership-price"
+          >
+            <Text style={s.day}>
+              {showCompare ? `Corporate employee plan · ${offPct}% off` : 'Corporate employee plan'}
+            </Text>
+            <View style={s.priceLine}>
+              <Text style={s.price}>{inr(corporate)}</Text>
+              {showCompare ? <Text style={s.was}>{inr(full)}</Text> : null}
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.t}>{v.t}</Text>
-            </View>
+            <Text style={s.until} testID="membership-valid-until">
+              12 months · valid until {term.label}
+            </Text>
           </View>
-        ))}
+          <View style={s.items}>
+            {valueItems().map((v) => (
+              <View key={v.t} style={s.item}>
+                <View style={s.tick}>
+                  <Check />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.t}>{v.t}</Text>
+                  <Text style={s.sub}>{v.s}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
       </View>
+
+      <EarbudsGiftCard compact={compact} line={`${ProductCopy.membership.kitValueLine}`} />
+
+      {compact ? null : (
+        <>
+          <Text style={s.h} accessibilityRole="header">
+            How it works
+          </Text>
+          <View style={s.steps}>
+            {MEMBERSHIP_STEPS.map((x, i) => (
+              <View key={x.t} style={s.item}>
+                <View style={s.num}>
+                  <Text style={s.numT}>{i + 1}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.t}>{x.t}</Text>
+                  <Text style={s.sub}>{x.s}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+          <Text style={s.h} accessibilityRole="header">
+            Good to know
+          </Text>
+          <Faq />
+        </>
+      )}
       <View style={s.terms}>
-        {MEMBERSHIP_TERMS.map((t) => (
+        {membershipTerms().map((t) => (
           <Text key={t} style={s.termT}>
             {t}
           </Text>
@@ -135,148 +178,127 @@ export function MembershipValueStack({ compact }: { compact?: boolean }) {
   )
 }
 
+function Faq() {
+  const [open, setOpen] = useState<number | null>(null)
+  return (
+    <View style={[s.card, LIFT, { paddingHorizontal: 18 }]} testID="membership-faq">
+      {MEMBERSHIP_FAQ.map((x, i) => {
+        const on = open === i
+        return (
+          <View key={x.q} style={i > 0 && s.faqLine}>
+            <Pressable
+              onPress={() => setOpen(on ? null : i)}
+              accessibilityRole="button"
+              aria-expanded={on}
+              accessibilityLabel={x.q}
+              style={s.faqRow}
+              testID={`membership-faq-${i}`}
+            >
+              <Text style={s.faqQ}>{x.q}</Text>
+              <Text style={s.faqSign} aria-hidden>
+                {on ? '−' : '+'}
+              </Text>
+            </Pressable>
+            {on ? <Text style={s.faqA}>{x.a}</Text> : null}
+          </View>
+        )
+      })}
+    </View>
+  )
+}
+
+const LIFT = (
+  Platform.OS === 'web'
+    ? { boxShadow: '0 1px 2px rgba(16,48,36,.05), 0 10px 30px rgba(16,48,36,.07)' }
+    : null
+) as object | null
+
 const s = StyleSheet.create({
-  incl: {
-    fontFamily: 'Fraunces_400Regular',
-    fontSize: 22,
-    lineHeight: 28,
-    color: '#EEF3EE',
-    marginBottom: 8,
-  },
-  terms: {
-    marginTop: 16,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(220,235,225,0.10)',
-    gap: 6,
-  },
-  termT: { fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20, color: '#9DB0A6' },
   card: {
     marginBottom: 14,
-    padding: 16,
     borderRadius: 24,
     overflow: 'hidden',
-    backgroundColor: '#0F1C17',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(225,236,226,.16)',
-    ...(Platform.OS === 'web'
-      ? ({
-          backgroundImage:
-            'radial-gradient(120% 80% at 85% 0%, #3F6F58 0%, #0F1C17 55%, #0B1411 100%)',
-          boxShadow: '0 24px 60px rgba(14,42,33,.35), inset 0 1px 0 rgba(255,255,255,.08)',
-        } as object)
-      : {}),
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: 'rgba(16,48,36,0.10)',
   },
-  glow: {
-    position: 'absolute',
-    right: -60,
-    top: -60,
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    backgroundColor: 'rgba(159,208,176,.10)',
+  photo: { width: '100%', height: 150 },
+  pad: { padding: 20 },
+  day: { color: '#1B6B4D', fontFamily: 'Inter_600SemiBold', fontSize: 14 },
+  priceLine: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginTop: 4 },
+  price: {
+    color: '#10271E',
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 44,
+    lineHeight: 52,
+    letterSpacing: -1,
   },
-  eyebrow: {
-    color: 'rgba(233,201,139,.85)',
-    fontFamily: 'Inter_700Bold',
-    fontSize: 11,
-    letterSpacing: 2.2,
-    textTransform: 'uppercase',
-  },
-  items: { marginTop: 8, gap: 8 },
-  item: { flexDirection: 'row', gap: 11, alignItems: 'flex-start' },
-  tick: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(159,208,176,.12)',
-    marginTop: 1,
-  },
-  t: { color: '#EEF3EE', fontFamily: 'Fraunces_400Regular', fontSize: 16.5, letterSpacing: -0.2 },
-  sub: {
-    color: 'rgba(225,236,226,.62)',
-    fontFamily: 'Inter_500Medium',
-    fontSize: 14,
-    marginTop: 2,
-  },
-  free: {
-    marginTop: 16,
-    fontFamily: 'Inter_400Regular',
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#9DB0A6',
-  },
-  kit: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 18,
-    paddingLeft: 16,
-    paddingRight: 6,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,.05)',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(233,201,139,.35)',
-  },
-  kitEyebrow: {
-    color: 'rgba(233,201,139,.85)',
-    fontFamily: 'Inter_700Bold',
-    fontSize: 11,
-    letterSpacing: 1.8,
-    textTransform: 'uppercase',
-  },
-  kitT: {
-    color: '#EEF3EE',
-    fontFamily: 'Fraunces_400Regular_Italic',
-    fontStyle: 'italic',
-    fontSize: 21,
-    marginTop: 4,
-  },
-  kitS: {
-    color: 'rgba(225,236,226,.72)',
-    fontFamily: 'Inter_500Medium',
-    fontSize: 14,
-    marginTop: 3,
-  },
-  priceLine: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
   was: {
-    color: 'rgba(225,236,226,.55)',
+    color: '#5C6F66',
     fontFamily: 'Fraunces_400Regular',
     fontSize: 22,
     textDecorationLine: 'line-through',
   },
-  priceRow: { flexDirection: 'row', marginTop: 18 },
-  price: { color: '#EEF3EE', fontFamily: 'Fraunces_400Regular', fontSize: 30, letterSpacing: -0.8 },
-  per: { fontSize: 15, color: 'rgba(225,236,226,.7)' },
-  day: {
-    color: 'rgba(225,236,226,.72)',
-    fontFamily: 'Inter_500Medium',
-    fontSize: 14,
-    marginTop: 4,
+  until: { color: '#4A5E55', fontFamily: 'Inter_500Medium', fontSize: 14 },
+  items: {
+    marginTop: 18,
+    paddingTop: 18,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(16,48,36,0.10)',
+    gap: 14,
   },
-  compare: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  cmp: {
+  item: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  tick: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(27,107,77,0.10)',
+  },
+  t: { color: '#10271E', fontFamily: 'Fraunces_400Regular', fontSize: 17, lineHeight: 23 },
+  sub: { color: '#4A5E55', fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20 },
+  h: {
+    marginTop: 26,
+    marginBottom: 14,
+    color: '#10271E',
+    fontFamily: 'Fraunces_400Regular',
+    fontSize: 22,
+    lineHeight: 28,
+  },
+  steps: { gap: 16 },
+  num: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#1B6B4D',
+  },
+  numT: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14 },
+  faqRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 56,
+    paddingVertical: 14,
+  },
+  faqLine: { borderTopWidth: 1, borderTopColor: 'rgba(16,48,36,0.10)' },
+  faqQ: {
     flex: 1,
-    padding: 12,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(225,236,226,.16)',
+    color: '#10271E',
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 15,
+    lineHeight: 21,
   },
-  cmpOn: { borderColor: 'rgba(159,208,176,.55)', backgroundColor: 'rgba(159,208,176,.08)' },
-  cmpName: {
-    color: 'rgba(225,236,226,.7)',
-    fontFamily: 'Inter_700Bold',
-    fontSize: 11,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
+  faqSign: { color: '#1B6B4D', fontFamily: 'Fraunces_400Regular', fontSize: 22 },
+  faqA: {
+    color: '#4A5E55',
+    fontFamily: 'Inter_400Regular',
+    fontSize: 15,
+    lineHeight: 23,
+    paddingBottom: 18,
   },
-  cmpPrice: { color: '#EEF3EE', fontFamily: 'Fraunces_400Regular', fontSize: 20, marginTop: 4 },
-  cmpNote: {
-    color: 'rgba(225,236,226,.6)',
-    fontFamily: 'Inter_500Medium',
-    fontSize: 11.5,
-    marginTop: 2,
-  },
+  terms: { marginTop: 18, gap: 6 },
+  termT: { fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20, color: '#4A5E55' },
 })

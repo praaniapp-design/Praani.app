@@ -13,12 +13,12 @@ const GATE_BAND: TimeBand = 'dawn'
 const palette = resolvePalette(GATE_BAND, false)
 
 type Props = {
-  /** Soft atmospheric orb behind content — tasteful gate craft only. */
+  /** Soft orb behind content. Off by default: it collided with the brand mark on phones. */
   showOrb?: boolean
   children?: React.ReactNode
 }
 
-export function WelcomeAtmosphere({ showOrb = true, children }: Props): React.ReactElement {
+export function WelcomeAtmosphere({ showOrb = false, children }: Props): React.ReactElement {
   useEffect(() => {
     injectMomentCss()
   }, [])

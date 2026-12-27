@@ -2,12 +2,11 @@
  * One skippable mobile field after the first Google sign-in.
  * Same canvas as the sign-in page and Home.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Theme from '../../constants/theme'
 import { ProductCopy } from '../../constants/ProductCopy'
-import { HomeBackdrop } from '../home/v3/HomeBackdrop'
 import { FormField } from '../membership/FormPrimitives'
 import { Atmosphere, Button, Card, Text } from '../ds'
 import { isValidIndianMobile, normalizeIndianMobile } from '../../services/billing/indianPhone'
@@ -28,7 +27,6 @@ export function ReminderMobileScreen({
 } = {}): React.ReactElement {
   const dispatch = useAppDispatch()
   const insets = useSafeAreaInsets()
-  const now = useMemo(() => new Date(), [])
   const [mobile, setMobile] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -53,7 +51,9 @@ export function ReminderMobileScreen({
     void (async () => {
       try {
         const supabase = getSupabase()
-        if (!supabase) throw new Error(G.unavailable)
+        if (!supabase) {
+          throw new Error(G.unavailable)
+        }
         await saveReminderMobile(supabase, digits)
         dispatch(rememberGoogleMobile(digits))
         finish()
@@ -67,7 +67,6 @@ export function ReminderMobileScreen({
   return (
     <View style={styles.root} testID="google-reminder-mobile">
       <Atmosphere />
-      <HomeBackdrop now={now} />
       <View
         style={[styles.page, { paddingTop: insets.top + 28, paddingBottom: insets.bottom + 28 }]}
       >
@@ -89,7 +88,9 @@ export function ReminderMobileScreen({
           <Button
             label={G.reminderContinue}
             onPress={() => {
-              if (!busy) onContinue()
+              if (!busy) {
+                onContinue()
+              }
             }}
             accessibilityLabel={G.reminderContinue}
             style={styles.continue}
@@ -109,7 +110,9 @@ export function ReminderMobileScreen({
 
 export function ReminderMobilePrompt(): React.ReactElement | null {
   const show = useAppSelector((s) => Boolean(s.billing?.showReminderMobile))
-  if (!show) return null
+  if (!show) {
+    return null
+  }
   return (
     <View style={styles.cover}>
       <ReminderMobileScreen />
@@ -131,7 +134,7 @@ const styles = StyleSheet.create({
   title: { marginBottom: 22 },
   card: {
     borderRadius: 28,
-    borderColor: 'rgba(143,209,168,0.2)',
+    borderColor: 'rgba(27,107,77,0.14)',
     paddingVertical: 22,
     paddingHorizontal: 22,
   },

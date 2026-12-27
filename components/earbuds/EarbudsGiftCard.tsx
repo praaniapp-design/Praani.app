@@ -57,7 +57,7 @@ const s = StyleSheet.create({
       ? ({
           backgroundImage:
             'radial-gradient(90% 70% at 50% 30%, #2E5E4E 0%, #14261F 60%, #0B1411 100%)',
-          boxShadow: '0 24px 60px rgba(14,42,33,.45), inset 0 1px 0 rgba(255,255,255,.08)',
+          boxShadow: '0 8px 24px rgba(16,48,36,.14), inset 0 1px 0 rgba(255,255,255,.08)',
         } as object)
       : {}),
   },

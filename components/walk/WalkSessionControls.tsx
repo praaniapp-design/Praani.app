@@ -1,7 +1,7 @@
 import React, { useRef } from 'react'
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/night/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 const PLAY_FILL = PraaniTheme.primary

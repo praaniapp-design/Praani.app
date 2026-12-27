@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   title: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: 30,
     lineHeight: 36,
     color: HomeStudioTheme.ink,

@@ -1,8 +1,10 @@
 /** Desk Body Timer — eyes, posture, water, stand. Each a 30-60s voiced move; nudges while Praani is open. */
+import { SWITCH_WEB } from '../../../components/ds/switchWeb'
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Image } from 'react-native'
 import { PressScale } from '../../../components/ds'
+import { Night } from '../../../components/ds/tone'
 import React, { useEffect, useState } from 'react'
 import { StyleSheet, Switch, View } from 'react-native'
 import { Button, Card, Text } from '../../../components/ds'
@@ -84,17 +86,19 @@ export default function DeskBodyScreen(): React.ReactElement {
               end={{ x: 1, y: 0 }}
               style={StyleSheet.absoluteFill}
             />
-            <View style={{ marginLeft: 'auto', width: '58%' }}>
-              <Text variant="eyebrow" tone="accent">
-                No voice · 3 min
-              </Text>
-              <Text variant="heading" style={{ marginTop: 6, fontSize: 20, lineHeight: 25 }}>
-                Desk stretches
-              </Text>
-              <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
-                Six painted moves, plus eye and posture breaks.
-              </Text>
-            </View>
+            <Night>
+              <View style={{ marginLeft: 'auto', width: '58%' }}>
+                <Text variant="eyebrow" tone="accent">
+                  No voice · 3 min
+                </Text>
+                <Text variant="heading" style={{ marginTop: 6, fontSize: 20, lineHeight: 25 }}>
+                  Desk stretches
+                </Text>
+                <Text variant="caption" tone="secondary" style={{ marginTop: 4 }}>
+                  Six painted moves, plus eye and posture breaks.
+                </Text>
+              </View>
+            </Night>
           </PressScale>
         </Rise>
       ) : null}
@@ -124,9 +128,12 @@ export default function DeskBodyScreen(): React.ReactElement {
               </Text>
             </View>
             <Switch
+              {...SWITCH_WEB}
               value={prefs.on}
               onValueChange={(on) => {
-                if (on) void requestNotificationPermission()
+                if (on) {
+                  void requestNotificationPermission()
+                }
                 update({ ...prefs, on })
               }}
               trackColor={{ true: C.accentDeep, false: C.chip }}

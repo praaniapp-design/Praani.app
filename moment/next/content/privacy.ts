@@ -18,7 +18,11 @@ export const NOTICE: { h: string; b: string }[] = [
   },
   {
     h: 'What stays on your device',
-    b: 'Check-ins, self-checks, sleep logs, focus blocks, and reflections stay on this device unless you sign in to sync practice minutes.',
+    b: 'Daily check-ins, self-checks, sleep logs, focus blocks, parked thoughts and your reset log. These are never uploaded.',
+  },
+  {
+    h: 'What syncs when you sign in',
+    b: 'Mood journey entries, habits, journeys, favourites and practice totals, so you can continue on another device. Turn it off below at any time.',
   },
   {
     h: 'Your rights',
@@ -54,8 +58,8 @@ export const CONSENTS: readonly ConsentItem[] = [
   },
   {
     id: 'sync',
-    title: 'Sync practice minutes',
-    body: 'Save daily minutes to your account so Progress carries across devices.',
+    title: 'Sync my progress',
+    body: 'Mood journey, habits, journeys, favourites and practice totals, saved to your account.',
   },
   {
     id: 'reminders',

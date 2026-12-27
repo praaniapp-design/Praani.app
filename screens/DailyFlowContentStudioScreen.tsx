@@ -17,6 +17,7 @@ import type { DailyRoutineStep } from '../data/resetProtocols'
 import type { MainStackParamList } from '../types'
 import { publishDailyFlowPick } from '../utils/dailyFlowPickBridge'
 import { modalityLabel } from '../utils/dailyFlowTotals'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'DailyFlowContentStudio'>
@@ -48,7 +49,10 @@ export function DailyFlowContentStudioScreen({ navigation, route }: Props): Reac
       <View style={styles.root}>
         <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
           <View style={styles.topBar}>
-            <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+            <HeaderBackButton
+              onPress={() => goBackOrHome(navigation as never)}
+              color={PraaniTheme.ink}
+            />
           </View>
           <View style={styles.missingWrap}>
             <Text style={styles.title}>Choose a modality</Text>
@@ -64,14 +68,17 @@ export function DailyFlowContentStudioScreen({ navigation, route }: Props): Reac
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#0F1C17', PraaniTheme.canvas]}
+        colors={[PraaniTheme.canvas, '#EDF2ED', PraaniTheme.canvas]}
         locations={[0, 0.4, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={PraaniTheme.ink} />
+          <HeaderBackButton
+            onPress={() => goBackOrHome(navigation as never)}
+            color={PraaniTheme.ink}
+          />
         </View>
         <ScrollView
           contentContainerStyle={[styles.scroll, webMaxWidth()]}

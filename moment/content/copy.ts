@@ -41,7 +41,7 @@ export const MEMBERSHIP = {
   unlocksTitle: 'With membership',
   unlocks: [
     'Desk-day Moments that stay continuous',
-    'Corporate employee plan ₹1,999 · Others ₹3,999 for 12 months',
+    'Corporate employee plan ₹1,999 · Others ₹3,999 · Both for 12 months',
     'Free wireless earbuds with the corporate employee plan',
   ],
 
@@ -53,7 +53,7 @@ export const MEMBERSHIP = {
   signInTitle: 'Sign in',
   signInBody: 'Members sign in with mobile. Checkout opens when payment is live.',
   emailHint: 'Optional email — stays on this device for now',
-  note: 'Corporate employee plan ₹1,999 · Others ₹3,999 for 12 months',
+  note: 'Corporate employee plan ₹1,999 · Others ₹3,999 · Both for 12 months',
 
   /** Soft invite — complete rest (quiet secondary) */
   softInvite: 'Keep your desk-day resets.',
