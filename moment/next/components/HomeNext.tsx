@@ -1,11 +1,10 @@
 /**
  * Home additions for the next phase: the Moment Button (the app's promise in one tap), the shift-aware
- * Day Bookend card, the due Desk move, and "For your workday" tools. Evergreen Night tokens only.
+ * Day Bookend card, the due Desk move, and "For your workday" tools.
  */
 import React, { useEffect, useRef } from 'react'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Animated, Easing, Image, Platform, ScrollView, StyleSheet, View } from 'react-native'
-import Svg, { Circle, Path } from 'react-native-svg'
+import Svg, { Path } from 'react-native-svg'
 import { PressScale, Text, prefersReducedMotion } from '../../../components/ds'
 import Theme from '../../../constants/theme'
 import type { DeskMove } from '../content/desk'
@@ -13,14 +12,15 @@ import { STRETCH_HOME_ENABLED } from '../../../constants/stretchGate'
 
 const C = Theme.color
 const mbWeb = {
-  backgroundImage: 'linear-gradient(135deg,#9EDDB5 0%,#8FD1A8 45%,#6FB48C 100%)',
-  boxShadow: '0 14px 40px rgba(143,209,168,.22), inset 0 1px 0 rgba(255,255,255,.4)',
+  boxShadow: '0 1px 2px rgba(16,48,36,.2), 0 10px 26px rgba(18,80,58,.22)',
 } as object
 
 export function MomentButton({ onPress }: { onPress: () => void }) {
   const pulse = useRef(new Animated.Value(0)).current
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion()) {
+      return
+    }
     const l = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, {
@@ -62,7 +62,7 @@ export function MomentButton({ onPress }: { onPress: () => void }) {
         <Text variant="heading" style={{ color: C.onAccent, fontSize: 21 }}>
           I need a minute
         </Text>
-        <Text variant="caption" style={{ color: 'rgba(11,20,17,0.72)', marginTop: 2 }}>
+        <Text variant="caption" style={{ color: '#DCEBE2', marginTop: 2 }}>
           Tap, pick a feeling, it plays. Works offline.
         </Text>
       </View>
@@ -88,34 +88,8 @@ export function BookendCard({
       style={s.book}
     >
       <Image source={start ? BK_MORNING : BK_DUSK} style={s.bookImg} resizeMode="cover" />
-      <LinearGradient
-        colors={['rgba(20,35,29,0.92)', 'rgba(20,35,29,0.45)', 'rgba(20,35,29,0)']}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={s.bookImg}
-      />
       <View style={s.bookIn}>
-        <Svg width={44} height={44} viewBox="0 0 44 44">
-          <Circle cx={22} cy={22} r={21} stroke={C.hairline} strokeWidth={1} fill="none" />
-          {start ? (
-            <Path
-              d="M10 27h24M14 27a8 8 0 0 1 16 0M22 12v4M12.5 16.5l2.5 2.5M31.5 16.5l-2.5 2.5"
-              stroke={C.warm}
-              strokeWidth={1.6}
-              strokeLinecap="round"
-              fill="none"
-            />
-          ) : (
-            <Path
-              d="M27 13a9 9 0 1 0 4 15 7 7 0 0 1-4-15z"
-              stroke={C.accent}
-              strokeWidth={1.6}
-              fill="none"
-              strokeLinejoin="round"
-            />
-          )}
-        </Svg>
-        <View style={{ flex: 1 }}>
+        <View>
           <Text variant="eyebrow" tone={start ? 'warm' : 'accent'}>
             {start ? `Your shift starts ${clock}` : `Your shift ends ${clock}`}
           </Text>
@@ -169,25 +143,15 @@ export type ToolId =
   | 'Stretches'
   | 'SelfCheck'
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const BK_MORNING = require('../../../assets/images/home/morning.jpg')
+const BK_MORNING = require('../../../assets/images/guided/cover-morning-yoga.webp')
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const BK_DUSK = require('../../../assets/images/home/dusk.jpg')
+const BK_DUSK = require('../../../assets/images/guided/cover-calm-mind.webp')
 
-/** Per-tool tint (rgb) so the row reads as a set of distinct, lit objects rather than flat boxes. */
-const TINT: Record<string, string> = {
-  WorkWords: '143,209,168',
-  Focus: '120,190,200',
-  EnergyCheckIn: '233,201,139',
-  SleepKit: '160,170,220',
-  ParkThought: '143,209,168',
-  MeetingCoach: '233,201,139',
-  DeskBody: '120,190,200',
-  Pranayama: '143,209,168',
-  LifeTracks: '233,201,139',
-  Recap: '120,190,200',
-  Stretches: '143,209,168',
-  SelfCheck: '233,201,139',
-}
+/** Two calm chip colours, alternating, so the row has rhythm without noise. */
+const CHIP = [
+  { bg: C.accentSoft, ink: C.accent },
+  { bg: 'rgba(138,90,18,0.10)', ink: C.warm },
+]
 
 const TOOLS: { id: ToolId; title: string; sub: string; glyph: string }[] = [
   {
@@ -278,54 +242,37 @@ export function ToolsRow({ onOpen, now }: { onOpen: (id: ToolId) => void; now?: 
   const list = [...tools].sort((a, b) => {
     const ia = priority.indexOf(a.id)
     const ib = priority.indexOf(b.id)
-    if (ia === -1 && ib === -1) return 0
-    if (ia === -1) return 1
-    if (ib === -1) return -1
+    if (ia === -1 && ib === -1) {
+      return 0
+    }
+    if (ia === -1) {
+      return 1
+    }
+    if (ib === -1) {
+      return -1
+    }
     return ia - ib
   })
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ gap: 12, paddingRight: 8 }}
+      style={s.rail}
+      contentContainerStyle={{ gap: 12, paddingHorizontal: RAIL_BLEED, paddingBottom: 8 }}
     >
-      {list.map((t) => (
+      {list.map((t, i) => (
         <PressScale
           key={t.id}
           onPress={() => onOpen(t.id)}
           accessibilityLabel={`${t.title}. ${t.sub}`}
           testID={`home-tool-${t.id}`}
-          style={[
-            s.tool,
-            { borderColor: `rgba(${TINT[t.id]},0.22)` },
-            Platform.OS === 'web'
-              ? ({
-                  backgroundImage: `radial-gradient(120% 90% at 100% 0%, rgba(${
-                    TINT[t.id]
-                  },0.26) 0%, rgba(${
-                    TINT[t.id]
-                  },0.06) 45%, rgba(20,35,29,0) 70%), linear-gradient(170deg, #1B2E26 0%, #14231D 70%)`,
-                  boxShadow: '0 12px 28px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.06)',
-                } as object)
-              : null,
-          ]}
+          style={[s.tool, Platform.OS === 'web' ? toolWeb : null]}
         >
-          <View
-            style={[
-              s.toolChip,
-              {
-                backgroundColor: `rgba(${TINT[t.id]},0.16)`,
-                borderColor: `rgba(${TINT[t.id]},0.35)`,
-              },
-              Platform.OS === 'web'
-                ? ({ boxShadow: `0 0 22px rgba(${TINT[t.id]},0.35)` } as object)
-                : null,
-            ]}
-          >
+          <View style={[s.toolChip, { backgroundColor: CHIP[i % 2].bg }]}>
             <Svg width={24} height={24} viewBox="0 0 24 24">
               <Path
                 d={t.glyph}
-                stroke={`rgb(${TINT[t.id]})`}
+                stroke={CHIP[i % 2].ink}
                 strokeWidth={1.7}
                 fill="none"
                 strokeLinecap="round"
@@ -345,7 +292,15 @@ export function ToolsRow({ onOpen, now }: { onOpen: (id: ToolId) => void; now?: 
   )
 }
 
+const toolWeb = {
+  boxShadow: '0 1px 2px rgba(16,48,36,.05), 0 6px 18px rgba(16,48,36,.05)',
+} as object
+
+/** Screen side padding, so the row runs edge to edge instead of being cut inside the column. */
+const RAIL_BLEED = 24
+
 const s = StyleSheet.create({
+  rail: { marginHorizontal: -RAIL_BLEED },
   mb: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -354,7 +309,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 16,
     borderRadius: 28,
-    backgroundColor: C.accent,
+    backgroundColor: C.accentDeep,
   },
   mbOrbWrap: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   mbRing: {
@@ -363,32 +318,24 @@ const s = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     borderWidth: 2,
-    borderColor: 'rgba(11,20,17,0.45)',
+    borderColor: 'rgba(255,255,255,0.45)',
   },
   mbOrb: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: 'rgba(11,20,17,0.10)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(11,20,17,0.18)',
+    borderColor: 'rgba(255,255,255,0.28)',
   },
-  bookIn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    position: 'relative',
-    zIndex: 1,
-  },
-  bookImg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  bookIn: { flex: 1, padding: 18 },
+  bookImg: { width: 104, height: '100%', minHeight: 124 },
   toolChip: {
     width: 46,
     height: 46,
     borderRadius: 16,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -397,11 +344,9 @@ const s = StyleSheet.create({
     minHeight: 104,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    padding: 18,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(233,201,139,0.18)',
+    borderColor: C.hairline,
     backgroundColor: C.surface,
   },
   desk: {
@@ -413,12 +358,12 @@ const s = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: C.accentSoft,
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.2)',
+    borderColor: 'rgba(27,107,77,0.14)',
   },
   deskDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.accent },
   tool: {
     width: 158,
-    height: 174,
+    minHeight: 168,
     padding: 16,
     borderRadius: 22,
     backgroundColor: C.surface,

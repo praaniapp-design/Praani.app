@@ -73,10 +73,47 @@ export default function Navigation({ colorScheme }: { colorScheme: ColorSchemeNa
             ResetExplore: 'Resets',
             WalkHome: 'Walk',
             SoundTherapy: 'Sounds',
+            Explore: 'Explore',
+            Reads: 'Reads',
+            Read: 'Read',
+            PoseFlow: 'Yoga flow',
             Offline: 'Offline resets',
             Reminders: 'Reminders',
             SelfCheck: 'Self-check',
             NotFound: 'Page not found',
+            MindFlow: "What's on your mind?",
+            Program: 'Course',
+            MomentNow: 'A minute now',
+            Bookend: 'Start and close your day',
+            DeskBody: 'Desk body',
+            ParkThought: 'Park the thought',
+            MeetingCoach: 'Before a meeting',
+            Recap: 'Your recap',
+            Stretches: 'Desk stretches',
+            WorkWords: 'Work words',
+            SleepKit: 'Sleep kit',
+            Focus: 'Focus block',
+            EnergyCheckIn: 'Check-in',
+            Pranayama: 'Pranayama',
+            LifeTracks: '30-day tracks',
+            VoiceLanguage: 'Voice language',
+            BreathingScreen: 'Breathe',
+            BreathingTechniqueDetail: 'Breathe',
+            BreathingSession: 'Breathe',
+            YogaHome: 'Stretch',
+            YogaBrowse: 'Yoga',
+            YogaExplore: 'Yoga classes',
+            YogaCourseDetail: 'Yoga class',
+            YogaSessionBuilder: 'Build a session',
+            YogaVoiceSession: 'Guided stretch',
+            PoseLibrary: 'Poses',
+            PoseDetail: 'Pose',
+            GuidedVideoHome: 'Videos',
+            HeadphoneClaim: 'Your earbuds',
+            OtpVerify: 'Sign in',
+            JoinInstall: 'Install Praani',
+            HabitsHome: 'Habits',
+            Sound: 'Sounds',
           }
           return titles[name] ? `${titles[name]} — Praani` : 'Praani'
         },
@@ -97,7 +134,11 @@ function RootNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false, ...stackScreenOptions }}>
       <Stack.Screen name="Root" component={OnboardingGate} />
-      <Stack.Screen name="NotFound" component={NotFoundScreen} options={{ title: 'Oops!' }} />
+      <Stack.Screen
+        name="NotFound"
+        component={NotFoundScreen}
+        options={{ title: 'Page not found' }}
+      />
     </Stack.Navigator>
   )
 }

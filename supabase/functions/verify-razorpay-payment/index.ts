@@ -79,7 +79,6 @@ Deno.serve(async (req) => {
     existing,
     activeOther: null,
     now,
-    membershipPlan: existing?.plan,
   })
 
   if (pre.kind === 'not_found') {
@@ -126,7 +125,6 @@ Deno.serve(async (req) => {
     existing,
     activeOther: activeOther ?? null,
     now,
-    membershipPlan: existing?.plan,
   })
   if (plan.kind !== 'capture' && plan.kind !== 'duplicate') {
     // Unreachable: status was 'created' above.

@@ -121,7 +121,7 @@ function DayList({
                 {RESET_BY_ID[d.core] ? fmtDuration(RESET_BY_ID[d.core].duration_sec + 15) : ''}
               </Text>
             ) : (
-              <View accessibilityLabel="Included with membership">
+              <View accessibilityRole="image" accessibilityLabel="Included with membership">
                 <LockGlyph color={P.muted} />
               </View>
             )}

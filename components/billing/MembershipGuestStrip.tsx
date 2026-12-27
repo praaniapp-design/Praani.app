@@ -43,8 +43,8 @@ const styles = StyleSheet.create({
     marginBottom: PraaniTheme.spacing.sm,
     borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(143,209,168,0.16)',
-    backgroundColor: 'rgba(238,243,238,0.06)',
+    borderColor: 'rgba(27,107,77,0.11)',
+    backgroundColor: 'rgba(16,48,36,0.06)',
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: PraaniTheme.spacing.md,
@@ -52,10 +52,10 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: {
         boxShadow:
-          '0 0 0 1px rgba(220,235,225,0.04), 0 12px 28px -22px rgba(220,235,225,0.28), inset 0 1px 0 rgba(255,255,255,0.5)',
+          '0 0 0 1px rgba(16,48,36,0.04), 0 12px 28px -22px rgba(16,48,36,0.28), inset 0 1px 0 rgba(16,48,36,0.5)',
       },
       ios: {
-        shadowColor: '#EEF3EE',
+        shadowColor: '#10271E',
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.06,
         shadowRadius: 14,

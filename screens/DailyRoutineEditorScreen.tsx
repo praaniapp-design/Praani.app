@@ -29,6 +29,7 @@ import type { AppDispatch } from '../redux/store'
 import type { MainStackParamList } from '../types'
 import { Icon } from '../components/ui/Icon'
 import { WALK_DURATION_OPTIONS_MIN } from '../components/walk/WalkDurationPicker'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'DailyRoutineEditor'>
@@ -147,7 +148,7 @@ export default function DailyRoutineEditorScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <HeaderBackButton onPress={() => navigation.goBack()} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation as never)} />
         <Text style={styles.headerTitle}>Daily routine</Text>
         <TouchableOpacity onPress={save} hitSlop={12}>
           <Text style={styles.saveText}>Save</Text>

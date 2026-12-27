@@ -14,13 +14,13 @@ const BreatheTheme = {
   textMuted: PraaniTheme.muted,
   accent: PraaniTheme.primary,
   accentPurple: '#3F6F58',
-  accentSoft: 'rgba(143,209,168,0.12)',
+  accentSoft: 'rgba(27,107,77,0.084)',
   success: PraaniTheme.primary,
   warning: PraaniTheme.sub,
   /** Rhythm preview + session phase tints */
   phase: {
     inhale: PraaniTheme.primary,
-    hold: '#8FD1A8',
+    hold: '#1B6B4D',
     exhale: '#3F6F58',
   },
   radius: {

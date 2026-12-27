@@ -41,6 +41,7 @@ export function HabitRow({
       style={({ pressed }) => [styles.press, pressed && styles.pressed]}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: doneToday }}
+      aria-checked={doneToday}
       accessibilityLabel={`${habit.title}, ${doneToday ? 'done' : 'not done'} today`}
     >
       <HabitGlassCard style={[styles.wrap, doneToday && styles.wrapDone]}>
@@ -74,7 +75,7 @@ export function HabitRow({
             ) : null}
           </View>
           <View style={[styles.check, doneToday && styles.checkOn]}>
-            {doneToday ? <Icon name="checkmark" size={16} color="#0B1411" /> : null}
+            {doneToday ? <Icon name="checkmark" size={16} color="#FFFFFF" /> : null}
           </View>
         </View>
       </HabitGlassCard>

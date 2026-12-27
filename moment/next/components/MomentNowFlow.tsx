@@ -6,7 +6,7 @@
 import React, { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Button, PressScale, Text } from '../../../components/ds'
-import Theme from '../../../constants/theme'
+import Theme from '../../../constants/night/theme'
 import { RESET_BY_ID } from '../../content/resets'
 import { recordCompletion, recordOutcome } from '../../state/resetStore'
 import { saveOffline } from '../../state/offlineStore'
@@ -85,8 +85,11 @@ export function MomentNowFlow({
             kind="secondary"
             onPress={() => {
               rate('same')
-              if (related) setPhase({ k: 'play', id: related })
-              else onClose()
+              if (related) {
+                setPhase({ k: 'play', id: related })
+              } else {
+                onClose()
+              }
             }}
           />
         </View>

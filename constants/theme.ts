@@ -1,9 +1,8 @@
 /**
- * Praani — single source of truth for the app theme: "Evergreen Night".
- * Every surface (Home, Explore, Membership, You, Sounds, onboarding, programs,
- * modals, sheets, loading) consumes these tokens. No light screens.
- * Contrast (WCAG AA on bg #0B1411): textPrimary 16.9:1, textSecondary 8.3:1,
- * textMuted 5.0:1, accent 10.6:1.
+ * Praani day palette, the single source of truth for browsing, reading and buying screens.
+ * Immersive sessions, sleep and cards drawn over photos use constants/night/theme.ts.
+ * Contrast (WCAG AA) on bg #F6F8F5: textPrimary 15:1, textSecondary 6.4:1, textMuted 4.9:1,
+ * accent 6:1, warm 5.2:1.
  */
 export const Theme = {
   fonts: {
@@ -15,30 +14,30 @@ export const Theme = {
     textSemiBold: 'Inter_600SemiBold',
   },
   color: {
-    bg: '#0B1411',
-    bgAlt: '#0F1C17',
-    surface: '#14231D',
-    elevated: '#1B2E26',
-    hairline: 'rgba(220,235,225,0.10)',
-    border: 'rgba(220,235,225,0.14)',
-    textPrimary: '#EEF3EE',
-    textSecondary: '#9DB0A6',
-    textMuted: '#869A90',
-    accent: '#8FD1A8',
-    accentDeep: '#3F6F58',
-    accentSoft: 'rgba(143,209,168,0.14)',
-    onAccent: '#0B1411',
-    success: '#A8D88F',
-    warm: '#E9C98B',
-    danger: '#F2A097',
-    sphereGlow: 'rgba(143,209,168,0.28)',
-    scrim: 'rgba(5,10,8,0.72)',
-    chip: 'rgba(238,243,238,0.06)',
+    bg: '#F6F8F5',
+    bgAlt: '#EDF2ED',
+    surface: '#FFFFFF',
+    elevated: '#EAF1EB',
+    hairline: 'rgba(16,48,36,0.10)',
+    border: 'rgba(16,48,36,0.18)',
+    textPrimary: '#10271E',
+    textSecondary: '#4A5E55',
+    textMuted: '#5C6F66',
+    accent: '#1B6B4D',
+    accentDeep: '#12503A',
+    accentSoft: 'rgba(27,107,77,0.10)',
+    onAccent: '#FFFFFF',
+    success: '#1B6B4D',
+    warm: '#8A5A12',
+    danger: '#B3362B',
+    sphereGlow: 'rgba(27,107,77,0.18)',
+    scrim: 'rgba(9,24,18,0.48)',
+    chip: 'rgba(16,48,36,0.05)',
   },
   gradient: {
-    atmosphere: ['#1D3A2E', '#0B1411'] as const,
+    atmosphere: ['#E3EFE6', '#F6F8F5'] as const,
     sphere: ['#E6F2E9', '#9CC7AE', '#3F6F58', '#16302A'] as const,
-    accent: ['#8FD1A8', '#6FB48C'] as const,
+    accent: ['#1F7857', '#175F44'] as const,
   },
   radius: { card: 22, pill: 999, sheet: 28, button: 16 },
   type: {

@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     overflow: 'hidden',
-    backgroundColor: '#0B1411',
+    backgroundColor: '#F6F8F5',
   },
   stage: {
     alignSelf: 'center',

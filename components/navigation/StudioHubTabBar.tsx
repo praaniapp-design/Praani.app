@@ -36,7 +36,7 @@ export function StudioHubTabBar({
   void walkActive
   const focused: StudioTabId | null = momentActive ? 'Moment' : null
 
-  const goTab = (screen: 'Home' | 'Sound' | 'Progress' | 'Profile') => {
+  const goTab = (screen: 'Home' | 'Explore' | 'Progress' | 'Profile') => {
     if (screen === 'Home') {
       navigation.navigate('Main', { screen: 'Home', params: { screen: 'HomeScreen' } })
       return

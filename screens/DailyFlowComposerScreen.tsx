@@ -203,7 +203,7 @@ export function DailyFlowComposerScreen({ navigation }: Props): React.ReactEleme
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#0F1C17', PraaniTheme.canvas]}
+        colors={[PraaniTheme.canvas, '#EDF2ED', PraaniTheme.canvas]}
         locations={[0, 0.45, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   savePillText: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 14,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   scroll: {
     paddingHorizontal: 20,
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
   },
   pathBannerCopy: { flex: 1 },
   pathBannerTitle: {
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
   },
   modalScroll: { maxHeight: 360 },
   templateRow: {
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: HomeStudioTheme.glassBorder,

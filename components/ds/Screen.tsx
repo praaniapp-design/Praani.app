@@ -1,16 +1,15 @@
 import React from 'react'
 import { Platform, ScrollView, StyleSheet, View, ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Theme from '../../constants/theme'
+import { usePalette, useTone } from './tone'
 
-/** Deep-forest screen: subtle radial glow + 2–3% grain (web), 24px margins. */
+/** Clean flat canvas by day. By night a soft radial glow with 2-3% grain (web). 24px margins. */
 export function Atmosphere() {
+  const C = usePalette()
+  const night = useTone() === 'night'
   return (
-    <View
-      pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundColor: Theme.color.bg }]}
-    >
-      {Platform.OS === 'web' ? (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: C.bg }]}>
+      {Platform.OS === 'web' && night ? (
         <>
           <View
             style={[
@@ -49,13 +48,14 @@ export function Screen({
   bottomInset?: number
 }) {
   const insets = useSafeAreaInsets()
+  const C = usePalette()
   const pad = {
     paddingTop: insets.top + 16,
     paddingBottom: insets.bottom + bottomInset,
     paddingHorizontal: 24,
   }
   return (
-    <View style={s.root}>
+    <View style={[s.root, { backgroundColor: C.bg }]}>
       <Atmosphere />
       {scroll ? (
         <ScrollView
@@ -71,4 +71,4 @@ export function Screen({
   )
 }
 
-const s = StyleSheet.create({ root: { flex: 1, backgroundColor: Theme.color.bg } })
+const s = StyleSheet.create({ root: { flex: 1 } })

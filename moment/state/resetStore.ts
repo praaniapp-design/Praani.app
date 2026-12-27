@@ -18,7 +18,8 @@ export interface ResetEntry {
 }
 
 const KEY = 'praani.resets.v1'
-const MAX = 200
+/** Roughly three years at one or two a day, so a member's totals are never cut short. */
+const MAX = 1500
 
 export { dayKey }
 

@@ -16,16 +16,16 @@ import {
   Sphere,
   Text as DsText,
 } from '../components/ds'
-import Theme from '../constants/theme'
+import Theme from '../constants/night/theme'
 import { RouteProp } from '@react-navigation/native'
 import { StackNavigationProp } from '@react-navigation/stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { getYogaCourseById, MORNING_ROUTINE, POSE_MAP, YogaPose } from '../data/yoga-data'
 import { resolveCourseSchedule } from '../data/yoga-courses'
-import YogaTheme from '../constants/YogaTheme'
+import YogaTheme from '../constants/night/YogaTheme'
 import YogaSessionTheme from '../constants/YogaSessionTheme'
-import { HomeStudioTheme, PraaniTheme } from '../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../constants/night/HomeStudioTheme'
 import { DisplayFonts, HomeFonts } from '../constants/HomeTypography'
 import { SessionCompleteStudio } from '../components/premium/SessionCompleteStudio'
 import { useSessionTimer } from '../hooks/useSessionTimer'
@@ -57,6 +57,7 @@ import { getProgramById, nextUnlockedProgramDay } from '../data/yoga-data'
 import { completeProgramDay, completeSession } from '../redux/yogaSlice'
 import type { RootState } from '../redux/store'
 import type { MainStackParamList } from '../types'
+import { POSE_FLOW_BY_ID } from '../data/yoga/poseFlows'
 import { canAccessCustomYogaSession, canAccessYogaCourse } from '../services/billing/contentAccess'
 import { openMembershipScreen } from '../services/billing/membershipNav'
 
@@ -82,7 +83,8 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
   // Deep link `/yoga/session` may arrive with undefined params — never dereference raw.
   const params = useMemo(() => route.params ?? ({} as NonNullable<typeof route.params>), [route])
   const isCustom = !!params.customSession
-  const allowCustom = useSelector((s: RootState) => canAccessCustomYogaSession(s))
+  const freeFlow = !!POSE_FLOW_BY_ID[params.customSession?.flowId ?? '']?.free
+  const allowCustom = useSelector((s: RootState) => freeFlow || canAccessCustomYogaSession(s))
   const allowCourse = useSelector((s: RootState) =>
     !isCustom && params.courseId ? canAccessYogaCourse(s, params.courseId) : true
   )
@@ -333,6 +335,7 @@ export const GuidedSessionScreen: React.FC<Props> = ({ route, navigation }) => {
                 height: 44,
                 alignItems: 'center',
                 justifyContent: 'center',
+                alignSelf: 'flex-start',
                 marginLeft: -12,
               }}
             >
@@ -818,7 +821,7 @@ const styles = StyleSheet.create({
     padding: 32,
   },
   readyTitleSerif: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: 34,
     color: YogaTheme.textPrimary,
     textAlign: 'center',

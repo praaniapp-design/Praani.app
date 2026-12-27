@@ -17,7 +17,7 @@ import { GuidedVideoCrisisDisclaimer } from '../components/guided/GuidedVideoCri
 import { GuidedVideoEndOverlay } from '../components/guided/GuidedVideoEndOverlay'
 import { GuidedVideoStage } from '../components/guided/GuidedVideoStage'
 import { Atmosphere, Text as DsText } from '../components/ds'
-import Theme from '../constants/theme'
+import Theme from '../constants/night/theme'
 import { ResetFlowNavBar } from '../components/reset/ResetFlowNavBar'
 import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import { Icon } from '../components/ui/Icon'

@@ -53,7 +53,7 @@ const s = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: C.accentSoft,
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.22)',
+    borderColor: 'rgba(27,107,77,0.15)',
     marginBottom: 12,
   },
 })

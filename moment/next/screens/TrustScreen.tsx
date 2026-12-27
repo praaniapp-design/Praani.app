@@ -1,4 +1,5 @@
 /** Trust centre (DPDP-style notice, consent, security, no-employer promise). Trust pack: plain-words privacy, the payment facts (receipt up front) and the brand promise. No person or name is shown. */
+import { SWITCH_WEB } from '../../../components/ds/switchWeb'
 import { useNavigation } from '@react-navigation/native'
 import React, { useState } from 'react'
 import { StyleSheet, Switch, View } from 'react-native'
@@ -39,6 +40,7 @@ export default function TrustScreen(): React.ReactElement {
                   onPress={() => setOpenNotice(open ? null : i)}
                   accessibilityRole="button"
                   accessibilityState={{ expanded: open }}
+                  aria-expanded={open}
                   accessibilityLabel={n.h}
                   testID={`notice-${i}`}
                   style={s.noticeRow}
@@ -82,6 +84,7 @@ export default function TrustScreen(): React.ReactElement {
                   </Text>
                 </View>
                 <Switch
+                  {...SWITCH_WEB}
                   value={on}
                   disabled={!!c.required}
                   onValueChange={(v) =>

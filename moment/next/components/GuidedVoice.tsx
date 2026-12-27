@@ -9,26 +9,31 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import { PressScale, Text, prefersReducedMotion } from '../../../components/ds'
-import Theme from '../../../constants/theme'
+import { usePalette } from '../../../components/ds/tone'
+import Theme from '../../../constants/night/theme'
 import { RESET_AUDIO } from '../../content/resetAudio'
 import { RESET_BY_ID } from '../../content/resets'
 import { NEXT_VOICE, NEXT_VOICE_SEC } from '../content/nextVoiceAudio'
 import { SCRIPTS } from '../content/scripts'
 import { logActivity } from '../../logic/activityStreak'
 
-const C = Theme.color
-
 export type VoiceSource = { kind: 'reset'; id: string } | { kind: 'script'; id: string }
 
 async function uriFor(mod: number) {
-  if (Platform.OS !== 'web') return mod
+  if (Platform.OS !== 'web') {
+    return mod
+  }
   const a = Asset.fromModule(mod)
   return { uri: a.localUri || a.uri }
 }
 
 export function voiceDurationSec(src: VoiceSource): number {
-  if (src.kind === 'reset') return RESET_BY_ID[src.id]?.duration_sec ?? 60
-  if (NEXT_VOICE_SEC[src.id]) return NEXT_VOICE_SEC[src.id]
+  if (src.kind === 'reset') {
+    return RESET_BY_ID[src.id]?.duration_sec ?? 60
+  }
+  if (NEXT_VOICE_SEC[src.id]) {
+    return NEXT_VOICE_SEC[src.id]
+  }
   const s = SCRIPTS[src.id]
   return s ? s.lines.length * s.lineSec : 60
 }
@@ -58,7 +63,9 @@ export function GuidedVoice({
 
   const finish = useCallback(
     (sec: number) => {
-      if (ended.current) return
+      if (ended.current) {
+        return
+      }
       ended.current = true
       setState('ended')
       // Finished for real: counts toward the Progress streak.
@@ -70,7 +77,9 @@ export function GuidedVoice({
 
   // Slow 10s breath on the orb (4 in, 6 out); still when reduced motion is on.
   useEffect(() => {
-    if (prefersReducedMotion() || state !== 'playing') return
+    if (prefersReducedMotion() || state !== 'playing') {
+      return
+    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(breath, {
@@ -92,7 +101,9 @@ export function GuidedVoice({
   }, [state, breath])
 
   const stopTimer = () => {
-    if (timer.current) clearInterval(timer.current)
+    if (timer.current) {
+      clearInterval(timer.current)
+    }
     timer.current = null
   }
 
@@ -125,10 +136,16 @@ export function GuidedVoice({
           progressUpdateIntervalMillis: 250,
         })
         s.setOnPlaybackStatusUpdate((st) => {
-          if (!st.isLoaded) return
+          if (!st.isLoaded) {
+            return
+          }
           setPos((st.positionMillis ?? 0) / 1000)
-          if (st.durationMillis) setAudioDur(st.durationMillis / 1000)
-          if (st.didJustFinish) finish((st.durationMillis ?? total * 1000) / 1000)
+          if (st.durationMillis) {
+            setAudioDur(st.durationMillis / 1000)
+          }
+          if (st.didJustFinish) {
+            finish((st.durationMillis ?? total * 1000) / 1000)
+          }
         })
         sound.current = s
       }
@@ -141,13 +158,18 @@ export function GuidedVoice({
   }, [mode, mod, startText, finish, total])
 
   const pause = useCallback(async () => {
-    if (mode === 'text') stopTimer()
-    else await sound.current?.pauseAsync().catch(() => undefined)
+    if (mode === 'text') {
+      stopTimer()
+    } else {
+      await sound.current?.pauseAsync().catch(() => undefined)
+    }
     setState('paused')
   }, [mode])
 
   useEffect(() => {
-    if (autoStart) void play()
+    if (autoStart) {
+      void play()
+    }
     return () => {
       stopTimer()
       void sound.current?.unloadAsync().catch(() => undefined)
@@ -158,6 +180,7 @@ export function GuidedVoice({
   const perLine = script ? total / script.lines.length : 1
   const lineIdx = script ? Math.min(script.lines.length - 1, Math.floor(pos / perLine)) : -1
   const remaining = Math.max(0, Math.ceil(total - pos))
+  const C = usePalette()
   const R = 118
   const circ = 2 * Math.PI * R
   const progress = Math.min(1, pos / total)
@@ -224,7 +247,7 @@ export function GuidedVoice({
         <PressScale
           onPress={() => void (state === 'playing' ? pause() : play())}
           accessibilityLabel={state === 'playing' ? 'Pause' : 'Play'}
-          style={s.ctl}
+          style={[s.ctl, { borderColor: C.border }]}
           testID="guided-voice-toggle"
         >
           <Text variant="body" style={{ fontFamily: Theme.fonts.textSemiBold }}>
@@ -263,7 +286,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 24,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: C.border,
     alignItems: 'center',
     justifyContent: 'center',
   },

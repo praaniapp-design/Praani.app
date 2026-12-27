@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
-import YogaTheme from '../../constants/YogaTheme'
+import YogaTheme from '../../constants/night/YogaTheme'
 import YogaSessionTheme from '../../constants/YogaSessionTheme'
 
 export interface SessionInstructionCardProps {

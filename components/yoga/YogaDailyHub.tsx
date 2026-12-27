@@ -91,7 +91,6 @@ export function YogaDailyHub({
             style={s.hero}
             testID="yoga-daily-hero"
           >
-            <View pointerEvents="none" style={s.glow} />
             <Text variant="eyebrow" tone="accent">
               {pick.eyebrow}
             </Text>
@@ -154,6 +153,7 @@ export function YogaDailyHub({
           testID="yoga-more"
           accessibilityLabel="More"
           accessibilityState={{ expanded: more }}
+          aria-expanded={more}
           style={s.moreBtn}
         >
           <Text variant="caption" tone="secondary">
@@ -213,16 +213,7 @@ const s = StyleSheet.create({
     padding: 22,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.22)',
-  },
-  glow: {
-    position: 'absolute',
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: C.sphereGlow,
-    top: -90,
-    right: -50,
+    borderColor: 'rgba(27,107,77,0.15)',
   },
   heroTitle: { marginTop: 10 },
   heroMeta: { marginTop: 8 },
@@ -243,7 +234,7 @@ const s = StyleSheet.create({
   },
   chipOn: {
     backgroundColor: C.accentSoft,
-    borderColor: 'rgba(143,209,168,0.45)',
+    borderColor: 'rgba(27,107,77,0.32)',
   },
   moreBtn: { alignSelf: 'flex-start', marginTop: 28, minHeight: 44, justifyContent: 'center' },
   row: {

@@ -4,6 +4,7 @@ import React from 'react'
 import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { BackLink } from '../../../components/common/BackLink'
 import { PressScale, Screen, Text, useEntrance } from '../../../components/ds'
+import { usePalette } from '../../../components/ds/tone'
 import Theme from '../../../constants/theme'
 import { goBackOrHome } from '../../../utils/navigateToMain'
 import { HealthNote } from './Safety'
@@ -116,12 +117,17 @@ export function Pill({
   onPress: () => void
   testID?: string
 }) {
+  const C = usePalette()
   return (
     <PressScale
       onPress={onPress}
       accessibilityLabel={label}
       testID={testID}
-      style={[s.pill, on && s.pillOn]}
+      style={[
+        s.pill,
+        { borderColor: C.border },
+        on && { backgroundColor: C.accent, borderColor: C.accent },
+      ]}
     >
       <Text
         variant="caption"
@@ -184,7 +190,6 @@ const s = StyleSheet.create({
     borderColor: C.border,
     justifyContent: 'center',
   },
-  pillOn: { backgroundColor: C.accent, borderColor: C.accent },
   stat: {
     width: '48.2%',
     padding: 18,

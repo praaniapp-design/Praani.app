@@ -85,6 +85,7 @@ export function WorkHoursSheet({
             onPress={() => onChange({ ...wh, days: d.days })}
             accessibilityLabel={d.label}
             accessibilityState={{ selected: d.on }}
+            aria-pressed={d.on}
             containerStyle={{ flex: 1 }}
             style={[s.dayChip, d.on ? s.dayOn : s.dayOff]}
           >
@@ -124,6 +125,6 @@ const s = StyleSheet.create({
     borderWidth: 1,
     minHeight: 44,
   },
-  dayOn: { backgroundColor: C.accentSoft, borderColor: 'rgba(143,209,168,0.35)' },
+  dayOn: { backgroundColor: C.accentSoft, borderColor: 'rgba(27,107,77,0.24)' },
   dayOff: { backgroundColor: C.chip, borderColor: C.hairline },
 })

@@ -19,5 +19,5 @@ export function BackLink({ label = 'Back', onPress }: { label?: string; onPress:
   )
 }
 const s = StyleSheet.create({
-  back: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  back: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 })

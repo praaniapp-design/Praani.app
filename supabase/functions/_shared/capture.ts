@@ -40,79 +40,35 @@ export type CaptureDecision =
   /** Normal first capture. */
   | { kind: 'capture'; periodEnd: string }
 
-export type IndianFinancialYear = {
-  startYear: number
-  endYear: number
-  /** e.g. FY 2026–27 */
-  label: string
-  /** e.g. 01 Apr 2026 */
-  periodStartLabel: string
-  /** e.g. 31 Mar 2027 */
-  periodEndLabel: string
-  /** e.g. 01 Apr 2026 – 31 Mar 2027 */
-  periodLabel: string
-}
-
-/**
- * Indian financial year containing `now` in Asia/Kolkata:
- * 1 April – 31 March. Apr–Dec belong to FY starting this calendar year;
- * Jan–Mar belong to FY starting the previous calendar year.
- */
-export function indianFinancialYearFromDate(now: Date): IndianFinancialYear {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-  }).formatToParts(now)
-  const y = Number(parts.find((p) => p.type === 'year')?.value)
-  const m = Number(parts.find((p) => p.type === 'month')?.value)
-  const startYear =
-    !Number.isFinite(y) || !Number.isFinite(m) ? now.getUTCFullYear() : m <= 3 ? y - 1 : y
-  const endYear = startYear + 1
-  return {
-    startYear,
-    endYear,
-    label: `FY ${startYear}\u2013${String(endYear).slice(-2)}`,
-    periodStartLabel: `01 Apr ${startYear}`,
-    periodEndLabel: `31 Mar ${endYear}`,
-    periodLabel: `01 Apr ${startYear} \u2013 31 Mar ${endYear}`,
-  }
-}
-
-/**
- * End of the Indian financial year that contains `now` (Asia/Kolkata):
- * 31 March 23:59:59.999 IST.
- * Apr–Dec → 31 Mar next calendar year; Jan–Mar → 31 Mar this calendar year.
- */
-export function corporateFinancialYearEnd(now: Date): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-  }).formatToParts(now)
-  const y = Number(parts.find((p) => p.type === 'year')?.value)
-  const m = Number(parts.find((p) => p.type === 'month')?.value)
-  if (!Number.isFinite(y) || !Number.isFinite(m)) {
-    return new Date(now.getTime() + MEMBERSHIP_PERIOD_MS).toISOString()
-  }
-  const endYear = m <= 3 ? y : y + 1
-  // 31 Mar 23:59:59.999 IST = 31 Mar 18:29:59.999 UTC
-  return new Date(Date.UTC(endYear, 2, 31, 18, 29, 59, 999)).toISOString()
-}
-
 /** End of a freshly purchased membership period. */
 export function memberTypeForPaidPlan(plan: string | null | undefined): 'corporate' | 'other' {
   return plan === 'annual_corporate' ? 'corporate' : 'other'
 }
 
-export function membershipPeriodEnd(
-  now: Date,
-  plan: string | null | undefined = 'annual_full'
-): string {
-  if (plan === 'annual_corporate') {
-    return corporateFinancialYearEnd(now)
-  }
+/** Every plan runs for 12 months from payment. */
+export function membershipPeriodEnd(now: Date): string {
   return new Date(now.getTime() + MEMBERSHIP_PERIOD_MS).toISOString()
+}
+
+/**
+ * Period line for receipts, from the end date stored on the payment. "12 months" is printed only
+ * when the stored term really is that long, so receipts for older, shorter terms stay correct.
+ */
+export function receiptPeriodText(
+  paidAt: string,
+  periodEnd: string | null | undefined,
+  formatDate: (iso: string) => string
+): string {
+  const paid = new Date(paidAt)
+  if (Number.isNaN(paid.getTime())) {
+    return '-'
+  }
+  const stored = periodEnd ? new Date(periodEnd) : null
+  const end =
+    stored && !Number.isNaN(stored.getTime()) ? stored : new Date(membershipPeriodEnd(paid))
+  const range = `${formatDate(paid.toISOString())} \u2013 ${formatDate(end.toISOString())}`
+  const days = Math.round((end.getTime() - paid.getTime()) / 86400000)
+  return days >= 364 ? `12 months \u00B7 ${range}` : range
 }
 
 /**
@@ -123,9 +79,8 @@ export function planCapture(input: {
   existing: PaymentRow | null
   activeOther: ActiveMembershipRow | null
   now: Date
-  membershipPlan?: string | null
 }): CaptureDecision {
-  const { existing, activeOther, now, membershipPlan } = input
+  const { existing, activeOther, now } = input
 
   if (!existing) {
     return { kind: 'not_found' }
@@ -139,8 +94,7 @@ export function planCapture(input: {
   if (activeOther) {
     return { kind: 'duplicate', periodEnd: now.toISOString(), refundSuggested: true }
   }
-  const plan = membershipPlan ?? existing.plan ?? 'annual_full'
-  return { kind: 'capture', periodEnd: membershipPeriodEnd(now, plan) }
+  return { kind: 'capture', periodEnd: membershipPeriodEnd(now) }
 }
 
 type CaptureResult = {

@@ -5,12 +5,14 @@ import { ProductCopy } from '../../constants/ProductCopy'
 import { usePwaInstall } from '../../hooks/usePwaInstall'
 import { PwaAppIcon } from './PwaAppIcon'
 
-const GOLD = '#E9C98B'
-const INK = '#F3EFE6'
+const GOLD = '#8A5A12'
+const INK = '#10271E'
 
 export function InstallAfterSessionCard({ style }: { style?: object }): React.ReactElement | null {
   const { showHomeInstallCard, dismiss, requestInstall, isIosDevice } = usePwaInstall()
-  if (Platform.OS !== 'web' || !showHomeInstallCard) return null
+  if (Platform.OS !== 'web' || !showHomeInstallCard) {
+    return null
+  }
   const I = ProductCopy.install
   const cta = isIosDevice ? I.addToHomeScreenCta : I.installApp
   return (
@@ -53,12 +55,12 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 26,
     overflow: 'hidden',
-    backgroundColor: '#0F1C17',
+    backgroundColor: '#EDF2ED',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(233,201,139,.38)',
+    borderColor: 'rgba(168,112,28,0.38)',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 22px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)',
+          boxShadow: '0 22px 50px rgba(16,48,36,0.1), inset 0 1px 0 rgba(16,48,36,0.06)',
         } as object)
       : {}),
   },
@@ -70,9 +72,9 @@ const s = StyleSheet.create({
     marginTop: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(243,239,230,.06)',
+    backgroundColor: 'rgba(16,48,36,0.06)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(233,201,139,.28)',
+    borderColor: 'rgba(168,112,28,0.28)',
   },
   close: {
     position: 'absolute',
@@ -83,7 +85,7 @@ const s = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(243,239,230,.08)',
+    backgroundColor: 'rgba(16,48,36,0.08)',
     zIndex: 2,
   },
   closeT: { color: INK, fontSize: 12 },
@@ -97,7 +99,7 @@ const s = StyleSheet.create({
   },
   h: { color: INK, fontFamily: 'Fraunces_400Regular', fontSize: 17, lineHeight: 22, marginTop: 4 },
   b: {
-    color: 'rgba(243,239,230,.72)',
+    color: 'rgba(16,48,36,0.72)',
     fontFamily: 'Inter_400Regular',
     fontSize: 12,
     lineHeight: 16,
@@ -111,9 +113,9 @@ const s = StyleSheet.create({
     backgroundColor: GOLD,
     ...(Platform.OS === 'web'
       ? ({
-          backgroundImage: 'linear-gradient(135deg,#F2DBA8 0%,#E9C98B 55%,#C9A563 100%)',
+          backgroundImage: 'linear-gradient(135deg,#8A5A12 0%,#8A5A12 55%,#8A5A12 100%)',
         } as object)
       : {}),
   },
-  ctaT: { color: '#14261F', fontFamily: 'Inter_700Bold', fontSize: 13.5 },
+  ctaT: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 13.5 },
 })

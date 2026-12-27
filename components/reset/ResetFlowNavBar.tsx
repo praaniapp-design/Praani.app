@@ -1,7 +1,7 @@
 import React, { useRef } from 'react'
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme, PraaniTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme, PraaniTheme } from '../../constants/night/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {

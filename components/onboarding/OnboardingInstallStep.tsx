@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   logo: { marginBottom: 28 },
   title: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: 32,
     lineHeight: 38,
     color: PraaniTheme.ink,

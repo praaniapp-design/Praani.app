@@ -15,6 +15,7 @@ import type { RouteProp } from '@react-navigation/native'
 import { Button } from '../components/ui/Button'
 import { FormField, FormSection } from '../components/membership/FormPrimitives'
 import { MembershipValueStack } from '../components/membership/MembershipValueStack'
+import { purchaseTerm } from '../services/billing/membershipPeriod'
 import {
   PostPayFulfillmentForm,
   type PostPayFulfillmentErrors,
@@ -1526,7 +1527,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
     const planName = memberType === 'corporate' ? C.planCorporate : C.planStandard
     const kitLine =
       memberType === 'corporate'
-        ? 'Includes free Praani earbuds.'
+        ? '12 months, with free Praani earbuds.'
         : 'Public Access — full studio for 12 months.'
     return (
       <Animated.View style={{ flex: 1, opacity: flowFade }}>
@@ -1563,9 +1564,11 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         >
           <StudioCard>
             <Text style={styles.deferredLead}>
-              {`Corporate employee plan ₹${rupeesForPlan('annual_corporate').toLocaleString(
+              {`For 12 months: corporate employee plan ₹${rupeesForPlan(
+                'annual_corporate'
+              ).toLocaleString('en-IN')}, others ₹${rupeesForPlan('annual_full').toLocaleString(
                 'en-IN'
-              )}, or ₹${rupeesForPlan('annual_full').toLocaleString('en-IN')} for 12 months.`}
+              )}.`}
             </Text>
             {memberType === 'corporate' ? (
               <Text style={styles.deferredKit}>Free Praani earbuds come with this plan.</Text>
@@ -1581,15 +1584,15 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
       <View
         style={{
           flex: 1,
-          backgroundColor: '#0B1411',
+          backgroundColor: '#F6F8F5',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 14,
         }}
       >
-        <ActivityIndicator color="#8FD1A8" />
+        <ActivityIndicator color="#1B6B4D" />
         {oauthPending ? (
-          <Text style={{ color: '#9DB0A6', fontSize: 15 }}>Signing you in…</Text>
+          <Text style={{ color: '#4A5E55', fontSize: 15 }}>Signing you in…</Text>
         ) : null}
       </View>
     )
@@ -1679,6 +1682,7 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
                     }}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: acceptedTerms }}
+                    aria-checked={acceptedTerms}
                     accessibilityLabel={C.acceptTerms}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     style={styles.checkboxHit}
@@ -2017,7 +2021,12 @@ export function KitJoinScreen({ navigation, route }: Props): React.ReactElement 
         {flow === 'details' ? (
           <>
             <View style={styles.orderChip}>
-              <Text style={styles.orderChipPlan}>{planTitle}</Text>
+              <View style={{ flex: 1, paddingRight: 12 }}>
+                <Text style={styles.orderChipPlan}>{planTitle}</Text>
+                <Text style={styles.orderChipUntil} testID="order-valid-until">
+                  Valid until {purchaseTerm().label}
+                </Text>
+              </View>
               <Text style={styles.orderChipPrice}>₹{price.toLocaleString('en-IN')}</Text>
             </View>
 
@@ -2232,7 +2241,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: PraaniTheme.muted,
   },
-  stepDotTextOn: { color: '#0B1411' },
+  stepDotTextOn: { color: '#FFFFFF' },
   stepLabel: {
     fontFamily: HomeFonts.medium,
     fontSize: 14,
@@ -2262,13 +2271,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: `${PraaniTheme.primary}33`,
   },
+  orderChipUntil: {
+    fontFamily: HomeFonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: '#8A5A12',
+    marginTop: 2,
+  },
   orderChipPlan: {
     fontFamily: HomeFonts.semiBold,
     fontSize: 15,
     color: PraaniTheme.ink,
   },
   orderChipPrice: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: 22,
     color: PraaniTheme.primary,
     letterSpacing: -0.3,
@@ -2310,7 +2326,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   confirmAmount: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: 28,
     lineHeight: 34,
     color: PraaniTheme.ink,
@@ -2328,7 +2344,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   welcomeTitle: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: PraaniTheme.type.title.fontSize,
     lineHeight: PraaniTheme.type.title.lineHeight,
     color: PraaniTheme.ink,
@@ -2418,7 +2434,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.primary,
   },
-  linkBtn: { paddingVertical: 10 },
+  linkBtn: { paddingVertical: 10, minHeight: 44, justifyContent: 'center' },
   standardLinkText: {
     fontFamily: HomeFonts.medium,
     fontSize: 13,
@@ -2442,7 +2458,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 14,
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: PraaniTheme.border,
   },
@@ -2527,7 +2543,7 @@ const styles = StyleSheet.create({
     backgroundColor: PraaniTheme.primary,
     borderColor: PraaniTheme.primary,
   },
-  checkMark: { color: '#0B1411', fontSize: 14, fontFamily: HomeFonts.bold, lineHeight: 16 },
+  checkMark: { color: '#FFFFFF', fontSize: 14, fontFamily: HomeFonts.bold, lineHeight: 16 },
   termsText: {
     flex: 1,
     fontFamily: HomeFonts.medium,

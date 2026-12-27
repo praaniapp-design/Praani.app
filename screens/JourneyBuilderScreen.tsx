@@ -35,6 +35,7 @@ import { newBlockId, newJourneyId, upsertJourney, SEED_JOURNEY } from '../redux/
 import type { Journey, JourneyBlock, JourneyBlockType } from '../redux/journeySlice'
 import type { RootState } from '../redux/store'
 import type { MainStackParamList } from '../types'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 // ─── Activity lists ───────────────────────────────────────────────────────────
 const BREATHE_PICKS = getVisibleTechniques().slice(0, 10)
@@ -167,7 +168,7 @@ export default function JourneyBuilderScreen({ navigation }: Props) {
     >
       {/* Header */}
       <View style={styles.header}>
-        <HeaderBackButton onPress={() => navigation.goBack()} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation as never)} />
         <Text style={[styles.headerTitle, { color: T.text }]}>Your Journey</Text>
         <TouchableOpacity onPress={save} hitSlop={12}>
           <Text style={[styles.saveText, { color: HomeStudioTheme.leaf }]}>Save</Text>

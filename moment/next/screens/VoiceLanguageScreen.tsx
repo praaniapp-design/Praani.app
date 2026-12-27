@@ -42,7 +42,7 @@ export default function VoiceLanguageScreen(): React.ReactElement {
               testID={`voice-lang-${l.id}`}
               style={{
                 padding: 18,
-                borderColor: lang === l.id ? 'rgba(143,209,168,0.5)' : undefined,
+                borderColor: lang === l.id ? 'rgba(27,107,77,0.35)' : undefined,
               }}
             >
               <Text

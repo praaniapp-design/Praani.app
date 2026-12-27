@@ -44,6 +44,9 @@ import { YogaExploreScreen } from '../screens/YogaExploreScreen'
 import { LegacyListenRedirect, RedirectToHome, RedirectToMind } from './LegacyListenRedirect'
 import YogaVoiceSessionScreen from '../screens/YogaVoiceSessionScreen'
 import SoundTherapyScreen from '../screens/SoundTherapyScreen'
+import { ReadsScreen } from '../screens/ReadsScreen'
+import { ReadScreen } from '../screens/ReadScreen'
+import { PoseFlowScreen } from '../screens/PoseFlowScreen'
 import CheckInScreen from '../screens/CheckIn/RedirectToMind'
 import { WalkHomeScreen } from '../screens/WalkHomeScreen'
 import { WalkSessionScreen } from '../screens/WalkSessionScreen'
@@ -60,26 +63,40 @@ import { PraaniTheme } from '../constants/HomeStudioTheme'
 import { stackScreenOptions, webSafeModalOptions } from './stackScreenOptions'
 import { withSessionErrorBoundary } from './withSessionErrorBoundary'
 import { withHeadphonesGate } from '../components/ds/HeadphonesGate'
+import { withNight } from '../components/ds/tone'
+import NightTheme from '../constants/night/theme'
 
 const Stack = createStackNavigator<MainStackParamList>()
 
-const sessionCardStyle = { flex: 1, backgroundColor: PraaniTheme.canvas }
+const pageCardStyle = { flex: 1, backgroundColor: PraaniTheme.canvas }
+const sessionCardStyle = { flex: 1, backgroundColor: NightTheme.color.bg }
 
-const SafeBreathingSession = withSessionErrorBoundary(withHeadphonesGate(BreathingSessionScreen))
-const SafeYogaVoiceSession = withSessionErrorBoundary(withHeadphonesGate(YogaVoiceSessionScreen))
-const SafeMomentSession = withSessionErrorBoundary(withHeadphonesGate(MomentSessionScreen))
-const SafeGuidedSession = withSessionErrorBoundary(GuidedSessionScreen)
-const SafeWalkSession = withSessionErrorBoundary(WalkSessionScreen)
-const SafeGuidedVideoPlayer = withSessionErrorBoundary(GuidedVideoPlayerScreen)
+const NightMomentHome = withNight(MomentHomeScreen)
+const NightMindFlow = withNight(MindFlowScreen)
+const NightSharedReset = withNight(SharedResetScreen)
+const NightProgram = withNight(ProgramScreen)
+
+const SafeBreathingSession = withSessionErrorBoundary(
+  withNight(withHeadphonesGate(BreathingSessionScreen))
+)
+const SafeYogaVoiceSession = withSessionErrorBoundary(
+  withNight(withHeadphonesGate(YogaVoiceSessionScreen))
+)
+const SafeMomentSession = withSessionErrorBoundary(
+  withNight(withHeadphonesGate(MomentSessionScreen))
+)
+const SafeGuidedSession = withSessionErrorBoundary(withNight(GuidedSessionScreen))
+const SafeWalkSession = withSessionErrorBoundary(withNight(WalkSessionScreen))
+const SafeGuidedVideoPlayer = withSessionErrorBoundary(withNight(GuidedVideoPlayerScreen))
 const SafeYogaJourneyDetail = withSessionErrorBoundary(YogaJourneyDetailScreen)
 const SafeYogaCourseDetail = withSessionErrorBoundary(YogaCourseDetailScreen)
-const SafeMomentNowScreen = withSessionErrorBoundary(MomentNowScreen)
-const SafeBookendScreen = withSessionErrorBoundary(BookendScreen)
+const SafeMomentNowScreen = withSessionErrorBoundary(withNight(MomentNowScreen))
+const SafeBookendScreen = withSessionErrorBoundary(withNight(BookendScreen))
 const SafeDeskBodyScreen = withSessionErrorBoundary(DeskBodyScreen)
-const SafeSleepKitScreen = withSessionErrorBoundary(SleepKitScreen)
+const SafeSleepKitScreen = withSessionErrorBoundary(withNight(SleepKitScreen))
 const SafeFocusScreen = withSessionErrorBoundary(FocusScreen)
 const SafeMeetingCoachScreen = withSessionErrorBoundary(MeetingCoachScreen)
-const SafePranayamaScreen = withSessionErrorBoundary(PranayamaScreen)
+const SafePranayamaScreen = withSessionErrorBoundary(withNight(PranayamaScreen))
 const SafeLifeTracksScreen = withSessionErrorBoundary(LifeTracksScreen)
 
 export default function MainNavigator() {
@@ -117,8 +134,8 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="MomentHome"
-        component={MomentHomeScreen}
-        options={{ headerShown: false }}
+        component={NightMomentHome}
+        options={{ headerShown: false, cardStyle: sessionCardStyle }}
       />
       <Stack.Screen
         name="MomentSession"
@@ -179,13 +196,13 @@ export default function MainNavigator() {
       />
       <Stack.Screen
         name="MindFlow"
-        component={MindFlowScreen}
-        options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1411' } }}
+        component={NightMindFlow}
+        options={{ headerShown: false, cardStyle: sessionCardStyle }}
       />
       <Stack.Screen
         name="Program"
-        component={ProgramScreen}
-        options={{ headerShown: false, cardStyle: { backgroundColor: '#0B1411' } }}
+        component={NightProgram}
+        options={{ headerShown: false, cardStyle: sessionCardStyle }}
       />
       <Stack.Screen
         name="PrivacyPromise"
@@ -196,7 +213,7 @@ export default function MainNavigator() {
       <Stack.Screen name="Support" component={SupportScreen} options={{ headerShown: false }} />
       <Stack.Screen
         name="SharedReset"
-        component={SharedResetScreen}
+        component={NightSharedReset}
         options={{ headerShown: false }}
       />
       <Stack.Screen name="Reminders" component={RemindersScreen} options={{ headerShown: false }} />
@@ -221,47 +238,47 @@ export default function MainNavigator() {
       <Stack.Screen
         name="DeskBody"
         component={SafeDeskBodyScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="ParkThought"
         component={ParkThoughtScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="MeetingCoach"
         component={SafeMeetingCoachScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="Recap"
         component={RecapScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="Trust"
         component={TrustScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="Security"
         component={SecurityScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="SelfCheck"
         component={SelfCheckScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="Stretches"
         component={StretchesScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="WorkWords"
         component={WorkWordsScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="SleepKit"
@@ -271,12 +288,12 @@ export default function MainNavigator() {
       <Stack.Screen
         name="Focus"
         component={SafeFocusScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="EnergyCheckIn"
         component={EnergyCheckInScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="Pranayama"
@@ -286,12 +303,12 @@ export default function MainNavigator() {
       <Stack.Screen
         name="LifeTracks"
         component={SafeLifeTracksScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="VoiceLanguage"
         component={VoiceLanguageScreen}
-        options={{ headerShown: false, cardStyle: sessionCardStyle }}
+        options={{ headerShown: false, cardStyle: pageCardStyle }}
       />
       <Stack.Screen
         name="ResetExplore"
@@ -381,11 +398,9 @@ export default function MainNavigator() {
         component={SafeWalkSession}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name="HomeExplore"
-        component={LegacyListenRedirect}
-        options={{ headerShown: false, presentation: 'modal', ...webSafeModalOptions }}
-      />
+      <Stack.Screen name="Reads" component={ReadsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Read" component={ReadScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="PoseFlow" component={PoseFlowScreen} options={{ headerShown: false }} />
       <Stack.Screen
         name="DailyResetPicker"
         component={RedirectToHome}

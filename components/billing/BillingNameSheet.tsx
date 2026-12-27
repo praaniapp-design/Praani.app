@@ -34,7 +34,9 @@ export function BillingNameSheet({
 }: Props): React.ReactElement {
   const [name, setName] = useState(initialName)
   useEffect(() => {
-    if (visible) setName(initialName)
+    if (visible) {
+      setName(initialName)
+    }
   }, [visible, initialName])
   const clean = name.trim().replace(/\s+/g, ' ')
   const valid = clean.length >= 2 && clean.length <= 80
@@ -64,7 +66,7 @@ export function BillingNameSheet({
             autoCorrect={false}
             autoFocus
             placeholder={ProductCopy.membership.fields.billingNamePlaceholder}
-            placeholderTextColor="rgba(157,176,166,.55)"
+            placeholderTextColor="rgba(74,94,85,0.55)"
             accessibilityLabel={ProductCopy.membership.fields.billingNameInput}
             testID="billing-name-input"
             returnKeyType="done"
@@ -81,7 +83,7 @@ export function BillingNameSheet({
             testID="billing-name-submit"
           >
             {busy ? (
-              <ActivityIndicator color="#0B1411" />
+              <ActivityIndicator color="#FFFFFF" />
             ) : (
               <Text style={s.ctaT}>{submitLabel}</Text>
             )}
@@ -102,28 +104,28 @@ const s = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
-    backgroundColor: '#0F1C17',
+    backgroundColor: '#EDF2ED',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(233,201,139,.3)',
+    borderColor: 'rgba(168,112,28,0.3)',
     paddingHorizontal: 22,
     paddingTop: 10,
     paddingBottom: 28,
-    ...(Platform.OS === 'web' ? ({ boxShadow: '0 -18px 50px rgba(0,0,0,.45)' } as object) : {}),
+    ...(Platform.OS === 'web' ? ({ boxShadow: '0 -18px 50px rgba(16,48,36,0.14)' } as object) : {}),
   },
   grab: {
     alignSelf: 'center',
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(243,239,230,.2)',
+    backgroundColor: 'rgba(16,48,36,0.2)',
     marginBottom: 18,
   },
-  title: { color: '#F3EFE6', fontFamily: 'Fraunces_400Regular', fontSize: 26, lineHeight: 32 },
+  title: { color: '#10271E', fontFamily: 'Fraunces_400Regular', fontSize: 26, lineHeight: 32 },
   label: {
     marginTop: 18,
-    color: '#E9C98B',
+    color: '#8A5A12',
     fontFamily: 'Inter_600SemiBold',
     fontSize: 12,
     letterSpacing: 0.6,
@@ -133,16 +135,16 @@ const s = StyleSheet.create({
     minHeight: 52,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(220,235,225,.2)',
-    backgroundColor: 'rgba(255,255,255,.04)',
+    borderColor: 'rgba(16,48,36,0.2)',
+    backgroundColor: 'rgba(16,48,36,0.04)',
     paddingHorizontal: 16,
-    color: '#F3EFE6',
+    color: '#10271E',
     fontFamily: 'Inter_500Medium',
     fontSize: 17,
   },
   helper: {
     marginTop: 8,
-    color: 'rgba(157,176,166,.9)',
+    color: 'rgba(74,94,85,0.9)',
     fontFamily: 'Inter_400Regular',
     fontSize: 13,
   },
@@ -153,14 +155,14 @@ const s = StyleSheet.create({
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E9C98B',
+    backgroundColor: '#8A5A12',
     ...(Platform.OS === 'web'
       ? ({
-          backgroundImage: 'linear-gradient(135deg,#F2DBA8 0%,#E9C98B 55%,#C9A563 100%)',
+          backgroundImage: 'linear-gradient(135deg,#8A5A12 0%,#8A5A12 55%,#8A5A12 100%)',
         } as object)
       : {}),
   },
-  ctaT: { color: '#14261F', fontFamily: 'Inter_700Bold', fontSize: 15.5 },
+  ctaT: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 15.5 },
   cancel: { alignSelf: 'center', paddingVertical: 12, marginTop: 4 },
-  cancelT: { color: 'rgba(243,239,230,.6)', fontFamily: 'Inter_500Medium', fontSize: 14 },
+  cancelT: { color: 'rgba(16,48,36,0.6)', fontFamily: 'Inter_500Medium', fontSize: 14 },
 })

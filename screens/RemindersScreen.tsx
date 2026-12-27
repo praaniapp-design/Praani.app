@@ -1,4 +1,5 @@
 /** You → Reminders. Workday nudges on this phone, plus optional web push that reaches a closed app. */
+import { SWITCH_WEB } from '../components/ds/switchWeb'
 import { useNavigation } from '@react-navigation/native'
 import React from 'react'
 import { Animated, Platform, StyleSheet, Switch, View } from 'react-native'
@@ -20,6 +21,7 @@ import {
   type Reminder,
 } from '../services/notifications/reminders'
 import { goBackOrHome } from '../utils/navigateToMain'
+import { downloadRemindersCalendar } from '../services/notifications/calendarFile'
 import { setConsent } from '../services/privacy/consent'
 import { buildPushSchedule } from '../services/notifications/pushSchedule'
 import {
@@ -63,7 +65,9 @@ export default function RemindersScreen(): React.ReactElement {
   const syncPush = async (next = push, l = list ?? [], wd = weekdaysOnly) => {
     setPush(next)
     savePushPrefs(next)
-    if (!next.on && !push.on) return
+    if (!next.on && !push.on) {
+      return
+    }
     const res = await syncClosedAppReminders(
       next.on,
       buildPushSchedule(l, { weekdaysOnly: wd }, next, labelForMoment)
@@ -85,14 +89,18 @@ export default function RemindersScreen(): React.ReactElement {
   const setDays = (v: boolean) => {
     setWeekdaysOnly(v)
     void saveReminderPrefs({ weekdaysOnly: v })
-    if (push.on) void syncPush(push, list ?? [], v)
+    if (push.on) {
+      void syncPush(push, list ?? [], v)
+    }
   }
 
   const update = (id: string, patch: Partial<Reminder>) => {
     setList((cur) => {
       const next = (cur ?? []).map((r) => (r.id === id ? { ...r, ...patch } : r))
       void saveReminders(next)
-      if (push.on) void syncPush(push, next)
+      if (push.on) {
+        void syncPush(push, next)
+      }
       return next
     })
   }
@@ -149,6 +157,7 @@ export default function RemindersScreen(): React.ReactElement {
                 </Text>
               </View>
               <Switch
+                {...SWITCH_WEB}
                 value={push.on}
                 onValueChange={(v) => void syncPush({ ...push, on: v })}
                 trackColor={{ true: C.accentDeep, false: C.chip }}
@@ -191,6 +200,7 @@ export default function RemindersScreen(): React.ReactElement {
                 <Text variant="heading">+</Text>
               </PressScale>
               <Switch
+                {...SWITCH_WEB}
                 value={push.checkInOn}
                 onValueChange={(v) => void syncPush({ ...push, checkInOn: v })}
                 trackColor={{ true: C.accentDeep, false: C.chip }}
@@ -208,6 +218,7 @@ export default function RemindersScreen(): React.ReactElement {
                   onPress={() => void syncPush({ ...push, deskEveryMin: n })}
                   accessibilityLabel={n ? `Every ${n} minutes` : 'Desk breaks off'}
                   accessibilityState={{ selected: push.deskEveryMin === n }}
+                  aria-pressed={push.deskEveryMin === n}
                   style={[s.chip, push.deskEveryMin === n && s.chipOn]}
                 >
                   <Text variant="caption" tone={push.deskEveryMin === n ? 'accent' : 'secondary'}>
@@ -235,6 +246,7 @@ export default function RemindersScreen(): React.ReactElement {
               onPress={() => setDays(true)}
               accessibilityLabel="Weekdays only"
               accessibilityState={{ selected: weekdaysOnly }}
+              aria-pressed={weekdaysOnly}
               style={[s.chip, weekdaysOnly && s.chipOn]}
             >
               <Text variant="caption" tone={weekdaysOnly ? 'accent' : 'secondary'}>
@@ -245,6 +257,7 @@ export default function RemindersScreen(): React.ReactElement {
               onPress={() => setDays(false)}
               accessibilityLabel="Every day"
               accessibilityState={{ selected: !weekdaysOnly }}
+              aria-pressed={!weekdaysOnly}
               style={[s.chip, !weekdaysOnly && s.chipOn]}
             >
               <Text variant="caption" tone={!weekdaysOnly ? 'accent' : 'secondary'}>
@@ -264,6 +277,7 @@ export default function RemindersScreen(): React.ReactElement {
                   onPress={() => void toggle(r)}
                   accessibilityRole="switch"
                   accessibilityState={{ checked: r.on }}
+                  aria-checked={r.on}
                   accessibilityLabel={`Reminder ${i + 1} ${r.on ? 'on' : 'off'}`}
                   style={[s.switch, r.on && s.switchOn]}
                 >
@@ -298,6 +312,7 @@ export default function RemindersScreen(): React.ReactElement {
                     onPress={() => update(r.id, { momentId: m.id })}
                     accessibilityLabel={m.label}
                     accessibilityState={{ selected: r.momentId === m.id }}
+                    aria-pressed={r.momentId === m.id}
                     style={[s.chip, r.momentId === m.id && s.chipOn]}
                   >
                     <Text variant="caption" tone={r.momentId === m.id ? 'accent' : 'secondary'}>
@@ -309,6 +324,30 @@ export default function RemindersScreen(): React.ReactElement {
             </Card>
           </Rise>
         ))}
+        {Platform.OS === 'web' && (list ?? []).some((r) => r.on) ? (
+          <Rise i={5}>
+            <Card style={s.card} testID="reminder-calendar">
+              <Text variant="heading">Add to my calendar</Text>
+              <Text variant="caption" tone="secondary" style={{ marginTop: 6 }}>
+                Your phone calendar can alert you even when Praani is closed.
+              </Text>
+              <Button
+                label="Add to my calendar"
+                kind="secondary"
+                onPress={() => {
+                  const ok = downloadRemindersCalendar(list ?? [], { weekdaysOnly })
+                  setNote(
+                    ok
+                      ? 'Calendar file ready. Open it to add your reminders. If you change a time here, add it again.'
+                      : 'Could not make the calendar file in this browser.'
+                  )
+                }}
+                style={{ marginTop: 14 }}
+                testID="reminder-calendar-add"
+              />
+            </Card>
+          </Rise>
+        ) : null}
         {note ? (
           <Text variant="caption" tone="secondary" style={{ marginTop: 16 }} testID="reminder-note">
             {note}
@@ -369,7 +408,7 @@ const s = StyleSheet.create({
     padding: 18,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.24)',
+    borderColor: 'rgba(27,107,77,0.17)',
     backgroundColor: C.surface,
   },
   stepSm: {

@@ -31,6 +31,7 @@ export function WalkDurationPicker({
             style={[styles.chip, selected && styles.chipSelected, disabled && styles.chipDisabled]}
             accessibilityLabel={`${min} minute walk`}
             accessibilityState={{ selected }}
+            aria-pressed={selected}
           >
             <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{min} min</Text>
           </TouchableOpacity>

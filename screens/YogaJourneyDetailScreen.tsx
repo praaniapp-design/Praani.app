@@ -153,6 +153,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: C.hairline,
   },
-  rowToday: { backgroundColor: 'rgba(143,209,168,0.06)' },
+  rowToday: { backgroundColor: 'rgba(27,107,77,0.042)' },
   n: { width: 24, textAlign: 'center', fontFamily: 'Inter_500Medium' },
 })

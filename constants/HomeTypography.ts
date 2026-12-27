@@ -30,7 +30,7 @@ export const NumericFonts = {
 
 /** Screen titles — Fraunces, one size. (Shared — leave weight for non-Home screens.) */
 export const ScreenTitle = {
-  fontFamily: DisplayFonts.bold,
+  fontFamily: DisplayFonts.regular,
   fontSize: 34,
   lineHeight: 40,
   letterSpacing: -0.6,

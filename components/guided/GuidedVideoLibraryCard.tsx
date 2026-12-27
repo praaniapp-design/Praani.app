@@ -78,7 +78,7 @@ export function GuidedVideoLibraryCard({
             <Icon
               name={locked ? 'lock-closed' : completed ? 'checkmark' : 'play'}
               size={13}
-              color="#EEF3EE"
+              color="#10271E"
             />
           </View>
         </View>
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
   },
   thumb: {
     width: '100%',
@@ -148,12 +148,12 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    backgroundColor: 'rgba(5,10,8,0.7)',
+    backgroundColor: 'rgba(255,255,255,0.94)',
   },
   indexText: {
     fontFamily: HomeFonts.bold,
     fontSize: 11,
-    color: '#EEF3EE',
+    color: '#10271E',
     letterSpacing: 0.4,
   },
   playCenter: {

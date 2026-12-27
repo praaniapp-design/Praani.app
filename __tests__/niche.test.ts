@@ -1,3 +1,5 @@
+import fs from 'fs'
+import path from 'path'
 import { WORKDAY_MOMENTS } from '../moment/content/moments'
 import { HELPLINES, EMERGENCY } from '../moment/content/helplines'
 import { RESET_BY_ID } from '../moment/content/resets'
@@ -56,16 +58,21 @@ describe('offer copy', () => {
     expect(all).toMatch(/₹3,999/)
     expect(all).not.toMatch(/work[- ]email plan|until 31 March/i)
     expect(all).not.toMatch(/\bvoice\b|\bTTS\b|\bAI\b/i)
-    // Validity wording lives only in the terms (data/legal and MEMBERSHIP_TERMS), never in product copy.
     expect(all).not.toMatch(/financial year/i)
-    expect(all).toMatch(/12 months from payment/)
+    expect(all).toMatch(/12 months/)
   })
 })
 
-describe('financial-year validity wording', () => {
-  it('appears in the legal terms only', () => {
+describe('validity wording', () => {
+  it('never mentions a financial year or a 31 March end, in the app or the published pages', () => {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const legal = JSON.stringify(require('../data/legal/documents'))
-    expect(legal).toMatch(/financial year/i)
+    const pages = ['terms-of-service', 'refund-policy', 'about-praani'].map((p) =>
+      fs.readFileSync(path.join(__dirname, `../public/${p}.html`), 'utf8')
+    )
+    for (const text of [legal, ...pages]) {
+      expect(text).not.toMatch(/financial year|31 March/i)
+      expect(text).toMatch(/12 months|365 days/)
+    }
   })
 })

@@ -82,9 +82,9 @@ const styles = StyleSheet.create({
   image: { width: '100%', height: 130 },
   body: { padding: 14 },
   title: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 20,
-    color: '#EEF3EE',
+    color: '#10271E',
     marginBottom: 4,
   },
   sub: {

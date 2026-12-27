@@ -103,6 +103,7 @@ export default function SupportScreen(): React.ReactElement {
                 onPress={() => setOpenQ(isOpen ? null : i)}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: isOpen }}
+                aria-expanded={isOpen}
                 accessibilityLabel={f.q}
                 testID={`faq-${i}`}
               >

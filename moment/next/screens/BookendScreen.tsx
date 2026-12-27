@@ -6,7 +6,7 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import React, { useEffect, useState } from 'react'
 import { StyleSheet, TextInput, View } from 'react-native'
 import { Button, Card, PressScale, Text } from '../../../components/ds'
-import Theme from '../../../constants/theme'
+import Theme from '../../../constants/night/theme'
 import type { MainStackParamList } from '../../../types'
 import { goBackOrHome } from '../../../utils/navigateToMain'
 import { dayKey } from '../../state/dayKey'
@@ -50,7 +50,9 @@ export default function BookendScreen(): React.ReactElement {
   useEffect(() => {
     void loadShift().then((s) => {
       setShift(s)
-      if (!s.set) setPhase('setup')
+      if (!s.set) {
+        setPhase('setup')
+      }
     })
     // Close my day shows this morning's intention back to the person.
     void loadBookends().then((l) => {

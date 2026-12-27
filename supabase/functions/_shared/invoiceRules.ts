@@ -30,14 +30,20 @@ export const INVOICE_ENV_KEYS = [
 const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
 
 export function isValidGstin(raw: string): boolean {
-  return GSTIN_RE.test(String(raw ?? '').trim().toUpperCase())
+  return GSTIN_RE.test(
+    String(raw ?? '')
+      .trim()
+      .toUpperCase()
+  )
 }
 
 export function readInvoiceConfig(get: (key: string) => string | undefined): InvoiceConfig {
   const rate = Number.parseFloat(String(get('INVOICE_GST_RATE') ?? '').trim())
   return {
     legalName: String(get('INVOICE_LEGAL_NAME') ?? '').trim(),
-    gstin: String(get('INVOICE_GSTIN') ?? '').trim().toUpperCase(),
+    gstin: String(get('INVOICE_GSTIN') ?? '')
+      .trim()
+      .toUpperCase(),
     address: String(get('INVOICE_ADDRESS') ?? '').trim(),
     stateName: String(get('INVOICE_STATE_NAME') ?? '').trim(),
     stateCode: String(get('INVOICE_STATE_CODE') ?? '').trim(),
@@ -144,31 +150,6 @@ export function buildInvoiceExtras(
     taxLine: `Taxable value: INR ${inr(split.taxablePaise)}  |  ${taxPart}`,
     note: 'This is a computer-generated tax invoice for the Praani Annual Wellness Membership. Price includes GST. No signature is required.',
   }
-}
-
-/**
- * Legacy sequential format (PR/26-27/000001). New receipts use PRN-YYMM-XXXXXX from the
- * allocate_invoice_number RPC (see migration 20261104120000_receipt_number_random.sql).
- */
-export function formatInvoiceNumber(prefix: string, fyShort: string, n: number): string {
-  const num = `${prefix}/${fyShort}/${String(n).padStart(6, '0')}`
-  if (num.length > 16) {
-    throw new Error('Invoice number would exceed the 16-character GST limit')
-  }
-  return num
-}
-
-export function financialYearShort(now: Date): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-  }).formatToParts(now)
-  const y = Number(parts.find((p) => p.type === 'year')?.value)
-  const m = Number(parts.find((p) => p.type === 'month')?.value)
-  const start = m <= 3 ? y - 1 : y
-  const two = (v: number) => String(v % 100).padStart(2, '0')
-  return `${two(start)}-${two(start + 1)}`
 }
 
 export function planInvoiceLabel(plan: string | null | undefined): string {

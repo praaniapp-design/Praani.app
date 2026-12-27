@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   },
   metaBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(11, 20, 18, 0.58)',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: YogaTheme.radius.pill,
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   metaText: {
-    color: '#EEF3EE',
+    color: '#10271E',
     fontSize: 11,
     fontFamily: HomeFonts.bold,
   },
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   title: {
     color: YogaTheme.textPrimary,
     fontSize: 16,
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     marginBottom: 4,
     lineHeight: 20,
   },
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   premiumTitle: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 22,
     color: YogaTheme.textPrimary,
     marginBottom: 4,

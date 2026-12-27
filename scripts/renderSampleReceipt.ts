@@ -1,4 +1,4 @@
-/** Dev-only: render sample receipt PDFs so layout and FY logic can be eyeballed. */
+/** Dev-only: render sample receipt PDFs so layout can be eyeballed. */
 import { mkdirSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { buildReceiptPdfBytes } from '../services/billing/receiptPdf'
@@ -17,10 +17,10 @@ const BASE = {
 }
 
 const SCENARIOS = [
-  { name: 'fy-2026-apr', invoiceNumber: 'PR/26-27/000001', paidAt: '2026-04-01T00:00:00+05:30' },
-  { name: 'fy-2026-sep', invoiceNumber: 'PR/26-27/000001', paidAt: '2026-09-02T10:30:00.000Z' },
-  { name: 'fy-2026-mar', invoiceNumber: 'PR/26-27/000001', paidAt: '2027-03-15T06:30:00.000Z' },
-  { name: 'fy-2027-apr', invoiceNumber: 'PR/27-28/000002', paidAt: '2027-04-01T00:00:00+05:30' },
+  { name: 'paid-2026-apr', invoiceNumber: 'PRN-2612-SAMPL1', paidAt: '2026-04-01T00:00:00+05:30' },
+  { name: 'paid-2026-sep', invoiceNumber: 'PRN-2612-SAMPL1', paidAt: '2026-09-02T10:30:00.000Z' },
+  { name: 'paid-2026-mar', invoiceNumber: 'PRN-2612-SAMPL1', paidAt: '2027-03-15T06:30:00.000Z' },
+  { name: 'paid-2027-apr', invoiceNumber: 'PRN-2612-SAMPL2', paidAt: '2027-04-01T00:00:00+05:30' },
 ]
 
 const requested = process.argv[2]
@@ -28,7 +28,7 @@ const requested = process.argv[2]
 if (requested?.endsWith('.pdf')) {
   const bytes = buildReceiptPdfBytes({
     ...BASE,
-    invoiceNumber: 'PR/26-27/000001',
+    invoiceNumber: 'PRN-2612-SAMPL1',
     paidAt: '2026-09-02T10:30:00.000Z',
   })
   writeFileSync(requested, bytes)

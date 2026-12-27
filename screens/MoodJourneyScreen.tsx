@@ -162,7 +162,7 @@ export function MoodJourneyScreen({ navigation, route }: Props): React.ReactElem
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={[PraaniTheme.canvas, '#0F1C17', PraaniTheme.canvas]}
+        colors={[PraaniTheme.canvas, '#EDF2ED', PraaniTheme.canvas]}
         locations={[0, 0.4, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   pathNumText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   pathLine: {
     width: 2,

@@ -17,6 +17,7 @@ import { HeaderBackButton } from '../components/ui/HeaderBackButton'
 import YogaTheme from '../constants/YogaTheme'
 import type { MainStackParamList } from '../types'
 import { useContentAccess } from '../hooks/useContentAccess'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'YogaSessionBuilder'>
@@ -98,7 +99,7 @@ export const YogaSessionBuilderScreen: React.FC<Props> = ({ navigation }) => {
       setStep('setup')
       return
     }
-    navigation.goBack()
+    goBackOrHome(navigation as never)
   }
 
   if (step === 'review') {
@@ -299,7 +300,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(30,107,87,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 2,
+    marginRight: 14,
   },
   intentIconWrapOn: {
     backgroundColor: YogaTheme.accent,
@@ -328,9 +329,9 @@ const styles = StyleSheet.create({
   },
   pillOn: { backgroundColor: YogaTheme.accent, borderColor: YogaTheme.accent },
   pillTxt: { fontWeight: '700', fontSize: 15, color: YogaTheme.textSecondary },
-  pillTxtOn: { color: '#0B1411' },
-  pillHint: { fontSize: 11, color: YogaTheme.textMuted, marginTop: 4 },
-  pillHintOn: { color: 'rgba(238,243,238,0.72)' },
+  pillTxtOn: { color: '#FFFFFF' },
+  pillHint: { fontSize: 12, color: YogaTheme.textMuted, marginTop: 4 },
+  pillHintOn: { color: '#FFFFFF' },
   preview: {
     backgroundColor: YogaTheme.surfaceMuted,
     borderRadius: YogaTheme.radius.lg,
@@ -402,5 +403,5 @@ const styles = StyleSheet.create({
     borderRadius: YogaTheme.radius.pill,
     alignItems: 'center',
   },
-  ctaText: { color: '#0B1411', fontSize: 17, fontWeight: '700' },
+  ctaText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
 })

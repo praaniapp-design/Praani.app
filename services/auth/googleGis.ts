@@ -200,7 +200,7 @@ export async function initGoogleIdentityServices(options: InitGisOptions): Promi
     options.container.innerHTML = ''
     gis.renderButton(options.container, {
       type: 'standard',
-      theme: 'filled_black',
+      theme: 'outline',
       size: 'large',
       text: 'continue_with',
       shape: 'pill',

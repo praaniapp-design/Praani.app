@@ -277,6 +277,7 @@ function PlaylistView({
                   style={[styles.pillarChip, !pillarFilter && styles.pillarChipOn]}
                   accessibilityRole="button"
                   accessibilityState={{ selected: !pillarFilter }}
+                  aria-pressed={!pillarFilter}
                   accessibilityLabel="All lessons"
                 >
                   <Text style={[styles.pillarChipText, !pillarFilter && styles.pillarChipTextOn]}>
@@ -292,6 +293,7 @@ function PlaylistView({
                       style={[styles.pillarChip, on && styles.pillarChipOn]}
                       accessibilityRole="button"
                       accessibilityState={{ selected: on }}
+                      aria-pressed={on}
                       accessibilityLabel={pillar}
                     >
                       <Text style={[styles.pillarChipText, on && styles.pillarChipTextOn]}>
@@ -622,7 +624,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   hubTitle: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 28,
     color: PraaniTheme.ink,
     letterSpacing: -0.5,
@@ -755,7 +757,7 @@ const dsStyles = StyleSheet.create({
     minHeight: 64,
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(238,243,238,0.12)',
+    borderBottomColor: 'rgba(16,48,36,0.12)',
   },
   num: { width: 32 },
   rowBody: { flex: 1, gap: 2 },

@@ -82,7 +82,9 @@ export function MobileOtpPanel(
   props: React.ComponentProps<typeof MobileOtpPanelInner>
 ): React.ReactElement | null {
   // Phone OTP is off: no screen may ask for a mobile number to sign in.
-  if (!phoneOtpEnabled) return null
+  if (!phoneOtpEnabled) {
+    return null
+  }
   return <MobileOtpPanelInner {...props} />
 }
 
@@ -614,7 +616,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   phoneCard: {
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     paddingHorizontal: 18,
     paddingVertical: 16,
@@ -650,7 +652,7 @@ const styles = StyleSheet.create({
   },
   phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   prefixPill: {
-    backgroundColor: '#1B2E26',
+    backgroundColor: '#EAF1EB',
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 15,
@@ -664,10 +666,10 @@ const styles = StyleSheet.create({
     fontFamily: HomeFonts.regular,
     fontSize: 17,
     color: PraaniTheme.ink,
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#1B2E26',
+    borderColor: '#EAF1EB',
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
@@ -696,7 +698,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: PraaniTheme.border,
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -736,7 +738,7 @@ const styles = StyleSheet.create({
   hero: { width: '100%', marginBottom: 8, position: 'relative' },
   brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   brandName: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: 22,
     color: PraaniTheme.primary,
   },
@@ -747,7 +749,7 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     marginTop: 22,
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: 32,
     lineHeight: 38,
     color: PraaniTheme.ink,
@@ -764,7 +766,7 @@ const styles = StyleSheet.create({
     height: 4,
     width: 72,
     borderRadius: 4,
-    backgroundColor: '#1B2E26',
+    backgroundColor: '#EAF1EB',
     overflow: 'hidden',
   },
   progressFill: {

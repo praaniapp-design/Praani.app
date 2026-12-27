@@ -1,9 +1,9 @@
 import React from 'react'
 import { TouchableOpacity, StyleSheet, Platform, ViewStyle } from 'react-native'
 import type { ComponentProps } from 'react'
-import YogaTheme from '../../constants/YogaTheme'
+import YogaTheme from '../../constants/night/YogaTheme'
 import YogaSessionTheme from '../../constants/YogaSessionTheme'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
+import { PraaniTheme } from '../../constants/night/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 export interface SessionHeaderButtonProps {

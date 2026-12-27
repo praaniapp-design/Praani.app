@@ -11,6 +11,7 @@ import { AccountSection } from '../../components/billing/AccountSection'
 import { MembershipPitchCard } from '../../components/billing/MembershipPitchCard'
 import { EarbudsGiftRow } from '../../components/earbuds/promo/EarbudsGiftRow'
 import { useEarbudsPromo } from '../../hooks/useEarbudsPromo'
+import { SoFarCard } from '../../components/membership/SoFarCard'
 import { HabitGlassCard } from '../../components/habits/HabitGlassCard'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Icon } from '../../components/ui/Icon'
@@ -240,11 +241,7 @@ export default function ProfileScreen({ navigation }: Props) {
         })
       )
 
-      const validUntil = resolveMembershipValidUntil({
-        plan,
-        periodEnd: payment?.periodEnd ?? null,
-        paidAt: payment?.paidAt ?? null,
-      })
+      const validUntil = resolveMembershipValidUntil(payment?.periodEnd)
 
       if (validUntil) {
         setExpiresLabel(formatMembershipValidUntil(validUntil))
@@ -299,9 +296,13 @@ export default function ProfileScreen({ navigation }: Props) {
 
   // Preview-only QA (never on praani.app): localStorage praani_qa_name_sheet=1 opens the sheet.
   React.useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return
+    }
     try {
-      if (/praani\.app$/.test(window.location.hostname)) return
+      if (/praani\.app$/.test(window.location.hostname)) {
+        return
+      }
       if (window.localStorage.getItem('praani_qa_name_sheet') === '1') {
         setNameDraft('Priya Raman')
         setNameSheet('download')
@@ -313,7 +314,9 @@ export default function ProfileScreen({ navigation }: Props) {
 
   const onEditReceiptName = async () => {
     const supabase = getSupabase()
-    if (!supabase) return
+    if (!supabase) {
+      return
+    }
     const state = await fetchBillingName(supabase)
     setNameDraft(state.name ?? state.suggested ?? displayName?.trim() ?? '')
     setNameError(null)
@@ -322,7 +325,9 @@ export default function ProfileScreen({ navigation }: Props) {
 
   const onSubmitName = async (name: string) => {
     const supabase = getSupabase()
-    if (!supabase) return
+    if (!supabase) {
+      return
+    }
     setNameBusy(true)
     setNameError(null)
     try {
@@ -355,7 +360,7 @@ export default function ProfileScreen({ navigation }: Props) {
   return (
     <View style={styles.root}>
       <LinearGradient
-        colors={['#1D3A2E', 'rgba(11,20,17,0)']}
+        colors={['#E3EFE6', 'rgba(11,20,17,0)']}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 420 }}
         pointerEvents="none"
       />
@@ -413,6 +418,12 @@ export default function ProfileScreen({ navigation }: Props) {
             </View>
           ) : null}
 
+          <SoFarCard
+            member={isPro}
+            onRecap={() => openMain().navigate('Recap')}
+            onPlay={(trackId) => openMain().navigate('MomentHome', { trackId })}
+          />
+
           <Text style={styles.sectionLabel}>Preferences</Text>
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
@@ -446,7 +457,7 @@ export default function ProfileScreen({ navigation }: Props) {
           <HabitGlassCard style={styles.listCard}>
             <ProfileRow
               icon="help-circle-outline"
-              title={P.support}
+              title={P.help}
               subtitle="FAQs and account help."
               onPress={() => openMain().navigate('Support')}
             />
@@ -499,7 +510,7 @@ export default function ProfileScreen({ navigation }: Props) {
               testID="profile-logout"
               style={({ pressed }) => [styles.logoutBtn, pressed && { opacity: 0.85 }]}
             >
-              <Icon name="log-out-outline" size={18} color="#E9C98B" />
+              <Icon name="log-out-outline" size={18} color="#8A5A12" />
               <Text style={styles.logoutT}>Log out</Text>
             </Pressable>
           ) : null}
@@ -547,10 +558,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(233,201,139,.45)',
-    backgroundColor: 'rgba(233,201,139,.06)',
+    borderColor: 'rgba(168,112,28,0.45)',
+    backgroundColor: 'rgba(168,112,28,0.06)',
   },
-  logoutT: { color: '#E9C98B', fontFamily: 'Inter_600SemiBold', fontSize: 15, letterSpacing: 0.2 },
+  logoutT: { color: '#8A5A12', fontFamily: 'Inter_600SemiBold', fontSize: 15, letterSpacing: 0.2 },
   root: { flex: 1, backgroundColor: PraaniTheme.canvas },
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 24, paddingTop: 32 },
@@ -580,7 +591,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     marginBottom: 18,
     borderColor: PraaniTheme.line,
-    backgroundColor: 'rgba(238,243,238,0.06)',
+    backgroundColor: 'rgba(16,48,36,0.06)',
   },
   statusHeroCard: {
     backgroundColor: PraaniTheme.card,
@@ -603,7 +614,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(238,243,238,0.04)',
+    backgroundColor: 'rgba(16,48,36,0.04)',
     padding: 12,
     borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
@@ -663,7 +674,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 14,
-    backgroundColor: 'rgba(238,243,238,0.04)',
+    backgroundColor: 'rgba(16,48,36,0.04)',
     alignItems: 'center',
     justifyContent: 'center',
   },

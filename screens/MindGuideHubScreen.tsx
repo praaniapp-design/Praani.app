@@ -115,6 +115,7 @@ function Chip({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
+      aria-pressed={active}
     >
       <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
     </Pressable>
@@ -184,7 +185,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: PraaniTheme.sub,
   },
-  chipTextActive: { color: '#0B1411' },
+  chipTextActive: { color: '#FFFFFF' },
   grid: { gap: 10 },
   tile: {
     flexDirection: 'row',

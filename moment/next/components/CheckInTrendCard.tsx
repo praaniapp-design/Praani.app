@@ -31,7 +31,7 @@ export function CheckInTrendCard() {
   return (
     <View style={s.wrap} testID="progress-checkin-trend">
       <LinearGradient
-        colors={['rgba(233,201,139,0.10)', 'rgba(20,35,29,0.0)']}
+        colors={['rgba(168,112,28,0.1)', 'rgba(255,255,255,0)']}
         style={StyleSheet.absoluteFill}
       />
       <View style={s.head}>
@@ -114,7 +114,7 @@ const s = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: C.surface,
     borderWidth: 1,
-    borderColor: 'rgba(233,201,139,0.2)',
+    borderColor: 'rgba(168,112,28,0.2)',
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cta: {

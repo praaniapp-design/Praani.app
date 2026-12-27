@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   title: {
-    fontFamily: DisplayFonts.bold,
+    fontFamily: DisplayFonts.regular,
     fontSize: PraaniTheme.type.title.fontSize,
     lineHeight: PraaniTheme.type.title.lineHeight,
     color: PraaniTheme.ink,

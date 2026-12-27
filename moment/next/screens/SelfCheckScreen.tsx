@@ -150,6 +150,7 @@ export default function SelfCheckScreen(): React.ReactElement {
                       onPress={() => setAns((a) => a.map((v, i) => (i === qi ? oi : v)))}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: on }}
+                      aria-checked={on}
                       accessibilityLabel={o}
                       testID={`sc-${qi}-${oi}`}
                       style={[s.opt, on && s.optOn]}
@@ -178,7 +179,9 @@ export default function SelfCheckScreen(): React.ReactElement {
             kind={done ? 'primary' : 'secondary'}
             testID="selfcheck-see"
             onPress={() => {
-              if (!done) return
+              if (!done) {
+                return
+              }
               const r = kind === 'who5' ? scoreWho5(ans as number[]) : scorePhq4(ans as number[])
               void addSelfCheck({ kind, at: Date.now(), score: r.score, band: r.band })
               setRes(r)
@@ -213,7 +216,7 @@ export default function SelfCheckScreen(): React.ReactElement {
               <View
                 style={[
                   s.orb,
-                  { backgroundColor: k === 'who5' ? C.accentSoft : 'rgba(233,201,139,0.14)' },
+                  { backgroundColor: k === 'who5' ? C.accentSoft : 'rgba(168,112,28,0.14)' },
                 ]}
               >
                 <Text

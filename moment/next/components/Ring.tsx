@@ -3,9 +3,7 @@ import React from 'react'
 import { View } from 'react-native'
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg'
 import { Text } from '../../../components/ds'
-import Theme from '../../../constants/theme'
-
-const C = Theme.color
+import { usePalette } from '../../../components/ds/tone'
 
 export function Ring({
   frac,
@@ -20,6 +18,7 @@ export function Ring({
   size?: number
   tone?: 'accent' | 'warm'
 }) {
+  const C = usePalette()
   const r = size / 2 - 14
   const circ = 2 * Math.PI * r
   const col = tone === 'warm' ? C.warm : C.accent

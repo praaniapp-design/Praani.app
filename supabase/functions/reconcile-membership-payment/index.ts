@@ -133,7 +133,6 @@ Deno.serve(async (req) => {
     existing: open,
     activeOther: activeOther ?? null,
     now,
-    membershipPlan: open.plan,
   })
   if (plan.kind !== 'capture' && plan.kind !== 'duplicate') {
     return json({ state: 'pending', orderId: open.razorpay_order_id })

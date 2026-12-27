@@ -1,5 +1,5 @@
 /**
- * Studio bottom chrome — Home · Sounds · Moment FAB · Progress · You.
+ * Studio bottom chrome — Home · Explore · Moment FAB · Progress · You.
  * Light surface matching premium design system. Center FAB = Moment (forest green).
  * Walk is reachable from Home modality row + Daily Flow, not this center slot.
  */
@@ -19,13 +19,13 @@ import type { IconName } from '../ui/Icon'
 import { MomentCenterButton } from './WalkCenterButton'
 import { useEarbudsPromo } from '../../hooks/useEarbudsPromo'
 
-export type StudioTabId = 'Home' | 'Sound' | 'Moment' | 'Progress' | 'Profile'
+export type StudioTabId = 'Home' | 'Explore' | 'Moment' | 'Progress' | 'Profile'
 
 type SideTab = Exclude<StudioTabId, 'Moment'>
 
 const TAB_META: Record<SideTab, { label: string; icon: IconName; iconActive: IconName }> = {
   Home: { label: 'Home', icon: 'home-outline', iconActive: 'home' },
-  Sound: { label: 'Sounds', icon: 'headset-outline', iconActive: 'headset-outline' },
+  Explore: { label: 'Explore', icon: 'compass-outline', iconActive: 'compass' },
   Progress: { label: 'Progress', icon: 'stats-chart-outline', iconActive: 'stats-chart' },
   Profile: { label: 'You', icon: 'person-outline', iconActive: 'person' },
 }
@@ -66,7 +66,7 @@ export function StudioTabBarView({
     const color = dark
       ? isFocused
         ? '#8FD1A8'
-        : 'rgba(225,236,226,.58)'
+        : 'rgba(225,236,226,.62)'
       : isFocused
       ? STUDIO_TAB_ACCENT
       : STUDIO_TAB_INACTIVE
@@ -77,6 +77,7 @@ export function StudioTabBarView({
         key={name}
         accessibilityRole="button"
         accessibilityState={isFocused ? { selected: true } : {}}
+        aria-current={isFocused ? 'page' : undefined}
         accessibilityLabel={meta.label}
         onPress={() => {
           if (Platform.OS !== 'web') {
@@ -111,7 +112,7 @@ export function StudioTabBarView({
       <View style={[styles.surface, dark && styles.surfaceDark]}>
         <View style={[styles.row, { paddingBottom: bottomPad, minHeight: panelHeight }]}>
           {renderTab('Home')}
-          {renderTab('Sound')}
+          {renderTab('Explore')}
           <View style={styles.centerSlot}>
             {visible ? (
               <>
@@ -120,7 +121,7 @@ export function StudioTabBarView({
                   style={[
                     styles.centerLabel,
                     focused === 'Moment' && styles.centerLabelOn,
-                    dark && { color: focused === 'Moment' ? '#8FD1A8' : 'rgba(225,236,226,.58)' },
+                    dark && { color: focused === 'Moment' ? '#8FD1A8' : 'rgba(225,236,226,.62)' },
                   ]}
                 >
                   Moment
@@ -146,9 +147,9 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 5,
-    backgroundColor: '#E9C98B',
+    backgroundColor: '#8A5A12',
     borderWidth: 1.5,
-    borderColor: '#0F1C17',
+    borderColor: '#EDF2ED',
   },
   root: {
     position: 'absolute',
@@ -183,12 +184,12 @@ const styles = StyleSheet.create({
   },
   surfaceDark: {
     backgroundColor: 'rgba(8,20,16,.78)',
-    borderTopColor: 'rgba(207,230,213,.14)',
+    borderTopColor: 'rgba(225,236,226,.14)',
     ...Platform.select({
       web: {
         backdropFilter: 'blur(18px) saturate(140%)',
         WebkitBackdropFilter: 'blur(18px) saturate(140%)',
-        boxShadow: '0 -10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(207,230,213,.08)',
+        boxShadow: '0 -10px 40px rgba(5,10,8,.4), inset 0 1px 0 rgba(255,255,255,.06)',
       },
       default: {},
     }),

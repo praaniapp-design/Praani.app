@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Image, ScrollView, StyleSheet, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
-import { Button, PressScale, Text } from '../../../components/ds'
+import { Button, Night, PressScale, Text } from '../../../components/ds'
 import Theme from '../../../constants/theme'
 import { STRETCHES, STRETCH_TOTAL_SEC } from '../content/stretches'
 import { BREAKS, progress, startTimer, tick, type TimerState } from '../logic/breakTimer'
@@ -20,7 +20,9 @@ function useCountdown() {
   const [t, setT] = useState<TimerState | null>(null)
   const id = useRef<ReturnType<typeof setInterval> | null>(null)
   const stop = useCallback(() => {
-    if (id.current) clearInterval(id.current)
+    if (id.current) {
+      clearInterval(id.current)
+    }
     id.current = null
   }, [])
   const start = useCallback(
@@ -32,7 +34,9 @@ function useCountdown() {
     [stop]
   )
   useEffect(() => {
-    if (t && !t.running) stop()
+    if (t && !t.running) {
+      stop()
+    }
   }, [t, stop])
   useFocusEffect(useCallback(() => () => stop(), [stop]))
   useEffect(() => stop, [stop])
@@ -53,9 +57,9 @@ function RingTimer({ t, size = 132 }: { t: TimerState; size?: number }) {
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke="rgba(238,243,238,0.12)"
+          stroke="rgba(16,48,36,0.12)"
           strokeWidth={5}
-          fill="rgba(11,20,17,0.55)"
+          fill="#FFFFFF"
         />
         <Circle
           cx={size / 2}
@@ -166,7 +170,9 @@ export default function StretchesScreen(): React.ReactElement {
               if (last) {
                 cd.clear()
                 setIdx(null)
-              } else open(idx + 1)
+              } else {
+                open(idx + 1)
+              }
             }}
           />
           <Button
@@ -202,20 +208,22 @@ export default function StretchesScreen(): React.ReactElement {
             >
               <Image source={x.image} style={s.fill} resizeMode="cover" accessible={false} />
               <LinearGradient
-                colors={['rgba(11,20,17,0)', 'rgba(11,20,17,0.95)']}
+                colors={['rgba(11,20,17,0)', 'rgba(11,20,17,0.8)', 'rgba(11,20,17,0.95)']}
                 style={s.cardFade}
               />
-              <View style={s.cardText}>
-                <Text variant="eyebrow" tone="accent">
-                  {x.area}
-                </Text>
-                <Text variant="heading" style={{ fontSize: 18, lineHeight: 23, marginTop: 4 }}>
-                  {x.title}
-                </Text>
-                <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
-                  {x.hold} seconds
-                </Text>
-              </View>
+              <Night>
+                <View style={s.cardText}>
+                  <Text variant="eyebrow" tone="accent">
+                    {x.area}
+                  </Text>
+                  <Text variant="heading" style={{ fontSize: 18, lineHeight: 23, marginTop: 4 }}>
+                    {x.title}
+                  </Text>
+                  <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+                    {x.hold} seconds
+                  </Text>
+                </View>
+              </Night>
             </PressScale>
           ))}
         </ScrollView>
@@ -242,7 +250,7 @@ export default function StretchesScreen(): React.ReactElement {
               style={s.breakCard}
             >
               <LinearGradient
-                colors={b.id === 'eyes' ? ['#1D3A2E', '#14231D'] : ['#2A2A1E', '#14231D']}
+                colors={b.id === 'eyes' ? ['#E3EFE6', '#FFFFFF'] : ['#FBF1DE', '#FFFFFF']}
                 style={StyleSheet.absoluteFill}
               />
               <View style={[s.breakDot, { borderColor: b.id === 'eyes' ? C.accent : C.warm }]}>
@@ -284,7 +292,7 @@ const s = StyleSheet.create({
     borderColor: C.hairline,
     backgroundColor: C.surface,
   },
-  cardFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '34%' },
+  cardFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '46%' },
   cardText: { position: 'absolute', left: 14, right: 14, bottom: 14 },
   bigArt: {
     width: '100%',
@@ -325,7 +333,7 @@ const s = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(11,20,17,0.4)',
+    backgroundColor: '#FFFFFF',
   },
   breakGlow: {
     width: 220,
@@ -333,8 +341,8 @@ const s = StyleSheet.create({
     borderRadius: 110,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(143,209,168,0.06)',
+    backgroundColor: 'rgba(27,107,77,0.042)',
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.18)',
+    borderColor: 'rgba(27,107,77,0.13)',
   },
 })

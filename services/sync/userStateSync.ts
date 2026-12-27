@@ -16,6 +16,7 @@ import {
   setSyncError,
   setSyncStatus,
 } from '../../redux/syncSlice'
+import { hasConsent } from '../privacy/consent'
 import { mergeSliceState } from './mergeUserState'
 
 /**
@@ -150,7 +151,8 @@ export async function pushUserState(
   getState: () => RootState,
   slices: readonly SyncSliceName[] = SYNC_SLICES
 ): Promise<void> {
-  if (!isBillingConfigured() || slices.length === 0) {
+  // Withdrawing the sync consent in the Trust centre stops every upload, not only the daily totals.
+  if (!isBillingConfigured() || slices.length === 0 || !hasConsent('sync')) {
     return
   }
   const supabase = getSupabase()

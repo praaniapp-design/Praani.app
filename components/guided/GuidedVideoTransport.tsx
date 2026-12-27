@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { GuidedSessionTheme } from '../../constants/GuidedSessionTheme'
-import { PraaniTheme } from '../../constants/HomeStudioTheme'
+import { PraaniTheme } from '../../constants/night/HomeStudioTheme'
 import { NumericFonts } from '../../constants/HomeTypography'
 import { Icon } from '../ui/Icon'
 
@@ -117,6 +117,9 @@ export function GuidedVideoTransport({
           accessibilityRole="adjustable"
           accessibilityLabel="Seek"
           accessibilityValue={{ now: Math.round(progress * 100), min: 0, max: 100 }}
+          aria-valuenow={Math.round(progress * 100)}
+          aria-valuemin={0}
+          aria-valuemax={100}
         >
           <View style={styles.barTrack}>
             <View style={[styles.barFill, { width: `${progress * 100}%` }]} />
@@ -189,6 +192,9 @@ export function GuidedVideoTransport({
                 accessibilityRole="adjustable"
                 accessibilityLabel="Volume"
                 accessibilityValue={{ now: shownVolume, min: 0, max: 100 }}
+                aria-valuenow={shownVolume}
+                aria-valuemin={0}
+                aria-valuemax={100}
                 {...volumePan.panHandlers}
               >
                 <View style={styles.volumeTrack}>

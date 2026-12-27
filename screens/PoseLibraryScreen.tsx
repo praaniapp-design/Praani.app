@@ -25,6 +25,7 @@ import YogaTheme from '../constants/YogaTheme'
 import { HomeFonts } from '../constants/HomeTypography'
 import type { MainStackParamList } from '../types'
 import type { YogaPose } from '../data/yoga-types'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   route: RouteProp<MainStackParamList, 'PoseLibrary'>
@@ -95,7 +96,7 @@ export const PoseLibraryScreen: React.FC<Props> = ({ route, navigation }) => {
   const listHeader = (
     <>
       <View style={styles.header}>
-        <HeaderBackButton onPress={() => navigation.goBack()} />
+        <HeaderBackButton onPress={() => goBackOrHome(navigation as never)} />
         <Text style={styles.title}>{screenTitle}</Text>
         <Text style={styles.count}>{poses.length} poses</Text>
       </View>
@@ -151,9 +152,9 @@ const styles = StyleSheet.create({
   listFlex: { flex: 1 },
   header: { padding: YogaTheme.spacing.lg, paddingBottom: 8 },
   title: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 26,
-    color: '#EEF3EE',
+    color: '#10271E',
     letterSpacing: -0.4,
     marginTop: 8,
   },
@@ -189,9 +190,9 @@ const styles = StyleSheet.create({
   thumb: { width: 52, height: 52, marginRight: 12 },
   rowText: { flex: 1 },
   rowTitle: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 16,
-    color: '#EEF3EE',
+    color: '#10271E',
   },
   rowMeta: {
     fontFamily: HomeFonts.medium,

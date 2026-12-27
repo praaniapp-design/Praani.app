@@ -1,9 +1,9 @@
 import React from 'react'
 import { StyleSheet, Text as RNText, TextProps } from 'react-native'
 import Theme from '../../constants/theme'
+import { usePalette } from './tone'
 
 type Variant = 'display' | 'title' | 'heading' | 'body' | 'caption' | 'eyebrow' | 'price'
-const C = Theme.color
 
 /** Design-system text. Fraunces for display/title/heading/price, Inter for the rest. */
 export function Text({
@@ -17,6 +17,7 @@ export function Text({
   tone?: 'primary' | 'secondary' | 'accent' | 'warm' | 'onAccent'
   italic?: boolean
 }) {
+  const C = usePalette()
   const color = {
     primary: C.textPrimary,
     secondary: C.textSecondary,

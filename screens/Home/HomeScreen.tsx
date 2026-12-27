@@ -1,8 +1,6 @@
 /**
- * Home v3 — Evergreen Night. Reads as the app at a glance: a hero for the one reset to do right now
- * (with the 3-tap "What's on your mind?" inside it), then "Your practices" (Breathe, Yoga, Walk) as
- * three rich cards, the workday moments as a snapping row, and the person's own week.
- * No sphere (it lives on Moment). Built on the design system in components/ds; no new colours.
+ * Home. One thing to do right now, the day's plan, then the workday moments, practices, today's read and
+ * the way into the full library. Light canvas, real photography, one strong action per block.
  */
 import { useFocusEffect, useIsFocused } from '@react-navigation/native'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
@@ -10,7 +8,15 @@ import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { BillingSyncErrorStrip } from '../../components/billing/BillingSyncErrorStrip'
 import { MobileVerifyNudgeStrip } from '../../components/billing/MobileVerifyNudgeStrip'
 import { PraaniLogo } from '../../components/brand/PraaniLogo'
-import { Card, PressScale, Screen, Text, useEntrance } from '../../components/ds'
+import {
+  Card,
+  PhotoTile,
+  PressScale,
+  Screen,
+  SectionHead,
+  Text,
+  useEntrance,
+} from '../../components/ds'
 import Theme from '../../constants/theme'
 import { useAppDispatch } from '../../hooks/useAppDispatch'
 import { useAppSelector } from '../../hooks/useAppSelector'
@@ -36,7 +42,7 @@ import { MomentRail } from '../../moment/components/MomentRail'
 import { programStatus } from '../../moment/logic/programs'
 import { proofChips, resetStreak } from '../../moment/logic/proof'
 import { pickReason } from '../../moment/logic/reason'
-import { pickReset } from '../../moment/logic/routeReset'
+import { availableAt, pickReset } from '../../moment/logic/routeReset'
 import { loadPrograms, type ProgramState } from '../../moment/state/programStore'
 import {
   doneTodaySet,
@@ -58,7 +64,7 @@ import { PracticeCards } from '../../components/home/v3/PracticeCards'
 import { ProgramCard } from '../../components/home/v3/ProgramCard'
 import { WeekStrip } from '../../components/home/v3/WeekStrip'
 import { homeProgramCopy } from '../../components/home/v2/HomeProgramCard'
-import { HOME_ART, HomeBackdrop, daypart } from '../../components/home/v3/HomeBackdrop'
+import { HOME_ART, daypart } from '../../components/home/v3/HomeBackdrop'
 import {
   BookendCard,
   DeskDueCard,
@@ -67,10 +73,18 @@ import {
 } from '../../moment/next/components/HomeNext'
 import { warmMomentTracks } from '../../moment/next/components/MomentNowFlow'
 import { useDeskTimer } from '../../moment/next/components/useDeskTimer'
-import { bookendNow, doneBookend, fmtClock } from '../../moment/next/logic/bookends'
+import { bookendNow, doneBookend, fmtClock, workDayKey } from '../../moment/next/logic/bookends'
+import type { CheckIn } from '../../moment/next/logic/checkin'
+import { todayPlan, type PlanStep } from '../../moment/next/logic/todayPlan'
+import { LibraryCard, PromiseStrip } from '../../components/home/v3/HomeFooter'
+import { readForNow, readMinutes } from '../../content/reads'
+import { TodayPlanCard } from '../../components/home/v3/TodayPlanCard'
+import { loadActivity, type ActivityEntry } from '../../moment/logic/activityStreak'
+import { RESET_BY_ID } from '../../moment/content/resets'
 import {
   DEFAULT_SHIFT,
   loadBookends,
+  loadCheckIns,
   loadShift,
   type BookendEntry,
   type Shift,
@@ -95,21 +109,6 @@ function Rise({ i, children, style }: { i: number; children: React.ReactNode; st
   return <Animated.View style={[a, style]}>{children}</Animated.View>
 }
 
-function SectionHead({ title, sub }: { title: string; sub?: string }) {
-  return (
-    <View style={s.head}>
-      <Text variant="heading" accessibilityRole="header" style={s.headTitle}>
-        {title}
-      </Text>
-      {sub ? (
-        <Text variant="caption" tone="secondary">
-          {sub}
-        </Text>
-      ) : null}
-    </View>
-  )
-}
-
 export default function HomeScreen(): React.ReactElement {
   const dispatch = useAppDispatch()
   const { displayName } = useEntitlements()
@@ -122,6 +121,8 @@ export default function HomeScreen(): React.ReactElement {
   const [due, setDue] = useState<Reminder | null>(null)
   const [shift, setShift] = useState<Shift>(DEFAULT_SHIFT)
   const [bookends, setBookends] = useState<BookendEntry[]>([])
+  const [checkins, setCheckins] = useState<CheckIn[]>([])
+  const [activity, setActivity] = useState<ActivityEntry[]>([])
   const [focusTick, setFocusTick] = useState(0)
   const deskDue = useDeskTimer(focusTick)
 
@@ -133,6 +134,8 @@ export default function HomeScreen(): React.ReactElement {
       void dueOnOpen(qaNow() ?? new Date()).then(setDue)
       void loadShift().then(setShift)
       void loadBookends().then(setBookends)
+      void loadCheckIns().then(setCheckins)
+      void loadActivity().then(setActivity)
       setFocusTick((t) => t + 1)
     }, [])
   )
@@ -166,7 +169,9 @@ export default function HomeScreen(): React.ReactElement {
   const focused = useIsFocused()
   useEffect(() => {
     // Only on a settled, focused Home (never over onboarding or another screen).
-    if (!focused || promo !== 'join' || !spotlightDue()) return
+    if (!focused || promo !== 'join' || !spotlightDue()) {
+      return
+    }
     const t = setTimeout(() => {
       markSpotlightShown()
       setSpot(true)
@@ -193,6 +198,41 @@ export default function HomeScreen(): React.ReactElement {
   const openMoment = (trackId: string) => navigateMain('MomentHome', { trackId })
   const openCourse = () => navigateMain('Program', { programId: program.id })
   const dur = fmtDuration(pick.hero.duration_sec)
+  const plan = useMemo(
+    () =>
+      todayPlan({
+        now,
+        shift,
+        log,
+        bookends,
+        checkins,
+        activity,
+        pick: { id: pick.hero.id, title: pick.hero.title },
+        playable: (id) => {
+          const t = RESET_BY_ID[id]
+          return t && availableAt(t, now) && canPlayReset(id, entitlement) ? t.title : null
+        },
+      }),
+    [now, shift, log, bookends, checkins, activity, pick, entitlement]
+  )
+  const minutesToday = useMemo(() => {
+    const day = workDayKey(shift, now)
+    const sec = log
+      .filter((e) => workDayKey(shift, new Date(e.at)) === day)
+      .reduce((n, e) => n + (e.sec ?? RESET_BY_ID[e.id]?.duration_sec ?? 0), 0)
+    return Math.round(sec / 60)
+  }, [log, now, shift])
+  const openStep = (st: PlanStep) => {
+    if (st.id === 'start' || st.id === 'close') {
+      navigateMain('Bookend', { kind: st.id })
+    } else if (st.id === 'checkin') {
+      navigateMain('EnergyCheckIn')
+    } else if (st.id === 'sleep') {
+      navigateMain('SleepKit')
+    } else if (st.trackId) {
+      openMoment(st.trackId)
+    }
+  }
   const courseLine =
     pst.enrolled && !pst.complete
       ? `Day ${pst.current ?? pst.doneCount} of ${pst.total} · ${program.title}`
@@ -226,6 +266,7 @@ export default function HomeScreen(): React.ReactElement {
   const dueMoment = due ? REMINDER_MOMENTS.find((m) => m.id === due.momentId) : undefined
   const clockChip = `For your ${reason.picked.replace(/^.*for your /i, '')}`
   const glyph = timeGlyphFor(now.getHours())
+  const read = useMemo(() => readForNow(now), [now])
 
   const bk = bookendNow(shift, now)
   const showBookend = !!bk && !doneBookend(bookends, bk, shift, now)
@@ -270,7 +311,6 @@ export default function HomeScreen(): React.ReactElement {
     <View style={{ flex: 1 }} testID="home-v3">
       <Screen>
         <View style={[s.col, wide && s.colWide]}>
-          <HomeBackdrop now={now} />
           <Rise i={0}>{header}</Rise>
           {dueMoment ? (
             <Rise i={1} style={{ marginTop: 20 }}>
@@ -301,11 +341,11 @@ export default function HomeScreen(): React.ReactElement {
               {hello}
             </Text>
             <Text variant="body" tone="secondary" style={s.tagline}>
-              Mental wellness for your workday.
+              A calmer workday, a minute at a time.
             </Text>
           </Rise>
 
-          {promo !== 'none' ? (
+          {promo === 'claim' ? (
             <Rise i={2} style={{ marginTop: 18 }}>
               <EarbudsHomeBanner
                 state={promo}
@@ -314,14 +354,6 @@ export default function HomeScreen(): React.ReactElement {
               />
             </Rise>
           ) : null}
-
-          <Rise i={2} style={{ marginTop: 14 }}>
-            <HomeInstallCard />
-          </Rise>
-
-          <Rise i={2} style={{ marginTop: 18 }}>
-            <MomentButton onPress={() => navigateMain('MomentNow')} />
-          </Rise>
 
           {deskDue ? (
             <Rise i={2} style={{ marginTop: 12 }}>
@@ -332,8 +364,17 @@ export default function HomeScreen(): React.ReactElement {
             </Rise>
           ) : null}
 
-          <Rise i={2} style={{ marginTop: 14 }}>
-            {bookendCard ?? hero}
+          <Rise i={2} style={{ marginTop: 20 }}>
+            {hero}
+          </Rise>
+          {bookendCard ? (
+            <Rise i={2} style={{ marginTop: 12 }}>
+              {bookendCard}
+            </Rise>
+          ) : null}
+
+          <Rise i={2} style={{ marginTop: 12 }}>
+            <MomentButton onPress={() => navigateMain('MomentNow')} />
           </Rise>
 
           {courseFocal ? (
@@ -355,8 +396,21 @@ export default function HomeScreen(): React.ReactElement {
             </Rise>
           ) : null}
 
+          <Rise i={3} style={{ marginTop: 14 }}>
+            <TodayPlanCard steps={plan} minutesToday={minutesToday} onOpen={openStep} />
+          </Rise>
+
           <Rise i={3} style={s.section}>
-            <SectionHead title="Your practices" sub="Breathe, move or step out. Any time of day." />
+            <MomentRail onOpen={openMoment} wide={wide} />
+          </Rise>
+
+          <Rise i={3} style={s.section}>
+            <SectionHead
+              title="Your practices"
+              sub="Breathe, move or step out. Any time of day."
+              action="Explore all"
+              onAction={() => navigateMain('Main', { screen: 'Explore' })}
+            />
             <PracticeCards
               now={now}
               wide={wide}
@@ -368,12 +422,35 @@ export default function HomeScreen(): React.ReactElement {
           </Rise>
 
           <Rise i={4} style={s.section}>
-            <SectionHead title="For your workday" sub="Small tools for the moments in between." />
-            <ToolsRow now={now} onOpen={(id) => navigateMain(id)} />
+            <SectionHead
+              title="Today’s read"
+              action="All reads"
+              onAction={() => navigateMain('Reads')}
+            />
+            <PhotoTile
+              image={read.image}
+              title={read.title}
+              sub={read.dek}
+              meta={`${read.topic} · ${readMinutes(read)} min`}
+              photoHeight={wide ? 260 : 170}
+              onPress={() => navigateMain('Read', { readId: read.id })}
+              testID="home-read"
+            />
           </Rise>
 
+          {promo === 'join' ? (
+            <Rise i={4} style={s.section}>
+              <EarbudsHomeBanner
+                state={promo}
+                onJoin={joinFromPromo}
+                onClaim={() => navigateMain('HeadphoneClaim')}
+              />
+            </Rise>
+          ) : null}
+
           <Rise i={4} style={s.section}>
-            <MomentRail onOpen={openMoment} wide={wide} />
+            <SectionHead title="For your workday" sub="Small tools for the moments in between." />
+            <ToolsRow now={now} onOpen={(id) => navigateMain(id)} />
           </Rise>
 
           {log.length > 0 || (showProgram && !courseFocal) ? (
@@ -413,6 +490,16 @@ export default function HomeScreen(): React.ReactElement {
             </Rise>
           ) : null}
 
+          <Rise i={6} style={s.section}>
+            <LibraryCard onPress={() => navigateMain('Main', { screen: 'Explore' })} />
+          </Rise>
+          <Rise i={6} style={{ marginTop: 14 }}>
+            <HomeInstallCard />
+          </Rise>
+          <Rise i={6} style={{ marginTop: 14 }}>
+            <PromiseStrip onOpen={() => navigateMain('Trust')} />
+          </Rise>
+
           <View style={{ marginTop: 24 }}>
             <BillingSyncErrorStrip />
             {showMobileNudge && !previewSoftGates && !phoneTrust.isTrustedOnThisInstall ? (
@@ -439,15 +526,13 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(233,201,139,.28)',
+    borderColor: 'rgba(168,112,28,0.28)',
     justifyContent: 'center',
   },
   intro: { marginTop: 20 },
-  hello: { fontSize: 26, lineHeight: 32 },
+  hello: { fontSize: 32, lineHeight: 38 },
   tagline: { marginTop: 6 },
-  section: { marginTop: 28 },
-  head: { marginBottom: 12 },
-  headTitle: { fontSize: 22, lineHeight: 28, marginBottom: 2 },
+  section: { marginTop: 36 },
   nowRow: {
     flexDirection: 'row',
     alignItems: 'center',

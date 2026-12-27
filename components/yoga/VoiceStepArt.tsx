@@ -1,6 +1,6 @@
 import React from 'react'
 import { Image, StyleSheet, View } from 'react-native'
-import Theme from '../../constants/theme'
+import Theme from '../../constants/night/theme'
 import { Text } from '../ds'
 import { PoseIllustration } from './PoseIllustration'
 import { STRETCH_STILLS } from '../../data/yoga/voice/stretchStills'

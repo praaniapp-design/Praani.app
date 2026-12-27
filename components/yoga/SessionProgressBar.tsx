@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, StyleSheet, Animated } from 'react-native'
-import YogaTheme from '../../constants/YogaTheme'
+import YogaTheme from '../../constants/night/YogaTheme'
 
 interface Props {
   progress: number

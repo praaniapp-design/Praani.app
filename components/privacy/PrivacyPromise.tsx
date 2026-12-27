@@ -29,7 +29,7 @@ export const PRIVACY_POINTS = [
 ]
 
 export function PrivacyMark({ dark }: { dark?: boolean }) {
-  const ink = dark ? '#8FD1A8' : '#3F6F58'
+  const ink = dark ? '#1B6B4D' : '#3F6F58'
   return (
     <View style={[st.mark, dark ? st.markDark : st.markLight]}>
       <Svg width={30} height={30} viewBox="0 0 30 30">
@@ -83,7 +83,7 @@ export function PrivacyPromise({
               dark ? st.rowDark : st.rowLight,
             ]}
           >
-            <View style={[st.dot, { backgroundColor: dark ? '#8FD1A8' : '#8FD1A8' }]} />
+            <View style={[st.dot, { backgroundColor: dark ? '#1B6B4D' : '#1B6B4D' }]} />
             <View style={{ flex: 1 }}>
               <Text style={[st.rt, { color: ink }]}>{p.t}</Text>
               <Text style={[st.rs, { color: muted }]}>{p.s}</Text>
@@ -106,8 +106,8 @@ const st = StyleSheet.create({
     marginBottom: 20,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  markLight: { backgroundColor: 'rgba(238,243,238,0.06)', borderColor: 'rgba(143,209,168,0.18)' },
-  markDark: { backgroundColor: 'rgba(255,255,255,.05)', borderColor: 'rgba(225,236,226,.2)' },
+  markLight: { backgroundColor: 'rgba(16,48,36,0.06)', borderColor: 'rgba(27,107,77,0.13)' },
+  markDark: { backgroundColor: 'rgba(16,48,36,0.05)', borderColor: 'rgba(16,48,36,0.2)' },
   h: {
     fontFamily: 'Fraunces_400Regular',
     fontSize: 32,
@@ -130,8 +130,8 @@ const st = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
-  listLight: { backgroundColor: 'rgba(238,243,238,0.06)', borderColor: 'rgba(220,235,225,.1)' },
-  listDark: { backgroundColor: 'rgba(255,255,255,.04)', borderColor: 'rgba(225,236,226,.14)' },
+  listLight: { backgroundColor: 'rgba(16,48,36,0.06)', borderColor: 'rgba(16,48,36,0.1)' },
+  listDark: { backgroundColor: 'rgba(16,48,36,0.04)', borderColor: 'rgba(16,48,36,0.14)' },
   row: {
     flexDirection: 'row',
     gap: 12,
@@ -139,8 +139,8 @@ const st = StyleSheet.create({
     paddingHorizontal: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  rowLight: { borderBottomColor: 'rgba(220,235,225,.08)' },
-  rowDark: { borderBottomColor: 'rgba(225,236,226,.09)' },
+  rowLight: { borderBottomColor: 'rgba(16,48,36,0.08)' },
+  rowDark: { borderBottomColor: 'rgba(16,48,36,0.09)' },
   dot: { width: 7, height: 7, borderRadius: 4, marginTop: 7 },
   rt: { fontFamily: 'Fraunces_400Regular', fontSize: 16.5, letterSpacing: -0.2 },
   rs: { fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 19, marginTop: 3 },

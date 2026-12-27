@@ -22,7 +22,9 @@ describe('free vs paid resets', () => {
     expect(ids.size).toBe(12)
     expect(ids.has(QUICK_RESET_ID)).toBe(true)
     expect(ids.has('monday-dread')).toBe(true)
-    for (const t of RESETS.filter((r) => r.is_hero || r.hero_b)) expect(ids.has(t.id)).toBe(true)
+    for (const t of RESETS.filter((r) => r.is_hero || r.hero_b)) {
+      expect(ids.has(t.id)).toBe(true)
+    }
   })
   it('a free listener can play free resets and not the rest', () => {
     expect(canPlayReset('start-your-day-with-clarity', free)).toBe(true)
@@ -69,7 +71,7 @@ describe('membership value stack matches what is locked', () => {
     expect(f.paidResets).toBe(RESETS.length - freeResetIds().size)
     expect(f.freeDays).toBe(2)
     const text = JSON.stringify(valueItems())
-    expect(text).toMatch(/All guided resets/)
+    expect(text).toContain(`${f.resets} guided resets`)
     expect(text).not.toMatch(/\d+ resets|\d+ program days/i)
     expect(text).not.toMatch(/\d+ (days|resets)|voice/i)
     expect(text).not.toMatch(/one-minute|reimburs|bank/i)

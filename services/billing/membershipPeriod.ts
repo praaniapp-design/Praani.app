@@ -2,14 +2,11 @@
  * Membership validity helpers for Profile display and entitlement fallbacks.
  * Capture writes use supabase/functions/_shared/capture.ts — keep rules aligned.
  */
-import {
-  corporateFinancialYearEnd,
-  MEMBERSHIP_PERIOD_MS,
-} from '../../supabase/functions/_shared/capture'
+import { membershipPeriodEnd } from '../../supabase/functions/_shared/capture'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** Format a date in Asia/Kolkata as "31 Mar 2027" (receipt-style). */
+/** Format a date in Asia/Kolkata as "23 Dec 2027" (receipt-style). */
 export function formatMembershipValidUntil(isoOrDate: string | Date | number): string {
   const d =
     typeof isoOrDate === 'string' || typeof isoOrDate === 'number' ? new Date(isoOrDate) : isoOrDate
@@ -27,39 +24,22 @@ export function formatMembershipValidUntil(isoOrDate: string | Date | number): s
   return `${get('day')} ${month} ${get('year')}`
 }
 
-function planPeriodEnd(plan: string | null | undefined, paidAt: Date): Date {
-  if (plan === 'annual_corporate') {
-    return new Date(corporateFinancialYearEnd(paidAt))
-  }
-  return new Date(paidAt.getTime() + MEMBERSHIP_PERIOD_MS)
+/**
+ * End date for someone paying right now. Every plan runs 12 months from payment, and this uses the
+ * same rule the server applies at capture, so the page never promises more than is granted.
+ */
+export function purchaseTerm(now: Date = new Date()): { end: Date; label: string } {
+  const end = new Date(membershipPeriodEnd(now))
+  return { end, label: formatMembershipValidUntil(end) }
 }
 
-/**
- * Resolve membership end for Profile "Valid until" and entitlement fallbacks.
- * - Corporate: Indian FY end (31 Mar) for the payment date, unless stored
- *   period_end is earlier (duplicate/refund capture path).
- * - Public / other: one year from subscription (stored period_end, else paidAt + 365d).
- */
-export function resolveMembershipValidUntil(opts: {
-  plan: string | null | undefined
-  periodEnd?: string | null
-  paidAt?: string | null
-}): Date | null {
-  const paidAt = opts.paidAt ? new Date(opts.paidAt) : null
-  const paidOk = Boolean(paidAt && Number.isFinite(paidAt.getTime()))
-  const computed = paidOk ? planPeriodEnd(opts.plan, paidAt!) : null
-
-  if (!opts.periodEnd) {
+/** Membership end for Profile and entitlement: always the end date stored on the payment. */
+export function resolveMembershipValidUntil(periodEnd?: string | null): Date | null {
+  if (!periodEnd) {
     return null
   }
-  const stored = new Date(opts.periodEnd)
-  if (!Number.isFinite(stored.getTime())) {
-    return null
-  }
-  if (opts.plan === 'annual_corporate' && computed && stored.getTime() > computed.getTime()) {
-    return computed
-  }
-  return stored
+  const stored = new Date(periodEnd)
+  return Number.isFinite(stored.getTime()) ? stored : null
 }
 
 export function planLabelFromPaymentPlan(

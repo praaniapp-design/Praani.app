@@ -18,7 +18,7 @@ import {
   RECEIPT_LOGO_JPEG_HEX,
   RECEIPT_LOGO_JPEG_WIDTH,
 } from './receiptLogoJpeg'
-import { indianFinancialYearFromDate } from '../../supabase/functions/_shared/capture'
+import { receiptPeriodText } from '../../supabase/functions/_shared/capture'
 
 export type ReceiptFields = {
   invoiceNumber: string
@@ -38,6 +38,8 @@ export type ReceiptFields = {
   paymentId: string
   orderId: string
   paidAt: string
+  /** Stored membership end date. */
+  periodEnd?: string | null
   /** From the server: 'Tax invoice' once business details are configured, else 'Payment receipt'. */
   docTitle?: string
   supplierLines?: string[]
@@ -88,14 +90,6 @@ function planCopy(plan: string | null | undefined): {
     type: 'Annual Wellness Plan',
     description: 'Praani Annual Wellness Membership',
   }
-}
-
-export function receiptFinancialYear(paidAt: string) {
-  const d = new Date(paidAt)
-  if (Number.isNaN(d.getTime())) {
-    return indianFinancialYearFromDate(new Date())
-  }
-  return indianFinancialYearFromDate(d)
 }
 
 /** Words kept lowercase mid-name, so orgs read "House of Acme". */
@@ -192,16 +186,6 @@ export function amountInWords(paise: number): string {
   return p ? `${head} and ${twoDigits(p)} Paise Only` : `${head} Only`
 }
 
-function addYearMinusDay(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) {
-    return '-'
-  }
-  d.setFullYear(d.getFullYear() + 1)
-  d.setDate(d.getDate() - 1)
-  return formatDate(d.toISOString())
-}
-
 export function formatBillingPlace(city?: string, state?: string): string {
   const c = titleCase(city || '')
   const s = (state || '').trim()
@@ -235,19 +219,8 @@ function wrapLines(value: string, font: PdfFont, size: number, maxWidth: number)
 export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
   const amount = `INR ${rupeesFromPaise(fields.amountPaise)}`
   const paidDate = formatDate(fields.paidAt)
-  const fy = receiptFinancialYear(fields.paidAt)
   const plan = planCopy(fields.plan)
-  const usesFinancialYearPeriod = fields.plan === 'annual_corporate'
-  // Corporate receipts already show the Indian FY period (01 Apr – 31 Mar). We skip
-  // the extra “FY 2026–27” line in the membership details card.
-  const tablePeriod = ''
-  // Corporate: valid for the Indian FY of the payment (reimbursed per FY).
-  // Public: 12 months from payment, ending the day before the anniversary.
-  const membershipPeriod = usesFinancialYearPeriod
-    ? `Financial Year ${fy.startYear}\u2013${String(fy.endYear).slice(-2)} (valid till 31 Mar ${
-        fy.endYear
-      })`
-    : `12 months · ${paidDate} \u2013 ${addYearMinusDay(fields.paidAt)}`
+  const membershipPeriod = receiptPeriodText(fields.paidAt, fields.periodEnd, formatDate)
   const org = titleCase(fields.organization)
   const employeeId = (fields.employeeId || '').trim()
   const orgEmail = (fields.organizationEmail || '').trim()
@@ -400,7 +373,6 @@ export function buildReceiptPdfBytes(fields: ReceiptFields): Uint8Array {
     text('F4', 13, L + 18, 436, plan.description),
     SUB,
     text('F1', 9, L + 18, 420, membershipPeriod),
-    text('F1', 9, L + 18, 406, tablePeriod),
     INK,
     textRight('F2', 16, R - 18, 432, amount),
     SUB,

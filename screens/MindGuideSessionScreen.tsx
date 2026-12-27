@@ -239,6 +239,7 @@ function Accordion({
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ expanded: open }}
+        aria-expanded={open}
       >
         <View style={styles.accHeadText}>
           <Text style={styles.accLabel}>{label}</Text>

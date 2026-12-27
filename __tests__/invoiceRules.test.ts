@@ -1,7 +1,5 @@
 import {
   buildInvoiceExtras,
-  financialYearShort,
-  formatInvoiceNumber,
   isValidGstin,
   missingInvoiceSettings,
   readInvoiceConfig,
@@ -25,18 +23,6 @@ const fake = readInvoiceConfig(
       } as Record<string, string>
     )[k])
 )
-
-describe('invoice numbering', () => {
-  it('uses the Indian financial year and stays within 16 characters', () => {
-    expect(financialYearShort(new Date('2026-10-15T10:00:00+05:30'))).toBe('26-27')
-    expect(financialYearShort(new Date('2027-03-31T23:00:00+05:30'))).toBe('26-27')
-    expect(financialYearShort(new Date('2027-04-01T00:30:00+05:30'))).toBe('27-28')
-    const n = formatInvoiceNumber('PR', '26-27', 1)
-    expect(n).toBe('PR/26-27/000001')
-    expect(n.length).toBeLessThanOrEqual(16)
-    expect(() => formatInvoiceNumber('PRAANI', '26-27', 1)).toThrow()
-  })
-})
 
 describe('tax split', () => {
   it('splits a tax-inclusive 1,999 into taxable + CGST + SGST that add back exactly', () => {
@@ -76,7 +62,7 @@ describe('receipt vs tax invoice', () => {
     const e = buildInvoiceExtras(fake, 199900, 'Karnataka')
     const doc = Buffer.from(
       buildReceiptPdfBytes({
-        invoiceNumber: 'PR/26-27/000001',
+        invoiceNumber: 'PRN-2612-7K3QXM',
         memberName: 'Asha Rao',
         mobile: '9845012345',
         organization: 'Acme',

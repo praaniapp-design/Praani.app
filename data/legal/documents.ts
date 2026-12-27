@@ -5,7 +5,7 @@ import {
   MEMBERSHIP_PERIOD_DAYS,
 } from '../../constants/MembershipPricing'
 
-export const LEGAL_UPDATED_ON = '5 November 2026'
+export const LEGAL_UPDATED_ON = '23 December 2026'
 
 export const LEGAL_DOC_IDS = ['terms', 'privacy', 'refund', 'shipping', 'health'] as const
 export type LegalDocId = (typeof LEGAL_DOC_IDS)[number]
@@ -69,7 +69,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
             'en-IN'
           )} for ${MEMBERSHIP_PERIOD_DAYS} days from purchase. Corporate membership is a one-time payment of ₹${MEMBERSHIP_CORPORATE_RUPEES.toLocaleString(
             'en-IN'
-          )} with a verified work email and runs for the Indian financial year, ending on 31 March (Asia/Kolkata).`,
+          )} for ${MEMBERSHIP_PERIOD_DAYS} days from purchase, with a verified work email.`,
           'Membership does not renew automatically. Prices are in Indian rupees and include applicable taxes. You receive a payment receipt, not a GST tax invoice.',
           'Free sessions remain available without paying. If you choose the corporate employee plan, you confirm the work email you enter is yours and that you are employed by that organisation.',
         ],
@@ -151,7 +151,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   refund: {
     id: 'refund',
     title: 'Refund and cancellation',
-    summary: `Last updated ${LEGAL_UPDATED_ON}. Public membership is 12 months from payment. Corporate membership runs to 31 March. Neither auto-renews.`,
+    summary: `Last updated ${LEGAL_UPDATED_ON}. Both plans run for 12 months from payment. Neither auto-renews.`,
     sections: [
       {
         heading: 'No automatic renewal',

@@ -107,15 +107,15 @@ const s = StyleSheet.create({
     paddingVertical: 15,
     paddingHorizontal: 18,
     borderRadius: 24,
-    backgroundColor: '#14231D',
+    backgroundColor: '#FFFFFF',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(220,235,225,.10)',
+    borderColor: 'rgba(16,48,36,0.1)',
     ...(Platform.OS === 'web'
       ? ({
-          boxShadow: '0 10px 28px rgba(0,0,0,0.08), inset 0 1px 0 rgba(238,243,238,0.06)',
+          boxShadow: '0 10px 28px rgba(16,48,36,0.024), inset 0 1px 0 rgba(16,48,36,0.06)',
         } as object)
       : {
-          shadowColor: '#0B1411',
+          shadowColor: '#FFFFFF',
           shadowOpacity: 0.08,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 6 },
@@ -139,7 +139,7 @@ const s = StyleSheet.create({
     marginTop: 6,
   },
   sub: {
-    color: '#9DB0A6',
+    color: '#4A5E55',
     fontFamily: 'Inter_500Medium',
     fontSize: 14,
     lineHeight: 19,
@@ -147,8 +147,8 @@ const s = StyleSheet.create({
   },
   bottom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
   segs: { flex: 1, flexDirection: 'row', gap: 4 },
-  seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(143,209,168,0.12)' },
+  seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(27,107,77,0.084)' },
   segDone: { backgroundColor: T.forest },
-  segOpen: { backgroundColor: '#E9C98B' },
+  segOpen: { backgroundColor: '#8A5A12' },
   cta: { color: T.forest, fontFamily: 'Inter_600SemiBold', fontSize: 14 },
 })

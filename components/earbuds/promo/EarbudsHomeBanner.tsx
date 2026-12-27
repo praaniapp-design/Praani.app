@@ -72,9 +72,9 @@ export function EarbudsHomeBanner({
         </Animated.View>
       ) : null}
       <View style={s.copy}>
-        <Text style={ps.eyebrow}>{claim ? '1 gift waiting' : 'Your welcome gift'}</Text>
+        <Text style={ps.eyebrow}>{claim ? '1 gift waiting' : 'With membership'}</Text>
         <Text style={[ps.headline, s.h]}>
-          {claim ? 'Claim your Praani earbuds' : 'Your Praani earbuds are waiting'}
+          {claim ? 'Claim your Praani earbuds' : 'Praani earbuds, included'}
         </Text>
         <Text style={[ps.body, s.b]}>
           {claim

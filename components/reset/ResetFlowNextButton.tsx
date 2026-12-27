@@ -3,7 +3,7 @@ import { Platform, StyleSheet, Text, TouchableOpacity, ViewStyle } from 'react-n
 import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HomeFonts } from '../../constants/HomeTypography'
-import { HomeStudioTheme } from '../../constants/HomeStudioTheme'
+import { HomeStudioTheme } from '../../constants/night/HomeStudioTheme'
 import { Icon } from '../ui/Icon'
 
 type Props = {

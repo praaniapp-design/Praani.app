@@ -216,6 +216,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
                       style={[styles.iconPick, selected && styles.iconPickOn]}
                       accessibilityRole="button"
                       accessibilityState={{ selected }}
+                      aria-pressed={selected}
                       accessibilityLabel={`Icon ${opt.replace(/-outline$/, '').replace(/-/g, ' ')}`}
                     >
                       <Icon
@@ -243,6 +244,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
                       style={[styles.colorRing, selected && styles.colorRingOn]}
                       accessibilityRole="button"
                       accessibilityState={{ selected }}
+                      aria-pressed={selected}
                       accessibilityLabel={`Color ${key}`}
                     >
                       <View style={[styles.colorDot, { backgroundColor: color }]} />
@@ -255,7 +257,7 @@ export function AddHabitScreen({ navigation }: Props): React.ReactElement {
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
             <LinearGradient
-              colors={['rgba(255, 251, 246, 0)', 'rgba(11,20,17,0.92)', HabitTheme.bg]}
+              colors={['rgba(16,48,36,0)', 'rgba(11,20,17,0.92)', HabitTheme.bg]}
               style={styles.footerFade}
               pointerEvents="none"
             />
@@ -326,7 +328,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   heroTitle: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 34,
     color: HabitTheme.text,
     letterSpacing: -0.8,

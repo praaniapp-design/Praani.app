@@ -3,6 +3,7 @@
  */
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native'
 import type { StackNavigationProp } from '@react-navigation/stack'
+import Theme from '../../constants/night/theme'
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -64,4 +65,4 @@ export default function MomentHomeScreen(): React.ReactElement {
   )
 }
 
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: '#0B1411' } })
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: Theme.color.bg } })

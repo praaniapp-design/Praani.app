@@ -86,7 +86,7 @@ update welcome_kit_claims set status = 'delivered' where id = '...';
 
 ## 7. Known gaps (be honest with the board)
 - The gateway is not live and no real payment has ever been run end to end.
-- Corporate plan ends on 31 March whatever the purchase date, so a March buyer gets a short term for ₹1,999. Decide whether late-year buyers need a different price or a roll-over.
+- Every plan now runs 12 months from payment. Deploy verify-razorpay-payment, razorpay-webhook, reconcile-membership-payment and get-payment-receipt together with the web app.
 - The in-app receipt download is already a real PDF (built in the browser by services/billing/receiptPdf.ts). Only the emailed copy is still an HTML attachment; a PDF attachment needs the same builder run inside get-payment-receipt.
 - CSP: built by `scripts/write-csp-headers.js` at build time (see docs/SECURITY-HEADERS-AND-DELETE-ACCOUNT.md). Verified locally with Razorpay checkout and the OTP script; watch the first live day.
 - Small secondary text is 12 to 13px on a few screens (contrast passes, size is on the small side).

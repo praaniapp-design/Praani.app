@@ -5,13 +5,12 @@ import {
   formatBillingPlace,
   formatDate,
   formatMobile,
-  receiptFinancialYear,
   titleCase,
 } from '../services/billing/receiptPdf'
 import { resolveReceiptMemberName } from '../services/billing/paymentReceipt'
 
 const FIELDS = {
-  invoiceNumber: 'PR/26-27/000001',
+  invoiceNumber: 'PRN-2609-7K3QXM',
   memberName: 'bala',
   mobile: '9994276939',
   organization: 'bob',
@@ -79,25 +78,6 @@ describe('receipt field formatting', () => {
     expect(formatBillingPlace('', '')).toBe('')
   })
 
-  it('derives the Indian financial year from the payment date, not a rolling year', () => {
-    expect(receiptFinancialYear('2026-04-01T00:00:00+05:30')).toMatchObject({
-      label: 'FY 2026\u201327',
-      periodLabel: '01 Apr 2026 \u2013 31 Mar 2027',
-    })
-    expect(receiptFinancialYear('2026-09-02T10:30:00.000Z')).toMatchObject({
-      label: 'FY 2026\u201327',
-      periodLabel: '01 Apr 2026 \u2013 31 Mar 2027',
-    })
-    expect(receiptFinancialYear('2027-03-15T06:30:00.000Z')).toMatchObject({
-      label: 'FY 2026\u201327',
-      periodLabel: '01 Apr 2026 \u2013 31 Mar 2027',
-    })
-    expect(receiptFinancialYear('2027-04-01T00:00:00+05:30')).toMatchObject({
-      label: 'FY 2027\u201328',
-      periodLabel: '01 Apr 2027 \u2013 31 Mar 2028',
-    })
-  })
-
   it('writes amounts in words using Indian numbering', () => {
     expect(amountInWords(199900)).toBe('Indian Rupees One Thousand Nine Hundred Ninety Nine Only')
     expect(amountInWords(100)).toBe('Indian Rupees One Only')
@@ -151,7 +131,7 @@ describe('receipt pdf document', () => {
     expect(doc).toContain(FIELDS.paymentId)
     expect(doc).toContain(FIELDS.orderId)
     expect(doc).toContain('INR 1,999.00')
-    expect(doc).toContain('PR/26-27/000001')
+    expect(doc).toContain('PRN-2609-7K3QXM')
     expect(doc).toContain('Payment receipt')
     expect(doc).toContain('Total paid')
   })
@@ -163,14 +143,17 @@ describe('receipt pdf document', () => {
     expect(doc).toContain('/Subtype /Image')
   })
 
-  it('names the corporate plan and financial-year membership period', () => {
+  it('names the corporate plan and a 12-month period, with no financial year', () => {
     expect(doc).toContain('Corporate Employee Wellness Plan')
     expect(doc).toContain('Praani Annual Wellness Membership')
-    expect(doc).toContain('Financial Year 2026\\226' + '27 \\(valid till 31 Mar 2027\\)')
-    expect(doc).toContain('02 Sep 2026')
-    expect(doc).not.toContain('01 Sep 2027')
-    expect(doc).not.toContain('02 Sep 2027')
-    expect(doc).not.toContain('12 months')
+    expect(doc).toContain('12 months \\267 02 Sep 2026 \\226 02 Sep 2027')
+    expect(doc).not.toMatch(/financial year|31 Mar|FY 20/i)
+  })
+
+  it('prints the stored end date for a member who joined on the earlier, shorter term', () => {
+    const older = ascii(buildReceiptPdfBytes({ ...FIELDS, periodEnd: '2027-03-31T18:29:59.999Z' }))
+    expect(older).toContain('02 Sep 2026 \\226 31 Mar 2027')
+    expect(older).not.toContain('12 months')
   })
 
   it('omits GST registration/charge note text', () => {
@@ -238,18 +221,6 @@ describe('receipt pdf document', () => {
       })
     )
     expect(placed).toContain('Chennai, Tamil Nadu, 600001')
-  })
-
-  it('keeps April 2027 payments on FY 2027-28', () => {
-    const later = ascii(
-      buildReceiptPdfBytes({
-        ...FIELDS,
-        invoiceNumber: 'PR/27-28/000002',
-        paidAt: '2027-04-01T00:00:00+05:30',
-      })
-    )
-    expect(later).toContain('Financial Year 2027\\226' + '28 \\(valid till 31 Mar 2028\\)')
-    expect(later).toContain('01 Apr 2027')
   })
 })
 

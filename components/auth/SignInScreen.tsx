@@ -1,5 +1,5 @@
 /**
- * Sign-in page. Same canvas as Home: painted backdrop, Evergreen Night atmosphere,
+ * Sign-in page. Same canvas as Home: light canvas,
  * Fraunces title, design-system card. On web with EXPO_PUBLIC_GOOGLE_CLIENT_ID set,
  * uses direct Google Identity Services (button + One-Tap) + signInWithIdToken so
  * users never see the .supabase.co redirect screen, with automatic fallback to
@@ -10,7 +10,6 @@ import { ActivityIndicator, Animated, Platform, StyleSheet, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Theme from '../../constants/theme'
 import { ProductCopy } from '../../constants/ProductCopy'
-import { HomeBackdrop } from '../home/v3/HomeBackdrop'
 import { PraaniLogo } from '../brand/PraaniLogo'
 import { Card, PressScale, Text, useEntrance } from '../ds'
 import { easeOut, prefersReducedMotion } from '../ds/motion'
@@ -59,7 +58,6 @@ export function SignInScreen({
   // Phone OTP is off: the mobile panel is never offered.
   const mobile = phoneOtpEnabled ? mobileProp : undefined
   const insets = useSafeAreaInsets()
-  const now = useMemo(() => new Date(), [])
   const googleClientId = useMemo(() => getGoogleClientId(), [])
   const canUseGis = Platform.OS === 'web' && Boolean(googleClientId) && !preview
 
@@ -83,11 +81,17 @@ export function SignInScreen({
   }, [mobileOpen, reveal])
 
   useEffect(() => {
-    if (preview) return undefined
+    if (preview) {
+      return undefined
+    }
     const supabase = getSupabase()
-    if (!supabase) return undefined
+    if (!supabase) {
+      return undefined
+    }
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (linked.current || !session?.user || !isEmailOrGoogleAuthUser(session.user)) return
+      if (linked.current || !session?.user || !isEmailOrGoogleAuthUser(session.user)) {
+        return
+      }
       linked.current = true
       void (async () => {
         try {
@@ -169,7 +173,6 @@ export function SignInScreen({
 
   return (
     <View style={styles.root} testID="google-sign-in">
-      <HomeBackdrop now={now} />
       <View
         style={[styles.page, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 28 }]}
       >
@@ -322,7 +325,7 @@ export function SignInScreen({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.bg },
+  root: { flex: 1, overflow: 'hidden', backgroundColor: C.bg },
   page: {
     flex: 1,
     paddingHorizontal: 24,
@@ -341,7 +344,7 @@ const styles = StyleSheet.create({
   subtitle: { marginTop: 10, fontFamily: Theme.fonts.displayItalic },
   card: {
     borderRadius: 28,
-    borderColor: 'rgba(143,209,168,0.2)',
+    borderColor: 'rgba(27,107,77,0.14)',
     paddingVertical: 22,
     paddingHorizontal: 22,
   },
@@ -374,16 +377,14 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 999,
     paddingHorizontal: 22,
-    backgroundColor: C.elevated,
+    backgroundColor: C.surface,
     borderWidth: 1,
-    borderColor: 'rgba(143,209,168,0.45)',
+    borderColor: C.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   googleWeb: {
-    backgroundImage: `linear-gradient(180deg, ${C.elevated} 0%, ${C.bgAlt} 140%)`,
-    boxShadow:
-      '0 0 0 1px rgba(143,209,168,0.12), 0 0 28px rgba(143,209,168,0.16), 0 12px 32px rgba(5,10,8,0.45), inset 0 1px 0 rgba(238,243,238,0.1)',
+    boxShadow: '0 1px 2px rgba(16,48,36,.08), 0 4px 14px rgba(16,48,36,.06)',
   } as object,
   googleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
   googleLabel: { fontFamily: Theme.fonts.textSemiBold, color: C.textPrimary },

@@ -27,6 +27,7 @@ export function FilterChipRail({ chips, selectedId, onSelect }: Props): React.Re
             style={[styles.chip, on && styles.chipOn]}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
+            aria-pressed={on}
           >
             <Text style={[styles.chipText, on && styles.chipTextOn]}>{chip.label}</Text>
           </TouchableOpacity>
@@ -61,6 +62,6 @@ const styles = StyleSheet.create({
     color: HomeStudioTheme.textSecondary,
   },
   chipTextOn: {
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
 })

@@ -6,6 +6,7 @@ import About from './index'
 import { ProductCopy } from '../../../constants/ProductCopy'
 
 jest.mock('@react-navigation/native', () => ({
+  createNavigationContainerRef: () => ({ isReady: () => false }),
   useNavigation: () => ({
     goBack: jest.fn(),
     navigate: jest.fn(),

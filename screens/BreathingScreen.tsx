@@ -1,13 +1,14 @@
 /** Breathe — rebuilt on components/ds. One focal quick start, then a quiet list. */
 import React, { useMemo } from 'react'
 import { HealthNote } from '../moment/next/components/Safety'
-import { Animated, StyleSheet, View } from 'react-native'
+import { Animated, Image, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { Button, PressScale, Screen, Text, useEntrance } from '../components/ds'
+import { Button, Card, PressScale, Screen, SectionHead, Text, useEntrance } from '../components/ds'
 import { StudioHubTabBar } from '../components/navigation/StudioHubTabBar'
 import Theme from '../constants/theme'
 import { getAllTechniques, getQuickStartPresets } from '../data/breathingTechniques'
 import { useContentAccess } from '../hooks/useContentAccess'
+import { COVER } from '../content/covers'
 import type { MainStackParamList } from '../types'
 import { navigateToMain } from '../utils/navigateToMain'
 
@@ -32,9 +33,12 @@ export default function BreathingScreen({ navigation }: Props) {
   const quick = useMemo(() => getQuickStartPresets(), [])
   const all = useMemo(() => getAllTechniques(), [])
   const hero = quick[0]
+  const wide = useWindowDimensions().width >= 768
 
   const open = (techniqueId: string, durationSec: number) => {
-    if (!tryBreathingTechnique(techniqueId)) return
+    if (!tryBreathingTechnique(techniqueId)) {
+      return
+    }
     navigation.navigate('BreathingSession', { techniqueId, durationSec })
   }
 
@@ -54,74 +58,97 @@ export default function BreathingScreen({ navigation }: Props) {
   return (
     <View style={{ flex: 1 }}>
       <Screen>
-        <PressScale
-          onPress={() => navigateToMain(navigation)}
-          accessibilityLabel="Back to Home"
-          style={s.back}
-        >
-          <Text variant="caption" tone="secondary">
-            ‹ Home
-          </Text>
-        </PressScale>
-        <Rise i={0}>
-          <Text variant="display" style={{ marginTop: 24 }}>
-            Breathe
-          </Text>
-          <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
-            A steady minute, eyes open.
-          </Text>
-        </Rise>
-        {hero ? (
-          <Rise i={1}>
-            <View style={{ marginTop: 40 }}>
-              <Text variant="eyebrow" tone="secondary">
-                Start here
-              </Text>
-              <Text variant="title" style={{ marginTop: 8 }}>
-                {hero.title}
-              </Text>
-              <Text variant="body" tone="secondary" style={{ marginTop: 4 }}>
-                {noDur(hero.subtitle)}
-              </Text>
-              <Button
-                label="Begin"
-                play
-                meta={mins(hero.durationSec)}
-                onPress={() => open(hero.techniqueId, hero.durationSec)}
-                style={{ marginTop: 24 }}
-                testID="breathe-begin"
-              />
+        <View style={s.col}>
+          <PressScale
+            onPress={() => navigateToMain(navigation)}
+            accessibilityLabel="Back to Home"
+            style={s.back}
+          >
+            <Text variant="caption" tone="secondary">
+              ‹ Home
+            </Text>
+          </PressScale>
+          <Rise i={0}>
+            <Text variant="display" style={{ marginTop: 8 }}>
+              Breathe
+            </Text>
+            <Text variant="body" tone="secondary" style={{ marginTop: 8 }}>
+              Follow the circle. Eyes open, at your desk or anywhere.
+            </Text>
+          </Rise>
+          {hero ? (
+            <Rise i={1}>
+              <Card style={s.hero}>
+                <Image
+                  source={COVER.breathe}
+                  style={{ width: '100%', height: wide ? 280 : 190 }}
+                  resizeMode="cover"
+                  accessible={false}
+                />
+                <View style={{ padding: 20 }}>
+                  <Text variant="eyebrow" tone="accent">
+                    Start here
+                  </Text>
+                  <Text variant="title" style={{ marginTop: 8 }}>
+                    {hero.title}
+                  </Text>
+                  <Text variant="body" tone="secondary" style={{ marginTop: 4 }}>
+                    {noDur(hero.subtitle)}
+                  </Text>
+                  <Button
+                    label="Begin"
+                    play
+                    meta={mins(hero.durationSec)}
+                    onPress={() => open(hero.techniqueId, hero.durationSec)}
+                    style={{ marginTop: 24 }}
+                    testID="breathe-begin"
+                  />
+                </View>
+              </Card>
+            </Rise>
+          ) : null}
+          <Rise i={2}>
+            <View style={{ marginTop: 36 }}>
+              <SectionHead title="Pick a pattern" sub="Each one suits a different moment." />
+            </View>
+            <View style={s.list}>
+              {rest.map((r) => (
+                <PressScale
+                  key={r.id}
+                  onPress={() => open(r.tech, r.d)}
+                  accessibilityLabel={`${r.t}, ${mins(r.d)}`}
+                  style={s.row}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text variant="heading">{r.t}</Text>
+                    <Text
+                      variant="caption"
+                      tone="secondary"
+                      numberOfLines={1}
+                      style={{ marginTop: 2 }}
+                    >
+                      {r.s}
+                    </Text>
+                  </View>
+                  <Text variant="caption" tone="secondary">
+                    {mins(r.d)}
+                  </Text>
+                </PressScale>
+              ))}
             </View>
           </Rise>
-        ) : null}
-        <Rise i={2}>
-          <View style={s.list}>
-            {rest.map((r) => (
-              <PressScale
-                key={r.id}
-                onPress={() => open(r.tech, r.d)}
-                accessibilityLabel={`${r.t}, ${mins(r.d)}`}
-                style={s.row}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text variant="heading">{r.t}</Text>
-                  <Text
-                    variant="caption"
-                    tone="secondary"
-                    numberOfLines={1}
-                    style={{ marginTop: 2 }}
-                  >
-                    {r.s}
-                  </Text>
-                </View>
-                <Text variant="caption" tone="secondary">
-                  {mins(r.d)}
-                </Text>
-              </PressScale>
-            ))}
-          </View>
-        </Rise>
-        <HealthNote style={{ marginHorizontal: 20, marginBottom: 24 }} />
+          <PressScale
+            onPress={() => navigation.navigate('Read', { readId: 'slow-breathing' })}
+            style={s.read}
+            testID="breathe-read"
+          >
+            <Text variant="heading">Why a slower breath settles you</Text>
+            <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
+              What the research says, in a minute.
+            </Text>
+          </PressScale>
+          <HealthNote />
+        </View>
       </Screen>
       <StudioHubTabBar />
     </View>
@@ -130,7 +157,16 @@ export default function BreathingScreen({ navigation }: Props) {
 
 const s = StyleSheet.create({
   back: { alignSelf: 'flex-start', justifyContent: 'center', paddingRight: 12 },
-  list: { marginTop: 48, borderTopWidth: 1, borderTopColor: C.hairline },
+  col: { width: '100%', maxWidth: 680, alignSelf: 'center' },
+  hero: { padding: 0, marginTop: 24 },
+  read: {
+    marginTop: 28,
+    padding: 18,
+    borderRadius: 20,
+    backgroundColor: C.elevated,
+    justifyContent: 'center',
+  },
+  list: { borderTopWidth: 1, borderTopColor: C.hairline },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -22,10 +22,22 @@ const LOCAL_PREFIXES = [
   'praani_wind_down',
 ]
 /** Kept: they are about being signed in on this device, not about practice. */
-const KEEP = ['praani_phone_otp_session', 'praani_join_install_pending', 'praani.qaNow']
+const KEEP = [
+  'praani_phone_otp_session',
+  'praani_join_install_pending',
+  'praani.qaNow',
+  // A withdrawn sync consent must survive a clear, or uploads would quietly start again.
+  'praani.consent.v1',
+]
+/** An order in progress keeps its key, so a retry can never charge twice. */
+const KEEP_PREFIX = 'praani.checkout.'
 
 export function isLocalDataKey(key: string): boolean {
-  return !KEEP.includes(key) && LOCAL_PREFIXES.some((p) => key.startsWith(p))
+  return (
+    !KEEP.includes(key) &&
+    !key.startsWith(KEEP_PREFIX) &&
+    LOCAL_PREFIXES.some((p) => key.startsWith(p))
+  )
 }
 
 export async function deleteLocalPracticeData(dispatch: (a: unknown) => unknown): Promise<number> {

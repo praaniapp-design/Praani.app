@@ -13,6 +13,7 @@ import { HomeFonts, NumericFonts } from '../constants/HomeTypography'
 import { completionsInLastNDays, computeHabitStreak } from '../engine/habitEngine'
 import { useAppSelector } from '../hooks/useAppSelector'
 import type { MainStackParamList } from '../types'
+import { goBackOrHome } from '../utils/navigateToMain'
 
 type Props = {
   navigation: StackNavigationProp<MainStackParamList, 'HabitsDashboard'>
@@ -62,7 +63,10 @@ export function HabitsDashboardScreen({ navigation }: Props): React.ReactElement
       />
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
         <View style={styles.header}>
-          <HeaderBackButton onPress={() => navigation.goBack()} color={HabitTheme.text} />
+          <HeaderBackButton
+            onPress={() => goBackOrHome(navigation as never)}
+            color={HabitTheme.text}
+          />
           <View style={styles.headerSpacer} />
         </View>
 
@@ -132,7 +136,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   heroTitle: {
-    fontFamily: HomeFonts.extraBold,
+    fontFamily: 'Fraunces_400Regular',
     fontSize: 34,
     color: HabitTheme.text,
     letterSpacing: -0.8,

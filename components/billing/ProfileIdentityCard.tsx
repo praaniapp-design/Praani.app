@@ -275,7 +275,7 @@ export function ProfileIdentityCard({
 
 const styles = StyleSheet.create({
   identityCard: {
-    backgroundColor: 'rgba(238,243,238,0.06)',
+    backgroundColor: 'rgba(16,48,36,0.06)',
     borderRadius: PraaniTheme.radius.card,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: PraaniTheme.line,
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  editNameBtn: { paddingVertical: 2 },
+  editNameBtn: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
   name: {
     fontFamily: DisplayFonts.semiBold,
     fontSize: 22,
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   verifyPillButtonText: {
     fontFamily: HomeFonts.bold,
     fontSize: 14,
-    color: '#0B1411',
+    color: '#FFFFFF',
   },
   unverifiedHint: {
     fontFamily: HomeFonts.regular,

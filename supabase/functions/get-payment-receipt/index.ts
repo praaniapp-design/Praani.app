@@ -4,7 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
 import { PRAANI_LOGO_DATA_URI } from '../_shared/praaniLogoDataUri.ts'
-import { indianFinancialYearFromDate } from '../_shared/capture.ts'
+import { receiptPeriodText } from '../_shared/capture.ts'
 import {
   buildInvoiceExtras,
   readInvoiceConfig,
@@ -41,16 +41,6 @@ function formatPaidDate(iso: string): string {
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? ''
   const month = MONTHS[Number(get('month')) - 1] ?? ''
   return `${get('day')} ${month} ${get('year')}`
-}
-
-function addYearMinusDay(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) {
-    return '-'
-  }
-  d.setFullYear(d.getFullYear() + 1)
-  d.setDate(d.getDate() - 1)
-  return formatPaidDate(d.toISOString())
 }
 
 const ONES = [
@@ -183,23 +173,13 @@ function buildReceiptHtml(fields: {
   paymentId: string
   orderId: string
   paidAt: string
+  periodEnd: string | null
   extras: InvoiceExtras
 }): string {
   const paidDate = formatPaidDate(fields.paidAt)
   const amount = rupeesFromPaise(fields.amountPaise)
   const plan = planCopy(fields.plan)
-  const fy = indianFinancialYearFromDate(new Date(fields.paidAt))
-  const usesFinancialYearPeriod = fields.plan === 'annual_corporate'
-  // Corporate receipts already show the Indian FY period (01 Apr – 31 Mar). Skip
-  // the extra “FY 2026–27” line.
-  const tablePeriod = ''
-  // Corporate: valid for the Indian FY of the payment (reimbursed per FY).
-  // Public: 12 months from payment, ending the day before the anniversary.
-  const membershipPeriod = usesFinancialYearPeriod
-    ? `Financial Year ${fy.startYear}–${String(fy.endYear).slice(-2)} (valid till 31 Mar ${
-        fy.endYear
-      })`
-    : `12 months · ${paidDate} – ${addYearMinusDay(fields.paidAt)}`
+  const membershipPeriod = receiptPeriodText(fields.paidAt, fields.periodEnd, formatPaidDate)
   const org = fields.organization.trim()
   const employeeId = (fields.employeeId ?? '').trim()
   const billingAddress = receiptAddressLines(fields).join('\n')
@@ -401,7 +381,11 @@ function buildReceiptHtml(fields: {
         <div>
           <div class="section-label">Billed to</div>
           <div class="box party-box">
-            ${person ? `<div class="party-row"><span>Billing Name</span> ${escapeHtml(person)}</div>` : ''}
+            ${
+              person
+                ? `<div class="party-row"><span>Billing Name</span> ${escapeHtml(person)}</div>`
+                : ''
+            }
             ${
               billingMobile
                 ? `<div class="party-row"><span>Mobile Number</span> ${escapeHtml(
@@ -461,9 +445,8 @@ function buildReceiptHtml(fields: {
           <tr>
             <td>
               <div class="item-name">${escapeHtml(plan.description)}</div>
-              <span class="item-sub">Membership Period: ${escapeHtml(membershipPeriod)}</span>
             </td>
-            <td>${escapeHtml(tablePeriod)}</td>
+            <td>${escapeHtml(membershipPeriod)}</td>
             <td class="r">₹${escapeHtml(amount)}</td>
           </tr>
         </tbody>
@@ -615,7 +598,7 @@ Deno.serve(async (req) => {
   const { data: payment } = await admin
     .from('kit_payments')
     .select(
-      'id, amount_paise, plan, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id, invoice_generated_count, invoice_issued_at'
+      'id, amount_paise, plan, period_end, razorpay_payment_id, razorpay_order_id, created_at, updated_at, invoice_number, billing_organization, billing_city, billing_state, billing_address, billing_address_line2, billing_pincode, billing_mobile, billing_employee_id, invoice_generated_count, invoice_issued_at'
     )
     .eq('user_id', user.id)
     .eq('status', 'captured')
@@ -794,6 +777,7 @@ Deno.serve(async (req) => {
     paymentId: payment.razorpay_payment_id,
     orderId: payment.razorpay_order_id,
     paidAt: payment.updated_at ?? payment.created_at,
+    periodEnd: (payment.period_end as string | null) ?? null,
     extras: buildInvoiceExtras(
       readInvoiceConfig((k) => Deno.env.get(k)),
       payment.amount_paise,
@@ -845,5 +829,6 @@ Deno.serve(async (req) => {
     orderId: payment.razorpay_order_id,
     amountPaise: payment.amount_paise,
     paidAt: receiptFields.paidAt,
+    periodEnd: receiptFields.periodEnd,
   })
 })

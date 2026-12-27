@@ -39,7 +39,7 @@ export const HomeStudioTheme = {
   accentGlow: T.sphereGlow,
   accentWash: T.accentSoft,
   accentLine: T.hairline,
-  playGradient: [T.accent, '#6FB48C'] as const,
+  playGradient: [T.accent, '#175F44'] as const,
 
   heroHeight: 288,
   cardRadius: 24,
@@ -102,7 +102,7 @@ export const PraaniTheme = {
   sub: T.textSecondary,
   muted: T.textMuted,
   border: T.hairline,
-  shadow: 'rgba(0,0,0,0.35)',
+  shadow: 'rgba(16,48,36,0.1)',
   radius: {
     card: 24,
     pill: 18,
